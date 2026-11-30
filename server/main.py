@@ -346,7 +346,9 @@ if (os.getenv("TISA_DEV_CORS", "") or "").strip().lower() in ("1", "true", "yes"
 # 2026-11-05 audit: "/static" and "/health" had no trailing slash, the same trap as "/s" above. "/health" opened
 # /health/loop (stack traces, server paths, restart history) and would open any later /health* or /static* route.
 # The probe stays public as an exact path; the static mount keeps its prefix WITH the slash.
-_AUTH_PUBLIC_PREFIX = ("/static/", "/s/", "/hooks/", "/nv/", "/tisa-web/thu/", "/tisa-web/trang/", "/tisa-web/crm-form/", "/tisa-nhieu-may/nhan/")
+_AUTH_PUBLIC_PREFIX = ("/static/", "/s/", "/hooks/", "/nv/", "/tisa-web/thu/", "/tisa-web/trang/", "/tisa-web/crm-form/", "/tisa-nhieu-may/nhan/",
+                       # Coach 1:1 (V3.85): mọi đường tự kiểm quyền trong tisa_coach.py (chủ máy, tài khoản phụ, mã thiết bị của học viên).
+                       "/tisa-coach/")
 # /brand-logo: hiện trên màn đăng nhập (trước session). /tls-check: Caddy gọi (không đăng nhập được).
 _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/login", "/auth/setup", "/auth/quen/trang-thai", "/auth/quen/gui", "/auth/quen/doi",
                       # /robots.txt (2026-11-09): crawlers must read it with no session, see bot_shield.py.
@@ -36262,6 +36264,41 @@ try:
     tisa_bieu_tuong.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_bieu_tuong] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Bộ TISA: Coach 1:1 (server/tisa_coach.py, V3.85): bảng sơ đồ học theo mục tiêu, ẩn tới khi nhập mã trong Cài đặt ----
+def _coach_chu(request) -> bool:
+    """Chủ máy: đã đăng nhập TISA BOT (cookie hoặc token API), hoặc máy chưa bật cổng đăng nhập (chạy nội bộ)."""
+    if not cfgmod.gate_active():
+        return True
+    if cfgmod.valid_session(request.cookies.get("tisa_session", "")):
+        return True
+    return bool(_bearer(request)) and _token_ok(request, duong_dan_router(request))
+
+
+async def _coach_ask(he_thong: str, cau_hoi: str) -> str:
+    """Một lượt chỉ chữ trên bộ não chính cho ô Hỏi AI của Coach 1:1 (cùng cách với trang Quảng Cáo)."""
+    base = _reply_policy_sandbox_engine(he_thong, "coach-ai", cwd_name="coach_ai_cwd")
+    cli = aux_engine.swap(base, mode="suggest", tag="coach-ai", spec=aux_engine.main_spec(), codex_profile=_write_codex_profile)
+    cli = aux_engine.strip_tools(cli, base)
+    if not cli.is_available():
+        raise RuntimeError("main brain not ready")
+    final = ""
+    async for ev in cli.query(cau_hoi):
+        if ev.get("type") == "final":
+            final = ev.get("content", "") or ""
+        elif ev.get("type") == "error":
+            raise RuntimeError(str(ev.get("content") or "engine error")[:200])
+    if aux_engine.final_loi_dang_nhap(final):
+        raise RuntimeError("main brain signed out")
+    return final
+
+
+try:
+    import tisa_coach
+    tisa_coach.gan(app, chu=_coach_chu, ask=_coach_ask)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_coach] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: trang Quảng Cáo, số liệu Facebook / TikTok / Google Ads, chỉ đọc (server/tisa_quang_cao.py) ----

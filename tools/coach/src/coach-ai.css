@@ -1,0 +1,42 @@
+/* ---- TISA BOT Coach 1:1: khung Hỏi AI theo ô (coach-ai.js) ---- */
+.bd-ai{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:10px;border:0;background:linear-gradient(135deg,#5b3fd6,#8b5cf6);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(91,63,214,.3)}
+.bd-ai[aria-pressed="true"]{background:#ff7a1a;box-shadow:0 2px 8px rgba(255,122,26,.35)}
+.bd-out{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-weight:600;font-size:12.5px;cursor:pointer}
+.cai{position:absolute;top:10px;right:10px;bottom:10px;z-index:28;width:min(400px,calc(100% - 20px));display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(40,25,110,.22);overflow:hidden;font-size:14px}
+.cai-head{display:flex;align-items:center;gap:8px;padding:11px 12px 9px 15px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#f4f0ff,#fff)}
+.cai-head b{font-size:15.5px;color:#3b2a8f}
+.cai-sub{color:var(--ink-2);font-size:12px;flex:1}
+.cai-x{border:0;background:transparent;font-size:24px;line-height:1;width:34px;height:34px;border-radius:9px;cursor:pointer;color:var(--ink-2)}
+.cai-x:hover{background:var(--surface-2)}
+.cai-ctx{padding:9px 15px 4px}
+.cai-path{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--ink-2);line-height:1.35}
+.cai-path i{font-style:normal;opacity:.55}
+.cai-path span.on{color:#201a3a;font-weight:700;font-size:13.5px;background:#fff1b8;border-radius:6px;padding:1px 6px}
+.cai-hint{margin-top:6px;font-size:12px;color:#8a6a00;background:#fff8dc;border-radius:8px;padding:6px 9px}
+.cai-quick{display:flex;flex-wrap:wrap;gap:6px;padding:8px 15px 10px;border-bottom:1px solid var(--line)}
+.cai-quick button{border:1px solid #d9d0ff;background:#f6f3ff;color:#4a30b8;border-radius:999px;padding:6px 11px;font-weight:600;font-size:12.5px;cursor:pointer}
+.cai-quick button:hover:not(:disabled){background:#ece7ff}
+.cai-list{flex:1 1 auto;overflow:auto;padding:12px 15px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.cai-empty{color:var(--ink-2);font-size:13px;line-height:1.55;background:#faf9ff;border:1px dashed #d9d0ff;border-radius:12px;padding:12px 13px}
+.cai-it{display:flex;flex-direction:column;gap:6px}
+.cai-q{align-self:flex-end;max-width:92%;background:#5b3fd6;color:#fff;border-radius:14px 14px 4px 14px;padding:8px 11px;font-weight:600;font-size:13.5px;line-height:1.4}
+.cai-q small{display:block;font-weight:500;font-size:11px;opacity:.78;margin-top:2px}
+.cai-tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:6px;padding:0 6px;font-size:11.5px}
+.cai-a{background:#f6f5fb;border-radius:14px 14px 14px 4px;padding:9px 12px;line-height:1.55;color:#201a3a;font-size:13.5px}
+.cai-a p{margin:0 0 6px}.cai-a p:last-child{margin:0}
+.cai-li{padding-left:2px;margin:2px 0}
+.cai-err{background:#fdecec;color:#a12626;border-radius:12px;padding:8px 11px;font-size:13px}
+.cai-muc{display:flex;flex-direction:column;gap:5px;background:#fffbea;border:1px solid #f1e2a6;border-radius:12px;padding:9px 11px}
+.cai-muc label{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;line-height:1.35;cursor:pointer}
+.cai-muc input{margin-top:3px;accent-color:#5b3fd6}
+.cai-acts{display:flex;gap:6px}
+.cai-b{align-self:flex-start;border:0;background:#5b3fd6;color:#fff;border-radius:9px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer;margin-top:3px}
+.cai-b.ghost{background:#fff;color:#5b3fd6;border:1px solid #d9d0ff;font-weight:600;margin:0}
+.cai-wait{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:13px}
+.cai-wait span{width:16px;height:16px;border-radius:50%;border:2px solid #e3def7;border-top-color:#5b3fd6;animation:bdSpin .8s linear infinite}
+.cai-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+.cai-form textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:11px;padding:8px 10px;font:inherit;font-size:14px;min-height:42px;max-height:140px;outline:none}
+.cai-form textarea:focus{border-color:#8b74ef;box-shadow:0 0 0 3px #ece7ff}
+.cai-form button{border:0;background:#5b3fd6;color:#fff;border-radius:11px;padding:0 16px;font-weight:700;cursor:pointer}
+.cai button:disabled,.cai textarea:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:760px){.cai{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:min(72vh,560px)}.bd-ai span{display:none}.bd-ai{padding:0 11px}}

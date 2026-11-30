@@ -234,6 +234,8 @@ __pycache__/
 # Dữ liệu của chủ (tài khoản nhân viên, web, khách để lại thông tin)
 server/tisa_nhan_vien/
 server/tisa_web/
+# Coach 1:1 (V3.85): bảng sơ đồ, học viên, tài khoản phụ của máy này
+server/coach/
 
 
 # Nhiều máy (tisa_nhieu_may.py): danh tính máy với Trạm, khóa máy đã mã hóa, sổ vai. Riêng từng máy, không bao giờ lên repo.

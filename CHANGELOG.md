@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.36] - 2026-11-30
+### Thêm mới
+- **Bộ TISA V3.85: Coach 1:1 trong TISA BOT.** Bảng sơ đồ tư duy học theo mục tiêu (lấy từ bộ vẽ sơ đồ của tool.hocvientisa.com): mục tiêu lớn ở gốc, chia xuống mục tiêu phụ (doanh thu, số sản phẩm, số khách), rồi ráp các hệ thống vào (đa kênh, leadpage, CRM) nối bằng mũi tên. Bảng mới có sẵn sơ đồ mẫu theo đúng hướng đó.
+- **Hỏi AI theo từng ô:** bấm một ô rồi bấm "Hỏi AI", AI đọc cả sơ đồ và nhánh từ mục tiêu gốc xuống ô đó nên trả lời đúng ngữ cảnh. Có nút nhanh Bẻ nhỏ mục tiêu (gợi ý ô con, tích chọn rồi thêm thẳng vào sơ đồ), Soát số (tìm phép tính sai, ví dụ 280K + 30K + 100K ghi 510K thay vì 410K), Gợi ý hệ thống. Câu trả lời lưu được vào ghi chú của ô; lịch sử hỏi đáp của từng ô được giữ lại và đồng bộ cho thầy xem.
+- **Ẩn tới khi kích hoạt:** mục Coach 1:1 chỉ hiện ở thanh bên trái sau khi chủ máy nhập mã trong Cài đặt → Chung → Coach 1:1. Mã quản trị biến máy thành máy trung tâm (tài khoản quản trị tieusang): thêm học viên, mỗi học viên một mã HV-XXXX-XXXX-XXXX, mở bảng của từng học viên, đổi trạng thái Đang học / Tạm dừng / Đã xong (chỉ xem), cấp mã mới khi đổi máy. Học viên dán mã kèm địa chỉ máy trung tâm là bảng sơ đồ đồng bộ hai chiều với thầy, thấy được ai đang mở bảng.
+- **Tài khoản phụ:** chủ doanh nghiệp (tài khoản chủ) tạo tài khoản cho nhân viên cùng học; nhân viên đăng nhập ở /tisa-coach/dang-nhap trên TISA BOT của chủ, chỉ vào được Coach 1:1, dùng chung AI của máy chủ. Khóa, đổi mật khẩu, xóa trong Cài đặt; thầy thấy danh sách tài khoản phụ của từng học viên.
+
 ## [0.631.35] - 2026-11-30
 ### Sửa lỗi
 - **Bộ TISA V3.84:** Nhắn nhân sự trong khung trao đổi của việc lúc nhân sự còn bận làm lệnh trước (ví dụ Mỹ đang quét Facebook, TikTok gần 10 phút) thì tin hiện rõ "đang làm lượt trước, tin này xếp hàng, xong là trả lời ngay" thay vì "đang xử lý…" mãi không thấy gì. Anh nhắn liền nhiều tin trong lúc chờ thì nhân sự gộp lại làm một lượt, trả lời chung, không làm lại cùng một việc nhiều lần. Hệ thống không còn tưởng tin bị mất mà tự gửi lại sau 6 phút (trước đây có thể làm một việc hai lần).

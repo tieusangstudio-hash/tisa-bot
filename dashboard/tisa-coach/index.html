@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="same-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>Coach 1:1 | TISA BOT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Nunito:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@400;700&family=Pacifico&family=Roboto+Slab:wght@400;700&family=Roboto:ital,wght@0,400;0,700;0,900;1,400&family=Open+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Poppins:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Inter:wght@400;600;700;800&family=Lexend:wght@400;600;700&family=Quicksand:wght@400;600;700&family=Barlow:wght@400;600;700&family=Raleway:wght@400;700;800&family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Noto+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Source+Sans+3:wght@400;600;700&family=Merriweather:wght@400;700&family=Baloo+2:wght@400;600;700&family=Oswald:wght@400;600;700&family=Arimo:ital,wght@0,400;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&family=Carlito:ital,wght@0,400;0,700;1,400&family=Caladea:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="/tisa-coach/tai-nguyen/so-do.css?v=6beb8635">
+<!--COACH_CFG-->
+</head>
+<body>
+<div class="bd-app">
+  <header class="bd-bar">
+    <a class="bd-back" id="bd-back" href="/tisa-coach/" hidden title="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="bd-back-t">Quay lại</span></a>
+    <span class="bd-logo" aria-hidden="true">S</span>
+    <h1 class="bd-title" id="bd-title">Bảng sơ đồ<small>Coach 1:1 · TISA BOT</small></h1>
+    <span class="bd-pill" id="bd-peer" hidden role="status"><i></i><span></span></span>
+    <span class="bd-pill" id="bd-st" data-s="loading" role="status" aria-live="polite"><i></i><span>Đang tải…</span></span>
+    <button type="button" class="bd-ai" id="bd-ai" hidden aria-pressed="false" title="Hỏi AI về ô đang chọn">✨ <span>Hỏi AI</span></button>
+    <button type="button" class="bd-out" id="bd-out" hidden title="Đăng xuất">⎋ <span></span></button>
+  </header>
+  <div class="bd-ro" id="bd-ro" hidden role="status">Chương trình đã kết thúc, bảng chỉ để xem. Anh/chị vẫn mở lại, xem và chụp tài liệu bất cứ lúc nào.</div>
+  <main class="bd-main">
+    <section id="view-mindmap" aria-label="Bảng sơ đồ tư duy"></section>
+    <div class="bd-state" id="bd-state" role="status" aria-live="polite">
+      <div class="bd-card"><div class="bd-spin" id="bd-spin" aria-hidden="true"></div><h2 id="bd-st-t">Đang tải bảng…</h2><p id="bd-st-p"></p><button type="button" class="bd-btn" id="bd-st-btn" hidden>Thử lại</button></div>
+    </div>
+  </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<noscript><p style="padding:20px">Cần bật JavaScript để dùng bảng sơ đồ.</p></noscript>
+<script src="/tisa-coach/tai-nguyen/tisa-ui.js?v=ecde09cb"></script>
+<script src="/tisa-coach/tai-nguyen/board-core.js?v=556ef28b"></script>
+<script src="/tisa-coach/tai-nguyen/board-sync.js?v=ff20c548"></script>
+<script src="/tisa-coach/tai-nguyen/mm.js?v=75bfd66b"></script>
+<script src="/tisa-coach/tai-nguyen/coach-ai.js?v=2cb7d96d"></script>
+<script src="/tisa-coach/tai-nguyen/boot.js?v=d87ad880"></script>
+</body>
+</html>

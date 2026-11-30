@@ -756,7 +756,7 @@
         </div>
       </div>
       <div class="tisa-ghim tisa-ghim-duoi">
-        <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['conversations', 'dq-quang-cao'].includes(it.id))" :key="it.id">
+        <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['conversations', 'dq-quang-cao', 'dq-coach'].includes(it.id))" :key="it.id">
           <button class="rail-item" :class="{ active: $store.nav.active === it.id }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
             <span class="rail-ico" x-html="it.icon"></span><span class="rail-lbl"><span x-text="($store.nav.i18nTick, it.label)"></span><small class="rail-phu" x-show="window.TISA_RAIL_PHU && TISA_RAIL_PHU[it.id]" x-text="(window.TISA_RAIL_PHU || {})[it.id]"></small></span>
           </button>
@@ -1359,6 +1359,7 @@
 <script src="/static/tisa-ban-giao.js?v=5"></script>
 <script src="/static/tisa-tro-ly-noi.js?v=14"></script>
 <script src="/static/tisa-doi-quan.js?v=3"></script>
+<script src="/static/tisa-coach-cai-dat.js?v=1"></script>
 <script src="/static/tisa-giao-dien.js?v=6"></script>
 <script src="/static/tisa-xem-tep.js?v=14"></script>
 <script src="/static/tisa-may-tinh.js?v=3"></script>

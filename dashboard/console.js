@@ -125,7 +125,7 @@
     // NHÌN vào chính bộ não (đồ thị là khoang não, trò chuyện là nói với bộ não đó), nên
     // đứng thành một tầng riêng ngang hàng với Bộ não là thừa một bậc. Hai mục dồn xuống
     // "Bộ não" và đứng đầu nhóm, vì đó là hai trang được mở nhiều nhất.
-    { id: "ghim", ghim: true, label: "ghim", ids: ["chat", "workspace", "dq-du-an", "conversations", "dq-quang-cao"] },
+    { id: "ghim", ghim: true, label: "ghim", ids: ["chat", "workspace", "dq-du-an", "conversations", "dq-quang-cao", "dq-coach"] },
     { id: "doi_quan", label: "Đội Quân AI", icon: ic("tisa-doi-quan"), ids: ["dq-ket-qua", "dq-doi-ngu"] },
     { id: "bo_nao", get label() { return t("nav.group.bo_nao"); },      icon: GICON.bo_nao,      ids: ["home", "dq-ho-so", "files", "learn", "dq-nap-kien-thuc", "dq-kho"] },
     // 0.61.0: Chatbot gộp vào trang Hội thoại (tab thứ ba); id "chatbots" giữ làm bí danh
@@ -166,7 +166,8 @@
     const top = RAIL_TOP.map(id => RAIL_BY_ID[id]).filter(Boolean);
     const groups = RAIL_GROUPS.map(g => {
       const items = (g.ids || [])
-        .map(id => { seen.add(id); return RAIL_AN.has(id) ? null : RAIL_BY_ID[id]; })
+        // Coach 1:1 (V3.85) chỉ hiện khi máy đã nhập mã kích hoạt trong Cài đặt (tisa-coach-cai-dat.js đặt cờ).
+        .map(id => { seen.add(id); return RAIL_AN.has(id) || (id === "dq-coach" && !window.TISA_COACH_ON) ? null : RAIL_BY_ID[id]; })
         .filter(Boolean);
       return { id: g.id || "", label: g.label, icon: g.icon || "", foot: !!g.foot, ghim: !!g.ghim, items };
     }).filter(g => g.items.length);
@@ -9184,6 +9185,11 @@
         </div>
       </details>
 
+      <details class="settings-group" data-settings-section="general" open id="coachCaiDatNhom">
+        <summary><span><b>Coach 1:1</b><small>Nhập mã kích hoạt để mở bảng sơ đồ học theo mục tiêu</small></span><span class="settings-caret">${ic("chevron-down")}</span></summary>
+        <div class="settings-group-body" id="coachCaiDat"></div>
+      </details>
+
       <details class="settings-group" data-settings-section="general" open>
         <summary><span><b>${esc(t("settings.grp_ui"))}</b><small>${esc(t("settings.grp_ui_sub"))}</small></span><span class="settings-caret">${ic("chevron-down")}</span></summary>
         <div class="settings-group-body settings-two-col">
@@ -9282,6 +9288,7 @@
       };
     });
     const refreshSettings = () => { if (gen !== _renderGen) return; _settings = null; renderPage("settings"); };
+    if (window.TISACoachCaiDat) TISACoachCaiDat.ve(document.getElementById("coachCaiDat"));
     const graphToggle = document.getElementById("setGraphToggle");
     if (graphToggle) graphToggle.onclick = async () => {
       graphToggle.disabled = true;

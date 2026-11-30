@@ -1,0 +1,895 @@
+"""Coach 1:1 trong TISA BOT (V3.85): bảng sơ đồ tư duy học theo mục tiêu, có AI hỏi đáp theo từng ô.
+
+Ẩn mặc định. Chủ máy vào Cài đặt, nhập mã kích hoạt thì mục "Coach 1:1" mới hiện trên thanh bên trái.
+
+Ba vai của một máy TISA BOT:
+  - "trung_tam": máy chủ của anh Sang. Nhập MÃ QUẢN TRỊ (chỉ lưu dạng băm ở đây). Tài khoản quản trị mặc định
+    là tieusang: tạo học viên, cấp mỗi học viên một mã, mở bảng của bất kỳ học viên, đổi trạng thái học.
+    Giữ bảng sơ đồ gốc của mọi học viên (bảng board/board_meta).
+  - "hoc_vien": máy của học viên. Nhập mã học viên + địa chỉ máy trung tâm. Bảng sơ đồ đọc/ghi thẳng lên máy
+    trung tâm (máy này chuyển tiếp, giữ thêm một bản sao để xem khi mất kết nối). Chủ máy là TÀI KHOẢN CHỦ;
+    chủ tạo được TÀI KHOẢN PHỤ cho nhân viên học cùng: họ mở TISA BOT của chủ, đăng nhập ở /tisa-coach/dang-nhap
+    và chỉ vào được Coach 1:1 (dùng chung AI của máy chủ học viên).
+  - "": chưa kích hoạt, mọi đường của Coach (trừ trang trạng thái) trả 404 cho trang.
+
+Đồng bộ bảng: cùng giao thức với Bảng chung Coach 1:1 trên hocvientisa.com (academy/worker/coachBoard.ts):
+kho khóa/giá trị (mm_index, mm_<id>, mmimg_<id>, mm_folders, và mmai_<id> là lịch sử hỏi AI), mỗi lần ghi
+tăng seq, ghi kèm base, ai ghi trên bản cũ thì nhận conflict để trình duyệt gộp 3 bên rồi ghi lại.
+
+Đường của máy trung tâm cho máy học viên gọi: /tisa-coach/hub/... (không cần cookie, tự kiểm mã thiết bị).
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import threading
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Awaitable, Callable, Optional
+
+from fastapi import Request  # ở cấp module: chú thích kiểu dạng chuỗi (__future__) phải tra ra được Request
+
+ROOT = Path(__file__).resolve().parent.parent
+TRANG = ROOT / "dashboard" / "tisa-coach"
+try:
+    import config as _cfg
+    STATE_DIR = Path(_cfg.STATE_DIR)
+except Exception:  # noqa: BLE001
+    STATE_DIR = Path(os.getenv("TISA_STATE_DIR") or Path(__file__).resolve().parent)
+
+# Mã quản trị: chỉ giữ bản băm. Đổi mã thì đặt TISA_COACH_ADMIN_SHA256 (băm của "tisa-coach:" + mã viết hoa bỏ dấu gạch).
+ADMIN_SHA256 = os.getenv("TISA_COACH_ADMIN_SHA256", "").strip().lower() or "d4a2819bce46a057f0559259e50ec11e96d7c33546393a2c004d62933aa1dc8f"
+ADMIN_TEN = "tieusang"
+
+KEY_RE = re.compile(r"^[A-Za-z0-9_-]{1,150}$")
+MAX_VALUE = 900_000
+MAX_PUT_ITEMS = 20
+MAX_KEYS = 1200
+SYNC_LIMIT = 80
+GET_LIMIT = 8
+MAX_BODY = 1_600_000
+COOKIE_PHU = "tisa_coach_phu"
+PHIEN_NGAY = 30
+CHU_MA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def key_ok(k: str) -> bool:
+    if not isinstance(k, str) or not KEY_RE.match(k):
+        return False
+    if k in ("mm_index", "mm_folders"):
+        return True
+    if k.startswith("mm_") and k != "mm_last":
+        return True
+    return k.startswith("mmimg_") or k.startswith("mmai_")
+
+
+def _iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")[:-4] + "Z"
+
+
+def _bam(s: str) -> str:
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def chuan_ma(ma: str) -> str:
+    return "".join(c for c in str(ma or "").upper() if c.isalnum())
+
+
+def la_ma_quan_tri(ma: str) -> bool:
+    n = chuan_ma(ma)
+    return bool(n) and hmac.compare_digest(_bam("tisa-coach:" + n), ADMIN_SHA256)
+
+
+def tao_ma_hv() -> str:
+    g = lambda: "".join(secrets.choice(CHU_MA) for _ in range(4))  # noqa: E731
+    return "HV-%s-%s-%s" % (g(), g(), g())
+
+
+def _mk_bam(mk: str, muoi: str) -> str:
+    return hashlib.pbkdf2_hmac("sha256", mk.encode("utf-8"), bytes.fromhex(muoi), 200_000).hex()
+
+
+# ------------------------------------------------------------------ kho
+class Kho:
+    def __init__(self, path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.path = path
+        self.lock = threading.RLock()
+        self.db = sqlite3.connect(str(path), check_same_thread=False, isolation_level=None)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript("""
+        CREATE TABLE IF NOT EXISTS cau_hinh(k TEXT PRIMARY KEY, v TEXT);
+        CREATE TABLE IF NOT EXISTS hv(id INTEGER PRIMARY KEY AUTOINCREMENT, ten TEXT NOT NULL, lien_he TEXT DEFAULT '',
+          ghi_chu TEXT DEFAULT '', trang_thai TEXT DEFAULT 'dang_hoc', ma_cho TEXT, ma_hash TEXT, token_hash TEXT,
+          may TEXT DEFAULT '', kich_hoat_luc TEXT, tao_luc TEXT, thanh_vien TEXT DEFAULT '[]', thay_luc TEXT);
+        CREATE TABLE IF NOT EXISTS board(sid INTEGER NOT NULL, k TEXT NOT NULL, v TEXT, seq INTEGER NOT NULL,
+          updatedAt TEXT NOT NULL, updatedBy TEXT NOT NULL DEFAULT '', PRIMARY KEY(sid,k));
+        CREATE INDEX IF NOT EXISTS board_seq ON board(sid,seq);
+        CREATE TABLE IF NOT EXISTS board_meta(sid INTEGER PRIMARY KEY, seq INTEGER NOT NULL DEFAULT 0, learnerSeen TEXT, adminSeen TEXT);
+        CREATE TABLE IF NOT EXISTS guong(k TEXT PRIMARY KEY, v TEXT, seq INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS phu(id INTEGER PRIMARY KEY AUTOINCREMENT, dn TEXT UNIQUE NOT NULL, ten TEXT DEFAULT '',
+          muoi TEXT NOT NULL, mk TEXT NOT NULL, khoa INTEGER DEFAULT 0, tao_luc TEXT);
+        CREATE TABLE IF NOT EXISTS phien(th TEXT PRIMARY KEY, phu_id INTEGER NOT NULL, het REAL NOT NULL);
+        """)
+
+    def q(self, sql: str, args=()) -> list:
+        with self.lock:
+            return [dict(r) for r in self.db.execute(sql, args).fetchall()]
+
+    def one(self, sql: str, args=()) -> Optional[dict]:
+        with self.lock:
+            r = self.db.execute(sql, args).fetchone()
+            return dict(r) if r else None
+
+    def run(self, sql: str, args=()) -> int:
+        with self.lock:
+            cur = self.db.execute(sql, args)
+            return cur.rowcount if cur.rowcount is not None else 0
+
+    # cấu hình
+    def get(self, k: str, mac_dinh: str = "") -> str:
+        r = self.one("SELECT v FROM cau_hinh WHERE k=?", (k,))
+        return r["v"] if r and r["v"] is not None else mac_dinh
+
+    def set(self, k: str, v: Optional[str]) -> None:
+        if v is None:
+            self.run("DELETE FROM cau_hinh WHERE k=?", (k,))
+        else:
+            self.run("INSERT INTO cau_hinh(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (k, str(v)))
+
+    def vai(self) -> str:
+        return self.get("vai")
+
+    # ---------------- bảng sơ đồ (cùng giao thức coachBoard.ts) ----------------
+    def _meta(self, sid: int) -> None:
+        self.run("INSERT OR IGNORE INTO board_meta(sid,seq) VALUES(?,0)", (sid,))
+
+    def board_sync(self, sid: int, since: int, ping: bool, role: str, read_only: bool, ten: str) -> dict:
+        with self.lock:
+            self._meta(sid)
+            t = _iso()
+            if ping:
+                self.run("UPDATE board_meta SET %s=? WHERE sid=?" % ("adminSeen" if role == "admin" else "learnerSeen"), (t, sid))
+            meta = self.one("SELECT seq,learnerSeen,adminSeen FROM board_meta WHERE sid=?", (sid,)) or {}
+            head = int(meta.get("seq") or 0)
+            rows = self.q("SELECT k,v,seq,updatedBy FROM board WHERE sid=? AND seq>? ORDER BY seq LIMIT ?", (sid, since, SYNC_LIMIT + 1))
+        more = len(rows) > SYNC_LIMIT
+        page = rows[:SYNC_LIMIT]
+        items = [({"k": r["k"], "seq": r["seq"], "by": r["updatedBy"], "img": 1} if r["k"].startswith("mmimg_") and r["v"] is not None
+                  else {"k": r["k"], "v": r["v"], "seq": r["seq"], "by": r["updatedBy"]}) for r in page]
+        upto = page[-1]["seq"] if more else head
+        peer = meta.get("learnerSeen") if role == "admin" else meta.get("adminSeen")
+        return {"ok": True, "seq": upto, "head": head, "more": more, "items": items, "readOnly": read_only, "role": role,
+                "student": ten, "peerSeen": peer or None, "now": t}
+
+    def board_get(self, sid: int, keys: list) -> dict:
+        keys = [k for k in keys if k][:GET_LIMIT]
+        for k in keys:
+            if not key_ok(k):
+                raise ValueError("Khóa không hợp lệ.")
+        if not keys:
+            return {"ok": True, "items": []}
+        rows = self.q("SELECT k,v,seq FROM board WHERE sid=? AND k IN (%s)" % ",".join("?" * len(keys)), (sid, *keys))
+        return {"ok": True, "items": [{"k": r["k"], "v": r["v"], "seq": r["seq"]} for r in rows]}
+
+    def board_put(self, sid: int, items: list, by: str) -> dict:
+        applied, conflicts, rejected = [], [], []
+        t = _iso()
+        with self.lock:
+            self._meta(sid)
+            count = int((self.one("SELECT COUNT(*) n FROM board WHERE sid=? AND v IS NOT NULL", (sid,)) or {}).get("n") or 0)
+            for it in (items or [])[:MAX_PUT_ITEMS]:
+                it = it if isinstance(it, dict) else {}
+                k = str(it.get("k") or "")
+                try:
+                    base = max(0, int(float(it.get("base") or 0)))
+                except (TypeError, ValueError):
+                    base = 0
+                if not key_ok(k):
+                    rejected.append({"k": k, "why": "khóa"})
+                    continue
+                v = it.get("v")
+                if v is not None:
+                    if not isinstance(v, str):
+                        rejected.append({"k": k, "why": "dữ liệu"})
+                        continue
+                    if len(v) > MAX_VALUE:
+                        rejected.append({"k": k, "why": "quá lớn"})
+                        continue
+                cur = self.one("SELECT seq,v FROM board WHERE sid=? AND k=?", (sid, k))
+                if not cur and v is not None and count >= MAX_KEYS:
+                    rejected.append({"k": k, "why": "đầy"})
+                    continue
+                if cur and int(cur["seq"]) > base:
+                    conflicts.append({"k": k, "v": cur["v"], "seq": int(cur["seq"])})
+                    continue
+                self.run("UPDATE board_meta SET seq=seq+1 WHERE sid=?", (sid,))
+                seq = int(self.one("SELECT seq FROM board_meta WHERE sid=?", (sid,))["seq"])
+                self.run("INSERT INTO board(sid,k,v,seq,updatedAt,updatedBy) VALUES(?,?,?,?,?,?) "
+                         "ON CONFLICT(sid,k) DO UPDATE SET v=excluded.v,seq=excluded.seq,updatedAt=excluded.updatedAt,updatedBy=excluded.updatedBy",
+                         (sid, k, v, seq, t, by))
+                applied.append({"k": k, "seq": seq})
+                if not cur and v is not None:
+                    count += 1
+        return {"ok": True, "applied": applied, "conflicts": conflicts, "rejected": rejected}
+
+    def board_dem(self, sid: int) -> dict:
+        r = self.one("SELECT COUNT(*) n, MAX(updatedAt) u FROM board WHERE sid=? AND v IS NOT NULL AND k LIKE 'mm\\_%' ESCAPE '\\' "
+                     "AND k NOT IN ('mm_index','mm_folders')", (sid,)) or {}
+        m = self.one("SELECT learnerSeen,adminSeen FROM board_meta WHERE sid=?", (sid,)) or {}
+        return {"so_do": int(r.get("n") or 0), "sua_luc": r.get("u"), "hv_mo_luc": m.get("learnerSeen")}
+
+    # ---------------- bản sao trên máy học viên ----------------
+    def guong_ghi(self, items: list) -> None:
+        with self.lock:
+            for it in items or []:
+                if not isinstance(it, dict) or not key_ok(str(it.get("k") or "")) or it.get("img"):
+                    continue
+                self.run("INSERT INTO guong(k,v,seq) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v,seq=excluded.seq "
+                         "WHERE excluded.seq>=guong.seq", (it["k"], it.get("v"), int(it.get("seq") or 0)))
+
+    def guong_doc(self, ten: str) -> dict:
+        rows = self.q("SELECT k,v,seq FROM guong WHERE v IS NOT NULL ORDER BY seq")
+        head = max([r["seq"] for r in rows] or [0])
+        return {"ok": True, "seq": head, "head": head, "more": False, "items": [{"k": r["k"], "v": r["v"], "seq": r["seq"], "by": ""} for r in rows],
+                "readOnly": True, "role": "learner", "student": ten, "peerSeen": None, "now": _iso(), "banSao": True}
+
+    # ---------------- tài khoản phụ ----------------
+    def phu_ds(self) -> list:
+        return self.q("SELECT id,dn,ten,khoa,tao_luc FROM phu ORDER BY id")
+
+    def phu_tao(self, dn: str, ten: str, mk: str) -> dict:
+        muoi = secrets.token_hex(16)
+        self.run("INSERT INTO phu(dn,ten,muoi,mk,tao_luc) VALUES(?,?,?,?,?)", (dn, ten, muoi, _mk_bam(mk, muoi), _iso()))
+        return self.one("SELECT id,dn,ten,khoa,tao_luc FROM phu WHERE dn=?", (dn,))
+
+    def phu_doi_mk(self, pid: int, mk: str) -> None:
+        muoi = secrets.token_hex(16)
+        self.run("UPDATE phu SET muoi=?, mk=? WHERE id=?", (muoi, _mk_bam(mk, muoi), pid))
+        self.run("DELETE FROM phien WHERE phu_id=?", (pid,))
+
+    def phu_xoa(self, pid: int) -> None:
+        self.run("DELETE FROM phien WHERE phu_id=?", (pid,))
+        self.run("DELETE FROM phu WHERE id=?", (pid,))
+
+    def phu_dang_nhap(self, dn: str, mk: str) -> Optional[str]:
+        r = self.one("SELECT id,muoi,mk,khoa FROM phu WHERE dn=?", (dn,))
+        if not r or r["khoa"]:
+            _mk_bam(mk, secrets.token_hex(16))  # tốn cùng thời gian, không lộ tên đăng nhập có tồn tại hay không
+            return None
+        if not hmac.compare_digest(_mk_bam(mk, r["muoi"]), r["mk"]):
+            return None
+        th = secrets.token_urlsafe(32)
+        self.run("DELETE FROM phien WHERE het<?", (time.time(),))
+        self.run("INSERT INTO phien(th,phu_id,het) VALUES(?,?,?)", (_bam(th), r["id"], time.time() + PHIEN_NGAY * 86400))
+        return th
+
+    def phu_tu_phien(self, th: str) -> Optional[dict]:
+        if not th:
+            return None
+        r = self.one("SELECT p.id,p.dn,p.ten,p.khoa,s.het FROM phien s JOIN phu p ON p.id=s.phu_id WHERE s.th=?", (_bam(th),))
+        if not r or r["khoa"] or r["het"] < time.time():
+            return None
+        return r
+
+    def phien_xoa(self, th: str) -> None:
+        if th:
+            self.run("DELETE FROM phien WHERE th=?", (_bam(th),))
+
+
+_kho: Optional[Kho] = None
+
+
+def kho() -> Kho:
+    global _kho
+    if _kho is None:
+        _kho = Kho(Path(os.getenv("TISA_COACH_DB") or (STATE_DIR / "coach" / "coach.db")))
+    return _kho
+
+
+def da_kich_hoat() -> bool:
+    try:
+        return kho().vai() in ("trung_tam", "hoc_vien")
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def phu_tu_request(request) -> Optional[dict]:
+    """Tài khoản phụ đang đăng nhập (cookie riêng của Coach). Chỉ có ý nghĩa ở máy học viên."""
+    try:
+        if kho().vai() != "hoc_vien":
+            return None
+        return kho().phu_tu_phien(request.cookies.get(COOKIE_PHU, ""))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+# ------------------------------------------------------------------ AI
+HE_THONG_AI = """Bạn là trợ lý Coach 1:1 của Học Viện TISA, giúp chủ doanh nghiệp nhỏ học kinh doanh bằng sơ đồ tư duy:
+đi từ MỤC TIÊU LỚN (thường là lợi nhuận mỗi tháng) chia xuống mục tiêu phụ (doanh thu, số sản phẩm, số khách, số lượt tiếp cận),
+rồi ráp các HỆ THỐNG vào (xây dựng đa kênh, leadpage thu data, CRM chăm khách, quảng cáo, quy trình giao việc cho AI).
+Cách trả lời:
+- Tiếng Việt có dấu, xưng "em", gọi người hỏi là "anh/chị". Ngắn gọn, đi thẳng vào việc, dùng gạch đầu dòng khi liệt kê.
+- Luôn bám vào đúng ô đang hỏi và nhánh từ mục tiêu gốc xuống ô đó. Dùng số liệu có sẵn trên sơ đồ; tính toán thì ghi rõ phép tính.
+- Thấy số trên sơ đồ tính sai hoặc mâu thuẫn thì chỉ ra nhẹ nhàng và đưa con số đúng.
+- Không bịa số liệu thị trường; cần giả định thì nói rõ là giả định.
+- Không dùng dấu gạch ngang dài. Không dùng markdown bảng."""
+
+_ask: Optional[Callable[[str, str], Awaitable[str]]] = None
+_sem = asyncio.Semaphore(2)
+
+
+def _cat(s: Any, n: int) -> str:
+    s = str(s or "").strip()
+    return s if len(s) <= n else s[:n] + "…"
+
+
+def dung_cau_hoi(b: dict) -> tuple:
+    kieu = str(b.get("kieu") or "hoi")
+    duong = [_cat(x, 300) for x in (b.get("duong") or [])][:12]
+    nut = _cat(b.get("nut"), 400)
+    ghi_chu = _cat(b.get("ghi_chu"), 3000)
+    con = [_cat(x, 200) for x in (b.get("con") or [])][:30]
+    so_do = _cat(b.get("so_do"), 9000)
+    cau = _cat(b.get("cau_hoi"), 3000)
+    lich_su = [x for x in (b.get("lich_su") or []) if isinstance(x, dict)][-4:]
+    p = []
+    if so_do:
+        p.append("TOÀN BỘ SƠ ĐỒ (thụt lề theo cấp):\n" + so_do)
+    p.append("NHÁNH TỪ GỐC XUỐNG Ô ĐANG HỎI:\n" + " > ".join(duong or [nut]))
+    p.append("Ô ĐANG HỎI: " + (nut or "(chưa chọn ô)"))
+    if con:
+        p.append("CÁC Ô CON HIỆN CÓ: " + "; ".join(con))
+    if ghi_chu:
+        p.append("GHI CHÚ CỦA Ô:\n" + ghi_chu)
+    if lich_su:
+        p.append("CÁC LẦN HỎI TRƯỚC Ở Ô NÀY:\n" + "\n".join("Hỏi: %s\nĐáp: %s" % (_cat(x.get("q"), 400), _cat(x.get("a"), 800)) for x in lich_su))
+    if kieu == "be_nho":
+        p.append("VIỆC: Bẻ nhỏ ô đang hỏi thành 3 đến 7 mục tiêu phụ hoặc bước cụ thể, đo được, không trùng ô con hiện có. "
+                 + (("Yêu cầu thêm: " + cau + ". ") if cau else "")
+                 + "Trả lời DUY NHẤT một mảng JSON các chuỗi, mỗi chuỗi dưới 12 từ, viết hoa chữ đầu, có số nếu được. "
+                 'Ví dụ: ["Doanh thu cần đạt: 500tr / tháng", "Số đơn cần bán: 1.000 đơn"]')
+    elif kieu == "soat_so":
+        p.append("VIỆC: Soát lại mọi con số và phép tính trong nhánh của ô đang hỏi (và các ô con). Liệt kê từng chỗ sai kèm số đúng; "
+                 "chỗ nào đúng thì nói gọn là đúng. Cuối cùng gợi ý 1 đến 2 con số còn thiếu nên điền thêm."
+                 + ((" Lưu ý thêm: " + cau) if cau else ""))
+    elif kieu == "he_thong":
+        p.append("VIỆC: Gợi ý các hệ thống cần ráp vào để đạt ô này (đa kênh, leadpage, CRM, quảng cáo, quy trình AI...), mỗi hệ thống "
+                 "1 đến 2 dòng: làm gì, chỉ số cần theo dõi. Ưu tiên cái làm trước." + ((" Lưu ý thêm: " + cau) if cau else ""))
+    else:
+        p.append("CÂU HỎI: " + (cau or "Giải thích ô này và bước tiếp theo nên làm."))
+    return kieu, "\n\n".join(p)
+
+
+def tach_danh_sach(text: str) -> list:
+    s = str(text or "")
+    m = re.search(r"\[[\s\S]*\]", s)
+    if m:
+        try:
+            arr = json.loads(m.group(0))
+            out = [re.sub(r"\s+", " ", str(x)).strip()[:160] for x in arr if str(x).strip()]
+            if out:
+                return out[:10]
+        except Exception:  # noqa: BLE001
+            pass
+    dong = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", x).strip() for x in s.splitlines()]
+    return [d[:160] for d in dong if d and len(d) < 200][:10]
+
+
+# ------------------------------------------------------------------ gắn đường
+def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], Awaitable[str]]] = None) -> None:
+    """chu(request): người gọi là chủ máy (đăng nhập TISA BOT, hoặc máy chưa đặt mật khẩu chạy nội bộ)."""
+    global _ask
+    _ask = ask
+    from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse, FileResponse
+
+    NS = {"cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow"}
+
+    def tra(d: dict, ma: int = 200):
+        return JSONResponse(d, status_code=ma, headers=NS)
+
+    def loi(msg: str, ma: int = 400, **them):
+        return tra({"ok": False, "error": msg, **them}, ma)
+
+    async def doc_json(request: Request) -> dict:
+        n = int(request.headers.get("content-length") or 0)
+        if n > MAX_BODY:
+            raise ValueError("Dữ liệu gửi lên quá lớn.")
+        raw = await request.body()
+        if len(raw) > MAX_BODY:
+            raise ValueError("Dữ liệu gửi lên quá lớn.")
+        try:
+            j = json.loads(raw.decode("utf-8") or "{}")
+        except Exception:  # noqa: BLE001
+            raise ValueError("JSON không hợp lệ.")
+        return j if isinstance(j, dict) else {}
+
+    def nguoi(request: Request) -> dict:
+        """{loai: chu|phu|'', ten}"""
+        if chu(request):
+            return {"loai": "chu", "ten": ADMIN_TEN if kho().vai() == "trung_tam" else (kho().get("hv_ten") or "Chủ")}
+        p = phu_tu_request(request)
+        if p:
+            return {"loai": "phu", "ten": p.get("ten") or p.get("dn"), "dn": p.get("dn")}
+        return {"loai": ""}
+
+    def trang_html(ten: str, them: str = "") -> HTMLResponse:
+        f = TRANG / ten
+        try:
+            html = f.read_text(encoding="utf-8")
+        except OSError:
+            return HTMLResponse("Thiếu trang Coach 1:1", status_code=500)
+        if them:
+            html = html.replace("<!--COACH_CFG-->", them, 1)
+        return HTMLResponse(html, headers={"cache-control": "no-cache", "x-robots-tag": "noindex, nofollow"})
+
+    # ---------- trang ----------
+    @app.get("/tisa-coach/")
+    async def _trang(request: Request):
+        ai = nguoi(request)
+        vai = kho().vai()
+        if not ai["loai"]:
+            return RedirectResponse("/tisa-coach/dang-nhap", status_code=303)
+        if vai not in ("trung_tam", "hoc_vien"):
+            return trang_html("chua-kich-hoat.html")
+        hv = re.sub(r"\D", "", request.query_params.get("hv", ""))[:10]
+        if vai == "trung_tam":
+            if not hv:
+                return trang_html("quan-ly.html")
+            r = kho().one("SELECT id,ten FROM hv WHERE id=?", (int(hv),))
+            if not r:
+                return RedirectResponse("/tisa-coach/", status_code=303)
+            cfg = {"base": "/tisa-coach/api/admin/hv/%d/board" % r["id"], "scope": "a%d" % r["id"], "admin": True, "hv": r["id"],
+                   "ten": r["ten"], "nguoi": ai}
+        else:
+            cfg = {"base": "/tisa-coach/api/board", "scope": "me", "admin": False, "ten": kho().get("hv_ten"), "nguoi": ai}
+        return trang_html("index.html", "<script>window.COACH_BOARD=%s;</script>" % json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/"))
+
+    @app.get("/tisa-coach/tai-nguyen/{ten}")
+    async def _tai_nguyen(ten: str):
+        if not re.match(r"^[a-z0-9-]+\.(js|css)$", ten):
+            return Response(status_code=404)
+        f = TRANG / ten
+        if not f.is_file():
+            return Response(status_code=404)
+        return FileResponse(f, headers={"cache-control": "public, max-age=31536000, immutable"})
+
+    # ---------- tài khoản phụ: đăng nhập ----------
+    _thu: dict = {}
+
+    @app.get("/tisa-coach/dang-nhap")
+    async def _dn_trang(request: Request):
+        if nguoi(request)["loai"]:
+            return RedirectResponse("/tisa-coach/", status_code=303)
+        return trang_html("dang-nhap.html")
+
+    @app.post("/tisa-coach/dang-nhap")
+    async def _dn(request: Request):
+        if kho().vai() != "hoc_vien":
+            return loi("Máy này chưa mở Coach 1:1 cho tài khoản phụ.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        ip = request.client.host if request.client else "?"
+        now = time.time()
+        ds = [t for t in _thu.get(ip, []) if now - t < 900]
+        if len(ds) >= 10:
+            return loi("Sai quá nhiều lần, thử lại sau 15 phút.", 429)
+        th = await asyncio.to_thread(kho().phu_dang_nhap, str(b.get("dn") or "").strip().lower()[:40], str(b.get("mk") or "")[:200])
+        if not th:
+            ds.append(now)
+            _thu[ip] = ds
+            return loi("Sai tên đăng nhập hoặc mật khẩu.", 401)
+        _thu.pop(ip, None)
+        r = tra({"ok": True})
+        secure = request.url.scheme == "https" or os.getenv("TISA_SECURE_COOKIE", "").strip().lower() in ("1", "true", "yes", "on")
+        r.set_cookie(COOKIE_PHU, th, max_age=PHIEN_NGAY * 86400, httponly=True, samesite="lax", secure=secure, path="/tisa-coach/")
+        return r
+
+    @app.post("/tisa-coach/dang-xuat")
+    async def _dx(request: Request):
+        kho().phien_xoa(request.cookies.get(COOKIE_PHU, ""))
+        r = tra({"ok": True})
+        r.delete_cookie(COOKIE_PHU, path="/tisa-coach/")
+        return r
+
+    # ---------- trạng thái, kích hoạt (chỉ chủ máy) ----------
+    def trang_thai(request: Request) -> dict:
+        k = kho()
+        vai = k.vai()
+        ai = nguoi(request)
+        d = {"ok": True, "vai": vai, "kich_hoat": vai in ("trung_tam", "hoc_vien"), "nguoi": ai}
+        if vai == "trung_tam":
+            d["quan_tri"] = ADMIN_TEN
+            d["so_hv"] = int((k.one("SELECT COUNT(*) n FROM hv") or {}).get("n") or 0)
+            d["dia_chi"] = k.get("dia_chi_cong")
+        elif vai == "hoc_vien":
+            d["hv_ten"] = k.get("hv_ten")
+            d["may_chu"] = k.get("may_chu")
+            if ai["loai"] == "chu":
+                d["phu"] = k.phu_ds()
+        return d
+
+    @app.get("/tisa-coach/api/trang-thai")
+    async def _tt(request: Request):
+        if not nguoi(request)["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        return tra(trang_thai(request))
+
+    async def goi_trung_tam(method: str, path: str, body: Optional[dict] = None, token: str = "", may_chu: str = "", cho: float = 20.0):
+        import httpx
+        mc = (may_chu or kho().get("may_chu")).rstrip("/")
+        if not mc:
+            raise RuntimeError("Chưa có địa chỉ máy trung tâm.")
+        h = {"user-agent": "TISA-BOT-Coach/1", "accept": "application/json"}
+        tk = token or kho().get("token")
+        if tk:
+            h["authorization"] = "Bearer " + tk
+        async with httpx.AsyncClient(timeout=httpx.Timeout(cho, connect=8.0), follow_redirects=False) as c:
+            r = await c.request(method, mc + path, json=body, headers=h)
+        try:
+            j = r.json()
+        except Exception:  # noqa: BLE001
+            j = {"ok": False, "error": "Máy trung tâm trả về không đúng dạng (mã %d)." % r.status_code}
+        if not isinstance(j, dict):
+            j = {"ok": False}
+        j["_status"] = r.status_code
+        return j
+
+    @app.post("/tisa-coach/api/kich-hoat")
+    async def _kich_hoat(request: Request):
+        if not chu(request):
+            return loi("Chỉ chủ máy mới kích hoạt được.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        raw = str(b.get("ma") or "").strip()
+        m_url = re.search(r"https?://[^\s,;]+", raw)
+        may_chu = str(b.get("may_chu") or (m_url.group(0) if m_url else "")).strip().rstrip("/")
+        m_ma = re.search(r"\b(HV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b", raw.upper())
+        k = kho()
+        if la_ma_quan_tri(raw):
+            k.set("vai", "trung_tam")
+            k.set("kich_hoat_luc", _iso())
+            if may_chu:
+                k.set("dia_chi_cong", may_chu)
+            return tra({**trang_thai(request), "thong_bao": "Đã mở Coach 1:1 ở chế độ máy trung tâm, tài khoản quản trị %s." % ADMIN_TEN})
+        if not m_ma:
+            return loi("Mã không đúng. Mã học viên có dạng HV-XXXX-XXXX-XXXX.")
+        if not re.match(r"^https?://[A-Za-z0-9.\-\[\]:]+(/.*)?$", may_chu or ""):
+            return loi("Thiếu địa chỉ máy trung tâm (ví dụ https://ten-mien-cua-thay.com).")
+        import socket
+        try:
+            j = await goi_trung_tam("POST", "/tisa-coach/hub/kich-hoat", {"ma": m_ma.group(1), "may": socket.gethostname()[:60]}, token="-", may_chu=may_chu)
+        except Exception as e:  # noqa: BLE001
+            return loi("Không kết nối được máy trung tâm (%s). Kiểm tra lại địa chỉ và mạng." % type(e).__name__, 502)
+        if not j.get("ok"):
+            return loi(j.get("error") or "Máy trung tâm từ chối mã này.", 400)
+        k.set("vai", "hoc_vien")
+        k.set("may_chu", may_chu)
+        k.set("token", j.get("token"))
+        k.set("hv_id", str((j.get("hv") or {}).get("id") or ""))
+        k.set("hv_ten", str((j.get("hv") or {}).get("ten") or ""))
+        k.set("kich_hoat_luc", _iso())
+        k.run("DELETE FROM guong")
+        asyncio.ensure_future(bao_thanh_vien())
+        return tra({**trang_thai(request), "thong_bao": "Đã kích hoạt Coach 1:1 cho %s." % (k.get("hv_ten") or "học viên")})
+
+    @app.post("/tisa-coach/api/tat")
+    async def _tat(request: Request):
+        if not chu(request):
+            return loi("Chỉ chủ máy mới tắt được.", 403)
+        k = kho()
+        for x in ("vai", "token", "may_chu", "hv_id", "hv_ten"):
+            k.set(x, None)
+        k.run("DELETE FROM phien")
+        return tra({**trang_thai(request), "thong_bao": "Đã tắt Coach 1:1 trên máy này. Dữ liệu vẫn giữ, nhập lại mã là dùng tiếp."})
+
+    # ---------- tài khoản phụ (máy học viên, chỉ chủ) ----------
+    async def bao_thanh_vien():
+        try:
+            if kho().vai() == "hoc_vien":
+                await goi_trung_tam("POST", "/tisa-coach/hub/thanh-vien",
+                                    {"ds": [{"dn": p["dn"], "ten": p["ten"], "khoa": p["khoa"]} for p in kho().phu_ds()]}, cho=10)
+        except Exception:  # noqa: BLE001
+            pass
+
+    @app.post("/tisa-coach/api/phu")
+    async def _phu_tao(request: Request):
+        if not chu(request) or kho().vai() != "hoc_vien":
+            return loi("Chỉ tài khoản chủ trên máy học viên mới tạo được tài khoản phụ.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        dn = str(b.get("dn") or "").strip().lower()
+        ten = re.sub(r"\s+", " ", str(b.get("ten") or "")).strip()[:60]
+        mk = str(b.get("mk") or "")
+        if not re.match(r"^[a-z0-9._-]{3,30}$", dn):
+            return loi("Tên đăng nhập 3 đến 30 ký tự: chữ thường không dấu, số, dấu chấm, gạch dưới.")
+        if len(mk) < 6:
+            return loi("Mật khẩu ít nhất 6 ký tự.")
+        if len(kho().phu_ds()) >= 20:
+            return loi("Tối đa 20 tài khoản phụ.")
+        try:
+            p = await asyncio.to_thread(kho().phu_tao, dn, ten or dn, mk)
+        except sqlite3.IntegrityError:
+            return loi("Tên đăng nhập này đã có.")
+        asyncio.ensure_future(bao_thanh_vien())
+        return tra({"ok": True, "phu": p, "ds": kho().phu_ds()})
+
+    @app.post("/tisa-coach/api/phu/{pid}")
+    async def _phu_sua(pid: int, request: Request):
+        if not chu(request) or kho().vai() != "hoc_vien":
+            return loi("Không có quyền.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        if not kho().one("SELECT id FROM phu WHERE id=?", (pid,)):
+            return loi("Không thấy tài khoản.", 404)
+        if b.get("xoa"):
+            kho().phu_xoa(pid)
+        else:
+            if b.get("mk") is not None:
+                if len(str(b.get("mk"))) < 6:
+                    return loi("Mật khẩu ít nhất 6 ký tự.")
+                await asyncio.to_thread(kho().phu_doi_mk, pid, str(b.get("mk")))
+            if b.get("khoa") is not None:
+                kho().run("UPDATE phu SET khoa=? WHERE id=?", (1 if b.get("khoa") else 0, pid))
+                if b.get("khoa"):
+                    kho().run("DELETE FROM phien WHERE phu_id=?", (pid,))
+            if b.get("ten") is not None:
+                kho().run("UPDATE phu SET ten=? WHERE id=?", (re.sub(r"\s+", " ", str(b.get("ten"))).strip()[:60], pid))
+        asyncio.ensure_future(bao_thanh_vien())
+        return tra({"ok": True, "ds": kho().phu_ds()})
+
+    # ---------- bảng của học viên (máy học viên: chuyển tiếp lên trung tâm) ----------
+    @app.api_route("/tisa-coach/api/board/{phan}", methods=["GET", "POST"])
+    async def _board_hv(phan: str, request: Request):
+        ai = nguoi(request)
+        if not ai["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        if kho().vai() != "hoc_vien":
+            return loi("Máy này chưa kích hoạt Coach 1:1 cho học viên.", 403)
+        qs = str(request.url.query or "")
+        body = None
+        if request.method == "POST":
+            try:
+                body = await doc_json(request)
+            except ValueError as e:
+                return loi(str(e), 413)
+            body["by"] = ("phu:" + str(ai.get("dn") or "")) if ai["loai"] == "phu" else "chu"
+        try:
+            j = await goi_trung_tam(request.method, "/tisa-coach/hub/board/" + phan + (("?" + qs) if qs else ""), body, cho=25)
+        except Exception as e:  # noqa: BLE001
+            if phan == "sync" and "since=0" in qs and "banSao=0" not in qs:
+                d = kho().guong_doc(kho().get("hv_ten"))
+                if d["items"]:
+                    return tra(d)
+            return loi("Chưa kết nối được máy trung tâm (%s)." % type(e).__name__, 503)
+        st = int(j.pop("_status", 200))
+        if st == 200 and phan == "sync" and j.get("ok"):
+            await asyncio.to_thread(kho().guong_ghi, j.get("items") or [])
+        if st == 200 and phan == "get" and j.get("ok"):
+            await asyncio.to_thread(kho().guong_ghi, j.get("items") or [])
+        if st == 401:
+            st, j = 403, {"ok": False, "error": "Mã của máy này đã bị thu hồi hoặc cấp lại. Hãy xin mã mới và nhập lại trong Cài đặt."}
+        return tra(j, st)
+
+    # ---------- máy trung tâm: đường cho máy học viên gọi (tự kiểm mã thiết bị) ----------
+    def hv_tu_token(request: Request) -> Optional[dict]:
+        if kho().vai() != "trung_tam":
+            return None
+        raw = str(request.headers.get("authorization") or "")
+        tk = raw[7:].strip() if raw[:7].lower() == "bearer " else ""
+        if len(tk) < 20:
+            return None
+        return kho().one("SELECT id,ten,trang_thai FROM hv WHERE token_hash=?", (_bam(tk),))
+
+    _thu_hub: dict = {}
+
+    @app.get("/tisa-coach/hub/ping")
+    async def _hub_ping():
+        return tra({"ok": kho().vai() == "trung_tam", "ten": "TISA Coach 1:1"})
+
+    @app.post("/tisa-coach/hub/kich-hoat")
+    async def _hub_kich_hoat(request: Request):
+        if kho().vai() != "trung_tam":
+            return loi("Địa chỉ này không phải máy trung tâm Coach 1:1.", 404)
+        ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+        now = time.time()
+        ds = [t for t in _thu_hub.get(ip, []) if now - t < 900]
+        if len(ds) >= 12:
+            return loi("Nhập sai quá nhiều lần, thử lại sau 15 phút.", 429)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        ma = chuan_ma(b.get("ma"))
+        r = kho().one("SELECT id,ten,trang_thai FROM hv WHERE ma_hash=?", (_bam(ma),)) if ma else None
+        if not r:
+            ds.append(now)
+            _thu_hub[ip] = ds
+            return loi("Mã không đúng hoặc đã dùng rồi. Nhờ thầy cấp mã mới.", 400)
+        if r["trang_thai"] == "tam_dung":
+            return loi("Chương trình Coach của anh/chị đang tạm dừng.", 403)
+        tk = secrets.token_urlsafe(32)
+        kho().run("UPDATE hv SET token_hash=?, ma_hash=NULL, ma_cho=NULL, may=?, kich_hoat_luc=? WHERE id=?",
+                  (_bam(tk), re.sub(r"[^\w .\-]", "", str(b.get("may") or ""))[:60], _iso(), r["id"]))
+        return tra({"ok": True, "token": tk, "hv": {"id": r["id"], "ten": r["ten"]}})
+
+    @app.api_route("/tisa-coach/hub/board/{phan}", methods=["GET", "POST"])
+    async def _hub_board(phan: str, request: Request):
+        r = hv_tu_token(request)
+        if not r:
+            return loi("Mã thiết bị không hợp lệ.", 401)
+        if r["trang_thai"] == "tam_dung":
+            return loi("Chương trình Coach đang tạm dừng, thầy sẽ mở lại sau.", 403)
+        return await board_xu_ly(request, phan, int(r["id"]), "learner", r["trang_thai"] == "da_xong", r["ten"])
+
+    @app.post("/tisa-coach/hub/thanh-vien")
+    async def _hub_tv(request: Request):
+        r = hv_tu_token(request)
+        if not r:
+            return loi("Mã thiết bị không hợp lệ.", 401)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        ds = [{"dn": _cat(x.get("dn"), 40), "ten": _cat(x.get("ten"), 60), "khoa": 1 if x.get("khoa") else 0}
+              for x in (b.get("ds") or []) if isinstance(x, dict)][:20]
+        kho().run("UPDATE hv SET thanh_vien=?, thay_luc=? WHERE id=?", (json.dumps(ds, ensure_ascii=False), _iso(), r["id"]))
+        return tra({"ok": True})
+
+    async def board_xu_ly(request: Request, phan: str, sid: int, role: str, read_only: bool, ten: str, by: str = ""):
+        q = request.query_params
+        try:
+            if phan == "sync" and request.method == "GET":
+                try:
+                    since = max(0, int(float(q.get("since") or 0)))
+                except ValueError:
+                    since = 0
+                return tra(await asyncio.to_thread(kho().board_sync, sid, since, q.get("ping") == "1", role, read_only, ten))
+            if phan == "get" and request.method == "GET":
+                return tra(await asyncio.to_thread(kho().board_get, sid, [s.strip() for s in str(q.get("keys") or "").split(",")]))
+            if phan == "put" and request.method == "POST":
+                if read_only:
+                    return loi("Chương trình đã kết thúc, bảng chỉ để xem.", 403, readOnly=True)
+                b = await doc_json(request)
+                who = by or (role if role == "admin" else ("learner:" + _cat(b.get("by"), 40) if b.get("by") else "learner"))
+                return tra(await asyncio.to_thread(kho().board_put, sid, b.get("items") if isinstance(b.get("items"), list) else [], who))
+        except ValueError as e:
+            return loi(str(e))
+        return loi("Không tìm thấy.", 404)
+
+    # ---------- máy trung tâm: quản trị (chỉ chủ máy = tieusang) ----------
+    def la_quan_tri(request: Request) -> bool:
+        return kho().vai() == "trung_tam" and chu(request)
+
+    def hv_ra(r: dict) -> dict:
+        d = {k: r.get(k) for k in ("id", "ten", "lien_he", "ghi_chu", "trang_thai", "may", "kich_hoat_luc", "tao_luc", "thay_luc")}
+        d["ma_cho"] = r.get("ma_cho") or ""
+        d["da_noi"] = bool(r.get("token_hash"))
+        try:
+            d["thanh_vien"] = json.loads(r.get("thanh_vien") or "[]")
+        except Exception:  # noqa: BLE001
+            d["thanh_vien"] = []
+        d.update(kho().board_dem(int(r["id"])))
+        return d
+
+    @app.get("/tisa-coach/api/admin/hv")
+    async def _ad_ds(request: Request):
+        if not la_quan_tri(request):
+            return loi("Chỉ tài khoản quản trị trên máy trung tâm.", 403)
+        rows = await asyncio.to_thread(kho().q, "SELECT * FROM hv ORDER BY id DESC")
+        return tra({"ok": True, "hv": [hv_ra(r) for r in rows], "quan_tri": ADMIN_TEN, "dia_chi": kho().get("dia_chi_cong")})
+
+    @app.post("/tisa-coach/api/admin/hv")
+    async def _ad_tao(request: Request):
+        if not la_quan_tri(request):
+            return loi("Chỉ tài khoản quản trị trên máy trung tâm.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        ten = re.sub(r"\s+", " ", str(b.get("ten") or "")).strip()[:80]
+        if not ten:
+            return loi("Cần tên học viên.")
+        ma = tao_ma_hv()
+        kho().run("INSERT INTO hv(ten,lien_he,ghi_chu,trang_thai,ma_cho,ma_hash,tao_luc) VALUES(?,?,?,?,?,?,?)",
+                  (ten, _cat(b.get("lien_he"), 120), _cat(b.get("ghi_chu"), 2000), "dang_hoc", ma, _bam(chuan_ma(ma)), _iso()))
+        r = kho().one("SELECT * FROM hv WHERE ma_cho=?", (ma,))
+        return tra({"ok": True, "hv": hv_ra(r)})
+
+    @app.post("/tisa-coach/api/admin/dia-chi")
+    async def _ad_dc(request: Request):
+        if not la_quan_tri(request):
+            return loi("Không có quyền.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        dc = str(b.get("dia_chi") or "").strip().rstrip("/")
+        if dc and not re.match(r"^https?://[A-Za-z0-9.\-\[\]:]+$", dc):
+            return loi("Địa chỉ dạng https://ten-mien.com (không có đường dẫn phía sau).")
+        kho().set("dia_chi_cong", dc or None)
+        return tra({"ok": True, "dia_chi": dc})
+
+    @app.post("/tisa-coach/api/admin/hv/{sid}")
+    async def _ad_sua(sid: int, request: Request):
+        if not la_quan_tri(request):
+            return loi("Không có quyền.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        r = kho().one("SELECT * FROM hv WHERE id=?", (sid,))
+        if not r:
+            return loi("Không thấy học viên.", 404)
+        if b.get("xoa"):
+            kho().run("DELETE FROM board WHERE sid=?", (sid,))
+            kho().run("DELETE FROM board_meta WHERE sid=?", (sid,))
+            kho().run("DELETE FROM hv WHERE id=?", (sid,))
+            return tra({"ok": True, "xoa": True})
+        if b.get("ma_moi"):
+            ma = tao_ma_hv()
+            kho().run("UPDATE hv SET ma_cho=?, ma_hash=?, token_hash=NULL, may='' WHERE id=?", (ma, _bam(chuan_ma(ma)), sid))
+        for f, n in (("ten", 80), ("lien_he", 120), ("ghi_chu", 2000)):
+            if b.get(f) is not None:
+                v = re.sub(r"\s+", " ", str(b.get(f))).strip()[:n] if f != "ghi_chu" else str(b.get(f))[:n]
+                if f == "ten" and not v:
+                    return loi("Tên không được trống.")
+                kho().run("UPDATE hv SET %s=? WHERE id=?" % f, (v, sid))
+        if b.get("trang_thai") in ("dang_hoc", "tam_dung", "da_xong"):
+            kho().run("UPDATE hv SET trang_thai=? WHERE id=?", (b.get("trang_thai"), sid))
+        return tra({"ok": True, "hv": hv_ra(kho().one("SELECT * FROM hv WHERE id=?", (sid,)))})
+
+    @app.api_route("/tisa-coach/api/admin/hv/{sid}/board/{phan}", methods=["GET", "POST"])
+    async def _ad_board(sid: int, phan: str, request: Request):
+        if not la_quan_tri(request):
+            return loi("Chỉ tài khoản quản trị trên máy trung tâm.", 403 if nguoi(request)["loai"] else 401)
+        r = kho().one("SELECT id,ten FROM hv WHERE id=?", (sid,))
+        if not r:
+            return loi("Không thấy học viên.", 404)
+        return await board_xu_ly(request, phan, sid, "admin", False, r["ten"], by="admin")
+
+    # ---------- hỏi AI theo ô ----------
+    @app.post("/tisa-coach/api/hoi")
+    async def _hoi(request: Request):
+        if not nguoi(request)["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        if not da_kich_hoat():
+            return loi("Coach 1:1 chưa kích hoạt.", 403)
+        if _ask is None:
+            return loi("AI của máy này chưa sẵn sàng.", 503)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        kieu, cau = dung_cau_hoi(b)
+        try:
+            async with _sem:
+                tl = await _ask(HE_THONG_AI, cau)
+        except Exception as e:  # noqa: BLE001
+            msg = str(e)
+            if "signed out" in msg:
+                return loi("AI của TISA BOT đang đăng xuất. Chủ máy vào trang Model đăng nhập lại.", 503)
+            if "not ready" in msg:
+                return loi("AI của TISA BOT chưa sẵn sàng. Chủ máy kiểm tra trang Model.", 503)
+            return loi("AI chưa trả lời được (%s). Thử lại sau ít phút." % type(e).__name__, 502)
+        tl = str(tl or "").strip().replace("\u2014", ",")
+        d = {"ok": True, "kieu": kieu, "tra_loi": tl}
+        if kieu == "be_nho":
+            d["muc"] = tach_danh_sach(tl)
+        return tra(d)
