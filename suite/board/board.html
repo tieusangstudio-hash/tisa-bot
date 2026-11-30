@@ -5372,7 +5372,7 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
       if(!arr.length)return '<p class="sub chat-empty">Chưa có tin nào. Anh nhắn điều muốn đổi hoặc làm thêm, nhân sự sẽ làm theo và báo lại ở đây.</p>';
       var h=arr.map(function(m){var me=m.from==='chu';var who=me?'chu':canonId(m.from);
         var t=m.created?hm(new Date(m.created)):'';
-        var st=me?(m.status==='moi'?(m.lanLai?'Đang gửi lại…':'Đang chuyển…'):m.status==='dang-xu-ly'?((Date.now()-new Date(m.sentAt||m.created||Date.now()).getTime()>180000)?'Chưa thấy trả lời, hệ thống tự gửi lại':shortName(m.to||to)+' đang xử lý…'):m.status==='loi'?'Chưa gửi được, anh nhắn lại giúp em':m.status==='da-tra-loi'?'Đã trả lời':''):'';
+        var st=me?(m.status==='moi'?(m.lanLai?'Đang gửi lại…':'Đang chuyển…'):m.status==='dang-xu-ly'?tinCho(m,shortName(m.to||to),'đang xử lý…'):m.status==='loi'?'Chưa gửi được, anh nhắn lại giúp em':m.status==='da-tra-loi'?(m.gopVao?'Đã gộp, trả lời chung ở tin sau':'Đã trả lời'):''):'';
         return '<div class="cm'+(me?' me':'')+'">'+(me?'':'<span class="av sm" style="--rc:'+roomColor(who)+'">'+(ICON[who]||ICON.crown)+'</span>')+
           '<div class="cb"><div class="cw">'+esc(me?'Anh':agentName(who))+(m.kind==='lam-giup'&&me?' · nhờ làm giúp':'')+'<time>'+esc(t)+'</time></div>'+(m.text?'<div class="ct doc">'+md(m.text)+'</div>':'')+imgs(m)+(m.tmpFiles?'<div class="sub" style="margin:4px 0 0">Đang tải '+m.tmpFiles+' tệp lên…</div>':Media.sent(m.files,{key:'msg-f-'+m.id,max:12}))+(me?'':cpCard(m))+(st?'<div class="cmst">'+esc(st)+'</div>':'')+'</div></div>';}).join('');
       if(pending(arr))h+='<div class="cm typing"><span class="av sm" style="--rc:'+roomColor(to)+'">'+(ICON[to]||ICON.crown)+'</span><div class="cb"><div class="cw">'+esc(agentName(to))+'</div><div class="dots"><i></i><i></i><i></i></div></div></div>';
@@ -5479,7 +5479,7 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
       var h='',lastDay='';
       arr.forEach(function(m){var me=m.from==='chu',who=me?'chu':canonId(m.from),d=dayOf(m.created);
         if(d&&d!==lastDay){lastDay=d;h+='<div class="dm-day"><span>'+esc(d===ymd(new Date())?'Hôm nay':fmtDate(d))+'</span></div>';}
-        var st=me?(m.status==='moi'?'Đang chuyển…':m.status==='dang-xu-ly'?'Đã xem, đang trả lời…':m.status==='loi'?'Chưa gửi được, anh nhắn lại giúp em':m.status==='da-tra-loi'?'Đã trả lời':''):'';
+        var st=me?(m.status==='moi'?'Đang chuyển…':m.status==='dang-xu-ly'?tinCho(m,'','Đã xem, đang trả lời…'):m.status==='loi'?'Chưa gửi được, anh nhắn lại giúp em':m.status==='da-tra-loi'?(m.gopVao?'Đã gộp, trả lời chung ở tin sau':'Đã trả lời'):''):'';
         h+='<div class="cm'+(me?' me':'')+'">'+(me?'':av(who,'sm'))+'<div class="cb">'+(m.text?'<div class="ct doc">'+md(m.text)+'</div>':'')+imgs(m)+
           (m.tmpFiles?'<div class="sub" style="margin:4px 0 0">Đang tải '+m.tmpFiles+' tệp lên…</div>':Media.sent(m.files,{key:'dm-f-'+m.id,max:12}))+
           (m.kind==='chat-giao'?jobCard(m):'')+(me?'':cp(m))+'<div class="dm-meta">'+esc(m.created?hm(new Date(m.created)):'')+(me&&m.model?' · '+esc(lbl(MODELS,m.model))+', '+esc(lbl(EFFORTS,m.effort).toLowerCase()):'')+(st?' · '+esc(st):'')+'</div></div></div>';});
@@ -5737,6 +5737,10 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
   })();
 
   /* ================= Tiến độ cả việc: ai đang làm gì, tới đâu, gần xong chưa ================= */
+  /* Tin đang chờ: nhân sự còn bận lượt trước thì nói rõ xếp hàng; chỉ báo tự gửi lại khi quá 3 phút không còn ai giữ tin */
+  function tinCho(m,ten,dang){var moc=Math.max(new Date(m.sentAt||m.created||Date.now()).getTime(),m.nhip?new Date(m.nhip).getTime():0);
+    if(Date.now()-moc>180000)return 'Chưa thấy trả lời, hệ thống tự gửi lại';
+    if(m.choLuot)return (ten||'Nhân sự')+' đang làm lượt trước, tin này xếp hàng, xong là trả lời ngay';return ten?ten+' '+dang:dang;}
   function agoText(iso){if(!iso)return '';var s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);if(isNaN(s))return '';
     return s<45?'vừa xong':s<3600?Math.round(s/60)+' phút trước':s<86400?Math.round(s/3600)+' giờ trước':fmtDate(ymd(new Date(iso)));}
   function chuanDoan(s){return String(s||'').toLowerCase().replace(/[\s*_`#>\-•]+/g,' ').trim();}

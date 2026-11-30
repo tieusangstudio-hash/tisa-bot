@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.35] - 2026-11-30
+### Sửa lỗi
+- **Bộ TISA V3.84:** Nhắn nhân sự trong khung trao đổi của việc lúc nhân sự còn bận làm lệnh trước (ví dụ Mỹ đang quét Facebook, TikTok gần 10 phút) thì tin hiện rõ "đang làm lượt trước, tin này xếp hàng, xong là trả lời ngay" thay vì "đang xử lý…" mãi không thấy gì. Anh nhắn liền nhiều tin trong lúc chờ thì nhân sự gộp lại làm một lượt, trả lời chung, không làm lại cùng một việc nhiều lần. Hệ thống không còn tưởng tin bị mất mà tự gửi lại sau 6 phút (trước đây có thể làm một việc hai lần).
+
 ## [0.631.34] - 2026-11-28
 ### Sửa lỗi
 - **Bộ TISA V3.83:** Kết quả Giao dự án không còn trơ tiêu đề. Từ V3.73 bảng tự xóa mọi dòng trùng với phần trước, nên phần Tâm tổng hợp (vốn phải nhắc lại ý của Mỹ, của các bạn khác) bị xóa sạch nội dung, chỉ còn "Kết luận nhanh", "Bảng đối thủ"… trống trơn. Giờ phần tổng hợp giữ nguyên; phần khác chỉ bỏ dòng chép lại khi số đó ít, bỏ trùng mà mất quá nửa thì giữ bản gốc. Khối `type: source / status: unprocessed` đầu bài cũng được ẩn đi. Việc đã làm trước bản này thì bấm **Yêu cầu sửa lại** để đội viết lại.

@@ -1613,6 +1613,9 @@ def giam_sat_tin():
         t = _ts(m.get('sentAt') or m.get('created'))
         if not t or now - t < TIN_KET_PHUT * 60:
             continue
+        nh = _ts(m.get('nhip'))
+        if nh and now - nh < 180:
+            continue            # đường chat nhanh còn giữ tin này (đang làm hoặc chờ nhân sự xong lượt trước): không gửi lại
         if now - t > 6 * 3600:  # tin đã quá cũ: không gửi lại để khỏi làm lại việc xưa, chỉ đánh dấu
             board('PATCH', '/api/db/messages/' + mq, {'status': 'loi', 'note': 'Tin quá cũ, hệ thống không tự gửi lại. Anh nhắn lại nếu còn cần.'})
             continue

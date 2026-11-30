@@ -40,6 +40,7 @@ class ChatSync:
         self.bang, self.py, self.stop, self.log = str(bang_path), str(py), stop, log
         self.state_path = Path(data_dir) / "chat-sync.json"
         self.locks, self.busy, self.guard = {}, set(), threading.Lock()
+        self.cho = {}      # tin đang xếp hàng chờ từng nhân sự (nhân sự còn bận lượt trước)
         self.chat_at = {}
         self.seen = self._load()
 
@@ -136,11 +137,50 @@ class ChatSync:
         cmds = ['"%s" "%s" tai %s "<đường dẫn>/%s"' % (self.py, self.bang, x.get("id"), x.get("name") or x.get("id")) for x in (imgs + files)[:12]]
         return text + ("\n\nChủ gửi kèm %d ảnh, %d tệp. Tải về bằng:\n%s" % (len(imgs), len(files), "\n".join(cmds)) if cmds else "")
 
+    def _nhip(self, m, trang, xong):
+        """Báo lên bảng tin này còn được giữ (đang chờ lượt hay đang làm) để bảng không tưởng mất mà tự gửi lại, làm một việc hai lần."""
+        xong.wait(4)
+        while not xong.is_set() and not self.stop.is_set():
+            try:
+                self.board("PATCH", "/api/db/messages/" + m["id"], {"nhip": _iso(), "choLuot": bool(trang.get("cho"))})
+            except Exception:       # noqa: BLE001
+                pass
+            xong.wait(60)
+
+    def _gop(self, ds):
+        """Chủ nhắn liền nhiều tin trong lúc nhân sự bận: gộp thành một lượt, trả lời chung, khỏi làm lại cùng một việc nhiều lần."""
+        m = dict(ds[-1])
+        if len(ds) > 1:
+            m["text"] = ("Anh nhắn liền %d tin trong lúc em đang làm lượt trước, xử lý chung một lần:\n" % len(ds) +
+                         "\n".join("%d) %s" % (i + 1, str(x.get("text") or "").strip()) for i, x in enumerate(ds)))
+            m["images"] = [y for x in ds for y in (x.get("images") or [])]
+            m["files"] = [y for x in ds for y in (x.get("files") or [])]
+        return m
+
     def handle(self, m, slug):
-        ma = m.get("to") or "tam"
+        trang, xong = {"cho": slug in self.busy}, threading.Event()
         with self.guard:
             lock = self.locks.setdefault(slug, threading.Lock())
+            self.cho.setdefault(slug, []).append(m)
+        threading.Thread(target=self._nhip, args=(m, trang, xong), daemon=True).start()
+        try:
+            self._handle(m, slug, lock, trang)
+        finally:
+            xong.set()
+
+    def _handle(self, m, slug, lock, trang):
         with lock:
+            trang["cho"] = False
+            with self.guard:
+                ds = self.cho.get(slug) or []
+                if not any(x is m for x in ds):
+                    return      # tin này đã được gộp vào lượt vừa rồi
+                khoa = lambda x: (x.get("jobId") or "", str(x.get("part") or ""), x.get("dm") or "")   # noqa: E731
+                gop = [x for x in ds if khoa(x) == khoa(m)]
+                self.cho[slug] = [x for x in ds if khoa(x) != khoa(m)]
+            gop.sort(key=lambda x: str(x.get("created") or ""))
+            m = self._gop(gop)
+            ma = m.get("to") or "tam"
             self.busy.add(slug)
             reply_id, text, sid, base = "", "", "", 0
             try:
@@ -199,6 +239,8 @@ class ChatSync:
                     self.board("PATCH", "/api/db/messages/" + m["id"], {"status": "da-tra-loi", "answeredAt": _iso()})
                 else:
                     self.board("POST", "/api/v1/tin/tra-loi", {"replyTo": m["id"], "from": ma, "text": answer[:60000]})
+                for x in gop[:-1]:
+                    self.board("PATCH", "/api/db/messages/" + x["id"], {"status": "da-tra-loi", "answeredAt": _iso(), "gopVao": m["id"], "choLuot": False})
                 # Tin vừa đi qua đường này đã có trên bảng: đánh dấu đã thấy để không chép lại.
                 sid = self.session_of(slug)
                 ids = [x.get("id") for x in self.messages(sid, 10) if isinstance(x.get("id"), int)] if sid else []
