@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.40] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.89: bài mẫu hoàn chỉnh cả 10 chặng.** Ở 3 học viên mẫu có nút "📘 Xem bài hoàn chỉnh 10 chặng": bật bản đã làm xong và đã qua hết lộ trình, gồm chân dung khách hàng, kênh và phễu 0 đồng/trả phí có phép tính, bộ nhận diện thương hiệu, leadpage, kịch bản CRM và Zalo, chiến dịch quảng cáo, báo cáo 4 tuần. Nội dung do AI thật viết theo đúng từng doanh nghiệp mẫu, để học viên hình dung làm xong sẽ ra sao. Nút "Bài mẫu đang làm dở" đưa về bản chờ duyệt chặng 3, "Làm lại từ chặng 1" xóa sạch để thử.
+### Cải thiện
+- Bài làm các chặng 4 đến 10 hiện dạng đẹp (tiêu đề, gạch đầu dòng) thay vì chữ thô; bấm "Sửa bài làm" để sửa.
+
 ## [0.631.39] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.88: sơ đồ Coach 1:1 xem toàn màn hình.** Ở tab "Sơ đồ" có nút "⛶ Toàn màn hình": ẩn thanh tiêu đề và thanh số liệu để sơ đồ chiếm hết màn hình, xem và ghi chú cho tiện. Bấm "✕ Thoát toàn màn hình" (hoặc phím Esc) để quay lại.

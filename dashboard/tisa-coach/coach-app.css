@@ -144,6 +144,8 @@ a{color:var(--tim)}
 /* báo cáo xem trước */
 .bc-khung{border:1px solid var(--vien);border-radius:16px;overflow:hidden;background:#fff}
 .bai textarea{min-height:260px}
+.bai-xem{font-size:14.5px;line-height:1.6}.bai-xem p{margin:0 0 8px}.bai-xem ul{margin:0 0 10px;padding-left:20px}.bai-xem li{margin-bottom:3px}
+.bai-xem b{color:#2a1d63}
 /* trợ lý */
 .tl-dau{padding:12px 14px;border-bottom:1px solid var(--vien);display:flex;gap:10px;align-items:center}
 .tl-av{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--tim),#b18cff);color:#fff;display:grid;place-items:center;font-size:19px;flex:0 0 auto}

@@ -990,7 +990,8 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
 
     @app.post("/tisa-coach/api/admin/hv/{sid}/mau")
     async def _ad_mau_lai(sid: int, request: Request):
-        """Học viên mẫu: làm lại từ chặng 1 (xóa sạch bài) hoặc khôi phục bài mẫu ban đầu, để thầy thử quy trình nhiều lần."""
+        """Học viên mẫu: làm lại từ chặng 1 (xóa sạch bài), khôi phục bài mẫu ban đầu (chờ duyệt chặng 3),
+        hoặc bật bài HOÀN CHỈNH cả 10 chặng (day_du) để học viên thấy làm xong lộ trình sẽ ra sao."""
         if not la_quan_tri(request):
             return loi("Không có quyền.", 403)
         r = kho().one("SELECT id,ten,ghi_chu FROM hv WHERE id=?", (sid,))
@@ -1005,6 +1006,10 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             goc = next((m for m in ds_mau() if m.get("ten") == r["ten"]), None)
             if goc is None:
                 return loi("Không thấy bài mẫu gốc của học viên này.", 404)
+            if b.get("day_du"):
+                if not goc.get("day_du"):
+                    return loi("Bài mẫu này chưa có bản hoàn chỉnh.", 404)
+                goc = {**goc, **goc["day_du"]}
         now, items = time.time(), []
         for k in HS_KEYS:
             cur = kho().one("SELECT seq FROM board WHERE sid=? AND k=?", (sid, k))

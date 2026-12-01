@@ -362,8 +362,10 @@
     var sua = suaDuoc(n), c = DL.CHANG[n - 1];
     return '<div class="the"><h3>Công cụ của chặng</h3><p class="goi-y">Công cụ AI chuyên sâu của chặng này (quét thị trường bằng Apify, tạo cộng sự trong Đội Quân AI…) đang được hoàn thiện. Trong lúc chờ, anh/chị làm bài ở ô dưới và hỏi Trợ lý Coach bên phải: trợ lý đã đọc hồ sơ, bảng tài chính và báo cáo chẩn đoán của anh/chị.</p>' +
       (sua && !ADMIN ? '<div class="hanh-dong"><button class="ca-btn vien" data-hoi="Hướng dẫn em làm chặng ' + n + " (" + esc(c.ten) + ') theo đúng doanh nghiệp của em: cần làm những bước nào, đầu ra là gì?">✨ Hướng dẫn em làm chặng này</button></div>' : "") + "</div>" +
-      '<div class="the bai"><h3>Bài làm chặng ' + n + '</h3><textarea data-f="bai.' + n + '"' + (sua ? "" : " disabled") + ' placeholder="Ghi kết quả, link, con số của chặng này…">' + esc(F("bai." + n)) + "</textarea></div>";
+      (F("bai." + n).trim() && !SUA_BAI[n] ? '<div class="the"><h3>Bài làm chặng ' + n + (sua ? '<span class="dem"><button class="ai-nho" data-sua-bai="' + n + '">✏️ Sửa bài làm</button></span>' : "") + '</h3><div class="bai-xem">' + md(F("bai." + n)) + "</div></div>"
+        : '<div class="the bai"><h3>Bài làm chặng ' + n + (F("bai." + n).trim() ? '<span class="dem"><button class="ai-nho" data-sua-bai="' + n + '">👁 Xem bản đẹp</button></span>' : "") + '</h3><textarea data-f="bai.' + n + '"' + (sua ? "" : " disabled") + ' placeholder="Ghi kết quả, link, con số của chặng này…">' + esc(F("bai." + n)) + "</textarea></div>");
   }
+  var SUA_BAI = {};
   function veChan(n) {
     var st = trangThai(), s = st[n], d = s.d || {};
     if (ADMIN) {
@@ -386,6 +388,8 @@
   function md(t) {
     var dong = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n/), out = [], ul = false;
     dong.forEach(function (l) {
+      var hh = l.match(/^\s*#{1,4}\s+(.*)/);
+      if (hh) { if (ul) { out.push("</ul>"); ul = false; } out.push("<p><b>" + hh[1] + "</b></p>"); return; }
       var m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
       if (m) { if (!ul) { out.push("<ul>"); ul = true; } out.push("<li>" + m[1] + "</li>"); return; }
       if (ul) { out.push("</ul>"); ul = false; }
@@ -536,6 +540,7 @@
       if (lam === "soat-tc") { if (ADMIN) { toast("Học viên bấm nút này để hỏi trợ lý."); return; } gui("Soát giúp em bảng mục tiêu tài chính.", "soat_tc"); return; }
       if (lam === "dien-cam-ket") { camKetTheoBang(); return; }
       if (b.dataset.duyet) { duyet(b.dataset.duyet); return; }
+      if (b.dataset.suaBai) { var nn = +b.dataset.suaBai; SUA_BAI[nn] = !SUA_BAI[nn]; veBai(); return; }
       if (b.dataset.hoi) { gui(b.dataset.hoi, "chat"); return; }
       if (b.dataset.aiCau) {
         var q = DL.CAU_HOI.filter(function (x) { return x.id === b.dataset.aiCau; })[0];
@@ -575,12 +580,14 @@
     el.innerHTML = (thu ? "👁 <span>Thầy đang xem <b>giao diện học viên</b> của bài mẫu. Mọi thứ giống hệt học viên thấy: làm bài, hỏi trợ lý, phỏng vấn, nộp chặng.</span>"
       : "🧪 <span><b>Học viên mẫu.</b> Chuyển sang giao diện học viên để thử làm bài như học viên thật.</span>") +
       '<span class="sp"></span><a class="ca-btn nho ' + (thu ? "" : "chinh") + '" href="/tisa-coach/?hv=' + id + (thu ? "" : "&xem=hv") + '">' + (thu ? "← Về giao diện thầy (duyệt chặng)" : "👁 Xem như học viên") + "</a>" +
-      '<button class="ca-btn nho" data-mau="tu_dau">Làm lại từ chặng 1</button><button class="ca-btn nho" data-mau="khoi_phuc">Khôi phục bài mẫu</button>';
+      '<button class="ca-btn nho xanh" data-mau="day_du">📘 Xem bài hoàn chỉnh 10 chặng</button>' +
+      '<button class="ca-btn nho" data-mau="tu_dau">Làm lại từ chặng 1</button><button class="ca-btn nho" data-mau="khoi_phuc">Bài mẫu đang làm dở</button>';
     el.addEventListener("click", function (e) {
       var b = e.target.closest("[data-mau]"); if (!b) return;
-      var tuDau = b.dataset.mau === "tu_dau";
-      if (!confirm(tuDau ? "Xóa sạch bài của học viên mẫu này để thử lại từ chặng 1?" : "Đưa học viên mẫu này về bài mẫu ban đầu (đã làm chặng 2, 3, chờ duyệt chặng 3)?")) return;
-      fetch("/tisa-coach/api/admin/hv/" + id + "/mau", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ tu_dau: tuDau }) })
+      var tuDau = b.dataset.mau === "tu_dau", dayDu = b.dataset.mau === "day_du";
+      if (!confirm(tuDau ? "Xóa sạch bài của học viên mẫu này để thử lại từ chặng 1?" : dayDu ? "Bật bài HOÀN CHỈNH cả 10 chặng (đã qua hết) cho học viên mẫu này? Bài đang làm của mẫu sẽ được thay." :
+        "Đưa học viên mẫu này về bài mẫu đang làm dở (đã làm chặng 2, 3, chờ duyệt chặng 3)?")) return;
+      fetch("/tisa-coach/api/admin/hv/" + id + "/mau", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ tu_dau: tuDau, day_du: dayDu }) })
         .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { toast(j.error || "Chưa làm được.", true); return; } KEYS.forEach(function (k) { BAN[k] = {}; }); location.reload(); });
     });
   }
