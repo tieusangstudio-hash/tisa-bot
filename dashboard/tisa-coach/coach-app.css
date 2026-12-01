@@ -29,6 +29,10 @@ a{color:var(--tim)}
 .ca-btn.nho{padding:4px 9px;font-size:13px;border-radius:8px}
 .ca-btn:disabled{opacity:.5;cursor:not-allowed}
 .ca-tl-mo{display:none}
+/* bài mẫu: thầy chuyển giao diện */
+.ca-thu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:#fff4ea;border-bottom:1px solid #ffd6b8;color:#7a3d0c;font-size:13.5px}
+.ca-thu.hv{background:#e9f7ef;border-color:#bfe6cf;color:#17543a}
+.ca-thu b{font-weight:700}.ca-thu .sp{flex:1}
 /* thanh số liệu */
 .ca-so{display:flex;gap:8px;padding:10px 16px;background:linear-gradient(90deg,#2a1d63,#4b2fb5);color:#fff;overflow-x:auto;flex:0 0 auto;align-items:stretch}
 .ca-so .o{background:rgba(255,255,255,.09);border-radius:12px;padding:6px 12px;min-width:118px;cursor:pointer;border:1px solid rgba(255,255,255,.08)}

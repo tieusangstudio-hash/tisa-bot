@@ -597,11 +597,14 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         if vai == "trung_tam":
             if not hv:
                 return trang_html("quan-ly.html") if ten_trang == "coach.html" else RedirectResponse("/tisa-coach/", status_code=303)
-            r = kho().one("SELECT id,ten FROM hv WHERE id=?", (int(hv),))
+            r = kho().one("SELECT id,ten,ghi_chu FROM hv WHERE id=?", (int(hv),))
             if not r:
                 return RedirectResponse("/tisa-coach/", status_code=303)
-            cfg = {"base": "/tisa-coach/api/admin/hv/%d/board" % r["id"], "scope": "a%d" % r["id"], "admin": True, "hv": r["id"],
-                   "ten": r["ten"], "nguoi": ai, "q": "?hv=%d" % r["id"]}
+            mau = la_mau(r)
+            # Học viên mẫu: thầy chuyển sang đúng giao diện học viên (?xem=hv) để thử làm bài, nộp, hỏi trợ lý.
+            thu = mau and request.query_params.get("xem") == "hv"
+            cfg = {"base": "/tisa-coach/api/admin/hv/%d/board" % r["id"], "scope": "a%d" % r["id"], "admin": not thu, "hv": r["id"],
+                   "ten": r["ten"], "nguoi": ai, "q": "?hv=%d" % r["id"] + ("&xem=hv" if thu else ""), "mau": mau, "thu_hv": thu}
         else:
             cfg = {"base": "/tisa-coach/api/board", "scope": "me", "admin": False, "ten": kho().get("hv_ten"), "nguoi": ai, "q": ""}
         return trang_html(ten_trang, "<script>window.COACH_BOARD=%s;</script>" % json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/"))
@@ -979,6 +982,39 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         r = kho().one("SELECT * FROM hv WHERE ma_cho=?", (ma,))
         return tra({"ok": True, "hv": hv_ra(r)})
 
+    def la_mau(r: Optional[dict]) -> bool:
+        return bool(r) and str(r.get("ghi_chu") or "").startswith("[Mẫu]")
+
+    def ds_mau() -> list:
+        return json.loads((TRANG / "hoc-vien-mau.json").read_text(encoding="utf-8"))
+
+    @app.post("/tisa-coach/api/admin/hv/{sid}/mau")
+    async def _ad_mau_lai(sid: int, request: Request):
+        """Học viên mẫu: làm lại từ chặng 1 (xóa sạch bài) hoặc khôi phục bài mẫu ban đầu, để thầy thử quy trình nhiều lần."""
+        if not la_quan_tri(request):
+            return loi("Không có quyền.", 403)
+        r = kho().one("SELECT id,ten,ghi_chu FROM hv WHERE id=?", (sid,))
+        if not la_mau(r):
+            return loi("Chỉ làm được với học viên mẫu.", 400)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        goc = None
+        if not b.get("tu_dau"):
+            goc = next((m for m in ds_mau() if m.get("ten") == r["ten"]), None)
+            if goc is None:
+                return loi("Không thấy bài mẫu gốc của học viên này.", 404)
+        now, items = time.time(), []
+        for k in HS_KEYS:
+            cur = kho().one("SELECT seq FROM board WHERE sid=? AND k=?", (sid, k))
+            v = json.dumps(_gio_mau(goc[k], now), ensure_ascii=False) if goc and goc.get(k) else None
+            if v is None and not cur:
+                continue
+            items.append({"k": k, "v": v, "base": int(cur["seq"]) if cur else 0})
+        kho().board_put(sid, items, "mau")
+        return tra({"ok": True})
+
     def _gio_mau(x: Any, now: float) -> Any:
         """"@-72h" (thêm "+1" là cộng 1 giây) -> giờ thật dạng ISO giống trình duyệt, để thứ tự nộp/duyệt đúng."""
         if isinstance(x, dict):
@@ -997,7 +1033,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         if not la_quan_tri(request):
             return loi("Chỉ tài khoản quản trị trên máy trung tâm.", 403)
         try:
-            ds = json.loads((TRANG / "hoc-vien-mau.json").read_text(encoding="utf-8"))
+            ds = ds_mau()
         except Exception:  # noqa: BLE001
             return loi("Thiếu bộ học viên mẫu.", 500)
         now, them = time.time(), []

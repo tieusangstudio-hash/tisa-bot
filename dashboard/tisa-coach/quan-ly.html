@@ -124,7 +124,7 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
         '<div class="kv"><span>Sửa lần cuối</span><b>' + luc(h.sua_luc) + '</b><span>Học viên mở bảng</span><b>' + luc(h.hv_mo_luc) + "</b></div>" + tv +
         (h.ghi_chu ? '<div class="tv">' + esc(h.ghi_chu) + "</div>" : "") +
         (h.ma_cho ? '<div class="ma"><div>Mã chờ học viên nhập: <code>' + esc(h.ma_cho) + '</code></div><button class="btn sm" data-a="chep">Chép mã + địa chỉ gửi học viên</button></div>' : "") +
-        '<div class="acts"><a class="btn sm" href="/tisa-coach/?hv=' + h.id + '">Mở lộ trình</a><a class="btn ghost sm" href="/tisa-coach/so-do?hv=' + h.id + '">Sơ đồ</a>' +
+        '<div class="acts"><a class="btn sm" href="/tisa-coach/?hv=' + h.id + '">Mở lộ trình</a>' + (mau ? '<a class="btn ghost sm" href="/tisa-coach/?hv=' + h.id + '&xem=hv">Xem như học viên</a>' : "") + '<a class="btn ghost sm" href="/tisa-coach/so-do?hv=' + h.id + '">Sơ đồ</a>' +
         '<select data-a="tt" title="Trạng thái">' + Object.keys(TT).map(function (k) { return '<option value="' + k + '"' + (k === h.trang_thai ? " selected" : "") + ">" + TT[k][0] + "</option>"; }).join("") + "</select>" +
         '<button class="btn ghost sm" data-a="ma">' + (h.da_noi ? "Cấp mã mới" : "Đổi mã") + '</button><button class="btn ghost sm" data-a="sua">Sửa</button><button class="btn do sm" data-a="xoa">Xóa</button></div></div>';
     }).join("");

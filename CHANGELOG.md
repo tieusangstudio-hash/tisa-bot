@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.38] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.87: thầy xem như học viên ở bài mẫu.** Với 3 học viên mẫu, thầy bấm "👁 Xem như học viên" (trên thẻ ở trang quản lý hoặc thanh trên lộ trình) để thấy đúng giao diện học viên: chặng khóa/mở, làm bài, hỏi trợ lý, phỏng vấn, nộp chặng. Bấm "Về giao diện thầy" để duyệt chặng vừa nộp, rồi chuyển lại xem học viên thấy gì. Có thêm nút "Làm lại từ chặng 1" (xóa sạch bài để thử cả quy trình) và "Khôi phục bài mẫu". Học viên thật không chuyển được, để không ai sửa nhầm bài của học viên.
+
 ## [0.631.37] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.86: Coach 1:1 thành lộ trình 10 chặng.** Mở Coach 1:1 là thấy trang 3 cột: bên trái lộ trình (Giới thiệu, Chẩn đoán doanh nghiệp, Mục tiêu tài chính, Chân dung khách hàng, Marketing đa kênh, Thương hiệu và nội dung, Leadpage, CRM và chăm sóc khách, Chạy quảng cáo, Đo lường), giữa là khu làm bài, bên phải là Trợ lý Coach 1:1. Thanh số liệu trên cùng luôn hiện lợi nhuận mục tiêu, doanh thu cần, số cần bán, đơn mỗi ngày, hòa vốn và tiến độ. Bảng sơ đồ cũ vẫn ở tab "Sơ đồ".

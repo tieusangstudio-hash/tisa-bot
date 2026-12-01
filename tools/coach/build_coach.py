@@ -144,6 +144,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
     <button class="ca-btn ca-tl-mo" id="ca-tl-mo">💬 Trợ lý</button>
     <button class="ca-btn" id="ca-out" hidden></button>
   </header>
+  <div class="ca-thu" id="ca-thu" hidden></div>
   <div class="ca-so" id="ca-so"></div>
   <div class="ca-main" id="ca-main">
     <nav class="ca-lt" id="ca-lt" aria-label="Lộ trình"></nav>

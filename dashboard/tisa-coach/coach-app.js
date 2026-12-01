@@ -548,10 +548,28 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) hoi(); });
   }
 
+  // Học viên mẫu: thầy chuyển qua lại giữa giao diện thầy và giao diện học viên, làm lại hoặc khôi phục bài mẫu.
+  function veThanhMau() {
+    var el = $("ca-thu"), id = CFG.hv, thu = !!CFG.thu_hv;
+    el.hidden = false; el.className = "ca-thu" + (thu ? " hv" : "");
+    el.innerHTML = (thu ? "👁 <span>Thầy đang xem <b>giao diện học viên</b> của bài mẫu. Mọi thứ giống hệt học viên thấy: làm bài, hỏi trợ lý, phỏng vấn, nộp chặng.</span>"
+      : "🧪 <span><b>Học viên mẫu.</b> Chuyển sang giao diện học viên để thử làm bài như học viên thật.</span>") +
+      '<span class="sp"></span><a class="ca-btn nho ' + (thu ? "" : "chinh") + '" href="/tisa-coach/?hv=' + id + (thu ? "" : "&xem=hv") + '">' + (thu ? "← Về giao diện thầy (duyệt chặng)" : "👁 Xem như học viên") + "</a>" +
+      '<button class="ca-btn nho" data-mau="tu_dau">Làm lại từ chặng 1</button><button class="ca-btn nho" data-mau="khoi_phuc">Khôi phục bài mẫu</button>';
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mau]"); if (!b) return;
+      var tuDau = b.dataset.mau === "tu_dau";
+      if (!confirm(tuDau ? "Xóa sạch bài của học viên mẫu này để thử lại từ chặng 1?" : "Đưa học viên mẫu này về bài mẫu ban đầu (đã làm chặng 2, 3, chờ duyệt chặng 3)?")) return;
+      fetch("/tisa-coach/api/admin/hv/" + id + "/mau", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ tu_dau: tuDau }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { toast(j.error || "Chưa làm được.", true); return; } KEYS.forEach(function (k) { BAN[k] = {}; }); location.reload(); });
+    });
+  }
   function batDau() {
     var nm = CFG.ten || "";
     $("ca-title").firstChild.nodeValue = ADMIN ? "Lộ trình của " + (nm || "học viên") : "Coach 1:1" + (nm ? " · " + nm : "");
     document.title = (ADMIN ? "Lộ trình của " + (nm || "học viên") : "Coach 1:1") + " | TISA BOT";
+    if (CFG.mau) veThanhMau();
+    if (CFG.thu_hv) $("ca-back").hidden = false;
     if (ADMIN) { $("ca-back").hidden = false; $("tl-go").hidden = true; $("tl-chip").hidden = true; $("tl-chi").hidden = false; }
     if (NGUOI.loai === "phu") {
       var out = $("ca-out"); out.hidden = false; out.textContent = "⎋ " + (NGUOI.ten || "Đăng xuất");
