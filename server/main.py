@@ -36300,6 +36300,13 @@ try:
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_coach] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
+# Token Apify dùng chung (V3.93): lấy từ phần Kết nối, đặt APIFY_TOKEN cho mọi công cụ AI, không hỏi lại người dùng.
+try:
+    import apify_ket_noi
+    apify_ket_noi.gan(app)
+except Exception as e:      # noqa: BLE001
+    print(f"[apify_ket_noi] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
 
 # ---- Bộ TISA: trang Quảng Cáo, số liệu Facebook / TikTok / Google Ads, chỉ đọc (server/tisa_quang_cao.py) ----
 try:

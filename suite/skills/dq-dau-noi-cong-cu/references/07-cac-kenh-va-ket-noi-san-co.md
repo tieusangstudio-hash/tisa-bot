@@ -125,6 +125,8 @@ Từ 0.438.0 kho gỡ thẻ này; nối Fanpage ở thẻ Messenger là đủ (`
 | **CRM của tôi** | `crm_url` + API key CRM | DỄ | Địa chỉ ở trang Quản lý web, thẻ Web CRM |
 | **Pancake POS, Shopify, TTS Dropship, Webcake, Higgsfield, X, Apify, HeyGen, Bunny** | Theo thẻ trong Store | DỄ đến VỪA | Pancake dán API key (Cấu hình cửa hàng, Ứng dụng & API); Shopify chỉ cần địa chỉ cửa hàng (UCP, chỉ tra cứu); TTS Dropship dán `@publicToken` (sống ~3 ngày) + `@refreshToken` từ Local Storage; Webcake JWT (Node 18+); Higgsfield đăng nhập một chạm (tiêu credit); Apify token Personal API; HeyGen/Bunny khóa lưu bằng `luu_keychain` |
 
+**Apify dùng chung (từ V3.93):** chủ máy kết nối Apify MỘT lần ở trang Kết nối (thẻ Apify, hoặc "Theo dõi Facebook (Apify)"). TISA BOT tự lấy token đó, đặt sẵn biến môi trường `APIFY_TOKEN` cho mọi công cụ AI (apify CLI, kỹ năng apify-ultimate-scraper, nghiên cứu đối thủ) và cho Coach 1:1. Vì vậy KHÔNG hỏi người dùng dán token Apify lần nữa: cần Apify thì dùng luôn `APIFY_TOKEN`; nếu biến này trống thì chỉ nhắc họ kết nối Apify ở trang Kết nối. Không in token ra.
+
 ## 11. Lỗi chung của trang Kết nối (`docs/09`, `docs/17`, `connect_health.py`)
 - Phân loại tự động: `auth` (Hết phiên đăng nhập, có nút Kết nối lại), `install` (gói npx cài dở, chờ ~2 phút rồi Kiểm tra), `spawn` (không khởi động được trình kết nối: thiếu Node/uv/Git), `net`, `unknown`. Vòng kiểm sức khỏe mỗi 600 giây bằng `tools/list` (không gọi tool thật).
 - "Nối được 1 đơn, đơn 2 rớt kết nối" (Pancake): đã sửa 0.52.8.

@@ -922,9 +922,9 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             d["quan_tri"] = ADMIN_TEN
             d["so_hv"] = int((k.one("SELECT COUNT(*) n FROM hv") or {}).get("n") or 0)
             d["dia_chi"] = k.get("dia_chi_cong")
-            d["co_apify"] = bool(k.get("apify_token") or os.getenv("APIFY_TOKEN", "").strip())
+            d["co_apify"] = bool(token_apify())
         elif vai == "hoc_vien":
-            d["co_apify"] = bool(k.get("apify_token") or os.getenv("APIFY_TOKEN", "").strip())
+            d["co_apify"] = bool(token_apify())
             d["hv_ten"] = k.get("hv_ten")
             d["may_chu"] = k.get("may_chu")
             if ai["loai"] == "chu":
@@ -1350,8 +1350,16 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         return await board_xu_ly(request, phan, sid, "admin", False, r["ten"], by="admin")
 
     # ---------- Apify: token của chủ máy, quét bình luận / bài đối thủ ----------
+    def token_ket_noi() -> str:
+        """Token Apify học viên đã kết nối ở phần KẾT NỐI của TISA BOT (apify_ket_noi.py), không hỏi lại."""
+        try:
+            import apify_ket_noi
+            return apify_ket_noi.tim_token()
+        except Exception:  # noqa: BLE001
+            return ""
+
     def token_apify() -> str:
-        return kho().get("apify_token") or os.getenv("APIFY_TOKEN", "").strip()
+        return token_ket_noi() or kho().get("apify_token") or os.getenv("APIFY_TOKEN", "").strip()
 
     @app.post("/tisa-coach/api/apify/token")
     async def _ap_token(request: Request):
@@ -1388,7 +1396,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             return loi("Coach 1:1 chưa kích hoạt.", 403)
         tk = token_apify()
         if not tk:
-            return loi("Máy này chưa gắn token Apify. Chủ máy dán token ở chặng 4 (mục Nguồn dữ liệu).", 400, can_token=True)
+            return loi("TISA BOT trên máy này chưa kết nối Apify. Vào phần Kết nối, kết nối Apify rồi thử lại.", 400, can_token=True)
         try:
             b = await doc_json(request)
         except ValueError as e:

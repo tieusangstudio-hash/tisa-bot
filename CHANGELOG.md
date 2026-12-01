@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.44] - 2026-12-01
+### Cải thiện
+- **Bộ TISA V3.93: Apify kết nối một lần, mọi nơi dùng chung.** Kết nối Apify ở trang Kết nối (thẻ Apify hoặc "Theo dõi Facebook (Apify)") là đủ: Coach 1:1 không còn ô dán token ở chặng 4, 5 mà tự dùng kết nối đó (chưa kết nối thì nhắc vào trang Kết nối, có nút Kiểm tra lại). TISA BOT cũng đặt sẵn biến APIFY_TOKEN cho mọi công cụ AI (apify CLI, kỹ năng quét Apify, nghiên cứu đối thủ...), nên AI không hỏi dán token lần nữa. Chủ máy tự đặt APIFY_TOKEN riêng thì giữ nguyên; gỡ kết nối thì biến cũng được gỡ theo.
+
 ## [0.631.43] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.92: Coach 1:1 đợt 4, chặng 10 và bảng của thầy. Lộ trình 10 chặng đã đủ công cụ.**

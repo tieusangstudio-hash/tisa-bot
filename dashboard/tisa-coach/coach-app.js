@@ -391,11 +391,9 @@
   function X(k) { return (D.hs_main.x || {})[k]; }
   function datX(k, v) { dat("hs_main", "x|" + k, v); }
   function dong(t) { return String(t || "").split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
-  function oApify(sua) {
-    if (AP.co) return '<p class="goi-y" style="margin:0 0 8px">✓ Máy này đã gắn Apify.' + (NGUOI.loai !== "phu" && sua ? ' <button class="ai-nho" data-c45="doi-token">Đổi token</button>' : "") + "</p>";
-    if (NGUOI.loai === "phu") return '<div class="cb vang">Máy này chưa gắn Apify. Nhờ chủ máy (tài khoản chủ) gắn token Apify ở đây.</div>';
-    return '<div class="cb vang" style="margin-bottom:10px"><b>Chưa gắn Apify.</b> Tạo tài khoản miễn phí tại apify.com, vào <b>Settings → API &amp; Integrations</b>, copy <b>Personal API token</b> rồi dán vào ô dưới. Token chỉ lưu trên máy này, dùng tiền trong tài khoản Apify của anh/chị (gói miễn phí có hạn mức mỗi tháng).' +
-      '<div class="hanh-dong" style="margin-top:8px"><input type="password" id="ap-token" placeholder="apify_api_…" style="flex:1;min-width:220px;border:1px solid #e8d9a8;border-radius:10px;padding:7px 10px" autocomplete="off"><button class="ca-btn nho chinh" data-c45="luu-token">Lưu token</button></div></div>';
+  function oApify() { // token Apify lấy từ phần Kết nối của TISA BOT, trang không hỏi token
+    if (AP.co) return '<p class="goi-y" style="margin:0 0 8px">✓ TISA BOT đã kết nối Apify, quét được ngay.</p>';
+    return '<div class="cb vang" style="margin-bottom:10px"><b>TISA BOT chưa kết nối Apify.</b> Vào phần <b>Kết nối</b> của TISA BOT, kết nối Apify theo hướng dẫn của thầy, rồi bấm <button class="ai-nho" data-c45="kiem-apify">Kiểm tra lại</button>. Chưa có Apify vẫn làm được: AI vẽ chân dung dạng giả định.</div>';
   }
   function trangQuet(tho) {
     if (!tho) return "";
@@ -404,7 +402,7 @@
   }
   function veC4() {
     var sua = suaDuoc(4), dis = sua ? "" : " disabled", tho = X("c4_tho"), kq = X("c4");
-    var h = '<div class="the"><h3>1. Nguồn dữ liệu thật (Apify)</h3>' + oApify(sua) +
+    var h = '<div class="the"><h3>1. Nguồn dữ liệu thật (Apify)</h3>' + oApify() +
       '<p class="goi-y">Mỗi dòng một link: bài viết hoặc video có nhiều bình luận (của mình hay của đối thủ), link Google Maps của cửa hàng đối thủ, video YouTube review. Không có link thì gõ từ khóa (ví dụ: serum rau má), máy tìm video TikTok liên quan. Tối đa 6 dòng.</p>' +
       '<textarea rows="4" data-f="c4.nguon"' + dis + ' style="width:100%;border:1px solid #ddd6f3;border-radius:10px;padding:9px 11px" placeholder="https://www.facebook.com/…/posts/…\nhttps://www.tiktok.com/@…/video/…\nhttps://maps.app.goo.gl/…">' + esc(F("c4.nguon")) + "</textarea>" +
       '<div class="hanh-dong" style="margin-top:8px"><label class="goi-y" style="margin:0">Mỗi link lấy <select data-f="c4.so"' + dis + ">" + ["50", "100", "150"].map(function (x) { return "<option" + ((F("c4.so") || "100") === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select> bình luận</label>" +
@@ -449,7 +447,7 @@
         (kn.gia_dinh && kn.gia_dinh.ly_do ? '<p class="goi-y">Số giả định AI chọn: ' + esc(kn.gia_dinh.ly_do) + (sua ? ' <button class="ai-nho" data-c45="dung-gia-dinh">Dùng các số này cho phễu</button>' : "") + "</p>" : "");
     }
     h += "</div>";
-    h += '<div class="the"><h3>2. Đối thủ và thị trường (Apify)</h3>' + oApify(sua) +
+    h += '<div class="the"><h3>2. Đối thủ và thị trường (Apify)</h3>' + oApify() +
       '<p class="goi-y">Mỗi dòng một link fanpage hoặc kênh TikTok của đối thủ, hoặc từ khóa ngành (ví dụ: đầm linen công sở). Máy lấy các bài, video gần đây kèm view, like, bình luận để xem nội dung nào đang hút.</p>' +
       '<textarea rows="3" data-f="c5.nguon_dt"' + dis + ' style="width:100%;border:1px solid #ddd6f3;border-radius:10px;padding:9px 11px" placeholder="https://www.facebook.com/trang-doi-thu\nhttps://www.tiktok.com/@kenh-doi-thu\nđầm linen công sở">' + esc(F("c5.nguon_dt")) + "</textarea>" +
       '<div class="hanh-dong" style="margin-top:8px"><button class="ca-btn chinh" data-c45="quet-5"' + (sua && AP.co ? "" : " disabled") + ">🔎 Quét đối thủ</button>" + (AP.dang === "quet-5" ? '<span class="dang-cho">Apify đang quét…</span>' : "") +
@@ -489,12 +487,10 @@
   }
   function viecC45(viec, nut) {
     if (viecC69(viec, nut)) return;
-    if (viec === "luu-token" || viec === "doi-token") {
-      if (viec === "doi-token") { AP.co = false; veBai(); return; }
-      var tk = ($("ap-token") || {}).value || ""; if (!tk.trim()) { toast("Dán token Apify vào ô trước.", true); return; }
-      nut.disabled = true;
-      fetch("/tisa-coach/api/apify/token", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: tk.trim() }) })
-        .then(function (r) { return r.json(); }).then(function (j) { nut.disabled = false; if (!j.ok) { toast(j.error || "Chưa lưu được token.", true); return; } AP.co = true; toast("Đã gắn Apify cho máy này."); veBai(); }, function () { nut.disabled = false; toast("Mất kết nối.", true); });
+    if (viec === "kiem-apify") {
+      fetch("/tisa-coach/api/trang-thai", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        AP.co = !!j.co_apify; toast(AP.co ? "Đã thấy kết nối Apify." : "Vẫn chưa thấy kết nối Apify. Kiểm tra lại phần Kết nối (đã bật chưa).", !AP.co); veBai();
+      }, function () { toast("Mất kết nối.", true); });
       return;
     }
     if (viec === "quet-4" || viec === "quet-5") {
