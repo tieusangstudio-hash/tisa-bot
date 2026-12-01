@@ -188,7 +188,59 @@
       ", có " + Math.ceil(o.khach_ngay) + " khách hỏi. Quảng cáo không quá " + hienTien(o.cpa_hoa_von) + " cho mỗi " + don + ".";
   }
 
-  var api = { camKet: camKet, docTien: docTien, docPt: docPt, tinh: tinh, tronSp: tronSp, tomTat: tomTat, hienTien: hienTien, hienSo: hienSo, hienPt: hienPt, chu1: chu1 };
+  // Chặng 5: phễu 0 đồng và phễu trả phí, lấy số đơn cần bán từ bảng tài chính (o = tinh(...)).
+  // v: { pt0: % đơn từ nguồn 0 đồng, view_don: số view ra 1 đơn, view_video: view trung bình 1 video trên 1 kênh,
+  //      so_kenh: số kênh đăng cùng 1 video, cpa: chi phí quảng cáo ra 1 đơn, qc_sp: quảng cáo/sp đã tính trong bảng chặng 3 }
+  var MAC_DINH_NGANH = [
+    [/bán lẻ/i, { view_don: 1000, cpa: 80000 }], [/dịch vụ|spa|phòng khám/i, { view_don: 1500, cpa: 150000 }],
+    [/khóa học|sản phẩm số/i, { view_don: 2000, cpa: 250000 }], [/ăn uống|f&b/i, { view_don: 800, cpa: 40000 }],
+    [/b2b|sỉ|đại lý/i, { view_don: 3000, cpa: 500000 }]];
+  function macDinhPheu(nganh) {
+    var d = { pt0: 50, view_don: 1500, view_video: 1000, so_kenh: 2, cpa: 100000 };
+    MAC_DINH_NGANH.forEach(function (x) { if (x[0].test(nganh || "")) { d.view_don = x[1].view_don; d.cpa = x[1].cpa; } });
+    return d;
+  }
+  function pheu(o, v) {
+    v = v || {};
+    var r = { canh_bao: [] };
+    if (!o || !o.don_can) { r.thieu = true; return r; }
+    var pt0 = docPt(v.pt0); if (pt0 == null) pt0 = 50; pt0 = Math.max(0, Math.min(100, pt0));
+    var viewDon = docTien(v.view_don) || 1500, viewVideo = docTien(v.view_video) || 1000, soKenh = Math.max(1, docPt(v.so_kenh) || 1);
+    var cpa = docTien(v.cpa) || 0, ngay = o.ngay || 30, qcSp = docTien(v.qc_sp) || 0;
+    r.pt0 = pt0; r.view_don = viewDon; r.view_video = viewVideo; r.so_kenh = soKenh; r.cpa = cpa;
+    r.don = o.don_can;
+    r.don0 = Math.round(o.don_can * pt0 / 100);
+    r.donP = o.don_can - r.don0;
+    r.view_can = r.don0 * viewDon;
+    r.view_moi_video = viewVideo * soKenh;
+    r.video_thang = r.don0 ? Math.ceil(r.view_can / r.view_moi_video) : 0;
+    r.video_ngay = r.video_thang / ngay;
+    r.ngan_sach = r.donP * cpa;
+    r.ns_ngay = r.ngan_sach / ngay;
+    r.gia_don = o.gia * o.sp_don;
+    r.roas = cpa > 0 ? r.gia_don / cpa : null;
+    r.con_lai_don = o.cpa_hoa_von - cpa; // tiền còn lại mỗi đơn quảng cáo sau khi trả quảng cáo (trước chi phí cố định)
+    r.qc_da_tinh = qcSp * o.sp_can;     // tiền quảng cáo bảng chặng 3 đã trừ sẵn
+    r.ln_sau_qc = o.ln_thuc + r.qc_da_tinh - r.ngan_sach;
+    var cb = r.canh_bao;
+    if (cpa && cpa >= o.cpa_hoa_von) cb.push({ muc: "do", t: "Chi phí ra 1 đơn (" + hienTien(cpa) + ") đã bằng hoặc vượt mức tối đa " + hienTien(o.cpa_hoa_von) + ": đơn nào từ quảng cáo cũng lỗ. Giảm CPA, tăng giá trị đơn hoặc dồn sang nguồn 0 đồng." });
+    else if (cpa && r.con_lai_don < o.cpa_hoa_von * 0.3) cb.push({ muc: "vang", t: "Quảng cáo ăn gần hết lãi mỗi đơn (chỉ còn " + hienTien(r.con_lai_don) + "). Nên tăng tỷ lệ đơn 0 đồng hoặc bán thêm để tăng giá trị đơn." });
+    if (r.ln_sau_qc < o.ln - 1) cb.push({ muc: "vang", t: "Bảng chặng 3 chưa tính đủ quảng cáo: trả " + hienTien(r.ngan_sach) + "/tháng thì lợi nhuận chỉ còn khoảng " + hienTien(r.ln_sau_qc) + " (mục tiêu " + hienTien(o.ln) + "). Tăng đơn 0 đồng hoặc ghi quảng cáo mỗi sản phẩm vào chặng 3." });
+    if (r.video_ngay > 10) cb.push({ muc: "vang", t: "Cần khoảng " + chu1(r.video_ngay) + " video mỗi ngày: quá sức tự làm. Đăng 1 video lên nhiều kênh, làm series, và giao cộng sự AI làm video ở chặng 6." });
+    if (!cb.length) cb.push({ muc: "xanh", t: "Phễu cân đối: lượng video và ngân sách nằm trong sức làm. Chốt con số mỗi ngày bên dưới." });
+    return r;
+  }
+  function tomTatPheu(r) {
+    if (!r || r.thieu) return "";
+    return [
+      "Tổng đơn cần/tháng: " + hienSo(r.don) + ", trong đó " + chu1(r.pt0) + "% từ nguồn 0 đồng (" + hienSo(r.don0) + " đơn) và " + hienSo(r.donP) + " đơn từ quảng cáo",
+      "Phễu 0 đồng: " + hienSo(r.view_don) + " view ra 1 đơn, cần " + hienSo(r.view_can) + " view/tháng; mỗi video " + hienSo(r.view_video) + " view x " + chu1(r.so_kenh) + " kênh, nên cần " + hienSo(r.video_thang) + " video/tháng (" + chu1(r.video_ngay) + "/ngày)",
+      "Phễu trả phí: " + hienTien(r.cpa) + " ra 1 đơn, ngân sách " + hienTien(r.ngan_sach) + "/tháng (" + hienTien(r.ns_ngay) + "/ngày), ROAS " + (r.roas ? chu1(r.roas) : "–") + ", còn lại " + hienTien(r.con_lai_don) + " mỗi đơn",
+      "Lợi nhuận ước tính sau quảng cáo: " + hienTien(r.ln_sau_qc)
+    ].join("\n");
+  }
+
+  var api = { pheu: pheu, tomTatPheu: tomTatPheu, macDinhPheu: macDinhPheu, camKet: camKet, docTien: docTien, docPt: docPt, tinh: tinh, tronSp: tronSp, tomTat: tomTat, hienTien: hienTien, hienSo: hienSo, hienPt: hienPt, chu1: chu1 };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.CoachTC = api;
 })(typeof window !== "undefined" ? window : this);

@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.41] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.90: Coach 1:1 đợt 2, chặng 4 và 5.**
+  - **Chặng 4, chân dung khách hàng:** học viên tự gắn token Apify của mình (chỉ lưu trên máy họ), dán link bài viết, video có nhiều bình luận, link Google Maps, video YouTube hoặc gõ từ khóa; bấm "Quét bằng Apify" để lấy bình luận, đánh giá thật. AI vẽ chân dung: nhân vật đại diện, nỗi đau xếp hạng kèm câu nói thật của khách, khao khát, lý do mua và lý do chần chừ, câu hay hỏi, từ khách hay dùng, điểm tiềm năng thị trường, ý tưởng nội dung. Chưa có Apify thì AI vẽ dạng giả định và ghi rõ.
+  - **Chặng 5, marketing đa kênh:** AI đề xuất kênh chính, phụ, thử và các tuyến nội dung có tiêu đề mẫu; quét bài, video của đối thủ (view, like, bình luận) rồi AI phân tích nội dung đang hút, giá thị trường, khoảng trống. Máy tính phễu bằng công thức: kéo tỷ lệ đơn từ nguồn 0 đồng, nhập view ra 1 đơn, view mỗi video, số kênh, chi phí ra 1 đơn, ra ngay số video mỗi ngày, ngân sách quảng cáo mỗi ngày, ROAS, lợi nhuận sau quảng cáo, kèm cảnh báo khi quảng cáo ăn hết lãi.
+  - **Bản đồ tổng tự vẽ:** ở tab Sơ đồ bấm "🗺 Vẽ bản đồ tổng", máy dựng sơ đồ từ toàn bộ bài làm (lợi nhuận, doanh thu, chi phí, chẩn đoán, khách hàng, kênh, phễu, các chặng sau) và mở luôn; sơ đồ cũ vẫn giữ.
+  - Bài mẫu hoàn chỉnh của 3 học viên mẫu có thêm chân dung, đối thủ, kênh và số phễu do AI thật làm.
+
 ## [0.631.40] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.89: bài mẫu hoàn chỉnh cả 10 chặng.** Ở 3 học viên mẫu có nút "📘 Xem bài hoàn chỉnh 10 chặng": bật bản đã làm xong và đã qua hết lộ trình, gồm chân dung khách hàng, kênh và phễu 0 đồng/trả phí có phép tính, bộ nhận diện thương hiệu, leadpage, kịch bản CRM và Zalo, chiến dịch quảng cáo, báo cáo 4 tuần. Nội dung do AI thật viết theo đúng từng doanh nghiệp mẫu, để học viên hình dung làm xong sẽ ra sao. Nút "Bài mẫu đang làm dở" đưa về bản chờ duyệt chặng 3, "Làm lại từ chặng 1" xóa sạch để thử.

@@ -437,7 +437,7 @@ Nguyên tắc:
 
 MANG_CHAM = ["Sản phẩm và giá", "Tài chính và lợi nhuận", "Khách hàng và thị trường", "Marketing và thu hút khách",
              "Bán hàng và chốt đơn", "Chăm sóc và giữ chân khách", "Nhân sự và vận hành", "Hệ thống, công nghệ và AI"]
-KIEU_COACH = ("chat", "phong_van", "bao_cao", "soat_tc")
+KIEU_COACH = ("chat", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh")
 
 
 def dung_cau_coach(b: dict) -> tuple:
@@ -474,6 +474,34 @@ def dung_cau_coach(b: dict) -> tuple:
                  '"he_thong": [{"ten": "tên hệ thống", "lam_gi": "làm gì, 1 đến 2 câu", "tac_dong": "Tăng doanh thu|Giảm chi phí|Tiết kiệm thời gian", "chang": 7, "uu_tien": 1}], '
                  '"ke_hoach_90": [{"moc": "Tháng 1", "trong_tam": "...", "viec": ["..."]}, {"moc": "Tháng 2", ...}, {"moc": "Tháng 3", ...}], '
                  '"chi_so": ["4 đến 6 chỉ số theo dõi hằng tuần"], "cau_hoi_coach": ["3 đến 5 câu thầy nên đào sâu trong buổi coach"]}')
+    elif kieu == "chan_dung":
+        dl = _cat(b.get("du_lieu"), 45000)
+        p.append(("DỮ LIỆU THẬT TỪ THỊ TRƯỜNG (bình luận, đánh giá quét bằng Apify, mỗi dòng một ý kiến):\n" + dl) if dl else
+                 "CHƯA CÓ DỮ LIỆU QUÉT: dựa vào hồ sơ và hiểu biết thị trường Việt Nam, đánh dấu rõ đây là giả định cần kiểm chứng.")
+        p.append("VIỆC: Vẽ CHÂN DUNG KHÁCH HÀNG cho doanh nghiệp này. Nỗi đau và khao khát phải lấy từ dữ liệu thật nếu có, "
+                 "kèm câu trích nguyên văn ngắn (giữ đúng lời khách, sửa lỗi chính tả nhẹ, bỏ tên người). Xếp hạng theo mức độ và tần suất. "
+                 + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"nhan_vat": {"ten": "tên gọi nhân vật đại diện", "tuoi": "", "nghe": "", "thu_nhap": "", "song_o": "", "hay_xem": "kênh, nhóm, kiểu nội dung hay xem", "mot_ngay": "1 câu về một ngày của họ"}, '
+                 '"noi_dau": [{"y": "nỗi đau", "muc": 9, "trich": ["câu khách nói"]}], "khao_khat": [{"y": "", "trich": [""]}], '
+                 '"ly_do_mua": [""], "ly_do_chan_chu": [""], "cau_hoi_hay_gap": [""], "tu_khoa": ["từ khách hay dùng"], '
+                 '"tiem_nang": {"diem": 70, "nhan_xet": "quy mô, mức quan tâm, cạnh tranh"}, "goi_y_noi_dung": ["ý tưởng bài/video đánh vào nỗi đau"], "nguon": "that hoặc gia_dinh"}. '
+                 "noi_dau 5 đến 7 ý, khao_khat 4 đến 6 ý, mỗi ý tối đa 2 câu trích.")
+    elif kieu == "doi_thu":
+        dl = _cat(b.get("du_lieu"), 45000)
+        p.append(("BÀI ĐĂNG, VIDEO CỦA ĐỐI THỦ VÀ THỊ TRƯỜNG (quét bằng Apify, kèm view, like, bình luận, chia sẻ):\n" + dl) if dl else "CHƯA CÓ DỮ LIỆU QUÉT.")
+        p.append("VIỆC: Phân tích đối thủ và thị trường từ dữ liệu trên (và đối thủ học viên đã kể trong hồ sơ). Chỉ ra nội dung nào đang hút "
+                 "(dựa vào số view, tương tác), vì sao hút, giá và cách bán của đối thủ nếu thấy trong bài, mức quan tâm của thị trường, khoảng trống "
+                 "học viên có thể chiếm." + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"tong_quan": "3 câu", "doi_thu": [{"ten": "", "diem_manh": "", "diem_yeu": "", "noi_dung_hut": ""}], '
+                 '"bai_hut": [{"y": "kiểu nội dung", "vi_sao": "", "so": "số view/tương tác minh chứng"}], "gia_thi_truong": "", '
+                 '"muc_quan_tam": "", "khoang_trong": [""], "goi_y": ["việc nên làm ngay"]}')
+    elif kieu == "kenh":
+        p.append("VIỆC: Đề xuất HỆ THỐNG MARKETING ĐA KÊNH cho doanh nghiệp này dựa trên chân dung khách hàng, bảng tài chính và đối thủ trong hồ sơ: "
+                 "chọn kênh chính, kênh phụ, kênh thử; 3 đến 4 tuyến nội dung có ví dụ tiêu đề; và các con số giả định hợp ngành để tính phễu "
+                 "(nếu hồ sơ có số thật của học viên thì dùng số thật)." + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"kenh": [{"ten": "Facebook", "vai_tro": "chinh|phu|thu", "vi_sao": "", "tan_suat": "bao nhiêu bài/video mỗi tuần"}], '
+                 '"tuyen": [{"ten": "", "muc_tieu": "", "vi_du": ["tiêu đề 1", "tiêu đề 2", "tiêu đề 3"]}], '
+                 '"gia_dinh": {"view_don": 1000, "view_video": 2000, "so_kenh": 2, "cpa": 90000, "pt0": 50, "ly_do": "vì sao chọn các số này"}}')
     elif kieu == "soat_tc":
         p.append("VIỆC: Nhận xét BẢNG TÀI CHÍNH của học viên, gạch đầu dòng, ngắn: (1) mục tiêu có thực tế so với hiện tại không; "
                  "(2) chi phí nào có thể đang thiếu hoặc vô lý; (3) 3 cách cụ thể để đạt mục tiêu dễ hơn (tăng giá, tăng giá trị đơn, bán thêm, "
@@ -497,6 +525,43 @@ def tach_json(text: str) -> Optional[dict]:
 
 def _ds_chu(x: Any, n: int, dai: int = 400) -> list:
     return [_cat(v, dai) for v in (x if isinstance(x, list) else []) if isinstance(v, (str, int, float)) and str(v).strip()][:n]
+
+
+def _sach(x: Any, sau: int = 0) -> Any:
+    """Cắt gọn JSON AI trả (chuỗi tối đa 600 ký tự, danh sách tối đa 10 mục, sâu tối đa 4 tầng)."""
+    if sau > 4:
+        return None
+    if isinstance(x, str):
+        return _cat(x, 600)
+    if isinstance(x, bool) or x is None:
+        return x
+    if isinstance(x, (int, float)):
+        return x
+    if isinstance(x, list):
+        return [_sach(v, sau + 1) for v in x[:10]]
+    if isinstance(x, dict):
+        return {str(k)[:40]: _sach(v, sau + 1) for k, v in list(x.items())[:20]}
+    return _cat(x, 200)
+
+
+def chuan_ket_qua(kieu: str, j: dict) -> dict:
+    j = _sach(j) or {}
+    if kieu == "kenh":
+        g = j.get("gia_dinh") if isinstance(j.get("gia_dinh"), dict) else {}
+        for k, lo, hi in (("view_don", 50, 100000), ("view_video", 50, 5000000), ("so_kenh", 1, 8), ("cpa", 1000, 50000000), ("pt0", 0, 100)):
+            try:
+                g[k] = max(lo, min(hi, float(g.get(k))))
+            except (TypeError, ValueError):
+                g.pop(k, None)
+        j["gia_dinh"] = g
+    if kieu == "chan_dung":
+        tn = j.get("tiem_nang") if isinstance(j.get("tiem_nang"), dict) else {}
+        try:
+            tn["diem"] = max(0, min(100, int(float(tn.get("diem")))))
+        except (TypeError, ValueError):
+            tn["diem"] = None
+        j["tiem_nang"] = tn
+    return j
 
 
 def chuan_bao_cao(j: dict) -> dict:
@@ -535,6 +600,89 @@ def chuan_bao_cao(j: dict) -> dict:
     return {"tom_tat": _cat(j.get("tom_tat"), 1500), "diem": diem, "diem_manh": _ds_chu(j.get("diem_manh"), 6),
             "thieu_sot": thieu, "tang_doanh_thu": _ds_chu(j.get("tang_doanh_thu"), 6), "giam_chi_phi": _ds_chu(j.get("giam_chi_phi"), 5),
             "he_thong": ht, "ke_hoach_90": kh, "chi_so": _ds_chu(j.get("chi_so"), 8, 200), "cau_hoi_coach": _ds_chu(j.get("cau_hoi_coach"), 6)}
+
+
+# ------------------------------------------------------------------ Apify (chặng 4, 5)
+# Token Apify do CHỦ MÁY tự gắn (học viên dùng token của mình), chỉ lưu trong coach.db của máy đó, không bao giờ trả về trình duyệt.
+APIFY = (os.getenv("TISA_APIFY_URL") or "https://api.apify.com/v2").rstrip("/")  # đổi được để chạy thử với máy giả
+AP_BINH_LUAN = {  # loại -> (actor, hàm dựng input)
+    "fb_bl": ("apify~facebook-comments-scraper", lambda u, n: {"startUrls": [{"url": u}], "resultsLimit": n, "includeNestedComments": False}),
+    "tt_bl": ("clockworks~tiktok-comments-scraper", lambda u, n: {"postURLs": [u], "commentsPerPost": n, "maxRepliesPerComment": 0}),
+    "gg_dg": ("compass~google-maps-reviews-scraper", lambda u, n: {"startUrls": [{"url": u}], "maxReviews": n, "language": "vi", "personalData": False}),
+    "yt_bl": ("streamers~youtube-comments-scraper", lambda u, n: {"startUrls": [{"url": u}], "maxComments": n}),
+}
+AP_BAI = {
+    "fb_bai": ("apify~facebook-posts-scraper", lambda u, n: {"startUrls": [{"url": u}], "resultsLimit": n}),
+    "tt_kenh": ("clockworks~tiktok-scraper", lambda u, n: {"profiles": [u.split("@", 1)[1].split("/")[0].split("?")[0]], "resultsPerPage": n}),
+    "tt_tim": ("clockworks~tiktok-scraper", lambda u, n: {"searchQueries": [u], "resultsPerPage": n}),
+}
+
+
+def loai_nguon(u: str, muc: str) -> str:
+    """Đoán công cụ quét từ link (hoặc từ khóa). muc: "binh_luan" (chặng 4) | "doi_thu" (chặng 5)."""
+    x = u.lower()
+    if not re.match(r"^https?://", x):
+        return "tt_tim"  # từ khóa: tìm video TikTok
+    if "tiktok.com" in x:
+        return "tt_bl" if ("/video/" in x and muc == "binh_luan") else ("tt_kenh" if "/@" in x else "tt_tim")
+    if "youtube.com" in x or "youtu.be" in x:
+        return "yt_bl"
+    if "google." in x and "/maps" in x or "maps.app.goo.gl" in x or "goo.gl/maps" in x:
+        return "gg_dg"
+    if "facebook.com" in x or "fb.watch" in x or "fb.com" in x:
+        bai = any(k in x for k in ("/posts/", "/videos/", "/reel", "/permalink", "story_fbid", "/photo", "fbid=", "/share/p/", "/share/v/", "/share/r/"))
+        return "fb_bl" if (bai and muc == "binh_luan") else "fb_bai"
+    return ""
+
+
+def _so(*v) -> int:
+    for x in v:
+        try:
+            if x is not None and x != "":
+                return int(float(x))
+        except (TypeError, ValueError):
+            continue
+    return 0
+
+
+def chuan_muc(loai: str, it: dict) -> Optional[dict]:
+    if not isinstance(it, dict):
+        return None
+    if loai in AP_BINH_LUAN:
+        t = it.get("text") or it.get("comment") or it.get("textTranslated") or it.get("reviewText") or ""
+        t = re.sub(r"\s+", " ", str(t)).strip()
+        if len(t) < 4:
+            return None
+        return {"x": t[:400], "like": _so(it.get("likesCount"), it.get("diggCount"), it.get("likeCount"), it.get("voteCount")), "sao": _so(it.get("stars"))}
+    t = re.sub(r"\s+", " ", str(it.get("text") or it.get("caption") or "")).strip()
+    tg = it.get("authorMeta") if isinstance(it.get("authorMeta"), dict) else {}
+    return {"x": t[:300], "view": _so(it.get("playCount"), it.get("viewsCount"), it.get("videoViewCount")),
+            "like": _so(it.get("diggCount"), it.get("likes"), it.get("likesCount")), "cmt": _so(it.get("commentCount"), it.get("comments")),
+            "share": _so(it.get("shareCount"), it.get("shares")), "url": str(it.get("webVideoUrl") or it.get("url") or it.get("postUrl") or "")[:300],
+            "ai": str(tg.get("name") or it.get("pageName") or (it.get("user") or {}).get("name", "") if isinstance(it.get("user") or {}, dict) else "")[:80]}
+
+
+async def apify_chay(token: str, loai: str, u: str, n: int) -> dict:
+    import httpx
+    actor, dung = (AP_BINH_LUAN.get(loai) or AP_BAI.get(loai))
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=15.0)) as c:
+            r = await c.post("%s/acts/%s/run-sync-get-dataset-items?timeout=240&format=json&clean=1" % (APIFY, actor),
+                             json=dung(u, n), headers={"Authorization": "Bearer " + token})
+    except Exception as e:  # noqa: BLE001
+        return {"nguon": u, "loai": loai, "loi": "Không gọi được Apify (%s)." % type(e).__name__, "muc": []}
+    if r.status_code in (401, 403):
+        return {"nguon": u, "loai": loai, "loi": "Apify từ chối token (hết hạn hoặc sai).", "muc": []}
+    if r.status_code == 402:
+        return {"nguon": u, "loai": loai, "loi": "Tài khoản Apify hết hạn mức tháng này.", "muc": []}
+    if r.status_code >= 400:
+        return {"nguon": u, "loai": loai, "loi": "Apify báo lỗi %d." % r.status_code, "muc": []}
+    try:
+        ds = r.json()
+    except Exception:  # noqa: BLE001
+        ds = []
+    muc = [m for m in (chuan_muc(loai, it) for it in (ds if isinstance(ds, list) else [])[: n * 2]) if m][:n]
+    return {"nguon": u, "loai": loai, "muc": muc, "loi": "" if muc else "Không lấy được dữ liệu (link riêng tư, sai link hoặc chưa có bình luận)."}
 
 
 # ------------------------------------------------------------------ gắn đường
@@ -680,7 +828,9 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             d["quan_tri"] = ADMIN_TEN
             d["so_hv"] = int((k.one("SELECT COUNT(*) n FROM hv") or {}).get("n") or 0)
             d["dia_chi"] = k.get("dia_chi_cong")
+            d["co_apify"] = bool(k.get("apify_token") or os.getenv("APIFY_TOKEN", "").strip())
         elif vai == "hoc_vien":
+            d["co_apify"] = bool(k.get("apify_token") or os.getenv("APIFY_TOKEN", "").strip())
             d["hv_ten"] = k.get("hv_ten")
             d["may_chu"] = k.get("may_chu")
             if ai["loai"] == "chu":
@@ -1104,6 +1254,72 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             return loi("Không thấy học viên.", 404)
         return await board_xu_ly(request, phan, sid, "admin", False, r["ten"], by="admin")
 
+    # ---------- Apify: token của chủ máy, quét bình luận / bài đối thủ ----------
+    def token_apify() -> str:
+        return kho().get("apify_token") or os.getenv("APIFY_TOKEN", "").strip()
+
+    @app.post("/tisa-coach/api/apify/token")
+    async def _ap_token(request: Request):
+        if not chu(request):
+            return loi("Chỉ chủ máy mới gắn được token Apify.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        tk = str(b.get("token") or "").strip()
+        if not tk:
+            kho().set("apify_token", None)
+            return tra({"ok": True, "co_apify": bool(token_apify())})
+        if not re.match(r"^[A-Za-z0-9_\-]{20,200}$", tk):
+            return loi("Token Apify không đúng dạng. Copy Personal API token tại console.apify.com/settings/integrations.")
+        import httpx
+        try:
+            async with httpx.AsyncClient(timeout=15) as c:
+                r = await c.get(APIFY + "/users/me", headers={"Authorization": "Bearer " + tk})
+        except Exception as e:  # noqa: BLE001
+            return loi("Không gọi được Apify (%s). Kiểm tra mạng rồi thử lại." % type(e).__name__, 502)
+        if r.status_code != 200:
+            return loi("Apify từ chối token này. Copy lại Personal API token rồi thử lại.")
+        kho().set("apify_token", tk)
+        return tra({"ok": True, "co_apify": True})
+
+    _sem_ap = asyncio.Semaphore(1)
+
+    @app.post("/tisa-coach/api/apify/quet")
+    async def _ap_quet(request: Request):
+        if not nguoi(request)["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        if not da_kich_hoat():
+            return loi("Coach 1:1 chưa kích hoạt.", 403)
+        tk = token_apify()
+        if not tk:
+            return loi("Máy này chưa gắn token Apify. Chủ máy dán token ở chặng 4 (mục Nguồn dữ liệu).", 400, can_token=True)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        muc = "doi_thu" if b.get("muc") == "doi_thu" else "binh_luan"
+        ds = [re.sub(r"\s+", " ", str(x)).strip()[:300] for x in (b.get("nguon") or []) if str(x).strip()][:6]
+        if not ds:
+            return loi("Chưa có link hoặc từ khóa nào để quét.")
+        try:
+            n = max(10, min(150 if muc == "binh_luan" else 30, int(b.get("so") or (80 if muc == "binh_luan" else 15))))
+        except (TypeError, ValueError):
+            n = 60
+        viec = []
+        for u in ds:
+            lo = loai_nguon(u, muc)
+            if not lo:
+                viec.append(None)
+                continue
+            if muc == "doi_thu" and lo in AP_BINH_LUAN:
+                lo = "fb_bai" if lo == "fb_bl" else lo
+            viec.append((lo, u))
+        async with _sem_ap:
+            kq = await asyncio.gather(*[apify_chay(tk, v[0], v[1], n) if v else asyncio.sleep(0, {"nguon": u, "loai": "", "muc": [], "loi": "Chưa nhận ra loại link này."})
+                                        for v, u in zip(viec, ds)])
+        return tra({"ok": True, "muc": muc, "kq": kq})
+
     # ---------- hỏi AI theo ô ----------
     @app.post("/tisa-coach/api/hoi")
     async def _hoi(request: Request):
@@ -1141,6 +1357,12 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
                 cn = j.get("cap_nhat") if isinstance(j.get("cap_nhat"), dict) else {}
                 d["cap_nhat"] = {k: _cat(v, 1500) for k, v in cn.items() if re.match(r"^[a-z]\d{1,2}$", str(k)) and str(v or "").strip()}
                 d["tra_loi"] = _cat(j.get("loi"), 2000) or "Em đã ghi lại. Anh/chị kể tiếp nhé."
+        elif kieu in ("chan_dung", "doi_thu", "kenh"):
+            j = tach_json(tl)
+            if j is None:
+                return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)
+            d["ket_qua"] = chuan_ket_qua(kieu, j)
+            d.pop("tra_loi", None)
         elif kieu == "bao_cao":
             j = tach_json(tl)
             if j is None:

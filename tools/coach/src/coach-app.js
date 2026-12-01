@@ -186,6 +186,16 @@
         "\nThiếu sót: " + (bc.thieu_sot || []).map(function (x) { return x.van_de; }).join("; ") +
         "\nHệ thống ưu tiên: " + (bc.he_thong || []).filter(function (x) { return x.uu_tien === 1; }).map(function (x) { return x.ten + " (chặng " + x.chang + ")"; }).join("; "));
     }
+    var c4 = X("c4");
+    if (c4 && kieu !== "chan_dung") out.push("CHÂN DUNG KHÁCH HÀNG (chặng 4, " + (c4.nguon === "that" ? "từ dữ liệu thật" : "giả định") + "): " + [(c4.nhan_vat || {}).ten, (c4.nhan_vat || {}).tuoi, (c4.nhan_vat || {}).nghe].filter(Boolean).join(", ") +
+      "\nNỗi đau: " + (c4.noi_dau || []).map(function (x) { return x.y; }).join("; ") + "\nKhao khát: " + (c4.khao_khat || []).map(function (x) { return x.y; }).join("; ") + "\nLý do chần chừ: " + (c4.ly_do_chan_chu || []).join("; "));
+    var kn = X("c5_kenh");
+    if (kn && kieu !== "kenh") out.push("KÊNH ĐÃ CHỌN (chặng 5): " + (kn.kenh || []).map(function (k) { return k.ten + " (" + k.vai_tro + ")"; }).join(", ") + "\nTuyến nội dung: " + (kn.tuyen || []).map(function (t) { return t.ten; }).join("; "));
+    var dtk = X("c5_dt");
+    if (dtk && kieu !== "doi_thu") out.push("ĐỐI THỦ VÀ THỊ TRƯỜNG (chặng 5): " + (dtk.tong_quan || "") + "\nKhoảng trống: " + (dtk.khoang_trong || []).join("; "));
+    var pr = TC.pheu(o, vaoPheu());
+    if (!pr.thieu && (F("c5.cpa") || F("c5.view_don") || F("c5.pt0") || kn)) out.push("PHỄU CHẶNG 5 (tính bằng công thức):\n" + TC.tomTatPheu(pr));
+    if (F("c5.cam_ket")) out.push("CAM KẾT CHẶNG 5: " + F("c5.cam_ket"));
     for (var n = 4; n <= 10; n++) if (F("bai." + n).trim()) out.push("BÀI LÀM CHẶNG " + n + ":\n" + F("bai." + n).trim().slice(0, 2500));
     var c = D.hs_duyet.c || {};
     Object.keys(c).forEach(function (n) { if (c[n].loi) out.push("Thầy nhận xét chặng " + n + ": " + c[n].loi); });
@@ -222,10 +232,11 @@
     var c = DL.CHANG[CHON - 1], h = dauChang(c);
     if (!st[CHON].mo && !ADMIN) h += '<div class="ch-khoa">🔒 Chặng này mở khi thầy duyệt xong chặng trước. Anh/chị xem trước nội dung được, chưa làm bài được.</div>';
     if (chiXem) h += '<div class="ch-khoa">Chương trình đã kết thúc, lộ trình chỉ để xem lại.</div>';
-    h += CHON === 1 ? veC1() : CHON === 2 ? veC2() : CHON === 3 ? veC3() : veCChung(CHON);
+    h += CHON === 1 ? veC1() : CHON === 2 ? veC2() : CHON === 3 ? veC3() : CHON === 4 ? veC4() : CHON === 5 ? veC5() : veCChung(CHON);
     if (CHON > 1) h += veChan(CHON);
     $("ca-bai-in").innerHTML = h;
     if (CHON === 3) veKetQuaTC();
+    if (CHON === 5) veKetQuaPheu();
     $("ca-bai").scrollTop = 0;
   }
   function veC1() {
@@ -358,11 +369,168 @@
       }).join("") + "</div>";
     veThanhSo();
   }
+  // ------------------------------------------------------------------ chặng 4, 5 (đợt 2)
+  var AP = { co: false, dang: "" };   // AP.co: máy đã gắn token Apify; AP.dang: việc đang chạy
+  function X(k) { return (D.hs_main.x || {})[k]; }
+  function datX(k, v) { dat("hs_main", "x|" + k, v); }
+  function dong(t) { return String(t || "").split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function oApify(sua) {
+    if (AP.co) return '<p class="goi-y" style="margin:0 0 8px">✓ Máy này đã gắn Apify.' + (NGUOI.loai !== "phu" && sua ? ' <button class="ai-nho" data-c45="doi-token">Đổi token</button>' : "") + "</p>";
+    if (NGUOI.loai === "phu") return '<div class="cb vang">Máy này chưa gắn Apify. Nhờ chủ máy (tài khoản chủ) gắn token Apify ở đây.</div>';
+    return '<div class="cb vang" style="margin-bottom:10px"><b>Chưa gắn Apify.</b> Tạo tài khoản miễn phí tại apify.com, vào <b>Settings → API &amp; Integrations</b>, copy <b>Personal API token</b> rồi dán vào ô dưới. Token chỉ lưu trên máy này, dùng tiền trong tài khoản Apify của anh/chị (gói miễn phí có hạn mức mỗi tháng).' +
+      '<div class="hanh-dong" style="margin-top:8px"><input type="password" id="ap-token" placeholder="apify_api_…" style="flex:1;min-width:220px;border:1px solid #e8d9a8;border-radius:10px;padding:7px 10px" autocomplete="off"><button class="ca-btn nho chinh" data-c45="luu-token">Lưu token</button></div></div>';
+  }
+  function trangQuet(tho) {
+    if (!tho) return "";
+    var ds = (tho.nguon || []).map(function (x) { return "<li>" + esc(x.nguon.slice(0, 80)) + ": " + (x.loi ? '<span style="color:#b42323">' + esc(x.loi) + "</span>" : "<b>" + x.so + "</b> mục") + "</li>"; }).join("");
+    return '<p class="goi-y" style="margin:8px 0 4px">Lần quét ' + esc(luc(tho.luc)) + ": <b>" + (tho.muc || []).length + "</b> mục dữ liệu.</p><ul class=\"goi-y\" style=\"margin:0 0 6px;padding-left:18px\">" + ds + "</ul>";
+  }
+  function veC4() {
+    var sua = suaDuoc(4), dis = sua ? "" : " disabled", tho = X("c4_tho"), kq = X("c4");
+    var h = '<div class="the"><h3>1. Nguồn dữ liệu thật (Apify)</h3>' + oApify(sua) +
+      '<p class="goi-y">Mỗi dòng một link: bài viết hoặc video có nhiều bình luận (của mình hay của đối thủ), link Google Maps của cửa hàng đối thủ, video YouTube review. Không có link thì gõ từ khóa (ví dụ: serum rau má), máy tìm video TikTok liên quan. Tối đa 6 dòng.</p>' +
+      '<textarea rows="4" data-f="c4.nguon"' + dis + ' style="width:100%;border:1px solid #ddd6f3;border-radius:10px;padding:9px 11px" placeholder="https://www.facebook.com/…/posts/…\nhttps://www.tiktok.com/@…/video/…\nhttps://maps.app.goo.gl/…">' + esc(F("c4.nguon")) + "</textarea>" +
+      '<div class="hanh-dong" style="margin-top:8px"><label class="goi-y" style="margin:0">Mỗi link lấy <select data-f="c4.so"' + dis + ">" + ["50", "100", "150"].map(function (x) { return "<option" + ((F("c4.so") || "100") === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select> bình luận</label>" +
+      '<button class="ca-btn chinh" data-c45="quet-4"' + (sua && AP.co ? "" : " disabled") + ">🔎 Quét bằng Apify</button>" + (AP.dang === "quet-4" ? '<span class="dang-cho">Apify đang quét, khoảng 1 đến 3 phút…</span>' : "") + "</div>" +
+      trangQuet(tho) + (tho && (tho.muc || []).length ? '<details><summary class="goi-y" style="cursor:pointer">Xem 15 bình luận nhiều like nhất</summary><ul class="goi-y">' + tho.muc.slice(0, 15).map(function (m) { return "<li>" + esc(m.x) + (m.like ? " (" + m.like + " like)" : "") + "</li>"; }).join("") + "</ul></details>" : "") + "</div>";
+    h += '<div class="the"><h3>2. AI vẽ chân dung khách hàng</h3><p class="goi-y">AI đọc ' + (tho && (tho.muc || []).length ? "<b>" + tho.muc.length + " ý kiến thật</b> vừa quét" : "hồ sơ của anh/chị (chưa có dữ liệu quét nên kết quả là <b>giả định</b>)") + ", gom thành nỗi đau, khao khát, lý do mua kèm câu nói thật của khách.</p>" +
+      '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="chan-dung"' + (sua ? "" : " disabled") + ">✨ " + (kq ? "Vẽ lại chân dung" : "AI vẽ chân dung") + "</button>" + (AP.dang === "chan-dung" ? '<span class="dang-cho">AI đang phân tích, khoảng 1 phút…</span>' : "") + "</div>" + (kq ? veChanDung(kq) : "") + "</div>";
+    return h + baiLam(4, sua);
+  }
+  function chip(t, cls) { return '<span class="ch-chip' + (cls ? " " + cls : "") + '">' + esc(t) + "</span>"; }
+  function dsTrich(a) { return (a || []).filter(Boolean).map(function (q) { return '<div class="cd-trich">“' + esc(q) + '”</div>'; }).join(""); }
+  function veChanDung(k) {
+    var nv = k.nhan_vat || {}, tn = k.tiem_nang || {};
+    var h = '<div class="cd">' + (k.nguon === "that" ? chip("Từ dữ liệu thật", "xanh") : chip("Giả định, cần kiểm chứng", "vang")) + (X("c4_luc") ? '<span class="goi-y"> · ' + esc(luc(X("c4_luc"))) + "</span>" : "") +
+      '<div class="cd-nv"><div class="cd-av">' + esc((nv.ten || "K").trim().charAt(0).toUpperCase()) + "</div><div><b>" + esc(nv.ten || "Khách hàng mục tiêu") + "</b><small>" + esc([nv.tuoi, nv.nghe, nv.thu_nhap, nv.song_o].filter(Boolean).join(" · ")) + "</small>" +
+      (nv.hay_xem ? "<small>Hay xem: " + esc(nv.hay_xem) + "</small>" : "") + (nv.mot_ngay ? '<p class="goi-y" style="margin:4px 0 0">' + esc(nv.mot_ngay) + "</p>" : "") + "</div>" +
+      (tn.diem != null ? '<div class="cd-tn"><b>' + tn.diem + '</b><small>/100 tiềm năng</small></div>' : "") + "</div>";
+    h += '<div class="cd-hai"><div><h4>😣 Nỗi đau</h4>' + (k.noi_dau || []).map(function (x) {
+      var m = Math.max(0, Math.min(10, +x.muc || 0));
+      return '<div class="cd-y"><div class="cd-yh"><span>' + esc(x.y) + "</span><b>" + (m || "") + '</b></div><div class="tien"><i style="width:' + m * 10 + '%;background:#ef5b5b"></i></div>' + dsTrich(x.trich) + "</div>";
+    }).join("") + '</div><div><h4>✨ Khao khát</h4>' + (k.khao_khat || []).map(function (x) { return '<div class="cd-y"><div class="cd-yh"><span>' + esc(x.y) + "</span></div>" + dsTrich(x.trich) + "</div>"; }).join("") + "</div></div>";
+    h += '<div class="cd-hai"><div><h4>🛒 Lý do mua</h4><ul>' + (k.ly_do_mua || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div><div><h4>🤔 Lý do còn chần chừ</h4><ul>' + (k.ly_do_chan_chu || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>";
+    if ((k.cau_hoi_hay_gap || []).length) h += "<h4>❓ Câu khách hay hỏi</h4><ul>" + k.cau_hoi_hay_gap.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    if ((k.tu_khoa || []).length) h += "<h4>🔑 Từ khách hay dùng</h4><div>" + k.tu_khoa.map(function (x) { return chip(x); }).join("") + "</div>";
+    if (tn.nhan_xet) h += "<h4>📈 Tiềm năng thị trường</h4><p>" + esc(tn.nhan_xet) + "</p>";
+    if ((k.goi_y_noi_dung || []).length) h += "<h4>💡 Ý tưởng nội dung đánh vào nỗi đau</h4><ul>" + k.goi_y_noi_dung.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    return h + "</div>";
+  }
+  function vaoPheu() {
+    var d = TC.macDinhPheu(F("cd.a2")), qc = 0;
+    (vaoTC().bd || []).forEach(function (r) { if (r.qc) qc = TC.docTien(r.gt) || 0; });
+    return { pt0: F("c5.pt0") || d.pt0, view_don: F("c5.view_don") || d.view_don, view_video: F("c5.view_video") || d.view_video, so_kenh: F("c5.so_kenh") || d.so_kenh, cpa: F("c5.cpa") || d.cpa, qc_sp: qc, md: d };
+  }
+  function veC5() {
+    var sua = suaDuoc(5), dis = sua ? "" : " disabled", kn = X("c5_kenh"), tho = X("c5_dt_tho"), dt = X("c5_dt"), v = vaoPheu(), md0 = v.md;
+    var h = '<div class="the"><h3>1. Kênh và tuyến nội dung</h3><p class="goi-y">AI đọc chân dung khách hàng (chặng 4), bảng tài chính và đối thủ để chọn kênh chính, kênh phụ và các tuyến nội dung, kèm số giả định hợp ngành cho phễu bên dưới.</p>' +
+      '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="kenh"' + dis + ">✨ " + (kn ? "Đề xuất lại" : "AI đề xuất kênh và tuyến nội dung") + "</button>" + (AP.dang === "kenh" ? '<span class="dang-cho">AI đang đề xuất…</span>' : "") + "</div>";
+    if (kn) {
+      var VT = { chinh: ["Kênh chính", "xanh"], phu: ["Kênh phụ", ""], thu: ["Thử nghiệm", "vang"] };
+      h += '<table class="ct" style="margin-top:10px">' + (kn.kenh || []).map(function (k) { var vt = VT[k.vai_tro] || ["", ""]; return "<tr><td><b>" + esc(k.ten) + "</b> " + chip(vt[0], vt[1]) + "</td><td>" + esc(k.tan_suat || "") + "</td><td>" + esc(k.vi_sao || "") + "</td></tr>"; }).join("") + "</table>" +
+        '<div class="tuyen">' + (kn.tuyen || []).map(function (t) { return '<div class="tuyen-o"><b>' + esc(t.ten) + "</b><small>" + esc(t.muc_tieu || "") + "</small><ul>" + (t.vi_du || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>"; }).join("") + "</div>" +
+        (kn.gia_dinh && kn.gia_dinh.ly_do ? '<p class="goi-y">Số giả định AI chọn: ' + esc(kn.gia_dinh.ly_do) + (sua ? ' <button class="ai-nho" data-c45="dung-gia-dinh">Dùng các số này cho phễu</button>' : "") + "</p>" : "");
+    }
+    h += "</div>";
+    h += '<div class="the"><h3>2. Đối thủ và thị trường (Apify)</h3>' + oApify(sua) +
+      '<p class="goi-y">Mỗi dòng một link fanpage hoặc kênh TikTok của đối thủ, hoặc từ khóa ngành (ví dụ: đầm linen công sở). Máy lấy các bài, video gần đây kèm view, like, bình luận để xem nội dung nào đang hút.</p>' +
+      '<textarea rows="3" data-f="c5.nguon_dt"' + dis + ' style="width:100%;border:1px solid #ddd6f3;border-radius:10px;padding:9px 11px" placeholder="https://www.facebook.com/trang-doi-thu\nhttps://www.tiktok.com/@kenh-doi-thu\nđầm linen công sở">' + esc(F("c5.nguon_dt")) + "</textarea>" +
+      '<div class="hanh-dong" style="margin-top:8px"><button class="ca-btn chinh" data-c45="quet-5"' + (sua && AP.co ? "" : " disabled") + ">🔎 Quét đối thủ</button>" + (AP.dang === "quet-5" ? '<span class="dang-cho">Apify đang quét…</span>' : "") +
+      '<button class="ca-btn vien" data-c45="doi-thu"' + dis + ">✨ AI phân tích đối thủ</button>" + (AP.dang === "doi-thu" ? '<span class="dang-cho">AI đang phân tích…</span>' : "") + "</div>" + trangQuet(tho);
+    if (tho && (tho.muc || []).length) h += '<details><summary class="goi-y" style="cursor:pointer">Top 12 bài, video nhiều view và tương tác nhất</summary><table class="ct">' + tho.muc.slice(0, 12).map(function (m) {
+      return "<tr><td>" + esc(m.ai || "") + "</td><td>" + (m.view ? TC.hienSo(m.view) + " view" : TC.hienSo(m.like) + " like") + "</td><td>" + esc((m.x || "").slice(0, 120)) + (m.url ? ' <a href="' + esc(m.url) + '" target="_blank" rel="noopener">xem</a>' : "") + "</td></tr>"; }).join("") + "</table></details>";
+    if (dt) {
+      h += '<div class="cd"><p>' + esc(dt.tong_quan || "") + "</p>" + ((dt.doi_thu || []).length ? '<table class="ct">' + dt.doi_thu.map(function (x) { return "<tr><td><b>" + esc(x.ten) + "</b></td><td>" + esc(x.diem_manh || "") + "</td><td>" + esc(x.diem_yeu || "") + (x.noi_dung_hut ? "<br><i>Hút: " + esc(x.noi_dung_hut) + "</i>" : "") + "</td></tr>"; }).join("") + "</table>" : "") +
+        ((dt.bai_hut || []).length ? "<h4>🔥 Nội dung đang hút</h4><ul>" + dt.bai_hut.map(function (x) { return "<li><b>" + esc(x.y) + "</b>: " + esc(x.vi_sao || "") + (x.so ? " (" + esc(x.so) + ")" : "") + "</li>"; }).join("") + "</ul>" : "") +
+        (dt.gia_thi_truong ? "<h4>💰 Giá thị trường</h4><p>" + esc(dt.gia_thi_truong) + "</p>" : "") + (dt.muc_quan_tam ? "<h4>📈 Mức quan tâm</h4><p>" + esc(dt.muc_quan_tam) + "</p>" : "") +
+        ((dt.khoang_trong || []).length ? "<h4>🎯 Khoảng trống mình chiếm được</h4><ul>" + dt.khoang_trong.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+    }
+    h += "</div>";
+    function o(ma, nhan, goi, mdv) { return '<div><label>' + nhan + '</label><input type="number" min="0" data-f="c5.' + ma + '" value="' + esc(F("c5." + ma)) + '" placeholder="' + esc(mdv) + '"' + dis + '>' + (goi ? '<p class="goi-y">' + goi + "</p>" : "") + "</div>"; }
+    var pt = F("c5.pt0") || md0.pt0;
+    h += '<div class="the"><h3>3. Phễu 0 đồng và phễu trả phí</h3><p class="goi-y">Số đơn cần bán lấy từ bảng tài chính chặng 3. Chưa có số thật thì để trống, máy dùng số giả định hợp ngành (chữ mờ trong ô).</p>' +
+      '<label style="font-weight:600;font-size:13.5px">Tỷ lệ đơn từ nguồn 0 đồng (nội dung, khách cũ, giới thiệu): <input type="number" min="0" max="100" data-f="c5.pt0" value="' + esc(F("c5.pt0")) + '" placeholder="' + md0.pt0 + '"' + dis + ' style="width:70px"> %</label>' +
+      '<input type="range" min="0" max="100" step="5" data-f="c5.pt0" value="' + esc(pt) + '"' + dis + ' style="width:100%;margin:6px 0 12px">' +
+      '<div class="o-nhap">' + o("view_don", "Số view ra 1 đơn", "Chưa biết: bán lẻ thường 800 đến 1.500 view/đơn.", md0.view_don) + o("view_video", "View trung bình 1 video, 1 kênh", "Video tốt nhất của anh/chị được bao nhiêu? Lấy mức trung bình, không lấy mức đỉnh.", md0.view_video) +
+      o("so_kenh", "Số kênh đăng cùng 1 video", "Ví dụ đăng cả Facebook Reels, TikTok, YouTube Shorts thì là 3.", md0.so_kenh) + o("cpa", "Chi phí quảng cáo ra 1 đơn (đồng)", "Đã chạy thì lấy số thật (mục D3 chặng 2).", md0.cpa) + "</div>" +
+      '<div id="pheu-kq" style="margin-top:12px"></div></div>';
+    h += '<div class="the"><h3>4. Cam kết mỗi ngày</h3><textarea rows="2" data-f="c5.cam_ket"' + dis + ' style="width:100%;border:1px solid #ddd6f3;border-radius:10px;padding:9px 11px" placeholder="Ví dụ: mỗi ngày đăng 2 video lên 3 kênh, chạy quảng cáo 1,3tr">' + esc(F("c5.cam_ket")) + "</textarea>" +
+      (sua ? '<div class="hanh-dong" style="margin-top:8px"><button class="ca-btn nho vien" data-c45="cam-ket-5">Điền theo phễu</button></div>' : "") + "</div>";
+    return h + baiLam(5, sua);
+  }
+  function veKetQuaPheu() {
+    var el = $("pheu-kq"); if (!el) return;
+    var o = TC.tinh(vaoTC()), r = TC.pheu(o, vaoPheu()), H = TC.hienTien, S = TC.hienSo;
+    if (r.thieu) { el.innerHTML = '<div class="cb vang">Làm xong bảng tài chính chặng 3 (có số đơn cần bán) thì phễu mới tính được.</div>'; return; }
+    el.innerHTML = '<div class="pheu-hai"><div class="pheu-o"><h4>🌱 Phễu 0 đồng</h4><b>' + S(r.don0) + " đơn/tháng</b>" +
+      "<p>" + S(r.don0) + " đơn × " + S(r.view_don) + " view = <b>" + S(r.view_can) + " view/tháng</b></p><p>Mỗi video " + S(r.view_video) + " view × " + TC.chu1(r.so_kenh) + " kênh = " + S(r.view_moi_video) + " view</p>" +
+      '<div class="kq noi"><small>Cần làm</small><b>' + S(r.video_thang) + " video/tháng</b><em>" + TC.chu1(r.video_ngay) + " video mỗi ngày</em></div></div>" +
+      '<div class="pheu-o"><h4>💸 Phễu trả phí</h4><b>' + S(r.donP) + " đơn/tháng</b><p>" + S(r.donP) + " đơn × " + H(r.cpa) + " = <b>" + H(r.ngan_sach) + "/tháng</b></p><p>ROAS " + (r.roas ? TC.chu1(r.roas) : "–") + " · mỗi đơn còn lại " + H(r.con_lai_don) + " (tối đa chịu được " + H(o.cpa_hoa_von) + ")</p>" +
+      '<div class="kq noi"><small>Ngân sách quảng cáo</small><b>' + H(r.ns_ngay) + " mỗi ngày</b><em>" + H(r.ngan_sach) + " mỗi tháng</em></div></div></div>" +
+      '<p style="margin:10px 0 6px">Lợi nhuận ước tính sau quảng cáo: <b>' + H(r.ln_sau_qc) + "</b> (mục tiêu " + H(o.ln) + ")</p>" +
+      r.canh_bao.map(function (c) { return '<div class="cb ' + c.muc + '">' + esc(c.t) + "</div>"; }).join("");
+  }
+  function viecC45(viec, nut) {
+    if (viec === "luu-token" || viec === "doi-token") {
+      if (viec === "doi-token") { AP.co = false; veBai(); return; }
+      var tk = ($("ap-token") || {}).value || ""; if (!tk.trim()) { toast("Dán token Apify vào ô trước.", true); return; }
+      nut.disabled = true;
+      fetch("/tisa-coach/api/apify/token", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: tk.trim() }) })
+        .then(function (r) { return r.json(); }).then(function (j) { nut.disabled = false; if (!j.ok) { toast(j.error || "Chưa lưu được token.", true); return; } AP.co = true; toast("Đã gắn Apify cho máy này."); veBai(); }, function () { nut.disabled = false; toast("Mất kết nối.", true); });
+      return;
+    }
+    if (viec === "quet-4" || viec === "quet-5") {
+      var c4 = viec === "quet-4", ns = dong(F(c4 ? "c4.nguon" : "c5.nguon_dt"));
+      if (!ns.length) { toast("Dán ít nhất 1 link hoặc từ khóa.", true); return; }
+      AP.dang = viec; veBai();
+      fetch("/tisa-coach/api/apify/quet", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ muc: c4 ? "binh_luan" : "doi_thu", nguon: ns, so: c4 ? +(F("c4.so") || 100) : 15 }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          AP.dang = "";
+          if (!j.ok) { if (j.can_token) AP.co = false; toast(j.error || "Chưa quét được.", true); veBai(); return; }
+          var tat = [];
+          (j.kq || []).forEach(function (x) { (x.muc || []).forEach(function (m) { m.n = x.nguon; tat.push(m); }); });
+          tat.sort(function (a, b) { return ((b.view || 0) + (b.like || 0) * 20) - ((a.view || 0) + (a.like || 0) * 20); });
+          var tho = { luc: bayGio(), nguon: (j.kq || []).map(function (x) { return { nguon: x.nguon, loai: x.loai, so: (x.muc || []).length, loi: x.loi || "" }; }), muc: tat.slice(0, c4 ? 300 : 80) };
+          datX(c4 ? "c4_tho" : "c5_dt_tho", tho);
+          toast("Đã quét được " + tat.length + " mục. Bấm AI " + (c4 ? "vẽ chân dung" : "phân tích đối thủ") + " để phân tích."); veBai();
+        }, function () { AP.dang = ""; toast("Mất kết nối khi quét.", true); veBai(); });
+      return;
+    }
+    if (viec === "chan-dung" || viec === "doi-thu" || viec === "kenh") {
+      var kieu = viec === "chan-dung" ? "chan_dung" : viec === "doi-thu" ? "doi_thu" : "kenh", du = "";
+      if (kieu === "chan_dung") du = ((X("c4_tho") || {}).muc || []).map(function (m) { return "- " + m.x + (m.like ? " [" + m.like + " like]" : "") + (m.sao ? " [" + m.sao + " sao]" : ""); }).join("\n");
+      if (kieu === "doi_thu") du = ((X("c5_dt_tho") || {}).muc || []).map(function (m) { return "- [" + (m.ai || "?") + "] " + (m.view ? m.view + " view, " : "") + (m.like || 0) + " like, " + (m.cmt || 0) + " bình luận, " + (m.share || 0) + " chia sẻ: " + (m.x || "").slice(0, 220); }).join("\n");
+      AP.dang = viec; veBai();
+      fetch("/tisa-coach/api/hoi", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ kieu: kieu, ho_so: hoSo(kieu), chang: CHON, du_lieu: du }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          AP.dang = "";
+          if (!j.ok || !j.ket_qua) { toast(j.error || "AI chưa làm được, thử lại.", true); veBai(); return; }
+          if (kieu === "chan_dung") { if (!du) j.ket_qua.nguon = "gia_dinh"; datX("c4", j.ket_qua); datX("c4_luc", bayGio()); }
+          else if (kieu === "doi_thu") datX("c5_dt", j.ket_qua);
+          else datX("c5_kenh", j.ket_qua);
+          toast("Xong."); veBai(); veTroLy();
+        }, function () { AP.dang = ""; toast("Mất kết nối.", true); veBai(); });
+      return;
+    }
+    if (viec === "dung-gia-dinh") {
+      var g = (X("c5_kenh") || {}).gia_dinh || {};
+      ["pt0", "view_don", "view_video", "so_kenh", "cpa"].forEach(function (k) { if (g[k] != null) datF("c5." + k, String(Math.round(g[k]))); });
+      toast("Đã điền số giả định của AI vào phễu."); veBai(); return;
+    }
+    if (viec === "cam-ket-5") {
+      var r = TC.pheu(TC.tinh(vaoTC()), vaoPheu()); if (r.thieu) { toast("Chưa đủ số để tính phễu.", true); return; }
+      var t = "Mỗi ngày: đăng " + Math.ceil(r.video_ngay) + " video (mỗi video lên " + TC.chu1(r.so_kenh) + " kênh), chạy quảng cáo " + TC.hienTien(r.ns_ngay) + ", giữ chi phí ra 1 đơn dưới " + TC.hienTien(r.cpa) + ".";
+      datF("c5.cam_ket", t); var el = document.querySelector('[data-f="c5.cam_ket"]'); if (el) el.value = t; return;
+    }
+  }
   function veCChung(n) {
     var sua = suaDuoc(n), c = DL.CHANG[n - 1];
     return '<div class="the"><h3>Công cụ của chặng</h3><p class="goi-y">Công cụ AI chuyên sâu của chặng này (quét thị trường bằng Apify, tạo cộng sự trong Đội Quân AI…) đang được hoàn thiện. Trong lúc chờ, anh/chị làm bài ở ô dưới và hỏi Trợ lý Coach bên phải: trợ lý đã đọc hồ sơ, bảng tài chính và báo cáo chẩn đoán của anh/chị.</p>' +
       (sua && !ADMIN ? '<div class="hanh-dong"><button class="ca-btn vien" data-hoi="Hướng dẫn em làm chặng ' + n + " (" + esc(c.ten) + ') theo đúng doanh nghiệp của em: cần làm những bước nào, đầu ra là gì?">✨ Hướng dẫn em làm chặng này</button></div>' : "") + "</div>" +
-      (F("bai." + n).trim() && !SUA_BAI[n] ? '<div class="the"><h3>Bài làm chặng ' + n + (sua ? '<span class="dem"><button class="ai-nho" data-sua-bai="' + n + '">✏️ Sửa bài làm</button></span>' : "") + '</h3><div class="bai-xem">' + md(F("bai." + n)) + "</div></div>"
+      baiLam(n, sua);
+  }
+  function baiLam(n, sua) {
+    return (F("bai." + n).trim() && !SUA_BAI[n] ? '<div class="the"><h3>Bài làm chặng ' + n + (sua ? '<span class="dem"><button class="ai-nho" data-sua-bai="' + n + '">✏️ Sửa bài làm</button></span>' : "") + '</h3><div class="bai-xem">' + md(F("bai." + n)) + "</div></div>"
         : '<div class="the bai"><h3>Bài làm chặng ' + n + (F("bai." + n).trim() ? '<span class="dem"><button class="ai-nho" data-sua-bai="' + n + '">👁 Xem bản đẹp</button></span>' : "") + '</h3><textarea data-f="bai.' + n + '"' + (sua ? "" : " disabled") + ' placeholder="Ghi kết quả, link, con số của chặng này…">' + esc(F("bai." + n)) + "</textarea></div>");
   }
   var SUA_BAI = {};
@@ -493,9 +661,76 @@
   function moTab(t) {
     TAB = t;
     document.querySelectorAll("#ca-tabs button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tab === t ? "true" : "false"); });
-    $("ca-main").hidden = t !== "lt"; $("ca-map").hidden = t !== "sd"; $("ca-full").hidden = t !== "sd";
+    $("ca-main").hidden = t !== "lt"; $("ca-map").hidden = t !== "sd"; $("ca-full").hidden = t !== "sd"; $("ca-vebd").hidden = t !== "sd" || chiXem;
     if (t !== "sd") phongTo(false);
     if (t === "sd" && !$("ca-map").firstChild) { var f = document.createElement("iframe"); f.src = "/tisa-coach/so-do" + Q; f.title = "Bảng sơ đồ"; f.allow = "fullscreen; clipboard-write"; $("ca-map").appendChild(f); }
+  }
+
+  // Bản đồ tổng: dựng một sơ đồ (mm_tong) từ toàn bộ bài làm, cùng định dạng bộ vẽ, ghi thẳng vào kho rồi mở trong tab Sơ đồ.
+  function gon(t, n) { t = String(t == null ? "" : t).replace(/\*\*/g, "").replace(/^[\s\-*•#]+/, "").replace(/\s+/g, " ").trim(); n = n || 70; return t.length > n ? t.slice(0, n - 1) + "…" : t; }
+  function yChinh(text, max) { // các tiêu đề in đậm, không có thì các gạch đầu dòng đầu tiên
+    var ls = String(text || "").split(/\n/), h = [];
+    ls.forEach(function (l) { var m = l.match(/^\s*\*\*(.+?)\*\*\s*:?\s*$/) || l.match(/^\s*#{1,4}\s+(.*)/); if (m && !/^BÀI LÀM/i.test(m[1])) h.push(gon(m[1], 60)); });
+    if (h.length < 2) h = ls.filter(function (l) { return /^\s*[-*•]\s+/.test(l); }).map(function (l) { return gon(l, 70); });
+    return h.filter(Boolean).slice(0, max || 5);
+  }
+  function dungBanDo() {
+    var nodes = {}, k = 0, rid = "r0", o = TC.tinh(vaoTC()), H = TC.hienTien, S = TC.hienSo, P = TC.hienPt, bc = D.hs_main.bc, c4 = X("c4"), kn = X("c5_kenh");
+    var pr = TC.pheu(o, vaoPheu());
+    function add(pid, t, ex) { var id = "t" + (++k), n = { id: id, t: gon(t, 80), ch: [] }; if (ex) for (var x in ex) n[x] = ex[x]; nodes[id] = n; nodes[pid].ch.push(id); return id; }
+    function nhanh(t, col, sd, note) { return add(rid, t, { col: col, sd: sd, note: note || undefined }); }
+    function chua(pid, n) { add(pid, "Chưa làm: chặng " + n); }
+    nodes[rid] = { id: rid, t: o.sp_can ? "🎯 LỢI NHUẬN " + H(o.ln) + " / THÁNG" : "🎯 MỤC TIÊU LỢI NHUẬN / THÁNG", ch: [], note: [F("tc.cam_ket"), F("c5.cam_ket")].filter(Boolean).join("\n") || undefined };
+    var dt = nhanh(o.sp_can ? "DOANH THU CẦN " + H(o.dt_can) + " (" + P(o.ty_suat_ln) + " LỢI NHUẬN)" : "DOANH THU CẦN ĐẠT", "#E2A81C", "r");
+    if (o.sp_can) {
+      add(dt, "Cần bán " + S(o.sp_can) + " " + o.dv + "/tháng (" + S(o.sp_ngay) + "/ngày)");
+      add(dt, "Đơn mỗi ngày: " + S(o.don_ngay) + " · khách hỏi " + S(o.khach_ngay) + "/ngày");
+      (o.theo_sp || []).forEach(function (d) { add(dt, (d.ten || "?") + ": " + S(d.sl) + " " + o.dv + " · lãi " + H(d.lai_gop)); });
+    } else chua(dt, 3);
+    var cp = nhanh("CHI PHÍ VÀ LÃI MỖI " + String(o.dv || "sản phẩm").toUpperCase(), "#EF5B5B", "r");
+    if (o.sp_can) {
+      add(cp, "Giá bán " + H(o.gia) + " · giá vốn " + H(o.von)); add(cp, "Lãi góp " + H(o.lai_gop) + " (" + P(o.ty_le_lai_gop) + ")");
+      add(cp, "Chi phí cố định " + H(o.cd) + "/tháng"); add(cp, "Hòa vốn " + S(o.hoa_von_sp) + " " + o.dv); add(cp, "Quảng cáo tối đa " + H(o.cpa_hoa_von) + "/đơn");
+    } else chua(cp, 3);
+    var cd = nhanh(bc ? "CHẨN ĐOÁN DOANH NGHIỆP" : "CHẨN ĐOÁN DOANH NGHIỆP", "#6D4CE8", "r", bc ? bc.tom_tat : "");
+    if (bc) {
+      var tsn = add(cd, "Thiếu sót cần sửa"); (bc.thieu_sot || []).slice(0, 3).forEach(function (x) { add(tsn, x.van_de); });
+      var htn = add(cd, "Hệ thống ưu tiên"); (bc.he_thong || []).filter(function (x) { return x.uu_tien === 1; }).slice(0, 3).forEach(function (x) { add(htn, x.ten + " (chặng " + x.chang + ")"); });
+    } else chua(cd, 2);
+    var kh = nhanh("CHÂN DUNG KHÁCH HÀNG", "#D946A8", "r", F("bai.4"));
+    if (c4) {
+      var nv = c4.nhan_vat || {}; add(kh, [nv.ten, nv.tuoi, nv.nghe].filter(Boolean).join(", "));
+      var nd = add(kh, "Nỗi đau"); (c4.noi_dau || []).slice(0, 3).forEach(function (x) { add(nd, x.y); });
+      var kk = add(kh, "Khao khát"); (c4.khao_khat || []).slice(0, 3).forEach(function (x) { add(kk, x.y); });
+    } else if (F("bai.4").trim()) yChinh(F("bai.4"), 4).forEach(function (t) { add(kh, t); }); else chua(kh, 4);
+    var dk = nhanh("XÂY DỰNG ĐA KÊNH", "#E2A81C", "l", F("bai.5"));
+    if (kn) {
+      (kn.kenh || []).slice(0, 5).forEach(function (x) { add(dk, x.ten + (x.vai_tro === "chinh" ? " (chính)" : x.vai_tro === "thu" ? " (thử)" : "")); });
+      var ty = add(dk, "Tuyến nội dung"); (kn.tuyen || []).slice(0, 4).forEach(function (t) { add(ty, t.ten); });
+    } else if (F("bai.5").trim()) yChinh(F("bai.5"), 4).forEach(function (t) { add(dk, t); }); else chua(dk, 5);
+    if (!pr.thieu) { add(dk, "Phễu 0 đồng: " + S(pr.video_thang) + " video/tháng (" + TC.chu1(pr.video_ngay) + "/ngày)"); add(dk, "Phễu trả phí: " + H(pr.ns_ngay) + "/ngày quảng cáo"); }
+    var BAI = [[6, "THƯƠNG HIỆU VÀ NỘI DUNG", "#0EA5E9", "l"], [7, "LEADPAGE", "#EF5B5B", "l"], [8, "CRM", "#14A89A", "l"], [9, "CHẠY QUẢNG CÁO", "#F59E0B", "l"], [10, "ĐO LƯỜNG VÀ TỐI ƯU", "#64748B", "r"]], ma = {};
+    BAI.forEach(function (b) { var id = nhanh(b[1], b[2], b[3], F("bai." + b[0])); ma[b[0]] = id; var ys = yChinh(F("bai." + b[0]), 4); if (ys.length) ys.forEach(function (t) { add(id, t); }); else chua(id, b[0]); });
+    var t = Date.now();
+    return { v: 1, id: "tong", title: "Bản đồ tổng (tự vẽ từ lộ trình)", layout: "radial", ln: "curve", look: "tidy", rootId: rid, nodes: nodes, strokes: [],
+      rels: [{ id: "q1", a: dk, b: ma[7] }, { id: "q2", a: ma[7], b: ma[8] }], view: null, updated: t };
+  }
+  function veBanDo(lan) {
+    var doc = dungBanDo(), nut = $("ca-vebd"); nut.disabled = true;
+    api("get?keys=mm_index,mm_tong").then(function (j) {
+      if (!j.ok) throw j;
+      var seq = {}, idx = [];
+      (j.items || []).forEach(function (it) { seq[it.k] = it.seq; if (it.k === "mm_index") { try { idx = JSON.parse(it.v) || []; } catch (e) { idx = []; } } });
+      idx = idx.filter(function (x) { return x && x.id !== "tong"; }); idx.unshift({ id: "tong", title: doc.title, updated: doc.updated });
+      return api("put", { method: "POST", body: JSON.stringify({ items: [{ k: "mm_tong", v: JSON.stringify(doc), base: seq.mm_tong || 0 }, { k: "mm_index", v: JSON.stringify(idx), base: seq.mm_index || 0 }] }) });
+    }).then(function (j) {
+      nut.disabled = false;
+      if (!j.ok) throw j;
+      if ((j.conflicts || []).length && !lan) return veBanDo(1);
+      try { localStorage.setItem("coachboard:" + (CFG.scope || "") + ":mm_last", JSON.stringify({ id: "tong" })); } catch (e) { /* bỏ qua */ }
+      var f = $("ca-map").querySelector("iframe"); if (f) f.src = "/tisa-coach/so-do" + Q;
+      toast("Đã vẽ bản đồ tổng. Mở danh sách sơ đồ để chuyển qua lại với sơ đồ cũ.");
+    }).catch(function (j) { nut.disabled = false; toast((j && j.error) || "Chưa vẽ được bản đồ tổng.", true); });
   }
 
   // Sơ đồ toàn màn hình: thử chế độ toàn màn hình thật của trình duyệt; không được (khung chặn) thì vẫn phóng sơ đồ hết cửa sổ.
@@ -521,7 +756,7 @@
     var bai = $("ca-bai");
     bai.addEventListener("input", function (e) {
       var t = e.target;
-      if (t.dataset.f) { datF(t.dataset.f, t.value); if (/^cd\./.test(t.dataset.f)) { veThanhSo(); } if (t.dataset.f === "tc.cam_ket") return; }
+      if (t.dataset.f) { datF(t.dataset.f, t.value); if (/^cd\./.test(t.dataset.f)) { veThanhSo(); } if (/^c5\.(pt0|view_don|view_video|so_kenh|cpa)$/.test(t.dataset.f)) { if (t.type === "range") { var nb = document.querySelector('[data-f="c5.pt0"][type="number"]'); if (nb) nb.value = t.value; } else if (t.dataset.f === "c5.pt0") { var rg = document.querySelector('[data-f="c5.pt0"][type="range"]'); if (rg) rg.value = t.value; } veKetQuaPheu(); } if (t.dataset.f === "tc.cam_ket") return; }
       if (t.dataset.tc) { datF("tc." + t.dataset.tc, t.value); veKetQuaTC(); }
       if (t.dataset.bd) { luuBang("bd"); veKetQuaTC(); }
       if (t.dataset.cd) { luuBang("cd"); veKetQuaTC(); }
@@ -540,6 +775,7 @@
       if (lam === "soat-tc") { if (ADMIN) { toast("Học viên bấm nút này để hỏi trợ lý."); return; } gui("Soát giúp em bảng mục tiêu tài chính.", "soat_tc"); return; }
       if (lam === "dien-cam-ket") { camKetTheoBang(); return; }
       if (b.dataset.duyet) { duyet(b.dataset.duyet); return; }
+      if (b.dataset.c45) { viecC45(b.dataset.c45, b); return; }
       if (b.dataset.suaBai) { var nn = +b.dataset.suaBai; SUA_BAI[nn] = !SUA_BAI[nn]; veBai(); return; }
       if (b.dataset.hoi) { gui(b.dataset.hoi, "chat"); return; }
       if (b.dataset.aiCau) {
@@ -565,6 +801,7 @@
     o.addEventListener("input", function () { o.style.height = ""; o.style.height = Math.min(140, o.scrollHeight) + "px"; });
     $("ca-tl-mo").addEventListener("click", moTroLy);
     $("ca-full").addEventListener("click", function () { phongTo(true); });
+    $("ca-vebd").addEventListener("click", function () { if (confirm("Vẽ (hoặc vẽ lại) sơ đồ \"Bản đồ tổng\" từ toàn bộ bài làm? Các sơ đồ khác giữ nguyên.")) veBanDo(); });
     $("ca-thoat").addEventListener("click", function () { phongTo(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".ca-app.phong-to") && !document.fullscreenElement) phongTo(false); });
     document.addEventListener("fullscreenchange", function () { if (thatSu && !document.fullscreenElement) { thatSu = false; phongTo(false); } });
@@ -603,6 +840,7 @@
       out.addEventListener("click", function () { if (confirm("Đăng xuất khỏi Coach 1:1?")) fetch("/tisa-coach/dang-xuat", { method: "POST", credentials: "same-origin" }).then(function () { location.href = "/tisa-coach/dang-nhap"; }); });
     }
     ganSuKien();
+    fetch("/tisa-coach/api/trang-thai", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { AP.co = !!j.co_apify; if (CHON === 4 || CHON === 5) { canVe = true; veNeuRanh(); } }, function () {});
     napLan1().then(function () {
       $("ca-tai").remove(); hienTinhTrang("ok"); hienPeer();
       CHON = trangThai().hien; veTatCa();

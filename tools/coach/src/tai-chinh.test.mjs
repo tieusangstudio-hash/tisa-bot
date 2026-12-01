@@ -48,5 +48,13 @@ eq(n.theo_sp[0].sl, 125, "chia theo món");
 eq(n.theo_sp[0].lai_gop, 200000, "lãi góp áo"); // 500-250-50
 eq(n.theo_sp[1].lai_gop, 120000, "lãi góp quần"); // 300-150-30
 eq(T.tinh({ che_do: "nhieu", ln: "1tr", sp: [] }).thieu.join(), "bảng sản phẩm (tên, giá bán, giá vốn)", "thiếu bảng");
+// Chặng 5: phễu. Ví dụ thầy: 1.000 đơn, 50% từ 0 đồng, 1000 view/đơn, video 5000 view x 2 kênh, CPA 80K
+const r = T.pheu(o, { pt0: "50", view_don: "1000", view_video: "5000", so_kenh: "2", cpa: "80k" });
+eq(r.don0, 500, "đơn 0 đồng"); eq(r.view_can, 500000, "view cần");
+eq(r.video_thang, 50, "video/tháng"); eq(r.ngan_sach, 40000000, "ngân sách QC");
+eq(r.ln_sau_qc, 60000000, "lợi nhuận sau QC"); eq(r.con_lai_don, 120000, "còn lại mỗi đơn");
+eq(r.canh_bao.some(c => /chưa tính đủ quảng cáo/.test(c.t)), true, "cảnh báo QC chưa tính");
+const r2 = T.pheu(o, { pt0: "0", cpa: "250k" }); eq(r2.canh_bao[0].muc, "do", "CPA vượt tối đa");
+eq(T.macDinhPheu("Dịch vụ (spa)").cpa, 150000, "mặc định ngành");
 console.log(loi ? loi + " lỗi" : "tất cả đạt");
 process.exit(loi ? 1 : 0);

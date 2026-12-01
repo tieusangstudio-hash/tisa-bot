@@ -138,6 +138,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
     <span class="ca-logo" aria-hidden="true">S</span>
     <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 10 chặng · TISA BOT</small></h1>
     <div class="ca-tabs" id="ca-tabs" role="group" aria-label="Chế độ xem"><button data-tab="lt" aria-pressed="true">Lộ trình</button><button data-tab="sd" aria-pressed="false">Sơ đồ</button></div>
+    <button class="ca-btn" id="ca-vebd" hidden title="Vẽ lại sơ đồ tổng từ toàn bộ bài làm: mục tiêu, số liệu, khách hàng, kênh, phễu…">🗺 Vẽ bản đồ tổng</button>
     <button class="ca-btn" id="ca-full" hidden title="Sơ đồ chiếm cả màn hình để xem và ghi chú cho tiện">⛶ Toàn màn hình</button>
     <span class="ca-sp"></span>
     <span class="ca-pill peer" id="ca-peer" hidden><i></i><span></span></span>
