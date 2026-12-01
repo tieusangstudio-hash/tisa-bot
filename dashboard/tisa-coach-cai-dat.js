@@ -44,6 +44,7 @@
       if (!j || !j.ok) { host.innerHTML = '<div class="settings-card"><div class="cc-muted">' + esc((j && j.error) || "Chưa đọc được trạng thái Coach 1:1.") + "</div></div>"; return; }
       if (!j.kich_hoat) return veNhapMa(host);
       if (j.vai === "trung_tam") return veTrungTam(host, j);
+      if (j.vai === "quan_tri_phu") return veQuanTriPhu(host, j);
       return veHocVien(host, j);
     });
   }
@@ -52,6 +53,7 @@
     host.innerHTML = '<div class="settings-card cc-box">' +
       '<p class="cc-muted">Coach 1:1 là bảng sơ đồ tư duy học theo mục tiêu: từ mục tiêu lớn chia xuống mục tiêu phụ, ráp các hệ thống vào, ô nào cũng hỏi AI được và có ghi chú. ' +
       "Dán đoạn thầy gửi (mã <b>HV-XXXX-XXXX-XXXX</b> kèm địa chỉ máy trung tâm) rồi bấm Kích hoạt. Mục <b>Coach 1:1</b> sẽ hiện ở thanh bên trái.</p>" +
+      '<p class="cc-muted"><b>Thầy dùng thêm máy thứ 2?</b> Dán mã quản trị và điền địa chỉ máy trung tâm ở ô dưới: máy này quản lý chung danh sách học viên với máy trung tâm. Để trống địa chỉ thì máy này thành máy trung tâm mới (danh sách học viên riêng).</p>' +
       '<textarea class="js-input" id="ccMa" rows="3" placeholder="Dán mã kích hoạt và địa chỉ máy trung tâm vào đây" spellcheck="false" autocomplete="off"></textarea>' +
       '<input class="js-input" id="ccMc" placeholder="Địa chỉ máy trung tâm (tự điền nếu đã dán ở trên), ví dụ https://..." autocomplete="off">' +
       '<div class="cc-row"><button class="gcard-btn" id="ccKh">Kích hoạt</button><span class="cc-muted" id="ccMsg"></span></div></div>';
@@ -82,6 +84,14 @@
       '<div class="cc-ok"><i></i>Máy trung tâm · tài khoản quản trị ' + esc(j.quan_tri || "tieusang") + "</div>" +
       '<div class="cc-muted">' + (j.so_hv || 0) + " học viên. Tạo học viên và cấp mã trong trang Coach 1:1. " + (j.dia_chi ? "Địa chỉ gửi học viên: <b>" + esc(j.dia_chi) + "</b>." : "<b>Chưa lưu địa chỉ máy trung tâm</b>, điền trong trang Coach 1:1.") + "</div>" +
       '<div class="cc-row"><button class="gcard-btn" id="ccMo">Mở trang quản lý học viên</button><button class="gcard-btn ghost" id="ccTat">Tắt Coach 1:1</button></div></div>';
+    host.querySelector("#ccMo").onclick = moTrang; nutTat(host);
+  }
+
+  function veQuanTriPhu(host, j) {
+    host.innerHTML = '<div class="settings-card cc-box">' +
+      '<div class="cc-ok"><i></i>Máy quản trị thứ 2 · tài khoản ' + esc(j.quan_tri || "tieusang") + "</div>" +
+      '<div class="cc-muted">Dùng chung học viên, duyệt chặng, buổi coach với máy trung tâm <b>' + esc(j.may_chu || "") + "</b>. Dữ liệu chỉ lưu ở máy trung tâm; AI (trợ lý, báo cáo) chạy trên máy này.</div>" +
+      '<div class="cc-row"><button class="gcard-btn" id="ccMo">Mở trang quản lý học viên</button><button class="gcard-btn ghost" id="ccTat">Tắt Coach 1:1 trên máy này</button></div></div>';
     host.querySelector("#ccMo").onclick = moTrang; nutTat(host);
   }
 

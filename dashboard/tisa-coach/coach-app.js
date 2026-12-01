@@ -252,7 +252,9 @@
     return '<div class="ch-dau"><div class="k">Chặng ' + c.so + "/" + DL.CHANG.length + "</div><h2>" + esc(c.ten) + "</h2><p>" + esc(c.muc_tieu) + "</p>" +
       c.dau_ra.map(function (x) { return '<span class="ch-chip">✓ ' + esc(x) + "</span>"; }).join("") + "</div>";
   }
+  var daVeChang = null;
   function veBai() {
+    var cuonCu = $("ca-bai").scrollTop;
     var st = trangThai(); if (!CHON) CHON = st.hien;
     var c = DL.CHANG[CHON - 1], h = dauChang(c);
     var bg = buoiCuoi();
@@ -265,7 +267,9 @@
     if (CHON === 3) veKetQuaTC();
     if (CHON === 5) veKetQuaPheu();
     if (CHON === 7 && X("c7_html") && $("lp-xem")) $("lp-xem").srcdoc = X("c7_html");
-    $("ca-bai").scrollTop = 0;
+    // Chỉ cuộn lên đầu khi sang chặng khác; bấm nút trong cùng chặng (thêm dòng, AI làm xong...) giữ nguyên chỗ đang xem.
+    if (CHON !== daVeChang) $("ca-bai").scrollTop = 0; else $("ca-bai").scrollTop = cuonCu;
+    daVeChang = CHON;
   }
   function veC1() {
     var st = trangThai();

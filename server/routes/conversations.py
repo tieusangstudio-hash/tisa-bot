@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
-from fastapi import APIRouter, Form, Query
+from fastapi import APIRouter, Form, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
@@ -483,6 +483,38 @@ def register(app, deps: ConversationsDeps):
     async def conversations_tag_delete(tag_id: int):
         """Delete a tag; it comes off every conversation."""
         return {"ok": True, "tags": conversations.list_tags()} if conversations.delete_tag(tag_id) else _tag_err("missing")
+
+    # ---- Mẫu tin nhắn lưu sẵn (trả lời nhanh bằng ký tự tắt), V3.95 ----
+    import mau_tin
+
+    @router.get("/conversations/quick-replies")
+    async def conversations_mau_tin():
+        return {"ok": True, "items": mau_tin.doc()}
+
+    @router.post("/conversations/quick-replies")
+    async def conversations_mau_tin_luu(request: Request):
+        try:
+            b = await request.json()
+        except Exception:  # noqa: BLE001
+            b = {}
+        if not isinstance(b, dict):
+            b = {}
+        if b.get("nhap") is not None:
+            them, sua, loi = mau_tin.nhap(b.get("nhap"), bool(b.get("de_len")))
+            return {"ok": True, "them": them, "sua": sua, "loi": loi, "items": mau_tin.doc()}
+        if b.get("da_dung"):
+            mau_tin.da_dung(str(b.get("da_dung")))
+            return {"ok": True}
+        m, err = mau_tin.luu(b.get("tat"), b.get("noi_dung"), str(b.get("id") or ""))
+        if not m:
+            return JSONResponse({"ok": False, "error": err}, status_code=400)
+        return {"ok": True, "item": m, "items": mau_tin.doc()}
+
+    @router.delete("/conversations/quick-replies/{mid}")
+    async def conversations_mau_tin_xoa(mid: str):
+        if not mau_tin.xoa(mid):
+            return JSONResponse({"ok": False, "error": "Không thấy mẫu này."}, status_code=404)
+        return {"ok": True, "items": mau_tin.doc()}
 
     @router.get("/conversations/channels")
     async def conversations_channels():

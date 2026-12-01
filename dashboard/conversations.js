@@ -380,7 +380,8 @@
                 '<input class="ht-search" type="search" placeholder="' + esc(window.t("ib.search_ph")) + '" aria-label="' +
                 esc(window.t("ib.search_ph")) + '">' +
                 '<button type="button" class="ib-fbtn" aria-haspopup="dialog" aria-expanded="false" aria-label="' + esc(window.t("ib.f_aria")) +
-                  '" title="' + esc(window.t("ib.f_aria")) + '">' + ic("sliders-horizontal") + '<span class="ib-fbtn-n" hidden></span></button></span></div>' +
+                  '" title="' + esc(window.t("ib.f_aria")) + '">' + ic("sliders-horizontal") + '<span class="ib-fbtn-n" hidden></span></button></span>' +
+                (window.TISAMauThe ? '<button type="button" class="ib-cfgbtn" title="' + esc(window.TISAI18n && window.TISAI18n.lang() === "en" ? "Conversation settings: tags, saved replies" : "Cài đặt hội thoại: thẻ phân loại, mẫu tin nhắn") + '">⚙</button>' : "") + '</div>' +
               '<div class="ib-lrow">' +
                 '<button type="button" class="ib-whobtn" aria-haspopup="menu" aria-expanded="false" aria-label="' +
                   esc(window.t("ib.quick_aria")) + '"></button>' +
@@ -2066,6 +2067,14 @@
     tai(true);
   }
 
+  // V3.95: cầu nối cho inbox-mau-the.js (thanh thẻ dưới khung chat, Cài đặt hội thoại).
+  window.TISAConvHook = {
+    conv: function () { return _conv; },
+    tags: function () { return _tags; },
+    setTag: setTag,
+    taiThe: async function () { try { var d = await api("/conversations/tags"); if (d && d.tags) { _tags = d.tags; veTagRow(); veDanhSach(); } } catch (e) { /* bỏ qua */ } return _tags; }
+  };
+
   async function createTag(convId) {
     var n = _host && _host.querySelector(".ht-tagpop-nname");
     var name = n ? n.value.trim() : "";
@@ -2442,10 +2451,12 @@
     if (priv) ph = t("ht.priv_ph");
     return '<div class="ht-compose' + (draft || writing ? " has-draft" : "") + '">' + noteHtml() +
       (cmt ? privToggleHtml(priv, c) : "") +
+      (window.TISAMauThe ? window.TISAMauThe.thanhTheHtml(c) : "") +   // V3.95: thẻ phân loại bấm nhanh (inbox-mau-the.js)
       '<div class="ib-cbox">' +
       (writing && V ? V.workingHtml(aiWorkView(), ic) : draft && V ? V.draftHtml(draft, busy || (_aiBusy ? "x" : ""), ic) : "") +
       '<div class="ib-cin">' +
         '<textarea rows="1" placeholder="' + esc(ph) + '" aria-label="' + esc(t("ib.cin_aria")) + '"></textarea>' +
+        (window.TISAMauThe ? window.TISAMauThe.nutMauHtml() : "") +    // V3.95: mẫu tin nhắn lưu sẵn (gõ / hoặc bấm ⚡)
         micHtml(c) +
         (laBot && !priv ? '<button type="button" class="s-btn-ghost ib-ask"' + (_aiBusy ? " disabled" : "") + ' title="' + esc(t("ib.ai_reply_t")) +
           '" aria-label="' + esc(t("ib.ai_reply")) + '">' +

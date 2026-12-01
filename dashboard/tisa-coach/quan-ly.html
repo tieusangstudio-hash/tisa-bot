@@ -82,6 +82,8 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     <div class="row" style="gap:8px"><button class="btn ghost sm" id="mau" title="Thêm 3 học viên mẫu: ít sản phẩm, nhiều sản phẩm, dịch vụ">+ Học viên mẫu</button>
     <input id="tim" placeholder="Tìm học viên…" style="max-width:260px"></div>
   </div>
+  <div class="tv" id="mayQt" style="margin:0 0 10px"></div>
+  <div class="tv" id="laMayPhu" hidden style="margin:0 0 10px;background:#eef4ff;border-radius:10px;padding:8px 12px"></div>
   <div class="list" id="ds"><div class="empty">Đang tải…</div></div>
 </div>
 <script>
@@ -108,6 +110,11 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     var bu = t.buoi_gan ? '<div class="tv">Buổi coach gần nhất: <b>' + luc(t.buoi_gan) + "</b> · " + t.so_buoi + " buổi</div>" : "";
     return '<div class="td"><div class="td-h"><span>Chặng ' + t.chang + ": <b>" + esc(t.ten_chang) + "</b></span><span>" + t.so_qua + "/11</span></div>" +
       '<div class="td-bar"><i style="width:' + (t.phan_tram || 0) + '%"></i></div>' + cho + co + bu + "</div>";
+  }
+  function veMayQt(ds) { // các máy quản trị khác của thầy (dùng chung danh sách học viên)
+    var el = $("mayQt"); if (!el) return;
+    el.innerHTML = ds.length ? "<b>Máy quản trị dùng chung:</b> " + ds.map(function (m) { return esc(m.may || "máy khác") + ' <small>(' + luc(m.luc) + ')</small> <button class="btn ghost sm" data-qt="' + esc(m.id) + '">Thu hồi</button>'; }).join(" · ") : "";
+    el.querySelectorAll("[data-qt]").forEach(function (b) { b.onclick = function () { if (!confirm("Thu hồi quyền quản trị của máy này? Máy đó sẽ không quản lý học viên được nữa.")) return; api("may-qt/" + b.dataset.qt, {}).then(function (r) { if (!r.ok) return toast(r.error, true); toast("Đã thu hồi."); tai(); }); }; });
   }
   function ve() {
     var q = $("tim").value.trim().toLowerCase();
@@ -136,7 +143,8 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
   function tai() {
     api("hv").then(function (j) {
       if (!j.ok) { $("ds").innerHTML = '<div class="empty">' + esc(j.error || "Không tải được.") + "</div>"; return; }
-      DS = j.hv || []; DIA_CHI = j.dia_chi || ""; $("qt").textContent = j.quan_tri || "tieusang";
+      DS = j.hv || []; DIA_CHI = j.dia_chi || "";
+      veMayQt(j.may_qt || []); $("qt").textContent = j.quan_tri || "tieusang";
       if (!$("dc").value) $("dc").value = DIA_CHI || (/^(localhost|127\.|\[::1\])/.test(location.hostname) ? "" : location.origin);
       $("dcNote").style.color = DIA_CHI ? "" : "#c98a00";
       if (!DIA_CHI) $("dcNote").textContent = "Chưa lưu địa chỉ. Điền link công khai của TISA BOT này (ví dụ tên miền anh mở từ ngoài) rồi bấm Lưu, mã gửi học viên sẽ kèm địa chỉ.";
@@ -144,6 +152,9 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     }).catch(function () { $("ds").innerHTML = '<div class="empty">Mất kết nối.</div>'; });
   }
   $("tim").oninput = ve;
+  fetch("/tisa-coach/api/trang-thai", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (t) {
+    if (t && t.vai === "quan_tri_phu") { var el = $("laMayPhu"); el.hidden = false; el.innerHTML = "🔗 Đây là <b>máy quản trị thứ 2</b>: mọi thay đổi ghi thẳng vào máy trung tâm <b>" + esc(t.may_chu || "") + "</b>, dùng chung với máy kia."; }
+  }, function () {});
   $("mau").onclick = function () {
     if (!confirm("Thêm 3 học viên mẫu (serum Mộc An: ít sản phẩm; Thời Trang Linen: nhiều sản phẩm; Spa Hồng Ngọc: dịch vụ) có sẵn bài làm chặng 2, 3 và báo cáo AI, để làm ví dụ khi coach?")) return;
     api("mau", {}).then(function (j) { if (!j.ok) return toast(j.error, true); toast(j.them.length ? "Đã thêm " + j.them.length + " học viên mẫu." : "Học viên mẫu đã có sẵn."); tai(); });

@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.46] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.95: Chatbot có thẻ phân loại bấm nhanh và mẫu tin nhắn lưu sẵn.** Trong Chatbot > Hội thoại:
+  - **Thanh thẻ dưới khung chat:** mọi thẻ màu (Tiềm năng, Đã cọc, Chăm sóc lại...) nằm ngay dưới ô trả lời; bấm một thẻ là gắn hoặc bỏ cho khách đang mở. Thẻ vẫn hiện ở danh sách hội thoại và lọc được như trước.
+  - **Mẫu tin nhắn lưu sẵn (trả lời nhanh):** trong ô trả lời gõ / rồi ký tự tắt (ví dụ /dc, /ck, /hp8) là hiện danh sách mẫu, Enter để chèn; hoặc bấm nút ⚡ để tìm mẫu. Viết {ten} trong mẫu để tự thay bằng tên khách. Mẫu hay dùng tự lên đầu. Dùng chung cho cả đội và mọi kênh (Messenger, Zalo, Instagram...).
+  - **⚙ Cài đặt hội thoại** (nút cạnh ô tìm khách): quản lý thẻ (thêm, đổi tên, đổi màu, xóa), quản lý mẫu tin nhắn (thêm, sửa, xóa, tìm, xuất file CSV, nhập file CSV hoặc JSON), tùy chọn bật tắt thanh thẻ và gõ / để chèn mẫu.
+- **Coach 1:1: máy quản trị thứ 2.** Thầy dùng thêm máy khác thì vào Cài đặt > Coach 1:1, dán mã quản trị kèm địa chỉ máy trung tâm: máy đó quản lý CHUNG danh sách học viên, duyệt chặng, buổi coach, bài mẫu với máy trung tâm (dữ liệu chỉ lưu ở máy trung tâm, AI chạy trên máy đang dùng). Máy trung tâm cấp chìa khóa riêng cho từng máy và thu hồi được ở trang quản lý học viên. Máy trung tâm cũng phải lên bản này.
+### Sửa lỗi
+- Coach 1:1: bấm "+ Thêm sản phẩm, nhóm", xóa dòng hay đổi chế độ trong một chặng không còn bị giật lên đầu trang; chỉ khi chuyển sang chặng khác mới về đầu.
+
 ## [0.631.45] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.94: Coach 1:1 thêm chặng "Tư vấn và chốt sale", lộ trình thành 11 chặng.** Chặng mới nằm sau Chạy quảng cáo, trước Đo lường:

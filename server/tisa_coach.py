@@ -393,7 +393,7 @@ def kho() -> Kho:
 
 def da_kich_hoat() -> bool:
     try:
-        return kho().vai() in ("trung_tam", "hoc_vien")
+        return kho().vai() in ("trung_tam", "hoc_vien", "quan_tri_phu")
     except Exception:  # noqa: BLE001
         return False
 
@@ -863,16 +863,64 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             html = html.replace("<!--COACH_CFG-->", them, 1)
         return HTMLResponse(html, headers={"cache-control": "no-cache", "x-robots-tag": "noindex, nofollow"})
 
+    # ---------- máy quản trị thứ 2: chuyển tiếp mọi lệnh quản trị lên máy trung tâm ----------
+    @app.middleware("http")
+    async def _qt_chuyen_tiep(request: Request, call_next):
+        if not request.url.path.startswith("/tisa-coach/api/admin/") or kho().vai() != "quan_tri_phu":
+            return await call_next(request)
+        if not chu(request):
+            return loi("Chỉ chủ máy này (đăng nhập TISA BOT) mới quản trị được.", 403)
+        import httpx
+        mc = (kho().get("may_chu") or "").rstrip("/")
+        body = await request.body()
+        if len(body) > MAX_BODY:
+            return loi("Dữ liệu gửi lên quá lớn.", 413)
+        url = mc + request.url.path + (("?" + request.url.query) if request.url.query else "")
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(60.0, connect=10.0), follow_redirects=False) as c:
+                r = await c.request(request.method, url, content=body or None,
+                                    headers={"authorization": "Bearer " + (kho().get("qt_token") or ""), "content-type": "application/json",
+                                             "accept": "application/json", "user-agent": "TISA-BOT-Coach-QT/1"})
+        except Exception as e:  # noqa: BLE001
+            return loi("Chưa kết nối được máy trung tâm (%s)." % type(e).__name__, 503)
+        if r.status_code in (401, 403):
+            try:  # hỏi lại máy trung tâm xem chìa khóa còn hiệu lực không, để báo đúng lý do
+                async with httpx.AsyncClient(timeout=10.0) as c:
+                    kt = await c.get(mc + "/tisa-coach/hub/qt-kiem", headers={"authorization": "Bearer " + (kho().get("qt_token") or "")})
+                con = bool(kt.json().get("ok"))
+            except Exception:  # noqa: BLE001
+                con = True
+            if not con:
+                return loi("Máy trung tâm đã thu hồi quyền quản trị của máy này. Vào Cài đặt > Coach 1:1 để kích hoạt lại.", 403)
+        return Response(content=r.content, status_code=r.status_code, media_type="application/json", headers=NS)
+
     # ---------- trang ----------
-    def mo_trang(request: Request, ten_trang: str):
+    async def mo_trang(request: Request, ten_trang: str):
         """Trang của lộ trình (coach.html), bảng sơ đồ (index.html) hoặc báo cáo (bao-cao.html), cho học viên hoặc thầy (?hv=)."""
         ai = nguoi(request)
         vai = kho().vai()
         if not ai["loai"]:
             return RedirectResponse("/tisa-coach/dang-nhap", status_code=303)
-        if vai not in ("trung_tam", "hoc_vien"):
+        if vai not in ("trung_tam", "hoc_vien", "quan_tri_phu"):
             return trang_html("chua-kich-hoat.html")
         hv = re.sub(r"\D", "", request.query_params.get("hv", ""))[:10]
+        if vai == "quan_tri_phu":
+            if ai["loai"] != "chu":
+                return RedirectResponse("/tisa-coach/dang-nhap", status_code=303)
+            if not hv:
+                return trang_html("quan-ly.html") if ten_trang == "coach.html" else RedirectResponse("/tisa-coach/", status_code=303)
+            try:
+                j = await goi_trung_tam("GET", "/tisa-coach/api/admin/hv", token=kho().get("qt_token"), cho=20)
+            except Exception as e:  # noqa: BLE001
+                return HTMLResponse("Chưa kết nối được máy trung tâm (%s). Kiểm tra mạng rồi tải lại trang." % type(e).__name__, status_code=503)
+            r = next((x for x in (j.get("hv") or []) if str(x.get("id")) == hv), None)
+            if not r:
+                return RedirectResponse("/tisa-coach/", status_code=303)
+            mau = la_mau(r)
+            thu = mau and request.query_params.get("xem") == "hv"
+            cfg = {"base": "/tisa-coach/api/admin/hv/%s/board" % hv, "scope": "a%s" % hv, "admin": not thu, "hv": int(hv), "ten": r.get("ten"),
+                   "nguoi": ai, "q": "?hv=%s" % hv + ("&xem=hv" if thu else ""), "mau": mau, "thu_hv": thu}
+            return trang_html(ten_trang, "<script>window.COACH_BOARD=%s;</script>" % json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/"))
         if vai == "trung_tam":
             if not hv:
                 return trang_html("quan-ly.html") if ten_trang == "coach.html" else RedirectResponse("/tisa-coach/", status_code=303)
@@ -890,15 +938,15 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
 
     @app.get("/tisa-coach/")
     async def _trang(request: Request):
-        return mo_trang(request, "coach.html")
+        return await mo_trang(request, "coach.html")
 
     @app.get("/tisa-coach/so-do")
     async def _trang_so_do(request: Request):
-        return mo_trang(request, "index.html")
+        return await mo_trang(request, "index.html")
 
     @app.get("/tisa-coach/bao-cao")
     async def _trang_bao_cao(request: Request):
-        return mo_trang(request, "bao-cao.html")
+        return await mo_trang(request, "bao-cao.html")
 
     @app.get("/tisa-coach/tai-nguyen/{ten}")
     async def _tai_nguyen(ten: str):
@@ -954,11 +1002,15 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         k = kho()
         vai = k.vai()
         ai = nguoi(request)
-        d = {"ok": True, "vai": vai, "kich_hoat": vai in ("trung_tam", "hoc_vien"), "nguoi": ai}
+        d = {"ok": True, "vai": vai, "kich_hoat": vai in ("trung_tam", "hoc_vien", "quan_tri_phu"), "nguoi": ai}
         if vai == "trung_tam":
             d["quan_tri"] = ADMIN_TEN
             d["so_hv"] = int((k.one("SELECT COUNT(*) n FROM hv") or {}).get("n") or 0)
             d["dia_chi"] = k.get("dia_chi_cong")
+            d["co_apify"] = bool(token_apify())
+        elif vai == "quan_tri_phu":
+            d["quan_tri"] = ADMIN_TEN
+            d["may_chu"] = k.get("may_chu")
             d["co_apify"] = bool(token_apify())
         elif vai == "hoc_vien":
             d["co_apify"] = bool(token_apify())
@@ -1007,6 +1059,24 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         may_chu = str(b.get("may_chu") or (m_url.group(0) if m_url else "")).strip().rstrip("/")
         m_ma = re.search(r"\b(HV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b", raw.upper())
         k = kho()
+        from urllib.parse import urlparse
+        chinh_no = urlparse(may_chu).netloc.lower() in (str(request.headers.get("host") or "").lower(), request.url.netloc.lower())
+        if la_ma_quan_tri(raw) and may_chu and k.vai() != "trung_tam" and not chinh_no:
+            # MÁY QUẢN TRỊ THỨ 2 (V3.95): thầy dùng thêm máy khác, quản lý CHUNG học viên với máy trung tâm (dữ liệu chỉ ở máy trung tâm).
+            import socket
+            try:
+                j = await goi_trung_tam("POST", "/tisa-coach/hub/qt-kich-hoat", {"ma": raw, "may": socket.gethostname()[:60]}, token="-", may_chu=may_chu)
+            except Exception as e:  # noqa: BLE001
+                return loi("Không kết nối được máy trung tâm (%s). Kiểm tra lại địa chỉ và mạng." % type(e).__name__, 502)
+            if not j.get("ok"):
+                if int(j.get("_status") or 0) == 404 and "không phải máy trung tâm" not in str(j.get("error") or ""):
+                    return loi("Máy trung tâm đang chạy bản cũ, chưa nhận máy quản trị thứ 2. Cập nhật TISA BOT trên máy trung tâm lên bản mới rồi bấm Kích hoạt lại.", 400)
+                return loi(j.get("error") or "Máy trung tâm từ chối.", 400)
+            k.set("vai", "quan_tri_phu")
+            k.set("may_chu", may_chu)
+            k.set("qt_token", j.get("token"))
+            k.set("kich_hoat_luc", _iso())
+            return tra({**trang_thai(request), "thong_bao": "Máy này đã thành máy quản trị thứ 2, dùng chung học viên với máy trung tâm %s." % may_chu})
         if la_ma_quan_tri(raw):
             k.set("vai", "trung_tam")
             k.set("kich_hoat_luc", _iso())
@@ -1039,7 +1109,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         if not chu(request):
             return loi("Chỉ chủ máy mới tắt được.", 403)
         k = kho()
-        for x in ("vai", "token", "may_chu", "hv_id", "hv_ten"):
+        for x in ("vai", "token", "may_chu", "hv_id", "hv_ten", "qt_token"):
             k.set(x, None)
         k.run("DELETE FROM phien")
         return tra({**trang_thai(request), "thong_bao": "Đã tắt Coach 1:1 trên máy này. Dữ liệu vẫn giữ, nhập lại mã là dùng tiếp."})
@@ -1178,6 +1248,49 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
                   (_bam(tk), re.sub(r"[^\w .\-]", "", str(b.get("may") or ""))[:60], _iso(), r["id"]))
         return tra({"ok": True, "token": tk, "hv": {"id": r["id"], "ten": r["ten"]}})
 
+    def qt_ds() -> list:
+        try:
+            v = json.loads(kho().get("qt_may") or "[]")
+            return v if isinstance(v, list) else []
+        except Exception:  # noqa: BLE001
+            return []
+
+    def qt_hop_le(request: Request) -> bool:
+        """Máy quản trị thứ 2 gọi lên bằng chìa khóa riêng do máy trung tâm cấp (chỉ lưu bản băm)."""
+        raw = str(request.headers.get("authorization") or "")
+        tk = raw[7:].strip() if raw[:7].lower() == "bearer " else ""
+        if len(tk) < 30:
+            return False
+        h = _bam("qt:" + tk)
+        return any(hmac.compare_digest(str(x.get("h") or ""), h) for x in qt_ds() if isinstance(x, dict))
+
+    @app.get("/tisa-coach/hub/qt-kiem")
+    async def _hub_qt_kiem(request: Request):
+        return tra({"ok": kho().vai() == "trung_tam" and qt_hop_le(request)})
+
+    @app.post("/tisa-coach/hub/qt-kich-hoat")
+    async def _hub_qt(request: Request):
+        if kho().vai() != "trung_tam":
+            return loi("Địa chỉ này không phải máy trung tâm Coach 1:1.", 404)
+        ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+        now = time.time()
+        ds = [t for t in _thu_hub.get(ip, []) if now - t < 900]
+        if len(ds) >= 6:
+            return loi("Nhập sai quá nhiều lần, thử lại sau 15 phút.", 429)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        if not la_ma_quan_tri(str(b.get("ma") or "")):
+            ds.append(now)
+            _thu_hub[ip] = ds
+            return loi("Mã quản trị không đúng.", 400)
+        tk = secrets.token_urlsafe(40)
+        may = [x for x in qt_ds() if isinstance(x, dict)][-9:]
+        may.append({"id": secrets.token_hex(6), "h": _bam("qt:" + tk), "may": re.sub(r"[^\w .\-]", "", str(b.get("may") or ""))[:60], "luc": _iso()})
+        kho().set("qt_may", json.dumps(may, ensure_ascii=False))
+        return tra({"ok": True, "token": tk})
+
     @app.api_route("/tisa-coach/hub/board/{phan}", methods=["GET", "POST"])
     async def _hub_board(phan: str, request: Request):
         r = hv_tu_token(request)
@@ -1225,7 +1338,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
 
     # ---------- máy trung tâm: quản trị (chỉ chủ máy = tieusang) ----------
     def la_quan_tri(request: Request) -> bool:
-        return kho().vai() == "trung_tam" and chu(request)
+        return kho().vai() == "trung_tam" and (chu(request) or qt_hop_le(request))
 
     def hv_ra(r: dict) -> dict:
         d = {k: r.get(k) for k in ("id", "ten", "lien_he", "ghi_chu", "trang_thai", "may", "kich_hoat_luc", "tao_luc", "thay_luc")}
@@ -1245,7 +1358,15 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         if not la_quan_tri(request):
             return loi("Chỉ tài khoản quản trị trên máy trung tâm.", 403)
         rows = await asyncio.to_thread(kho().q, "SELECT * FROM hv ORDER BY id DESC")
-        return tra({"ok": True, "hv": [hv_ra(r) for r in rows], "quan_tri": ADMIN_TEN, "dia_chi": kho().get("dia_chi_cong")})
+        return tra({"ok": True, "hv": [hv_ra(r) for r in rows], "quan_tri": ADMIN_TEN, "dia_chi": kho().get("dia_chi_cong"),
+                    "may_qt": [{"id": x.get("id"), "may": x.get("may"), "luc": x.get("luc")} for x in qt_ds() if isinstance(x, dict)]})
+
+    @app.post("/tisa-coach/api/admin/may-qt/{mid}")
+    async def _ad_may_qt(mid: str, request: Request):
+        if not la_quan_tri(request):
+            return loi("Không có quyền.", 403)
+        kho().set("qt_may", json.dumps([x for x in qt_ds() if isinstance(x, dict) and x.get("id") != mid], ensure_ascii=False))
+        return tra({"ok": True})
 
     @app.post("/tisa-coach/api/admin/hv")
     async def _ad_tao(request: Request):
