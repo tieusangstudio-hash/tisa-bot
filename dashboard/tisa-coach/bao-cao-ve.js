@@ -3,7 +3,7 @@
   "use strict";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var NGAN = ["Sản phẩm, giá", "Tài chính", "Khách hàng", "Marketing", "Bán hàng", "Chăm sóc khách", "Nhân sự, vận hành", "Hệ thống, AI"];
-  var TEN_CHANG = ["Giới thiệu", "Chẩn đoán", "Mục tiêu tài chính", "Chân dung khách hàng", "Marketing đa kênh", "Thương hiệu, nội dung", "Leadpage", "CRM, chăm sóc", "Chạy quảng cáo", "Đo lường, tối ưu"];
+  var TEN_CHANG = ["Giới thiệu", "Chẩn đoán", "Mục tiêu tài chính", "Chân dung khách hàng", "Marketing đa kênh", "Thương hiệu, nội dung", "Leadpage", "CRM, chăm sóc", "Chạy quảng cáo", "Tư vấn, chốt sale", "Đo lường, tối ưu"];
   function mau(d) { return d < 4 ? "#d64545" : d < 7 ? "#e0a100" : "#1f9d55"; }
 
   function radar(diem) {

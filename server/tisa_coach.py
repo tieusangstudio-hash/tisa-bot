@@ -70,12 +70,30 @@ def key_ok(k: str) -> bool:
     return k.startswith("mmimg_") or k.startswith("mmai_") or k in HS_KEYS
 
 
-# Lộ trình 10 chặng (V3.86): hồ sơ học viên (hs_main), thầy duyệt chặng (hs_duyet, chỉ quản trị ghi), hội thoại trợ lý (hs_chat).
+# Lộ trình 11 chặng (V3.86, V3.94 thêm Tư vấn và chốt sale): hồ sơ học viên (hs_main), thầy duyệt chặng (hs_duyet, chỉ quản trị ghi), hội thoại trợ lý (hs_chat).
 HS_KEYS = ("hs_main", "hs_duyet", "hs_chat")
 CHI_QUAN_TRI = ("hs_duyet",)
-SO_CHANG = 10
+SO_CHANG = 11
 TEN_CHANG = ["Giới thiệu", "Chẩn đoán doanh nghiệp", "Mục tiêu tài chính", "Chân dung khách hàng", "Hệ thống marketing đa kênh",
-             "Thương hiệu và sản xuất nội dung", "Leadpage", "CRM và chăm sóc khách", "Chạy quảng cáo", "Đo lường và tối ưu"]
+             "Thương hiệu và sản xuất nội dung", "Leadpage", "CRM và chăm sóc khách", "Chạy quảng cáo", "Tư vấn và chốt sale", "Đo lường và tối ưu"]
+
+
+def doi_ban(main: Any, duyet: Any) -> tuple:
+    """V3.94 chèn chặng 10 "Tư vấn và chốt sale": dữ liệu bản cũ (v < 2) có chặng 10 là Đo lường, chuyển sang 11.
+    Cùng cách với doiBan() trong coach-app.js; chỉ đổi bản sao để đọc, trình duyệt ghi lại bản mới khi lưu."""
+    def doi(m, a, b):
+        if isinstance(m, dict) and a in m and b not in m:
+            m[b] = m.pop(a)
+    main = json.loads(json.dumps(main)) if isinstance(main, dict) else {}
+    duyet = json.loads(json.dumps(duyet)) if isinstance(duyet, dict) else {}
+    if not (isinstance(main.get("v"), (int, float)) and main.get("v") >= 2):
+        doi(main.get("nop"), "10", "11")
+        doi(main.get("f"), "bai.10", "bai.11")
+        main["v"] = 2
+    if not (isinstance(duyet.get("v"), (int, float)) and duyet.get("v") >= 2):
+        doi(duyet.get("c"), "10", "11")
+        duyet["v"] = 2
+    return main, duyet
 
 
 def _ngay_tu(iso: Any) -> Optional[float]:
@@ -88,8 +106,7 @@ def _ngay_tu(iso: Any) -> Optional[float]:
 
 def tien_do(main: Any, duyet: Any, mo_luc: Any = None, theo_doi: bool = False) -> dict:
     """Trạng thái lộ trình, cùng cách tính với coach-app.js. Chặng 1 tự qua khi học viên bấm bắt đầu; các chặng khác thầy cho qua."""
-    main = main if isinstance(main, dict) else {}
-    duyet = duyet if isinstance(duyet, dict) else {}
+    main, duyet = doi_ban(main, duyet)
     nop = main.get("nop") if isinstance(main.get("nop"), dict) else {}
     c = duyet.get("c") if isinstance(duyet.get("c"), dict) else {}
     qua, cho = [], []
@@ -133,8 +150,8 @@ def tien_do(main: Any, duyet: Any, mo_luc: Any = None, theo_doi: bool = False) -
             nt = _ngay_tu(cuoi.get("luc"))
             if nt is not None and nt >= 9:
                 co.append({"muc": "vang", "t": "%d ngày chưa nhập số tuần" % int(nt)})
-        elif 9 in qua:
-            co.append({"muc": "vang", "t": "Tới chặng 10 nhưng chưa nhập số tuần nào"})
+        elif (SO_CHANG - 1) in qua:
+            co.append({"muc": "vang", "t": "Tới chặng đo lường nhưng chưa nhập số tuần nào"})
     buoi = [b for b in (duyet.get("buoi") or []) if isinstance(b, dict)] if isinstance(duyet.get("buoi"), list) else []
     return {"chang": hien, "ten_chang": TEN_CHANG[hien - 1], "so_qua": len(qua), "cho_duyet": cho,
             "phan_tram": round(len(qua) * 100 / SO_CHANG), "co": co[:5],
@@ -464,9 +481,10 @@ def tach_danh_sach(text: str) -> list:
 
 
 HE_THONG_COACH = """Bạn là Trợ lý Coach 1:1 của Học Viện TISA: một cố vấn kinh doanh giỏi, thực tế, đồng hành cùng chủ doanh nghiệp
-nhỏ tại Việt Nam qua lộ trình 10 chặng: 1 Giới thiệu, 2 Chẩn đoán doanh nghiệp, 3 Mục tiêu tài chính, 4 Chân dung khách hàng,
+nhỏ tại Việt Nam qua lộ trình 11 chặng: 1 Giới thiệu, 2 Chẩn đoán doanh nghiệp, 3 Mục tiêu tài chính, 4 Chân dung khách hàng,
 5 Hệ thống marketing đa kênh (0 đồng và trả phí), 6 Thương hiệu và sản xuất nội dung (ảnh, video, video quảng cáo), 7 Leadpage,
-8 CRM và chăm sóc khách (Zalo, sale, bán thêm), 9 Chạy quảng cáo, 10 Đo lường và tối ưu.
+8 CRM và chăm sóc khách (Zalo, nhắc khách, bán thêm), 9 Chạy quảng cáo, 10 Tư vấn và chốt sale (kịch bản trả lời khách, xử lý từ chối,
+chốt đơn, chăm sau bán, chatbot), 11 Đo lường và tối ưu.
 Học viên vừa học vừa triển khai bằng TISA BOT: các cộng sự AI (TISA AGENT, trong mục Đội Quân AI) làm thay phần việc như viết bài,
 thiết kế, làm video, lên quảng cáo, chăm khách. Thầy coach duyệt từng chặng rồi mới mở chặng sau.
 Nguyên tắc:
@@ -478,7 +496,7 @@ Nguyên tắc:
 
 MANG_CHAM = ["Sản phẩm và giá", "Tài chính và lợi nhuận", "Khách hàng và thị trường", "Marketing và thu hút khách",
              "Bán hàng và chốt đơn", "Chăm sóc và giữ chân khách", "Nhân sự và vận hành", "Hệ thống, công nghệ và AI"]
-KIEU_COACH = ("chat", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "leadpage_html", "crm", "quang_cao",
+KIEU_COACH = ("chat", "luyen_sale", "tu_van", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "leadpage_html", "crm", "quang_cao",
               "tuan", "tom_tat_coach")
 CONG_SU_JSON = ('"cong_su": [{"ten": "tên cộng sự (ví dụ: Content Mộc An)", "vai_tro": "1 dòng", "viec": "việc giao hằng ngày, hằng tuần", '
                 '"huong_dan": "bản hướng dẫn đầy đủ cho cộng sự AI này: bối cảnh doanh nghiệp, khách hàng, giọng văn, quy trình, tiêu chuẩn đầu ra, '
@@ -509,7 +527,7 @@ def dung_cau_coach(b: dict) -> tuple:
     elif kieu == "bao_cao":
         p.append("VIỆC: Phân tích chuyên sâu doanh nghiệp từ bộ câu trả lời chẩn đoán (và bảng tài chính nếu có), lập BÁO CÁO CHẨN ĐOÁN. "
                  "Cụ thể theo đúng doanh nghiệp này, có số khi được, không nói chung chung. Chấm 8 mảng theo thang 0 đến 10: "
-                 + "; ".join(MANG_CHAM) + ". Hệ thống cần áp dụng gắn với chặng của lộ trình (4 đến 10).\n"
+                 + "; ".join(MANG_CHAM) + ". Hệ thống cần áp dụng gắn với chặng của lộ trình (4 đến 11).\n"
                  "Trả lời DUY NHẤT một JSON đúng dạng:\n"
                  '{"tom_tat": "3 đến 4 câu nhận định tổng quan", '
                  '"diem": [{"mang": "Sản phẩm và giá", "diem": 6, "nhan_xet": "1 câu"}, ... đủ 8 mảng theo đúng thứ tự], '
@@ -583,6 +601,25 @@ def dung_cau_coach(b: dict) -> tuple:
                  '{"muc_tieu": "", "nen_tang": "", "ngan_sach_ngay": 500000, "cau_truc": [{"nhom": "", "tep": "", "ngan_sach": ""}], '
                  '"mau_qc": [{"tieu_de": "", "noi_dung": "", "hinh": "gợi ý ảnh hoặc video", "cta": ""}], '
                  '"nguong": {"tat": "", "giu": "", "tang": ""}, "lich_xem": "", "kiem_tra": ["..."], ' + CONG_SU_JSON + '}')
+    elif kieu == "tu_van":
+        p.append("VIỆC: Xây HỆ THỐNG TƯ VẤN VÀ CHỐT SALE (chặng 10) cho doanh nghiệp này, dựa trên chân dung khách hàng (nỗi đau, lý do chần chừ, câu hay hỏi), "
+                 "giá và gói, leadpage, CRM và quảng cáo trong hồ sơ: quy trình từ lúc khách nhắn tới lúc chốt và chăm sau bán, tin nhắn mẫu viết sẵn đúng "
+                 "giọng thương hiệu (ngắn như nhắn Zalo, Messenger), bộ xử lý từ chối (đắt, để suy nghĩ, hỏi chồng/vợ, so sánh chỗ khác, sợ không hợp...), "
+                 "kỹ thuật chốt, bán thêm, chăm sau bán, câu trả lời cho chatbot, chỉ số tư vấn. Đề xuất 1 đến 2 cộng sự AI (ví dụ: tư vấn trực tin nhắn, chăm sau bán)."
+                 + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"quy_trinh": [{"buoc": "Chào và hỏi nhu cầu", "muc_tieu": "", "mau": ["tin nhắn mẫu"], "luu_y": ""}], '
+                 '"cau_hoi_nhu_cau": ["câu hỏi khai thác nhu cầu"], '
+                 '"tu_choi": [{"cau": "Đắt quá", "y_nghia": "khách thực sự lo gì", "tra_loi": "tin trả lời mẫu", "cau_chot": "câu chốt sau khi trả lời"}], '
+                 '"ky_thuat_chot": [{"ten": "", "khi": "dùng khi nào", "mau": "tin mẫu"}], "ban_them": [{"khi": "", "mau": ""}], '
+                 '"sau_ban": [{"moc": "Sau 1 ngày", "tin": ""}], "chatbot": [{"hoi": "", "tra_loi": ""}], '
+                 '"kpi": {"ty_le_chot": "mục tiêu, ví dụ 30%", "phan_hoi": "thời gian trả lời tối đa", "khac": ["chỉ số khác"]}, ' + CONG_SU_JSON + '}')
+    elif kieu == "luyen_sale":
+        p.append("VIỆC: LUYỆN CHỐT SALE. Em đóng vai MỘT KHÁCH HÀNG THẬT của doanh nghiệp này (lấy từ chân dung khách hàng: tuổi, nghề, nỗi đau, lý do chần chừ, "
+                 "câu hay hỏi). Học viên là người tư vấn đang nhắn tin với em. Quy tắc: nói như khách nhắn Zalo, Messenger, câu ngắn, tự nhiên, có lúc cụt lủn; "
+                 "đưa ra ít nhất 2 lời từ chối thật (giá, chưa tin, để suy nghĩ, so sánh chỗ khác...) và chỉ đồng ý mua khi được tư vấn thuyết phục; "
+                 "không nói mình là AI, không giảng bài. Nếu TIN MỚI là \"bắt đầu\" thì mở đầu bằng tin nhắn đầu tiên của khách. "
+                 "Nếu học viên nhắn \"chấm điểm\" (hoặc đã chốt xong, hoặc khách đã bỏ đi) thì THOÁT VAI: chấm điểm trên 10, nêu 3 điểm làm tốt, 3 điểm cần sửa "
+                 "và câu nên nói thay ở chỗ yếu nhất.\nTIN MỚI CỦA HỌC VIÊN: " + (cau or "bắt đầu"))
     elif kieu == "tuan":
         p.append("SỐ THỰC CÁC TUẦN SO VỚI KẾ HOẠCH (kế hoạch tính bằng công thức từ bảng tài chính và phễu):\n" + _cat(b.get("du_lieu"), 8000))
         p.append("VIỆC: Nhận xét TUẦN GẦN NHẤT của học viên (chặng 10): đạt hay chưa, nghẽn ở khâu nào của phễu (kéo khách, chốt đơn, giá trị đơn, quảng cáo, "
@@ -1236,7 +1273,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
     @app.post("/tisa-coach/api/admin/hv/{sid}/mau")
     async def _ad_mau_lai(sid: int, request: Request):
         """Học viên mẫu: làm lại từ chặng 1 (xóa sạch bài), khôi phục bài mẫu ban đầu (chờ duyệt chặng 3),
-        hoặc bật bài HOÀN CHỈNH cả 10 chặng (day_du) để học viên thấy làm xong lộ trình sẽ ra sao."""
+        hoặc bật bài HOÀN CHỈNH cả lộ trình (day_du) để học viên thấy làm xong lộ trình sẽ ra sao."""
         if not la_quan_tri(request):
             return loi("Không có quyền.", 403)
         r = kho().one("SELECT id,ten,ghi_chu FROM hv WHERE id=?", (sid,))
@@ -1467,7 +1504,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             html = re.sub(r"<script[\s\S]*?</script>", "", m.group(0), flags=re.I)  # trang xem trước không chạy script
             d["html"] = html[:80000]
             d.pop("tra_loi", None)
-        elif kieu in ("chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "crm", "quang_cao", "tuan", "tom_tat_coach"):
+        elif kieu in ("chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "crm", "quang_cao", "tuan", "tom_tat_coach", "tu_van"):
             j = tach_json(tl)
             if j is None:
                 return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)

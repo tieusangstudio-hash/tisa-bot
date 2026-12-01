@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.45] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.94: Coach 1:1 thêm chặng "Tư vấn và chốt sale", lộ trình thành 11 chặng.** Chặng mới nằm sau Chạy quảng cáo, trước Đo lường:
+  - Bảng tỷ lệ chốt: chốt tốt hơn 5%, 10% thì cần ít khách hỏi hơn bao nhiêu (tính từ bảng tài chính).
+  - AI viết kịch bản tư vấn theo chân dung khách hàng: quy trình từ lúc khách nhắn tới lúc chốt với tin mẫu từng bước, câu hỏi khai thác nhu cầu, bộ xử lý từ chối (khách thực sự lo gì, trả lời sao, câu chốt), cách chốt đơn, bán thêm, chăm sau bán, câu trả lời cho chatbot (tải về để dán vào mục Chatbot), chỉ số tư vấn; mỗi tin có nút chép; tạo cộng sự tư vấn, chăm sau bán trong Đội Quân AI.
+  - **Luyện chốt sale:** trợ lý đóng vai một khách thật (lấy từ chân dung khách hàng), nhắn như khách Zalo và đưa lời từ chối; nhắn "chấm điểm" để AI thoát vai, chấm điểm, chỉ 3 điểm tốt, 3 điểm cần sửa và câu nên nói thay.
+  - Học viên đang học được tự chuyển sang lộ trình mới, không mất bài: bài Đo lường cũ chuyển sang chặng 11; học viên đã qua hết lộ trình cũ sẽ dừng ở chặng 10 mới để làm phần chốt sale. Bài mẫu của 3 học viên mẫu có đủ chặng mới do AI thật viết.
+### Sửa lỗi
+- Sửa lỗi bố cục lộ trình: bảng có chữ dài (ví dụ cấu trúc quảng cáo chặng 9) bị tràn ngang, cột đầu bị bóp hẹp và hiện thanh cuộn ngang; bảng nhiều sản phẩm chặng 3 tràn trên điện thoại; thanh đầu trang bị ép chữ xuống nhiều dòng ở màn hình vừa và nhỏ; nhãn phần trăm trên biểu đồ tuần bị cắt; thanh học viên mẫu gọn lại trên một dòng. Đã soát cả 11 chặng ở khổ máy tính, máy tính bảng và điện thoại.
+
 ## [0.631.44] - 2026-12-01
 ### Cải thiện
 - **Bộ TISA V3.93: Apify kết nối một lần, mọi nơi dùng chung.** Kết nối Apify ở trang Kết nối (thẻ Apify hoặc "Theo dõi Facebook (Apify)") là đủ: Coach 1:1 không còn ô dán token ở chặng 4, 5 mà tự dùng kết nối đó (chưa kết nối thì nhắc vào trang Kết nối, có nút Kiểm tra lại). TISA BOT cũng đặt sẵn biến APIFY_TOKEN cho mọi công cụ AI (apify CLI, kỹ năng quét Apify, nghiên cứu đối thủ...), nên AI không hỏi dán token lần nữa. Chủ máy tự đặt APIFY_TOKEN riêng thì giữ nguyên; gỡ kết nối thì biến cũng được gỡ theo.

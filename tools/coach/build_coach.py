@@ -111,7 +111,7 @@ html = f"""<!doctype html>
 """
 w("index.html", html)
 
-# ---- V3.86: trang lộ trình 10 chặng (coach.html) và trang báo cáo in PDF (bao-cao.html) ----
+# ---- V3.86: trang lộ trình (coach.html) và trang báo cáo in PDF (bao-cao.html) ----
 h2 = {n: w(n, rd(os.path.join(SRC, n))) for n in ("coach-du-lieu.js", "tai-chinh.js", "bao-cao-ve.js", "coach-app.js", "bao-cao-trang.js")}
 h_ca = w("coach-app.css", rd(os.path.join(SRC, "coach-app.css")) + "\n" + rd(os.path.join(SRC, "bao-cao.css")))
 h_bc = w("bao-cao.css", rd(os.path.join(SRC, "bao-cao.css")))
@@ -134,9 +134,9 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
 <body>
 <div class="ca-app">
   <header class="ca-bar">
-    <a class="ca-back" id="ca-back" href="/tisa-coach/" hidden>‹ Danh sách học viên</a>
+    <a class="ca-back" id="ca-back" href="/tisa-coach/" hidden title="Danh sách học viên">‹ <span>Danh sách học viên</span></a>
     <span class="ca-logo" aria-hidden="true">S</span>
-    <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 10 chặng · TISA BOT</small></h1>
+    <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 11 chặng · TISA BOT</small></h1>
     <div class="ca-tabs" id="ca-tabs" role="group" aria-label="Chế độ xem"><button data-tab="lt" aria-pressed="true">Lộ trình</button><button data-tab="sd" aria-pressed="false">Sơ đồ</button><button data-tab="bc" aria-pressed="false" id="ca-tab-bc" hidden>🧭 Buổi coach</button></div>
     <button class="ca-btn" id="ca-vebd" hidden title="Vẽ lại sơ đồ tổng từ toàn bộ bài làm: mục tiêu, số liệu, khách hàng, kênh, phễu…">🗺 Vẽ bản đồ tổng</button>
     <button class="ca-btn" id="ca-full" hidden title="Sơ đồ chiếm cả màn hình để xem và ghi chú cho tiện">⛶ Toàn màn hình</button>
@@ -154,6 +154,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
     <aside class="ca-tl" id="ca-tl" aria-label="Trợ lý Coach 1:1">
       <div class="tl-dau"><span class="tl-av">🧭</span><div><b>Trợ lý Coach 1:1</b><small>Đã đọc hồ sơ, số liệu và bài làm của anh/chị</small></div><button class="ca-btn nho x" id="tl-x" title="Đóng">×</button></div>
       <div class="tl-pv" id="tl-pv" hidden>🎙 Đang phỏng vấn: trả lời tự nhiên, trợ lý tự điền vào bộ câu hỏi.<button class="ca-btn nho" id="tl-dung">Dừng</button></div>
+      <div class="tl-luyen" id="tl-luyen" hidden><span>🎭 Đang luyện chốt sale: trợ lý đóng vai khách, anh/chị tư vấn như thật.</span><button class="ca-btn nho" id="tl-luyen-cham">Chấm điểm</button><button class="ca-btn nho" id="tl-luyen-dung">Dừng</button></div>
       <div class="tl-ds" id="tl-ds" aria-live="polite"></div>
       <div class="tl-chip" id="tl-chip"></div>
       <div class="tl-go" id="tl-go"><textarea id="tl-o" rows="1" placeholder="Nhắn cho trợ lý… (Enter để gửi)"></textarea><button class="ca-btn chinh" id="tl-gui">Gửi</button></div>

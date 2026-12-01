@@ -1,4 +1,4 @@
-/* Coach 1:1 V3.86: trang lộ trình 10 chặng.
+/* Coach 1:1 V3.86: trang lộ trình (V3.94: 11 chặng, thêm Tư vấn và chốt sale ở chặng 10, Đo lường thành chặng 11).
    Dữ liệu học viên nằm ở 3 khóa trong cùng kho của bảng sơ đồ (máy trung tâm của thầy):
      hs_main  { v, f: {mã trường: chữ}, nop: {chặng: lúc nộp}, bc: báo cáo chẩn đoán, bc_luc }   học viên ghi (thầy cũng sửa được)
      hs_duyet { c: {chặng: {tt: "qua"|"sua", luc, loi}} }                                            chỉ thầy ghi
@@ -26,7 +26,7 @@
   }
 
   // ------------------------------------------------------------------ kho đồng bộ
-  function rong(k) { return k === "hs_main" ? { v: 1, f: {}, nop: {} } : k === "hs_duyet" ? { c: {} } : { m: [] }; }
+  function rong(k) { return k === "hs_main" ? { v: 2, f: {}, nop: {} } : k === "hs_duyet" ? { v: 2, c: {} } : { m: [] }; }
   var D = { hs_main: rong("hs_main"), hs_duyet: rong("hs_duyet"), hs_chat: rong("hs_chat") };
   var SEQ = { hs_main: 0, hs_duyet: 0, hs_chat: 0 };
   var BAN = { hs_main: {}, hs_duyet: {}, hs_chat: {} };   // đường dẫn đã sửa chưa lưu -> số lần sửa
@@ -44,7 +44,18 @@
     if (!o[a] || typeof o[a] !== "object") o[a] = {};
     if (v === undefined || v === null) delete o[a][b]; else o[a][b] = v;
   }
-  function docV(v, k) { try { var o = JSON.parse(v); return o && typeof o === "object" ? o : rong(k); } catch (e) { return rong(k); } }
+  function docV(v, k) { try { var o = JSON.parse(v); return o && typeof o === "object" ? doiBan(k, o) : rong(k); } catch (e) { return rong(k); } }
+  // V3.94: chèn chặng 10 "Tư vấn và chốt sale"; bài làm cũ của chặng 10 (Đo lường) chuyển sang chặng 11. Làm lúc đọc, ghi lại khi lưu.
+  function doiBan(k, o) {
+    function doiKhoa(m, a, b) { if (m && m[a] !== undefined && m[b] === undefined) { m[b] = m[a]; delete m[a]; } }
+    if (k === "hs_main" && !(o.v >= 2)) {
+      doiKhoa(o.nop, "10", "11"); doiKhoa(o.f, "bai.10", "bai.11");
+      if (o.bc && o.bc.he_thong) o.bc.he_thong.forEach(function (x) { if (x.chang === 10) x.chang = 11; });
+      o.v = 2;
+    }
+    if (k === "hs_duyet" && !(o.v >= 2)) { doiKhoa(o.c, "10", "11"); o.v = 2; }
+    return o;
+  }
   function gopChat(a, b) {
     var m = {}, ra = [];
     (a.m || []).concat(b.m || []).forEach(function (x) { if (x && x.t) m[x.t + x.r + (x.by || "")] = x; });
@@ -142,8 +153,8 @@
   function F(ma) { var v = (D.hs_main.f || {})[ma]; return v == null ? "" : String(v); }
   function datF(ma, v) { dat("hs_main", "f|" + ma, v === "" ? undefined : v); }
   function trangThai() {
-    var nop = D.hs_main.nop || {}, c = D.hs_duyet.c || {}, st = {}, hien = 10;
-    for (var n = 1; n <= 10; n++) {
+    var SO = DL.CHANG.length, nop = D.hs_main.nop || {}, c = D.hs_duyet.c || {}, st = {}, hien = SO;
+    for (var n = 1; n <= SO; n++) {
       var d = c[n] || {}, np = nop[n] || "";
       var s = { nop: np, d: d };
       s.qua = n === 1 ? !!np : d.tt === "qua";
@@ -152,7 +163,7 @@
       s.mo = n === 1 || st[n - 1].qua;
       st[n] = s;
     }
-    for (n = 1; n <= 10; n++) if (!st[n].qua) { hien = n; break; }
+    for (n = 1; n <= SO; n++) if (!st[n].qua) { hien = n; break; }
     st.hien = hien;
     st.soQua = Object.keys(st).filter(function (k) { return +k && st[k].qua; }).length;
     return st;
@@ -172,7 +183,7 @@
   function soCauDaTL() { return DL.CAU_HOI.filter(function (q) { return F("cd." + q.id).trim(); }).length; }
   function hoSo(kieu) {
     var st = trangThai(), out = ["Học viên: " + (CFG.ten || "")];
-    out.push("Tiến độ: đang ở chặng " + st.hien + "; đã qua " + st.soQua + "/10 chặng.");
+    out.push("Tiến độ: đang ở chặng " + st.hien + "; đã qua " + st.soQua + "/" + DL.CHANG.length + " chặng.");
     var tatCa = kieu === "phong_van";
     var cau = DL.CAU_HOI.filter(function (q) { return tatCa || F("cd." + q.id).trim(); }).map(function (q) {
       return "[" + q.id + "] " + q.hoi + "\n→ " + (F("cd." + q.id).trim() || "(chưa trả lời)");
@@ -197,7 +208,7 @@
     var pr = TC.pheu(o, vaoPheu());
     if (!pr.thieu && (F("c5.cpa") || F("c5.view_don") || F("c5.pt0") || kn)) out.push("PHỄU CHẶNG 5 (tính bằng công thức):\n" + TC.tomTatPheu(pr));
     if (F("c5.cam_ket")) out.push("CAM KẾT CHẶNG 5: " + F("c5.cam_ket"));
-    if (dsTuan().length && kieu !== "tuan") out.push("SỐ THỰC CÁC TUẦN (chặng 10):\n" + duLieuTuan());
+    if (dsTuan().length && kieu !== "tuan") out.push("SỐ THỰC CÁC TUẦN (chặng 11):\n" + duLieuTuan());
     var bgc = buoiCuoi();
     if (bgc && kieu !== "tom_tat_coach") out.push("BUỔI COACH GẦN NHẤT (" + bgc.luc.slice(0, 10) + "): " + (bgc.ghi || "") + "\nViệc thầy giao: " + (bgc.viec || []).join("; "));
     var c6 = X("c6");
@@ -210,7 +221,7 @@
     if (c8 && kieu !== "crm") out.push("CRM (chặng 8): nhóm khách " + (c8.nhom || []).map(function (x) { return x.ten; }).join(", ") + "; Zalo nhắc 3 lần đã soạn; chatbot " + (c8.chatbot || []).length + " câu.");
     var c9 = X("c9");
     if (c9 && kieu !== "quang_cao") out.push("QUẢNG CÁO (chặng 9): " + (c9.muc_tieu || "") + ", " + (c9.nen_tang || "") + ", " + (c9.ngan_sach_ngay || "") + " đồng/ngày. Ngưỡng tắt: " + ((c9.nguong || {}).tat || ""));
-    for (var n = 4; n <= 10; n++) if (F("bai." + n).trim()) out.push("BÀI LÀM CHẶNG " + n + ":\n" + F("bai." + n).trim().slice(0, 2500));
+    for (var n = 4; n <= DL.CHANG.length; n++) if (F("bai." + n).trim()) out.push("BÀI LÀM CHẶNG " + n + ":\n" + F("bai." + n).trim().slice(0, 2500));
     var c = D.hs_duyet.c || {};
     Object.keys(c).forEach(function (n) { if (c[n].loi) out.push("Thầy nhận xét chặng " + n + ": " + c[n].loi); });
     return out.join("\n\n");
@@ -219,7 +230,7 @@
   // ------------------------------------------------------------------ vẽ: thanh số liệu, lộ trình
   function veThanhSo() {
     var o = TC.tinh(vaoTC()), st = trangThai(), H = TC.hienTien, S = TC.hienSo, P = TC.hienPt;
-    var td = '<div class="o td" data-di="' + st.hien + '"><small>Tiến độ lộ trình</small><b>' + st.soQua + '/10 chặng</b><div class="bar"><i style="width:' + st.soQua * 10 + '%"></i></div></div>';
+    var td = '<div class="o td" data-di="' + st.hien + '"><small>Tiến độ lộ trình</small><b>' + st.soQua + "/" + DL.CHANG.length + ' chặng</b><div class="bar"><i style="width:' + Math.round(st.soQua * 100 / DL.CHANG.length) + '%"></i></div></div>';
     if (o.thieu.length || !o.sp_can) { $("ca-so").innerHTML = td + '<div class="goi">Hoàn thành chặng 3 (Mục tiêu tài chính) để thấy các con số mục tiêu ở đây.</div>'; return; }
     var oo = [["Lợi nhuận mục tiêu", H(o.ln) + "/th"], ["Doanh thu cần", H(o.dt_can) + "/th"], ["Cần bán", S(o.sp_can) + " " + (o.dv === "sản phẩm" ? "sp" : o.dv)],
       ["Đơn mỗi ngày", S(o.don_ngay)], ["Tỷ suất lợi nhuận", P(o.ty_suat_ln)], ["Hòa vốn", S(o.hoa_von_sp) + " sp"], ["QC tối đa / đơn", H(o.cpa_hoa_von)]];
@@ -227,7 +238,7 @@
   }
   function veLoTrinh() {
     var st = trangThai();
-    $("ca-lt").innerHTML = "<h3>Lộ trình 10 chặng</h3>" + DL.CHANG.map(function (c) {
+    $("ca-lt").innerHTML = "<h3>Lộ trình " + DL.CHANG.length + " chặng</h3>" + DL.CHANG.map(function (c) {
       var s = st[c.so], cls = s.qua ? "qua" : s.cho ? "cho" : s.sua ? "sua" : c.so === st.hien ? "dang" : !s.mo ? "khoa" : "";
       var so = s.qua ? "✓" : !s.mo ? "🔒" : c.so;
       var nhan = s.cho ? '<span class="nhan cho">Chờ thầy duyệt</span>' : s.sua ? '<span class="nhan sua">Thầy yêu cầu sửa</span>' : "";
@@ -238,7 +249,7 @@
   // ------------------------------------------------------------------ vẽ: khu làm bài
   function suaDuoc(n) { var st = trangThai(); return !chiXem && (ADMIN || st[n].mo); }
   function dauChang(c) {
-    return '<div class="ch-dau"><div class="k">Chặng ' + c.so + "/10</div><h2>" + esc(c.ten) + "</h2><p>" + esc(c.muc_tieu) + "</p>" +
+    return '<div class="ch-dau"><div class="k">Chặng ' + c.so + "/" + DL.CHANG.length + "</div><h2>" + esc(c.ten) + "</h2><p>" + esc(c.muc_tieu) + "</p>" +
       c.dau_ra.map(function (x) { return '<span class="ch-chip">✓ ' + esc(x) + "</span>"; }).join("") + "</div>";
   }
   function veBai() {
@@ -248,7 +259,7 @@
     if (!ADMIN && bg && (bg.viec || []).length && (Date.now() - new Date(bg.luc)) < 30 * 86400000) h += '<div class="viec-thay">📌 <b>Việc thầy giao buổi coach ' + esc(ngayVN(bg.luc)) + ":</b>" + ul(bg.viec) + "</div>";
     if (!st[CHON].mo && !ADMIN) h += '<div class="ch-khoa">🔒 Chặng này mở khi thầy duyệt xong chặng trước. Anh/chị xem trước nội dung được, chưa làm bài được.</div>';
     if (chiXem) h += '<div class="ch-khoa">Chương trình đã kết thúc, lộ trình chỉ để xem lại.</div>';
-    h += CHON === 1 ? veC1() : CHON === 2 ? veC2() : CHON === 3 ? veC3() : CHON === 4 ? veC4() : CHON === 5 ? veC5() : CHON === 6 ? veC6() : CHON === 7 ? veC7() : CHON === 8 ? veC8() : CHON === 9 ? veC9() : CHON === 10 ? veC10() : veCChung(CHON);
+    h += CHON === 1 ? veC1() : CHON === 2 ? veC2() : CHON === 3 ? veC3() : CHON === 4 ? veC4() : CHON === 5 ? veC5() : CHON === 6 ? veC6() : CHON === 7 ? veC7() : CHON === 8 ? veC8() : CHON === 9 ? veC9() : CHON === 10 ? veCTuVan() : CHON === 11 ? veC10() : veCChung(CHON);
     if (CHON > 1) h += veChan(CHON);
     $("ca-bai-in").innerHTML = h;
     if (CHON === 3) veKetQuaTC();
@@ -259,8 +270,8 @@
   function veC1() {
     var st = trangThai();
     var luoi = DL.CHANG.map(function (c) { return '<div class="gt-o"><span class="s">Chặng ' + c.so + "</span><b>" + esc(c.ten) + "</b><small>" + esc(c.ngan) + "</small></div>"; }).join("");
-    return '<div class="gt-hero"><h2>Chào mừng ' + esc(CFG.ten || "anh/chị") + " đến Coach 1:1 🎯</h2><p>Mười chặng đi từ hiểu doanh nghiệp, đặt mục tiêu bằng con số, tới xây đủ hệ thống marketing, bán hàng, chăm sóc khách và đo lường. Mỗi chặng đều có AI làm cùng và thầy duyệt trước khi sang chặng sau.</p></div>" +
-      '<div class="the"><h3>Lộ trình 10 chặng</h3><div class="gt-luoi">' + luoi + "</div></div>" +
+    return '<div class="gt-hero"><h2>Chào mừng ' + esc(CFG.ten || "anh/chị") + " đến Coach 1:1 🎯</h2><p>" + DL.CHANG.length + " chặng đi từ hiểu doanh nghiệp, đặt mục tiêu bằng con số, tới xây đủ hệ thống marketing, tư vấn chốt sale, chăm sóc khách và đo lường. Mỗi chặng đều có AI làm cùng và thầy duyệt trước khi sang chặng sau.</p></div>" +
+      '<div class="the"><h3>Lộ trình ' + DL.CHANG.length + ' chặng</h3><div class="gt-luoi">' + luoi + "</div></div>" +
       '<div class="gt-hai"><div class="the"><h3>🧭 Trợ lý Coach 1:1</h3><p class="goi-y">Ở cột bên phải. Đọc toàn bộ hồ sơ, số liệu và bài làm của anh/chị để hướng dẫn: phỏng vấn, giải thích, soát số, nhắc việc tiếp theo. Hỏi gì cũng được, càng cụ thể càng tốt.</p></div>' +
       '<div class="the"><h3>🤖 Cộng sự TISA AGENT</h3><p class="goi-y">Nằm trong mục Đội Quân AI của TISA BOT. Là người làm: viết bài, thiết kế ảnh, làm video, lên quảng cáo, chăm khách. Từ chặng 6, lộ trình tạo cộng sự mang sẵn thương hiệu, khách hàng và mục tiêu của anh/chị.</p></div></div>' +
       '<div class="the" style="margin-top:14px"><h3>Cách làm mỗi chặng</h3><div class="gt-buoc"><div><b>1. Làm bài</b>Điền phiếu, có hướng dẫn và ví dụ ở từng ô.</div><div><b>2. Nhờ AI</b>Bấm ✨ ở từng phần hoặc hỏi Trợ lý bên phải.</div><div><b>3. Nộp bài</b>Bấm "Nộp cho thầy duyệt" cuối chặng.</div><div><b>4. Thầy duyệt</b>Thầy cho qua hoặc góp ý sửa, rồi mở chặng sau.</div></div></div>' +
@@ -318,11 +329,11 @@
       o("dt_ht", "Doanh thu hiện tại mỗi tháng", b1 ? "Chặng 2 anh/chị ghi: " + esc(b1) : "Để so mục tiêu với hiện tại.", "Ví dụ 180tr") +
       "</div></div>";
     if (nhieu) h += '<div class="the"><h3>Bảng sản phẩm, dịch vụ</h3><p class="goi-y">Nhiều mã hàng thì gom thành 3 đến 7 nhóm có giá gần nhau (ví dụ: Áo, Quần, Set bộ, Phụ kiện). Cột "Số bán / tháng": điền số bán mỗi tháng hiện tại, hoặc tỷ lệ % ước lượng. Máy tự quy ra tỷ trọng để tính giá trung bình.</p>' +
-      '<table class="tb" id="tb-sp"><thead><tr><td>Tên sản phẩm hoặc nhóm</td><td class="gt">Giá bán</td><td class="gt">Giá vốn</td><td class="gt">Số bán / tháng</td><td class="gt">Tỷ trọng · lãi góp</td><td></td></tr></thead><tbody>' + v.sp.map(function (r, i) {
+      '<div class="tb-cuon"><table class="tb" id="tb-sp"><thead><tr><td>Tên sản phẩm hoặc nhóm</td><td class="gt">Giá bán</td><td class="gt">Giá vốn</td><td class="gt">Số bán / tháng</td><td class="gt">Tỷ trọng · lãi góp</td><td></td></tr></thead><tbody>' + v.sp.map(function (r, i) {
         return '<tr data-i="' + i + '"><td><input data-sp="ten" value="' + esc(r.ten) + '"' + dis + ' placeholder="Ví dụ: Áo linen"></td><td class="gt"><input data-sp="gia" value="' + esc(r.gia) + '"' + dis + ' placeholder="480k" inputmode="decimal"></td>' +
           '<td class="gt"><input data-sp="von" value="' + esc(r.von) + '"' + dis + ' placeholder="280k" inputmode="decimal"></td><td class="gt"><input data-sp="ty" value="' + esc(r.ty) + '"' + dis + ' placeholder="200 hoặc 50%" inputmode="decimal"></td>' +
           '<td class="gt sp-lg" data-sp-lg="' + i + '"></td><td class="x">' + (sua ? '<button class="xoa" data-xoa="sp" title="Xóa dòng">×</button>' : "") + "</td></tr>";
-      }).join("") + '</tbody><tfoot><tr><td colspan="6" id="sp-tb"></td></tr></tfoot></table>' + (sua ? '<button class="ca-btn nho vien" data-them="sp" style="margin-top:6px">+ Thêm sản phẩm, nhóm</button>' : "") + "</div>";
+      }).join("") + '</tbody><tfoot><tr><td colspan="6" id="sp-tb"></td></tr></tfoot></table></div>' + (sua ? '<button class="ca-btn nho vien" data-them="sp" style="margin-top:6px">+ Thêm sản phẩm, nhóm</button>' : "") + "</div>";
     h += '<div class="the"><h3>2. Chi phí biến đổi (tính trên mỗi sản phẩm)</h3><p class="goi-y">Chi phí tăng theo mỗi sản phẩm bán ra: vận chuyển, đóng gói, phí sàn, hoa hồng, quảng cáo… Khoản nào tính theo % giá bán thì chọn "%".</p>' +
       '<table class="tb" id="tb-bd"><tbody>' + v.bd.map(function (r, i) {
         return '<tr data-i="' + i + '"><td><input data-bd="ten" value="' + esc(r.ten) + '"' + dis + '></td><td class="kieu"><select data-bd="kieu"' + dis + '><option value="tien"' + (r.kieu !== "pt" ? " selected" : "") + '>đồng / sp</option><option value="pt"' + (r.kieu === "pt" ? " selected" : "") + '>% giá bán</option></select></td>' +
@@ -377,7 +388,7 @@
       ["Khách tiềm năng cần / tháng", S(o.khach_can), S(o.don_can) + " đơn ÷ tỷ lệ chốt " + TC.chu1(o.chot) + "%"]];
     if (o.gap_hien_tai) ct.push(["So với hiện tại", "gấp " + TC.chu1(o.gap_hien_tai) + " lần", "Doanh thu cần ÷ doanh thu hiện tại"]);
     el.innerHTML = '<div class="kq-luoi">' + kq.map(function (x) { return '<div class="kq' + (x[3] ? " noi" : "") + '"><small>' + x[0] + "</small><b>" + x[1] + "</b><em>" + x[2] + "</em></div>"; }).join("") + "</div>" +
-      cb + '<table class="ct">' + ct.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + esc(x[2]) + "</td></tr>"; }).join("") + "</table>" +
+      cb + '<table class="ct so">' + ct.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + esc(x[2]) + "</td></tr>"; }).join("") + "</table>" +
       (o.theo_sp ? '<h3 style="margin:16px 0 8px;font-size:15px">Mỗi tháng cần bán theo từng nhóm</h3><table class="ct">' + o.theo_sp.map(function (d) {
         return "<tr><td>" + esc(d.ten || "(chưa đặt tên)") + "</td><td>" + S(d.sl) + " " + esc(o.dv) + "</td><td>" + P(d.ty_le) + " tỷ trọng · doanh thu " + H(d.dt) + " · lãi góp " + H(d.lai_gop) + "/" + esc(o.dv) + "</td></tr>";
       }).join("") + "</table>" : "") +
@@ -538,7 +549,7 @@
     }
   }
   // ------------------------------------------------------------------ chặng 6 đến 9 (đợt 3)
-  var AI_CHANG = { 6: ["thuong_hieu", "c6"], 7: ["leadpage", "c7"], 8: ["crm", "c8"], 9: ["quang_cao", "c9"] };
+  var AI_CHANG = { 6: ["thuong_hieu", "c6"], 7: ["leadpage", "c7"], 8: ["crm", "c8"], 9: ["quang_cao", "c9"], 10: ["tu_van", "c_tv"] };
   function nutAI(n, nhan, lai, cho) {
     var v = "ai-" + n, sua = suaDuoc(n);
     return '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="' + v + '"' + (sua ? "" : " disabled") + ">✨ " + esc(X(AI_CHANG[n][1]) ? lai : nhan) + "</button>" +
@@ -645,6 +656,40 @@
     try { if (window.top && window.top.TISAOpenCongSu) { window.top.TISAOpenCongSu("agent:" + slug); return; } } catch (e) { /* khác khung */ }
     window.open("/#cs=" + encodeURIComponent("agent:" + slug), "_blank");
   }
+  // ------------------------------------------------------------------ chặng 10: tư vấn và chốt sale (V3.94)
+  function veCTuVan() {
+    var sua = suaDuoc(10), k = X("c_tv"), o = TC.tinh(vaoTC()), S = TC.hienSo, P = TC.hienPt;
+    var h = "";
+    if (o.sp_can) {
+      var dong = [o.chot, o.chot + 5, o.chot + 10].map(function (c) { var kh = Math.ceil(o.don_can / (c / 100)); return "<tr><td>Chốt " + TC.chu1(c) + "%</td><td>" + S(kh) + " khách hỏi/tháng</td><td>" + S(kh / (o.ngay || 30)) + " mỗi ngày</td></tr>"; }).join("");
+      h += '<div class="the"><h3>1. Tỷ lệ chốt quyết định bao nhiêu khách cần kéo về</h3><p class="goi-y">Cần ' + S(o.don_can) + " đơn mỗi tháng. Tư vấn giỏi hơn thì cần ít khách hỏi hơn, đỡ tiền quảng cáo và công làm nội dung:</p>" +
+        '<table class="ct">' + dong + "</table></div>";
+    }
+    h += '<div class="the"><h3>2. Kịch bản tư vấn và chốt sale</h3><p class="goi-y">AI đọc chân dung khách hàng (nỗi đau, lý do chần chừ, câu hay hỏi), giá, leadpage và CRM để viết quy trình từ lúc khách nhắn tới lúc chốt, tin mẫu từng bước, bộ xử lý từ chối, cách chốt, bán thêm, chăm sau bán và câu trả lời cho chatbot.</p>' +
+      nutAI(10, "AI viết kịch bản tư vấn và chốt sale", "Viết lại kịch bản");
+    if (k) {
+      h += '<div class="cd"><h4>🧭 Quy trình tư vấn</h4>' + (k.quy_trinh || []).map(function (b, i) {
+        return '<div class="tin"><b>' + (i + 1) + ". " + esc(b.buoc) + "</b>" + (b.muc_tieu ? "<small>Mục tiêu: " + esc(b.muc_tieu) + "</small>" : "") +
+          (b.mau || []).map(function (m) { return '<div class="tv-mau">' + esc(m).replace(/\n/g, "<br>") + nutChep(m) + "</div>"; }).join("") + (b.luu_y ? "<small>Lưu ý: " + esc(b.luu_y) + "</small>" : "") + "</div>";
+      }).join("") +
+        ((k.cau_hoi_nhu_cau || []).length ? "<h4>❓ Câu hỏi khai thác nhu cầu</h4>" + ul(k.cau_hoi_nhu_cau) : "") +
+        ((k.tu_choi || []).length ? "<h4>🛡 Xử lý từ chối</h4>" + k.tu_choi.map(function (t) {
+          return '<div class="tin"><b>Khách: “' + esc(t.cau) + "”</b>" + (t.y_nghia ? "<small>Thực ra khách lo: " + esc(t.y_nghia) + "</small>" : "") +
+            '<div class="tv-mau">' + esc(t.tra_loi || "").replace(/\n/g, "<br>") + nutChep(t.tra_loi || "") + "</div>" + (t.cau_chot ? '<div class="tv-mau chot">Chốt: ' + esc(t.cau_chot) + nutChep(t.cau_chot) + "</div>" : "") + "</div>";
+        }).join("") : "") +
+        ((k.ky_thuat_chot || []).length ? "<h4>🎯 Cách chốt đơn</h4>" + k.ky_thuat_chot.map(function (t) { return '<div class="tin"><b>' + esc(t.ten) + "</b><small>Dùng khi: " + esc(t.khi || "") + '</small><div class="tv-mau">' + esc(t.mau || "") + nutChep(t.mau || "") + "</div></div>"; }).join("") : "") +
+        ((k.ban_them || []).length ? "<h4>🛍 Bán thêm</h4>" + k.ban_them.map(function (t) { return '<div class="tin"><b>' + esc(t.khi) + '</b><div class="tv-mau">' + esc(t.mau || "") + nutChep(t.mau || "") + "</div></div>"; }).join("") : "") +
+        ((k.sau_ban || []).length ? "<h4>💝 Chăm sau bán</h4>" + k.sau_ban.map(function (t) { return '<div class="tin"><b>' + esc(t.moc) + '</b><div class="tv-mau">' + esc(t.tin || "") + nutChep(t.tin || "") + "</div></div>"; }).join("") : "") +
+        ((k.chatbot || []).length ? '<h4>🤖 Câu trả lời cho chatbot <button class="ai-nho" data-c45="tai-bot">⬇ Tải bộ câu trả lời</button></h4><table class="ct">' + k.chatbot.map(function (x) { return "<tr><td><b>" + esc(x.hoi) + "</b></td><td>" + esc(x.tra_loi) + "</td></tr>"; }).join("") + "</table>" +
+          '<p class="goi-y">Cài vào TISA BOT: mở mục <b>Chatbot</b>, dán bộ câu trả lời vào phần kiến thức để chatbot trực Fanpage, Zalo 24/7.</p>' : "") +
+        (k.kpi ? "<h4>📊 Chỉ số tư vấn</h4>" + ul([k.kpi.ty_le_chot ? "Tỷ lệ chốt mục tiêu: " + k.kpi.ty_le_chot : "", k.kpi.phan_hoi ? "Trả lời khách trong: " + k.kpi.phan_hoi : ""].filter(Boolean).concat(k.kpi.khac || [])) : "") +
+        veCongSu(10, k.cong_su) + "</div>";
+    }
+    h += "</div>";
+    h += '<div class="the"><h3>3. Luyện chốt sale với khách giả lập</h3><p class="goi-y">AI đóng vai một khách hàng thật của anh/chị (lấy từ chân dung khách hàng), nhắn tin như khách thật và đưa ra lời từ chối. Anh/chị tư vấn trong khung trợ lý bên phải. Nhắn "chấm điểm" để AI thoát vai, chấm điểm và chỉ câu nên nói thay.</p>' +
+      (ADMIN ? "" : '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="luyen"' + (sua ? "" : " disabled") + ">🎭 Bắt đầu luyện chốt sale</button></div>") + "</div>";
+    return h + baiLam(10, sua);
+  }
   function taiFile(ten, noi, loai) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([noi], { type: loai })); a.download = ten; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function viecC69(viec, nut) {
     var n = +viec.split("-")[1];
@@ -660,6 +705,8 @@
         }, function () { AP.dang = ""; toast("Mất kết nối.", true); veBai(); });
       return true;
     }
+    if (viec === "tai-bot") { taiFile("cau-tra-loi-chatbot.txt", ((X("c_tv") || {}).chatbot || []).map(function (x) { return "Hỏi: " + x.hoi + "\nĐáp: " + x.tra_loi; }).join("\n\n"), "text/plain;charset=utf-8"); return true; }
+    if (viec === "luyen") { LUYEN = true; PV = false; veTroLy(); gui("bắt đầu", "luyen_sale"); return true; }
     if (viec === "tai-7") { taiFile("leadpage.html", X("c7_html") || "", "text/html;charset=utf-8"); return true; }
     if (viec === "csv-8") {
       var cot = ((X("c8") || {}).cot || []), q = function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; };
@@ -679,14 +726,14 @@
     var ds = dsTuan(); if (!ds.length) return '<p class="goi-y">Chưa có tuần nào. Nhập số tuần đầu tiên ở trên.</p>';
     var H = TC.hienTien, S = TC.hienSo, P = TC.hienPt, cuoi = ds.slice(-8), maxv = 1;
     cuoi.forEach(function (t) { maxv = Math.max(maxv, TC.docTien(t.dt) || 0, (t.kh || {}).dt || 0); });
-    var w = 560, hh = 150, bw = Math.min(46, (w - 20) / cuoi.length - 14), svg = '<svg class="bd-cot" viewBox="0 0 ' + w + " " + (hh + 34) + '" role="img" aria-label="Doanh thu từng tuần so với kế hoạch">';
+    var w = 560, hh = 150, bw = Math.min(46, (w - 20) / cuoi.length - 14), svg = '<svg class="bd-cot" viewBox="0 0 ' + w + " " + (hh + 48) + '" role="img" aria-label="Doanh thu từng tuần so với kế hoạch">';
     cuoi.forEach(function (t, i) {
       var x = 20 + i * ((w - 20) / cuoi.length), v = TC.docTien(t.dt) || 0, k = (t.kh || {}).dt || 0, p = k ? v / k : null;
       var hv = v / maxv * hh, hk = k / maxv * hh, col = p == null ? "#a78bfa" : p < 0.7 ? "#e05a5a" : p < 0.9 ? "#e0a100" : "#1f9d55";
-      svg += '<rect x="' + x + '" y="' + (hh - hv + 8) + '" width="' + bw + '" height="' + Math.max(1, hv) + '" rx="5" fill="' + col + '"/>';
-      if (k) svg += '<line x1="' + (x - 4) + '" x2="' + (x + bw + 4) + '" y1="' + (hh - hk + 8) + '" y2="' + (hh - hk + 8) + '" stroke="#2a1d63" stroke-width="2" stroke-dasharray="4 3"/>';
-      svg += '<text x="' + (x + bw / 2) + '" y="' + (hh + 24) + '" text-anchor="middle" font-size="11" fill="#6b6788">' + ngayVN(t.tu) + "</text>";
-      if (p != null) svg += '<text x="' + (x + bw / 2) + '" y="' + (hh - hv + 2) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + col + '">' + Math.round(p * 100) + "%</text>";
+      svg += '<rect x="' + x + '" y="' + (hh - hv + 22) + '" width="' + bw + '" height="' + Math.max(1, hv) + '" rx="5" fill="' + col + '"/>';
+      if (k) svg += '<line x1="' + (x - 4) + '" x2="' + (x + bw + 4) + '" y1="' + (hh - hk + 22) + '" y2="' + (hh - hk + 22) + '" stroke="#2a1d63" stroke-width="2" stroke-dasharray="4 3"/>';
+      svg += '<text x="' + (x + bw / 2) + '" y="' + (hh + 38) + '" text-anchor="middle" font-size="11" fill="#6b6788">' + ngayVN(t.tu) + "</text>";
+      if (p != null) svg += '<text x="' + (x + bw / 2) + '" y="' + (hh - hv + 16) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + col + '">' + Math.round(p * 100) + "%</text>";
     });
     svg += "</svg>";
     return '<p class="goi-y" style="margin:0">Cột: doanh thu thực từng tuần · gạch đứt: kế hoạch tuần.</p>' + svg + '<table class="ct"><tr><td><b>Tuần</b></td><td><b>Khách hỏi</b></td><td><b>Đơn</b></td><td><b>Doanh thu</b></td><td><b>Quảng cáo</b></td><td><b>Video</b></td></tr>' +
@@ -696,7 +743,7 @@
       }).join("") + "</table>";
   }
   function veC10() {
-    var sua = suaDuoc(10), dis = sua ? "" : " disabled", kh = khTuan(), H = TC.hienTien, S = TC.hienSo, ds = dsTuan(), cuoi = ds[ds.length - 1];
+    var sua = suaDuoc(11), dis = sua ? "" : " disabled", kh = khTuan(), H = TC.hienTien, S = TC.hienSo, ds = dsTuan(), cuoi = ds[ds.length - 1];
     var h = '<div class="the"><h3>1. Kế hoạch mỗi tuần</h3>' + (kh ? '<div class="kh-tuan"><div><small>Khách hỏi</small><b>' + S(kh.khach) + "</b></div><div><small>Đơn</small><b>" + S(kh.don) + "</b></div><div><small>Doanh thu</small><b>" + H(kh.dt) + "</b></div><div><small>Quảng cáo</small><b>" + (kh.qc != null ? H(kh.qc) : "–") + "</b></div><div><small>Video</small><b>" + (kh.video != null ? S(kh.video) : "–") + "</b></div></div>" +
       '<p class="goi-y">Lấy từ bảng tài chính (chặng 3) và phễu (chặng 5), nhân 7 ngày.</p>' : '<div class="cb vang">Làm xong chặng 3 và 5 để có kế hoạch tuần.</div>') + "</div>";
     var tu = F("c10.tu") || dauTuan(), cu = ds.filter(function (t) { return t.tu === tu; })[0] || {};
@@ -708,10 +755,10 @@
       '<div class="hanh-dong" style="margin-top:8px"><button class="ca-btn chinh" data-c45="luu-tuan"' + dis + ">💾 Lưu số tuần</button></div></div>";
     h += '<div class="the"><h3>3. Theo dõi các tuần</h3>' + bangTuan() + (cuoi ? TC.soTuan(cuoi, cuoi.kh).canh_bao.map(function (c) { return '<div class="cb ' + c.muc + '">Tuần ' + esc(ngayVN(cuoi.tu)) + ": " + esc(c.t) + "</div>"; }).join("") : "") + "</div>";
     h += '<div class="the"><h3>4. AI nhận xét tuần gần nhất</h3><p class="goi-y">AI so số thực với kế hoạch và các tuần trước, chỉ ra chỗ nghẽn trong phễu và giao 3 việc cụ thể cho tuần sau.</p>' +
-      '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="ai-10"' + (sua && cuoi ? "" : " disabled") + ">✨ AI nhận xét tuần " + (cuoi ? esc(ngayVN(cuoi.tu)) : "") + "</button>" + (AP.dang === "ai-10" ? '<span class="dang-cho">AI đang xem số…</span>' : "") + "</div>";
+      '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="ai-tuan"' + (sua && cuoi ? "" : " disabled") + ">✨ AI nhận xét tuần " + (cuoi ? esc(ngayVN(cuoi.tu)) : "") + "</button>" + (AP.dang === "ai-tuan" ? '<span class="dang-cho">AI đang xem số…</span>' : "") + "</div>";
     if (cuoi && cuoi.ai) h += '<div class="cd"><p>' + esc(cuoi.ai.danh_gia || "") + "</p>" + ((cuoi.ai.diem_nghen || []).length ? "<h4>🚧 Chỗ nghẽn</h4>" + ul(cuoi.ai.diem_nghen) : "") + ((cuoi.ai.viec || []).length ? "<h4>✅ 3 việc tuần sau</h4>" + ul(cuoi.ai.viec) : "") + (cuoi.ai.khen ? '<div class="cb xanh">' + esc(cuoi.ai.khen) + "</div>" : "") + "</div>";
     h += "</div>" + veNhatKy(false);
-    return h + baiLam(10, sua);
+    return h + baiLam(11, sua);
   }
   function veNhatKy(thay) {
     var b = (D.hs_duyet.buoi || []).slice().sort(function (a, c) { return a.luc < c.luc ? 1 : -1; });
@@ -736,8 +783,8 @@
   // Tab "Buổi coach" (chỉ thầy): cờ đỏ, tóm tắt trước buổi coach do AI viết, ghi lại buổi coach và việc giao.
   var CO = null;
   function aiTuan() {
-    AP.dang = "ai-10"; veBai();
-    fetch("/tisa-coach/api/hoi", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ kieu: "tuan", ho_so: hoSo("tuan"), chang: 10, du_lieu: duLieuTuan() }) })
+    AP.dang = "ai-tuan"; veBai();
+    fetch("/tisa-coach/api/hoi", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ kieu: "tuan", ho_so: hoSo("tuan"), chang: 11, du_lieu: duLieuTuan() }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         AP.dang = "";
         if (!j.ok) { toast(j.error || "AI chưa nhận xét được.", true); veBai(); return; }
@@ -812,13 +859,13 @@
     if (!s.mo) return "";
     if (s.cho) return '<div class="ch-chan cho"><div class="tt">⏳ Đã nộp ' + esc(luc(s.nop)) + ", chờ thầy duyệt.</div><p class=\"goi-y\" style=\"margin:0\">Vẫn sửa bài được; thầy sẽ xem bản mới nhất.</p></div>";
     if (s.qua) return '<div class="ch-chan qua"><div class="tt">✓ Thầy đã cho qua chặng này' + (d.luc ? " " + esc(luc(d.luc)) : "") + ".</div>" + (d.loi ? '<p style="margin:0 0 8px">Thầy nhận xét: ' + esc(d.loi) + "</p>" : "") +
-      (n < 10 ? '<button class="ca-btn chinh" data-di="' + (n + 1) + '">Sang chặng ' + (n + 1) + " →</button>" : "") + "</div>";
+      (n < DL.CHANG.length ? '<button class="ca-btn chinh" data-di="' + (n + 1) + '">Sang chặng ' + (n + 1) + " →</button>" : "") + "</div>";
     return '<div class="ch-chan ' + (s.sua ? "sua" : "") + '">' + (s.sua ? '<div class="tt">Thầy yêu cầu sửa: ' + esc(d.loi || "xem lại bài") + "</div>" : '<div class="tt">Làm xong thì nộp để thầy duyệt và mở chặng sau.</div>') +
       '<button class="ca-btn chinh" data-lam="nop">' + (s.sua ? "Nộp lại cho thầy" : "Nộp cho thầy duyệt") + "</button></div>";
   }
 
   // ------------------------------------------------------------------ trợ lý
-  var PV = false, dangHoi = false;
+  var PV = false, LUYEN = false, dangHoi = false;
   function md(t) {
     var dong = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n/), out = [], ul = false;
     dong.forEach(function (l) {
@@ -839,18 +886,19 @@
     if (dangHoi) ds += '<div class="tl-tn a cho">Trợ lý đang soạn trả lời…</div>';
     var el = $("tl-ds"), cuoi = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
     el.innerHTML = ds; if (cuoi || dangHoi) el.scrollTop = el.scrollHeight;
-    $("tl-pv").hidden = !PV;
+    $("tl-pv").hidden = !PV; $("tl-luyen").hidden = !LUYEN;
     if (ADMIN) return;
     var n = CHON || trangThai().hien, chip = ["Bước tiếp theo em nên làm gì?"];
     if (n === 2) chip = ["Phỏng vấn em", "Câu nào em trả lời còn sơ sài?", "Bước tiếp theo em nên làm gì?"];
     else if (n === 3) chip = ["Soát bảng tài chính", "Làm sao đạt mục tiêu dễ hơn?", "Giải thích lãi góp và hòa vốn"];
+    else if (n === 10) chip = LUYEN ? ["chấm điểm"] : ["🎭 Luyện chốt sale", "Khách chê đắt thì trả lời sao?", "Khách nói để suy nghĩ thì làm gì?"];
     else if (n > 3) chip = ["Hướng dẫn em làm chặng này", "Bước tiếp theo em nên làm gì?"];
     $("tl-chip").innerHTML = chip.map(function (c) { return "<button>" + esc(c) + "</button>"; }).join("");
   }
   function moTroLy() { $("ca-tl").classList.add("mo"); setTimeout(function () { $("tl-o").focus(); }, 50); }
   function gui(text, kieu) {
     if (ADMIN || chiXem || dangHoi) return;
-    kieu = kieu || (PV ? "phong_van" : "chat");
+    kieu = kieu || (LUYEN ? "luyen_sale" : PV ? "phong_van" : "chat");
     text = String(text || "").trim();
     if (!text && kieu === "chat") return;
     var by = NGUOI.loai === "phu" ? (NGUOI.ten || NGUOI.dn || "phu") : "chu";
@@ -923,7 +971,7 @@
     datF("tc.cam_ket", t); var el = document.querySelector('[data-f="tc.cam_ket"]'); if (el) el.value = t;
   }
   function veTatCa() { veThanhSo(); veLoTrinh(); veBai(); veTroLy(); }
-  function chonChang(n) { CHON = Math.max(1, Math.min(10, n)); moTab("lt"); veTatCa(); }
+  function chonChang(n) { CHON = Math.max(1, Math.min(DL.CHANG.length, n)); moTab("lt"); veTatCa(); }
   function moTab(t) {
     TAB = t;
     document.querySelectorAll("#ca-tabs button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tab === t ? "true" : "false"); });
@@ -975,13 +1023,14 @@
       var ty = add(dk, "Tuyến nội dung"); (kn.tuyen || []).slice(0, 4).forEach(function (t) { add(ty, t.ten); });
     } else if (F("bai.5").trim()) yChinh(F("bai.5"), 4).forEach(function (t) { add(dk, t); }); else chua(dk, 5);
     if (!pr.thieu) { add(dk, "Phễu 0 đồng: " + S(pr.video_thang) + " video/tháng (" + TC.chu1(pr.video_ngay) + "/ngày)"); add(dk, "Phễu trả phí: " + H(pr.ns_ngay) + "/ngày quảng cáo"); }
-    var BAI = [[6, "THƯƠNG HIỆU VÀ NỘI DUNG", "#0EA5E9", "l"], [7, "LEADPAGE", "#EF5B5B", "l"], [8, "CRM", "#14A89A", "l"], [9, "CHẠY QUẢNG CÁO", "#F59E0B", "l"], [10, "ĐO LƯỜNG VÀ TỐI ƯU", "#64748B", "r"]], ma = {};
+    var BAI = [[6, "THƯƠNG HIỆU VÀ NỘI DUNG", "#0EA5E9", "l"], [7, "LEADPAGE", "#EF5B5B", "l"], [8, "CRM", "#14A89A", "l"], [9, "CHẠY QUẢNG CÁO", "#F59E0B", "l"], [10, "TƯ VẤN VÀ CHỐT SALE", "#8B5CF6", "r"], [11, "ĐO LƯỜNG VÀ TỐI ƯU", "#64748B", "r"]], ma = {};
     function cauTruc(n) { // ý chính lấy từ phần AI đã làm ở chặng 6 đến 9 (nếu có)
-      var k = X({ 6: "c6", 7: "c7", 8: "c8", 9: "c9" }[n]); if (!k) return [];
+      var k = X({ 6: "c6", 7: "c7", 8: "c8", 9: "c9", 10: "c_tv" }[n]); if (!k) return [];
       var cs = (k.cong_su || []).map(function (c) { return "Cộng sự: " + c.ten; });
       if (n === 6) return ["Màu: " + (k.mau || []).map(function (m) { return m.ten; }).join(", "), "Font: " + ((k.font || {}).tieu_de || ""), "Giọng văn: " + ((k.giong_van || {}).tinh_cach || "")].concat(cs);
       if (n === 7) return [(k.kieu === "ban" ? "Bán thẳng" : "Tặng quà: " + (k.qua || "")), "Tiêu đề: " + (k.tieu_de || "")].concat(F("c7.link") ? ["Link: " + F("c7.link")] : []);
       if (n === 8) return ["Nhóm khách: " + (k.nhom || []).map(function (x) { return x.ten; }).join(", "), "Zalo nhắc 3 lần", "Chatbot " + (k.chatbot || []).length + " câu"].concat(cs);
+      if (n === 10) return ["Quy trình " + (k.quy_trinh || []).length + " bước tư vấn", "Xử lý " + (k.tu_choi || []).length + " câu từ chối", k.kpi && k.kpi.ty_le_chot ? "Tỷ lệ chốt mục tiêu: " + k.kpi.ty_le_chot : ""].filter(Boolean).concat(cs);
       if (n === 9) return [(k.muc_tieu || "") + (k.nen_tang ? " · " + k.nen_tang : ""), k.ngan_sach_ngay ? "Ngân sách " + H(+k.ngan_sach_ngay) + "/ngày" : "", o.cpa_hoa_von ? "Tắt khi 1 đơn trên " + H(o.cpa_hoa_von) : ""].filter(Boolean).concat(cs);
       return [];
     }
@@ -1051,7 +1100,7 @@
       if (lam === "dien-cam-ket") { camKetTheoBang(); return; }
       if (b.dataset.duyet) { duyet(b.dataset.duyet); return; }
       if (b.dataset.c45 === "luu-tuan") { luuTuan(); return; }
-      if (b.dataset.c45 === "ai-10") { aiTuan(); return; }
+      if (b.dataset.c45 === "ai-tuan") { aiTuan(); return; }
       if (b.dataset.c45) { viecC45(b.dataset.c45, b); return; }
       if (b.dataset.chep != null) { (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.chep) : Promise.reject()).then(function () { toast("Đã chép."); }, function () { toast("Trình duyệt chặn chép, bôi đen để chép tay.", true); }); return; }
       if (b.dataset.congSu) { taoCongSu(b.dataset.congSu, b); return; }
@@ -1069,11 +1118,15 @@
     $("tl-chip").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var t = b.textContent;
-      if (t === "Phỏng vấn em") { PV = true; gui("", "phong_van"); return; }
+      if (t === "Phỏng vấn em") { PV = true; LUYEN = false; gui("", "phong_van"); return; }
+      if (LUYEN && t === "chấm điểm") { gui(t, "luyen_sale"); return; }
+      if (t === "🎭 Luyện chốt sale") { LUYEN = true; PV = false; veTroLy(); gui("bắt đầu", "luyen_sale"); return; }
       if (t === "Soát bảng tài chính") { gui("Soát giúp em bảng mục tiêu tài chính.", "soat_tc"); return; }
       gui(t, "chat");
     });
     $("tl-dung").addEventListener("click", function () { PV = false; veTroLy(); toast("Đã dừng phỏng vấn. Hỏi gì cứ nhắn trợ lý nhé."); });
+    $("tl-luyen-cham").addEventListener("click", function () { gui("chấm điểm", "luyen_sale"); });
+    $("tl-luyen-dung").addEventListener("click", function () { LUYEN = false; veTroLy(); toast("Đã dừng luyện chốt sale."); });
     var o = $("tl-o");
     function guiO() { var t = o.value; o.value = ""; o.style.height = ""; gui(t); }
     $("tl-gui").addEventListener("click", guiO);
@@ -1095,15 +1148,15 @@
   function veThanhMau() {
     var el = $("ca-thu"), id = CFG.hv, thu = !!CFG.thu_hv;
     el.hidden = false; el.className = "ca-thu" + (thu ? " hv" : "");
-    el.innerHTML = (thu ? "👁 <span>Thầy đang xem <b>giao diện học viên</b> của bài mẫu. Mọi thứ giống hệt học viên thấy: làm bài, hỏi trợ lý, phỏng vấn, nộp chặng.</span>"
-      : "🧪 <span><b>Học viên mẫu.</b> Chuyển sang giao diện học viên để thử làm bài như học viên thật.</span>") +
+    el.innerHTML = (thu ? '👁 <span title="Mọi thứ giống hệt học viên thấy: làm bài, hỏi trợ lý, phỏng vấn, nộp chặng.">Đang xem <b>giao diện học viên</b> (bài mẫu)</span>'
+      : '🧪 <span title="Chuyển sang giao diện học viên để thử làm bài như học viên thật."><b>Học viên mẫu</b></span>') +
       '<span class="sp"></span><a class="ca-btn nho ' + (thu ? "" : "chinh") + '" href="/tisa-coach/?hv=' + id + (thu ? "" : "&xem=hv") + '">' + (thu ? "← Về giao diện thầy (duyệt chặng)" : "👁 Xem như học viên") + "</a>" +
-      '<button class="ca-btn nho xanh" data-mau="day_du">📘 Xem bài hoàn chỉnh 10 chặng</button>' +
+      '<button class="ca-btn nho xanh" data-mau="day_du">📘 Xem bài hoàn chỉnh cả lộ trình</button>' +
       '<button class="ca-btn nho" data-mau="tu_dau">Làm lại từ chặng 1</button><button class="ca-btn nho" data-mau="khoi_phuc">Bài mẫu đang làm dở</button>';
     el.addEventListener("click", function (e) {
       var b = e.target.closest("[data-mau]"); if (!b) return;
       var tuDau = b.dataset.mau === "tu_dau", dayDu = b.dataset.mau === "day_du";
-      if (!confirm(tuDau ? "Xóa sạch bài của học viên mẫu này để thử lại từ chặng 1?" : dayDu ? "Bật bài HOÀN CHỈNH cả 10 chặng (đã qua hết) cho học viên mẫu này? Bài đang làm của mẫu sẽ được thay." :
+      if (!confirm(tuDau ? "Xóa sạch bài của học viên mẫu này để thử lại từ chặng 1?" : dayDu ? "Bật bài HOÀN CHỈNH cả lộ trình (đã qua hết) cho học viên mẫu này? Bài đang làm của mẫu sẽ được thay." :
         "Đưa học viên mẫu này về bài mẫu đang làm dở (đã làm chặng 2, 3, chờ duyệt chặng 3)?")) return;
       fetch("/tisa-coach/api/admin/hv/" + id + "/mau", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ tu_dau: tuDau, day_du: dayDu }) })
         .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { toast(j.error || "Chưa làm được.", true); return; } KEYS.forEach(function (k) { BAN[k] = {}; }); location.reload(); });

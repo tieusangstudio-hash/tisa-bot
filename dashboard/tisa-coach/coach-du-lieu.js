@@ -1,4 +1,4 @@
-/* Coach 1:1 (V3.86): dữ liệu lộ trình 10 chặng và bộ câu hỏi chẩn đoán doanh nghiệp.
+/* Coach 1:1 (V3.86): dữ liệu lộ trình 11 chặng (V3.94) và bộ câu hỏi chẩn đoán doanh nghiệp.
    Sửa nội dung ở đây (tools/coach/src/) rồi chạy tools/coach/build_coach.py. Mã câu hỏi (id) không đổi sau khi đã có
    học viên trả lời, vì câu trả lời lưu theo id. */
 (function () {
@@ -6,8 +6,8 @@
 
   var CHANG = [
     { so: 1, ten: "Giới thiệu", ngan: "Hiểu lộ trình và cách làm việc với AI",
-      muc_tieu: "Nắm được 10 chặng của chương trình, cách Coach 1:1 kết hợp với TISA AGENT, và cách nộp bài cho thầy duyệt.",
-      dau_ra: ["Hiểu đích đến sau 10 chặng", "Biết dùng Trợ lý Coach và nút AI ở từng phần"], tu_qua: true },
+      muc_tieu: "Nắm được 11 chặng của chương trình, cách Coach 1:1 kết hợp với TISA AGENT, và cách nộp bài cho thầy duyệt.",
+      dau_ra: ["Hiểu đích đến sau 11 chặng", "Biết dùng Trợ lý Coach và nút AI ở từng phần"], tu_qua: true },
     { so: 2, ten: "Chẩn đoán doanh nghiệp", ngan: "Trả lời bộ câu hỏi, nhận báo cáo chẩn đoán",
       muc_tieu: "Trả lời đầy đủ bộ câu hỏi về doanh nghiệp. AI phân tích, chấm điểm 8 mảng, chỉ ra chỗ thiếu sót và các hệ thống cần áp dụng để tăng doanh thu, giảm chi phí.",
       dau_ra: ["Bộ câu trả lời đầy đủ", "Báo cáo chẩn đoán (xem trên web, tải PDF)"] },
@@ -32,7 +32,10 @@
     { so: 9, ten: "Chạy quảng cáo", ngan: "Kéo khách tự động theo ngân sách đã tính",
       muc_tieu: "Lên chiến dịch quảng cáo theo ngân sách ở chặng 5, chờ duyệt rồi mới chạy; theo dõi chi phí mỗi đơn so với mức tối đa ở chặng 3.",
       dau_ra: ["Chiến dịch quảng cáo đã duyệt", "Ngưỡng tắt, giữ, tăng ngân sách"] },
-    { so: 10, ten: "Đo lường và tối ưu", ngan: "Số thực mỗi tuần so với kế hoạch",
+    { so: 10, ten: "Tư vấn và chốt sale", ngan: "Trả lời khách, chốt đơn, chăm sau bán",
+      muc_tieu: "Xây kịch bản từ lúc khách nhắn tới lúc chốt và chăm sau bán: chào, hỏi nhu cầu, tư vấn, báo giá, xử lý từ chối, chốt đơn, bán thêm. Cài câu trả lời cho chatbot 24/7, tạo cộng sự tư vấn trong TISA BOT và luyện chốt sale với khách giả lập do AI đóng vai.",
+      dau_ra: ["Kịch bản tư vấn và chốt sale", "Bộ xử lý từ chối", "Chatbot và cộng sự tư vấn", "Tỷ lệ chốt mục tiêu"] },
+    { so: 11, ten: "Đo lường và tối ưu", ngan: "Số thực mỗi tuần so với kế hoạch",
       muc_tieu: "Mỗi tuần nhập số thực (khách hỏi, đơn, doanh thu, chi phí quảng cáo). AI so với kế hoạch, chỉ ra chỗ nghẽn và 3 việc tuần sau.",
       dau_ra: ["Báo cáo tuần", "3 việc ưu tiên tuần sau"] }
   ];

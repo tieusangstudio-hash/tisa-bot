@@ -106,7 +106,7 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     var cho = (t.cho_duyet || []).length ? '<span class="chip c-cho"><i></i>Chờ duyệt chặng ' + t.cho_duyet.join(", ") + "</span>" : "";
     var co = (t.co || []).map(function (c) { return '<div class="co ' + c.muc + '">' + (c.muc === "do" ? "🚩 " : "⚠️ ") + esc(c.t) + "</div>"; }).join("");
     var bu = t.buoi_gan ? '<div class="tv">Buổi coach gần nhất: <b>' + luc(t.buoi_gan) + "</b> · " + t.so_buoi + " buổi</div>" : "";
-    return '<div class="td"><div class="td-h"><span>Chặng ' + t.chang + ": <b>" + esc(t.ten_chang) + "</b></span><span>" + t.so_qua + "/10</span></div>" +
+    return '<div class="td"><div class="td-h"><span>Chặng ' + t.chang + ": <b>" + esc(t.ten_chang) + "</b></span><span>" + t.so_qua + "/11</span></div>" +
       '<div class="td-bar"><i style="width:' + (t.phan_tram || 0) + '%"></i></div>' + cho + co + bu + "</div>";
   }
   function ve() {
