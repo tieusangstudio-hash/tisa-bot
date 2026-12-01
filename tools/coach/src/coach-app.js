@@ -415,7 +415,7 @@
     if (KH) h += veKhung(CHON, suaDuoc(CHON)); else h += CHON === 1 ? veC1() : CHON === 2 ? veC2() : CHON === 3 ? veC3() : CHON === 4 ? veC4() : CHON === 5 ? veC5() : CHON === 6 ? veC6() : CHON === 7 ? veC7() : CHON === 8 ? veC8() : CHON === 9 ? veC9() : CHON === 10 ? veCTuVan() : CHON === 11 ? veC10() : veCChung(CHON);
     if (CHON > 1 && !KH) h += veChan(CHON);
     $("ca-bai-in").innerHTML = h;
-    if (CHON === 3) veKetQuaTC();
+    if (CHON === 3 && $("tc-kq")) veKetQuaTC();
     if (CHON === 5) veKetQuaPheu();
     if (CHON === 8) taiKhachWeb();
     if (CHON === 7 && X("c7_html") && $("lp-xem")) $("lp-xem").srcdoc = X("c7_html");
@@ -1443,6 +1443,7 @@
       baiLam(n, sua);
   }
   function baiLam(n, sua) {
+    if (BO_BAI) return "";
     return (F("bai." + n).trim() && !SUA_BAI[n] ? '<div class="the"><h3>Bài làm chặng ' + SO(n) + (sua ? '<span class="dem"><button class="ai-nho" data-sua-bai="' + n + '">✏️ Sửa bài làm</button></span>' : "") + '</h3><div class="bai-xem">' + md(F("bai." + n)) + "</div></div>"
         : '<div class="the bai"><h3>Bài làm chặng ' + SO(n) + (F("bai." + n).trim() ? '<span class="dem"><button class="ai-nho" data-sua-bai="' + n + '">👁 Xem bản đẹp</button></span>' : "") + '</h3><textarea data-f="bai.' + n + '"' + (sua ? "" : " disabled") + ' placeholder="Ghi kết quả, link, con số của chặng này…">' + esc(F("bai." + n)) + "</textarea></div>");
   }
@@ -1486,8 +1487,27 @@
   function boQuaKN(q) { return moiKN() && q.kn; }
   function hoiCau(q) { return moiKN() && q.hoi_kn ? q.hoi_kn : q.hoi; }
   function nhomXong(g) { if (g === "E" && !moiKN() && !(X("nhan_su") || []).length) return false; return cauNhom(g).every(function (q) { return q.tuy_chon || boQuaKN(q) || F("cd." + q.id).trim(); }); }
+  // V3.98: phần cần xong của các chặng giữ công cụ cũ (thẻ dac_biet "cu")
+  function coCongSu(ma) { return Object.keys(X("cong_su") || {}).some(function (k) { return k.indexOf(ma + ":") === 0; }); }
+  var XONG_CU = {
+    tc_bang: function () { var o = TC.tinh(vaoTC()); return !!(o && o.sp_can > 0); },
+    tc_cam_ket: function () { return !!F("tc.cam_ket").trim(); },
+    c6: function () { return !rongGT(X("c6")); }, cs6: function () { return coCongSu(6); },
+    c5_kenh: function () { return !rongGT(X("c5_kenh")); }, c5_dt: function () { return !rongGT(X("c5_dt")); },
+    c5_pheu: function () { return !!(F("c5.cam_ket").trim() || F("c5.pt0").trim()); },
+    c7: function () { return !rongGT(X("c7")); }, c7_html: function () { return !!X("c7_html"); },
+    c7_link: function () { return !!(F("c7.link").trim() || X("c7_web")); },
+    tv_kich_ban: function () { return !!((X("c_tv") || {}).quy_trinh || []).length; },
+    tv_tu_choi: function () { return !!((X("c_tv") || {}).tu_choi || []).length; },
+    tv_chatbot: function () { return !!((X("c_tv") || {}).chatbot || []).length && coCongSu(10); },
+    c8: function () { return !rongGT(X("c8")); }, cs8: function () { return coCongSu(8); },
+    c9: function () { return !rongGT(X("c9")); },
+    c10_so: function () { return !!((X("c10") || {}).tuan || []).length; },
+    c10_ai: function () { var t = (X("c10") || {}).tuan || []; return !!(t.length && t[t.length - 1].ai); }
+  };
   function theXong(n, t) {
     if (!t) return false;
+    if (t.dac_biet === "cu") { try { return !!(XONG_CU[t.kiem] && XONG_CU[t.kiem]()); } catch (e) { return false; } }
     if (t.id === "nhom_tat_ca") return DL.NHOM.every(function (g) { return nhomXong(g.id); });
     if (t.dac_biet === "nhom") return nhomXong(t.nhom);
     if (t.dac_biet === "bao_cao") return !!D.hs_main.bc;
@@ -1596,7 +1616,7 @@
   function duLieuGoiY(n) {
     var c = CH(n), K = khung(n), ds = viecGiao(n);
     return "CHẶNG " + n + ": " + c.ten + "\nMục tiêu chặng: " + c.muc_tieu + "\nĐầu ra cần có: " + c.dau_ra.join("; ") +
-      (K ? "\nTiến độ các phần làm cùng AI: " + K.the.filter(function (t) { return !t.dac_biet; }).map(function (t) { return t.ten + (theXong(n, t) ? " (đã có)" : " (chưa làm)"); }).join("; ") : "") +
+      (K ? "\nTiến độ các phần làm cùng AI: " + K.the.filter(function (t) { return !t.dac_biet || t.dac_biet === "cu"; }).map(function (t) { return t.ten + (theXong(n, t) ? " (đã có)" : " (chưa làm)"); }).join("; ") : "") +
       "\nViệc đã giao (không gợi ý trùng): " + (ds.map(function (v) { return v.v + (viecXong(v) ? " [xong]" : ""); }).join("; ") || "chưa có");
   }
   function goiYGiao(n) {
@@ -1680,7 +1700,17 @@
         '<input class="kh-yc" data-yc="' + chieuAI + '" placeholder="Muốn AI chỉnh gì? Ví dụ: khách trẻ hơn, thêm nỗi đau về giá…"><button class="ca-btn chinh" data-k-chinh="' + chieuAI + '">✨ AI chỉnh theo ý mình</button>') +
       (dangNay ? '<span class="dang-cho">AI đang làm…</span>' : "") + "</div>";
   }
+  var VE_CU = { 3: function () { return veC3(); }, 5: function () { return veC5(); }, 6: function () { return veC6(); }, 7: function () { return veC7(); }, 8: function () { return veC8(); },
+    9: function () { return veC9(); }, 10: function () { return veCTuVan(); }, 11: function () { return veC10(); } };
+  var BO_BAI = false;
+  function veAiCu(n, K) {
+    var the = K.the, xong = the.filter(function (t) { return theXong(n, t); });
+    var h = '<div class="cu-thanh">' + the.map(function (t) { var x = theXong(n, t); return '<span class="cu-o' + (x ? " xong" : "") + '" id="kt-' + t.id + '"><i>' + (x ? "✓" : t.icon) + "</i>" + esc(t.ten) + (t.tuy_chon ? " <small>nên có</small>" : "") + "</span>"; }).join("") + "</div>";
+    BO_BAI = true; try { h += VE_CU[n] ? VE_CU[n]() : ""; } finally { BO_BAI = false; }
+    return '<p class="goi-y kh-dan">Làm lần lượt từng phần bên dưới, bấm nút AI ở mỗi phần rồi sửa lại theo ý mình. Máy tự đánh dấu phần đã xong (' + xong.length + "/" + the.length + "). Bài làm và nộp chặng ở tab Tổng kết.</p>" + h;
+  }
   function veAiThe(n, K, sua) {
+    if (K.cu) return veAiCu(n, K);
     var k = X(K.luu) || {}, h = '<p class="goi-y kh-dan">Làm từng thẻ một: trả lời câu hỏi (chưa có ý thì bấm <b>Gợi ý cho tôi</b> để chọn ý; phần đã có ở chặng trước được điền sẵn), bấm <b>AI Agent hỗ trợ</b>, rồi sửa lại theo ý mình. Mỗi thẻ làm xong thì sang thẻ sau.</p>';
     if (K.luu === "c_sp") h += veSoDoPheu(k);
     if (n === 4) h += veBuoc3(n, k, sua);

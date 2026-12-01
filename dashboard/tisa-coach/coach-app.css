@@ -874,6 +874,12 @@ b .sua-o,small .sua-o{display:inline-block;width:100%;margin-top:2px}
 .cau label.spa-them{margin:0;gap:0}
 .ns-ghi{display:flex;flex-direction:column;gap:4px;margin:12px 0 0;font-size:13px;font-weight:600;color:#334155}
 .ns-ghi textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font:inherit;font-weight:400;font-size:14px}
+/* V3.98: thanh phần cần xong của các chặng giữ công cụ cũ */
+.cu-thanh{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.cu-o{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;color:#475569}
+.cu-o i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.cu-o.xong{border-color:#bbf7d0;background:#f0fdf4;color:#166534}.cu-o.xong i{background:#22c55e;color:#fff}
+.cu-o small{font-weight:500;color:#94a3b8}
 
 /* Báo cáo chẩn đoán: dùng chung cho khung xem trước (chặng 2) và trang in PDF. */
 .bc{color:#201a3a;font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;background:#fff}

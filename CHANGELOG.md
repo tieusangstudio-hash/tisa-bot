@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.49] - 2026-12-02
+### Cải thiện
+- **Bộ TISA V3.98: Coach 1:1 đủ 6 tab cho cả lộ trình.** Các chặng Mục tiêu tài chính, Thương hiệu và nội dung, Marketing đa kênh, Leadpage, Tư vấn và chốt sale, CRM, Chạy quảng cáo, Đo lường và tối ưu nay cũng chia 6 tab giống chặng 2 đến 4:
+  - **Hiểu chặng:** chặng là gì, giúp gì cho kinh doanh, các việc sẽ làm, sai lầm hay gặp, chặng này lấy gì từ chặng trước và đưa gì cho chặng sau.
+  - **Làm cùng AI:** giữ nguyên công cụ của từng chặng (bảng tài chính, kênh và phễu, leadpage, kịch bản tư vấn, CRM, quảng cáo, số tuần), thêm thanh đánh dấu phần nào đã xong.
+  - **Bài thầy giao, Gỡ vướng, Ghi chú, Tổng kết** dùng chung cho mọi chặng: bài bắt buộc tự đánh dấu khi xong, AI đưa 10 giải pháp cho vấn đề đang vướng, nộp chặng ở tab Tổng kết.
+  - Bài đã làm ở các chặng này giữ nguyên, không phải làm lại.
+
 ## [0.631.48] - 2026-12-02
 ### Thêm mới
 - **Bộ TISA V3.97: Coach 1:1 lộ trình 12 chặng, mỗi chặng chia 6 phần rõ ràng.** Thêm chặng mới **Phễu sản phẩm 0đ-1đ-3đ-10đ** (quà miễn phí, món mở đầu, sản phẩm chính, gói cao cấp và đường đưa khách lên từng bậc), sắp lại thứ tự 12 chặng theo 6 giai đoạn: Hiểu doanh nghiệp, Khách hàng và sản phẩm, Con số mục tiêu, Thương hiệu và kéo khách, Chốt và giữ khách, Tăng tốc và tối ưu. Bài cũ tự chuyển sang chặng mới, không mất.
