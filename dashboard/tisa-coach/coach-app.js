@@ -489,8 +489,24 @@
   function moTab(t) {
     TAB = t;
     document.querySelectorAll("#ca-tabs button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tab === t ? "true" : "false"); });
-    $("ca-main").hidden = t !== "lt"; $("ca-map").hidden = t !== "sd";
-    if (t === "sd" && !$("ca-map").firstChild) { var f = document.createElement("iframe"); f.src = "/tisa-coach/so-do" + Q; f.title = "Bảng sơ đồ"; $("ca-map").appendChild(f); }
+    $("ca-main").hidden = t !== "lt"; $("ca-map").hidden = t !== "sd"; $("ca-full").hidden = t !== "sd";
+    if (t !== "sd") phongTo(false);
+    if (t === "sd" && !$("ca-map").firstChild) { var f = document.createElement("iframe"); f.src = "/tisa-coach/so-do" + Q; f.title = "Bảng sơ đồ"; f.allow = "fullscreen; clipboard-write"; $("ca-map").appendChild(f); }
+  }
+
+  // Sơ đồ toàn màn hình: thử chế độ toàn màn hình thật của trình duyệt; không được (khung chặn) thì vẫn phóng sơ đồ hết cửa sổ.
+  var thatSu = false;
+  function phongTo(bat) {
+    var app = document.querySelector(".ca-app");
+    if (bat) {
+      app.classList.add("phong-to"); $("ca-thoat").hidden = false;
+      var de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen;
+      if (rq && !document.fullscreenElement) { try { var p = rq.call(de); thatSu = true; if (p && p.catch) p.catch(function () { thatSu = false; }); } catch (e) { thatSu = false; } }
+    } else {
+      app.classList.remove("phong-to"); $("ca-thoat").hidden = true;
+      if (thatSu && (document.fullscreenElement || document.webkitFullscreenElement)) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+      thatSu = false;
+    }
   }
 
   // ------------------------------------------------------------------ gắn sự kiện
@@ -543,6 +559,10 @@
     o.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); guiO(); } });
     o.addEventListener("input", function () { o.style.height = ""; o.style.height = Math.min(140, o.scrollHeight) + "px"; });
     $("ca-tl-mo").addEventListener("click", moTroLy);
+    $("ca-full").addEventListener("click", function () { phongTo(true); });
+    $("ca-thoat").addEventListener("click", function () { phongTo(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".ca-app.phong-to") && !document.fullscreenElement) phongTo(false); });
+    document.addEventListener("fullscreenchange", function () { if (thatSu && !document.fullscreenElement) { thatSu = false; phongTo(false); } });
     $("tl-x").addEventListener("click", function () { $("ca-tl").classList.remove("mo"); });
     window.addEventListener("beforeunload", function (e) { if (KEYS.some(function (k) { return Object.keys(BAN[k]).length; })) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) hoi(); });

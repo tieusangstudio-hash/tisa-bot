@@ -138,6 +138,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
     <span class="ca-logo" aria-hidden="true">S</span>
     <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 10 chặng · TISA BOT</small></h1>
     <div class="ca-tabs" id="ca-tabs" role="group" aria-label="Chế độ xem"><button data-tab="lt" aria-pressed="true">Lộ trình</button><button data-tab="sd" aria-pressed="false">Sơ đồ</button></div>
+    <button class="ca-btn" id="ca-full" hidden title="Sơ đồ chiếm cả màn hình để xem và ghi chú cho tiện">⛶ Toàn màn hình</button>
     <span class="ca-sp"></span>
     <span class="ca-pill peer" id="ca-peer" hidden><i></i><span></span></span>
     <span class="ca-pill" id="ca-st" data-s="luu"><i></i><span>Đang tải…</span></span>
@@ -160,6 +161,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
   </div>
   <div class="ca-map" id="ca-map" hidden></div>
 </div>
+<button class="ca-thoat" id="ca-thoat" hidden>✕ Thoát toàn màn hình</button>
 <div class="ca-tai" id="ca-tai"><div><div class="ca-quay"></div>Đang mở lộ trình…</div></div>
 <div class="ca-toast" id="ca-toast" aria-live="polite"></div>
 <script src="/tisa-coach/tai-nguyen/coach-du-lieu.js?v={h2['coach-du-lieu.js']}"></script>

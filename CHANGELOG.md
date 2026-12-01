@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.39] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.88: sơ đồ Coach 1:1 xem toàn màn hình.** Ở tab "Sơ đồ" có nút "⛶ Toàn màn hình": ẩn thanh tiêu đề và thanh số liệu để sơ đồ chiếm hết màn hình, xem và ghi chú cho tiện. Bấm "✕ Thoát toàn màn hình" (hoặc phím Esc) để quay lại.
+
 ## [0.631.38] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.87: thầy xem như học viên ở bài mẫu.** Với 3 học viên mẫu, thầy bấm "👁 Xem như học viên" (trên thẻ ở trang quản lý hoặc thanh trên lộ trình) để thấy đúng giao diện học viên: chặng khóa/mở, làm bài, hỏi trợ lý, phỏng vấn, nộp chặng. Bấm "Về giao diện thầy" để duyệt chặng vừa nộp, rồi chuyển lại xem học viên thấy gì. Có thêm nút "Làm lại từ chặng 1" (xóa sạch bài để thử cả quy trình) và "Khôi phục bài mẫu". Học viên thật không chuyển được, để không ai sửa nhầm bài của học viên.
