@@ -40,11 +40,13 @@ def _sweep():
         _sessions.pop(sid, None)
 
 
-def _npx_argv():
+def _npx_argv(online=False):
+    """`online=True` đổi --prefer-offline thành --prefer-online: bắt npm hỏi lại registry thay vì tin danh sách phiên bản
+    trong cache (cache cũ không có bản mà gói đòi thì --prefer-offline báo ETARGET mà không tự tải lại, xem tisa_zalo_qr)."""
     npx = shutil.which("npx")
     if not npx:
         return None
-    argv = [npx, "-y", "--prefer-offline", _CLI_PACKAGE, "login", "--json"]
+    argv = [npx, "-y", "--prefer-online" if online else "--prefer-offline", _CLI_PACKAGE, "login", "--json"]
     if npx.lower().endswith((".cmd", ".bat")):
         argv = ["cmd.exe", "/c"] + argv
     return argv

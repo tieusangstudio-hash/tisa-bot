@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.47] - 2026-12-01
+### Sửa lỗi
+- **Bộ TISA V3.96: Kết nối Zalo Agent MCP hiện được mã QR trên mọi máy.** Một số máy (thường là Windows) bấm "Tôi hiểu rủi ro, hiện mã QR" không ra mã mà báo "requesting a package version that doesn't exist": bộ nhớ tạm của npm trên máy giữ danh sách gói cũ. Nay TISA BOT tự tải lại danh sách gói rồi hiện mã QR, không cần làm gì thêm.
+- Khi vẫn không ra được mã QR, TISA BOT báo bằng câu dễ hiểu kèm cách sửa (mất mạng, lỗi chứng chỉ HTTPS, phần mềm diệt virus chặn, bộ nhớ tạm npm hỏng, ổ đĩa đầy, Node.js cũ hơn bản 20) thay vì dán nguyên nhật ký lỗi của npm.
+- Trên macOS, mỗi lần mã QR tự làm mới không còn để sót một tiến trình đăng nhập Zalo chạy ngầm.
+
 ## [0.631.46] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.95: Chatbot có thẻ phân loại bấm nhanh và mẫu tin nhắn lưu sẵn.** Trong Chatbot > Hội thoại:
