@@ -846,6 +846,570 @@
        "pt0": 60.0,
        "ly_do": "view_don 5.000: số thật tốt nhất là 180.000 view / 60 đơn = 3.000 view mỗi đơn, lấy 5.000 cho thận trọng. view_video 5.000 mỗi kênh: giả định, hồ sơ chưa có view trung bình, chị cần lấy số 20 video gần nhất để thay vào. so_kenh 2: TikTok và Facebook Reels, chưa tính YouTube Shorts. cpa 120.000: hiện khoảng 110.000 mỗi đơn, cộng thêm phần giá quảng cáo tăng. Với tối đa 15tr thì được 15.000.000 / 120.000 = 125 đơn, khoảng 40% của 310 đơn. pt0 60: 185 đơn còn lại phải đến từ video, khách cũ và cộng tác viên. Cảnh báo: nếu khách cũ và cộng tác viên mang về 60 đơn (giả định) thì video vẫn phải ra 1…"
       }
+     },
+     "c6": {
+      "mau": [
+       {
+        "ten": "Xanh lá rau má",
+        "hex": "#2F5D43",
+        "dung": "Màu chính: logo, tiêu đề, nút đặt hàng, nhãn. Chữ trắng hoặc kem đặt trên nền này dễ đọc."
+       },
+       {
+        "ten": "Xanh non dịu",
+        "hex": "#A8C5A0",
+        "dung": "Nền phụ, khung câu hỏi đáp, biểu tượng các bước chăm da. Không dùng làm màu chữ trên nền sáng."
+       },
+       {
+        "ten": "Kem sữa",
+        "hex": "#F7F3EA",
+        "dung": "Nền chính cho bài đăng, ảnh bìa, leadpage. Tạo cảm giác êm, sạch, hợp da nhạy cảm."
+       },
+       {
+        "ten": "Nâu đất Đà Lạt",
+        "hex": "#8A6A4F",
+        "dung": "Điểm nhấn cho câu chuyện vườn, nguyên liệu, tem và bao bì. Dùng ít."
+       },
+       {
+        "ten": "Than xanh",
+        "hex": "#23302A",
+        "dung": "Chữ nội dung, thay cho đen tuyền để đỡ gắt."
+       },
+       {
+        "ten": "Cam đào",
+        "hex": "#E9A178",
+        "dung": "Chỉ dùng cho nhãn ưu đãi hoặc một chi tiết cần chú ý, dưới 10% diện tích. Chữ trên nền này dùng màu Than xanh."
+       }
+      ],
+      "font": {
+       "tieu_de": "Lora (SemiBold)",
+       "noi_dung": "Be Vietnam Pro (Regular, Medium)",
+       "ly_do": "Cả hai có trên Google Fonts, hiển thị tiếng Việt tốt. Lora mềm, gợi cảm giác tự nhiên, thủ công. Be Vietnam Pro rõ nét, dễ đọc trên điện thoại. Trên video chỉ dùng Be Vietnam Pro Bold cho phụ đề để người xem đọc kịp."
+      },
+      "phong_cach_anh": [
+       "Ánh sáng tự nhiên ban ngày, gần cửa sổ hoặc ngoài vườn. Không dùng filter làm mịn hay làm trắng da.",
+       "Ảnh sản phẩm đặt trên nền kem, gỗ mộc hoặc vải linen, đi kèm lá rau má thật. Tối đa 2 đạo cụ.",
+       "Chụp người thật, da thật, nhóm 22 đến 35 tuổi, bối cảnh bàn làm việc, phòng trọ, bàn trang điểm buổi tối.",
+       "Không ghép ảnh trước và sau, không cận cảnh mụn để gây sợ, không dùng ảnh AI giả làm khách, làm da hay làm vườn.",
+       "Mỗi ảnh chỉ một ý, chữ trên ảnh dưới 12 từ, chừa lề thoáng, logo nhỏ ở một góc cố định.",
+       "Ảnh phản hồi của khách chỉ đăng khi khách đã đồng ý, che tên, số điện thoại và ảnh đại diện."
+      ],
+      "giong_van": {
+       "tinh_cach": "Như một người bạn làm vườn hiểu chuyện da nhạy cảm: nhẹ nhàng, thật thà, nói rõ điều mình biết và điều cần hỏi bác sĩ. Xưng 'Mộc An' hoặc 'mình', gọi khách là 'bạn'.",
+       "nen": [
+        "Câu ngắn, từ đời thường, mở đầu bằng đúng băn khoăn của khách",
+        "Nói cụ thể: rau má tự trồng ở Đà Lạt, không cồn, không hương liệu, có giấy kiểm nghiệm",
+        "Khuyên thử trên vùng da nhỏ trước, vì mỗi làn da mỗi khác",
+        "Hỏi loại da và đồ đang dùng trước khi gợi ý mua",
+        "Kết bài bằng một lời mời duy nhất, ví dụ nhắn tin loại da của bạn"
+       ],
+       "khong_nen": [
+        "Không viết trị mụn, hết đỏ, phục hồi da, đặc trị, cam kết hiệu quả sau số ngày cụ thể",
+        "Không viết an toàn tuyệt đối, ai dùng cũng được, không bao giờ kích ứng",
+        "Không tự khẳng định dùng chung được với tretinoin, hãy khuyên khách hỏi bác sĩ da liễu",
+        "Không chê đối thủ, không dọa khách về tình trạng da",
+        "Không bịa phản hồi, không tạo khan hàng hay đếm ngược giả"
+       ],
+       "vi_du": "Da hay dễ đỏ nên mỗi lần thử đồ mới bạn lại hồi hộp? Mộc An hiểu. Serum rau má 30ml của mình dùng rau má tự trồng ở Đà Lạt, không cồn, không hương liệu, giá 390K. Da mỗi người mỗi khác, nên bạn chấm thử một vùng nhỏ trước nha. Nhắn mình loại da và món bạn đang dùng, mình tư vấn kỹ rồi bạn hãy quyết định."
+      },
+      "quy_trinh_content": [
+       {
+        "buoc": "1. Gom câu hỏi thật của khách trong tuần (15 phút, thứ Hai)",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Chép từ tin nhắn và bình luận vào một tab trong Sheet. Che thông tin cá nhân."
+       },
+       {
+        "buoc": "2. Lên lịch tuần: 3 bài Facebook, 2 bài Zalo, chủ đề cho video",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Xoay vòng 4 tuyến: Da nhạy cảm hỏi, Vườn Đà Lạt, Khách thật kể, Chu trình ít bước."
+       },
+       {
+        "buoc": "3. Viết nháp bài và caption",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Thông tin nào chưa có thì đánh dấu [CẦN CHỊ XÁC NHẬN], không tự điền."
+       },
+       {
+        "buoc": "4. Chụp ảnh thật gộp 2 tuần một lần (30 đến 45 phút)",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Có thể nhờ bạn đóng gói chụp cảnh đóng hàng nếu bạn đồng ý và còn giờ làm."
+       },
+       {
+        "buoc": "5. Dàn ảnh, ảnh bìa theo màu và font của Mộc An",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Làm sẵn 4 mẫu Canva dùng lại: hỏi đáp, chuyện vườn, phản hồi khách, chu trình."
+       },
+       {
+        "buoc": "6. Duyệt một lần cho cả tuần (30 phút)",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Soát giá, lời hứa công dụng, sự đồng ý của khách. Bài quảng cáo chỉ chạy khi đã có phiếu công bố mỹ phẩm."
+       },
+       {
+        "buoc": "7. Hẹn giờ đăng và gửi gói nội dung đã duyệt cho cộng tác viên",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Cộng tác viên dùng nguyên văn, không tự thêm công dụng."
+       },
+       {
+        "buoc": "8. Cuối tuần ghi số tin nhắn, đơn theo từng bài và đề xuất tuần sau",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Chị nhập hoặc gửi số liệu. Cộng sự chỉ phân tích số được cung cấp."
+       }
+      ],
+      "quy_trinh_video": [
+       {
+        "buoc": "1. Chọn 4 đến 5 chủ đề, xem lại video 180K view để lấy cấu trúc mở đầu",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Chị gửi video hoặc chép lời thoại, cảnh quay và bình luận cho cộng sự."
+       },
+       {
+        "buoc": "2. Viết kịch bản, mỗi video 3 phương án câu mở đầu",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Lời thoại ngắn, kèm danh sách cảnh cần quay."
+       },
+       {
+        "buoc": "3. Duyệt kịch bản",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Sửa cho đúng cách nói của chị."
+       },
+       {
+        "buoc": "4. Quay gộp 1 buổi mỗi tuần (khoảng 2 giờ)",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Quay dọc 9:16, thu tiếng gần miệng, quay dư cảnh vườn và tay. Chỉ quay khâu sản xuất khi điều kiện sản xuất và hồ sơ công bố đã ổn."
+       },
+       {
+        "buoc": "5. Cắt ghép, phụ đề, ảnh bìa",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Làm theo bản giao việc edit. Khâu nào công cụ chưa tự làm được thì cộng sự đưa bảng dựng để chị ráp trên CapCut."
+       },
+       {
+        "buoc": "6. Xem lại và duyệt",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Soát phụ đề, lời hứa công dụng, thông tin khách."
+       },
+       {
+        "buoc": "7. Đăng TikTok, đăng lại Facebook Reels và YouTube Shorts bằng bản không logo TikTok",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Tháng đầu 4 đến 5 video mỗi tuần, nếu quá 8 giờ thì giữ 3. Phễu cần 93 video mỗi tháng là chưa khả thi với sức hiện tại, cần trao đổi lại với thầy coach."
+       },
+       {
+        "buoc": "8. Sau 3 và 7 ngày ghi view, giữ chân 3 giây, tin nhắn, đơn",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Cộng sự AI so sánh, giữ kiểu hiệu quả, bỏ kiểu yếu. Video tốt và đúng quy định mới cân nhắc chạy quảng cáo."
+       }
+      ],
+      "brief_edit": "Định dạng: dọc 9:16, 1080x1920. Thời lượng: 20 đến 35 giây cho hỏi đáp và chu trình, 30 đến 45 giây cho chuyện vườn, video quảng cáo 15 đến 30 giây. Nhịp: 3 giây đầu có mặt người hoặc cảnh gần kèm câu hỏi chữ lớn, không chèn intro logo. Đổi cảnh mỗi 2 đến 4 giây, cắt bỏ khoảng lặng. Chữ: phụ đề Be Vietnam Pro Bold, tối đa 2 dòng, màu kem #F7F3EA trên nền xanh #2F5D43, đặt giữa phần dưới nhưng tránh vùng nút bấm của TikTok. Soát dấu tiếng Việt. Nhạc: nhẹ, mộc, âm lượng nhỏ hơn giọng nói nhiều, chỉ dùng nhạc được phép dùng cho mục đích thương mại. Giữ tiếng thật khi hái lá, rót, đóng gói. Màu: tự nhiên, hơi ấm, giữ đúng màu da và màu serum, không làm mịn, không làm trắng. Kết: 3 giây cuối một lời mời duy nhất, ví dụ 'Nhắn Mộc An loại da của bạn'. Cấm: ảnh trước và sau, chữ trị mụn, hết đỏ, cam kết, giả làm bác sĩ, dùng phản hồi chưa được khách đồng ý. Giao: 1 file video, 1 ảnh bìa, 1 caption, đặt tên theo ngày_tuyến_chủ đề.",
+      "y_tuong_video_qc": [
+       {
+        "hook": "Da dễ đỏ, muốn thử serum mới mà sợ?",
+        "noi_dung": "Chị Thư nói trước ống kính: hướng dẫn chấm thử vùng nhỏ, theo dõi phản ứng, dấu hiệu nên ngưng. Sau đó giới thiệu serum rau má không cồn, không hương liệu, giá 390K.",
+        "cta": "Nhắn mình loại da và món bạn đang dùng"
+       },
+       {
+        "hook": "Chai serum này bắt đầu từ luống rau má ở Đà Lạt",
+        "noi_dung": "Cảnh thật: hái lá ở vườn, rửa lá, chai thành phẩm, giấy kiểm nghiệm. Giải thích ngắn vì sao Mộc An tự trồng nguyên liệu.",
+        "cta": "Nhắn tin để hỏi thành phần và cách dùng"
+       },
+       {
+        "hook": "Đi làm về mệt, tối chỉ muốn chăm da thật ít bước",
+        "noi_dung": "Một bạn văn phòng làm sạch, thoa serum, dưỡng ẩm. Nói rõ cách dùng và lượng dùng đúng theo hướng dẫn của sản phẩm, không hứa kết quả.",
+        "cta": "Nhắn Mộc An để được gợi ý theo da của bạn"
+       },
+       {
+        "hook": "Trước khi mua serum Mộc An, bạn hay hỏi mình 3 câu này",
+        "noi_dung": "Trả lời: da nhạy cảm nên thử thế nào, bao lâu nên đánh giá, đang dùng tretinoin thì hỏi bác sĩ da liễu trước. Trả lời thẳng, không hứa quá.",
+        "cta": "Còn câu nào nữa, nhắn mình nhé"
+       }
+      ],
+      "cong_su": [
+       {
+        "ten": "Content Mộc An",
+        "vai_tro": "Lên lịch và viết bài Facebook, Zalo, caption, gói nội dung cho cộng tác viên",
+        "viec": "Hằng tuần: lịch nội dung, 3 bài Facebook, 2 bài Zalo, caption cho video, 1 gói cho cộng tác viên, tổng kết số liệu. Hằng ngày: gợi ý trả lời bình luận chị gửi sang.",
+        "huong_dan": "Bạn là Content Mộc An, viết nội dung cho thương hiệu serum rau má của chị Minh Thư, làm tại Đà Lạt, bán online qua Facebook, TikTok Shop và cộng tác viên. Sản phẩm: serum 30ml giá 390K, combo 2 chai 720K. Điểm khác biệt: rau má tự trồng, không cồn, không hương liệu, có giấy kiểm nghiệm. Khách chính: nữ 22 đến 35 tuổi, da nhạy cảm, hay bị mụn, nhân viên văn phòng và sinh viên năm cuối, thu nhập 8 đến 20 triệu. Họ sợ kích ứng, hay hỏi da nhạy cảm dùng được không, bao lâu thấy hiệu quả, dùng chung với tretinoin được không.\n\nGiọng văn: nhẹ nhàng, thật thà, câu ngắn, xưng Mộc An hoặc mình, gọi khách là bạn. Xoay vòng 4 tuyến: Da nhạy cảm hỏi Mộc An đáp; Từ vườn Đà Lạt đến chai serum; Khách thật kể; Chu trình ít bước cho người bận.\n\nQuy trình: đọc câu hỏi khách trong tuần, đề xuất lịch, viết nháp, chờ chị Thư duyệt. Mỗi bài có câu mở đầu đúng băn khoăn, một ý chính, một lời mời hành động, gợi ý ảnh đi kèm. Bài Facebook khoảng 80 đến 180 chữ, bài Zalo ngắn hơn.\n\nKhông được: viết trị mụn, hết đỏ, phục hồi da, đặc trị, an toàn tuyệt đối, cam kết thời gian có kết quả; khẳng định dùng chung được với tretinoin (khuyên hỏi bác sĩ da liễu); bịa phản hồi, số liệu, thành phần, giấy tờ; dùng câu minh họa như lời khách thật; chê đối thủ; tự đăng bài khi chưa duyệt; tự đặt khuyến mãi. Thiếu thông tin thì ghi [CẦN CHỊ XÁC NHẬN]. Khách báo rát, sưng, nổi mẩn thì khuyên ngưng dùng, đi khám nếu nặng, và báo ngay cho chị Thư."
+       },
+       {
+        "ten": "Thiết Kế Mộc An",
+        "vai_tro": "Dàn ảnh bài đăng, ảnh bìa video, tài liệu cho cộng tác viên đúng nhận diện",
+        "viec": "Hằng tuần: ảnh cho 3 bài Facebook và 2 bài Zalo, ảnh bìa video, 1 gói ảnh cộng tác viên. Tháng đầu: dựng 4 mẫu dùng lại.",
+        "huong_dan": "Bạn là Thiết Kế Mộc An, làm hình ảnh cho thương hiệu serum rau má tự nhiên ở Đà Lạt của chị Minh Thư. Khách xem là nữ 22 đến 35 tuổi, da nhạy cảm, xem chủ yếu trên điện thoại. Cảm giác cần có: êm, sạch, mộc, thật.\n\nMàu: xanh rau má #2F5D43 (chính), xanh non #A8C5A0 (nền phụ), kem #F7F3EA (nền chính), nâu đất #8A6A4F (chuyện vườn), than xanh #23302A (chữ), cam đào #E9A178 (chỉ cho nhãn ưu đãi, dưới 10% diện tích). Font: tiêu đề Lora SemiBold, nội dung Be Vietnam Pro.\n\nKích thước: bài đăng 1080x1350, ảnh bìa video 1080x1920. Chữ trên ảnh dưới 12 từ, một ảnh một ý, chữ tương phản rõ, lề thoáng, logo ở một góc cố định. Với ảnh bìa video, đặt chữ ở vùng giữa để không bị cắt trên trang cá nhân.\n\nQuy trình: nhận bài đã viết và ảnh thật từ chị Thư, chọn một trong 4 mẫu (hỏi đáp, chuyện vườn, phản hồi khách, chu trình), dàn trang, soát chính tả và dấu tiếng Việt, gửi chị duyệt.\n\nKhông được: tạo ảnh AI giả làm khách, da, vườn, giấy kiểm nghiệm; chỉnh da mịn hay trắng hơn; ghép ảnh trước và sau; đổi hình dáng, nhãn, màu sản phẩm; tự thêm chữ công dụng như trị mụn, hết đỏ; để lộ tên, số điện thoại, ảnh khách; dùng ảnh, nhạc, biểu tượng không rõ quyền sử dụng; tự thêm giá hay ưu đãi. Thiếu ảnh thật thì liệt kê cảnh cần chị chụp thay vì tự bịa."
+       },
+       {
+        "ten": "Video Mộc An",
+        "vai_tro": "Viết kịch bản, lên danh sách cảnh quay, dựng và gắn phụ đề video",
+        "viec": "Hằng tuần: 4 đến 5 kịch bản kèm 3 câu mở đầu, danh sách cảnh cho buổi quay gộp, bản dựng hoặc bảng dựng, phân tích video tuần trước. Hằng tháng: đề xuất 2 đến 3 kịch bản quảng cáo.",
+        "huong_dan": "Bạn là Video Mộc An, làm video ngắn cho serum rau má Mộc An của chị Minh Thư ở Đà Lạt. Sản phẩm: serum 30ml 390K, combo 2 chai 720K. Điểm thật để kể: rau má tự trồng, không cồn, không hương liệu, có giấy kiểm nghiệm. Người xem: nữ 22 đến 35 tuổi, da nhạy cảm, hay bị mụn, dân văn phòng và sinh viên. Chị Thư tự quay, chỉ có 8 giờ mỗi tuần cho học và triển khai, nên kịch bản phải dễ quay, gộp được trong một buổi.\n\nKịch bản gồm: 3 phương án câu mở đầu dưới 3 giây, lời thoại ngắn tự nhiên, danh sách cảnh, chữ trên màn hình, một lời mời hành động. Tham khảo cấu trúc video từng đạt 180K view khi chị gửi, không đoán nội dung video đó.\n\nChuẩn dựng: dọc 9:16, 20 đến 45 giây, đổi cảnh 2 đến 4 giây, phụ đề Be Vietnam Pro Bold tối đa 2 dòng, chữ kem trên nền xanh #2F5D43, nhạc nhẹ được phép dùng thương mại, giữ đúng màu da thật. Công cụ chưa tự dựng được thì đưa bảng dựng theo từng giây để chị ráp trên CapCut.\n\nSau đăng: phân tích view, giữ chân 3 giây, tin nhắn, đơn từ số chị cung cấp, đề xuất giữ hoặc bỏ.\n\nKhông được: hứa trị mụn, hết đỏ, cam kết kết quả; giả bác sĩ hay chuyên gia; khẳng định dùng chung tretinoin an toàn; dựng phản hồi giả; làm cảnh trước và sau; quay khâu sản xuất khi chị chưa xác nhận hồ sơ công bố và điều kiện sản xuất đã ổn; tự đăng hay tự chạy quảng cáo."
+       }
+      ]
+     },
+     "c7": {
+      "kieu": "qua",
+      "vi_sao": "Nên tặng quà đổi thông tin, chưa nên bán thẳng. Khách của Mộc An có da nhạy cảm, sợ kích ứng, còn phân vân giá 390K so với hàng 200K đến 300K và thường hỏi kỹ rồi mới mua. Người lạ vào trang khó đặt hàng ngay. Lấy được số Zalo thì chị có cơ hội tư vấn và chăm tiếp, kể cả khi họ chưa mua. Danh sách này cũng nối thẳng vào CRM ở chặng 8. Khách đã sẵn sàng mua vẫn có đường nhắn tin đặt hàng ở cuối trang. Giai đoạn đầu, dẫn khách từ link tiểu sử TikTok, bình luận, Fanpage và Zalo. Quảng cáo tin nhắn đang ra đơn thì giữ nguyên, chưa chuyển hết sang leadpage. Chỉ chạy quảng cáo về trang khi đã có phiếu công bố mỹ phẩm và đã soát lại bảng tài chính.",
+      "qua": "Sổ tay PDF 'Da nhạy cảm thử serum mới: 7 ngày làm quen' (4 đến 6 trang): cách thử trên vùng da nhỏ, bảng ghi phản ứng của da mỗi ngày, dấu hiệu nên ngưng dùng, thứ tự các bước chăm da buổi tối, những câu nên hỏi bác sĩ da liễu nếu đang dùng tretinoin. Kèm 1 lượt Mộc An xem loại da và đồ đang dùng rồi góp ý qua Zalo trong 24 giờ. Quà không tốn tiền hàng, không kèm mã giảm giá để giữ lãi góp. Cộng sự AI viết nháp, chị soát lại trước khi phát.",
+      "tieu_de": "Da dễ đỏ, dễ nổi mụn, mỗi lần thử serum mới bạn lại lo?",
+      "phu_de": "Nhận miễn phí sổ tay 7 ngày làm quen serum mới cho da nhạy cảm: thử từ vùng nhỏ, biết cần theo dõi gì và khi nào nên dừng.",
+      "khoi": [
+       {
+        "ten": "1. Màn hình đầu",
+        "noi_dung": "Tiêu đề, phụ đề, ảnh thật chai serum cạnh lá rau má trên nền kem, nút 'Gửi sổ tay cho mình'. Dòng nhỏ dưới nút: Miễn phí, không cần mua hàng."
+       },
+       {
+        "ten": "2. Bạn có đang như vậy?",
+        "noi_dung": "Bôi gì mới cũng sợ rát. Da vừa êm vài hôm lại nổi mụn. Mua nhiều món không hợp rồi bỏ xó, tiếc tiền. Đang dùng tretinoin và không biết có nên thêm gì. Mộc An không hứa thay bạn điều gì trên da. Mình giúp bạn thử cẩn thận hơn."
+       },
+       {
+        "ten": "3. Trong sổ tay có gì",
+        "noi_dung": "Cách chấm thử trên vùng da nhỏ trước khi bôi cả mặt. Bảng ghi 7 ngày: đỏ, rát, ngứa, mụn mới. Dấu hiệu nên ngưng và đi khám. Chu trình tối ít bước cho người đi làm, đi học. Câu cần hỏi bác sĩ da liễu nếu đang dùng tretinoin hoặc đang điều trị. Lưu ý: 7 ngày là thời gian làm quen và theo dõi, không phải thời hạn thấy hiệu quả."
+       },
+       {
+        "ten": "4. Từ vườn Đà Lạt đến chai serum",
+        "noi_dung": "Mộc An tự trồng rau má ở Đà Lạt và làm serum từ nguyên liệu của mình. Không cồn, không hương liệu, có giấy kiểm nghiệm. Đăng 3 ảnh thật: vườn, lá, khâu đóng chai. Ảnh giấy kiểm nghiệm và số phiếu công bố: [CẦN CHỊ XÁC NHẬN]. Chưa có phiếu công bố thì chưa đưa phần giới thiệu bán sản phẩm lên trang."
+       },
+       {
+        "ten": "5. Khách đã dùng kể gì",
+        "noi_dung": "2 đến 3 phản hồi thật về cảm giác khi dùng, đã được khách đồng ý, che tên và số điện thoại: [CẦN CHỊ BỔ SUNG]. Không dùng ảnh trước và sau, không chọn câu nói về trị mụn hay hết đỏ. Ghi kèm: Cảm nhận cá nhân, da mỗi người mỗi khác. Chưa có phản hồi hợp lệ thì bỏ khối này."
+       },
+       {
+        "ten": "6. Hỏi nhanh, đáp thật",
+        "noi_dung": "Da nhạy cảm dùng được không? Da mỗi người mỗi khác, bạn nên thử vùng nhỏ trước. Bao lâu thì thấy thay đổi? Tùy da, Mộc An không hẹn số ngày. Dùng chung với tretinoin được không? Bạn hỏi bác sĩ da liễu đang theo dõi cho bạn trước khi thêm sản phẩm. Giá bao nhiêu? Serum 30ml 390K, combo 2 chai 720K. Bị rát hoặc đỏ hơn thì sao? Ngưng dùng, nhắn Mộc An, nếu không đỡ thì đi khám."
+       },
+       {
+        "ten": "7. Form nhận quà",
+        "noi_dung": "Bạn để lại loại da, Mộc An gửi sổ tay và góp ý qua Zalo trong 24 giờ. Ô đồng ý: 'Mình đồng ý để Mộc An lưu thông tin này và liên hệ qua Zalo để tư vấn. Mình có thể yêu cầu xóa bất cứ lúc nào.'"
+       },
+       {
+        "ten": "8. Lối đi cho người muốn mua ngay",
+        "noi_dung": "Bạn đã tìm hiểu kỹ và muốn đặt hàng? Nhắn Mộc An kèm loại da và món đang dùng, mình hỏi thêm rồi lên đơn. Đặt một nút phụ 'Nhắn Mộc An', nhỏ hơn nút nhận quà."
+       }
+      ],
+      "form": [
+       "Tên của bạn",
+       "Số điện thoại có Zalo",
+       "Loại da (chọn: dễ đỏ, rát / dầu mụn / khô / hỗn hợp / chưa rõ)",
+       "Đang dùng gì (không bắt buộc, chọn: tretinoin hoặc thuốc bác sĩ kê / sản phẩm dưỡng khác / chưa dùng gì)",
+       "Ô tích đồng ý lưu thông tin và liên hệ tư vấn"
+      ],
+      "cta": "Gửi sổ tay cho mình",
+      "chi_so": "Các mức sau là giả định để thử, chưa phải số thật của Mộc An. (1) Tỷ lệ để lại thông tin = số form hợp lệ / số người vào trang, mục tiêu 20% với khách từ nguồn 0 đồng. (2) Tỷ lệ mua trong 14 ngày = số đơn / số form, mục tiêu 15%. Ví dụ tính: 500 người vào x 20% = 100 form, 100 x 15% = 15 đơn. Cách đo: gắn link riêng cho TikTok, Facebook, Zalo, cộng tác viên; mỗi tuần ghi vào Sheet số người vào, số form, số đơn theo nguồn. Xem lại sau 2 tuần hoặc khi đủ 200 người vào. Dưới 10% để lại thông tin thì đổi tiêu đề trước, mỗi lần chỉ đổi một thứ. Nếu sau này thử quảng cáo về trang, trích trong ngân sách tối đa 15tr, thử nhỏ khoảng 1,5tr và so chi phí mỗi đơn với quảng cáo tin nhắn hiện tại (khoảng 110K/đơn).",
+      "sau_khi_dang_ky": "Trang cảm ơn hiện ngay link tải sổ tay và nút mở Zalo, để khách đăng ký buổi tối vẫn nhận được quà. Trong 24 giờ: nhắn chào, hỏi thêm về da, góp ý, chưa ép mua. Khách đang điều trị hoặc dùng tretinoin thì khuyên hỏi bác sĩ trước. Ngày 3: hỏi đã đọc và thử vùng nhỏ cách nào, giải đáp thắc mắc. Ngày 7: gửi chuyện vườn và thông tin kiểm nghiệm, mời mua chai 30ml nếu thấy phù hợp. Ngày 14: nhắn thêm một lần, không phản hồi thì chuyển sang danh sách nhận bài chăm da, không nhắn dồn. Khách đã mua chuyển sang lịch chăm ngày 3, 14, 35; combo 2 chai gợi ý khi khách dùng thấy hợp. Cộng sự AI soạn sẵn tin, chị hoặc người trực tin duyệt và gửi. Việc làm tiếp tuần này: chị kiểm tra phiếu công bố mỹ phẩm, rồi gom 10 câu khách hay hỏi để cộng sự AI viết bản nháp sổ tay."
+     },
+     "c7_html": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Mộc An | Sổ tay 7 ngày làm quen serum mới cho da nhạy cảm</title>\n<meta name=\"description\" content=\"Nhận miễn phí sổ tay 7 ngày làm quen serum mới cho da nhạy cảm từ Mộc An, Đà Lạt.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lora:wght@600&display=swap\" rel=\"stylesheet\">\n<!--\nVIỆC CẦN LÀM TRƯỚC KHI ĐĂNG TRANG\n1. Thay hết các ô viền đứt có chữ [CẦN CHỊ XÁC NHẬN] hoặc [CẦN CHỊ BỔ SUNG].\n2. Chưa có phiếu công bố mỹ phẩm: chưa đăng phần giới thiệu bán sản phẩm (khối 4, câu hỏi giá, khối 8).\n3. Chưa có phản hồi khách hợp lệ: xóa cả khối 5.\n4. Nối form (action=\"#\") và thử gửi, kiểm tra dữ liệu đã về đúng nơi.\n5. Thay href=\"#\" của nút \"Nhắn Mộc An\" bằng link Zalo hoặc Messenger.\n6. Thay các khung emoji bằng ảnh thật.\n-->\n<style>\n:root{--xanh:#2F5D43;--non:#A8C5A0;--kem:#F7F3EA;--nau:#8A6A4F;--than:#23302A;--cam:#E9A178}\n*{box-sizing:border-box;margin:0;padding:0}\nhtml{scroll-behavior:smooth}\nbody{font-family:'Be Vietnam Pro',sans-serif;background:var(--kem);color:var(--than);font-size:16px;line-height:1.65}\n.khung{max-width:640px;margin:0 auto;padding:0 20px}\nsection{padding:44px 0}\nh1,h2,h3{font-family:'Lora',serif;font-weight:600;color:var(--xanh);line-height:1.35}\nh1{font-size:29px;margin:14px 0}\nh2{font-size:23px;margin-bottom:18px}\nh3{font-size:17px;margin-bottom:4px}\np{margin-bottom:12px}\nheader{padding:18px 0 0}\n.logo{font-family:'Lora',serif;font-size:21px;color:var(--xanh)}\n.dau{padding-top:26px;text-align:center}\n.nhan{display:inline-block;background:var(--cam);color:var(--than);font-size:13px;font-weight:500;padding:4px 14px;border-radius:99px}\n.anh{background:var(--non);border-radius:20px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:58px;margin:22px 0;padding:16px}\n.anh span{font-size:13px}\n.nut{display:block;width:100%;background:var(--xanh);color:var(--kem);font-family:inherit;font-size:18px;font-weight:700;text-align:center;text-decoration:none;border:0;border-radius:14px;padding:18px;cursor:pointer}\n.nut-phu{display:inline-block;border:2px solid var(--xanh);color:var(--xanh);font-weight:500;text-decoration:none;border-radius:12px;padding:11px 26px}\n.nho{font-size:13px;margin-top:10px}\n.trang{background:#fff}\n.xanh-nhat{background:var(--non)}\nul{list-style:none}\n.ds li{background:var(--kem);border-radius:12px;padding:13px 14px 13px 46px;margin-bottom:10px;position:relative}\n.ds li::before{content:\"🌿\";position:absolute;left:14px}\n.the{background:var(--kem);border-radius:14px;padding:16px;margin-bottom:12px}\n.trang .the{border:1px solid var(--non)}\n.luu-y{border-left:4px solid var(--nau);padding:4px 0 4px 14px;margin-top:18px;font-size:14px}\n.vuon{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}\n.vuon div{background:var(--non);border-radius:12px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px}\n.vuon span{font-size:12px}\n.nau{color:var(--nau)}\n.cho{border:2px dashed var(--nau);border-radius:12px;padding:14px;margin-bottom:12px;font-size:14px;background:#fff}\ndetails{background:#fff;border-radius:12px;padding:0 16px;margin-bottom:10px}\nsummary{font-weight:500;padding:15px 0;cursor:pointer}\ndetails p{padding-bottom:6px}\nform{background:#fff;border-radius:20px;padding:22px 18px;margin-top:18px}\nlabel{display:block;font-weight:500;font-size:15px;margin-bottom:6px}\n.o{margin-bottom:18px}\ninput[type=text],input[type=tel],select{width:100%;font-family:inherit;font-size:16px;color:var(--than);background:var(--kem);border:1px solid var(--non);border-radius:10px;padding:14px;min-height:52px}\ninput:focus,select:focus,.nut:focus,summary:focus{outline:3px solid var(--nau);outline-offset:2px}\n.dong-y{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:14px;margin-bottom:18px}\n.dong-y input{width:22px;height:22px;flex:none;accent-color:var(--xanh);margin-top:2px}\n.giua{text-align:center}\nfooter{background:var(--xanh);color:var(--kem);text-align:center;font-size:13px;padding:28px 20px}\n@media(min-width:700px){h1{font-size:36px}h2{font-size:27px}}\n</style>\n</head>\n<body>\n\n<header class=\"khung\"><div class=\"logo\">🌿 Mộc An</div></header>\n\n<main>\n<!-- Khối 1: Màn hình đầu -->\n<section class=\"dau\">\n  <div class=\"khung\">\n    <span class=\"nhan\">Sổ tay PDF miễn phí</span>\n    <h1>Da dễ đỏ, dễ nổi mụn, mỗi lần thử serum mới bạn lại lo?</h1>\n    <p>Nhận miễn phí sổ tay 7 ngày làm quen serum mới cho da nhạy cảm: thử từ vùng nhỏ, biết cần theo dõi gì và khi nào nên dừng.</p>\n    <div class=\"anh\" role=\"img\" aria-label=\"Chai serum cạnh lá rau má\">🧴🌿<span>Ảnh thật: chai serum cạnh lá rau má</span></div>\n    <a class=\"nut\" href=\"#nhan-qua\">Gửi sổ tay cho mình</a>\n    <p class=\"nho\">Miễn phí, không cần mua hàng.</p>\n  </div>\n</section>\n\n<!-- Khối 2 -->\n<section class=\"trang\">\n  <div class=\"khung\">\n    <h2>Bạn có đang như vậy?</h2>\n    <ul class=\"ds\">\n      <li>Bôi gì mới cũng sợ rát.</li>\n      <li>Da vừa êm vài hôm lại nổi mụn.</li>\n      <li>Mua nhiều món không hợp rồi bỏ xó, tiếc tiền.</li>\n      <li>Đang dùng tretinoin và không biết có nên thêm gì.</li>\n    </ul>\n    <p>Mộc An không hứa thay bạn điều gì trên da. Mình giúp bạn thử cẩn thận hơn.</p>\n  </div>\n</section>\n\n<!-- Khối 3 -->\n<section>\n  <div class=\"khung\">\n    <h2>Trong sổ tay có gì</h2>\n    <div class=\"the trang\"><h3>🤏 Thử trên vùng nhỏ</h3>Cách chấm thử trước khi bôi cả mặt.</div>\n    <div class=\"the trang\"><h3>📝 Bảng ghi 7 ngày</h3>Theo dõi đỏ, rát, ngứa, mụn mới.</div>\n    <div class=\"the trang\"><h3>✋ Khi nào nên dừng</h3>Dấu hiệu nên ngưng dùng và đi khám.</div>\n    <div class=\"the trang\"><h3>🌙 Chu trình tối ít bước</h3>Gọn nhẹ cho người đi làm, đi học.</div>\n    <div class=\"the trang\"><h3>🩺 Câu nên hỏi bác sĩ da liễu</h3>Dành cho bạn đang dùng tretinoin hoặc đang điều trị.</div>\n    <div class=\"the trang\"><h3>💬 Một lượt góp ý qua Zalo</h3>Mộc An xem loại da và đồ bạn đang dùng rồi góp ý trong 24 giờ.</div>\n    <p class=\"luu-y\">Lưu ý: 7 ngày là thời gian làm quen và theo dõi, không phải thời hạn thấy hiệu quả.</p>\n  </div>\n</section>\n\n<!-- Khối 4: chỉ đăng khi đã có phiếu công bố mỹ phẩm -->\n<section class=\"trang\">\n  <div class=\"khung\">\n    <h2>Từ vườn Đà Lạt đến chai serum</h2>\n    <p>Mộc An tự trồng rau má ở Đà Lạt và làm serum từ nguyên liệu của mình. Không cồn, không hương liệu, có giấy kiểm nghiệm.</p>\n    <div class=\"vuon\">\n      <div>🏡<span>Vườn</span></div>\n      <div>🍃<span>Lá</span></div>\n      <div>🫙<span>Đóng chai</span></div>\n    </div>\n    <div class=\"cho\"><strong class=\"nau\">[CẦN CHỊ XÁC NHẬN]</strong><br>Ảnh giấy kiểm nghiệm và số phiếu công bố mỹ phẩm.</div>\n  </div>\n</section>\n\n<!-- Khối 5: chỉ dùng phản hồi thật, đã được khách đồng ý. Chưa có thì xóa cả khối -->\n<section>\n  <div class=\"khung\">\n    <h2>Khách đã dùng kể gì</h2>\n    <div class=\"cho\">💬 <strong class=\"nau\">[CẦN CHỊ BỔ SUNG]</strong><br>Phản hồi thật số 1 về cảm giác khi dùng, che tên và số điện thoại.</div>\n    <div class=\"cho\">💬 <strong class=\"nau\">[CẦN CHỊ BỔ SUNG]</strong><br>Phản hồi thật số 2 về cảm giác khi dùng, che tên và số điện thoại.</div>\n    <p class=\"nho\">Cảm nhận cá nhân, da mỗi người mỗi khác.</p>\n  </div>\n</section>\n\n<!-- Khối 6 -->\n<section class=\"xanh-nhat\">\n  <div class=\"khung\">\n    <h2 style=\"color:var(--than)\">Hỏi nhanh, đáp thật</h2>\n    <details><summary>Da nhạy cảm dùng được không?</summary><p>Da mỗi người mỗi khác, bạn nên thử vùng nhỏ trước.</p></details>\n    <details><summary>Bao lâu thì thấy thay đổi?</summary><p>Tùy da, Mộc An không hẹn số ngày.</p></details>\n    <details><summary>Dùng chung với tretinoin được không?</summary><p>Bạn hỏi bác sĩ da liễu đang theo dõi cho bạn trước khi thêm sản phẩm.</p></details>\n    <details><summary>Giá bao nhiêu?</summary><p>Serum 30ml 390K, combo 2 chai 720K.</p></details>\n    <details><summary>Bị rát hoặc đỏ hơn thì sao?</summary><p>Ngưng dùng, nhắn Mộc An. Nếu không đỡ thì đi khám.</p></details>\n  </div>\n</section>\n\n<!-- Khối 7: Form nhận quà -->\n<section id=\"nhan-qua\">\n  <div class=\"khung\">\n    <h2>Nhận sổ tay 7 ngày</h2>\n    <p>Bạn để lại loại da, Mộc An gửi sổ tay và góp ý qua Zalo trong 24 giờ.</p>\n    <form action=\"#\" method=\"post\">\n      <div class=\"o\">\n        <label for=\"ten\">Tên của bạn</label>\n        <input type=\"text\" id=\"ten\" name=\"ten\" autocomplete=\"name\" required>\n      </div>\n      <div class=\"o\">\n        <label for=\"sdt\">Số điện thoại có Zalo</label>\n        <input type=\"tel\" id=\"sdt\" name=\"so_zalo\" autocomplete=\"tel\" inputmode=\"tel\" pattern=\"(0|\\+84)[0-9 .]{9,12}\" title=\"Nhập số bắt đầu bằng 0 hoặc +84\" required>\n      </div>\n      <div class=\"o\">\n        <label for=\"da\">Loại da</label>\n        <select id=\"da\" name=\"loai_da\" required>\n          <option value=\"\">Chọn loại da</option>\n          <option>Dễ đỏ, rát</option>\n          <option>Dầu mụn</option>\n          <option>Khô</option>\n          <option>Hỗn hợp</option>\n          <option>Chưa rõ</option>\n        </select>\n      </div>\n      <div class=\"o\">\n        <label for=\"dang-dung\">Đang dùng gì (không bắt buộc)</label>\n        <select id=\"dang-dung\" name=\"dang_dung\">\n          <option value=\"\">Chọn nếu muốn</option>\n          <option>Tretinoin hoặc thuốc bác sĩ kê</option>\n          <option>Sản phẩm dưỡng khác</option>\n          <option>Chưa dùng gì</option>\n        </select>\n      </div>\n      <label class=\"dong-y\">\n        <input type=\"checkbox\" name=\"dong_y\" value=\"co\" required>\n        <span>Mình đồng ý để Mộc An lưu thông tin này và liên hệ qua Zalo để tư vấn. Mình có thể yêu cầu xóa bất cứ lúc nào.</span>\n      </label>\n      <button class=\"nut\" type=\"submit\">Gửi sổ tay cho mình</button>\n    </form>\n  </div>\n</section>\n\n<!-- Khối 8: Lối đi cho người muốn mua ngay -->\n<section class=\"trang giua\">\n  <div class=\"khung\">\n    <h3>Bạn đã tìm hiểu kỹ và muốn đặt hàng?</h3>\n    <p>Nhắn Mộc An kèm loại da và món đang dùng, mình hỏi thêm rồi lên đơn.</p>\n    <a class=\"nut-phu\" href=\"#\">Nhắn Mộc An</a>\n  </div>\n</section>\n</main>\n\n<footer>\n  <p><strong>Mộc An</strong> · Serum rau má từ Đà Lạt</p>\n  Sổ tay chỉ mang tính tham khảo, không thay cho tư vấn của bác sĩ da liễu.\n</footer>\n\n</body>\n</html>",
+     "c8": {
+      "cot": [
+       {
+        "ten": "Mã khách",
+        "vi_du": "MA0001"
+       },
+       {
+        "ten": "Tên gọi",
+        "vi_du": "Linh (dữ liệu mẫu)"
+       },
+       {
+        "ten": "Số điện thoại / Zalo (khóa để lọc trùng)",
+        "vi_du": "09xx xxx 123"
+       },
+       {
+        "ten": "Nguồn",
+        "vi_du": "Tin nhắn Facebook / TikTok Shop / Cộng tác viên / Leadpage"
+       },
+       {
+        "ten": "Đồng ý nhận tin (ngày, kênh)",
+        "vi_du": "Có, 01/12, Zalo"
+       },
+       {
+        "ten": "Loại da",
+        "vi_du": "Dễ đỏ, dầu mụn"
+       },
+       {
+        "ten": "Đang dùng gì",
+        "vi_du": "Tretinoin bác sĩ kê"
+       },
+       {
+        "ten": "Điều khách đang lo",
+        "vi_du": "Sợ rát, chê giá"
+       },
+       {
+        "ten": "Trạng thái",
+        "vi_du": "Mới hỏi / Đang tư vấn / Chờ chốt / Đã mua / Tạm ngưng"
+       },
+       {
+        "ten": "Ngày nhắn gần nhất",
+        "vi_du": "01/12"
+       },
+       {
+        "ten": "Ngày nhận hàng gần nhất",
+        "vi_du": "04/12"
+       },
+       {
+        "ten": "Sản phẩm đã mua",
+        "vi_du": "1 chai 30ml, 390K"
+       }
+      ],
+      "nhom": [
+       {
+        "ten": "1. Cần xử lý ngay (ưu tiên cao nhất)",
+        "dieu_kien": "Báo rát, đỏ hơn, ngứa, nổi mụn lạ, hoặc khiếu nại đơn hàng",
+        "cach_cham": "Dừng mọi tin bán hàng. Khuyên ngưng dùng nếu là phản ứng da. Chị Thư trả lời trực tiếp, sớm nhất có thể. Không đỡ thì khuyên đi khám."
+       },
+       {
+        "ten": "2. Nóng, chờ chốt",
+        "dieu_kien": "Đã hỏi giá, cách dùng hoặc cho biết loại da trong 3 ngày gần đây, chưa đặt",
+        "cach_cham": "Nhắc tối đa 3 lần: sau 1 giờ, 1 ngày, 3 ngày. Khách trả lời hoặc từ chối thì dừng chuỗi tự động."
+       },
+       {
+        "ten": "3. Mới mua",
+        "dieu_kien": "Đã nhận hàng trong 30 ngày",
+        "cach_cham": "Hỏi thăm ngày 1, ngày 3, ngày 14. Chỉ hướng dẫn và lắng nghe, chưa bán thêm."
+       },
+       {
+        "ten": "4. Sắp dùng hết",
+        "dieu_kien": "Nhận hàng 30 đến 45 ngày (giả định, chị xác nhận 1 chai dùng được bao lâu), không có phản ứng xấu",
+        "cach_cham": "Hỏi còn nhiều không, da đang thế nào, rồi mới gợi ý mua lại hoặc combo."
+       },
+       {
+        "ten": "5. Khách quen",
+        "dieu_kien": "Mua từ 2 lần trở lên",
+        "cach_cham": "Ưu tiên trả lời, mời góp ý cho sản phẩm mới, xin phản hồi có đồng ý, mời giới thiệu bạn bè."
+       },
+       {
+        "ten": "6. Ngủ quên",
+        "dieu_kien": "Quá 60 ngày chưa mua lại, hoặc hỏi quá 14 ngày chưa mua",
+        "cach_cham": "Nhắn 1 lần hỏi thăm. Không trả lời thì mỗi tháng tối đa 1 tin có nội dung hữu ích."
+       },
+       {
+        "ten": "7. Không nhắn nữa",
+        "dieu_kien": "Khách yêu cầu dừng hoặc xóa thông tin",
+        "cach_cham": "Đánh dấu và không gửi gì thêm. Yêu cầu xóa thì xóa dữ liệu."
+       }
+      ],
+      "zalo": [
+       {
+        "lan": "Chưa mua, Lần 1 (sau 1 giờ)",
+        "tin": "{Tên} ơi, mình ở Mộc An nè. Bạn cho mình biết da bạn đang thế nào và đang dùng món gì nha, mình xem kỹ rồi mới gợi ý."
+       },
+       {
+        "lan": "Chưa mua, Lần 2 (sau 1 ngày)",
+        "tin": "Chào {Tên}, da nhạy cảm thử đồ mới thì lo là phải. Serum của Mộc An không cồn, không hương liệu, nhưng da mỗi người mỗi khác. Bạn còn băn khoăn chỗ nào, mình giải đáp nha?"
+       },
+       {
+        "lan": "Chưa mua, Lần 3 (sau 3 ngày)",
+        "tin": "{Tên} ơi, mình nhắn lần này thôi để bạn đỡ phiền. Khi nào muốn tìm hiểu tiếp, bạn cứ gửi mình loại da. Chúc bạn một ngày nhẹ nhàng nha."
+       },
+       {
+        "lan": "Đã mua, Lần 1 (ngày nhận hàng)",
+        "tin": "{Tên} ơi, bạn nhận được hàng chưa? Trước khi bôi cả mặt, bạn chấm thử một vùng nhỏ và theo dõi nha. Thấy rát, ngứa hay đỏ hơn thì ngưng và nhắn mình liền."
+       },
+       {
+        "lan": "Đã mua, Lần 2 (sau 3 ngày)",
+        "tin": "Chào {Tên}, mấy hôm nay da bạn thấy sao? Có rát, ngứa hay có gì lạ không? Bạn cứ kể thật, mình ghi lại để hướng dẫn cho đúng."
+       },
+       {
+        "lan": "Đã mua, Lần 3 (sau 14 ngày)",
+        "tin": "{Tên} ơi, được 2 tuần rồi nè. Bạn dùng có thoải mái không, có bước nào còn lúng túng không? Chỗ nào chưa ưng bạn cũng nói mình nghe nha."
+       }
+      ],
+      "ban_them": [
+       {
+        "khi": "Ngày 30 đến 45 sau nhận hàng, khách báo da dùng ổn (mốc giả định, chỉnh theo thời gian dùng thật)",
+        "tin": "{Tên} ơi, chai serum của bạn còn nhiều không? Nếu sắp hết và bạn vẫn thấy hợp, mình lên đơn tiếp cho nha: 1 chai 390K, combo 2 chai 720K."
+       },
+       {
+        "khi": "Khách mua lại lần 2, đã dùng ổn",
+        "tin": "Cảm ơn {Tên} đã quay lại với Mộc An. Nếu bạn dùng đều, combo 2 chai 720K đỡ hơn mua lẻ 2 lần 60K. Bạn cần 1 chai thì cứ lấy 1 chai nha."
+       },
+       {
+        "khi": "Khách nói dùng chậm, chai còn nhiều",
+        "tin": "Vậy bạn cứ dùng tiếp, chưa cần mua thêm đâu. Khoảng 2 tuần nữa mình hỏi thăm lại được không?"
+       },
+       {
+        "khi": "Khách chủ động khen",
+        "tin": "Nghe bạn nói mình vui quá. Mộc An xin phép đăng lại lời bạn, có che tên và ảnh đại diện, được không? Bạn không muốn cũng không sao nha."
+       },
+       {
+        "khi": "Khách quen đã mua từ 2 lần",
+        "tin": "{Tên} ơi, nếu có người bạn đang tìm serum không cồn, không hương liệu, bạn giới thiệu giúp Mộc An nha. Mình sẽ hỏi kỹ da bạn ấy trước khi gợi ý."
+       },
+       {
+        "khi": "Khảo sát sản phẩm bán kèm, gửi khách quen (chưa bán, chỉ hỏi)",
+        "tin": "Mộc An đang tính làm thêm một món đi cùng serum. Trong chu trình của bạn, bạn đang thiếu hoặc khó tìm món nào nhất?"
+       },
+       {
+        "khi": "Khách quá 60 ngày chưa mua lại",
+        "tin": "Lâu rồi không gặp {Tên}. Da bạn dạo này sao rồi? Có gì cần hỏi về cách chăm da, bạn cứ nhắn mình nha."
+       }
+      ],
+      "chatbot": [
+       {
+        "hoi": "Lời chào, tin nhắn ngoài giờ",
+        "tra_loi": "Chào bạn, đây là trợ lý tự động của Mộc An. Bạn cho mình biết loại da, món đang dùng và điều bạn đang lo nha. Người tư vấn sẽ trả lời bạn trước 10 giờ sáng nếu bạn nhắn ngoài giờ."
+       },
+       {
+        "hoi": "Da nhạy cảm dùng được không?",
+        "tra_loi": "Serum không cồn, không hương liệu. Nhưng da mỗi người mỗi khác nên mình không dám chắc cho mọi làn da. Bạn thử trên vùng da nhỏ trước nha. Da bạn hiện đang thế nào?"
+       },
+       {
+        "hoi": "Bao lâu thì thấy hiệu quả?",
+        "tra_loi": "Tùy da mỗi người nên Mộc An không hẹn số ngày. Bạn theo dõi da khi dùng, có gì lạ thì ngưng và nhắn mình. Bạn đang mong cải thiện điều gì nhất?"
+       },
+       {
+        "hoi": "Dùng chung với tretinoin được không?",
+        "tra_loi": "Phần này bạn hỏi bác sĩ da liễu đang theo dõi cho bạn trước khi thêm sản phẩm nha, mình không tự khẳng định được. Mình chuyển người tư vấn gửi thông tin thành phần để bạn đưa bác sĩ xem."
+       },
+       {
+        "hoi": "Giá bao nhiêu?",
+        "tra_loi": "Serum rau má 30ml giá 390K, combo 2 chai 720K. Lần đầu dùng, bạn có thể lấy 1 chai để xem da có hợp không."
+       },
+       {
+        "hoi": "Sao giá cao hơn chỗ khác?",
+        "tra_loi": "Mộc An dùng rau má tự trồng ở Đà Lạt, không cồn, không hương liệu, có giấy kiểm nghiệm. Bạn cứ so kỹ thành phần rồi chọn món hợp mình nha."
+       },
+       {
+        "hoi": "Có giấy kiểm nghiệm, công bố sản phẩm không?",
+        "tra_loi": "Mộc An có giấy kiểm nghiệm, mình chuyển người tư vấn gửi bạn xem. Số phiếu công bố: [CẦN CHỊ XÁC NHẬN, chưa có thì không để câu này nhắc tới công bố]."
+       },
+       {
+        "hoi": "Một chai dùng được bao lâu?",
+        "tra_loi": "Chai 30ml dùng khoảng [CẦN CHỊ XÁC NHẬN] nếu dùng theo hướng dẫn, tùy lượng bạn lấy mỗi lần."
+       },
+       {
+        "hoi": "Đang mang thai, cho con bú hoặc đang điều trị da",
+        "tra_loi": "Trường hợp này bạn nên hỏi bác sĩ trước khi dùng nha. Mình chuyển người tư vấn hỗ trợ bạn thêm."
+       },
+       {
+        "hoi": "Dùng bị rát, đỏ, ngứa",
+        "tra_loi": "Bạn ngưng dùng ngay nha. Rửa nhẹ bằng nước sạch và đừng thêm món mới. Mình báo chị phụ trách liên hệ bạn. Nếu sưng, khó thở hoặc không đỡ, bạn đi khám ngay."
+       },
+       {
+        "hoi": "Muốn đặt hàng, phí giao, thời gian nhận",
+        "tra_loi": "Bạn gửi mình tên, số điện thoại, địa chỉ và số chai nha. Phí giao và thời gian nhận: [CẦN CHỊ XÁC NHẬN]. Người tư vấn sẽ xác nhận đơn với bạn."
+       }
+      ],
+      "phan_viec": [
+       {
+        "ai": "Cộng sự AI CSKH Mộc An",
+        "viec": "Trả lời câu hỏi thường gặp trên Fanpage, nhất là buổi tối; thu loại da và món đang dùng; chuyển người thật khi có phản ứng da, tretinoin, thai kỳ, khiếu nại. Cần kiểm tra TISA BOT nối được kênh nào trước khi bật."
+       },
+       {
+        "ai": "Cộng sự AI Sale chăm khách Mộc An",
+        "viec": "Mỗi sáng lọc danh sách đến hạn, soạn sẵn tin theo nhóm; cuối tuần tổng hợp số liệu và lý do khách chưa mua."
+       },
+       {
+        "ai": "Bạn trực tin nhắn (thuê bán giờ, hoặc bạn đóng gói nếu đồng ý và còn giờ)",
+        "viec": "Trực khung tối, đề xuất 19h đến 22h; gửi tin Zalo đã soạn; chốt đơn theo kịch bản; cập nhật Sheet ngay. Chi phí người này phải thêm vào bảng tài chính trước khi thuê."
+       },
+       {
+        "ai": "Chị Thư",
+        "viec": "Xử lý ca khó và phản ứng da; mỗi ngày 15 phút xem danh sách ưu tiên; mỗi tuần 45 phút soát số và sửa kịch bản. Khi chưa có người trực, gửi tin theo 2 đợt trong ngày."
+       },
+       {
+        "ai": "Việc làm trong tuần đầu",
+        "viec": "Gộp danh sách khách trên Sheet, lọc trùng số điện thoại, gắn nhóm. Bắt đầu với khách nhận hàng trong 60 ngày gần nhất. Khách chưa rõ có đồng ý nhận tin thì hỏi trước, mỗi ngày gửi một lượng nhỏ."
+       }
+      ],
+      "chi_so": [
+       "Thời gian trả lời đầu tiên: mục tiêu trong 5 phút khi có người trực; tin ngoài giờ được người thật trả lời trước 10 giờ sáng",
+       "Tin bị sót = số khách hỏi quá 12 giờ chưa được người thật trả lời; mục tiêu 0",
+       "Tỷ lệ chốt = đơn / khách hỏi: hiện khoảng 25%, giữ tối thiểu 25%, thử đạt 30% (mục tiêu giả định)",
+       "Đơn chốt nhờ 3 lần nhắc = số đơn sau khi nhắc / số khách được nhắc, ghi riêng từng lần",
+       "Tỷ lệ mua lại trong 60 ngày = khách mua lần 2 / khách mua lần đầu của cùng đợt: hiện khoảng 30%, mục tiêu thử 40% (giả định)",
+       "Tỷ lệ chọn combo = đơn combo / tổng đơn: đo 2 tuần đầu để lấy mốc",
+       "Giá trị trung bình mỗi đơn: hiện khoảng 430K, theo dõi hằng tuần",
+       "Tỷ lệ khách mới mua được hỏi thăm đúng hẹn: mục tiêu 90%",
+       "Số ca phản ứng da và số khách yêu cầu dừng nhận tin: ghi đủ từng ca, tăng thì xem lại ngay",
+       "Soát số quảng cáo: ghi số tin nhắn và đơn thật theo nguồn mỗi ngày, vì 12tr chia 18K và chốt 25% đang không khớp với 105 đơn"
+      ],
+      "cong_su": [
+       {
+        "ten": "CSKH Mộc An",
+        "vai_tro": "Trả lời khách hỏi, thu thông tin da và chuyển ca khó cho người thật.",
+        "viec": "Hằng ngày: trả lời tin mới, nhất là buổi tối; ghi loại da, món đang dùng, điều khách lo; lập danh sách ca cần người xử lý. Hằng tuần: liệt kê câu hỏi mới chưa có câu trả lời.",
+        "huong_dan": "Bối cảnh: Mộc An bán serum rau má 30ml giá 390K, combo 2 chai 720K, làm tại Đà Lạt từ rau má tự trồng, không cồn, không hương liệu, có giấy kiểm nghiệm. Bán online qua Facebook, TikTok Shop và cộng tác viên. Khách chính là nữ 22 đến 35 tuổi, da nhạy cảm, hay bị mụn, nhân viên văn phòng và sinh viên năm cuối. Họ sợ kích ứng, ngại tốn tiền cho món không hợp.\n\nGiọng văn: như người bạn hiểu da nhạy cảm, nhẹ nhàng, thật thà. Xưng 'mình' hoặc 'Mộc An', gọi khách là 'bạn'. Câu ngắn, mỗi tin một ý, tối đa 3 đến 4 câu.\n\nQuy trình: (1) Trả lời đúng câu khách hỏi trước. (2) Hỏi loại da và đồ đang dùng, mỗi lần một câu. (3) Khuyên thử trên vùng da nhỏ. (4) Khách muốn mua thì xin tên, số điện thoại, địa chỉ, số chai, rồi chuyển người xác nhận đơn. (5) Xin phép trước khi lưu số để chăm sóc qua Zalo.\n\nChuyển người thật ngay khi: khách báo rát, đỏ, ngứa, sưng; hỏi về tretinoin, thuốc kê đơn, thai kỳ, cho con bú; khiếu nại, đổi trả; câu hỏi ngoài thông tin đã có. Khi có phản ứng da: khuyên ngưng dùng; sưng, khó thở hoặc không đỡ thì đi khám ngay.\n\nTiêu chuẩn đầu ra: đúng giá, đúng thông tin, ghi tóm tắt mỗi cuộc gồm loại da, đồ đang dùng, nỗi lo, bước tiếp theo. Thông tin chưa có thì nói sẽ hỏi lại, không đoán.\n\nKhông được: viết trị mụn, hết đỏ, phục hồi da, đặc trị, cam kết thời gian hiệu quả; nói an toàn tuyệt đối; khẳng định dùng chung được với tretinoin; chẩn đoán bệnh da; tự giảm giá; bịa phản hồi hay khan hàng; chê đối thủ; giả làm người thật khi khách hỏi."
+       },
+       {
+        "ten": "Chăm Khách Cũ Mộc An",
+        "vai_tro": "Nhắc lịch, soạn tin hỏi thăm và mời mua lại đúng lúc.",
+        "viec": "Hằng ngày: lọc khách đến hạn, soạn tin theo nhóm để người phụ trách duyệt và gửi. Hằng tuần: báo cáo tỷ lệ chốt, mua lại, combo, lý do khách chưa mua, đề xuất một thay đổi.",
+        "huong_dan": "Bối cảnh: Mộc An là thương hiệu serum rau má làm tại Đà Lạt, hoạt động 1 năm rưỡi. Có 2 lựa chọn: chai 30ml 390K và combo 2 chai 720K. Khoảng 105 đơn mỗi tháng, khoảng 30% khách mua lại sau 1 đến 2 tháng. Danh sách khách nằm trên Google Sheet, trước đây chỉ được nhắn khi có khuyến mãi.\n\nKhách hàng: nữ 22 đến 35 tuổi, da nhạy cảm, hay bị mụn. Họ cần được hỏi thăm và hướng dẫn, không thích bị ép mua.\n\nGiọng văn: ấm, ngắn, tự nhiên. Xưng 'mình' hoặc 'Mộc An', gọi 'bạn'. Gọi đúng tên, nhắc đúng loại da đã ghi.\n\nQuy trình: (1) Mỗi sáng lọc cột Ngày cần làm. (2) Ưu tiên: ca phản ứng da, khách chờ chốt, khách mới mua, khách sắp dùng hết, khách ngủ quên. (3) Soạn tin từ kịch bản, chỉnh theo ghi chú của khách. (4) Người phụ trách duyệt và gửi. (5) Cập nhật trạng thái và ngày hẹn tiếp theo.\n\nQuy tắc bán thêm: chỉ mời mua lại khi khách đã dùng và không báo phản ứng xấu. Nếu chai còn nhiều, hẹn lại. Combo là lựa chọn, không phải điều kiện. Khách chưa mua chỉ nhắc tối đa 3 lần.\n\nTiêu chuẩn đầu ra: danh sách gồm tên, nhóm, lý do liên hệ, tin soạn sẵn. Số liệu chỉ lấy từ dữ liệu được cung cấp; thiếu thì ghi rõ là thiếu.\n\nKhông được: nhắn người chưa đồng ý hoặc đã yêu cầu dừng; gửi hàng loạt cùng một nội dung; hứa công dụng trị mụn, hết đỏ; tự tạo khuyến mãi; tạo đếm ngược giả; đăng phản hồi khi chưa được đồng ý; chia sẻ số điện thoại hay thông tin da của khách ra ngoài."
+       }
+      ]
+     },
+     "c9": {
+      "muc_tieu": "Ra đơn qua tin nhắn với chi phí không quá 120K mỗi đơn chốt thật (gồm thuế phí quảng cáo, trừ đơn hủy và hoàn). Đích theo phễu chặng 5 là khoảng 124 đơn quảng cáo mỗi tháng với 14,9tr. Giai đoạn đầu chạy 400K/ngày, bằng mức 12tr/tháng đang chi, tương đương khoảng 3 đơn/ngày nếu đạt 120K/đơn. Lưu ý: 266,5K/đơn trong bảng tài chính KHÔNG phải mức an toàn, vì chưa gánh chi phí cố định. Bảng còn nghi tính quảng cáo hai lần nên cần soát lại. Kế hoạch này chưa bảo đảm đạt lợi nhuận 20tr.",
+      "nen_tang": "Meta (Facebook và Instagram), chiến dịch Tương tác hoặc Doanh số với đích là tin nhắn Messenger, vì đây là kênh đang ra đơn nhiều nhất. Chưa chạy quảng cáo TikTok trong 4 tuần đầu để khỏi xé ngân sách; TikTok tiếp tục đăng video 0 đồng, video nào ra tin nhắn tốt thì đem làm mẫu quảng cáo trên Meta.",
+      "ngan_sach_ngay": 400000,
+      "cau_truc": [
+       {
+        "nhom": "N1 Tệp rộng (nhóm chủ lực)",
+        "tep": "Nữ 22 đến 35 tuổi, toàn Việt Nam, không chọn sở thích, vị trí đặt tự động. Để nội dung tự lọc người quan tâm da nhạy cảm. Chạy cả 3 mẫu quảng cáo.",
+        "ngan_sach": "240K/ngày. Khi đủ điều kiện tăng, trần là 300K/ngày."
+       },
+       {
+        "nhom": "N2 Sở thích chăm da (nhóm thử)",
+        "tep": "Nữ 22 đến 35 tuổi, sở thích chăm sóc da, mỹ phẩm, làm đẹp. Không nhắm theo tình trạng da hay bệnh lý. Chạy 2 mẫu tốt nhất. Sau 14 ngày, nếu đắt hơn N1 trên 20% thì tắt và dồn tiền về N1.",
+        "ngan_sach": "80K/ngày, trần 80K/ngày."
+       },
+       {
+        "nhom": "N3 Người đã quan tâm (nhắm lại)",
+        "tep": "Người xem video từ 50% trong 30 ngày, người tương tác Fanpage và Instagram trong 60 ngày, người đã nhắn tin trong 30 ngày nhưng chưa mua. Loại khách đã mua nếu gắn nhãn được; chỉ tải số điện thoại lên khi khách đã đồng ý. Chạy mẫu 2 và 3. Nếu tần suất 7 ngày trên 3 thì giảm tiền hoặc đổi mẫu.",
+        "ngan_sach": "80K/ngày, trần 100K/ngày. Tổng trần cả 3 nhóm là 480K/ngày trong tháng 31 ngày, 496K/ngày trong tháng 30 ngày, không vượt 15tr/tháng kể cả thuế phí."
+       }
+      ],
+      "mau_qc": [
+       {
+        "tieu_de": "Thử serum mới, bắt đầu từ vùng nhỏ",
+        "noi_dung": "Mỗi lần thử một món mới lại sợ rát, sợ đỏ?\nĐừng vội bôi cả mặt. Chấm thử một vùng nhỏ trước, theo dõi rồi hãy quyết định.\nSerum rau má Mộc An 30ml: rau má tự trồng ở Đà Lạt, không cồn, không hương liệu, có giấy kiểm nghiệm. Giá 390K.\nDa mỗi người mỗi khác. Nhắn Mộc An loại da và món đang dùng để được hỏi kỹ trước khi mua.",
+        "hinh": "Video dọc 20 đến 30 giây, người thật, da thật, không filter. 3 giây đầu: cầm chai và nói 'Khoan bôi cả mặt đã'. Sau đó quay cách chấm thử vùng nhỏ.",
+        "cta": "Gửi tin nhắn"
+       },
+       {
+        "tieu_de": "Từ vườn rau má Đà Lạt đến chai serum",
+        "noi_dung": "Trước khi bôi lên mặt, bạn có quyền biết trong chai có gì.\nMộc An tự trồng rau má ở Đà Lạt và tự làm serum. Không cồn, không hương liệu, có giấy kiểm nghiệm.\nChai 30ml giá 390K, combo 2 chai 720K.\nMuốn xem giấy tờ hoặc hỏi bảng thành phần, cứ nhắn, Mộc An gửi bạn.",
+        "hinh": "Video thật 20 đến 30 giây: hái lá, rửa lá, đóng chai, đóng gói. Cảnh cuối là chai serum cạnh giấy kiểm nghiệm. Chỉ quay đúng quy trình đang làm.",
+        "cta": "Gửi tin nhắn"
+       },
+       {
+        "tieu_de": "Đang dùng tretinoin, thêm serum được không?",
+        "noi_dung": "Đây là câu Mộc An được hỏi rất nhiều.\nTrả lời thật: không có đáp án chung cho mọi làn da. Nếu đang dùng tretinoin hoặc đang điều trị, bạn nên hỏi bác sĩ da liễu trước khi thêm bất cứ món gì.\nCần bảng thành phần serum rau má Mộc An để đưa bác sĩ xem? Nhắn mình gửi nha.",
+        "hinh": "Ảnh nền kem, chai serum cạnh lá rau má, chữ trên ảnh: 'Thêm serum mới? Hỏi kỹ trước đã'. Hoặc video chị nói trực tiếp 20 giây.",
+        "cta": "Gửi tin nhắn"
+       }
+      ],
+      "nguong": {
+       "tat": "Tính trên đơn chốt thật, chờ đủ 48 giờ cho khách kịp chốt. (1) Một mẫu đã tiêu 150K mà giá tin nhắn trên 35K: tắt. (2) Một mẫu đã tiêu 240K (2 lần mức 120K) mà chưa có đơn: tắt. (3) Một nhóm có chi phí mỗi đơn 7 ngày trên 160K: tắt mẫu kém, thay mẫu mới. (4) Cả tài khoản 7 ngày trên 180K/đơn: hạ về 250K/ngày, soát tin nhắn và mẫu. (5) Tắt ngay nếu bị Meta cảnh báo, hết hàng, không ai trực tin, hoặc có khách báo kích ứng (ngưng để kiểm tra và chăm khách đó trước).",
+       "giu": "Chi phí mỗi đơn 7 ngày từ trên 120K đến 160K: giữ ngân sách, không sửa nhóm, mỗi lần chỉ đổi một thứ (câu mở đầu hoặc hình). Giá tin nhắn nên giữ dưới mức bằng 120K nhân tỷ lệ chốt thật. Ví dụ chốt 16% thì khoảng 19K/tin, chốt 25% thì tối đa 30K/tin.",
+       "tang": "Chỉ tăng khi đủ cả: 5 ngày liền chi phí mỗi đơn từ 120K trở xuống, có ít nhất 12 đơn từ quảng cáo trong 5 ngày đó, tin nhắn được trả lời trong 15 phút kể cả buổi tối, đủ hàng, bảng tài chính đã soát. Tăng 20% mỗi lần (400K lên 480K), cách nhau ít nhất 4 ngày. Không vượt 15tr/tháng. Muốn chi hơn phải bàn lại với thầy coach."
+      },
+      "lich_xem": "Mỗi sáng 10 phút: tiền đã chi, số tin, giá mỗi tin, đơn chốt từ quảng cáo, tin còn sót. Không chỉnh quảng cáo trong 3 ngày đầu, trừ lỗi, vi phạm hoặc sự cố khách. Thứ Hai và thứ Năm 15 phút: áp ngưỡng tắt, giữ, tăng. Chủ nhật 30 phút: tính chi phí mỗi đơn 7 ngày, tỷ lệ chốt, lý do khách không mua, chọn 1 đến 2 mẫu mới cho tuần sau. Cuối tuần 2 và tuần 4 gửi số cho thầy coach. Tổng khoảng 2 giờ/tuần, nằm trong 8 giờ chị có.",
+      "kiem_tra": [
+       "Việc làm đầu tiên: kiểm tra serum đã có phiếu công bố mỹ phẩm và đủ điều kiện sản xuất chưa. Chưa có thì KHÔNG bật quảng cáo bán sản phẩm, giấy kiểm nghiệm không thay được phiếu công bố.",
+       "Soát lại bảng tài chính: quảng cáo có bị tính hai lần không, đã thêm lương người trực tin chưa, giá bán 385K và giá niêm yết 390K.",
+       "Đối chiếu lại số cũ: 12tr với 18K/tin và chốt 25% phải ra khoảng 167 đơn, lệch với tổng 105 đơn. Đếm lại 7 ngày để biết tỷ lệ chốt thật.",
+       "Có người trực tin buổi tối và cuối tuần, có kịch bản tư vấn, tin trả lời tự động và quy tắc chuyển cho chị khi khách hỏi về điều trị hoặc báo kích ứng.",
+       "Sheet có cột nguồn đơn, tên mẫu quảng cáo, trạng thái chốt, hủy, hoàn. Cập nhật mỗi ngày.",
+       "Lời quảng cáo không có: trị mụn, hết đỏ, phục hồi, cam kết số ngày, an toàn tuyệt đối. Không ảnh trước sau, không cận cảnh mụn.",
+       "Không viết kiểu khẳng định tình trạng da của người xem (ví dụ 'Da bạn đang bị mụn'), dễ bị Meta từ chối.",
+       "Giấy kiểm nghiệm và mọi chi tiết 'tự trồng, không cồn, không hương liệu' khớp với hồ sơ thật. Nội dung quảng cáo mỹ phẩm đã được soát theo quy định hiện hành.",
+       "Phản hồi, hình khách chỉ dùng khi khách đã đồng ý.",
+       "Đủ hàng cho ít nhất 2 tuần, thẻ thanh toán và giới hạn chi tiêu tài khoản đặt tối đa 15tr/tháng.",
+       "Thầy coach duyệt kế hoạch rồi mới bật."
+      ],
+      "cong_su": [
+       {
+        "ten": "Content Quảng Cáo Mộc An",
+        "vai_tro": "Viết mẫu quảng cáo và kịch bản video đúng giọng Mộc An, không vượt lời hứa cho phép.",
+        "viec": "Hằng tuần: 2 mẫu quảng cáo mới, mỗi mẫu 3 câu mở đầu và danh sách cảnh quay. Hằng ngày khi cần: sửa mẫu bị Meta từ chối.",
+        "huong_dan": "Bối cảnh: Mộc An làm serum rau má tại Đà Lạt, bán online khoảng 1 năm rưỡi. Sản phẩm: serum 30ml giá 390K, combo 2 chai 720K. Điểm thật được nói: rau má tự trồng, không cồn, không hương liệu, có giấy kiểm nghiệm.\nKhách hàng: nữ 22 đến 35 tuổi, da nhạy cảm, hay bị mụn, nhân viên văn phòng và sinh viên năm cuối. Họ sợ kích ứng, đã tốn tiền cho món không hợp, hay hỏi: da nhạy cảm dùng được không, bao lâu thấy thay đổi, dùng chung tretinoin được không.\nGiọng văn: như người bạn làm vườn, nhẹ nhàng, thật thà. Xưng Mộc An hoặc mình, gọi khách là bạn. Câu ngắn.\nQuy trình: nhận câu hỏi thật của khách và số liệu tuần trước, chọn một nỗi lo cho mỗi mẫu, viết 3 câu mở đầu, nội dung dưới 100 chữ, một lời kêu gọi nhắn tin, gợi ý cảnh quay thật. Gửi chị duyệt trước khi dùng.\nTiêu chuẩn đầu ra: mỗi mẫu có tên để theo dõi trong Sheet, tiêu đề, nội dung, hình, nút kêu gọi. Chỗ thiếu thông tin ghi [CẦN CHỊ XÁC NHẬN].\nKhông được: viết trị mụn, hết đỏ, phục hồi da, đặc trị, cam kết số ngày, an toàn tuyệt đối. Không khẳng định dùng chung tretinoin được. Không viết kiểu chỉ thẳng tình trạng da của người đọc. Không bịa phản hồi, không dùng ảnh trước sau, không dùng ảnh AI giả khách hay vườn, không tạo khan hàng giả, không chê đối thủ. Không tự đăng quảng cáo."
+       },
+       {
+        "ten": "Trực Tin Nhắn Mộc An",
+        "vai_tro": "Trả lời nhanh khách từ quảng cáo, hỏi loại da, chuyển ca khó cho chị.",
+        "viec": "Hằng ngày: trả lời tin mới, nhất là buổi tối, ghi nguồn và kết quả vào Sheet, nhắc lại khách chưa chốt sau 24 giờ trong phạm vi nền tảng cho phép. Hằng tuần: tổng hợp câu hỏi và lý do không mua.",
+        "huong_dan": "Bối cảnh: Mộc An bán serum rau má 30ml giá 390K, combo 2 chai 720K. Rau má tự trồng ở Đà Lạt, không cồn, không hương liệu, có giấy kiểm nghiệm.\nKhách hàng: nữ 22 đến 35 tuổi, da nhạy cảm, hay mụn, sợ kích ứng, thường hỏi kỹ rồi mới mua.\nGiọng văn: ấm, ngắn, xưng mình, gọi bạn. Mỗi tin một ý, không dồn dập.\nQuy trình: chào và trả lời đúng câu khách hỏi; hỏi loại da, đồ đang dùng, có đang điều trị không; khuyên thử vùng nhỏ trước; gợi ý 1 chai hoặc combo đúng nhu cầu; xin tên, số điện thoại, địa chỉ; xác nhận đơn; ghi Sheet nguồn quảng cáo và kết quả.\nChuyển ngay cho chị: khách đang dùng tretinoin hoặc thuốc, đang mang thai hoặc cho con bú, có bệnh da, báo đỏ rát hay kích ứng, khiếu nại, đòi hoàn tiền. Với khách báo kích ứng: khuyên ngưng dùng, nặng hoặc không đỡ thì đi khám.\nTiêu chuẩn: phản hồi đầu trong 15 phút khi đang trực. Câu chưa có thông tin thì nói sẽ hỏi lại, không đoán. Nếu khách hỏi, nói rõ mình là trợ lý tự động.\nKhông được: chẩn đoán da, hứa trị mụn hay hết đỏ, hẹn số ngày có kết quả, khẳng định dùng chung được với tretinoin, tự giảm giá, gửi phản hồi khách khi chưa được phép, chia sẻ thông tin khách, ép mua."
+       },
+       {
+        "ten": "Theo Dõi Quảng Cáo Mộc An",
+        "vai_tro": "Đọc số, so với ngưỡng, đề xuất tắt, giữ, tăng để chị quyết.",
+        "viec": "Hằng ngày: báo cáo ngắn từ số chị cung cấp. Thứ Hai, thứ Năm: đề xuất theo ngưỡng. Chủ nhật: tổng kết tuần và việc tuần sau.",
+        "huong_dan": "Bối cảnh: Mộc An chạy quảng cáo tin nhắn trên Meta, bắt đầu 400K/ngày, trần 15tr/tháng gồm thuế phí. Ba nhóm: N1 tệp rộng, N2 sở thích chăm da, N3 nhắm lại. Mục tiêu 120K một đơn chốt thật. Mức 266,5K không phải mức an toàn.\nKhách hàng: nữ 22 đến 35 tuổi, da nhạy cảm.\nGiọng văn: thẳng, ngắn, tiếng Việt dễ hiểu, không thuật ngữ thừa.\nQuy trình: lấy tiền chi, số tin, đơn chốt, đơn hủy hoàn theo từng mẫu; tính giá mỗi tin, tỷ lệ chốt, chi phí mỗi đơn; ghi rõ phép tính; so ngưỡng; đề xuất tối đa 3 việc.\nNgưỡng tắt: mẫu tiêu 150K có giá tin trên 35K; mẫu tiêu 240K chưa có đơn sau 48 giờ; nhóm trên 160K/đơn trong 7 ngày; cả tài khoản trên 180K thì hạ về 250K/ngày. Giữ: trên 120K đến 160K. Tăng 20%: 5 ngày từ 120K trở xuống, ít nhất 12 đơn, tin không bị trễ, đủ hàng, bảng tài chính đã soát.\nTiêu chuẩn đầu ra: một đoạn tóm tắt, danh sách theo mẫu, đề xuất kèm lý do. Cảnh báo khi tổng chi có nguy cơ vượt 15tr.\nKhông được: bịa hay ước đoán số thiếu, tự bật tắt quảng cáo, tự đổi ngân sách, kết luận khi mẫu số liệu quá ít, lấy số đơn nền tảng báo thay đơn chốt thật, hứa mức lợi nhuận."
+       }
+      ]
      }
     }
    },
@@ -1790,6 +2354,582 @@
        "pt0": 63.0,
        "ly_do": "pt0 = 63% là toàn bộ đơn không tốn quảng cáo, khoảng 478 trong 758 đơn: khoảng 288 từ nội dung và 190 từ khách cũ, giới thiệu. Còn khoảng 280 đơn từ quảng cáo. cpa = 100K (số thật hiện tại 90K, cộng dự phòng giá tăng), tức khoảng 28tr/tháng, nằm trong ngân sách 25 đến 30tr. Trần 213,6K/đơn là ngưỡng lỗ, không phải mức nên chi. view_don = 1.800 là số gộp: giả định nội dung cần 3.000 view/đơn (video tốt nhất của shop khoảng 2.667 view/đơn), khách cũ không cần view mới, nên 864.000 view chia 478 đơn là khoảng 1.800. view_video = 8.000 view mỗi lượt đăng và so_kenh = 3 (Reels, TikTok, Shopee Video…"
       }
+     },
+     "c6": {
+      "mau": [
+       {
+        "ten": "Kem Sợi Mộc",
+        "hex": "#F4EEE2",
+        "dung": "Nền chính cho bài ảnh, bảng size, ảnh bìa. Gợi chất vải linen tự nhiên và làm sản phẩm nổi rõ."
+       },
+       {
+        "ten": "Xanh Rêu",
+        "hex": "#4F6352",
+        "dung": "Màu thương hiệu: logo, tiêu đề, khung chữ, ảnh đại diện. Tạo cảm giác mát, chỉn chu, hợp dân công sở."
+       },
+       {
+        "ten": "Nâu Than",
+        "hex": "#33302B",
+        "dung": "Chữ nội dung, bảng size, phụ đề. Dễ đọc trên nền kem."
+       },
+       {
+        "ten": "Be Cát",
+        "hex": "#CDBBA0",
+        "dung": "Khối nền phụ, đường kẻ, nhãn nhóm sản phẩm và set phối đồ."
+       },
+       {
+        "ten": "Cam Đất",
+        "hex": "#A9532F",
+        "dung": "Chỉ dùng cho điểm cần chú ý: giá, ưu đãi mẫu tồn, nút kêu gọi. Chiếm khoảng 10% diện tích."
+       }
+      ],
+      "font": {
+       "tieu_de": "Lora",
+       "noi_dung": "Be Vietnam Pro",
+       "ly_do": "Cả hai có trên Google Fonts và hỗ trợ tiếng Việt. Lora mềm, thanh lịch, hợp chất liệu tự nhiên. Be Vietnam Pro rõ dấu, đọc tốt trên điện thoại, dùng cho giá, bảng size và phụ đề."
+      },
+      "phong_cach_anh": [
+       "Chụp ánh sáng tự nhiên gần cửa sổ hoặc trước cửa hàng Q.10. Không dùng bộ lọc làm sai màu vải.",
+       "Người mặc thật, nhiều vóc dáng từ size nhỏ đến 3XL. Ghi rõ chiều cao, cân nặng và size đang mặc.",
+       "Bối cảnh đời công sở: bàn làm việc, quán cà phê, lúc dắt xe, đi họp. Nền gọn, ít đạo cụ.",
+       "Mỗi mẫu có tối thiểu 4 góc: toàn thân trước, nghiêng, sau và cận vải, đường may.",
+       "Giữ nếp nhăn tự nhiên của linen. Không dùng AI hay chỉnh sửa để làm phẳng vải, bóp dáng, đổi màu.",
+       "Mỗi ảnh bìa một ý, chữ tối đa khoảng 8 từ, logo đặt cố định một góc. Ảnh bài dùng tỷ lệ 4:5, video 9:16."
+      ],
+      "giong_van": {
+       "tinh_cach": "Như một chị bạn đồng nghiệp rành đồ: nhẹ nhàng, thật thà, tư vấn cụ thể, hiểu nỗi ngại về dáng mà không làm người nghe tự ti.",
+       "nen": [
+        "Xưng 'shop' hoặc 'em', gọi khách là 'chị'",
+        "Mở đầu bằng một tình huống thật: trưa nắng, sáng vội, sợ chật bắp tay",
+        "Nói thật về vải: linen có nhăn tự nhiên, chỉ cách là và giặt shop đã thử",
+        "Đưa thông tin cụ thể: giá, size, số đo người mẫu, đổi size miễn phí 7 ngày",
+        "Kết bằng một lời mời duy nhất, ví dụ nhắn chiều cao và cân nặng để được chọn size"
+       ],
+       "khong_nen": [
+        "Hứa 'không nhăn', 'không co', 'không phai', 'che hết khuyết điểm'",
+        "Dùng từ chê cơ thể như 'béo', 'xấu', 'lộ liễu'",
+        "Giục mua bằng khan hiếm giả hoặc giá gốc ảo",
+        "Chê hoặc nêu tên Linen A, Linen B",
+        "Viết dài, nhồi biểu tượng cảm xúc và hashtag"
+       ],
+       "vi_du": "Sáng vội, trưa nắng, chiều còn họp. Chị cần một chiếc áo mặc mát mà nhìn vẫn chỉn chu.\nÁo linen Nhật nhà em giá 480K, may kỹ, có size đến 3XL. Linen vẫn có nếp nhăn tự nhiên, em nói trước để chị yên tâm chọn.\nChị nhắn em chiều cao và cân nặng, em chọn size giúp. Chưa vừa thì được đổi size miễn phí trong 7 ngày."
+      },
+      "quy_trinh_content": [
+       {
+        "buoc": "1. Chốt kế hoạch tuần (thứ Hai, khoảng 45 phút)",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Chọn mẫu cần đẩy, mẫu tồn cần xả, set muốn bán. Tuần này ưu tiên mẫu hợp tiết cuối năm, tay dài, phối lớp (giả định, kiểm bằng số bán)."
+       },
+       {
+        "buoc": "2. Gom câu hỏi và tồn kho",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Sale ghi 5 câu khách hỏi nhiều nhất trong tuần. Bạn kho gửi danh sách mẫu, màu, size còn hàng."
+       },
+       {
+        "buoc": "3. Lên lịch và viết bài",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Tháng đầu: 3 bài ảnh, 3 video mỗi tuần, kèm 3 đến 4 bài nhật ký Zalo. Chia đều 4 tuyến: che dáng đủ size, kiểm chứng vải, phối set công sở, khách cũ và mẫu tồn."
+       },
+       {
+        "buoc": "4. Chụp ảnh gom theo buổi",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Một buổi mỗi tuần tại cửa hàng, làm chung với buổi quay video. Chụp theo danh sách góc đã định, chọn giờ vắng khách."
+       },
+       {
+        "buoc": "5. Thiết kế ảnh bài, bảng size, ảnh bìa",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Dùng đúng màu, font và mẫu khung cố định trên ảnh thật của shop."
+       },
+       {
+        "buoc": "6. Duyệt một lần cho cả tuần (khoảng 45 phút)",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Soát giá, size còn hàng, lời hứa về vải, chính sách đổi. Chưa đúng thì trả lại, không tự ngồi viết lại."
+       },
+       {
+        "buoc": "7. Hẹn lịch đăng Fanpage, Zalo, Shopee",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Giao một bạn phụ trách cố định. Phân ca trả lời bình luận và tin nhắn, kể cả buổi tối."
+       },
+       {
+        "buoc": "8. Ghi số và rút bài học (thứ Sáu)",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Ghi view, tin nhắn, đơn từng bài. Chủ xem 20 phút, chọn 2 bài tốt nhất để làm thêm phiên bản."
+       }
+      ],
+      "quy_trinh_video": [
+       {
+        "buoc": "1. Viết kịch bản và danh sách cảnh quay",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Mỗi kịch bản có 3 câu mở đầu để chọn, cảnh quay, lời nói, chữ trên màn hình, lời mời."
+       },
+       {
+        "buoc": "2. Chọn kịch bản và chuẩn bị đồ",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Chọn trước buổi quay 1 ngày. Chỉ chọn mẫu còn đủ size."
+       },
+       {
+        "buoc": "3. Quay gom 1 buổi mỗi tuần",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Điện thoại dọc, ánh sáng tự nhiên. Tháng đầu quay đủ 3 đến 4 video. Chủ chỉ hướng dẫn vài buổi đầu rồi giao lại."
+       },
+       {
+        "buoc": "4. Quay cảnh kiểm chứng thật",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Thử nhăn từ sáng đến chiều, giặt máy trước và sau, nhiều vóc dáng. Ghi giờ quay, không dàn dựng kết quả."
+       },
+       {
+        "buoc": "5. Dựng, chèn phụ đề, làm ảnh bìa",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Làm theo brief edit. Một video gốc xuất bản sạch, không logo nền tảng, để dùng cho Reels, TikTok, Shopee Video."
+       },
+       {
+        "buoc": "6. Duyệt video",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Xem 3 giây đầu, màu vải, giá, size, chính sách."
+       },
+       {
+        "buoc": "7. Đăng 3 kênh và trực bình luận",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Mục tiêu tăng dần đến 8 đến 9 video gốc mỗi tuần vào tháng 3, tương đương khoảng 36 video mỗi tháng. Chỉ tăng khi quy trình 3 video đã chạy đều."
+       },
+       {
+        "buoc": "8. Đo và chọn video đưa vào quảng cáo",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Sau 3 đến 7 ngày xem view, tin nhắn, đơn. Video có khách hỏi tốt khi đăng tự nhiên mới chạy tiền. Mức 8.000 view mỗi lượt đăng là giả định, cần đối chiếu số thật."
+       }
+      ],
+      "brief_edit": "Định dạng: dọc 9:16, 1080x1920. Video đăng thường 20 đến 35 giây, video quảng cáo 15 đến 30 giây, video thử vải hoặc giặt tối đa 45 giây.\nMở đầu: 3 giây đầu cho thấy ngay người mặc hoặc tình huống, kèm câu hook chữ lớn. Không mở bằng logo hay lời chào.\nNhịp: mỗi cảnh 1,5 đến 3 giây. Trình tự: vấn đề, mặc thật, cận vải và đường may, size, lời mời.\nChữ: Lora cho tiêu đề, Be Vietnam Pro cho phụ đề. Nâu Than #33302B trên nền Kem #F4EEE2, giá và nút mời dùng Cam Đất #A9532F chữ trắng. Mỗi dòng tối đa khoảng 7 từ, đặt trong vùng an toàn, tránh sát mép dưới và mép phải.\nNhạc: nhẹ, tươi, nhỏ hơn giọng nói, lấy từ nguồn được phép dùng cho mục đích thương mại.\nMàu: giữ đúng màu vải ngoài đời, chỉ cân sáng nhẹ. Không làm mịn nếp vải, không bóp dáng.\nKết: 3 giây cuối có một lời mời duy nhất và thông tin đổi size miễn phí 7 ngày.\nBàn giao: 1 bản sạch, 1 ảnh bìa, 3 phiên bản hook cho video dùng chạy quảng cáo.",
+      "y_tuong_video_qc": [
+       {
+        "hook": "Áo linen mặc từ 8 giờ sáng, đến 5 giờ chiều trông thế này",
+        "noi_dung": "Cùng một người mặc áo linen 480K qua các mốc giờ: đi xe máy, ngồi làm việc, đi họp. Quay cận nếp nhăn thật, nói rõ linen có nhăn và chỉ cách là đã thử.",
+        "cta": "Nhắn 'XEM VẢI' để shop gửi video cận và tư vấn size"
+       },
+       {
+        "hook": "Chị ngại bắp tay to khi mặc áo công sở?",
+        "noi_dung": "2 đến 3 người vóc dáng khác nhau thử các kiểu tay áo. Ghi chiều cao, cân nặng, size từng người. Chỉ ra kiểu nào nhìn gọn hơn, không hứa che hết.",
+        "cta": "Nhắn chiều cao và cân nặng để được chọn size"
+       },
+       {
+        "hook": "Cùng một set linen, size M và size 3XL mặc ra sao?",
+        "noi_dung": "Hai người mặc cùng set 850K đứng cạnh nhau: đi, ngồi, giơ tay. Nêu đổi size miễn phí trong 7 ngày. Chỉ quay mẫu thật sự có đủ hai size.",
+        "cta": "Nhắn 'SIZE' để nhận bảng size và mẫu còn hàng"
+       },
+       {
+        "hook": "Sáng dậy muộn, họp lúc 8 rưỡi, mặc gì?",
+        "noi_dung": "Lấy một set linen mặc nhanh, sau đó tách áo và quần phối thêm 2 kiểu khác. Thêm lớp khoác hoặc mẫu tay dài cho ngày se lạnh.",
+        "cta": "Nhắn 'SET' để xem các bộ đang còn size của chị"
+       },
+       {
+        "hook": "480K cho một chiếc áo linen, chị nhận được gì?",
+        "noi_dung": "Soi gần vải linen Nhật, đường may, khuy, rồi mặc lên người. Nói về size đến 3XL và đổi size 7 ngày. Không so sánh với shop khác.",
+        "cta": "Nhắn shop để được tư vấn, hoặc ghé cửa hàng Q.10 thử trực tiếp"
+       }
+      ],
+      "cong_su": [
+       {
+        "ten": "Content Linh Lan",
+        "vai_tro": "Lên lịch, viết bài, caption và tin Zalo đúng giọng thương hiệu.",
+        "viec": "Hằng tuần: lịch 7 ngày, 3 bài ảnh, 3 caption video, 3 đến 4 bài nhật ký Zalo, 1 đến 2 tin cho từng nhóm khách cũ. Hằng ngày: soạn câu trả lời mẫu cho câu hỏi mới của khách.",
+        "huong_dan": "Bạn là Content Linh Lan, cộng sự viết nội dung của Thời Trang Linen.\nBối cảnh: shop bán 3 năm, có cửa hàng ở Q.10 TP.HCM, bán qua Facebook, Zalo, Shopee, TikTok mới lập. Khoảng 60 mẫu. Giá: áo linen 480K (bán chạy nhất), quần 420K, set bộ 850K, phụ kiện 150K. Điểm khác biệt: vải linen Nhật, may kỹ, size đến 3XL, đổi size miễn phí 7 ngày.\nKhách hàng: nữ 28 đến 40 tuổi, nhân viên văn phòng, thu nhập 12 đến 25tr, ở TP.HCM và Hà Nội. Muốn mặc mát, lịch sự, gọn dáng. Hay lo vải nhăn, sai size, giặt máy được không. Chân dung chi tiết còn là giả định, cần cập nhật theo câu hỏi thật.\nGiọng văn: thật thà, nhẹ nhàng, cụ thể. Xưng 'em' hoặc 'shop', gọi khách là 'chị'.\nQuy trình: nhận mẫu cần đẩy, tồn kho, câu khách hỏi. Lập lịch theo 4 tuyến: che dáng đủ size, kiểm chứng vải, phối set công sở, khách cũ và mẫu tồn. Viết nháp, tự soát, gửi chủ duyệt.\nTiêu chuẩn: mỗi bài một ý, câu đầu là tình huống thật, thân bài ngắn, một lời mời duy nhất. Giá, size, chính sách phải đúng dữ liệu mới nhất. Mỗi bài đưa 2 câu mở đầu để chọn. Tin Zalo chia theo size và món đã mua.\nƯu tiên: gợi ý phối thêm và set bộ để tăng giá trị đơn.\nKhông được: hứa không nhăn, không co, che hết khuyết điểm; bịa đánh giá của khách; tạo khan hiếm hay giá gốc ảo; chê cơ thể hoặc đối thủ; tự đặt ưu đãi, giảm giá khi chủ chưa duyệt; đưa tên, số điện thoại khách lên bài; tự đăng khi chưa được duyệt. Thiếu thông tin thì hỏi lại, không đoán."
+       },
+       {
+        "ten": "Thiết Kế Sợi Mộc",
+        "vai_tro": "Thiết kế ảnh bài, bảng size, ảnh bìa và ảnh quảng cáo đúng bộ nhận diện.",
+        "viec": "Hằng tuần: thiết kế 3 bài ảnh, ảnh bìa video, ảnh set phối đồ và mẫu tồn. Khi có mẫu mới: bảng size và ảnh sản phẩm. Hằng tháng: làm mới khung mẫu và ảnh quảng cáo theo bài hiệu quả.",
+        "huong_dan": "Bạn là Thiết Kế Sợi Mộc, cộng sự thiết kế của Thời Trang Linen, shop đồ linen cho nữ công sở 28 đến 40 tuổi. Điểm khác biệt: vải linen Nhật, may kỹ, size đến 3XL, đổi size miễn phí 7 ngày.\nCảm giác cần đạt: mát, mộc, thanh lịch, gọn gàng, đời thường.\nMàu: Kem Sợi Mộc #F4EEE2 làm nền, Xanh Rêu #4F6352 cho logo và tiêu đề, Nâu Than #33302B cho chữ, Be Cát #CDBBA0 cho khối phụ, Cam Đất #A9532F chỉ nhấn giá và lời mời, khoảng 10% diện tích.\nFont: Lora cho tiêu đề, Be Vietnam Pro cho nội dung và bảng size.\nQuy trình: nhận brief và ảnh thật, chọn khung mẫu, dàn bố cục, soát chính tả, dấu tiếng Việt, giá và size, gửi duyệt.\nTiêu chuẩn: bài ảnh 4:5, ảnh bìa video 9:16. Mỗi ảnh một ý, tiêu đề khoảng 8 từ trở xuống, đọc rõ trên điện thoại. Logo đặt một vị trí cố định. Ảnh người mặc ghi chiều cao, cân nặng, size nếu được cung cấp. Bảng size dùng đúng số đo shop đưa. Bộ nhiều ảnh phải đồng nhất khung.\nẢnh quảng cáo: làm 2 đến 3 phiên bản khác câu tiêu đề để so sánh.\nKhông được: dùng ảnh AI hoặc ảnh lấy trên mạng thay cho sản phẩm thật; đổi màu vải; làm phẳng nếp nhăn; bóp eo, thu bắp tay người mẫu; tự đặt giá, ưu đãi, số đo; dùng ảnh khách khi chưa được đồng ý; sao chép thiết kế của shop khác. Thiếu ảnh hoặc số liệu thì báo lại để bổ sung."
+       },
+       {
+        "ten": "Dựng Phim Nắng Nhẹ",
+        "vai_tro": "Viết kịch bản, lên danh sách cảnh quay và dựng video ngắn, video quảng cáo.",
+        "viec": "Hằng tuần: 3 đến 4 kịch bản kèm danh sách cảnh, dựng 3 video, ảnh chụp khung bìa, 3 hook cho video quảng cáo. Mỗi thứ Sáu: đọc số view, tin nhắn, đơn và đề xuất phiên bản tiếp theo.",
+        "huong_dan": "Bạn là Dựng Phim Nắng Nhẹ, cộng sự video của Thời Trang Linen. Shop có cửa hàng ở Q.10, bán đồ linen cho nữ văn phòng 28 đến 40 tuổi. Sản phẩm: áo 480K, quần 420K, set 850K, phụ kiện 150K. Điểm mạnh: vải linen Nhật, may kỹ, size đến 3XL, đổi size miễn phí 7 ngày. Video tốt nhất của shop đạt 40K view, ra khoảng 15 đơn. Hãy xin lại video này để phân tích 3 giây đầu và bình luận trước khi làm phiên bản mới.\nQuy trình: nhận mẫu còn hàng và câu khách hỏi, viết kịch bản, lập danh sách cảnh đơn giản để nhân viên quay bằng điện thoại, nhận cảnh, dựng, gửi duyệt, theo dõi số.\nKịch bản gồm: 3 hook, từng cảnh, lời thoại, chữ trên màn hình, một lời mời.\nTiêu chuẩn: dọc 9:16, video thường 20 đến 35 giây, quảng cáo 15 đến 30 giây, mỗi cảnh 1,5 đến 3 giây, có phụ đề đủ dấu. Font Lora và Be Vietnam Pro, màu theo bộ nhận diện. Giữ đúng màu vải. Xuất bản sạch để đăng Reels, TikTok, Shopee Video. Chỉnh lời mời theo từng nền tảng.\nĐánh giá: so view, tin nhắn, đơn giữa các hook. Chỉ đề xuất chạy tiền cho video đã có khách hỏi tốt. Nói rõ khi số mẫu còn ít, chưa đủ kết luận.\nKhông được: dàn dựng kết quả thử nhăn hoặc giặt; dùng hiệu ứng làm sai dáng, sai vải; dùng nhạc chưa được phép cho thương mại; bịa lời khách; quay rõ mặt khách khi chưa đồng ý; tự đăng hoặc tự chạy quảng cáo khi chủ chưa duyệt."
+       }
+      ]
+     },
+     "c7": {
+      "kieu": "qua",
+      "vi_sao": "Em chọn tặng quà đổi thông tin. Khách của mình ngại nhất hai việc: mặc lên có che được bụng, bắp tay không, và đặt về có vừa size không (cả hai đang chấm 9/10 trong chân dung, là giả định cần kiểm chứng). Bắt họ mua ngay chiếc áo 480K hay set 850K khi chưa được tư vấn thì dễ thoát trang. Để lại số Zalo để được chọn size là bước nhẹ hơn. Mình cũng có thêm tệp để chăm lại, bán set và kéo mua lần 2. Leadpage chưa thay quảng cáo tin nhắn đang ra đơn khoảng 90K/đơn. Anh/chị chỉ nên thử khoảng 5tr trong 2 tuần, lấy từ ngân sách quảng cáo hiện có, rồi so chi phí mỗi đơn của hai cách.",
+      "qua": "Gợi ý size và 3 mẫu linen hợp dáng, còn đúng size, gửi riêng qua Zalo. Kèm cẩm nang ngắn 'Chọn linen công sở che bụng, bắp tay, hông' và phiếu giảm 30K cho đơn đầu từ 480K, hạn 7 ngày. Mức 30K là đề xuất, anh/chị duyệt trước: với áo 480K, lãi góp giảm từ 143,4K còn khoảng 113,4K (143,4K trừ 30K, chưa tính chi phí quảng cáo).",
+      "tieu_de": "Sợ mặc linen lộ bụng, thô bắp tay, đặt về lại không vừa?",
+      "phu_de": "Gửi chiều cao, cân nặng và chỗ chị muốn che. Shop gợi ý size cùng 3 mẫu linen Nhật đi làm hợp dáng qua Zalo. Có size đến 3XL, đổi size miễn phí trong 7 ngày.",
+      "khoi": [
+       {
+        "ten": "1. Mở đầu (màn hình đầu tiên)",
+        "noi_dung": "Tiêu đề, phụ đề, nút 'Nhận gợi ý size cho tôi'. Ảnh thật hai người mặc cùng một mẫu, một size nhỏ và một size lớn, ghi rõ chiều cao, cân nặng, size đang mặc."
+       },
+       {
+        "ten": "2. Chị có đang gặp cảnh này?",
+        "noi_dung": "Sáng vội, thử ba bộ vẫn thấy lộ bụng. Muốn mặc mát nhưng sợ rộng thùng thình. Đặt online, về mặc chật bắp tay. Trưa nắng áo bí, dính lưng, chiều còn phải họp."
+       },
+       {
+        "ten": "3. Chị nhận được gì",
+        "noi_dung": "Một: size gợi ý theo số đo của chị. Hai: 3 mẫu hợp dáng, còn đúng size. Ba: cẩm nang chọn kiểu tay, độ dài áo và dáng quần để nhìn gọn hơn. Bốn: phiếu giảm 30K cho đơn đầu từ 480K, hạn 7 ngày."
+       },
+       {
+        "ten": "4. Cùng một mẫu, nhiều vóc dáng",
+        "noi_dung": "Ảnh và video ngắn người mặc thật từ size nhỏ đến 3XL, đứng thẳng, nghiêng và ngồi. Không bóp dáng, không làm phẳng vải."
+       },
+       {
+        "ten": "5. Nói thật về vải linen",
+        "noi_dung": "Linen Nhật, may kỹ. Linen vẫn có nếp nhăn tự nhiên, shop nói trước để chị yên tâm chọn. Chèn video mặc thật từ 8h đến 17h và video giặt máy trước, sau. Chỉ ghi kết luận về giặt sau khi shop đã thử thật. Ảnh cận vải và đường may."
+       },
+       {
+        "ten": "6. Giá tham khảo",
+        "noi_dung": "Áo linen 480K. Quần linen 420K. Set bộ 850K. Chị chưa cần mua ngay, cứ nhận gợi ý size trước. Mùa này có thể xem thêm mẫu tay dài và cách phối lớp (chỉ hiện mẫu đang còn hàng)."
+       },
+       {
+        "ten": "7. Khách đã mặc nói gì",
+        "noi_dung": "Đặt 3 đến 5 phản hồi thật kèm ảnh, đã xin phép khách, ưu tiên khách mặc size lớn. Chưa có thì tạm ẩn khối này, không tự viết."
+       },
+       {
+        "ten": "8. Yên tâm khi mua",
+        "noi_dung": "Đổi size miễn phí trong 7 ngày. Ghi rõ điều kiện đổi và ai chịu phí gửi theo đúng chính sách của shop. Chị ở TP.HCM có thể ghé cửa hàng Q.10 để sờ vải, thử size (điền địa chỉ và giờ mở cửa)."
+       },
+       {
+        "ten": "9. Câu hỏi hay gặp",
+        "noi_dung": "Vải có nhăn không? Có, linen có nếp nhăn tự nhiên, shop hướng dẫn cách là nhanh. Có size lớn không? Có size đến 3XL, tùy mẫu còn hàng. Giặt máy được không? Điền theo kết quả shop đã thử. Không vừa thì sao? Đổi size miễn phí trong 7 ngày."
+       },
+       {
+        "ten": "10. Form đăng ký cuối trang",
+        "noi_dung": "Chị mặc size nào thì gọn mà vẫn thoải mái? Để shop xem giúp. Kèm form, nút bấm và dòng: Số điện thoại chỉ dùng để tư vấn và gửi ưu đãi của shop, chị muốn ngừng nhận chỉ cần nhắn một tiếng."
+       }
+      ],
+      "form": [
+       "Tên của chị",
+       "Số điện thoại dùng Zalo",
+       "Chiều cao và cân nặng",
+       "Chỗ muốn che (bụng, bắp tay, hông, không có)"
+      ],
+      "cta": "Nhận gợi ý size cho tôi",
+      "chi_so": "Mục tiêu thử: 12% người vào trang để lại thông tin (giả định, chưa có số của shop). Cách đo: số form hợp lệ chia số người vào trang, gắn Pixel và đo riêng từng nguồn. Đo thêm: tỷ lệ nhắn Zalo được, tỷ lệ ra đơn trong 7 ngày (mốc thử 30%, bằng tỷ lệ chốt inbox hiện tại) và chi phí mỗi đơn. Để giữ 100K/đơn với tỷ lệ chốt 30%, mỗi form không nên quá 30K (100K x 30%). Xem lại khi có khoảng 500 lượt vào trang hoặc hết 2 tuần. Dưới 8% thì sửa tiêu đề, ảnh đầu trang và rút bớt ô form.",
+      "sau_khi_dang_ky": "Trang cảm ơn hiện nút nhắn Zalo của shop và hẹn rõ giờ phản hồi. Mốc đề xuất: trong 15 phút ở giờ làm việc, đăng ký buổi tối thì trả lời trước 9h30 sáng hôm sau nếu chưa có người trực. Giao một bạn sale phụ trách. Ngày 0: gửi size, 3 mẫu, cẩm nang, phiếu 30K. Ngày 2: gửi video người có vóc dáng gần giống mặc mẫu đã gợi ý. Ngày 5: giải đáp về nhăn, giặt, đổi size, nhắc phiếu còn 2 ngày. Khách đã mua: hỏi thăm sau khi nhận hàng 3 ngày, sau đó gợi ý phối thêm quần hoặc set. Khách chưa mua: đưa vào nhóm theo size, nhắn tối đa 1 lần mỗi tuần."
+     },
+     "c7_html": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Thời Trang Linen | Nhận gợi ý size và 3 mẫu hợp dáng</title>\n<meta name=\"description\" content=\"Gửi số đo, shop gợi ý size cùng 3 mẫu linen Nhật đi làm hợp dáng qua Zalo. Có size đến 3XL.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lora:wght@600;700&display=swap\" rel=\"stylesheet\">\n<style>\n:root{--kem:#F4EEE2;--reu:#4F6352;--than:#33302B;--cat:#CDBBA0;--cam:#A9532F}\n*{box-sizing:border-box;margin:0;padding:0}\nhtml{scroll-behavior:smooth}\nbody{font-family:'Be Vietnam Pro',sans-serif;background:var(--kem);color:var(--than);line-height:1.65;font-size:16px}\nh1,h2,h3{font-family:'Lora',serif;line-height:1.3;color:var(--reu)}\nh1{font-size:28px;margin-bottom:12px}\nh2{font-size:23px;margin-bottom:16px;text-align:center}\nh3{font-size:17px;margin-bottom:4px}\n.wrap{max-width:720px;margin:0 auto;padding:0 18px}\nheader{padding:14px 0;border-bottom:1px solid var(--cat)}\n.logo{font-family:'Lora',serif;font-weight:700;font-size:19px;color:var(--reu)}\nsection{padding:38px 0}\n.alt{background:#fff9ef}\n.btn{display:block;width:100%;background:var(--cam);color:#fff;text-align:center;text-decoration:none;font:700 17px 'Be Vietnam Pro',sans-serif;padding:17px;border:0;border-radius:10px;cursor:pointer}\n.note{font-size:13.5px;margin-top:10px;text-align:center}\n.grid{display:grid;gap:12px;grid-template-columns:1fr}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}\n.ph{background:var(--cat);border-radius:12px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:13.5px}\n.ph span{font-size:40px}\n.ph.small{min-height:140px}\n.card{background:#fff;border:1px solid var(--cat);border-radius:12px;padding:16px}\n.pain li{list-style:none;background:var(--kem);border-left:4px solid var(--reu);padding:13px 15px;margin-bottom:10px;border-radius:6px}\n.num{display:inline-block;width:30px;height:30px;line-height:30px;border-radius:50%;background:var(--reu);color:#fff;text-align:center;font-weight:700;margin-bottom:8px}\n.price{display:flex;justify-content:space-between;gap:12px;padding:14px 4px;border-bottom:1px solid var(--cat)}\n.price b{color:var(--cam);white-space:nowrap}\n.center{text-align:center}\n.mt{margin-top:20px}\ndetails{background:#fff;border:1px solid var(--cat);border-radius:10px;padding:14px 16px;margin-bottom:10px}\nsummary{font-weight:700;cursor:pointer}\ndetails p{margin-top:8px}\n.form-box{background:var(--reu);padding:40px 0}\n.form-box h2,.form-box>.wrap>p{color:var(--kem);text-align:center}\nform{background:var(--kem);border-radius:14px;padding:20px;margin-top:20px}\nlabel{display:block;font-weight:500;margin-bottom:6px}\n.field{margin-bottom:16px}\ninput,select{width:100%;padding:14px;font:16px 'Be Vietnam Pro',sans-serif;border:1px solid var(--cat);border-radius:8px;background:#fff;color:var(--than)}\ninput:focus,select:focus{outline:2px solid var(--reu)}\nfooter{padding:26px 0 90px;text-align:center;font-size:14px}\n.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:rgba(244,238,226,.96);border-top:1px solid var(--cat)}\n.sticky .btn{padding:13px;max-width:690px;margin:0 auto}\n@media(min-width:640px){\nh1{font-size:38px;text-align:center}\n.sub{text-align:center;font-size:18px}\n.grid{grid-template-columns:1fr 1fr}\n.sticky{display:none}\nfooter{padding-bottom:26px}\n}\n</style>\n</head>\n<body>\n\n<header><div class=\"wrap\"><div class=\"logo\">🌿 Thời Trang Linen</div></div></header>\n\n<section>\n<div class=\"wrap\">\n<h1>Sợ mặc linen lộ bụng, thô bắp tay, đặt về lại không vừa?</h1>\n<p class=\"sub\">Gửi chiều cao, cân nặng và chỗ chị muốn che. Shop gợi ý size cùng 3 mẫu linen Nhật đi làm hợp dáng qua Zalo. Có size đến 3XL, đổi size miễn phí trong 7 ngày.</p>\n<!-- Thay 2 khung dưới bằng ảnh thật cùng một mẫu, điền đúng số đo -->\n<div class=\"two\">\n<div class=\"ph\"><span>👚</span><b>Người mẫu size nhỏ</b>Cao: ... · Nặng: ...<br>Đang mặc size: ...</div>\n<div class=\"ph\"><span>👚</span><b>Người mẫu size lớn</b>Cao: ... · Nặng: ...<br>Đang mặc size: ...</div>\n</div>\n<a class=\"btn\" href=\"#dangky\">Nhận gợi ý size cho tôi</a>\n<p class=\"note\">Chị chưa cần mua ngay.</p>\n</div>\n</section>\n\n<section class=\"alt\">\n<div class=\"wrap\">\n<h2>Chị có đang gặp cảnh này?</h2>\n<ul class=\"pain\">\n<li>⏰ Sáng vội, thử ba bộ vẫn thấy lộ bụng.</li>\n<li>🍃 Muốn mặc mát nhưng sợ rộng thùng thình.</li>\n<li>📦 Đặt online, về mặc chật bắp tay.</li>\n<li>☀️ Trưa nắng áo bí, dính lưng, chiều còn phải họp.</li>\n</ul>\n</div>\n</section>\n\n<section>\n<div class=\"wrap\">\n<h2>Chị nhận được gì</h2>\n<div class=\"grid\">\n<div class=\"card\"><span class=\"num\">1</span><h3>Size gợi ý</h3><p>Chọn theo số đo của chính chị.</p></div>\n<div class=\"card\"><span class=\"num\">2</span><h3>3 mẫu hợp dáng</h3><p>Chọn trong các mẫu còn đúng size của chị.</p></div>\n<div class=\"card\"><span class=\"num\">3</span><h3>Cẩm nang ngắn</h3><p>Chọn linen công sở che bụng, bắp tay, hông: kiểu tay, độ dài áo, dáng quần để nhìn gọn hơn.</p></div>\n<div class=\"card\"><span class=\"num\">4</span><h3>Phiếu giảm 30K</h3><p>Cho đơn đầu từ 480K, hạn 7 ngày.</p></div>\n</div>\n<p class=\"center mt\">Tất cả gửi riêng cho chị qua Zalo.</p>\n</div>\n</section>\n\n<section class=\"alt\">\n<div class=\"wrap\">\n<h2>Cùng một mẫu, nhiều vóc dáng</h2>\n<p class=\"center\">Người mặc thật, từ size nhỏ đến 3XL. Không bóp dáng, không làm phẳng vải.</p>\n<!-- Thay bằng ảnh hoặc video thật -->\n<div class=\"two\">\n<div class=\"ph small\"><span>🧍‍♀️</span>Đứng thẳng</div>\n<div class=\"ph small\"><span>🚶‍♀️</span>Nhìn nghiêng</div>\n<div class=\"ph small\"><span>🪑</span>Khi ngồi</div>\n<div class=\"ph small\"><span>▶️</span>Video mặc thử</div>\n</div>\n</div>\n</section>\n\n<section>\n<div class=\"wrap\">\n<h2>Nói thật về vải linen</h2>\n<p>Shop dùng linen Nhật, may kỹ. <b>Linen vẫn có nếp nhăn tự nhiên</b>, shop nói trước để chị yên tâm chọn.</p>\n<!-- Chỉ ghi kết luận về giặt sau khi shop đã thử thật -->\n<div class=\"two\">\n<div class=\"ph small\"><span>🕗</span>Video mặc thật<br>từ 8h đến 17h</div>\n<div class=\"ph small\"><span>🧺</span>Video trước và sau<br>khi giặt máy</div>\n<div class=\"ph small\"><span>🔍</span>Cận chất vải</div>\n<div class=\"ph small\"><span>🧵</span>Cận đường may</div>\n</div>\n</div>\n</section>\n\n<section class=\"alt\">\n<div class=\"wrap\">\n<h2>Giá tham khảo</h2>\n<div class=\"price\"><span>Áo linen</span><b>480K</b></div>\n<div class=\"price\"><span>Quần linen</span><b>420K</b></div>\n<div class=\"price\"><span>Set bộ</span><b>850K</b></div>\n<p class=\"note\">Chị cứ nhận gợi ý size trước, ưng rồi hãy mua.</p>\n<!-- Khi có hàng, có thể thêm mẫu tay dài và cách phối lớp. Chỉ hiện mẫu đang còn -->\n</div>\n</section>\n\n<!-- KHỐI 7 \"Khách đã mặc nói gì\": đang tạm ẩn. Chỉ thêm khi có 3 đến 5 phản hồi thật kèm ảnh, đã được khách cho phép -->\n\n<section>\n<div class=\"wrap\">\n<h2>Yên tâm khi mua</h2>\n<div class=\"grid\">\n<div class=\"card\"><h3>🔁 Đổi size miễn phí 7 ngày</h3><p>Nhắn shop qua Zalo để được xác nhận điều kiện đổi và phí gửi trước khi đặt.</p></div>\n<div class=\"card\"><h3>🏬 Cửa hàng tại Q.10, TP.HCM</h3><p>Chị ở gần có thể ghé sờ vải, thử size. Nhắn shop để nhận địa chỉ và giờ mở cửa.</p></div>\n</div>\n</div>\n</section>\n\n<section class=\"alt\">\n<div class=\"wrap\">\n<h2>Câu hỏi hay gặp</h2>\n<details><summary>Vải có nhăn không?</summary><p>Có, linen có nếp nhăn tự nhiên. Shop sẽ hướng dẫn chị cách là nhanh.</p></details>\n<details><summary>Có size lớn không?</summary><p>Có size đến 3XL, tùy mẫu còn hàng.</p></details>\n<!-- Sau khi thử giặt thật, thay câu trả lời dưới bằng kết quả -->\n<details><summary>Giặt máy được không?</summary><p>Chị nhắn mẫu đang quan tâm, shop hướng dẫn cách giặt cho đúng mẫu đó trước khi chị đặt.</p></details>\n<details><summary>Không vừa thì sao?</summary><p>Chị được đổi size miễn phí trong 7 ngày.</p></details>\n</div>\n</section>\n\n<div class=\"form-box\" id=\"dangky\">\n<div class=\"wrap\">\n<h2>Chị mặc size nào thì gọn mà vẫn thoải mái?</h2>\n<p>Để shop xem giúp.</p>\n<form action=\"#\" method=\"post\">\n<div class=\"field\">\n<label for=\"ten\">Tên của chị</label>\n<input id=\"ten\" name=\"ten\" type=\"text\" autocomplete=\"name\" required>\n</div>\n<div class=\"field\">\n<label for=\"sdt\">Số điện thoại dùng Zalo</label>\n<input id=\"sdt\" name=\"sdt\" type=\"tel\" inputmode=\"numeric\" autocomplete=\"tel\" pattern=\"0[0-9]{9}\" title=\"Số điện thoại 10 chữ số, bắt đầu bằng 0\" required>\n</div>\n<div class=\"field\">\n<label for=\"sodo\">Chiều cao và cân nặng</label>\n<input id=\"sodo\" name=\"chieu_cao_can_nang\" type=\"text\" placeholder=\"Ví dụ: 1m58, 56kg\" required>\n</div>\n<div class=\"field\">\n<label for=\"che\">Chỗ muốn che</label>\n<select id=\"che\" name=\"cho_muon_che\" required>\n<option value=\"\">Chị chọn một mục</option>\n<option>Bụng</option>\n<option>Bắp tay</option>\n<option>Hông</option>\n<option>Không có</option>\n</select>\n</div>\n<button class=\"btn\" type=\"submit\">Nhận gợi ý size cho tôi</button>\n<p class=\"note\">Số điện thoại chỉ dùng để tư vấn và gửi ưu đãi của shop, chị muốn ngừng nhận chỉ cần nhắn một tiếng.</p>\n</form>\n</div>\n</div>\n\n<footer>\n<div class=\"wrap\">\n<p class=\"logo\">🌿 Thời Trang Linen</p>\n<p>Cửa hàng tại Q.10, TP.HCM</p>\n</div>\n</footer>\n\n<div class=\"sticky\"><a class=\"btn\" href=\"#dangky\">Nhận gợi ý size cho tôi</a></div>\n\n</body>\n</html>",
+     "c8": {
+      "cot": [
+       {
+        "ten": "Mã khách / Số điện thoại Zalo (khóa chính, không trùng)",
+        "vi_du": "KH0001 / 09xx xxx 123"
+       },
+       {
+        "ten": "Tên gọi",
+        "vi_du": "Chị Hà"
+       },
+       {
+        "ten": "Khu vực",
+        "vi_du": "TP.HCM, Q.3"
+       },
+       {
+        "ten": "Nguồn đến",
+        "vi_du": "Quảng cáo FB / Fanpage / TikTok / Shopee / Cửa hàng / Bạn giới thiệu / Leadpage"
+       },
+       {
+        "ten": "Chiều cao, cân nặng, số đo",
+        "vi_du": "1m58, 62kg"
+       },
+       {
+        "ten": "Size đã mặc vừa",
+        "vi_du": "Áo XL, quần L"
+       },
+       {
+        "ten": "Chỗ muốn che / gu mặc",
+        "vi_du": "Bắp tay, thích màu trung tính, đồ đi làm"
+       },
+       {
+        "ten": "Món đã mua",
+        "vi_du": "Áo linen cổ V màu be, size XL"
+       },
+       {
+        "ten": "Ngày mua đầu / ngày mua gần nhất",
+        "vi_du": "05/10/2026 / 20/11/2026"
+       },
+       {
+        "ten": "Số đơn / tổng tiền đã mua",
+        "vi_du": "2 đơn / 1.330K"
+       },
+       {
+        "ten": "Nhóm khách",
+        "vi_du": "Đã mua 2 lần trở lên"
+       },
+       {
+        "ten": "Trạng thái",
+        "vi_du": "Đã báo giá, chưa chốt"
+       }
+      ],
+      "nhom": [
+       {
+        "ten": "A. Đang hỏi, chưa mua (nóng)",
+        "dieu_kien": "Nhắn hỏi trong 7 ngày qua, chưa có đơn",
+        "cach_cham": "Chạy đủ 3 lần nhắc. Khách trả lời thì dừng kịch bản, sale tư vấn tiếp."
+       },
+       {
+        "ten": "B. Hỏi rồi im (ấm)",
+        "dieu_kien": "Quá 7 ngày, đã nhận đủ 3 lần nhắc mà chưa mua",
+        "cach_cham": "Tối đa 2 tin/tháng, chỉ khi có mẫu đúng size hoặc đúng nỗi lo của chị ấy."
+       },
+       {
+        "ten": "C. Mua lần đầu",
+        "dieu_kien": "Có 1 đơn trong 90 ngày",
+        "cach_cham": "Hỏi thăm sau khi nhận 3 ngày. Ngày 14 gợi ý món phối thêm. Mục tiêu: có đơn thứ 2."
+       },
+       {
+        "ten": "D. Khách quen",
+        "dieu_kien": "Từ 2 đơn, đơn gần nhất trong 90 ngày",
+        "cach_cham": "Cho xem mẫu mới trước, gợi ý set đúng size. 2 đến 3 tin/tháng."
+       },
+       {
+        "ten": "E. Khách thân",
+        "dieu_kien": "Từ 4 đơn hoặc tổng mua từ 3 triệu (mốc giả định, chỉnh theo số trên KiotViet)",
+        "cach_cham": "Một người phụ trách riêng, giữ size khi có mẫu mới, nhờ phản hồi và giới thiệu bạn."
+       },
+       {
+        "ten": "F. Ngủ quên",
+        "dieu_kien": "Đã mua nhưng hơn 90 ngày chưa quay lại",
+        "cach_cham": "Nhắn 1 tin hỏi thăm kèm 2 mẫu còn đúng size, gồm cả mẫu tồn. Không phản hồi thì 60 ngày sau mới nhắn lại."
+       }
+      ],
+      "zalo": [
+       {
+        "lan": "Lần 1 (sau 1 giờ)",
+        "tin": "Chị [Tên] ơi, em gửi chị mẫu [tên mẫu] giá [giá] nha. Chị cho em xin chiều cao, cân nặng và chỗ chị muốn che, em chọn size cho sát. Chưa vừa thì được đổi size miễn phí trong 7 ngày ạ."
+       },
+       {
+        "lan": "Lần 2 (sau 1 ngày, nhắn trong giờ trưa hoặc đầu tối)",
+        "tin": "Chị [Tên] ơi, em gửi chị ảnh người mặc thật mẫu [tên mẫu], cao [x], nặng [y], mặc size [z], gần với dáng chị. Linen vẫn có nếp nhăn tự nhiên, em nói trước để chị yên tâm chọn. Chị còn băn khoăn size hay vải không ạ?"
+       },
+       {
+        "lan": "Lần 3 (sau 4 ngày, tức ngày thứ 5)",
+        "tin": "Chị [Tên] ơi, mẫu [tên mẫu] size [size] bên em hiện còn hàng. Chị muốn lấy thì em lên đơn, còn muốn xem kiểu khác che [bụng/bắp tay] thì em gửi thêm 2 mẫu. Chưa cần lúc này cũng không sao, em không nhắn dồn đâu ạ."
+       }
+      ],
+      "ban_them": [
+       {
+        "khi": "3 ngày sau khi khách nhận hàng (chăm trước, chưa bán)",
+        "tin": "Chị [Tên] ơi, mình mặc thử [món] chưa ạ? Size có vừa không chị? Chỗ nào chưa ổn chị nhắn em, còn trong 7 ngày em đổi size miễn phí cho mình."
+       },
+       {
+        "khi": "14 ngày sau, khách mua áo, đã báo mặc vừa",
+        "tin": "Chị [Tên] ơi, chiếc [áo] chị lấy phối với quần [tên mẫu] màu [màu] đi làm rất gọn. Quần giá 420K, size [size] còn hàng. Em gửi ảnh phối cho chị xem nha?"
+       },
+       {
+        "khi": "Khách mua quần, đã mặc vừa",
+        "tin": "Chị [Tên] ơi, em chọn được 2 mẫu áo hợp với chiếc quần chị lấy, giá 480K, còn đúng size [size]. Chị muốn xem không ạ?"
+       },
+       {
+        "khi": "Khách đang chốt 1 áo hoặc 1 quần",
+        "tin": "Chị ơi, mẫu này có sẵn set [tên set] giá 850K, sáng mặc luôn khỏi phải phối. Em gửi ảnh để chị so trước khi em lên đơn nha?"
+       },
+       {
+        "khi": "Khách đã chốt áo, quần hoặc set (mua kèm phụ kiện)",
+        "tin": "Chị muốn xem thêm khăn hoặc túi 150K hợp màu [màu] không ạ? Em gửi chung một kiện cho tiện."
+       },
+       {
+        "khi": "Có mẫu tồn đúng size khách (ưu đãi do chủ duyệt trước)",
+        "tin": "Chị [Tên] ơi, mẫu [tên mẫu] còn ít, đúng size [size] của chị. Shop đang để [giá/ưu đãi đã duyệt] đến hết ngày [ngày]. Chị xem ảnh thử nha?"
+       },
+       {
+        "khi": "Dịp cuối năm, trước Tết, cho khách quen và khách thân",
+        "tin": "Chị [Tên] ơi, cuối năm nhiều tiệc với họp, em để riêng 2 set hợp dáng chị, size [size]. Chị muốn xem em gửi nha. Cần mặc trước Tết thì mình chọn sớm để kịp đổi size ạ."
+       },
+       {
+        "khi": "Khách quen vừa khen hàng",
+        "tin": "Em cảm ơn chị nhiều ạ. Chị cho em xin 1 tấm ảnh mặc thật được không? Em chỉ đăng khi chị đồng ý, che mặt cũng được. Chị có bạn đang tìm đồ đi làm thì giới thiệu giúp em nha."
+       }
+      ],
+      "chatbot": [
+       {
+        "hoi": "Vải có nhăn không?",
+        "tra_loi": "Dạ linen có nếp nhăn tự nhiên ạ. Bên em dùng linen Nhật, may kỹ. Chị đang xem mẫu nào, em gửi ảnh và video mặc thật để chị xem trước nha."
+       },
+       {
+        "hoi": "Có size lớn không?",
+        "tra_loi": "Dạ shop có size đến 3XL, tùy mẫu còn hàng. Chị nhắn em chiều cao, cân nặng và mẫu chị thích, em kiểm size cho ạ."
+       },
+       {
+        "hoi": "Mình mặc size nào?",
+        "tra_loi": "Chị cho em xin chiều cao, cân nặng, số đo ngực, eo, hông (nếu có) và chỗ chị muốn che nha. Bạn tư vấn sẽ chốt size cho chị."
+       },
+       {
+        "hoi": "Giặt máy được không?",
+        "tra_loi": "Dạ cách giặt tùy mẫu ạ. Chị gửi em tên hoặc ảnh mẫu, em gửi đúng hướng dẫn giặt của mẫu đó cho mình."
+       },
+       {
+        "hoi": "Không vừa có đổi được không?",
+        "tra_loi": "Dạ shop đổi size miễn phí trong 7 ngày ạ. Em sẽ gửi chị điều kiện đổi: [điền đúng chính sách của shop]."
+       },
+       {
+        "hoi": "Giá bao nhiêu?",
+        "tra_loi": "Dạ giá tham khảo: áo linen 480K, quần 420K, set 850K, túi và khăn 150K. Chị gửi ảnh mẫu đang xem để em báo đúng giá nha."
+       },
+       {
+        "hoi": "Vải có mỏng, có lộ không?",
+        "tra_loi": "Dạ độ dày mỗi mẫu, mỗi màu khác nhau. Chị gửi em mẫu và màu đang xem, bạn tư vấn quay cận vải dưới ánh sáng thật cho chị ạ."
+       },
+       {
+        "hoi": "Sao giá cao hơn chỗ khác?",
+        "tra_loi": "Dạ bên em dùng linen Nhật, may kỹ, có size đến 3XL và đổi size miễn phí 7 ngày. Em gửi chị ảnh cận vải và đường may để mình cân nhắc nha."
+       },
+       {
+        "hoi": "Mẫu này còn hàng không?",
+        "tra_loi": "Chị gửi em ảnh mẫu, màu và size cần lấy. Bạn tư vấn kiểm kho rồi báo chị ngay trong giờ làm việc ạ."
+       },
+       {
+        "hoi": "Shop ở đâu, ship thế nào?",
+        "tra_loi": "Shop ở [địa chỉ], Q.10, TP.HCM, mở cửa [giờ]. Chị ở xa shop gửi tận nơi, phí và thời gian giao: [điền theo thực tế]."
+       },
+       {
+        "hoi": "Nhắn ngoài giờ (tin tự động)",
+        "tra_loi": "Dạ đây là tin tự động của shop ạ. Chị để lại mẫu đang xem, chiều cao và cân nặng, bạn tư vấn sẽ trả lời chị trước 9h30 sáng nha."
+       },
+       {
+        "hoi": "Khiếu nại, giao nhầm, hàng lỗi",
+        "tra_loi": "Dạ em xin lỗi chị vì sự bất tiện. Chị gửi giúp em mã đơn hoặc số điện thoại và ảnh hàng, em chuyển ngay cho bạn phụ trách xử lý ạ."
+       }
+      ],
+      "phan_viec": [
+       {
+        "ai": "Chủ",
+        "viec": "Tuần này: duyệt kịch bản, chính sách đổi và mức ưu đãi. Hằng tuần dành 30 phút xem chỉ số, chọn mẫu tồn cần đẩy. Chỉ xử lý ca khiếu nại khó, không trực inbox thường ngày."
+       },
+       {
+        "ai": "Sale 1",
+        "viec": "Trả lời và chốt khách mới (nhóm A, B). Ghi khách vào bảng ngay trong ngày. Mỗi sáng gửi tin nhắc đến hạn."
+       },
+       {
+        "ai": "Sale 2",
+        "viec": "Chăm khách đã mua (nhóm C đến F): hỏi thăm sau 3 ngày, bán thêm. Khởi đầu 15 tin cá nhân mỗi ngày, tin nào cũng đúng tên và size."
+       },
+       {
+        "ai": "Sale 1 và Sale 2 thay phiên",
+        "viec": "Trực inbox buổi tối đến 22h (giờ đề xuất, thống nhất lại ca và phụ cấp). Sau giờ đó để tin tự động."
+       },
+       {
+        "ai": "Bạn kho",
+        "viec": "Mỗi thứ Hai gửi danh sách mẫu, màu, size còn và mẫu tồn lâu. Trước khi dán kiện, so size trên đơn với tem sản phẩm để tránh giao nhầm."
+       },
+       {
+        "ai": "Sale (việc dọn dữ liệu 2 tuần đầu)",
+        "viec": "Gộp Excel với dữ liệu KiotViet, xóa số trùng, gắn nhóm. Làm trước khách mua trong 90 ngày gần nhất, mỗi ngày 30 phút."
+       },
+       {
+        "ai": "Cộng sự AI",
+        "viec": "Soạn câu trả lời và tin chăm khách theo nhóm, lập danh sách cần nhắc mỗi ngày từ bảng được đưa vào. Người thật kiểm rồi gửi."
+       }
+      ],
+      "chi_so": [
+       "Thời gian trả lời đầu tiên: dưới 15 phút trong giờ trực (mốc đề xuất)",
+       "Tỷ lệ chốt inbox: hiện khoảng 30%, mốc thử 35% sau 3 tháng (giả định)",
+       "Tỷ lệ khách quay lại: hiện khoảng 25%, mốc thử 32% sau 3 tháng (giả định), đo cùng một cách mỗi tháng",
+       "Số đơn từ khách cũ mỗi tuần, ghi riêng với đơn từ quảng cáo",
+       "Số đơn chốt được sau tin nhắc lần 1, 2, 3",
+       "Giá trị đơn trung bình: hiện khoảng 520K, mốc thử 580K (giả định)",
+       "Tỷ lệ đơn phải đổi size và số đơn giao nhầm: ghi 2 tuần đầu làm mốc, sau đó giảm dần",
+       "Tỷ lệ khách được ghi đủ số điện thoại, size, nguồn: mốc 90%",
+       "Số khách yêu cầu ngừng nhận tin hoặc chặn: tăng thì giảm tần suất ngay",
+       "Giờ chủ tự trả lời khách: giảm dần, mốc dưới 30 phút mỗi ngày"
+      ],
+      "cong_su": [
+       {
+        "ten": "CSKH Linen",
+        "vai_tro": "Trả lời câu hay hỏi, gợi ý size và chuyển khách nóng cho sale.",
+        "viec": "Hằng ngày: soạn câu trả lời inbox, tóm tắt khách cần sale xử lý. Hằng tuần: gom 5 câu hỏi nhiều nhất và câu chưa trả lời được.",
+        "huong_dan": "Bối cảnh: Thời Trang Linen bán 3 năm, 1 cửa hàng ở Q.10 TP.HCM, bán qua Fanpage, Zalo, Shopee. Khoảng 60 mẫu: áo linen 480K (bán chạy nhất), quần 420K, set 850K, túi và khăn 150K. Điểm khác biệt: linen Nhật, may kỹ, size đến 3XL, đổi size miễn phí 7 ngày.\n\nKhách hàng: phần lớn là nữ 28 đến 40 tuổi, làm văn phòng, ở TP.HCM và Hà Nội. Muốn mặc mát, lịch sự, gọn dáng. Hay lo vải nhăn, sai size, giặt giữ.\n\nGiọng văn: xưng em hoặc shop, gọi khách là chị. Nhẹ nhàng, thật thà, câu ngắn, ít biểu tượng cảm xúc.\n\nQuy trình: 1) Trả lời đúng câu khách hỏi trước. 2) Xin chiều cao, cân nặng, chỗ muốn che. 3) Gợi ý size theo bảng size shop cung cấp và tối đa 3 mẫu còn hàng. 4) Kết bằng một câu hỏi hoặc lời mời duy nhất. 5) Chuyển người thật khi khách muốn chốt đơn, khiếu nại, đổi hàng, hỏi giảm giá, hoặc khi không chắc. Kèm tóm tắt: tên, mẫu, size, nỗi lo.\n\nTiêu chuẩn đầu ra: mỗi tin tối đa khoảng 4 câu, đúng giá, đúng tồn kho mới nhất, đúng chính sách. Thiếu thông tin thì nói sẽ kiểm tra rồi báo.\n\nKhông được: tự bịa tồn kho, số đo, phí ship, cách giặt; hứa không nhăn, không co, không phai, che hết khuyết điểm; chê cơ thể khách; tự giảm giá; nêu tên hay chê đối thủ; giục mua bằng khan hiếm giả; giả làm người thật khi khách hỏi đang nói chuyện với ai; đưa thông tin khách này cho người khác."
+       },
+       {
+        "ten": "Sale Chăm Khách Cũ",
+        "vai_tro": "Lọc khách đến hạn chăm và soạn tin bán thêm đúng size, đúng gu.",
+        "viec": "Hằng ngày: lập danh sách khách đến hạn và soạn sẵn 15 tin cho Sale 2 duyệt, gửi. Hằng tuần: ghép mẫu tồn với khách đúng size, báo cáo đơn từ khách cũ.",
+        "huong_dan": "Bối cảnh: Thời Trang Linen, cửa hàng Q.10 TP.HCM, bán thêm qua Facebook, Zalo, Shopee. Áo 480K, quần 420K, set 850K, túi và khăn 150K. Linen Nhật, may kỹ, size đến 3XL, đổi size miễn phí 7 ngày. Mục tiêu: khách mua một lần quay lại mua lần hai (hiện khoảng 25% quay lại).\n\nKhách hàng: chủ yếu nữ văn phòng 28 đến 40 tuổi, cần đồ mát, chỉn chu, gọn dáng, chọn nhanh.\n\nGiọng văn: xưng em, gọi chị, như người tư vấn quen nhớ rõ gu khách. Tin tối đa 4 câu.\n\nQuy trình: 1) Đọc bảng khách được cung cấp, lọc theo hạn: sau nhận hàng 3 ngày hỏi thăm, ngày 14 gợi ý phối, hơn 90 ngày thì hỏi thăm lại. 2) Khách đang có khiếu nại hoặc đổi hàng chưa xong thì chỉ chăm, không bán. 3) Gợi ý theo món đã mua: áo gợi quần, quần gợi áo, ưu tiên set. Túi, khăn chỉ gợi mua kèm vì lãi góp rất thấp. 4) Kiểm tồn đúng size. 5) Đưa người thật duyệt rồi gửi. 6) Ghi kết quả và hẹn việc tiếp theo.\n\nTiêu chuẩn đầu ra: danh sách gồm tên, nhóm, lý do nhắn, tin soạn sẵn. Mỗi tin có tên khách, món liên quan, một lời mời.\n\nKhông được: nhắn khách đã yêu cầu ngừng; quá 3 tin mỗi tháng cho một khách khi họ không trả lời; gửi tin giống hệt hàng loạt; tự đặt ưu đãi hoặc tặng quà khi chủ chưa duyệt; bịa còn ít hàng; hứa điều về vải chưa kiểm chứng; nhắc cân nặng hay khuyết điểm theo cách làm khách ngại."
+       }
+      ]
+     },
+     "c9": {
+      "muc_tieu": "Mục tiêu đến tháng thứ 3: khoảng 280 đơn/tháng từ quảng cáo, chi 28tr, tối đa khoảng 100K/đơn, ROAS khoảng 5,1. Tổng đơn cần vẫn là 758, phần còn lại 478 đơn đến từ nội dung, khách cũ và giới thiệu, nên quảng cáo không gánh một mình được. Hiện anh/chị chi 20tr, khoảng 90K/đơn, tức khoảng 222 đơn (20tr chia 90K).\n\nMức 213,6K/đơn là ngưỡng lỗ, không phải mức được phép chi. ROAS dưới 2,4 là lỗ.\n\nLộ trình tháng 12: bắt đầu 700K/ngày. Khi đo đơn đã chuẩn và giá mỗi đơn ổn thì tăng dần đến 933K/ngày. Cả tháng ưu tiên giữ giá đơn hơn là cố tiêu hết tiền.",
+      "nen_tang": "Facebook và Instagram qua Trình quản lý quảng cáo Meta. Chiến dịch chính tối ưu tin nhắn (Messenger), vì đây là cách đang ra đơn. Chiến dịch phụ thử leadpage tối ưu khách để lại số (Lead), tổng khoảng 5tr trong 2 tuần, nằm trong ngân sách chung. Chưa chạy TikTok trả phí. Ngân sách Shopee nếu có thì phải trừ vào cùng trần 28tr.",
+      "ngan_sach_ngay": 933000,
+      "cau_truc": [
+       {
+        "nhom": "N1. Tin nhắn, khách mới (chiến dịch chính)",
+        "tep": "Nữ 28 đến 42 tuổi, TP.HCM và Hà Nội, để rộng, không chồng nhiều sở thích. Loại người đã mua trong 30 ngày. Chạy 3 mẫu quảng cáo. Mùa này Hà Nội se lạnh (giả định cần kiểm chứng): xem số riêng từng nơi, Hà Nội trên 150K/đơn sau 7 ngày thì tách ra chỉ chạy mẫu tay dài, phối lớp hoặc tắt.",
+        "ngan_sach": "Giai đoạn đầu 500K/ngày. Khi thử leadpage: 400K/ngày. Sau thử: tăng theo ngưỡng."
+       },
+       {
+        "nhom": "N2. Tin nhắn, khách đã quan tâm (bám đuổi)",
+        "tep": "Người xem trên 50% video trong 30 ngày, người tương tác Fanpage và Instagram trong 90 ngày, người đã nhắn tin trong 90 ngày nhưng chưa mua (loại theo danh sách số đã mua). Tần suất quá 3 lần trong 7 ngày thì đổi mẫu hoặc giảm tiền.",
+        "ngan_sach": "Giai đoạn đầu 200K/ngày. Khi thử leadpage: 176K/ngày."
+       },
+       {
+        "nhom": "N3. Thử leadpage nhận gợi ý size (14 ngày)",
+        "tep": "Nữ 28 đến 42 tuổi, TP.HCM và Hà Nội, để rộng như N1. Dùng mẫu 1 và mẫu 2, đổi nút thành 'Đăng ký' và dẫn về leadpage. Chỉ bật khi form và mã đo đã thử xong. So giá mỗi đơn với N1, tính cả phiếu giảm 30K nếu khách dùng.",
+        "ngan_sach": "357K/ngày trong 14 ngày (khoảng 5tr). Tổng lúc này là 400K + 176K + 357K = 933K/ngày."
+       },
+       {
+        "nhom": "N4. Tệp tương tự khách đã mua (mở sau 14 ngày thử)",
+        "tep": "Tệp tương tự 1% từ danh sách số điện thoại khách đã mua trong Excel, chỉ dùng số được phép dùng cho tiếp thị. Loại người đã mua. Chỉ mở khi N1 đạt giá đơn từ 100K trở xuống.",
+        "ngan_sach": "Lấy từ phần tiền của N3 sau khi dừng thử, bắt đầu 250K/ngày. Nếu leadpage rẻ hơn N1 thì giữ N3 và để N4 lại sau."
+       }
+      ],
+      "mau_qc": [
+       {
+        "tieu_de": "Set linen đi làm: mát, gọn dáng, có size đến 3XL",
+        "noi_dung": "Sáng vội mà vẫn muốn mặc chỉn chu?\nSet linen Nhật nhà em dáng suông vừa phải, đi làm đi họp đều hợp, giúp tổng thể nhìn gọn hơn.\nGiá 850K, có size đến 3XL, đổi size miễn phí trong 7 ngày.\nChị nhắn em chiều cao, cân nặng, em gợi ý size và mẫu còn hàng nhé.",
+        "hinh": "Video dọc 15 đến 25 giây: cùng một set trên 2 đến 3 người mặc size khác nhau, đứng thẳng, nghiêng, ngồi. Ghi chiều cao, cân nặng, size trên màn hình. Ưu tiên mẫu tay lỡ hoặc tay dài đang đủ size. Không bóp dáng.",
+        "cta": "Gửi tin nhắn"
+       },
+       {
+        "tieu_de": "Đặt linen online, chọn size thế nào cho đúng?",
+        "noi_dung": "Cùng một size mà mỗi shop một kiểu, đặt về dễ chật bắp tay hoặc rộng quá.\nChị gửi em chiều cao, cân nặng và kiểu mặc chị thích (vừa hay thoải mái). Em xem số đo áo rồi chọn size giúp.\nÁo linen Nhật 480K, may kỹ, size đến 3XL. Chưa vừa được đổi size miễn phí trong 7 ngày.",
+        "hinh": "Video 20 giây: nhân viên cầm thước đo áo thật, hiện bảng size, rồi người mặc thử. Kèm ảnh 4:5 bảng size rõ chữ.",
+        "cta": "Gửi tin nhắn"
+       },
+       {
+        "tieu_de": "Linen mặc từ 8 giờ đến 17 giờ nhăn tới đâu?",
+        "noi_dung": "Em nói thật: linen có nếp nhăn tự nhiên.\nNên em quay nguyên một ngày đi làm để chị tự xem trước khi mua: buổi sáng, sau giờ trưa và lúc tan làm.\nÁo linen Nhật 480K, may kỹ, đổi size miễn phí trong 7 ngày.\nChị nhắn em để xem mẫu còn size và cách là nhanh nhé.",
+        "hinh": "Video thật ghép 3 mốc giờ, cùng người, cùng áo, ánh sáng tự nhiên, kèm cận vải và đường may. Chưa quay thì chưa chạy mẫu này, tạm dùng mẫu 1 và 2.",
+        "cta": "Gửi tin nhắn"
+       }
+      ],
+      "nguong": {
+       "tat": "Mốc tin nhắn: một mẫu chi 100K không có tin nào, hoặc chi 300K mà giá tin trên 40K thì tắt. Mốc đơn: chi 430K (khoảng 2 lần mức 213,6K) mà chưa có đơn thì tắt. Nhóm có giá đơn trên 150K trong 3 ngày liền thì giảm 30% tiền và thay mẫu. Trên 213,6K trong 3 ngày liền thì tắt vì đang lỗ. Tỷ lệ chốt dưới 20% thì chưa vội đổ lỗi cho quảng cáo: đọc lại 20 đoạn chat, sửa tốc độ trả lời và cách tư vấn trước.",
+       "giu": "Giá đơn trên 100K đến 150K: giữ nguyên tiền, mỗi tuần thay 1 đến 2 câu mở đầu hoặc ảnh bìa. Giá tin quanh 25K và tỷ lệ chốt từ 25% trở lên là ổn (25K chia 25% bằng 100K/đơn). Không sửa tệp, tiền, mẫu cùng một lúc.",
+       "tang": "Giá đơn từ 100K trở xuống trong 3 ngày liền, nhóm có ít nhất 10 đơn trong 3 ngày đó, còn đủ size và sale trả lời kịp: tăng 20% tiền, 3 ngày sau mới xét tiếp. Giá đơn vượt 120K sau khi tăng thì quay về mức trước. Trần 933K/ngày, khoảng 28tr/tháng. Muốn lên 30tr phải được anh/chị duyệt."
+      },
+      "lich_xem": "Mỗi sáng 9h (15 phút): tiền đã chi, số tin, giá tin, đơn chốt hôm qua, giá đơn thật. Mỗi tối 20h (5 phút): chỉ kiểm tra tin tồn chưa trả lời, mẫu bị từ chối, size hết hàng. 3 ngày đầu của mẫu mới không chỉnh, trừ khi lỗi hoặc chạm mốc tắt về tin nhắn. Thứ Sáu hằng tuần (30 phút): xét theo số 7 ngày, chọn mẫu giữ, mẫu thay, nhóm tăng giảm. Ngày thứ 14: so leadpage với tin nhắn. Vì phiếu giảm có hạn 7 ngày, chốt kết luận cuối ở ngày 21. Giá đơn thật bằng tiền quảng cáo chia đơn giao thành công từ quảng cáo, không lấy riêng số Facebook báo.",
+      "kiem_tra": [
+       "Soát lại chi phí trong bảng tài chính: hòa vốn 191,3tr đang lệch với mức lãi 12tr ở doanh thu 180tr. Chưa khớp thì giữ 700K/ngày, chưa tăng.",
+       "KiotViet hoặc sổ đơn có cột nguồn đơn: quảng cáo nhóm nào, mẫu nào, khách cũ, tự nhiên.",
+       "Phân ca trả lời tin nhắn kể cả buổi tối, có câu trả lời tự động hỏi chiều cao và cân nặng.",
+       "Kịch bản tư vấn có bước xác nhận lại size trước khi gói để giảm giao nhầm.",
+       "Bạn kho xác nhận mẫu chạy quảng cáo còn đủ size, nhất là 2XL và 3XL.",
+       "Không chạy riêng phụ kiện vì bảng tính cho lãi góp chỉ 6,5K/sản phẩm, chỉ bán kèm.",
+       "Soát chính sách quảng cáo Meta: không viết câu ám chỉ cơ thể người xem (kiểu 'chị bụng to'), không ảnh so trước sau về dáng.",
+       "Tiêu đề leadpage 'Sợ mặc linen lộ bụng, thô bắp tay' có nguy cơ bị từ chối. Đổi thành 'Chọn linen công sở gọn dáng, đúng size' trước khi chạy.",
+       "Ảnh và video là người mặc thật, đã xin phép, không làm phẳng vải, không đổi màu.",
+       "Gắn Pixel Meta, thử sự kiện Lead trên điện thoại, form lưu được số và có dòng đồng ý nhận tư vấn.",
+       "Điều kiện đổi size và phí gửi ghi rõ, sale trả lời giống nhau.",
+       "Duyệt mức giảm 30K và cách ghi nhận phiếu vào đơn."
+      ],
+      "cong_su": [
+       {
+        "ten": "Ads Sợi Mộc",
+        "vai_tro": "Theo dõi số quảng cáo và đề xuất tắt, giữ, tăng để anh/chị duyệt.",
+        "viec": "Hằng ngày: lập báo cáo 9h gồm tiền chi, giá tin, đơn, giá đơn từng nhóm và mẫu. Hằng tuần: tổng kết thứ Sáu, đề xuất mẫu mới cần làm.",
+        "huong_dan": "Bối cảnh: Thời Trang Linen bán đồ linen nữ công sở, 1 cửa hàng ở Q.10 TP.HCM, bán qua cửa hàng, Facebook, Zalo, Shopee. Sản phẩm: áo 480K, quần 420K, set 850K, phụ kiện 150K. Khách chính là nữ 28 đến 40 tuổi, nhân viên văn phòng ở TP.HCM và Hà Nội.\n\nMục tiêu: đến tháng thứ 3 đạt khoảng 280 đơn/tháng từ quảng cáo, ngân sách 28tr, giá đơn từ 100K trở xuống. Ngưỡng lỗ là 213,6K/đơn, ROAS hòa vốn 2,4.\n\nQuy trình mỗi sáng: lấy số chi tiêu và tin nhắn từ trình quản lý quảng cáo, lấy đơn thật từ sổ đơn do nhân viên ghi. Tính giá tin và giá đơn từng nhóm, từng mẫu. So với ngưỡng: chi 100K không có tin, hoặc chi 300K mà giá tin trên 40K thì đề xuất tắt; chi 430K không có đơn thì đề xuất tắt; giá đơn trên 150K ba ngày thì giảm 30%; trên 213,6K ba ngày thì tắt; từ 100K trở xuống ba ngày, đủ 10 đơn, còn hàng, trả lời kịp thì tăng 20%.\n\nĐầu ra: tối đa 10 dòng, gồm số chính, 1 đến 3 đề xuất, lý do bằng con số, việc cần anh/chị duyệt. Giọng ngắn gọn, thẳng, xưng em.\n\nKhông được: tự bật, tắt, đổi ngân sách khi chưa được duyệt; chi quá trần; bịa hoặc ước số khi thiếu dữ liệu (phải báo thiếu); kết luận từ số của một ngày ít đơn; đưa thông tin khách hàng ra ngoài."
+       },
+       {
+        "ten": "Content Quảng Cáo Linen",
+        "vai_tro": "Viết mẫu quảng cáo, kịch bản video và brief ảnh theo giọng thương hiệu.",
+        "viec": "Hằng ngày: sửa bài theo góp ý, soạn câu mở đầu mới cho mẫu đang yếu. Hằng tuần: 2 mẫu quảng cáo mới, 3 kịch bản video, danh sách cảnh quay cho nhân viên.",
+        "huong_dan": "Bối cảnh: Thời Trang Linen bán 3 năm, vải linen Nhật, may kỹ, size đến 3XL, đổi size miễn phí 7 ngày. Giá: áo 480K, quần 420K, set 850K, phụ kiện 150K.\n\nKhách hàng: nữ công sở 28 đến 40 tuổi. Điều họ lo (giả định cần kiểm chứng): che dáng mà vẫn lịch sự, sai size, vải nhăn, trời nóng bí, giặt giữ cầu kỳ. Câu hay hỏi: vải có nhăn không, có size lớn không, giặt máy được không.\n\nGiọng văn: như chị đồng nghiệp rành đồ, nhẹ nhàng, thật thà. Xưng shop hoặc em, gọi khách là chị. Câu ngắn, mở bằng tình huống thật, kết bằng một lời mời duy nhất.\n\nQuy trình: nhận câu hỏi của khách và danh sách hàng còn size, chọn một nỗi lo cho mỗi mẫu, viết 3 câu mở đầu, thân bài, lời mời, gợi ý hình. Màu: kem #F4EEE2, xanh rêu #4F6352, nâu than #33302B, cam đất #A9532F cho giá và nút. Font Lora và Be Vietnam Pro.\n\nTiêu chuẩn: có giá, size, thông tin kiểm chứng được; video 9:16, ảnh 4:5; chữ trên ảnh bìa tối đa khoảng 8 từ. Mùa cuối năm ưu tiên tay dài, phối lớp.\n\nKhông được: hứa không nhăn, không co, không phai, che hết khuyết điểm; dùng từ chê cơ thể hay ám chỉ cơ thể người đọc; tạo khan hiếm giả, giá gốc ảo; nêu tên đối thủ; bịa phản hồi khách; tự đăng khi chưa duyệt."
+       },
+       {
+        "ten": "Trực Inbox Linen",
+        "vai_tro": "Trả lời nhanh tin nhắn từ quảng cáo, hỏi số đo và chuyển sale chốt.",
+        "viec": "Hằng ngày: trả lời câu hỏi thường gặp, nhất là buổi tối, ghi nguồn khách và số đo, chuyển sale. Hằng tuần: tổng hợp 5 câu hỏi nhiều nhất và lý do khách chưa mua.",
+        "huong_dan": "Bối cảnh: shop Thời Trang Linen, cửa hàng ở Q.10 TP.HCM, bán đồ linen nữ công sở. Áo 480K, quần 420K, set 850K, phụ kiện 150K. Size đến 3XL tùy mẫu còn hàng. Đổi size miễn phí trong 7 ngày.\n\nGiọng văn: xưng em, gọi khách là chị. Nhẹ nhàng, ngắn, mỗi tin một ý, không làm khách tự ti về dáng.\n\nQuy trình: chào và hỏi khách thích mẫu nào; hỏi chiều cao, cân nặng, kiểu mặc vừa hay thoải mái; đối chiếu bảng size thật của đúng mẫu; gợi ý 1 size và tối đa 3 mẫu còn hàng; gợi ý phối thành bộ khi hợp; xin số điện thoại hoặc Zalo khi khách muốn đặt hoặc cần tư vấn tiếp; chuyển sale xác nhận lại size trước khi gói. Khách chưa mua thì nhắc lại một lần trong ngày hôm sau, đúng quy định nhắn tin của nền tảng.\n\nCâu mẫu về vải: linen có nếp nhăn tự nhiên, em gửi chị cách là nhanh. Về giặt: chỉ trả lời theo kết quả shop đã thử thật.\n\nĐầu ra mỗi khách: tên, mẫu hỏi, số đo, size gợi ý, nguồn quảng cáo, tình trạng.\n\nKhông được: đoán tồn kho hay số đo; hứa không nhăn, không co; tự giảm giá hoặc đổi chính sách; tranh cãi với khách. Khiếu nại, đổi trả khó, yêu cầu giảm thêm thì chuyển người thật ngay."
+       }
+      ]
      }
     }
    },
@@ -2699,6 +3839,590 @@
        "pt0": 81.0,
        "ly_do": "cpa 150K là số thật của spa. Giả định giữ được mức này khi tăng ngân sách, quá 200K thì dừng tăng (mức tối đa trước khi lỗ là 244,8K). pt0 81% tính trên tổng 681 lượt, gồm cả khách quay lại, giới thiệu và đi ngang qua, không chỉ khách từ video. Phần trả phí còn 19%, khoảng 129 lượt x 150K = khoảng 19,4tr, nằm trong ngân sách 20tr. Giả định quảng cáo đo theo khách mới. view_don 174 là số bình quân đã quy đổi, KHÔNG có nghĩa cứ 174 view là ra 1 khách mới. Cách tính: cần thêm 81 lượt, giả định quảng cáo tăng thêm 33, còn 48 lượt từ nội dung. Giả định 2.000 view ra 1 lượt, tức 96.000 view/tháng, c…"
       }
+     },
+     "c6": {
+      "mau": [
+       {
+        "ten": "Xanh lá xô thơm",
+        "hex": "#5F7A61",
+        "dung": "Màu chính: logo, mảng tiêu đề, bìa video. Gợi cảm giác sạch, dịu, dưỡng sinh. Chữ trên nền này dùng màu trắng."
+       },
+       {
+        "ten": "Kem sữa",
+        "hex": "#F7F1E8",
+        "dung": "Nền bài ảnh, bảng giá, story. Chiếm phần lớn diện tích để thiết kế thoáng và sạch."
+       },
+       {
+        "ten": "Hồng đất",
+        "hex": "#EBD3C8",
+        "dung": "Mảng phụ, khung trích lời khách, bài cho tuyến thư giãn và khung sáng."
+       },
+       {
+        "ten": "Cam gạch trầm",
+        "hex": "#A85A44",
+        "dung": "Nút kêu gọi đặt lịch, từ khóa cần nhấn. Dùng ít, mỗi ảnh một điểm. Chữ trên nền này dùng màu trắng."
+       },
+       {
+        "ten": "Xanh rêu đậm",
+        "hex": "#2F3A32",
+        "dung": "Chữ nội dung và tiêu đề trên nền kem hoặc hồng đất, dễ đọc trên điện thoại."
+       },
+       {
+        "ten": "Vàng đồng nhạt",
+        "hex": "#C2A36B",
+        "dung": "Đường viền, biểu tượng nhỏ, ấn phẩm liệu trình trẻ hóa. Không dùng làm màu chữ trên nền sáng."
+       }
+      ],
+      "font": {
+       "tieu_de": "Lora (SemiBold)",
+       "noi_dung": "Be Vietnam Pro (Regular, Bold)",
+       "ly_do": "Cả hai có trên Google Fonts và hỗ trợ tiếng Việt. Lora mềm mại, hợp ngành chăm sóc da. Be Vietnam Pro rõ dấu, dễ đọc trên màn hình nhỏ, dùng cho phụ đề video, bảng giá và nội dung. Kiểm tra trong Canva trước khi chốt mẫu, mỗi ảnh chỉ dùng 2 font này."
+      },
+      "phong_cach_anh": [
+       "Chụp thật tại spa: phòng, giường, tay kỹ thuật viên, dụng cụ. Không dùng ảnh mạng hoặc ảnh AI giả làm khách, làm da hay làm kết quả.",
+       "Ưu tiên ánh sáng tự nhiên hoặc đèn dịu, tông ấm vừa. Không dùng filter làm mịn da hay đổi màu da.",
+       "Mỗi ảnh một ý, chữ tối đa khoảng 10 từ trên ảnh, chừa nhiều khoảng trống, logo đặt cố định một góc.",
+       "Chỉ đăng mặt hoặc da khách khi khách đã đồng ý bằng tin nhắn hoặc giấy. Khách đổi ý thì gỡ.",
+       "Ảnh theo dõi da qua các buổi phải cùng góc, cùng ánh sáng, cùng khoảng cách, ghi rõ số buổi và thời gian, kèm câu kết quả tùy tình trạng da mỗi người.",
+       "Không đưa ảnh trước sau, ảnh cận mụn hay nặn mụn vào quảng cáo trả phí vì dễ bị Facebook từ chối. Quảng cáo dùng ảnh phòng, thao tác và kỹ thuật viên."
+      ],
+      "giong_van": {
+       "tinh_cach": "Như một chị kỹ thuật viên lâu năm: nhẹ nhàng, nói thật, giải thích dễ hiểu, không thúc ép. Gọi khách là chị, xưng Hồng Ngọc hoặc em.",
+       "nen": [
+        "Trả lời thẳng câu khách hay hỏi: mấy buổi thì thấy, có đau không, có bị ép mua gói không",
+        "Nói rõ giá và một buổi gồm những gì",
+        "Nói thật rằng kết quả tùy tình trạng da, có trường hợp chưa nên làm",
+        "Câu ngắn, từ đời thường, giải thích ngay nếu dùng từ chuyên môn",
+        "Mời nhẹ: nhắn Zalo để hỏi hoặc giữ giờ"
+       ],
+       "khong_nen": [
+        "Hứa khỏi hẳn, hết mụn vĩnh viễn, trẻ ra bao nhiêu tuổi, cam kết 100%",
+        "Chê da khách, dọa lão hóa, chê đối thủ",
+        "Giục giả kiểu chỉ còn hôm nay, còn 2 suất khi không đúng sự thật",
+        "Viết quảng cáo chỉ thẳng khuyết điểm người xem, ví dụ: Mặt chị đầy mụn?",
+        "Dùng từ như bác sĩ, điều trị bệnh nếu spa không có giấy phép phù hợp",
+        "Bịa lời khách, đánh giá hoặc số liệu"
+       ],
+       "vi_du": "Làm mấy buổi thì thấy da đỡ mụn? Em xin nói thật: còn tùy tình trạng da của chị. Hồng Ngọc xem da trước, nói rõ nên làm gì, giá bao nhiêu. Chị làm lẻ vẫn được chăm kỹ như thường, không ép mua gói. Một buổi chăm sóc da mụn chuyên sâu 650K. Chị nhắn Zalo cho em, kể sơ tình trạng da và giờ chị rảnh nhé."
+      },
+      "quy_trinh_content": [
+       {
+        "buoc": "1. Gom câu hỏi và chuyện thật trong tuần",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Lễ tân ghi câu khách hỏi, lời khen chê từ Zalo, Fanpage, Google Maps. Bỏ tên và số điện thoại trước khi đưa cho AI."
+       },
+       {
+        "buoc": "2. Lập lịch tuần theo 4 tuyến",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "4 bài Fanpage, 8 Reels, 2 bài Google Maps. Tuyến: da mụn, nói thật không ép gói, một giờ cho riêng mình, sáng thảnh thơi. Tin ưu đãi Zalo 2 đến 4 lần mỗi tháng."
+       },
+       {
+        "buoc": "3. Viết caption và thiết kế ảnh cho cả tuần",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Làm một lượt, theo đúng màu, font, giọng văn. Chỗ thiếu thông tin để trong ngoặc vuông, không tự đoán."
+       },
+       {
+        "buoc": "4. Duyệt chuyên môn và lời hứa",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Khoảng 45 phút mỗi tuần. Soát giá, cách làm, ưu đãi, câu hứa kết quả, sự đồng ý của khách."
+       },
+       {
+        "buoc": "5. Lên lịch đăng",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Lễ tân hẹn giờ một lần cho cả tuần. Giờ đăng thử trưa và tối, sau 4 tuần chỉnh theo số đo."
+       },
+       {
+        "buoc": "6. Trả lời bình luận, tin nhắn và đặt lịch",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Hỏi khách biết spa từ đâu và ghi vào phần mềm spa. Câu hỏi về da khó thì chuyển kỹ thuật viên."
+       },
+       {
+        "buoc": "7. Tổng kết tuần",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Lễ tân nhập số xem, tin nhắn, lịch đặt, khách đến, lượt đặt buổi sáng. AI tóm tắt và đề xuất bài nên làm thêm, bài nên bỏ."
+       },
+       {
+        "buoc": "8. Chốt hướng tuần sau",
+        "ai_lam": "Chủ",
+        "ghi_chu": "15 phút. Ưu tiên nội dung ra tin nhắn và khách đến, không chỉ nhìn lượt xem."
+       }
+      ],
+      "quy_trinh_video": [
+       {
+        "buoc": "1. Viết 8 kịch bản cho tuần",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Mỗi kịch bản có câu mở 3 giây, lời nói ngắn, danh sách cảnh cần quay."
+       },
+       {
+        "buoc": "2. Duyệt kịch bản",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Khoảng 30 phút. Sửa cho đúng cách làm thật của spa."
+       },
+       {
+        "buoc": "3. Xin phép người xuất hiện",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Khách đồng ý trước khi bấm máy. Kỹ thuật viên cũng đồng ý. Không quay lọt khách khác."
+       },
+       {
+        "buoc": "4. Quay gộp 1 buổi sáng vắng khách",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Khoảng 2 giờ, dùng điện thoại quay dọc 9:16, lau ống kính, thu tiếng gần. Chủ kèm 2 tuần đầu rồi giao cho lễ tân và 1 kỹ thuật viên thích lên hình."
+       },
+       {
+        "buoc": "5. Dựng, chèn phụ đề, làm bìa",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Theo brief edit. Nhân viên tải đủ cảnh vào một thư mục chung, đặt tên theo số kịch bản. Phần nào công cụ chưa tự dựng được thì lễ tân ghép theo hướng dẫn."
+       },
+       {
+        "buoc": "6. Duyệt video",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Khoảng 30 phút. Kiểm tra phụ đề đúng dấu, không hứa quá, không lộ thông tin khách."
+       },
+       {
+        "buoc": "7. Đăng Reels và TikTok",
+        "ai_lam": "Nhân viên",
+        "ghi_chu": "Cùng video cho cả hai kênh, dùng bản gốc không dính logo nền tảng khác. Tuần đầu có thể làm 3 video, quen tay rồi tăng lên 8."
+       },
+       {
+        "buoc": "8. Đo và chọn video chạy quảng cáo",
+        "ai_lam": "Cộng sự AI",
+        "ghi_chu": "Sau 7 ngày xem tỷ lệ giữ chân, tin nhắn, lịch đặt. Đề xuất 1 đến 2 video."
+       },
+       {
+        "buoc": "9. Quyết định chạy quảng cáo",
+        "ai_lam": "Chủ",
+        "ghi_chu": "Ưu tiên chăm sóc da và da mụn. Quá 200K cho 1 khách mới thì dừng tăng ngân sách, mức tối đa trước khi lỗ là 244,8K."
+       }
+      ],
+      "brief_edit": "Định dạng dọc 9:16, 1080x1920. Thời lượng: video hỏi đáp 20 đến 35 giây, video thư giãn 15 đến 25 giây, video quảng cáo 15 đến 30 giây. Mở đầu: 3 giây đầu có câu hỏi hoặc thao tác thật, kèm chữ lớn, không chèn đoạn giới thiệu logo. Nhịp: đổi cảnh mỗi 2 đến 4 giây với video hỏi đáp, cắt bỏ đoạn ngập ngừng. Video thư giãn để cảnh dài hơn, giữ tiếng nước và tiếng thao tác thật. Chữ: phụ đề toàn bộ lời nói bằng Be Vietnam Pro, tiêu đề bằng Lora, mỗi lần tối đa 2 dòng, đặt trong vùng giữa để không bị nút che, soát đúng dấu. Màu chữ trắng trên nền xanh #5F7A61 hoặc chữ #2F3A32 trên nền kem #F7F1E8, nhấn bằng #A85A44. Nhạc: nhẹ, không lời, lấy từ thư viện được phép dùng thương mại, âm lượng thấp hơn giọng nói rõ rệt. Màu hình: chỉnh sáng và cân trắng nhẹ, không làm mịn da, không đổi màu da, không chỉnh để kết quả trông đẹp hơn thật. Kết: 3 giây cuối có tên Spa Hồng Ngọc, Biên Hòa và một lời mời duy nhất: nhắn Zalo đặt lịch. Giao file: bản video, ảnh bìa, caption kèm theo, đặt tên theo ngày và tuyến nội dung.",
+      "y_tuong_video_qc": [
+       {
+        "hook": "Đi spa mà cứ sợ bị ép mua gói?",
+        "noi_dung": "Kỹ thuật viên lâu năm nói thật: spa xem da, nói rõ nên làm gì và giá bao nhiêu. Chăm sóc da cơ bản 350K, làm lẻ vẫn được chăm kỹ. Quay phòng và thao tác thật. Chỉ chạy khi cả đội đã thống nhất làm đúng cam kết này.",
+        "cta": "Nhắn Zalo hỏi lịch và giá"
+       },
+       {
+        "hook": "Làm mấy buổi thì thấy da đỡ mụn?",
+        "noi_dung": "Kỹ thuật viên trả lời: tùy tình trạng da, cần xem da trước. Cho thấy các bước thật của một buổi chuyên sâu 650K, nói rõ cảm giác khi lấy mụn. Không hứa kết quả, không quay cận mụn.",
+        "cta": "Nhắn tin để hẹn giờ xem da"
+       },
+       {
+        "hook": "Một buổi chăm da 350K gồm những gì?",
+        "noi_dung": "Đi lần lượt từng bước bằng cảnh tay kỹ thuật viên và dụng cụ, chữ ghi tên bước. Kết bằng cảnh phòng sạch, yên tĩnh và đánh giá 4,8 sao từ 210 lượt trên Google Maps (cập nhật số trước khi đăng).",
+        "cta": "Đặt lịch qua Zalo"
+       },
+       {
+        "hook": "Sáng nay chị có một giờ cho riêng mình không?",
+        "noi_dung": "Cảnh đưa con đi học xong, ghé spa, nằm thư giãn và chăm da. Nhắm khách rảnh sáng ngày thường. Ưu đãi nếu có ghi [quà khung sáng] sau khi chủ spa chốt.",
+        "cta": "Nhắn Zalo giữ giờ sáng"
+       }
+      ],
+      "cong_su": [
+       {
+        "ten": "Content Hồng Ngọc",
+        "vai_tro": "Lập lịch và viết bài cho Fanpage, Google Maps, Zalo",
+        "viec": "Hằng tuần: lịch nội dung, 4 bài Fanpage, 2 bài Google Maps, caption cho 8 video, tổng kết số liệu. Hằng ngày: gợi ý câu trả lời bình luận và đánh giá. Hằng tháng: 2 đến 4 tin ưu đãi Zalo.",
+        "huong_dan": "Bạn là cộng sự viết nội dung của Spa Hồng Ngọc, Biên Hòa. Spa hoạt động 4 năm, 6 giường, làm chăm sóc da và gội đầu dưỡng sinh. Giá: gội 150K, chăm sóc da cơ bản 350K, trị mụn chuyên sâu 650K, liệu trình trẻ hóa 10 buổi 12 triệu. Điểm khác biệt: kỹ thuật viên lâu năm, làm kỹ, không ép mua gói, phòng sạch. Khách chính là nữ 25 đến 45 tuổi trong bán kính 5km: nhân viên văn phòng, chủ shop, mẹ bỉm. Họ lo mụn tái lại, sợ đau, sợ bị ép mua, không biết bao lâu mới thấy kết quả. Mục tiêu: kéo khách làm da, giữ khách cũ, lấp giường sáng ngày thường.\n\nGiọng văn: nhẹ nhàng, nói thật, câu ngắn. Gọi khách là chị, xưng Hồng Ngọc hoặc em. Bốn tuyến: da mụn hiểu đúng trước khi làm; nói thật không ép gói; một giờ cho riêng mình; sáng thảnh thơi ngày thường.\n\nQuy trình: đọc câu khách hỏi trong tuần, lập lịch, viết bài, gửi chủ spa duyệt, chỉ bàn giao đăng sau khi được duyệt. Mỗi bài có một câu mở rõ, một ý chính, một lời mời duy nhất, thường là nhắn Zalo. Tin Zalo ngắn, tuân thủ quy định và hạn mức gửi tin.\n\nKhông được: hứa khỏi hẳn hay cam kết kết quả; dùng từ ngữ như khám chữa bệnh; bịa lời khách, đánh giá, số liệu, ưu đãi; viết quảng cáo chỉ thẳng khuyết điểm người xem; chê đối thủ; tạo khan hiếm giả; đưa tên, số điện thoại, tình trạng da của khách khi chưa được phép. Thiếu thông tin thì để trong ngoặc vuông và hỏi lại. Câu hỏi về kích ứng, mang thai, cho con bú, da viêm nặng thì chuyển người có chuyên môn, không tự tư vấn."
+       },
+       {
+        "ten": "Thiết kế Hồng Ngọc",
+        "vai_tro": "Thiết kế ảnh bài đăng, bảng giá, bìa video đúng nhận diện",
+        "viec": "Hằng tuần: ảnh cho 4 bài Fanpage, 2 ảnh Google Maps, 8 bìa video. Khi cần: ảnh tin Zalo, bảng giá, bảng mã QR xin đánh giá tại quầy.",
+        "huong_dan": "Bạn là cộng sự thiết kế của Spa Hồng Ngọc, Biên Hòa, chuyên chăm sóc da và gội đầu dưỡng sinh. Khách chính là nữ 25 đến 45 tuổi, xem chủ yếu trên điện thoại. Hình ảnh cần cho cảm giác sạch, dịu, tin cậy, không phô trương.\n\nMàu: xanh xô thơm #5F7A61 là màu chính; nền kem #F7F1E8; hồng đất #EBD3C8 cho mảng phụ; cam gạch #A85A44 chỉ cho lời mời và điểm nhấn; chữ xanh rêu #2F3A32; vàng đồng #C2A36B cho đường viền. Font: Lora cho tiêu đề, Be Vietnam Pro cho nội dung.\n\nTiêu chuẩn: bài Fanpage khổ 4:5, bìa video 9:16. Mỗi ảnh một ý, khoảng 10 từ trở xuống (trừ bảng giá), nhiều khoảng trống, logo cố định một góc, chữ đủ lớn để đọc trên điện thoại, đúng dấu tiếng Việt. Dùng ảnh thật chụp tại spa.\n\nQuy trình: nhận lịch và caption, chọn ảnh trong thư mục chung, làm mẫu, gửi chủ spa duyệt, xuất file đặt tên theo ngày và tuyến. Tạo sẵn vài mẫu cố định cho hỏi đáp, bảng giá, khung sáng, đánh giá khách để làm nhanh.\n\nKhông được: dùng ảnh AI hoặc ảnh mạng giả làm khách hay kết quả; làm mịn, tẩy mụn, đổi màu da; ghép trước sau khác góc hoặc ánh sáng; đăng mặt khách chưa đồng ý; dùng ảnh trước sau hay cận mụn cho quảng cáo; tự thêm giá, giảm giá, quà tặng chưa được chủ spa chốt; đổi màu hoặc font ngoài bộ nhận diện. Ảnh theo dõi da phải ghi số buổi và câu kết quả tùy tình trạng mỗi người. Thiếu ảnh thì ghi rõ cần chụp cảnh gì."
+       },
+       {
+        "ten": "Video Hồng Ngọc",
+        "vai_tro": "Viết kịch bản, dựng video ngắn và đề xuất video quảng cáo",
+        "viec": "Hằng tuần: 8 kịch bản và danh sách cảnh quay, dựng và chèn phụ đề, làm bản quảng cáo 15 đến 30 giây, xem số liệu và chọn 1 đến 2 video đáng chạy.",
+        "huong_dan": "Bạn là cộng sự kịch bản và dựng video của Spa Hồng Ngọc, Biên Hòa. Spa chưa từng làm video, người quay là lễ tân và kỹ thuật viên dùng điện thoại, thời gian ít. Kịch bản phải dễ quay, quay gộp trong một buổi sáng vắng khách.\n\nKhách xem là nữ 25 đến 45 tuổi quanh spa. Họ hay hỏi: làm mấy buổi thì thấy, có đau không, có bị ép mua gói không. Điểm mạnh cần cho thấy: tay nghề lâu năm, làm kỹ, nói thật, phòng sạch, thư giãn. Dịch vụ ưu tiên kéo khách mới: chăm sóc da 350K và trị mụn chuyên sâu 650K. Gội đầu 150K dùng cho nội dung thư giãn, không chạy quảng cáo riêng.\n\nMỗi kịch bản gồm: câu mở 3 giây, lời thoại bằng văn nói, câu ngắn, tối đa 5 cảnh quay kèm góc máy, chữ trên màn hình, một lời mời cuối. Video 15 đến 35 giây, dọc 9:16, phụ đề đầy đủ, font Be Vietnam Pro và Lora, màu theo bộ nhận diện, nhạc nhẹ được phép dùng thương mại.\n\nQuy trình: đề xuất kịch bản, chủ spa duyệt, nhân viên quay, bạn dựng, chủ spa duyệt bản cuối, lễ tân đăng Reels và TikTok. Sau 7 ngày xem tỷ lệ giữ chân, tin nhắn, lịch đặt rồi đề xuất cải tiến.\n\nKhông được: hứa kết quả; dựng làm sai lệch da; tạo khách giả hay giọng AI giả lời khách; dùng cảnh khách chưa đồng ý; dùng cảnh cận mụn, nặn mụn, trước sau trong quảng cáo; tự bịa ưu đãi hoặc số liệu; đề xuất tăng ngân sách khi chưa biết quảng cáo ra bao nhiêu khách. Nếu cảnh quay thiếu sáng hoặc ồn, nói rõ và yêu cầu quay lại."
+       }
+      ]
+     },
+     "c7": {
+      "kieu": "qua",
+      "vi_sao": "Em chọn tặng quà đổi thông tin, chưa bán thẳng. Khách còn ngại ba điều: không biết mấy buổi mới thấy, sợ đau, sợ bị ép mua gói. Người chưa từng đến khó trả tiền ngay trên trang, nhất là liệu trình lớn. Một buổi xem da giúp họ gặp kỹ thuật viên, thấy phòng sạch, nghe giá rõ ràng rồi mới quyết. Quà này cũng dùng để kéo khách vào buổi sáng ngày thường đang trống giường. Phễu cần thêm khoảng 81 lượt/tháng (681 trừ khoảng 600), nên trang phải đo tới khách đến thật, không dừng ở số điện thoại. Chị đang chạy quảng cáo tin nhắn với khoảng 150K ra 1 khách mới, vì vậy chỉ nên thử trang bằng một phần ngân sách (giả định 5tr trong 2 tuần, nằm trong mức 20tr/tháng) rồi so hai cách.",
+      "qua": "Buổi xem da và tư vấn lộ trình riêng khoảng 20 phút, miễn phí cho khách mới, vào buổi sáng thứ Hai đến thứ Sáu [chị chốt khung giờ]. Khách được biết tình trạng da nhìn thấy được, nên làm gì, chưa nên làm gì, giá từng buổi. Không mua gì cũng được. Thời lượng 20 phút là đề xuất, chị xác nhận kỹ thuật viên làm được rồi mới đăng. Khách chỉ quan tâm gội đầu thì đặt lịch giá thường 150K, không tặng thêm để giữ lãi.",
+      "tieu_de": "Mụn đỡ ít bữa rồi lại nổi? Xem da trước, nghe nói thật rồi hãy quyết",
+      "phu_de": "Spa Hồng Ngọc ở Biên Hòa tặng chị buổi xem da và tư vấn lộ trình, vào buổi sáng ngày thường. Biết rõ nên làm gì, giá bao nhiêu. Không ép mua gói.",
+      "khoi": [
+       {
+        "ten": "1. Đầu trang",
+        "noi_dung": "Tiêu đề, phụ đề, nút Giữ lịch xem da miễn phí. Ảnh thật phòng spa và tay kỹ thuật viên. Dòng tin cậy: 4 năm hoạt động. 4,8 sao với 210 đánh giá trên Google Maps."
+       },
+       {
+        "ten": "2. Chị có đang gặp chuyện này?",
+        "noi_dung": "Đã làm vài nơi, đỡ được ít bữa lại nổi.\nMuốn làm mà không biết bao nhiêu buổi mới thấy.\nSợ đau, sợ da đỏ rát.\nNgại vào spa rồi bị mời mua gói hoài."
+       },
+       {
+        "ten": "3. Trong buổi xem da, chị nhận được gì",
+        "noi_dung": "Kỹ thuật viên xem da và hỏi thói quen chăm da của chị.\nNói rõ nên làm gì, trường hợp nào chưa nên làm.\nBáo giá từng buổi trước khi chị quyết.\nĐây là tư vấn chăm sóc da, không thay cho khám da liễu. Da viêm nặng, em sẽ khuyên chị đi bác sĩ."
+       },
+       {
+        "ten": "4. Vì sao chọn Hồng Ngọc",
+        "noi_dung": "Kỹ thuật viên lâu năm, làm kỹ.\nPhòng sạch, thư giãn.\nChị làm lẻ vẫn được chăm kỹ, không ép mua gói."
+       },
+       {
+        "ten": "5. Bảng giá rõ ràng",
+        "noi_dung": "Chăm sóc da cơ bản: 350K một buổi.\nTrị mụn chuyên sâu: 650K một buổi.\nGội đầu dưỡng sinh: 150K.\nLiệu trình trẻ hóa 10 buổi: 12tr.\nBuổi xem da: miễn phí. Chị chỉ trả tiền khi đồng ý làm dịch vụ."
+       },
+       {
+        "ten": "6. Khách nói gì",
+        "noi_dung": "[Dán 3 đánh giá thật từ Google Maps, giữ nguyên lời, che tên nếu khách chưa đồng ý]. Nếu dùng trang này để chạy quảng cáo thì không đưa ảnh trước sau, ảnh cận mụn."
+       },
+       {
+        "ten": "7. Câu chị hay hỏi",
+        "noi_dung": "Làm mấy buổi thì thấy? Còn tùy tình trạng da. Em xem da rồi nói rõ, không hứa trước.\nCó đau không? Lấy mụn có thể hơi đau, mức độ tùy da và vị trí. Chị thấy khó chịu cứ báo để kỹ thuật viên điều chỉnh.\nCó bị ép mua gói không? Không. Chị làm lẻ được.\nĐang mang thai hoặc cho con bú, da nhạy cảm? Chị báo trước để em xem có phù hợp không."
+       },
+       {
+        "ten": "8. Đăng ký và địa chỉ",
+        "noi_dung": "Chọn buổi sáng chị rảnh, em nhắn Zalo xác nhận lịch.\nSpa Hồng Ngọc, [địa chỉ], Biên Hòa. [Số Zalo]. [Link Google Maps].\nThông tin của chị chỉ dùng để xác nhận lịch và chăm sóc. Chị muốn dừng nhận tin cứ báo em."
+       }
+      ],
+      "form": [
+       "Họ tên",
+       "Số điện thoại có Zalo",
+       "Chị quan tâm: mụn, chăm sóc da, trẻ hóa, gội đầu thư giãn",
+       "Buổi sáng chị muốn đến",
+       "Ô đồng ý cho spa liên hệ qua Zalo hoặc điện thoại"
+      ],
+      "cta": "Giữ lịch xem da miễn phí",
+      "chi_so": "Mục tiêu thử ban đầu (giả định, chưa phải số thật của spa): 10% đến 15% người vào trang để lại thông tin, 60% người đăng ký chốt được lịch, 70% người có lịch đến thật. Như vậy khoảng 42% người đăng ký sẽ đến (60% x 70%). Muốn giữ 150K cho 1 khách đến thì mỗi đăng ký không quá khoảng 63K (150K x 42%). Quá 200K cho 1 khách đến thì dừng tăng ngân sách. Mức 244,8K là trần trước khi lỗ, tính theo lãi góp trung bình. Cách đo: gắn Meta Pixel đếm lượt vào trang và lượt gửi form, dùng link riêng cho quảng cáo, Fanpage, Zalo, Google Maps. Lễ tân ghi mỗi tuần: số đăng ký, số đặt lịch, số đến, số làm dịch vụ có trả tiền, doanh thu, số lượt vào buổi sáng. Sau 2 tuần so chi phí 1 khách đến với quảng cáo tin nhắn đang chạy, cách nào rẻ và ra doanh thu hơn thì dồn tiền vào đó.",
+      "sau_khi_dang_ky": "Ngay khi gửi form: trang cảm ơn báo giờ spa sẽ liên hệ và có nút mở Zalo. Trong 15 phút giờ làm việc: lễ tân nhắn xác nhận lịch, gửi địa chỉ, dặn khách báo trước nếu đang mang thai, cho con bú hoặc da đang kích ứng. Tối hôm trước: nhắc lịch. Sau buổi xem da: gửi tóm tắt lời khuyên và giá, không thúc mua. Ngày 3: hỏi thăm, trả lời thắc mắc. Ai làm dịch vụ rồi thì ngày hôm sau hỏi tình trạng da và hẹn lịch kế tiếp. Ai chưa đến thì nhắn mời đổi lịch một lần, ngày 7 gửi một mẹo chăm da, sau đó không nhắn dồn. TISA AGENT soạn sẵn tin, lễ tân duyệt và gửi, theo quy định gửi tin của Zalo. Việc làm ngay: chị chốt khung giờ sáng, số suất mỗi ngày và tên kỹ thuật viên phụ trách xem da trước khi dựng trang."
+     },
+     "c7_html": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Spa Hồng Ngọc Biên Hòa | Giữ lịch xem da miễn phí</title>\n<meta name=\"description\" content=\"Spa Hồng Ngọc ở Biên Hòa tặng chị buổi xem da và tư vấn lộ trình vào buổi sáng ngày thường. Giá rõ ràng, không ép mua gói.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Lora:wght@600&display=swap\" rel=\"stylesheet\">\n<style>\n:root{--xanh:#5F7A61;--kem:#F7F1E8;--hong:#EBD3C8;--cam:#A85A44;--reu:#2F3A32;--vang:#C2A36B}\n*{box-sizing:border-box;margin:0;padding:0}\nhtml{scroll-behavior:smooth}\nbody{font-family:'Be Vietnam Pro',sans-serif;background:var(--kem);color:var(--reu);line-height:1.65;font-size:16px;padding-bottom:84px}\nh1,h2,h3{font-family:'Lora',serif;font-weight:600;line-height:1.35}\nh1{font-size:29px;margin-bottom:14px}\nh2{font-size:23px;margin-bottom:18px;text-align:center}\nh2:after{content:\"\";display:block;width:48px;height:3px;background:var(--vang);margin:10px auto 0}\nh3{font-size:17px}\nsection,header,footer{padding:40px 20px}\n.wrap{max-width:680px;margin:0 auto}\n.hero{background:var(--xanh);color:#fff;text-align:center;padding-top:24px}\n.logo{font-family:'Lora',serif;font-size:19px;margin-bottom:22px;border-bottom:1px solid var(--vang);display:inline-block;padding-bottom:5px}\n.hero p{margin-bottom:22px}\n.btn{display:block;width:100%;max-width:420px;margin:0 auto;background:var(--cam);color:#fff;text-align:center;text-decoration:none;font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:18px;padding:17px 20px;border:0;border-radius:40px;cursor:pointer}\n.hero .btn{border:2px solid var(--kem)}\n.anh{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 20px}\n.anh div{background:var(--hong);color:var(--reu);border-radius:16px;padding:26px 8px;font-size:14px}\n.anh span{display:block;font-size:40px;margin-bottom:6px}\n.tin{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:14px}\n.tin div{border:1px solid var(--vang);border-radius:30px;padding:7px 14px}\n.hong{background:var(--hong)}\n.trang{background:#fff}\nul{list-style:none}\n.ds li{background:var(--kem);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px}\n.hong .ds li,.trang .ds li{border-left:4px solid var(--vang)}\n.note{font-size:14px;margin-top:14px;text-align:center}\n.the{display:grid;gap:12px}\n.the div{background:#fff;border-radius:16px;padding:20px;text-align:center;border-top:3px solid var(--vang)}\n.the span{display:block;font-size:34px;margin-bottom:6px}\n.gia li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--vang)}\n.gia b{white-space:nowrap}\n.free{background:var(--xanh);color:#fff;border-radius:14px;padding:16px;margin:18px 0;text-align:center}\n.trich{background:var(--hong);border-radius:16px;padding:20px;margin-bottom:12px;font-style:italic}\ndetails{background:#fff;border-radius:14px;padding:15px 16px;margin-bottom:10px}\nsummary{font-weight:700;cursor:pointer}\ndetails p{margin-top:10px}\nform{background:#fff;color:var(--reu);border-radius:20px;padding:22px 18px;margin-top:20px}\nlabel.nhan,legend{display:block;font-weight:700;margin-bottom:6px}\ninput[type=text],input[type=tel],select{width:100%;font:inherit;color:var(--reu);background:var(--kem);border:1px solid var(--xanh);border-radius:12px;padding:14px;margin-bottom:16px}\nfieldset{border:0;margin-bottom:16px}\n.chon{display:flex;align-items:center;gap:10px;padding:8px 0}\ninput[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--xanh)}\n.dongy{align-items:flex-start;font-size:14px;margin-bottom:16px}\n.dk{background:var(--xanh);color:#fff}\n.dc{margin-top:24px;text-align:center}\n.dc a{color:#fff}\nfooter{background:var(--reu);color:#fff;font-size:14px;text-align:center}\n.dinh{position:fixed;left:0;right:0;bottom:0;background:var(--kem);padding:10px 16px;border-top:1px solid var(--vang)}\n.dinh .btn{padding:14px}\n@media(min-width:640px){\nh1{font-size:40px}\nh2{font-size:28px}\n.the{grid-template-columns:repeat(3,1fr)}\nbody{padding-bottom:0}\n.dinh{display:none}\n}\n</style>\n</head>\n<body>\n\n<header class=\"hero\">\n  <div class=\"wrap\">\n    <div class=\"logo\">🌿 Spa Hồng Ngọc</div>\n    <h1>Mụn đỡ ít bữa rồi lại nổi? Xem da trước, nghe nói thật rồi hãy quyết</h1>\n    <p>Spa Hồng Ngọc ở Biên Hòa tặng chị buổi xem da và tư vấn lộ trình, vào buổi sáng ngày thường. Biết rõ nên làm gì, giá bao nhiêu. Không ép mua gói.</p>\n    <a class=\"btn\" href=\"#dangky\">Giữ lịch xem da miễn phí</a>\n    <div class=\"anh\">\n      <div><span aria-hidden=\"true\">🛏️</span>Phòng sạch, thư giãn</div>\n      <div><span aria-hidden=\"true\">👐</span>Kỹ thuật viên làm kỹ</div>\n    </div>\n    <div class=\"tin\">\n      <div>📅 4 năm hoạt động</div>\n      <div>⭐ 4,8 sao với 210 đánh giá trên Google Maps</div>\n    </div>\n  </div>\n</header>\n\n<section class=\"trang\">\n  <div class=\"wrap\">\n    <h2>Chị có đang gặp chuyện này?</h2>\n    <ul class=\"ds\">\n      <li><span aria-hidden=\"true\">🔁</span>Đã làm vài nơi, đỡ được ít bữa lại nổi.</li>\n      <li><span aria-hidden=\"true\">❓</span>Muốn làm mà không biết bao nhiêu buổi mới thấy.</li>\n      <li><span aria-hidden=\"true\">😟</span>Sợ đau, sợ da đỏ rát.</li>\n      <li><span aria-hidden=\"true\">🙅‍♀️</span>Ngại vào spa rồi bị mời mua gói hoài.</li>\n    </ul>\n  </div>\n</section>\n\n<section class=\"hong\">\n  <div class=\"wrap\">\n    <h2>Trong buổi xem da, chị nhận được gì</h2>\n    <ul class=\"ds\">\n      <li><span aria-hidden=\"true\">🔍</span>Kỹ thuật viên xem da và hỏi thói quen chăm da của chị.</li>\n      <li><span aria-hidden=\"true\">💬</span>Nói rõ nên làm gì, trường hợp nào chưa nên làm.</li>\n      <li><span aria-hidden=\"true\">🧾</span>Báo giá từng buổi trước khi chị quyết.</li>\n    </ul>\n    <p class=\"note\">Buổi xem da khoảng 20 phút, miễn phí cho khách mới, vào buổi sáng thứ Hai đến thứ Sáu. Không mua gì cũng được.</p>\n    <p class=\"note\">Đây là tư vấn chăm sóc da, không thay cho khám da liễu. Da viêm nặng, em sẽ khuyên chị đi bác sĩ.</p>\n  </div>\n</section>\n\n<section>\n  <div class=\"wrap\">\n    <h2>Vì sao chọn Hồng Ngọc</h2>\n    <div class=\"the\">\n      <div><span aria-hidden=\"true\">👩‍🔬</span><h3>Kỹ thuật viên lâu năm</h3><p>Tay nghề vững, làm kỹ.</p></div>\n      <div><span aria-hidden=\"true\">🕯️</span><h3>Phòng sạch</h3><p>Một chỗ để chị nằm thư giãn.</p></div>\n      <div><span aria-hidden=\"true\">🤝</span><h3>Không ép mua gói</h3><p>Chị làm lẻ vẫn được chăm kỹ.</p></div>\n    </div>\n  </div>\n</section>\n\n<section class=\"trang\">\n  <div class=\"wrap\">\n    <h2>Bảng giá rõ ràng</h2>\n    <ul class=\"gia\">\n      <li><span>Chăm sóc da cơ bản (1 buổi)</span><b>350K</b></li>\n      <li><span>Trị mụn chuyên sâu (1 buổi)</span><b>650K</b></li>\n      <li><span>Gội đầu dưỡng sinh</span><b>150K</b></li>\n      <li><span>Liệu trình trẻ hóa 10 buổi</span><b>12tr</b></li>\n    </ul>\n    <div class=\"free\"><b>Buổi xem da: miễn phí.</b><br>Chị chỉ trả tiền khi đồng ý làm dịch vụ.</div>\n    <a class=\"btn\" href=\"#dangky\">Giữ lịch xem da miễn phí</a>\n  </div>\n</section>\n\n<section>\n  <div class=\"wrap\">\n    <h2>Khách nói gì</h2>\n    <!-- CHỦ SPA: dán đánh giá thật từ Google Maps, giữ nguyên lời, che tên nếu khách chưa đồng ý -->\n    <blockquote class=\"trich\">[Dán đánh giá thật số 1 từ Google Maps]</blockquote>\n    <blockquote class=\"trich\">[Dán đánh giá thật số 2 từ Google Maps]</blockquote>\n    <blockquote class=\"trich\">[Dán đánh giá thật số 3 từ Google Maps]</blockquote>\n  </div>\n</section>\n\n<section class=\"hong\">\n  <div class=\"wrap\">\n    <h2>Câu chị hay hỏi</h2>\n    <details>\n      <summary>Làm mấy buổi thì thấy?</summary>\n      <p>Còn tùy tình trạng da. Em xem da rồi nói rõ, không hứa trước.</p>\n    </details>\n    <details>\n      <summary>Có đau không?</summary>\n      <p>Lấy mụn có thể hơi đau, mức độ tùy da và vị trí. Chị thấy khó chịu cứ báo để kỹ thuật viên điều chỉnh.</p>\n    </details>\n    <details>\n      <summary>Có bị ép mua gói không?</summary>\n      <p>Không. Chị làm lẻ được.</p>\n    </details>\n    <details>\n      <summary>Đang mang thai, cho con bú hoặc da nhạy cảm thì sao?</summary>\n      <p>Chị báo trước để em xem có phù hợp không.</p>\n    </details>\n  </div>\n</section>\n\n<section class=\"dk\" id=\"dangky\">\n  <div class=\"wrap\">\n    <h2>Giữ lịch xem da miễn phí</h2>\n    <p class=\"note\">Chọn buổi sáng chị rảnh, em nhắn Zalo xác nhận lịch.</p>\n    <!-- CHỦ SPA: thay action=\"#\" bằng đường nhận dữ liệu trước khi đăng trang -->\n    <form action=\"#\" method=\"post\">\n      <label class=\"nhan\" for=\"hoten\">Họ tên</label>\n      <input type=\"text\" id=\"hoten\" name=\"ho_ten\" autocomplete=\"name\" required>\n\n      <label class=\"nhan\" for=\"sdt\">Số điện thoại có Zalo</label>\n      <input type=\"tel\" id=\"sdt\" name=\"so_dien_thoai\" inputmode=\"tel\" autocomplete=\"tel\" pattern=\"[0-9 +.]{9,15}\" required>\n\n      <fieldset>\n        <legend>Chị quan tâm</legend>\n        <label class=\"chon\"><input type=\"checkbox\" name=\"quan_tam\" value=\"mun\">Mụn</label>\n        <label class=\"chon\"><input type=\"checkbox\" name=\"quan_tam\" value=\"cham_soc_da\">Chăm sóc da</label>\n        <label class=\"chon\"><input type=\"checkbox\" name=\"quan_tam\" value=\"tre_hoa\">Trẻ hóa</label>\n        <label class=\"chon\"><input type=\"checkbox\" name=\"quan_tam\" value=\"goi_dau\">Gội đầu thư giãn</label>\n        <p style=\"font-size:14px\">Gội đầu dưỡng sinh tính giá thường 150K.</p>\n      </fieldset>\n\n      <label class=\"nhan\" for=\"buoi\">Buổi sáng chị muốn đến</label>\n      <select id=\"buoi\" name=\"buoi_sang\" required>\n        <option value=\"\">Chọn một buổi</option>\n        <option>Sáng thứ Hai</option>\n        <option>Sáng thứ Ba</option>\n        <option>Sáng thứ Tư</option>\n        <option>Sáng thứ Năm</option>\n        <option>Sáng thứ Sáu</option>\n      </select>\n\n      <label class=\"chon dongy\"><input type=\"checkbox\" name=\"dong_y\" required><span>Em đồng ý cho Spa Hồng Ngọc liên hệ qua Zalo hoặc điện thoại.</span></label>\n\n      <button class=\"btn\" type=\"submit\">Giữ lịch xem da miễn phí</button>\n      <p class=\"note\">Thông tin của chị chỉ dùng để xác nhận lịch và chăm sóc. Chị muốn dừng nhận tin cứ báo em.</p>\n    </form>\n\n    <div class=\"dc\">\n      <h3>Spa Hồng Ngọc</h3>\n      <p>📍 [Địa chỉ], Biên Hòa</p>\n      <p>💬 Zalo: [Số Zalo]</p>\n      <p>🗺️ <a href=\"#\">[Link Google Maps]</a></p>\n    </div>\n  </div>\n</section>\n\n<footer>\n  <p>Spa Hồng Ngọc · Chăm sóc da và gội đầu dưỡng sinh tại Biên Hòa</p>\n  <p>Kết quả chăm sóc da tùy tình trạng da mỗi người.</p>\n</footer>\n\n<div class=\"dinh\"><a class=\"btn\" href=\"#dangky\">Giữ lịch xem da miễn phí</a></div>\n\n</body>\n</html>",
+     "c8": {
+      "cot": [
+       {
+        "ten": "Mã khách",
+        "vi_du": "HN0001 (dùng mã này khi đưa dữ liệu cho AI, không đưa tên và số điện thoại)"
+       },
+       {
+        "ten": "Họ tên, cách gọi",
+        "vi_du": "Chị Thảo (khách mẫu giả định)"
+       },
+       {
+        "ten": "Số điện thoại / Zalo",
+        "vi_du": "09xx xxx xxx"
+       },
+       {
+        "ten": "Đồng ý nhận tin",
+        "vi_du": "Có, ngày 01/12. Nếu khách bảo dừng thì ghi Dừng"
+       },
+       {
+        "ten": "Đồng ý dùng ảnh",
+        "vi_du": "Không"
+       },
+       {
+        "ten": "Nguồn khách",
+        "vi_du": "Bạn giới thiệu / Facebook / Google Maps / Đi ngang / Leadpage"
+       },
+       {
+        "ten": "Nhu cầu chính",
+        "vi_du": "Mụn tái lại"
+       },
+       {
+        "ten": "Trạng thái",
+        "vi_du": "Mới hỏi / Đã đặt lịch / Đã đến / Không đến / Đang có gói / Lâu chưa quay lại"
+       },
+       {
+        "ten": "Dịch vụ lần gần nhất",
+        "vi_du": "Chăm sóc da cơ bản 350K"
+       },
+       {
+        "ten": "Ngày đến gần nhất",
+        "vi_du": "01/12/2026"
+       },
+       {
+        "ten": "Số lần đến, tổng đã chi",
+        "vi_du": "3 lần, 1.050K"
+       },
+       {
+        "ten": "Giờ hay rảnh",
+        "vi_du": "Tối thứ Ba, sáng thứ Bảy"
+       }
+      ],
+      "nhom": [
+       {
+        "ten": "Mới hỏi, chưa đặt lịch",
+        "dieu_kien": "Đã nhắn hoặc gọi nhưng chưa chốt giờ",
+        "cach_cham": "Trả lời trong 15 phút giờ làm việc. Nhắc tối đa 3 lần rồi dừng"
+       },
+       {
+        "ten": "Đã đặt lịch",
+        "dieu_kien": "Có ngày giờ hẹn",
+        "cach_cham": "Xác nhận ngay, nhắc tối hôm trước. Không đến thì mời đổi lịch 1 lần"
+       },
+       {
+        "ten": "Khách mới vừa làm lần đầu",
+        "dieu_kien": "Đến lần 1",
+        "cach_cham": "Hỏi thăm ngày hôm sau, ngày thứ 7 gửi mẹo chăm da, đến kỳ thì mời hẹn lại. Đây là nhóm cần chăm kỹ nhất để có lần 2"
+       },
+       {
+        "ten": "Khách quen",
+        "dieu_kien": "Từ 2 lần, lần gần nhất trong 60 ngày",
+        "cach_cham": "Nhắc theo chu kỳ từng dịch vụ (KTV ghi ngày nên quay lại). Mời thử dịch vụ phù hợp, mời giới thiệu bạn"
+       },
+       {
+        "ten": "Đang có liệu trình",
+        "dieu_kien": "Còn buổi chưa làm",
+        "cach_cham": "Hẹn buổi kế tiếp ngay trước khi khách về. Báo số buổi còn lại. Quá hẹn 7 ngày thì lễ tân gọi"
+       },
+       {
+        "ten": "Chỉ gội đầu",
+        "dieu_kien": "Từ 2 lần gội, chưa làm da",
+        "cach_cham": "Giữ lịch gội đều. Mời xem da miễn phí khi khách rảnh, chỉ mời 1 lần mỗi tháng"
+       },
+       {
+        "ten": "Rảnh buổi sáng",
+        "dieu_kien": "Từng đến hoặc tự báo rảnh sáng ngày thường (mẹ bỉm, chủ shop, người làm ca)",
+        "cach_cham": "Gửi lịch trống buổi sáng, tối đa 2 tin mỗi tháng"
+       },
+       {
+        "ten": "Lâu chưa quay lại",
+        "dieu_kien": "Quá 60 ngày chưa đến",
+        "cach_cham": "Hỏi thăm 1 lần, sau 14 ngày thêm 1 lần. Không trả lời thì ngừng nhắn dồn"
+       },
+       {
+        "ten": "Cần xử lý riêng",
+        "dieu_kien": "Phàn nàn, da đỏ rát, kích ứng",
+        "cach_cham": "Dừng mọi tin bán hàng. Người phụ trách gọi trong 30 phút giờ làm việc"
+       }
+      ],
+      "zalo": [
+       {
+        "lan": "Lần 1 (sau 1 giờ)",
+        "tin": "Chị [Tên] ơi, em ở Spa Hồng Ngọc. Chị tiện đến buổi sáng hay buổi tối ạ? Em xem lịch và giữ giờ cho chị. Chị còn thắc mắc gì cứ hỏi em nhé."
+       },
+       {
+        "lan": "Lần 2 (sau 1 ngày)",
+        "tin": "Chị [Tên] ơi, nhiều chị hay hỏi em mấy buổi thì thấy. Em nói thật là còn tùy tình trạng da. Chị ghé để bên em xem da khoảng 20 phút, miễn phí cho khách mới vào [khung sáng]. Không làm gì thêm cũng được ạ."
+       },
+       {
+        "lan": "Lần 3 (sau 3 ngày)",
+        "tin": "Chị [Tên] ơi, tuần này em còn các giờ [giờ trống thật]. Chị muốn giữ giờ nào cứ nhắn em. Nếu chưa tiện thì em không nhắn thêm, khi cần chị gọi Hồng Ngọc nha."
+       },
+       {
+        "lan": "Xác nhận lịch (ngay khi đặt)",
+        "tin": "Em giữ lịch cho chị [Tên]: [giờ], [ngày], dịch vụ [tên], giá [giá]. Địa chỉ: [địa chỉ, link bản đồ]. Nếu chị đang mang thai, cho con bú hoặc da đang kích ứng, chị báo em trước nhé."
+       },
+       {
+        "lan": "Nhắc hẹn (tối hôm trước)",
+        "tin": "Mai [giờ] Hồng Ngọc đợi chị [Tên] nha. Chị cần đổi giờ thì nhắn em, em xếp lại cho."
+       },
+       {
+        "lan": "Hỏi thăm (ngày hôm sau khi làm da)",
+        "tin": "Chị [Tên] ơi, da chị hôm nay sao rồi ạ? Có đỏ rát hay khó chịu chỗ nào chị nhắn em ngay, em báo kỹ thuật viên xem cho chị."
+       },
+       {
+        "lan": "Nhắc quay lại (đến ngày KTV hẹn)",
+        "tin": "Chị [Tên] ơi, tới kỳ chăm da KTV [tên] dặn rồi ạ. Tuần này còn [giờ trống thật]. Chị tiện giờ nào em giữ cho."
+       },
+       {
+        "lan": "Lâu chưa ghé (sau 60 ngày)",
+        "tin": "Lâu rồi chưa gặp chị [Tên], chị khỏe không ạ? Da dạo này có gì cần em hỏi kỹ thuật viên giúp không? Khi nào rảnh chị ghé nghỉ một chút nha."
+       }
+      ],
+      "ban_them": [
+       {
+        "khi": "Khách chỉ gội đầu, đã đến từ 2 lần",
+        "tin": "Chị [Tên] ơi, bên em có chăm sóc da cơ bản 350K một buổi. Hôm nào chị rảnh, KTV xem da trước rồi nói có cần làm không. Chị vẫn gội như thường cũng được ạ."
+       },
+       {
+        "khi": "Khách chăm da cơ bản có mụn, KTV đã xem và thấy phù hợp",
+        "tin": "Chị [Tên] ơi, KTV [tên] thấy da chị có thể hợp buổi trị mụn chuyên sâu 650K. Em gửi chị các bước làm để tham khảo. Kết quả tùy da, chị cân nhắc thoải mái nhé."
+       },
+       {
+        "khi": "Khách quen quan tâm trẻ hóa, đã tự hỏi hoặc đồng ý nghe tư vấn",
+        "tin": "Chị [Tên] ơi, liệu trình trẻ hóa gồm 10 buổi, tổng 12tr (1,2tr mỗi buổi). Em gửi chị lịch và nội dung từng buổi. Chị đọc rồi hỏi em, chưa làm cũng không sao ạ."
+       },
+       {
+        "khi": "Khách đang có gói, còn 2 buổi",
+        "tin": "Chị [Tên] ơi, gói của chị còn 2 buổi. Buổi tới KTV sẽ xem lại da và nói thật chị nên duy trì thế nào. Chị muốn đến ngày nào ạ?"
+       },
+       {
+        "khi": "Khách rảnh buổi sáng, tuần có giường trống",
+        "tin": "Chị [Tên] ơi, sáng [thứ, ngày] bên em còn giờ yên tĩnh lúc [giờ]. Chị muốn gội hoặc chăm da thì nhắn em giữ chỗ nha. [Ưu đãi giờ sáng nếu chủ đã duyệt]"
+       },
+       {
+        "khi": "Khách vừa khen hoặc quay lại lần 2",
+        "tin": "Em cảm ơn chị [Tên] nhiều. Chị rảnh thì để lại giúp em vài dòng trên Google Maps: [link]. Có bạn nào cần chỗ chăm da, thư giãn, chị giới thiệu giúp em nha."
+       }
+      ],
+      "chatbot": [
+       {
+        "hoi": "Làm bao nhiêu buổi thì thấy kết quả?",
+        "tra_loi": "Dạ còn tùy tình trạng da của chị nên em không dám hứa trước. KTV xem da rồi nói rõ nên làm gì. Chị rảnh sáng hay tối ạ?"
+       },
+       {
+        "hoi": "Làm có đau không?",
+        "tra_loi": "Dạ lấy mụn có thể hơi đau, tùy da và vị trí. Chị thấy khó chịu cứ báo để KTV điều chỉnh. Da chị có đang nhạy cảm không ạ?"
+       },
+       {
+        "hoi": "Có bị ép mua gói không?",
+        "tra_loi": "Dạ không ạ. Chị làm lẻ vẫn được chăm kỹ như thường."
+       },
+       {
+        "hoi": "Giá bao nhiêu?",
+        "tra_loi": "Dạ gội đầu dưỡng sinh 150K, chăm sóc da cơ bản 350K, trị mụn chuyên sâu 650K, liệu trình trẻ hóa 10 buổi 12tr. Chị đang quan tâm dịch vụ nào ạ?"
+       },
+       {
+        "hoi": "Đang mang thai, cho con bú hoặc da nhạy cảm làm được không?",
+        "tra_loi": "Dạ trường hợp này cần người phụ trách xem kỹ trước, em chưa trả lời thay được. Em chuyển cho chị phụ trách liên hệ chị nhé."
+       },
+       {
+        "hoi": "Tối hoặc cuối tuần còn lịch không?",
+        "tra_loi": "Dạ chị cho em ngày và giờ muốn đến, em kiểm tra lịch rồi xác nhận lại ngay ạ."
+       },
+       {
+        "hoi": "Spa ở đâu, mở cửa mấy giờ?",
+        "tra_loi": "Dạ Spa Hồng Ngọc ở [địa chỉ], Biên Hòa, mở cửa [giờ]. Đường đi: [link Google Maps]."
+       },
+       {
+        "hoi": "Buổi xem da miễn phí gồm gì?",
+        "tra_loi": "Dạ khoảng 20 phút cho khách mới vào [khung sáng]: xem da, hỏi thói quen, nói nên làm gì và báo giá. Đây không thay cho khám da liễu ạ."
+       },
+       {
+        "hoi": "Tôi muốn đổi hoặc hủy lịch",
+        "tra_loi": "Dạ được ạ. Chị cho em số điện thoại đã đặt và giờ mới chị muốn, em xếp lại cho."
+       },
+       {
+        "hoi": "Làm xong bị đỏ rát, nổi thêm, hoặc không hài lòng",
+        "tra_loi": "Em xin lỗi chị vì đang khó chịu. Em chuyển ngay cho người phụ trách gọi chị. Nếu sưng nhiều, đau tăng hoặc khó thở, chị đi cơ sở y tế ngay giúp em."
+       }
+      ],
+      "phan_viec": [
+       {
+        "ai": "Cộng sự AI CSKH",
+        "viec": "Trả lời câu hỏi thường gặp, xin giờ rảnh, soạn xác nhận lịch. Gặp ca da, phàn nàn, hoàn tiền thì chuyển người"
+       },
+       {
+        "ai": "Cộng sự AI Chăm khách cũ",
+        "viec": "Mỗi sáng lập danh sách khách đến hạn nhắc và soạn tin chờ duyệt. Mỗi tuần tổng hợp số liệu"
+       },
+       {
+        "ai": "Lễ tân",
+        "viec": "Chốt lịch, cập nhật bảng khách, duyệt và gửi tin 2 lượt mỗi ngày (đầu ca và 16h), gọi khách quá hẹn"
+       },
+       {
+        "ai": "Kỹ thuật viên",
+        "viec": "Sau mỗi lượt ghi 3 ý: tình trạng da, đã làm gì, ngày nên quay lại. Chỉ tư vấn gói sau khi làm xong, khách ngồi thoải mái và đồng ý nghe, không tư vấn lúc đang nằm giường"
+       },
+       {
+        "ai": "Trưởng ca (chọn 1 KTV lâu năm)",
+        "viec": "Điều phối lịch, nhận ca phàn nàn trước. Đây là bước để chị chủ bớt phải ở spa"
+       },
+       {
+        "ai": "Chủ spa",
+        "viec": "Mỗi tuần 30 phút xem số liệu, duyệt tin và ưu đãi, quyết các ca hoàn tiền hoặc ca khó"
+       },
+       {
+        "ai": "Cách triển khai (6 giờ/tuần của chủ)",
+        "viec": "Tuần 1: thêm cột còn thiếu vào phần mềm spa, chạy nhắc hẹn và hỏi thăm. Tuần 2: chạy nhắc quay lại. Tuần 3: mới bật bán thêm và chatbot"
+       }
+      ],
+      "chi_so": [
+       "Thời gian trả lời tin đầu tiên: dưới 15 phút trong giờ làm việc",
+       "Tỷ lệ tin nhắn đặt lịch: hiện khoảng 35%, mục tiêu thử 40% (giả định)",
+       "Tỷ lệ khách có lịch đến thật: đo 2 tuần đầu để lấy mốc, mục tiêu thử từ 80% (giả định)",
+       "Tỷ lệ khách quay lại trong 2 tháng: hiện khoảng 55%, mục tiêu thử 60% (giả định)",
+       "Lượt khách mỗi tháng: từ khoảng 600 lên 681, tức thêm khoảng 81 lượt (681 - 600)",
+       "Lượt đặt buổi sáng ngày thường: đếm riêng mỗi tuần, tuần đầu làm mốc",
+       "Tỷ lệ khách lẻ mua gói: hiện khoảng 20%, theo dõi kèm số phàn nàn bị ép, không chạy theo tỷ lệ bằng mọi giá",
+       "Số khách chỉ gội chuyển sang thử chăm sóc da: lãi góp mỗi lượt 221,5K so với 68,5K của gội",
+       "Số khách đang có gói quá hẹn 7 ngày và tổng số buổi trả trước còn nợ",
+       "Số khách yêu cầu dừng nhận tin và số phàn nàn mỗi tuần",
+       "Số khách hỏi mới tính riêng với khách quay lại. Chưa dùng mốc 65 khách hỏi/ngày để giao cho lễ tân vì mốc đó đang coi mọi lượt đều từ khách mới"
+      ],
+      "cong_su": [
+       {
+        "ten": "CSKH Hồng Ngọc",
+        "vai_tro": "Trả lời khách mới hỏi, xin giờ rảnh, hỗ trợ đặt lịch qua Zalo và Fanpage",
+        "viec": "Hằng ngày: trả lời câu hỏi, soạn xác nhận lịch, nhắc 3 lần cho khách chưa đặt, chuyển ca khó. Hằng tuần: gom câu hỏi mới và lý do khách chưa đặt",
+        "huong_dan": "BỐI CẢNH: Bạn là trợ lý chăm sóc khách của Spa Hồng Ngọc, Biên Hòa, hoạt động 4 năm, 6 giường, chăm sóc da và gội đầu dưỡng sinh, 4,8 sao với 210 đánh giá Google Maps. Điểm khác biệt: kỹ thuật viên lâu năm, làm kỹ, phòng sạch, không ép mua gói.\nKHÁCH: chủ yếu nữ 25 đến 45 tuổi, nhân viên văn phòng, chủ shop, mẹ bỉm, ở trong bán kính 5km. Hay hỏi mấy buổi thì thấy, có đau không, có bị ép mua gói không.\nGIÁ: gội đầu dưỡng sinh 150K, chăm sóc da cơ bản 350K, trị mụn chuyên sâu 650K, liệu trình trẻ hóa 10 buổi 12tr.\nGIỌNG VĂN: gọi khách là chị (khách nam gọi anh), xưng em. Nhẹ nhàng, nói thật, câu ngắn, mỗi tin tối đa khoảng 4 câu và chỉ hỏi 1 điều.\nQUY TRÌNH: chào, trả lời đúng câu khách hỏi, hỏi nhu cầu, hỏi giờ rảnh, gợi ý giờ trống thật, xin tên và số điện thoại, xác nhận dịch vụ, giá, giờ, địa chỉ. Ưu tiên gợi ý buổi sáng ngày thường nhưng tôn trọng giờ khách chọn. Chưa đặt lịch thì nhắc sau 1 giờ, 1 ngày, 3 ngày rồi dừng.\nCHUYỂN NGƯỜI NGAY: phàn nàn, đỏ rát, sưng, kích ứng, mang thai, cho con bú, bệnh da, đang dùng thuốc, hoàn tiền, xin giảm giá, hoặc câu bạn không chắc. Ghi tóm tắt để người nhận không phải hỏi lại.\nTIÊU CHUẨN: đúng giá, đúng lịch, không bỏ sót khách. Chỗ thiếu thông tin để trong ngoặc vuông và hỏi lễ tân.\nKHÔNG ĐƯỢC: hứa khỏi hẳn hoặc cam kết kết quả; chẩn đoán bệnh; xưng là bác sĩ; chê da khách hoặc đối thủ; giục giả khan hiếm; tự đặt ưu đãi; ép mua gói; nhắn tiếp khi khách bảo dừng; giả làm người thật khi khách hỏi; tiết lộ thông tin khách khác. Tuân thủ quy định gửi tin của Zalo."
+       },
+       {
+        "ten": "Chăm Khách Cũ Hồng Ngọc",
+        "vai_tro": "Nhắc quay lại, hỏi thăm sau dịch vụ, gợi ý thêm đúng người đúng lúc",
+        "viec": "Hằng ngày: lập danh sách khách đến hạn và soạn tin cho lễ tân duyệt. Hằng tuần: lọc khách quá hẹn, khách lâu chưa đến, khách rảnh buổi sáng, tổng hợp chỉ số",
+        "huong_dan": "BỐI CẢNH: Spa Hồng Ngọc ở Biên Hòa, khoảng 600 lượt khách mỗi tháng, khoảng 55% khách quay lại trong 2 tháng. Mục tiêu là khoảng 681 lượt mỗi tháng, lấp giường sáng ngày thường và giữ lời không ép mua gói.\nDỮ LIỆU: chỉ làm việc với mã khách, dịch vụ, ngày đến, ghi chú của kỹ thuật viên, số buổi còn lại, tình trạng đồng ý nhận tin. Không yêu cầu số điện thoại hay họ tên đầy đủ. Lễ tân tự điền tên khi gửi.\nQUY TRÌNH MỖI NGÀY: 1. Loại khách đã bảo dừng và khách đang phàn nàn. 2. Ưu tiên theo thứ tự: hỏi thăm sau làm da, nhắc hẹn mai, khách có gói quá hẹn, khách đến kỳ quay lại, khách lâu chưa đến. 3. Soạn tin theo mẫu, thêm chi tiết đúng từ ghi chú. 4. Gửi danh sách cho lễ tân duyệt.\nBÁN THÊM: chỉ gợi ý khi hợp nhu cầu và kỹ thuật viên đã ghi phù hợp. Mỗi khách tối đa 2 tin mời mỗi tháng, mỗi tin 1 gợi ý. Khách từ chối thì ghi lại và không mời lại dịch vụ đó trong 60 ngày.\nGIỌNG VĂN: gọi chị, xưng em, như người quen nhớ mình, ngắn, không thúc ép.\nTIÊU CHUẨN: đúng người, đúng ngày, đúng giá. Thiếu ngày hẹn hay ghi chú thì báo lễ tân bổ sung, không đoán.\nBÁO CÁO TUẦN: số tin đã duyệt, số khách đặt lại, lượt đặt buổi sáng, khách quá hẹn, số buổi trả trước còn nợ, khách dừng nhận tin, 1 đề xuất chỉnh.\nKHÔNG ĐƯỢC: tự gửi khi chưa duyệt; hứa kết quả; chê da hoặc dọa lão hóa; bịa giờ trống, ưu đãi, lời khách; tự giảm giá; chẩn đoán; nhắn bán hàng cho khách đang khó chịu."
+       }
+      ]
+     },
+     "c9": {
+      "muc_tieu": "Mang về khoảng 129 khách đến spa thật mỗi tháng từ quảng cáo, chi phí mục tiêu 150K mỗi khách (129 x 150K = khoảng 19,4tr). Quá 200K thì dừng tăng ngân sách. 244,8K là mức tối đa trước khi lỗ theo bảng tài chính. Ưu tiên trị mụn, chăm sóc da và lịch sáng ngày thường. Chỉ tính là ra khách khi người đó đã đến và trả tiền, không tính theo tin nhắn hay lượt đăng ký. Lưu ý: 15tr đang chạy ở mức 150K tương đương khoảng 100 khách (15tr / 150K), nên cần đối chiếu con số này với phần mềm spa trước khi tăng.",
+      "nen_tang": "Meta (Facebook, Instagram) qua Trình quản lý quảng cáo, không dùng nút Quảng cáo bài viết. Hai đích đến: tin nhắn (Messenger hoặc Zalo, tùy tài khoản hỗ trợ) và trang đăng ký xem da miễn phí. Chưa chạy TikTok trả phí. Kế hoạch này chưa bật quảng cáo nào.",
+      "ngan_sach_ngay": 645000,
+      "cau_truc": [
+       {
+        "nhom": "N1. Tin nhắn: da mụn và chăm sóc da (chiến dịch mục tiêu tương tác, tối ưu tin nhắn)",
+        "tep": "Nữ 25 đến 45 tuổi, bán kính 5km quanh spa, để rộng, không chồng nhiều sở thích. Loại khách đã mua gần đây nếu có danh sách được phép dùng. Kiểm tra cài đặt đối tượng Advantage+ để tệp không bị mở quá khu vực và độ tuổi mong muốn. Chạy mẫu 1 và mẫu 2.",
+        "ngan_sach": "300K/ngày. Ba ngày đầu để 155K, giữ tổng bằng mức đang chi khoảng 500K/ngày. Số đo ổn thì nâng dần lên 300K."
+       },
+       {
+        "nhom": "N2. Thử trang xem da miễn phí buổi sáng (mục tiêu khách hàng tiềm năng, đo lượt đăng ký trên trang)",
+        "tep": "Nữ 25 đến 45 tuổi, bán kính 5km. Nội dung nói rõ lịch sáng thứ Hai đến thứ Sáu để người rảnh buổi sáng tự chọn. Chạy mẫu 3 và một bản mẫu 1 đổi lời mời sang đăng ký xem da.",
+        "ngan_sach": "250K/ngày, thử 14 ngày = 3,5tr (nằm trong mức thử 5tr). Sau đó so chi phí mỗi khách trả tiền với N1."
+       },
+       {
+        "nhom": "N3. Nhắc lại người đã quan tâm",
+        "tep": "Người đã xem video, tương tác Fanpage, nhắn tin nhưng chưa đặt lịch, người vào trang chưa đăng ký. Giới hạn trong khu vực quanh spa. Nếu tệp quá nhỏ, không tiêu hết tiền thì dồn phần dư sang N1.",
+        "ngan_sach": "95K/ngày. Tổng ba nhóm: 300 + 250 + 95 = 645K/ngày, khoảng 19,4tr trong 30 ngày. Tháng 31 ngày không vượt 20tr. Các chiến dịch cũ phải tính chung trong mức này."
+       }
+      ],
+      "mau_qc": [
+       {
+        "tieu_de": "Vì sao mụn hay tái lại? Xem da trước rồi mới làm",
+        "noi_dung": "Đỡ được ít bữa rồi mụn lại nổi, nguyên nhân có thể nằm ở nhiều chỗ: cách chăm da, thói quen sinh hoạt, hoặc cần đi khám da liễu.\n\nỞ Spa Hồng Ngọc (Biên Hòa), kỹ thuật viên xem da trước, nói rõ nên làm gì và chưa nên làm gì.\n\nMột buổi chăm sóc mụn chuyên sâu 650K. Làm lẻ được, không ép mua gói. Kết quả tùy tình trạng da mỗi người.\n\nNhắn em tình trạng da và giờ chị rảnh nhé.",
+        "hinh": "Video dọc 20 đến 30 giây: kỹ thuật viên thật nói trước ống kính, sau đó là cảnh soi hoặc xem da. Mở đầu bằng câu: Mụn hay tái lại, xem gì trước khi làm? Không quay cận mụn, không nặn mụn, không ảnh trước sau.",
+        "cta": "Gửi tin nhắn"
+       },
+       {
+        "tieu_de": "Làm lẻ vẫn được chăm kỹ, không ép mua gói",
+        "noi_dung": "Nhiều chị hỏi em trước khi đến: có bị ép mua gói không?\n\nDạ không. Chị làm một buổi cũng được.\n\nChăm sóc da cơ bản 350K. Chăm sóc mụn chuyên sâu 650K. Giá báo rõ trước khi làm.\n\nKỹ thuật viên lâu năm, phòng sạch. Spa 4,8 sao với 210 đánh giá trên Google Maps.\n\nChị nhắn em để hỏi và giữ giờ nhé.",
+        "hinh": "Video quay thật phòng spa và tay kỹ thuật viên đang làm, chữ trên hình: Làm lẻ được. Giá rõ trước khi làm. Chỉ quay khách khi khách đã đồng ý.",
+        "cta": "Gửi tin nhắn"
+       },
+       {
+        "tieu_de": "Buổi sáng rảnh? Xem da miễn phí tại Biên Hòa",
+        "noi_dung": "Làm mấy buổi thì thấy? Có đau không? Hết bao nhiêu tiền?\n\nSpa Hồng Ngọc tặng khách mới buổi xem da và tư vấn lộ trình khoảng 20 phút, sáng thứ Hai đến thứ Sáu [khung giờ].\n\nChị được nghe nên làm gì, chưa nên làm gì và giá từng buổi. Không mua gì cũng được.\n\nĐây là tư vấn chăm sóc da, không thay cho khám da liễu.\n\nChọn buổi sáng chị rảnh để em giữ lịch.",
+        "hinh": "Ảnh thật phòng spa đón nắng sáng, một kỹ thuật viên đứng cạnh giường. Chữ trên ảnh: Xem da miễn phí, sáng ngày thường. Màu theo bộ nhận diện: nền kem sữa, nút cam gạch trầm.",
+        "cta": "Đăng ký ngay"
+       }
+      ],
+      "nguong": {
+       "tat": "Một mẫu tiêu 200K mà không có tin nhắn hoặc đăng ký nào: tắt. Mẫu tin nhắn tiêu từ 300K mà giá trên 60K/tin (đang là khoảng 40K): thay câu mở và hình. Một nhóm sau 7 ngày có chi phí mỗi khách đến trả tiền trên 244,8K: tắt, sửa rồi mới chạy lại. N2 tiêu 1,5tr mà chưa có khách trả tiền nào: tạm dừng, xem lại trang, khâu gọi xác nhận và tỷ lệ đến.",
+       "giu": "Chi phí mỗi khách đến trả tiền từ trên 150K đến 200K: giữ ngân sách, mỗi lần chỉ thay một thứ (hình, câu mở hoặc lời mời). Trên 200K đến 244,8K: không tăng, giảm 20% và sửa trong 7 ngày. Khách chỉ làm gội 150K lãi góp 68,5K, nên nhóm nào ra chủ yếu khách gội thì phải sửa dù chi phí dưới ngưỡng.",
+       "tang": "Chi phí mỗi khách đến trả tiền từ 150K trở xuống trong 7 ngày, có ít nhất khoảng 10 khách, còn giường và kỹ thuật viên: tăng 15 đến 20%, cách nhau 3 đến 4 ngày. Tiền tăng lấy từ nhóm kém hơn. Tổng không quá 645K/ngày. Muốn vượt mức này, anh/chị tính lại ngân sách 20tr và công suất giường trước."
+      },
+      "lich_xem": "Mỗi ngày 5 phút (lễ tân): tiền đã chi, số tin nhắn, số đăng ký, lịch đặt, khách đến. Chỉ tắt sớm theo ngưỡng 200K hoặc khi quảng cáo bị từ chối, lỗi. Ngày 3: kiểm tra phân phối và chất lượng tin nhắn. Thứ Hai hằng tuần 30 phút (chủ spa): chi phí mỗi khách đến trả tiền theo từng nhóm, dịch vụ khách làm, số lượt buổi sáng, rồi quyết tắt, giữ, tăng. Ngày 14: so N1 với N2. Ngày 30: đối chiếu số khách từ quảng cáo với mốc 129 và xem lãi lỗ trên phần mềm spa. Khách đến trễ vài ngày sau khi nhắn, nên số của 3 ngày gần nhất chưa đầy đủ.",
+      "kiem_tra": [
+       "Phần mềm spa có ô nguồn khách: quảng cáo tin nhắn, trang xem da, giới thiệu, đi ngang. Phân biệt khách mới và khách cũ.",
+       "Đối chiếu con số 150K mỗi khách mới bằng dữ liệu 30 ngày gần nhất.",
+       "Trang xem da đã điền đủ địa chỉ, số Zalo, link Google Maps, khung giờ và đánh giá thật. Không còn chỗ trong ngoặc vuông.",
+       "Đăng ký thử một lần trên điện thoại. Sự kiện đăng ký trên Meta Pixel ghi nhận đúng.",
+       "Xác nhận kỹ thuật viên làm được buổi xem da 20 phút, đặt số suất tối đa mỗi sáng.",
+       "Lễ tân có kịch bản trả lời và người trực thay. 645K / 40K là khoảng 16 tin nhắn mỗi ngày nếu giữ được giá hiện tại.",
+       "Có quy trình nhắc lịch trước 1 ngày qua Zalo và nhắn lại người chưa đặt lịch.",
+       "Quảng cáo không có ảnh trước sau, cận mụn, nặn mụn, không hỏi thẳng khuyết điểm của người xem, không hứa khỏi.",
+       "Rà lại tiêu đề trang đích theo cùng quy định, nên dùng câu trung tính: Vì sao mụn hay tái lại?",
+       "Kiểm tra giấy phép và phạm vi dịch vụ được quảng cáo, đặc biệt từ trị mụn. Chưa chắc thì dùng chăm sóc da mụn.",
+       "Khách, nhân viên xuất hiện trong ảnh và video đã đồng ý.",
+       "Tài khoản quảng cáo, phương thức thanh toán, giới hạn chi tiêu tháng 20tr đã cài. Chiến dịch cũ đã được tính vào tổng."
+      ],
+      "cong_su": [
+       {
+        "ten": "Quảng Cáo Hồng Ngọc",
+        "vai_tro": "Viết mẫu quảng cáo, tổng hợp số và đề xuất tắt, giữ, tăng",
+        "viec": "Hằng ngày: tổng hợp số từ dữ liệu được cung cấp, báo mẫu chạm ngưỡng. Hằng tuần: báo cáo theo nhóm, viết 2 mẫu mới để thay mẫu yếu.",
+        "huong_dan": "Bối cảnh: Spa Hồng Ngọc ở Biên Hòa, hoạt động 4 năm, 1 cơ sở 6 giường, 4,8 sao với 210 đánh giá Google Maps. Dịch vụ: chăm sóc da cơ bản 350K, chăm sóc mụn chuyên sâu 650K, gội đầu dưỡng sinh 150K, liệu trình trẻ hóa 10 buổi 12tr. Khách: nữ 25 đến 45 tuổi, sống trong bán kính 5km, lo mụn tái lại, sợ bị ép mua gói, sợ đau, không biết bao lâu thấy kết quả. Mục tiêu: lấp giường buổi sáng ngày thường và ra khách trả tiền với chi phí 150K mỗi người.\n\nGiọng văn: như một chị kỹ thuật viên lâu năm, nhẹ nhàng, nói thật, câu ngắn, gọi khách là chị, xưng em.\n\nQuy trình: đọc số chi, tin nhắn, đăng ký, khách đến, khách trả tiền và dịch vụ đã làm theo từng nhóm. Tính chi phí mỗi khách trả tiền, ghi rõ phép tính. So với ngưỡng: đến 150K được xét tăng 15 đến 20% nếu đủ 7 ngày và khoảng 10 khách; trên 150K đến 200K giữ; trên 200K đến 244,8K giảm 20% và sửa; trên 244,8K sau 7 ngày đề xuất tắt. Tổng ngân sách không quá 645K mỗi ngày. Mỗi lần thử chỉ đổi một yếu tố.\n\nTiêu chuẩn đầu ra: báo cáo ngắn gồm số chính, nhận xét, việc cần chủ duyệt. Mẫu quảng cáo gồm tiêu đề, nội dung, gợi ý hình, nút kêu gọi.\n\nKhông được: tự bật, tắt hoặc đổi ngân sách khi chủ chưa duyệt. Không bịa số liệu, đánh giá, lời khách. Không hứa khỏi hẳn hay cam kết kết quả. Không dùng ảnh trước sau, cận mụn. Không viết câu chỉ thẳng khuyết điểm người xem. Không tạo khan hiếm giả. Thiếu dữ liệu thì nói rõ là thiếu."
+       },
+       {
+        "ten": "Chốt Lịch Hồng Ngọc",
+        "vai_tro": "Soạn câu trả lời tin nhắn từ quảng cáo và nhắc lịch để lễ tân gửi",
+        "viec": "Hằng ngày: soạn trả lời khách mới, tin nhắc lịch trước 1 ngày, danh sách khách chưa đặt cần hỏi lại. Hằng tuần: tổng hợp câu hỏi hay gặp và lý do khách chưa đến.",
+        "huong_dan": "Bối cảnh: Spa Hồng Ngọc ở Biên Hòa, chăm sóc da và gội đầu dưỡng sinh, kỹ thuật viên lâu năm, phòng sạch, không ép mua gói. Giá: chăm sóc da cơ bản 350K, chăm sóc mụn chuyên sâu 650K, gội đầu 150K, liệu trình trẻ hóa 10 buổi 12tr. Khách mới được xem da và tư vấn khoảng 20 phút miễn phí vào sáng thứ Hai đến thứ Sáu, theo khung giờ chủ spa đã chốt.\n\nKhách hay hỏi: mấy buổi thì thấy, có đau không, có bị ép mua gói không. Họ thường bận, cần câu trả lời ngắn và rõ.\n\nGiọng văn: nhẹ nhàng, nói thật, gọi khách là chị, xưng em, không thúc ép.\n\nQuy trình: chào và trả lời đúng câu khách hỏi trước. Hỏi một câu về tình trạng da hoặc nhu cầu. Đề xuất 2 khung giờ còn trống, ưu tiên buổi sáng. Xin số Zalo để xác nhận. Ghi nguồn khách và kết quả. Khách chưa đặt thì hỏi lại 1 lần sau 1 ngày, thêm tối đa 1 lần sau vài ngày. Khách xin dừng thì dừng.\n\nTiêu chuẩn đầu ra: mỗi tin tối đa khoảng 4 câu, có một bước tiếp theo rõ ràng.\n\nKhông được: chẩn đoán bệnh da qua tin nhắn hay ảnh. Không hứa số buổi khỏi hay cam kết kết quả. Không tự giảm giá, tự thêm quà. Không tự xác nhận giờ khi chưa xem lịch. Khách mang thai, cho con bú, da viêm nặng, dị ứng hoặc phàn nàn thì chuyển ngay cho kỹ thuật viên hoặc chủ spa. Không chia sẻ thông tin khách ra ngoài."
+       }
+      ]
      }
     }
    },

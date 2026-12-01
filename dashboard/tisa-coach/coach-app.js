@@ -196,6 +196,16 @@
     var pr = TC.pheu(o, vaoPheu());
     if (!pr.thieu && (F("c5.cpa") || F("c5.view_don") || F("c5.pt0") || kn)) out.push("PHỄU CHẶNG 5 (tính bằng công thức):\n" + TC.tomTatPheu(pr));
     if (F("c5.cam_ket")) out.push("CAM KẾT CHẶNG 5: " + F("c5.cam_ket"));
+    var c6 = X("c6");
+    if (c6 && kieu !== "thuong_hieu") out.push("BỘ NHẬN DIỆN (chặng 6): màu " + (c6.mau || []).map(function (m) { return m.ten + " " + m.hex + " (" + (m.dung || "") + ")"; }).join("; ") +
+      "\nFont: " + ((c6.font || {}).tieu_de || "") + " / " + ((c6.font || {}).noi_dung || "") + "\nGiọng văn: " + ((c6.giong_van || {}).tinh_cach || "") + ". Nên: " + ((c6.giong_van || {}).nen || []).join("; ") + ". Không nên: " + ((c6.giong_van || {}).khong_nen || []).join("; "));
+    var c7 = X("c7");
+    if (c7) out.push("KẾ HOẠCH LEADPAGE (chặng 7): " + (c7.kieu === "ban" ? "bán thẳng" : "tặng quà đổi thông tin") + ". Quà: " + (c7.qua || "") + "\nTiêu đề: " + (c7.tieu_de || "") + "\nPhụ đề: " + (c7.phu_de || "") +
+      "\nCác khối: " + (c7.khoi || []).map(function (x) { return x.ten + ": " + x.noi_dung; }).join("\n") + "\nForm: " + (c7.form || []).join(", ") + "\nNút: " + (c7.cta || "") + (F("c7.link") ? "\nLink: " + F("c7.link") : ""));
+    var c8 = X("c8");
+    if (c8 && kieu !== "crm") out.push("CRM (chặng 8): nhóm khách " + (c8.nhom || []).map(function (x) { return x.ten; }).join(", ") + "; Zalo nhắc 3 lần đã soạn; chatbot " + (c8.chatbot || []).length + " câu.");
+    var c9 = X("c9");
+    if (c9 && kieu !== "quang_cao") out.push("QUẢNG CÁO (chặng 9): " + (c9.muc_tieu || "") + ", " + (c9.nen_tang || "") + ", " + (c9.ngan_sach_ngay || "") + " đồng/ngày. Ngưỡng tắt: " + ((c9.nguong || {}).tat || ""));
     for (var n = 4; n <= 10; n++) if (F("bai." + n).trim()) out.push("BÀI LÀM CHẶNG " + n + ":\n" + F("bai." + n).trim().slice(0, 2500));
     var c = D.hs_duyet.c || {};
     Object.keys(c).forEach(function (n) { if (c[n].loi) out.push("Thầy nhận xét chặng " + n + ": " + c[n].loi); });
@@ -232,11 +242,12 @@
     var c = DL.CHANG[CHON - 1], h = dauChang(c);
     if (!st[CHON].mo && !ADMIN) h += '<div class="ch-khoa">🔒 Chặng này mở khi thầy duyệt xong chặng trước. Anh/chị xem trước nội dung được, chưa làm bài được.</div>';
     if (chiXem) h += '<div class="ch-khoa">Chương trình đã kết thúc, lộ trình chỉ để xem lại.</div>';
-    h += CHON === 1 ? veC1() : CHON === 2 ? veC2() : CHON === 3 ? veC3() : CHON === 4 ? veC4() : CHON === 5 ? veC5() : veCChung(CHON);
+    h += CHON === 1 ? veC1() : CHON === 2 ? veC2() : CHON === 3 ? veC3() : CHON === 4 ? veC4() : CHON === 5 ? veC5() : CHON === 6 ? veC6() : CHON === 7 ? veC7() : CHON === 8 ? veC8() : CHON === 9 ? veC9() : veCChung(CHON);
     if (CHON > 1) h += veChan(CHON);
     $("ca-bai-in").innerHTML = h;
     if (CHON === 3) veKetQuaTC();
     if (CHON === 5) veKetQuaPheu();
+    if (CHON === 7 && X("c7_html") && $("lp-xem")) $("lp-xem").srcdoc = X("c7_html");
     $("ca-bai").scrollTop = 0;
   }
   function veC1() {
@@ -471,6 +482,7 @@
       r.canh_bao.map(function (c) { return '<div class="cb ' + c.muc + '">' + esc(c.t) + "</div>"; }).join("");
   }
   function viecC45(viec, nut) {
+    if (viecC69(viec, nut)) return;
     if (viec === "luu-token" || viec === "doi-token") {
       if (viec === "doi-token") { AP.co = false; veBai(); return; }
       var tk = ($("ap-token") || {}).value || ""; if (!tk.trim()) { toast("Dán token Apify vào ô trước.", true); return; }
@@ -522,6 +534,137 @@
       var t = "Mỗi ngày: đăng " + Math.ceil(r.video_ngay) + " video (mỗi video lên " + TC.chu1(r.so_kenh) + " kênh), chạy quảng cáo " + TC.hienTien(r.ns_ngay) + ", giữ chi phí ra 1 đơn dưới " + TC.hienTien(r.cpa) + ".";
       datF("c5.cam_ket", t); var el = document.querySelector('[data-f="c5.cam_ket"]'); if (el) el.value = t; return;
     }
+  }
+  // ------------------------------------------------------------------ chặng 6 đến 9 (đợt 3)
+  var AI_CHANG = { 6: ["thuong_hieu", "c6"], 7: ["leadpage", "c7"], 8: ["crm", "c8"], 9: ["quang_cao", "c9"] };
+  function nutAI(n, nhan, lai, cho) {
+    var v = "ai-" + n, sua = suaDuoc(n);
+    return '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="' + v + '"' + (sua ? "" : " disabled") + ">✨ " + esc(X(AI_CHANG[n][1]) ? lai : nhan) + "</button>" +
+      (AP.dang === v ? '<span class="dang-cho">' + esc(cho || "AI đang làm, khoảng 1 phút…") + "</span>" : "") + "</div>";
+  }
+  function ul(a) { return (a || []).length ? "<ul>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""; }
+  function nutChep(t) { return ' <button class="ai-nho" data-chep="' + esc(t) + '">Chép</button>'; }
+  function veCongSu(n, ds) {
+    if (!(ds || []).length) return "";
+    var da = X("cong_su") || {};
+    return "<h4>🤖 Cộng sự TISA AGENT nên tạo</h4><div class=\"cs-luoi\">" + ds.map(function (c, i) {
+      var key = n + ":" + i, tao = da[key];
+      return '<div class="cs-o"><b>' + esc(c.ten) + "</b><small>" + esc(c.vai_tro || "") + "</small><p>" + esc(c.viec || "") + "</p>" +
+        '<details><summary>Bản hướng dẫn cho cộng sự</summary><div class="cs-hd">' + esc(c.huong_dan || "").replace(/\n/g, "<br>") + "</div></details>" +
+        (tao ? '<div class="cb xanh" style="margin:6px 0 0">✓ Đã tạo trong Đội Quân AI ' + esc(luc(tao.luc)) + (tao.ten ? " (" + esc(tao.ten) + ")" : "") + (!ADMIN && !CFG.thu_hv && tao.slug ? ' <button class="ai-nho" data-mo-cs="' + esc(tao.slug) + '">Mở trò chuyện</button>' : "") + "</div>"
+          : (ADMIN || CFG.thu_hv ? '<p class="goi-y" style="margin:6px 0 0">Học viên bấm nút tạo trên TISA BOT của họ, cộng sự sẽ nằm trong Đội Quân AI của học viên.</p>' : '<button class="ca-btn nho chinh" data-cong-su="' + key + '"' + (suaDuoc(n) ? "" : " disabled") + ">+ Tạo cộng sự này trong Đội Quân AI</button>")) + "</div>";
+    }).join("") + "</div>";
+  }
+  function veC6() {
+    var k = X("c6"), h = '<div class="the"><h3>1. Bộ nhận diện và quy trình nội dung</h3><p class="goi-y">AI đọc chân dung khách hàng, kênh và đối thủ để chốt màu, font, phong cách ảnh, giọng văn; dựng quy trình viết bài, làm video; và đề xuất các cộng sự AI làm thay. Mọi ấn phẩm sau này (ảnh, video, leadpage) dùng chung bộ này.</p>' +
+      nutAI(6, "AI xây bộ nhận diện và quy trình", "Làm lại bộ nhận diện");
+    if (k) {
+      h += '<div class="cd"><h4>🎨 Màu thương hiệu</h4><div class="mau-luoi">' + (k.mau || []).map(function (m) {
+        var hex = /^#[0-9a-f]{3,8}$/i.test(m.hex || "") ? m.hex : "#cccccc";
+        return '<div class="mau-o"><i style="background:' + hex + '"></i><b>' + esc(m.ten) + "</b><small>" + esc(hex) + " · " + esc(m.dung || "") + "</small></div>"; }).join("") + "</div>" +
+        (k.font ? "<h4>🔤 Font chữ</h4><p>Tiêu đề: <b>" + esc(k.font.tieu_de) + "</b> · Nội dung: <b>" + esc(k.font.noi_dung) + "</b>. " + esc(k.font.ly_do || "") + "</p>" : "") +
+        "<h4>📷 Phong cách ảnh</h4>" + ul(k.phong_cach_anh) +
+        (k.giong_van ? "<h4>🗣 Giọng văn: " + esc(k.giong_van.tinh_cach || "") + '</h4><div class="cd-hai"><div><b>Nên</b>' + ul(k.giong_van.nen) + "</div><div><b>Không nên</b>" + ul(k.giong_van.khong_nen) + "</div></div>" +
+          (k.giong_van.vi_du ? '<div class="cd-trich">' + esc(k.giong_van.vi_du) + "</div>" : "") : "") +
+        "<h4>✍️ Quy trình viết content</h4>" + bangBuoc(k.quy_trinh_content) + "<h4>🎬 Quy trình làm video</h4>" + bangBuoc(k.quy_trinh_video) +
+        (k.brief_edit ? "<h4>📋 Bản giao việc edit video" + nutChep(k.brief_edit) + '</h4><div class="cs-hd">' + esc(k.brief_edit).replace(/\n/g, "<br>") + "</div>" : "") +
+        ((k.y_tuong_video_qc || []).length ? "<h4>🎯 Ý tưởng video quảng cáo</h4>" + k.y_tuong_video_qc.map(function (v) { return '<div class="tuyen-o" style="margin-bottom:8px"><b>Hook: ' + esc(v.hook) + "</b><small>" + esc(v.noi_dung || "") + "</small>" + (v.cta ? "<small>CTA: " + esc(v.cta) + "</small>" : "") + "</div>"; }).join("") : "") +
+        veCongSu(6, k.cong_su) + "</div>";
+    }
+    return h + "</div>" + baiLam(6, suaDuoc(6));
+  }
+  function bangBuoc(a) { return (a || []).length ? '<table class="ct">' + a.map(function (b, i) { return "<tr><td>" + (i + 1) + ". " + esc(b.buoc) + "</td><td>" + esc(b.ai_lam || "") + "</td><td>" + esc(b.ghi_chu || "") + "</td></tr>"; }).join("") + "</table>" : ""; }
+  function veC7() {
+    var sua = suaDuoc(7), k = X("c7"), html = X("c7_html");
+    var h = '<div class="the"><h3>1. Kế hoạch leadpage</h3><p class="goi-y">AI chọn tặng quà đổi thông tin hay bán thẳng theo phễu và khách hàng, viết sẵn tiêu đề, các khối, form, nút bấm.</p>' + nutAI(7, "AI lên kế hoạch leadpage", "Làm lại kế hoạch");
+    if (k) h += '<div class="cd">' + chip(k.kieu === "ban" ? "Bán thẳng" : "Tặng quà đổi thông tin", "xanh") + "<p>" + esc(k.vi_sao || "") + "</p>" + (k.qua ? "<p><b>Quà / ưu đãi:</b> " + esc(k.qua) + "</p>" : "") +
+      '<div class="lp-dau"><b>' + esc(k.tieu_de || "") + "</b><small>" + esc(k.phu_de || "") + "</small></div>" +
+      (k.khoi || []).map(function (x) { return '<div class="tuyen-o" style="margin-bottom:8px"><b>' + esc(x.ten) + "</b><small>" + esc(x.noi_dung || "") + "</small></div>"; }).join("") +
+      "<p><b>Form:</b> " + esc((k.form || []).join(", ")) + " · <b>Nút:</b> " + esc(k.cta || "") + "</p>" + (k.chi_so ? "<p><b>Đo:</b> " + esc(k.chi_so) + "</p>" : "") + (k.sau_khi_dang_ky ? "<p><b>Sau khi đăng ký:</b> " + esc(k.sau_khi_dang_ky) + "</p>" : "") + "</div>";
+    h += "</div>";
+    h += '<div class="the"><h3>2. Dựng trang</h3><p class="goi-y">AI viết trọn trang theo kế hoạch và bộ nhận diện chặng 6. Xem trước ngay, tải file về để đưa lên mạng.</p>' +
+      '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="html-7"' + (sua && k ? "" : " disabled") + ">🛠 " + (html ? "Dựng lại trang" : "AI dựng trang") + "</button>" + (AP.dang === "html-7" ? '<span class="dang-cho">AI đang viết trang, khoảng 1 đến 2 phút…</span>' : "") +
+      (html ? '<button class="ca-btn vien" data-c45="tai-7">⬇ Tải file HTML</button>' : "") + "</div>" + (!k ? '<p class="goi-y">Lên kế hoạch ở bước 1 trước.</p>' : "") +
+      (html ? '<div class="lp-khung"><iframe id="lp-xem" sandbox="" title="Xem trước leadpage"></iframe></div>' +
+        '<p class="goi-y">Đưa lên mạng: mở <b>Hỏi nhanh</b> trong TISA BOT, gửi file vừa tải và nhắn "đưa trang này lên mạng bằng Vercel". Form đang để trống chỗ nhận dữ liệu, nhờ TISA BOT nối với Google Sheets hoặc Zalo khi đưa lên.</p>' : "") +
+      '<label style="font-weight:600;font-size:13.5px;display:block;margin-top:8px">Link trang sau khi đưa lên mạng</label><input data-f="c7.link" value="' + esc(F("c7.link")) + '" placeholder="https://…" style="width:100%;border:1px solid #ddd6f3;border-radius:10px;padding:8px 10px"' + (sua ? "" : " disabled") + "></div>";
+    return h + baiLam(7, sua);
+  }
+  function veC8() {
+    var k = X("c8"), h = '<div class="the"><h3>1. Hệ thống CRM và chăm sóc khách</h3><p class="goi-y">AI thiết kế bảng lưu khách, nhóm khách, kịch bản Zalo nhắc 3 lần, kịch bản bán thêm, câu trả lời tự động cho chatbot, và cộng sự AI trực khách.</p>' +
+      nutAI(8, "AI thiết kế CRM và kịch bản", "Làm lại");
+    if (k) {
+      h += '<div class="cd"><h4>📇 Bảng khách hàng <button class="ai-nho" data-c45="csv-8">⬇ Tải bảng (mở bằng Excel, Google Sheets)</button></h4><table class="ct">' + (k.cot || []).map(function (c) { return "<tr><td><b>" + esc(c.ten) + "</b></td><td>" + esc(c.vi_du || "") + "</td></tr>"; }).join("") + "</table>" +
+        "<h4>👥 Nhóm khách</h4>" + ((k.nhom || []).length ? '<table class="ct">' + k.nhom.map(function (x) { return "<tr><td><b>" + esc(x.ten) + "</b></td><td>" + esc(x.dieu_kien || "") + "</td><td>" + esc(x.cach_cham || "") + "</td></tr>"; }).join("") + "</table>" : "") +
+        "<h4>💬 Kịch bản Zalo nhắc 3 lần</h4>" + (k.zalo || []).map(function (z) { return '<div class="tin"><b>' + esc(z.lan) + nutChep(z.tin) + "</b><div>" + esc(z.tin).replace(/\n/g, "<br>") + "</div></div>"; }).join("") +
+        "<h4>🛍 Bán thêm cho khách cũ</h4>" + (k.ban_them || []).map(function (z) { return '<div class="tin"><b>' + esc(z.khi) + nutChep(z.tin) + "</b><div>" + esc(z.tin).replace(/\n/g, "<br>") + "</div></div>"; }).join("") +
+        "<h4>🤖 Câu trả lời tự động cho chatbot</h4>" + ((k.chatbot || []).length ? '<table class="ct">' + k.chatbot.map(function (x) { return "<tr><td><b>" + esc(x.hoi) + "</b></td><td>" + esc(x.tra_loi) + "</td></tr>"; }).join("") + "</table>" : "") +
+        '<p class="goi-y">Muốn chatbot trả lời thật trên Fanpage, Zalo: vào mục <b>Chatbot</b> của TISA BOT, dán các câu trên vào phần kiến thức.</p>' +
+        ((k.phan_viec || []).length ? "<h4>🧭 Phân việc</h4>" + ul(k.phan_viec.map(function (x) { return x.ai + ": " + x.viec; })) : "") + ((k.chi_so || []).length ? "<h4>📊 Chỉ số</h4>" + ul(k.chi_so) : "") +
+        veCongSu(8, k.cong_su) + "</div>";
+    }
+    return h + "</div>" + baiLam(8, suaDuoc(8));
+  }
+  function veC9() {
+    var k = X("c9"), o = TC.tinh(vaoTC()), pr = TC.pheu(o, vaoPheu()), H = TC.hienTien;
+    var h = '<div class="the"><h3>1. Ngưỡng tắt, giữ, tăng (tính theo bảng tài chính)</h3>' + (o.cpa_hoa_von ? '<div class="nguong"><div class="do"><b>Tắt</b>chi phí ra 1 đơn trên ' + H(o.cpa_hoa_von) + " (mức tối đa: đơn nào cũng lỗ)</div>" +
+      '<div class="vang"><b>Giữ, theo dõi</b>từ ' + H(o.cpa_hoa_von * 0.6) + " đến " + H(o.cpa_hoa_von * 0.8) + "</div>" + '<div class="xanh"><b>Tăng 20% ngân sách</b>dưới ' + H(o.cpa_hoa_von * 0.6) + " liên tục 3 ngày</div></div>" +
+      (!pr.thieu ? '<p class="goi-y">Phễu chặng 5: ' + TC.hienSo(pr.donP) + " đơn từ quảng cáo mỗi tháng, ngân sách " + H(pr.ns_ngay) + "/ngày, chi phí ra 1 đơn dự kiến " + H(pr.cpa) + ".</p>" : "") : '<p class="goi-y">Làm xong chặng 3 để có mức quảng cáo tối đa mỗi đơn.</p>') + "</div>";
+    h += '<div class="the"><h3>2. Kế hoạch chiến dịch</h3><p class="goi-y">AI lên chiến dịch khớp phễu: mục tiêu, ngân sách, nhóm quảng cáo, tệp khách, 3 mẫu quảng cáo viết sẵn, lịch xem số và danh sách kiểm tra trước khi bật. Quảng cáo thật chỉ bật khi anh/chị tự duyệt.</p>' + nutAI(9, "AI lên kế hoạch quảng cáo", "Làm lại kế hoạch");
+    if (k) h += '<div class="cd"><p><b>Mục tiêu:</b> ' + esc(k.muc_tieu || "") + " · <b>Nền tảng:</b> " + esc(k.nen_tang || "") + (k.ngan_sach_ngay ? " · <b>Ngân sách:</b> " + H(+k.ngan_sach_ngay) + "/ngày" : "") + "</p>" +
+      ((k.cau_truc || []).length ? '<table class="ct">' + k.cau_truc.map(function (x) { return "<tr><td><b>" + esc(x.nhom) + "</b></td><td>" + esc(x.tep || "") + "</td><td>" + esc(x.ngan_sach || "") + "</td></tr>"; }).join("") + "</table>" : "") +
+      "<h4>📝 Mẫu quảng cáo</h4>" + (k.mau_qc || []).map(function (m) { return '<div class="tin"><b>' + esc(m.tieu_de) + nutChep(m.tieu_de + "\n\n" + m.noi_dung) + "</b><div>" + esc(m.noi_dung || "").replace(/\n/g, "<br>") + "</div><small>Hình: " + esc(m.hinh || "") + " · Nút: " + esc(m.cta || "") + "</small></div>"; }).join("") +
+      (k.nguong ? "<h4>🚦 Ngưỡng theo AI</h4>" + ul(["Tắt: " + (k.nguong.tat || ""), "Giữ: " + (k.nguong.giu || ""), "Tăng: " + (k.nguong.tang || "")]) : "") +
+      (k.lich_xem ? "<h4>🗓 Lịch xem số</h4><p>" + esc(k.lich_xem) + "</p>" : "") + ((k.kiem_tra || []).length ? "<h4>✅ Kiểm tra trước khi bật</h4>" + ul(k.kiem_tra) : "") +
+      '<p class="goi-y">Muốn TISA BOT lên chiến dịch thật (để ở trạng thái tạm dừng chờ duyệt): mở mục <b>Quảng Cáo</b> hoặc nhắn Hỏi nhanh "lên camp theo kế hoạch chặng 9".</p>' + veCongSu(9, k.cong_su) + "</div>";
+    return h + "</div>" + baiLam(9, suaDuoc(9));
+  }
+  // Tạo cộng sự trong Đội Quân AI: trang Coach cùng địa chỉ với TISA BOT của học viên, gọi thẳng POST /agents như trang Đội ngũ.
+  // Chỉ chủ máy (đăng nhập TISA BOT) tạo được; cộng sự mang sẵn bản hướng dẫn + bối cảnh doanh nghiệp từ lộ trình.
+  function timCongSu(key) { var p = key.split(":"), k = X(AI_CHANG[+p[0]][1]) || {}; return (k.cong_su || [])[+p[1]]; }
+  function taoCongSu(key, nut, lan) {
+    var c = timCongSu(key); if (!c) return;
+    var boiCanh = hoSo("cong_su"); if (boiCanh.length > 9000) boiCanh = boiCanh.slice(0, 9000) + "…";
+    var fd = new FormData(), ten = lan ? c.ten + " (Coach)" : c.ten;
+    fd.append("name", ten); fd.append("role", c.vai_tro || ""); fd.append("slug", ""); fd.append("brain", "brain"); fd.append("skills", "");
+    fd.append("prompt", (c.huong_dan || c.vai_tro || "") + "\n\n## Việc giao\n" + (c.viec || "") + "\n\n## Bối cảnh doanh nghiệp (lấy từ lộ trình Coach 1:1, cập nhật bằng cách tạo lại)\n" + boiCanh);
+    fd.append("tags", JSON.stringify(["Đội Quân AI", "Coach 1:1"])); fd.append("reasoning", "medium");
+    nut.disabled = true;
+    fetch("/agents", { method: "POST", credentials: "same-origin", body: fd }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._st = r.status; return j; }); }).then(function (j) {
+      nut.disabled = false;
+      if (j._st === 409 && !lan) return taoCongSu(key, nut, 1);
+      if (j._st === 401 || j._st === 403) { toast("Chỉ chủ máy (đã đăng nhập TISA BOT) mới tạo được cộng sự.", true); return; }
+      if (!j.ok) { toast(j.error || j.detail || "Chưa tạo được cộng sự.", true); return; }
+      var da = Object.assign({}, X("cong_su") || {}); da[key] = { slug: j.slug, ten: ten, luc: bayGio() }; datX("cong_su", da);
+      toast("Đã tạo cộng sự " + ten + " trong Đội Quân AI."); veBai();
+    }, function () { nut.disabled = false; toast("Mất kết nối.", true); });
+  }
+  function moCongSu(slug) {
+    try { if (window.top && window.top.TISAOpenCongSu) { window.top.TISAOpenCongSu("agent:" + slug); return; } } catch (e) { /* khác khung */ }
+    window.open("/#cs=" + encodeURIComponent("agent:" + slug), "_blank");
+  }
+  function taiFile(ten, noi, loai) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([noi], { type: loai })); a.download = ten; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function viecC69(viec, nut) {
+    var n = +viec.split("-")[1];
+    if (/^ai-/.test(viec) || viec === "html-7") {
+      var kieu = viec === "html-7" ? "leadpage_html" : AI_CHANG[n][0];
+      AP.dang = viec; veBai();
+      fetch("/tisa-coach/api/hoi", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ kieu: kieu, ho_so: hoSo(kieu), chang: n }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          AP.dang = "";
+          if (!j.ok) { toast(j.error || "AI chưa làm được, thử lại.", true); veBai(); return; }
+          if (kieu === "leadpage_html") datX("c7_html", j.html); else datX(AI_CHANG[n][1], j.ket_qua);
+          toast("Xong."); veBai(); veTroLy();
+        }, function () { AP.dang = ""; toast("Mất kết nối.", true); veBai(); });
+      return true;
+    }
+    if (viec === "tai-7") { taiFile("leadpage.html", X("c7_html") || "", "text/html;charset=utf-8"); return true; }
+    if (viec === "csv-8") {
+      var cot = ((X("c8") || {}).cot || []), q = function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; };
+      taiFile("bang-khach-hang.csv", "﻿" + cot.map(function (c) { return q(c.ten); }).join(",") + "\n" + cot.map(function (c) { return q(c.vi_du); }).join(",") + "\n", "text/csv;charset=utf-8");
+      return true;
+    }
+    return false;
   }
   function veCChung(n) {
     var sua = suaDuoc(n), c = DL.CHANG[n - 1];
@@ -710,7 +853,16 @@
     } else if (F("bai.5").trim()) yChinh(F("bai.5"), 4).forEach(function (t) { add(dk, t); }); else chua(dk, 5);
     if (!pr.thieu) { add(dk, "Phễu 0 đồng: " + S(pr.video_thang) + " video/tháng (" + TC.chu1(pr.video_ngay) + "/ngày)"); add(dk, "Phễu trả phí: " + H(pr.ns_ngay) + "/ngày quảng cáo"); }
     var BAI = [[6, "THƯƠNG HIỆU VÀ NỘI DUNG", "#0EA5E9", "l"], [7, "LEADPAGE", "#EF5B5B", "l"], [8, "CRM", "#14A89A", "l"], [9, "CHẠY QUẢNG CÁO", "#F59E0B", "l"], [10, "ĐO LƯỜNG VÀ TỐI ƯU", "#64748B", "r"]], ma = {};
-    BAI.forEach(function (b) { var id = nhanh(b[1], b[2], b[3], F("bai." + b[0])); ma[b[0]] = id; var ys = yChinh(F("bai." + b[0]), 4); if (ys.length) ys.forEach(function (t) { add(id, t); }); else chua(id, b[0]); });
+    function cauTruc(n) { // ý chính lấy từ phần AI đã làm ở chặng 6 đến 9 (nếu có)
+      var k = X({ 6: "c6", 7: "c7", 8: "c8", 9: "c9" }[n]); if (!k) return [];
+      var cs = (k.cong_su || []).map(function (c) { return "Cộng sự: " + c.ten; });
+      if (n === 6) return ["Màu: " + (k.mau || []).map(function (m) { return m.ten; }).join(", "), "Font: " + ((k.font || {}).tieu_de || ""), "Giọng văn: " + ((k.giong_van || {}).tinh_cach || "")].concat(cs);
+      if (n === 7) return [(k.kieu === "ban" ? "Bán thẳng" : "Tặng quà: " + (k.qua || "")), "Tiêu đề: " + (k.tieu_de || "")].concat(F("c7.link") ? ["Link: " + F("c7.link")] : []);
+      if (n === 8) return ["Nhóm khách: " + (k.nhom || []).map(function (x) { return x.ten; }).join(", "), "Zalo nhắc 3 lần", "Chatbot " + (k.chatbot || []).length + " câu"].concat(cs);
+      if (n === 9) return [(k.muc_tieu || "") + (k.nen_tang ? " · " + k.nen_tang : ""), k.ngan_sach_ngay ? "Ngân sách " + H(+k.ngan_sach_ngay) + "/ngày" : "", o.cpa_hoa_von ? "Tắt khi 1 đơn trên " + H(o.cpa_hoa_von) : ""].filter(Boolean).concat(cs);
+      return [];
+    }
+    BAI.forEach(function (b) { var id = nhanh(b[1], b[2], b[3], F("bai." + b[0])); ma[b[0]] = id; var ys = cauTruc(b[0]); if (!ys.length) ys = yChinh(F("bai." + b[0]), 4); if (ys.length) ys.forEach(function (t) { add(id, t); }); else chua(id, b[0]); });
     var t = Date.now();
     return { v: 1, id: "tong", title: "Bản đồ tổng (tự vẽ từ lộ trình)", layout: "radial", ln: "curve", look: "tidy", rootId: rid, nodes: nodes, strokes: [],
       rels: [{ id: "q1", a: dk, b: ma[7] }, { id: "q2", a: ma[7], b: ma[8] }], view: null, updated: t };
@@ -776,6 +928,9 @@
       if (lam === "dien-cam-ket") { camKetTheoBang(); return; }
       if (b.dataset.duyet) { duyet(b.dataset.duyet); return; }
       if (b.dataset.c45) { viecC45(b.dataset.c45, b); return; }
+      if (b.dataset.chep != null) { (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.chep) : Promise.reject()).then(function () { toast("Đã chép."); }, function () { toast("Trình duyệt chặn chép, bôi đen để chép tay.", true); }); return; }
+      if (b.dataset.congSu) { taoCongSu(b.dataset.congSu, b); return; }
+      if (b.dataset.moCs) { moCongSu(b.dataset.moCs); return; }
       if (b.dataset.suaBai) { var nn = +b.dataset.suaBai; SUA_BAI[nn] = !SUA_BAI[nn]; veBai(); return; }
       if (b.dataset.hoi) { gui(b.dataset.hoi, "chat"); return; }
       if (b.dataset.aiCau) {

@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.42] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.91: Coach 1:1 đợt 3, chặng 6 đến 9, kèm tạo cộng sự thật trong Đội Quân AI.**
+  - **Chặng 6, thương hiệu và nội dung:** AI chốt bảng màu có mã HEX, font, phong cách ảnh, giọng văn (nên, không nên, caption mẫu), quy trình viết bài và làm video (việc của người, việc của cộng sự AI), bản giao việc edit video, ý tưởng video quảng cáo có hook.
+  - **Tạo cộng sự:** mỗi chặng 6, 8, 9 có các cộng sự AI đề xuất kèm bản hướng dẫn. Học viên bấm "+ Tạo cộng sự này trong Đội Quân AI" là cộng sự xuất hiện trong Đội Quân AI trên TISA BOT của họ, mang sẵn bối cảnh doanh nghiệp từ lộ trình; bấm "Mở trò chuyện" để giao việc ngay.
+  - **Chặng 7, leadpage:** AI lên kế hoạch (tặng quà hay bán thẳng, quà, tiêu đề, các khối, form, nút), rồi dựng trọn trang HTML theo bộ nhận diện; xem trước ngay trong lộ trình, tải file về để đưa lên mạng, ô ghi link trang thật.
+  - **Chặng 8, CRM và chăm sóc khách:** bảng lưu khách (tải file mở bằng Excel, Google Sheets), nhóm khách, kịch bản Zalo nhắc 3 lần, kịch bản bán thêm, câu trả lời cho chatbot, phân việc, có nút chép từng tin.
+  - **Chặng 9, chạy quảng cáo:** ngưỡng tắt, giữ, tăng ngân sách tính bằng công thức theo mức quảng cáo tối đa mỗi đơn; AI lên kế hoạch chiến dịch khớp phễu chặng 5 với 3 mẫu quảng cáo viết sẵn, lịch xem số, danh sách kiểm tra trước khi bật.
+  - Bản đồ tổng tự vẽ dùng luôn kết quả chặng 6 đến 9; bài mẫu hoàn chỉnh của 3 học viên mẫu có đủ các phần mới (có cả trang leadpage mẫu).
+
 ## [0.631.41] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.90: Coach 1:1 đợt 2, chặng 4 và 5.**

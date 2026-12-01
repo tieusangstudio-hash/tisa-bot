@@ -437,7 +437,10 @@ Nguyên tắc:
 
 MANG_CHAM = ["Sản phẩm và giá", "Tài chính và lợi nhuận", "Khách hàng và thị trường", "Marketing và thu hút khách",
              "Bán hàng và chốt đơn", "Chăm sóc và giữ chân khách", "Nhân sự và vận hành", "Hệ thống, công nghệ và AI"]
-KIEU_COACH = ("chat", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh")
+KIEU_COACH = ("chat", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "leadpage_html", "crm", "quang_cao")
+CONG_SU_JSON = ('"cong_su": [{"ten": "tên cộng sự (ví dụ: Content Mộc An)", "vai_tro": "1 dòng", "viec": "việc giao hằng ngày, hằng tuần", '
+                '"huong_dan": "bản hướng dẫn đầy đủ cho cộng sự AI này: bối cảnh doanh nghiệp, khách hàng, giọng văn, quy trình, tiêu chuẩn đầu ra, '
+                'những điều không được làm (200 đến 400 chữ)"}]')
 
 
 def dung_cau_coach(b: dict) -> tuple:
@@ -502,6 +505,42 @@ def dung_cau_coach(b: dict) -> tuple:
                  '{"kenh": [{"ten": "Facebook", "vai_tro": "chinh|phu|thu", "vi_sao": "", "tan_suat": "bao nhiêu bài/video mỗi tuần"}], '
                  '"tuyen": [{"ten": "", "muc_tieu": "", "vi_du": ["tiêu đề 1", "tiêu đề 2", "tiêu đề 3"]}], '
                  '"gia_dinh": {"view_don": 1000, "view_video": 2000, "so_kenh": 2, "cpa": 90000, "pt0": 50, "ly_do": "vì sao chọn các số này"}}')
+    elif kieu == "thuong_hieu":
+        p.append("VIỆC: Xây BỘ NHẬN DIỆN và QUY TRÌNH SẢN XUẤT NỘI DUNG cho doanh nghiệp này (chặng 6), dựa trên chân dung khách hàng, kênh và đối thủ trong hồ sơ. "
+                 "Màu phải hợp ngành và khách hàng, có mã HEX; font có tiếng Việt (Google Fonts). Quy trình chia rõ việc của người và việc của cộng sự AI trong TISA BOT. "
+                 "Đề xuất 2 đến 3 cộng sự AI (ví dụ: viết content, thiết kế ảnh, kịch bản và edit video)." + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"mau": [{"ten": "tên màu", "hex": "#4A7C59", "dung": "dùng cho gì"}], "font": {"tieu_de": "", "noi_dung": "", "ly_do": ""}, '
+                 '"phong_cach_anh": ["4 đến 6 quy tắc"], "giong_van": {"tinh_cach": "", "nen": ["..."], "khong_nen": ["..."], "vi_du": "1 caption mẫu"}, '
+                 '"quy_trinh_content": [{"buoc": "", "ai_lam": "Chủ | Nhân viên | Cộng sự AI", "ghi_chu": ""}], "quy_trinh_video": [{"buoc": "", "ai_lam": "", "ghi_chu": ""}], '
+                 '"brief_edit": "bản giao việc cho người hoặc cộng sự edit video: thời lượng, nhịp, chữ, nhạc, màu", '
+                 '"y_tuong_video_qc": [{"hook": "câu 3 giây đầu", "noi_dung": "", "cta": ""}], ' + CONG_SU_JSON + '}')
+    elif kieu == "leadpage":
+        p.append("VIỆC: Lên KẾ HOẠCH LEADPAGE (chặng 7) cho doanh nghiệp này: chọn tặng quà đổi thông tin hay bán thẳng (giải thích theo phễu và khách hàng), "
+                 "quà hoặc ưu đãi cụ thể, tiêu đề chính viết sẵn đánh vào nỗi đau lớn nhất, các khối nội dung, ô form, CTA, chỉ số đo." + ((" Lưu ý thêm: " + cau) if cau else "") +
+                 "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"kieu": "qua | ban", "vi_sao": "", "qua": "quà tặng hoặc ưu đãi", "tieu_de": "", "phu_de": "", '
+                 '"khoi": [{"ten": "tên khối", "noi_dung": "nội dung viết sẵn"}], "form": ["Họ tên", "Số điện thoại"], "cta": "chữ trên nút", '
+                 '"chi_so": "tỷ lệ để lại thông tin mục tiêu và cách đo", "sau_khi_dang_ky": "khách nhận gì, được chăm thế nào"}')
+    elif kieu == "leadpage_html":
+        p.append("VIỆC: Viết TRỌN 1 FILE HTML cho leadpage theo KẾ HOẠCH LEADPAGE và BỘ NHẬN DIỆN trong hồ sơ (màu HEX, font). "
+                 "Yêu cầu: tiếng Việt có dấu; đẹp trên điện thoại trước; CSS viết trong thẻ <style> (không dùng framework); font lấy từ Google Fonts; "
+                 "các khối theo kế hoạch; form có các ô theo kế hoạch, nút bấm to, form để action=\"#\" (chủ sẽ nối sau); KHÔNG dùng thẻ <script>; "
+                 "ảnh chỉ dùng khung màu hoặc biểu tượng emoji, không dùng link ảnh ngoài; tổng dưới 18.000 ký tự." + ((" Lưu ý thêm: " + cau) if cau else "") +
+                 "\nTrả lời DUY NHẤT nội dung file, bắt đầu bằng <!doctype html> và kết thúc bằng </html>.")
+    elif kieu == "crm":
+        p.append("VIỆC: Thiết kế HỆ THỐNG CRM VÀ CHĂM SÓC KHÁCH (chặng 8) cho doanh nghiệp này: bảng lưu khách, nhóm khách, kịch bản Zalo nhắc 3 lần viết sẵn, "
+                 "kịch bản bán thêm cho khách cũ, câu trả lời tự động cho chatbot từ các câu khách hay hỏi, phân việc, chỉ số. Tin nhắn ngắn, tự nhiên, đúng giọng thương hiệu. "
+                 "Đề xuất 1 đến 2 cộng sự AI (ví dụ: CSKH trả lời khách, Sale chăm khách cũ)." + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"cot": [{"ten": "tên cột", "vi_du": "giá trị mẫu"}], "nhom": [{"ten": "", "dieu_kien": "", "cach_cham": ""}], '
+                 '"zalo": [{"lan": "Lần 1 (sau 1 giờ)", "tin": "nội dung tin"}], "ban_them": [{"khi": "", "tin": ""}], '
+                 '"chatbot": [{"hoi": "", "tra_loi": ""}], "phan_viec": [{"ai": "", "viec": ""}], "chi_so": [""], ' + CONG_SU_JSON + '}')
+    elif kieu == "quang_cao":
+        p.append("VIỆC: Lên KẾ HOẠCH CHẠY QUẢNG CÁO (chặng 9) khớp PHỄU TRẢ PHÍ chặng 5 và mức quảng cáo tối đa mỗi đơn của bảng tài chính: mục tiêu chiến dịch, nền tảng, "
+                 "ngân sách mỗi ngày, cấu trúc nhóm quảng cáo và tệp khách, 3 mẫu quảng cáo viết sẵn (đánh vào nỗi đau của chân dung khách hàng), ngưỡng tắt, giữ, tăng ngân sách, "
+                 "lịch xem số, danh sách kiểm tra trước khi bật. Không bật quảng cáo thật, chỉ lên kế hoạch." + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"muc_tieu": "", "nen_tang": "", "ngan_sach_ngay": 500000, "cau_truc": [{"nhom": "", "tep": "", "ngan_sach": ""}], '
+                 '"mau_qc": [{"tieu_de": "", "noi_dung": "", "hinh": "gợi ý ảnh hoặc video", "cta": ""}], '
+                 '"nguong": {"tat": "", "giu": "", "tang": ""}, "lich_xem": "", "kiem_tra": ["..."], ' + CONG_SU_JSON + '}')
     elif kieu == "soat_tc":
         p.append("VIỆC: Nhận xét BẢNG TÀI CHÍNH của học viên, gạch đầu dòng, ngắn: (1) mục tiêu có thực tế so với hiện tại không; "
                  "(2) chi phí nào có thể đang thiếu hoặc vô lý; (3) 3 cách cụ thể để đạt mục tiêu dễ hơn (tăng giá, tăng giá trị đơn, bán thêm, "
@@ -528,17 +567,17 @@ def _ds_chu(x: Any, n: int, dai: int = 400) -> list:
 
 
 def _sach(x: Any, sau: int = 0) -> Any:
-    """Cắt gọn JSON AI trả (chuỗi tối đa 600 ký tự, danh sách tối đa 10 mục, sâu tối đa 4 tầng)."""
+    """Cắt gọn JSON AI trả (chuỗi tối đa 3000 ký tự cho bản hướng dẫn cộng sự, danh sách tối đa 12 mục, sâu tối đa 4 tầng)."""
     if sau > 4:
         return None
     if isinstance(x, str):
-        return _cat(x, 600)
+        return _cat(x, 3000)
     if isinstance(x, bool) or x is None:
         return x
     if isinstance(x, (int, float)):
         return x
     if isinstance(x, list):
-        return [_sach(v, sau + 1) for v in x[:10]]
+        return [_sach(v, sau + 1) for v in x[:12]]
     if isinstance(x, dict):
         return {str(k)[:40]: _sach(v, sau + 1) for k, v in list(x.items())[:20]}
     return _cat(x, 200)
@@ -1357,7 +1396,14 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
                 cn = j.get("cap_nhat") if isinstance(j.get("cap_nhat"), dict) else {}
                 d["cap_nhat"] = {k: _cat(v, 1500) for k, v in cn.items() if re.match(r"^[a-z]\d{1,2}$", str(k)) and str(v or "").strip()}
                 d["tra_loi"] = _cat(j.get("loi"), 2000) or "Em đã ghi lại. Anh/chị kể tiếp nhé."
-        elif kieu in ("chan_dung", "doi_thu", "kenh"):
+        elif kieu == "leadpage_html":
+            m = re.search(r"<!doctype html[\s\S]*</html>", tl, re.I) or re.search(r"<html[\s\S]*</html>", tl, re.I)
+            if not m:
+                return loi("AI chưa viết ra trang HTML đúng dạng. Bấm làm lại giúp em.", 502)
+            html = re.sub(r"<script[\s\S]*?</script>", "", m.group(0), flags=re.I)  # trang xem trước không chạy script
+            d["html"] = html[:80000]
+            d.pop("tra_loi", None)
+        elif kieu in ("chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "crm", "quang_cao"):
             j = tach_json(tl)
             if j is None:
                 return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)
