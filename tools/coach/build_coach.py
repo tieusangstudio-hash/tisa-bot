@@ -137,7 +137,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
     <a class="ca-back" id="ca-back" href="/tisa-coach/" hidden>‹ Danh sách học viên</a>
     <span class="ca-logo" aria-hidden="true">S</span>
     <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 10 chặng · TISA BOT</small></h1>
-    <div class="ca-tabs" id="ca-tabs" role="group" aria-label="Chế độ xem"><button data-tab="lt" aria-pressed="true">Lộ trình</button><button data-tab="sd" aria-pressed="false">Sơ đồ</button></div>
+    <div class="ca-tabs" id="ca-tabs" role="group" aria-label="Chế độ xem"><button data-tab="lt" aria-pressed="true">Lộ trình</button><button data-tab="sd" aria-pressed="false">Sơ đồ</button><button data-tab="bc" aria-pressed="false" id="ca-tab-bc" hidden>🧭 Buổi coach</button></div>
     <button class="ca-btn" id="ca-vebd" hidden title="Vẽ lại sơ đồ tổng từ toàn bộ bài làm: mục tiêu, số liệu, khách hàng, kênh, phễu…">🗺 Vẽ bản đồ tổng</button>
     <button class="ca-btn" id="ca-full" hidden title="Sơ đồ chiếm cả màn hình để xem và ghi chú cho tiện">⛶ Toàn màn hình</button>
     <span class="ca-sp"></span>
@@ -161,6 +161,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
     </aside>
   </div>
   <div class="ca-map" id="ca-map" hidden></div>
+  <div class="ca-bc" id="ca-bc" hidden><div class="ca-bai-in" id="ca-bc-in"></div></div>
 </div>
 <button class="ca-thoat" id="ca-thoat" hidden>✕ Thoát toàn màn hình</button>
 <div class="ca-tai" id="ca-tai"><div><div class="ca-quay"></div>Đang mở lộ trình…</div></div>

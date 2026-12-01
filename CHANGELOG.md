@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.43] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.92: Coach 1:1 đợt 4, chặng 10 và bảng của thầy. Lộ trình 10 chặng đã đủ công cụ.**
+  - **Chặng 10, đo lường hằng tuần:** kế hoạch mỗi tuần (khách hỏi, đơn, doanh thu, quảng cáo, video) tự tính từ bảng tài chính và phễu. Học viên nhập số thực 7 ngày, máy vẽ biểu đồ doanh thu từng tuần so với kế hoạch, bảng phần trăm đạt có màu, cảnh báo chỗ nghẽn (khách hỏi thiếu, tỷ lệ chốt thấp, quảng cáo vượt mức tối đa mỗi đơn). AI nhận xét tuần gần nhất và giao đúng 3 việc tuần sau có số.
+  - **Tab "Buổi coach" cho thầy** (trên máy trung tâm, khi mở lộ trình học viên): cờ đỏ, số các tuần, nút "Tóm tắt trước buổi coach" (AI đọc bài nộp, số tuần, câu học viên hỏi trợ lý từ buổi trước, viết cho thầy: đã làm gì, kẹt ở đâu, cờ đỏ, mục tiêu buổi, câu nên hỏi, việc nên giao), và ô ghi lại buổi coach kèm việc giao về.
+  - **Học viên thấy việc thầy giao:** sau khi thầy lưu buổi coach, lộ trình của học viên hiện khung "📌 Việc thầy giao" ở mọi chặng; nhật ký các buổi coach nằm ở chặng 10; trợ lý Coach cũng đọc được việc giao.
+  - **Cờ đỏ trên thẻ học viên:** nhiều ngày không mở lộ trình, chặng bị yêu cầu sửa mà chưa nộp lại, tuần gần nhất dưới 70% doanh thu kế hoạch, lâu không nhập số tuần; học viên có cờ đỏ được xếp lên đầu danh sách, kèm buổi coach gần nhất.
+  - Bài mẫu hoàn chỉnh của 3 học viên mẫu có 4 tuần số liệu (từ 72% lên 108% kế hoạch), nhận xét tuần, 2 buổi coach và bản tóm tắt cho thầy do AI thật viết.
+
 ## [0.631.42] - 2026-12-01
 ### Thêm mới
 - **Bộ TISA V3.91: Coach 1:1 đợt 3, chặng 6 đến 9, kèm tạo cộng sự thật trong Đội Quân AI.**

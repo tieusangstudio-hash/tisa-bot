@@ -56,5 +56,11 @@ eq(r.ln_sau_qc, 60000000, "lợi nhuận sau QC"); eq(r.con_lai_don, 120000, "c�
 eq(r.canh_bao.some(c => /chưa tính đủ quảng cáo/.test(c.t)), true, "cảnh báo QC chưa tính");
 const r2 = T.pheu(o, { pt0: "0", cpa: "250k" }); eq(r2.canh_bao[0].muc, "do", "CPA vượt tối đa");
 eq(T.macDinhPheu("Dịch vụ (spa)").cpa, 150000, "mặc định ngành");
+// Chặng 10: kế hoạch tuần và so sánh
+const kh = T.keHoachTuan(o, r);
+eq(Math.round(kh.don), 233, "đơn/tuần"); eq(Math.round(kh.dt), 116666667, "doanh thu/tuần");
+const st = T.soTuan({ khach: "900", don: "150", dt: "75tr", qc: "18tr", video: "10" }, kh);
+eq(Math.round(st.pt.dt * 100), 64, "% doanh thu"); eq(st.canh_bao[0].muc, "do", "cờ đỏ doanh thu thấp");
+eq(Math.round(st.cpa_tb), 120000, "CPA bình quân");
 console.log(loi ? loi + " lỗi" : "tất cả đạt");
 process.exit(loi ? 1 : 0);

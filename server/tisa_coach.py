@@ -78,7 +78,15 @@ TEN_CHANG = ["Giới thiệu", "Chẩn đoán doanh nghiệp", "Mục tiêu tài
              "Thương hiệu và sản xuất nội dung", "Leadpage", "CRM và chăm sóc khách", "Chạy quảng cáo", "Đo lường và tối ưu"]
 
 
-def tien_do(main: Any, duyet: Any) -> dict:
+def _ngay_tu(iso: Any) -> Optional[float]:
+    try:
+        t = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        return (datetime.now(timezone.utc) - t).total_seconds() / 86400
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def tien_do(main: Any, duyet: Any, mo_luc: Any = None, theo_doi: bool = False) -> dict:
     """Trạng thái lộ trình, cùng cách tính với coach-app.js. Chặng 1 tự qua khi học viên bấm bắt đầu; các chặng khác thầy cho qua."""
     main = main if isinstance(main, dict) else {}
     duyet = duyet if isinstance(duyet, dict) else {}
@@ -96,8 +104,41 @@ def tien_do(main: Any, duyet: Any) -> dict:
         if np_ and (not d.get("luc") or np_ > str(d.get("luc"))):
             cho.append(n)
     hien = next((n for n in range(1, SO_CHANG + 1) if n not in qua), SO_CHANG)
+    # Cờ cho thầy (V3.92): chỉ tính với học viên thật đã nối máy (theo_doi).
+    co = []
+    if theo_doi:
+        nmo = _ngay_tu(mo_luc) if mo_luc else None
+        if nmo is None:
+            co.append({"muc": "vang", "t": "Chưa mở lộ trình lần nào"})
+        elif nmo >= 7:
+            co.append({"muc": "do", "t": "%d ngày chưa mở lộ trình" % int(nmo)})
+        for n in range(2, SO_CHANG + 1):
+            d = c.get(str(n)) if isinstance(c.get(str(n)), dict) else {}
+            np_ = str(nop.get(str(n)) or "")
+            if d.get("tt") == "sua" and not (np_ and np_ > str(d.get("luc") or "")):
+                nn = _ngay_tu(d.get("luc"))
+                if nn is not None and nn >= 3:
+                    co.append({"muc": "vang", "t": "Chặng %d thầy yêu cầu sửa %d ngày, chưa nộp lại" % (n, int(nn))})
+        x = main.get("x") if isinstance(main.get("x"), dict) else {}
+        tuan = ((x.get("c10") or {}).get("tuan") or []) if isinstance(x.get("c10"), dict) else []
+        tuan = [t for t in tuan if isinstance(t, dict)]
+        if tuan:
+            cuoi = sorted(tuan, key=lambda t: str(t.get("tu") or ""))[-1]
+            try:
+                pt = float(cuoi.get("pt_dt"))
+                if pt < 0.7:
+                    co.append({"muc": "do", "t": "Tuần %s chỉ đạt %d%% doanh thu kế hoạch" % ("/".join(reversed(str(cuoi.get("tu") or "")[5:10].split("-"))), round(pt * 100))})
+            except (TypeError, ValueError):
+                pass
+            nt = _ngay_tu(cuoi.get("luc"))
+            if nt is not None and nt >= 9:
+                co.append({"muc": "vang", "t": "%d ngày chưa nhập số tuần" % int(nt)})
+        elif 9 in qua:
+            co.append({"muc": "vang", "t": "Tới chặng 10 nhưng chưa nhập số tuần nào"})
+    buoi = [b for b in (duyet.get("buoi") or []) if isinstance(b, dict)] if isinstance(duyet.get("buoi"), list) else []
     return {"chang": hien, "ten_chang": TEN_CHANG[hien - 1], "so_qua": len(qua), "cho_duyet": cho,
-            "phan_tram": round(len(qua) * 100 / SO_CHANG)}
+            "phan_tram": round(len(qua) * 100 / SO_CHANG), "co": co[:5],
+            "buoi_gan": max((str(b.get("luc") or "") for b in buoi), default="") or None, "so_buoi": len(buoi)}
 
 
 def _iso() -> str:
@@ -437,7 +478,8 @@ Nguyên tắc:
 
 MANG_CHAM = ["Sản phẩm và giá", "Tài chính và lợi nhuận", "Khách hàng và thị trường", "Marketing và thu hút khách",
              "Bán hàng và chốt đơn", "Chăm sóc và giữ chân khách", "Nhân sự và vận hành", "Hệ thống, công nghệ và AI"]
-KIEU_COACH = ("chat", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "leadpage_html", "crm", "quang_cao")
+KIEU_COACH = ("chat", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "leadpage_html", "crm", "quang_cao",
+              "tuan", "tom_tat_coach")
 CONG_SU_JSON = ('"cong_su": [{"ten": "tên cộng sự (ví dụ: Content Mộc An)", "vai_tro": "1 dòng", "viec": "việc giao hằng ngày, hằng tuần", '
                 '"huong_dan": "bản hướng dẫn đầy đủ cho cộng sự AI này: bối cảnh doanh nghiệp, khách hàng, giọng văn, quy trình, tiêu chuẩn đầu ra, '
                 'những điều không được làm (200 đến 400 chữ)"}]')
@@ -541,6 +583,19 @@ def dung_cau_coach(b: dict) -> tuple:
                  '{"muc_tieu": "", "nen_tang": "", "ngan_sach_ngay": 500000, "cau_truc": [{"nhom": "", "tep": "", "ngan_sach": ""}], '
                  '"mau_qc": [{"tieu_de": "", "noi_dung": "", "hinh": "gợi ý ảnh hoặc video", "cta": ""}], '
                  '"nguong": {"tat": "", "giu": "", "tang": ""}, "lich_xem": "", "kiem_tra": ["..."], ' + CONG_SU_JSON + '}')
+    elif kieu == "tuan":
+        p.append("SỐ THỰC CÁC TUẦN SO VỚI KẾ HOẠCH (kế hoạch tính bằng công thức từ bảng tài chính và phễu):\n" + _cat(b.get("du_lieu"), 8000))
+        p.append("VIỆC: Nhận xét TUẦN GẦN NHẤT của học viên (chặng 10): đạt hay chưa, nghẽn ở khâu nào của phễu (kéo khách, chốt đơn, giá trị đơn, quảng cáo, "
+                 "nội dung), so với các tuần trước tiến hay lùi; rồi giao đúng 3 việc tuần sau, cụ thể, có số, làm được ngay." + ((" Lưu ý thêm: " + cau) if cau else "") +
+                 "\nTrả lời DUY NHẤT một JSON: "
+                 '{"danh_gia": "2 đến 3 câu", "diem_nghen": ["..."], "viec": ["việc 1 có số", "việc 2", "việc 3"], "khen": "1 câu ghi nhận điều làm tốt"}')
+    elif kieu == "tom_tat_coach":
+        p.append("HOẠT ĐỘNG CỦA HỌC VIÊN TỪ BUỔI COACH TRƯỚC (bài nộp, số tuần, câu hỏi với trợ lý AI):\n" + _cat(b.get("du_lieu"), 20000))
+        p.append("VIỆC: Viết cho THẦY bản TÓM TẮT TRƯỚC BUỔI COACH 1:1 với học viên này, đọc trong 2 phút: học viên đã làm gì, đang kẹt ở đâu (dựa vào các câu "
+                 "hỏi lặp lại, chặng bị yêu cầu sửa, số tuần hụt), số liệu đáng chú ý, cờ đỏ, rồi đề xuất mục tiêu buổi coach, câu hỏi thầy nên hỏi và việc nên giao về. "
+                 "Viết ngắn, gạch đầu dòng, xưng hô trung tính (gọi là học viên)." + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON: "
+                 '{"tom_tat": "3 câu", "da_lam": ["..."], "dang_ket": ["..."], "hoi_ai": ["chủ đề học viên hỏi trợ lý nhiều"], "so_lieu": "1 đến 2 câu", '
+                 '"co_do": ["..."], "muc_tieu_buoi": ["..."], "cau_hoi": ["câu thầy nên hỏi"], "viec_giao": ["việc giao về sau buổi"]}')
     elif kieu == "soat_tc":
         p.append("VIỆC: Nhận xét BẢNG TÀI CHÍNH của học viên, gạch đầu dòng, ngắn: (1) mục tiêu có thực tế so với hiện tại không; "
                  "(2) chi phí nào có thể đang thiếu hoặc vô lý; (3) 3 cách cụ thể để đạt mục tiêu dễ hơn (tăng giá, tăng giá trị đơn, bán thêm, "
@@ -1144,7 +1199,8 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
         except Exception:  # noqa: BLE001
             d["thanh_vien"] = []
         d.update(kho().board_dem(int(r["id"])))
-        d["tien_do"] = tien_do(kho().board_doc(int(r["id"]), "hs_main"), kho().board_doc(int(r["id"]), "hs_duyet"))
+        d["tien_do"] = tien_do(kho().board_doc(int(r["id"]), "hs_main"), kho().board_doc(int(r["id"]), "hs_duyet"),
+                               d.get("hv_mo_luc"), bool(r.get("token_hash")) and not str(r.get("ghi_chu") or "").startswith("[Mẫu]"))
         return d
 
     @app.get("/tisa-coach/api/admin/hv")
@@ -1403,7 +1459,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[[str, str], A
             html = re.sub(r"<script[\s\S]*?</script>", "", m.group(0), flags=re.I)  # trang xem trước không chạy script
             d["html"] = html[:80000]
             d.pop("tra_loi", None)
-        elif kieu in ("chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "crm", "quang_cao"):
+        elif kieu in ("chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "crm", "quang_cao", "tuan", "tom_tat_coach"):
             j = tach_json(tl)
             if j is None:
                 return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)

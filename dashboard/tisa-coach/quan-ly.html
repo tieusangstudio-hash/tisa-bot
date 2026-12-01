@@ -16,6 +16,7 @@ h1{margin:0;font-size:24px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(60,40,140,.05)}
 .card h2{margin:0 0 10px;font-size:16.5px}
 .td{margin:10px 0 4px}.td-h{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:#4a4566;margin-bottom:6px}
+.co{font-size:12.5px;border-radius:9px;padding:4px 9px;margin-top:5px}.co.do{background:#fdecec;color:#9b2c2c}.co.vang{background:#fff6dd;color:#7a5b00}
 .td-bar{height:8px;border-radius:99px;background:#eeeaf9;overflow:hidden;margin-bottom:8px}.td-bar i{display:block;height:100%;background:linear-gradient(90deg,#6d4ce8,#a78bfa);border-radius:99px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink2);font-weight:600;flex:1 1 180px}
@@ -103,12 +104,15 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
   function tdHtml(t) {
     if (!t) return "";
     var cho = (t.cho_duyet || []).length ? '<span class="chip c-cho"><i></i>Chờ duyệt chặng ' + t.cho_duyet.join(", ") + "</span>" : "";
+    var co = (t.co || []).map(function (c) { return '<div class="co ' + c.muc + '">' + (c.muc === "do" ? "🚩 " : "⚠️ ") + esc(c.t) + "</div>"; }).join("");
+    var bu = t.buoi_gan ? '<div class="tv">Buổi coach gần nhất: <b>' + luc(t.buoi_gan) + "</b> · " + t.so_buoi + " buổi</div>" : "";
     return '<div class="td"><div class="td-h"><span>Chặng ' + t.chang + ": <b>" + esc(t.ten_chang) + "</b></span><span>" + t.so_qua + "/10</span></div>" +
-      '<div class="td-bar"><i style="width:' + (t.phan_tram || 0) + '%"></i></div>' + cho + "</div>";
+      '<div class="td-bar"><i style="width:' + (t.phan_tram || 0) + '%"></i></div>' + cho + co + bu + "</div>";
   }
   function ve() {
     var q = $("tim").value.trim().toLowerCase();
-    var list = DS.filter(function (h) { return !q || (h.ten + " " + h.lien_he + " " + h.ghi_chu).toLowerCase().indexOf(q) >= 0; });
+    var diemCo = function (h) { return ((h.tien_do || {}).co || []).filter(function (c) { return c.muc === "do"; }).length * 10 + ((h.tien_do || {}).cho_duyet || []).length; };
+    var list = DS.slice().sort(function (a, b) { return diemCo(b) - diemCo(a); }).filter(function (h) { return !q || (h.ten + " " + h.lien_he + " " + h.ghi_chu).toLowerCase().indexOf(q) >= 0; });
     $("dem").textContent = DS.length;
     if (!list.length) { $("ds").innerHTML = '<div class="empty">' + (DS.length ? "Không thấy học viên khớp." : "Chưa có học viên. Thêm học viên ở trên để tạo mã kích hoạt.") + "</div>"; return; }
     $("ds").innerHTML = list.map(function (h) {

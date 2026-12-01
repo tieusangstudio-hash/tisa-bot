@@ -1410,6 +1410,105 @@
         "huong_dan": "Bối cảnh: Mộc An chạy quảng cáo tin nhắn trên Meta, bắt đầu 400K/ngày, trần 15tr/tháng gồm thuế phí. Ba nhóm: N1 tệp rộng, N2 sở thích chăm da, N3 nhắm lại. Mục tiêu 120K một đơn chốt thật. Mức 266,5K không phải mức an toàn.\nKhách hàng: nữ 22 đến 35 tuổi, da nhạy cảm.\nGiọng văn: thẳng, ngắn, tiếng Việt dễ hiểu, không thuật ngữ thừa.\nQuy trình: lấy tiền chi, số tin, đơn chốt, đơn hủy hoàn theo từng mẫu; tính giá mỗi tin, tỷ lệ chốt, chi phí mỗi đơn; ghi rõ phép tính; so ngưỡng; đề xuất tối đa 3 việc.\nNgưỡng tắt: mẫu tiêu 150K có giá tin trên 35K; mẫu tiêu 240K chưa có đơn sau 48 giờ; nhóm trên 160K/đơn trong 7 ngày; cả tài khoản trên 180K thì hạ về 250K/ngày. Giữ: trên 120K đến 160K. Tăng 20%: 5 ngày từ 120K trở xuống, ít nhất 12 đơn, tin không bị trễ, đủ hàng, bảng tài chính đã soát.\nTiêu chuẩn đầu ra: một đoạn tóm tắt, danh sách theo mẫu, đề xuất kèm lý do. Cảnh báo khi tổng chi có nguy cơ vượt 15tr.\nKhông được: bịa hay ước đoán số thiếu, tự bật tắt quảng cáo, tự đổi ngân sách, kết luận khi mẫu số liệu quá ít, lấy số đơn nền tảng báo thay đơn chốt thật, hứa mức lợi nhuận."
        }
       ]
+     },
+     "c10": {
+      "tuan": [
+       {
+        "tu": "@-672h",
+        "luc": "@-512h",
+        "khach": "231",
+        "don": "52",
+        "dt": "22056000",
+        "qc": "3819000",
+        "video": "15",
+        "ghi": "Tuần đầu, mới bắt đầu đăng video đều, quảng cáo còn đang thử.",
+        "kh": {
+         "khach": 289.33333333333337,
+         "don": 72.33333333333334,
+         "dt": 30633166.666666668,
+         "qc": 3472000,
+         "video": 21.7,
+         "chot": 0.25,
+         "cpa_max": 266530
+        },
+        "pt_dt": 0.72
+       },
+       {
+        "tu": "@-504h",
+        "luc": "@-344h",
+        "khach": "260",
+        "don": "62",
+        "dt": "26345000",
+        "qc": "3646000",
+        "video": "18",
+        "ghi": "Thêm 2 video hút view, chốt đơn chậm buổi tối.",
+        "kh": {
+         "khach": 289.33333333333337,
+         "don": 72.33333333333334,
+         "dt": 30633166.666666668,
+         "qc": 3472000,
+         "video": 21.7,
+         "chot": 0.25,
+         "cpa_max": 266530
+        },
+        "pt_dt": 0.86
+       },
+       {
+        "tu": "@-336h",
+        "luc": "@-176h",
+        "khach": "289",
+        "don": "70",
+        "dt": "29714000",
+        "qc": "3472000",
+        "video": "20",
+        "ghi": "Cộng sự CSKH trực tin nhắn, tỷ lệ chốt lên.",
+        "kh": {
+         "khach": 289.33333333333337,
+         "don": 72.33333333333334,
+         "dt": 30633166.666666668,
+         "qc": 3472000,
+         "video": 21.7,
+         "chot": 0.25,
+         "cpa_max": 266530
+        },
+        "pt_dt": 0.97
+       },
+       {
+        "tu": "@-168h",
+        "luc": "@-8h",
+        "khach": "304",
+        "don": "78",
+        "dt": "33084000",
+        "qc": "3298000",
+        "video": "23",
+        "ghi": "Leadpage chạy, khách cũ quay lại nhờ Zalo nhắc.",
+        "kh": {
+         "khach": 289.33333333333337,
+         "don": 72.33333333333334,
+         "dt": 30633166.666666668,
+         "qc": 3472000,
+         "video": 21.7,
+         "chot": 0.25,
+         "cpa_max": 266530
+        },
+        "pt_dt": 1.08,
+        "ai": {
+         "danh_gia": "Tuần 4 đạt và vượt kế hoạch: 304 khách hỏi (105%), 78 đơn (108%), doanh thu 33,08tr (108%). So với tuần 3, khách hỏi tăng 15, đơn tăng 8, doanh thu tăng khoảng 3,37tr, còn quảng cáo giảm 174K; tỷ lệ đơn trên khách hỏi tăng đều từ 22,5% ở tuần 1 lên 25,7%. Đây mới là một tuần vượt mốc, cộng 4 tuần đạt khoảng 91% doanh thu kế hoạch (111,2tr so 122,5tr) và chưa có số lãi thật để biết đã tới đích 20tr/tháng chưa.",
+         "diem_nghen": [
+          "Giá trị đơn đứng yên: 33,08tr / 78 đơn = khoảng 424K, gần như không đổi suốt 4 tuần. Combo và bán thêm chưa tạo khác biệt.",
+          "Kéo khách tăng chậm lại: khách hỏi tăng 29 ở tuần 2, 29 ở tuần 3, tuần 4 chỉ tăng 15, dù video tăng từ 20 lên 23.",
+          "Đo lường còn thiếu: chưa tách đơn theo nguồn (quảng cáo, video, khách cũ) nên chưa biết chi phí thật cho mỗi đơn quảng cáo. 3,298tr / 78 đơn = khoảng 42K chỉ là số bình quân trên mọi nguồn.",
+          "Chưa có lãi lỗ thực theo tuần, nên doanh thu vượt kế hoạch chưa chắc là lợi nhuận đạt."
+         ],
+         "viec": [
+          "Nâng giá trị đơn từ 424K lên ít nhất 440K: mời combo 720K cho 100% khách đã dùng hợp và khách hỏi về liệu trình, mục tiêu tối thiểu 12 đơn combo trong tuần. Ghi lại số lời mời và số khách nhận.",
+          "Kéo ít nhất 320 khách hỏi và giữ tỷ lệ đơn từ 25% trở lên (khoảng 80 đơn): chọn 3 video ra nhiều khách hỏi nhất, mỗi video làm thêm 2 bản đổi 3 giây đầu (6 bản, nằm trong tổng 23 video). Cộng sự CSKH trả lời tin 18h đến 22h trong vòng 10 phút.",
+          "Thứ Hai chốt sổ tuần 4: doanh thu trừ giá vốn, quảng cáo, phí sàn, vận chuyển, hoa hồng và phần chi phí cố định của tuần. Từ tuần này gắn nguồn cho 100% đơn, giữ quảng cáo không quá 3,3tr/tuần và chỉ tăng khi chi phí mỗi đơn quảng cáo từ 120K trở xuống trong 3 ngày liền."
+         ],
+         "khen": "Chị làm rất tốt: 4 tuần liền doanh thu đi lên từ 22tr tới 33tr trong khi tiền quảng cáo giảm dần, nhờ giữ nhịp video, có người trực tin nhắn và nhắc lại khách cũ qua Zalo."
+        }
+       }
+      ]
      }
     }
    },
@@ -1459,6 +1558,83 @@
       "tt": "qua",
       "luc": "@-10h",
       "loi": "Tháng đầu đã có số thật để tối ưu tiếp."
+     }
+    },
+    "buoi": [
+     {
+      "luc": "@-360h",
+      "ghi": "Chốt bộ nhận diện và quy trình nội dung. Học viên tạo cộng sự Content và CSKH trong Đội Quân AI.",
+      "viec": [
+       "Đăng đủ số video theo phễu 2 tuần liền",
+       "Cho cộng sự CSKH trực tin nhắn buổi tối",
+       "Nhập số tuần mỗi thứ Hai"
+      ]
+     },
+     {
+      "luc": "@-30h",
+      "ghi": "Xem số 4 tuần: doanh thu từ 72% lên 108% kế hoạch. Giữ nhịp video, bắt đầu nhắc khách cũ qua Zalo.",
+      "viec": [
+       "Nâng giá trị đơn từ 424K lên ít nhất 440K: mời combo 720K cho 100% khách đã dùng hợp và khách hỏi về liệu trình, mục tiêu tối thiểu 12 đơn combo trong tuần. Ghi lại số lời mời và số khách nhận.",
+       "Kéo ít nhất 320 khách hỏi và giữ tỷ lệ đơn từ 25% trở lên (khoảng 80 đơn): chọn 3 video ra nhiều khách hỏi nhất, mỗi video làm thêm 2 bản đổi 3 giây đầu (6 bản, nằm trong tổng 23 video). Cộng sự CSKH trả lời tin 18h đến 22h trong vòng 10 phút.",
+       "Thứ Hai chốt sổ tuần 4: doanh thu trừ giá vốn, quảng cáo, phí sàn, vận chuyển, hoa hồng và phần chi phí cố định của tuần. Từ tuần này gắn nguồn cho 100% đơn, giữ quảng cáo không quá 3,3tr/tuần và chỉ tăng khi chi phí mỗi đơn quảng cáo từ 120K trở xuống trong 3 ngày liền."
+      ]
+     }
+    ],
+    "tt": {
+     "luc": "@-2h",
+     "kq": {
+      "tom_tat": "Số tuần tăng đều cả 4 tuần: doanh thu từ 22,1tr lên 33,1tr, tuần 4 đạt 108% kế hoạch tuần. Học viên ghi nhận cộng sự CSKH đã trực tin nhắn, leadpage đã chạy và khách cũ quay lại nhờ Zalo nhắc. Trước khi khen hay cho tăng quảng cáo, thầy cần đối chiếu số liệu và xem lãi thật, vì hồ sơ đang có nhiều chỗ không khớp.",
+      "da_lam": [
+       "Nhập đủ 4 tuần số liệu; chưa rõ có nhập đúng mỗi thứ Hai không",
+       "Video tăng 15, 18, 20, 23 mỗi tuần, tổng 76; cần xác nhận cách đếm và chỉ tiêu theo phễu",
+       "Cho cộng sự CSKH trực tin nhắn (ghi chú tuần 3); chưa có số về tin buổi tối bị sót hay thời gian phản hồi",
+       "Leadpage chạy và nhắc khách cũ qua Zalo (ghi chú tuần 4)"
+      ],
+      "dang_ket": [
+       "Chốt đơn chậm buổi tối (ghi chú tuần 2); cần kiểm tra đã hết sau khi có cộng sự trực chưa",
+       "Khách hỏi giá rồi im: chưa rõ đã có kịch bản và lịch nhắn lại chưa",
+       "Chưa biết khi nào nên tắt hay giữ quảng cáo",
+       "Chưa rõ giờ đăng video",
+       "Tuần 1 đến 3 hụt doanh thu kế hoạch (72%, 86%, 97%), tuần 4 mới vượt",
+       "Hồ sơ không ghi nhận chặng nào bị yêu cầu sửa; mỗi câu hỏi mới thấy một lần"
+      ],
+      "hoi_ai": [
+       "Giờ đăng video",
+       "Nhắn gì khi khách hỏi giá rồi im",
+       "Quảng cáo đắt hơn có nên tắt không"
+      ],
+      "so_lieu": "4 tuần: 1.084 khách hỏi, 262 đơn, 111,2tr doanh thu, 14,2tr quảng cáo; tỷ lệ đơn trên khách hỏi tăng từ 22,5% lên 25,7%, quảng cáo chia cho tổng đơn giảm từ 73K xuống 42K (không phải chi phí mỗi đơn từ quảng cáo). Tổng 4 tuần bằng khoảng 85% mốc 131,3tr/tháng trong bảng tài chính, chưa có số lãi.",
+      "co_do": [
+       "Buổi coach trước cách 15 ngày nhưng có 4 tuần số mới: cần hỏi rõ các tuần này thuộc thời gian nào",
+       "Số tuần không khớp bài chặng 10 (ghi là số minh họa: 170 đơn, 73,1tr trong 28 ngày); chưa rõ có cùng kỳ không",
+       "Tiến độ ghi đang ở chặng 3, qua 2/10, nhưng đã có bài chặng 10: cần soát trạng thái duyệt chặng",
+       "Bảng tài chính chặng 3 nghi tính quảng cáo hai lần; mức 266,5K/đơn không nên hiểu là mức an toàn",
+       "Học viên hỏi quảng cáo đắt hơn, trong khi số tổng cho thấy chi giảm và đơn tăng: cần xem riêng đơn từ quảng cáo",
+       "Video 15 đến 23 mỗi tuần cao hơn nhiều mức 7 video/tuần ở bài chặng 10, trong khi học viên chỉ có 8 tiếng/tuần: kiểm tra cách đếm và nguy cơ quá tải",
+       "Pháp lý mỹ phẩm: bài chặng 10 nêu điều kiện đã công bố, nên xem tận giấy tờ; soát cả lời tư vấn về mụn, đỏ da, tretinoin, nhất là câu trả lời của cộng sự CSKH"
+      ],
+      "muc_tieu_buoi": [
+       "Chốt một bộ số đúng: kỳ đo, đơn theo nguồn, lãi thật 4 tuần so mốc 20tr",
+       "Thống nhất quy tắc giữ, giảm, tăng quảng cáo theo chi phí mỗi đơn từ quảng cáo",
+       "Có kịch bản và lịch nhắn lại cho khách hỏi giá rồi im"
+      ],
+      "cau_hoi": [
+       "4 tuần này tính từ ngày nào đến ngày nào, số lấy từ đâu?",
+       "Sau tất cả chi phí, kể cả người hoặc công cụ trực tin, lãi còn bao nhiêu? Đã trừ lương chủ chưa?",
+       "Trong 78 đơn tuần 4, bao nhiêu đơn từ quảng cáo, video, khách cũ, cộng tác viên?",
+       "Quảng cáo đắt hơn là mấy ngày nào, chi phí mỗi tin và mỗi đơn là bao nhiêu?",
+       "23 video được đếm thế nào, mất mấy giờ, video nào ra đơn?",
+       "Từ khi cộng sự trực, còn sót tin không? Có câu nào trả lời sai về da hoặc tretinoin không?",
+       "Giấy công bố mỹ phẩm đã có chưa?"
+      ],
+      "viec_giao": [
+       "Gửi bảng lãi lỗ 4 tuần, ghi rõ kỳ đo và đơn theo nguồn",
+       "Sửa bảng tài chính chặng 3, tách quảng cáo khỏi chi phí bị tính trùng, rồi đặt lại cam kết ngày",
+       "Theo dõi chi phí mỗi đơn quảng cáo hằng ngày; chỉ tăng ngân sách khi từ 120K trở xuống trong 3 ngày, đắt hơn thì xem từng mẫu trước khi tắt",
+       "Viết kịch bản nhắn lại sau 24 giờ, áp dụng 1 tuần và ghi số khách quay lại chốt",
+       "Soát 20 hội thoại buổi tối do cộng sự CSKH trả lời",
+       "Ghi giờ đăng, view và đơn của từng video trong 2 tuần để chọn khung giờ theo số của chính mình"
+      ]
      }
     }
    }
@@ -2930,6 +3106,105 @@
         "huong_dan": "Bối cảnh: shop Thời Trang Linen, cửa hàng ở Q.10 TP.HCM, bán đồ linen nữ công sở. Áo 480K, quần 420K, set 850K, phụ kiện 150K. Size đến 3XL tùy mẫu còn hàng. Đổi size miễn phí trong 7 ngày.\n\nGiọng văn: xưng em, gọi khách là chị. Nhẹ nhàng, ngắn, mỗi tin một ý, không làm khách tự ti về dáng.\n\nQuy trình: chào và hỏi khách thích mẫu nào; hỏi chiều cao, cân nặng, kiểu mặc vừa hay thoải mái; đối chiếu bảng size thật của đúng mẫu; gợi ý 1 size và tối đa 3 mẫu còn hàng; gợi ý phối thành bộ khi hợp; xin số điện thoại hoặc Zalo khi khách muốn đặt hoặc cần tư vấn tiếp; chuyển sale xác nhận lại size trước khi gói. Khách chưa mua thì nhắc lại một lần trong ngày hôm sau, đúng quy định nhắn tin của nền tảng.\n\nCâu mẫu về vải: linen có nếp nhăn tự nhiên, em gửi chị cách là nhanh. Về giặt: chỉ trả lời theo kết quả shop đã thử thật.\n\nĐầu ra mỗi khách: tên, mẫu hỏi, số đo, size gợi ý, nguồn quảng cáo, tình trạng.\n\nKhông được: đoán tồn kho hay số đo; hứa không nhăn, không co; tự giảm giá hoặc đổi chính sách; tranh cãi với khách. Khiếu nại, đổi trả khó, yêu cầu giảm thêm thì chuyển người thật ngay."
        }
       ]
+     },
+     "c10": {
+      "tuan": [
+       {
+        "tu": "@-672h",
+        "luc": "@-512h",
+        "khach": "472",
+        "don": "127",
+        "dt": "65330000",
+        "qc": "7187000",
+        "video": "6",
+        "ghi": "Tuần đầu, mới bắt đầu đăng video đều, quảng cáo còn đang thử.",
+        "kh": {
+         "khach": 589.6333333333333,
+         "don": 176.86666666666667,
+         "dt": 90736026.5,
+         "qc": 6533333.333333334,
+         "video": 8.4,
+         "chot": 0.3,
+         "cpa_max": 213647.6895
+        },
+        "pt_dt": 0.72
+       },
+       {
+        "tu": "@-504h",
+        "luc": "@-344h",
+        "khach": "531",
+        "don": "152",
+        "dt": "78033000",
+        "qc": "6860000",
+        "video": "7",
+        "ghi": "Thêm 2 video hút view, chốt đơn chậm buổi tối.",
+        "kh": {
+         "khach": 589.6333333333333,
+         "don": 176.86666666666667,
+         "dt": 90736026.5,
+         "qc": 6533333.333333334,
+         "video": 8.4,
+         "chot": 0.3,
+         "cpa_max": 213647.6895
+        },
+        "pt_dt": 0.86
+       },
+       {
+        "tu": "@-336h",
+        "luc": "@-176h",
+        "khach": "590",
+        "don": "172",
+        "dt": "88014000",
+        "qc": "6533000",
+        "video": "8",
+        "ghi": "Cộng sự CSKH trực tin nhắn, tỷ lệ chốt lên.",
+        "kh": {
+         "khach": 589.6333333333333,
+         "don": 176.86666666666667,
+         "dt": 90736026.5,
+         "qc": 6533333.333333334,
+         "video": 8.4,
+         "chot": 0.3,
+         "cpa_max": 213647.6895
+        },
+        "pt_dt": 0.97
+       },
+       {
+        "tu": "@-168h",
+        "luc": "@-8h",
+        "khach": "619",
+        "don": "191",
+        "dt": "97995000",
+        "qc": "6207000",
+        "video": "9",
+        "ghi": "Leadpage chạy, khách cũ quay lại nhờ Zalo nhắc.",
+        "kh": {
+         "khach": 589.6333333333333,
+         "don": 176.86666666666667,
+         "dt": 90736026.5,
+         "qc": 6533333.333333334,
+         "video": 8.4,
+         "chot": 0.3,
+         "cpa_max": 213647.6895
+        },
+        "pt_dt": 1.08,
+        "ai": {
+         "danh_gia": "Tuần 4 ĐẠT: 619/589 khách hỏi (105%), 191/176 đơn (108%), doanh thu 98tr/90,7tr (108%), quảng cáo giảm còn 6,2tr. Anh/chị tiến đều cả 4 tuần: doanh thu từ 65,3tr lên 98tr, tỷ lệ chốt (đơn trên khách hỏi) từ 26,9% lên 30,9%. Đây là đạt về doanh thu, chưa đủ để kết luận đạt mục tiêu lãi 60tr/tháng vì số lãi thật chưa được đối chiếu.",
+         "diem_nghen": [
+          "Giá trị đơn đứng yên: tuần 4 khoảng 513K/đơn (97,995tr / 191 đơn), 4 tuần đều quanh 512K đến 514K, thấp hơn mức 520K lúc chẩn đoán. Set bộ và bán thêm chưa kéo được đơn lên.",
+          "Đo lường lợi nhuận: chưa có lãi lỗ tuần đã đối chiếu, nên chưa biết 98tr doanh thu để lại bao nhiêu tiền.",
+          "Số liệu chưa khớp: bài làm chặng 10 (số minh họa) ghi tuần 4 là 450 khách, 134 đơn, 69tr, còn số thực trên hệ thống là 619 khách, 191 đơn, 98tr. Cần thống nhất một nguồn số trước khi thầy duyệt.",
+          "Quảng cáo: chưa tách được bao nhiêu đơn đến từ quảng cáo, từ video và từ khách cũ trong số liệu tuần, nên chưa biết nên dồn sức vào nguồn nào."
+         ],
+         "viec": [
+          "Tăng giá trị đơn từ 513K lên 540K: sale mời set bộ 850K hoặc phụ kiện mua kèm cho 100% khách hỏi áo, quần. Giao Cộng sự CSKH soạn sẵn 3 câu mời. Phụ kiện chỉ bán kèm. Với 191 đơn, đạt 540K là khoảng 103tr/tuần.",
+          "Giữ đà kéo khách: đăng 9 video trong tuần, trong đó ít nhất 4 video là biến thể của 2 video kéo khách tốt nhất và 3 video giới thiệu set bộ. Đích từ 620 khách hỏi và 191 đơn, quảng cáo không quá 6,5tr, tỷ lệ chốt giữ từ 30% trở lên.",
+          "Thứ Hai chốt lãi lỗ 4 tuần: đối chiếu 642 đơn, doanh thu 329,4tr với KiotViet và sổ thu chi, trừ giá vốn, chi phí biến đổi, định phí, quảng cáo, voucher và ghi riêng lương của anh/chị. Sửa số trong bài làm chặng 10 theo số đã đối chiếu, thêm cột đơn theo nguồn (quảng cáo, video, khách cũ) rồi gửi thầy duyệt."
+         ],
+         "khen": "Rất đáng ghi nhận: 4 tuần liền đi lên, video tăng từ 6 lên 9, doanh thu tăng khoảng 50% trong khi tiền quảng cáo giảm từ 7,2tr xuống 6,2tr."
+        }
+       }
+      ]
      }
     }
    },
@@ -2979,6 +3254,83 @@
       "tt": "qua",
       "luc": "@-10h",
       "loi": "Tháng đầu đã có số thật để tối ưu tiếp."
+     }
+    },
+    "buoi": [
+     {
+      "luc": "@-360h",
+      "ghi": "Chốt bộ nhận diện và quy trình nội dung. Học viên tạo cộng sự Content và CSKH trong Đội Quân AI.",
+      "viec": [
+       "Đăng đủ số video theo phễu 2 tuần liền",
+       "Cho cộng sự CSKH trực tin nhắn buổi tối",
+       "Nhập số tuần mỗi thứ Hai"
+      ]
+     },
+     {
+      "luc": "@-30h",
+      "ghi": "Xem số 4 tuần: doanh thu từ 72% lên 108% kế hoạch. Giữ nhịp video, bắt đầu nhắc khách cũ qua Zalo.",
+      "viec": [
+       "Tăng giá trị đơn từ 513K lên 540K: sale mời set bộ 850K hoặc phụ kiện mua kèm cho 100% khách hỏi áo, quần. Giao Cộng sự CSKH soạn sẵn 3 câu mời. Phụ kiện chỉ bán kèm. Với 191 đơn, đạt 540K là khoảng 103tr/tuần.",
+       "Giữ đà kéo khách: đăng 9 video trong tuần, trong đó ít nhất 4 video là biến thể của 2 video kéo khách tốt nhất và 3 video giới thiệu set bộ. Đích từ 620 khách hỏi và 191 đơn, quảng cáo không quá 6,5tr, tỷ lệ chốt giữ từ 30% trở lên.",
+       "Thứ Hai chốt lãi lỗ 4 tuần: đối chiếu 642 đơn, doanh thu 329,4tr với KiotViet và sổ thu chi, trừ giá vốn, chi phí biến đổi, định phí, quảng cáo, voucher và ghi riêng lương của anh/chị. Sửa số trong bài làm chặng 10 theo số đã đối chiếu, thêm cột đơn theo nguồn (quảng cáo, video, khách cũ) rồi gửi thầy duyệt."
+      ]
+     }
+    ],
+    "tt": {
+     "luc": "@-2h",
+     "kq": {
+      "tom_tat": "Doanh thu tuần của học viên tăng đều từ 65,3tr lên 98tr (72% lên 108% kế hoạch tuần 90,7tr), số đơn tăng từ 127 lên 191. Tỷ lệ chốt tăng từ khoảng 27% lên 31%, nhưng chưa có số lãi đã đối chiếu để biết cách mốc 60tr bao xa. Buổi này nên xác minh số liệu, chốt lãi thật và giữ được nhịp đã đạt mà học viên không phải ôm thêm việc.",
+      "da_lam": [
+       "Video tăng đều 6, 7, 8, 9 mỗi tuần, tổng 30. Cần xác nhận đây là video gốc hay lượt đăng, và có đúng phân bổ theo phễu không",
+       "Cộng sự CSKH đã trực tin nhắn; ghi chú tuần 3 báo tỷ lệ chốt lên",
+       "Có đủ số 4 tuần. Chưa rõ có nhập đúng thứ Hai hằng tuần không",
+       "Leadpage đã chạy và Zalo nhắc khách cũ quay lại (ghi chú tuần 4), chưa có số đo riêng cho từng việc"
+      ],
+      "dang_ket": [
+       "Tuần 1 và 2 hụt kế hoạch doanh thu (72%, 86%), tuần 3 gần đạt (97%), tuần 4 vượt (108%)",
+       "Chốt đơn buổi tối chậm (ghi chú tuần 2). Cần kiểm tra từ tuần 3 đã hết hẳn chưa",
+       "Khách hỏi giá rồi im: có thể chưa có kịch bản bám đuổi",
+       "Chưa chắc cách quyết định tắt hay giữ quảng cáo khi chi phí tăng",
+       "Chưa rõ lịch đăng video theo giờ"
+      ],
+      "hoi_ai": [
+       "Giờ đăng cho từng loại video",
+       "Tin nhắn cho khách hỏi giá rồi im",
+       "Quảng cáo đắt hơn thì có nên tắt không"
+      ],
+      "so_lieu": "4 tuần: 2.212 khách hỏi (94% kế hoạch), 642 đơn (91%), doanh thu 329,4tr (91%), quảng cáo 26,8tr, trung bình khoảng 513K/đơn. Lãi ước tính thô khoảng 35tr (329,4 × 30,4% trừ định phí 58tr, trừ quảng cáo vượt mức 20tr là 6,8tr; giả định định phí đã gồm 20tr quảng cáo, chưa trừ voucher và lương chủ).",
+      "co_do": [
+       "Mốc thời gian không khớp: buổi trước cách 15 ngày nhưng có 4 tuần số mới",
+       "Số 4 tuần này khác số trong bài chặng 10 (bài đó ghi là số minh họa, tuần 4 đạt 69tr). Cần xác nhận bộ nào là số thật",
+       "Tiến độ hồ sơ lệch: một chỗ ghi chặng 3, qua 2/10; chỗ khác ghi chặng 10",
+       "Lãi thật chưa đối chiếu: mức lãi 12tr báo ban đầu lệch với điểm hòa vốn 191,3tr; chưa thấy cập nhật việc tách tiền",
+       "Chưa có số đơn từ quảng cáo trong 4 tuần mới. Chi quảng cáo chia tổng đơn giảm từ 57K xuống 32K nhưng không phải chi phí thật mỗi đơn quảng cáo",
+       "Mức 213,6K/đơn là ngưỡng trước khi lỗ, không phải mức nên chi",
+       "Chưa có số về tồn mẫu cũ, giờ làm của học viên và lỗi giao nhầm size"
+      ],
+      "muc_tieu_buoi": [
+       "Xác nhận số thật và mốc thời gian, hẹn ngày chốt lãi lỗ đã đối chiếu",
+       "Biến tuần 4 thành mức ổn định, không coi một tuần vượt là đã đạt",
+       "Thống nhất quy tắc giữ, giảm, tắt quảng cáo",
+       "Giảm việc học viên tự làm, giao rõ cho sale và các cộng sự AI"
+      ],
+      "cau_hoi": [
+       "4 tuần số này tính từ ngày nào đến ngày nào, lấy từ KiotViet hay ghi tay?",
+       "Sau khi trừ hết chi phí, kể cả voucher và lương của mình, 4 tuần qua còn lãi bao nhiêu?",
+       "Quảng cáo \"đắt hơn\" là đắt theo tin nhắn hay theo đơn, tuần nào, mẫu nào?",
+       "191 đơn tuần 4 đến từ quảng cáo, video, khách cũ và Leadpage mỗi nguồn bao nhiêu?",
+       "Khách hỏi giá rồi im hiện được ai nhắn lại, sau bao lâu?",
+       "Mỗi ngày còn tự làm nội dung và trả lời khách mấy giờ, so với 5 giờ trước đây?",
+       "Với đà đơn này, đóng gói, kho và đổi size có bị quá tải không?"
+      ],
+      "viec_giao": [
+       "Lập lãi lỗ 4 tuần, đối chiếu KiotViet với sổ thu chi và tài khoản, gửi thầy trước buổi sau",
+       "Mỗi thứ Hai nhập thêm đơn và chi phí theo từng nguồn, nhất là đơn từ quảng cáo",
+       "Viết kịch bản 3 tin cho khách hỏi giá rồi im, giao Cộng sự Chăm khách và sale dùng, đo số đơn kéo lại",
+       "Áp dụng quy tắc quảng cáo: chỉ tăng mẫu từ 100K/đơn trở xuống và đủ 10 đơn; mẫu vượt mức thì xem lại theo từng mẫu trước khi tắt",
+       "Giữ lịch tối thiểu 6 video gốc mỗi tuần trong 2 tuần, thử 2 khung giờ đăng và ghi khách hỏi, đơn theo từng video",
+       "Lập danh sách mẫu tồn cũ kèm size và số lượng để đưa vào đợt chăm khách cũ"
+      ]
      }
     }
    }
@@ -4423,6 +4775,104 @@
         "huong_dan": "Bối cảnh: Spa Hồng Ngọc ở Biên Hòa, chăm sóc da và gội đầu dưỡng sinh, kỹ thuật viên lâu năm, phòng sạch, không ép mua gói. Giá: chăm sóc da cơ bản 350K, chăm sóc mụn chuyên sâu 650K, gội đầu 150K, liệu trình trẻ hóa 10 buổi 12tr. Khách mới được xem da và tư vấn khoảng 20 phút miễn phí vào sáng thứ Hai đến thứ Sáu, theo khung giờ chủ spa đã chốt.\n\nKhách hay hỏi: mấy buổi thì thấy, có đau không, có bị ép mua gói không. Họ thường bận, cần câu trả lời ngắn và rõ.\n\nGiọng văn: nhẹ nhàng, nói thật, gọi khách là chị, xưng em, không thúc ép.\n\nQuy trình: chào và trả lời đúng câu khách hỏi trước. Hỏi một câu về tình trạng da hoặc nhu cầu. Đề xuất 2 khung giờ còn trống, ưu tiên buổi sáng. Xin số Zalo để xác nhận. Ghi nguồn khách và kết quả. Khách chưa đặt thì hỏi lại 1 lần sau 1 ngày, thêm tối đa 1 lần sau vài ngày. Khách xin dừng thì dừng.\n\nTiêu chuẩn đầu ra: mỗi tin tối đa khoảng 4 câu, có một bước tiếp theo rõ ràng.\n\nKhông được: chẩn đoán bệnh da qua tin nhắn hay ảnh. Không hứa số buổi khỏi hay cam kết kết quả. Không tự giảm giá, tự thêm quà. Không tự xác nhận giờ khi chưa xem lịch. Khách mang thai, cho con bú, da viêm nặng, dị ứng hoặc phàn nàn thì chuyển ngay cho kỹ thuật viên hoặc chủ spa. Không chia sẻ thông tin khách ra ngoài."
        }
       ]
+     },
+     "c10": {
+      "tuan": [
+       {
+        "tu": "@-672h",
+        "luc": "@-512h",
+        "khach": "363",
+        "don": "114",
+        "dt": "40424000",
+        "qc": "4966000",
+        "video": "5",
+        "ghi": "Tuần đầu, mới bắt đầu đăng video đều, quảng cáo còn đang thử.",
+        "kh": {
+         "khach": 454.0666666666666,
+         "don": 158.9,
+         "dt": 56144613.699999996,
+         "qc": 4515000,
+         "video": 7.700000000000001,
+         "chot": 0.35,
+         "cpa_max": 244799.67
+        },
+        "pt_dt": 0.72
+       },
+       {
+        "tu": "@-504h",
+        "luc": "@-344h",
+        "khach": "409",
+        "don": "137",
+        "dt": "48284000",
+        "qc": "4741000",
+        "video": "6",
+        "ghi": "Thêm 2 video hút view, chốt đơn chậm buổi tối.",
+        "kh": {
+         "khach": 454.0666666666666,
+         "don": 158.9,
+         "dt": 56144613.699999996,
+         "qc": 4515000,
+         "video": 7.700000000000001,
+         "chot": 0.35,
+         "cpa_max": 244799.67
+        },
+        "pt_dt": 0.86
+       },
+       {
+        "tu": "@-336h",
+        "luc": "@-176h",
+        "khach": "454",
+        "don": "154",
+        "dt": "54460000",
+        "qc": "4515000",
+        "video": "7",
+        "ghi": "Cộng sự CSKH trực tin nhắn, tỷ lệ chốt lên.",
+        "kh": {
+         "khach": 454.0666666666666,
+         "don": 158.9,
+         "dt": 56144613.699999996,
+         "qc": 4515000,
+         "video": 7.700000000000001,
+         "chot": 0.35,
+         "cpa_max": 244799.67
+        },
+        "pt_dt": 0.97
+       },
+       {
+        "tu": "@-168h",
+        "luc": "@-8h",
+        "khach": "477",
+        "don": "172",
+        "dt": "60636000",
+        "qc": "4289000",
+        "video": "8",
+        "ghi": "Leadpage chạy, khách cũ quay lại nhờ Zalo nhắc.",
+        "kh": {
+         "khach": 454.0666666666666,
+         "don": 158.9,
+         "dt": 56144613.699999996,
+         "qc": 4515000,
+         "video": 7.700000000000001,
+         "chot": 0.35,
+         "cpa_max": 244799.67
+        },
+        "pt_dt": 1.08,
+        "ai": {
+         "danh_gia": "Tuần 4 đạt: doanh thu 60,6tr (108% kế hoạch), 477 khách hỏi, 172 lượt, tiến đều so với tuần 3 (54,5tr) trong khi quảng cáo giảm còn 4,29tr. Cộng 4 tuần mới được 203,8tr, khoảng 91% kế hoạch, nên chị cần giữ được mức này thêm vài tuần rồi mới coi là ổn định. Số tuần này lệch với bài làm chặng 10 (330 khách hỏi, 160 lượt, 56,8tr, ghi là minh họa), chị chốt lại một nguồn số thật để thầy duyệt.",
+         "diem_nghen": [
+          "Giá trị đơn đứng yên: khoảng 352,5K/lượt ở tuần 4, tuần 1 là khoảng 354,6K. Doanh thu tăng nhờ thêm lượt, chưa nhờ bán thêm hay bán gói.",
+          "Đo lường còn thiếu: số tuần chưa tách khách mới và khách cũ, chưa có lượt giường sáng, nên chưa biết quảng cáo tốn bao nhiêu cho một khách mới.",
+          "Sức chứa cần để ý: tuần 4 trung bình khoảng 24,6 lượt/ngày (172 / 7). Muốn tăng tiếp nên dồn khách vào buổi sáng ngày thường còn trống."
+         ],
+         "viec": [
+          "Bán gói không ép: trong tuần, mời ít nhất 20 khách da và trị mụn nghe liệu trình sau khi làm xong, không tư vấn lúc đang nằm giường. Mục tiêu chốt 3 gói và nâng trung bình lên 360K/lượt. Ghi riêng tiền gói thu trước và số buổi còn nợ khách.",
+          "Lấp giường sáng: lễ tân gửi Zalo cho 100 khách cũ hay rảnh buổi sáng, kèm khung giờ trống từ thứ Hai đến thứ Sáu. Mục tiêu 15 lượt đặt lịch sáng, trưởng ca đếm mỗi cuối ngày.",
+          "Giữ quảng cáo khoảng 4,3tr/tuần và 8 video, mỗi ngày ghi khách mới, khách cũ, khách đến từ quảng cáo. Cuối tuần lấy tiền quảng cáo chia số khách mới từ quảng cáo: từ 150K trở xuống thì tăng tối đa lên 4,67tr/tuần nếu còn giường, trên 150K đến 200K thì giữ, trên 200K thì dừng mẫu kém."
+         ],
+         "khen": "Chị làm rất tốt: tỷ lệ từ khách hỏi ra đơn tăng đều từ 31,4% lên 36,1%, video tăng từ 5 lên 8 mỗi tuần, và Zalo nhắc khách cũ đã bắt đầu có kết quả."
+        }
+       }
+      ]
      }
     }
    },
@@ -4472,6 +4922,80 @@
       "tt": "qua",
       "luc": "@-10h",
       "loi": "Tháng đầu đã có số thật để tối ưu tiếp."
+     }
+    },
+    "buoi": [
+     {
+      "luc": "@-360h",
+      "ghi": "Chốt bộ nhận diện và quy trình nội dung. Học viên tạo cộng sự Content và CSKH trong Đội Quân AI.",
+      "viec": [
+       "Đăng đủ số video theo phễu 2 tuần liền",
+       "Cho cộng sự CSKH trực tin nhắn buổi tối",
+       "Nhập số tuần mỗi thứ Hai"
+      ]
+     },
+     {
+      "luc": "@-30h",
+      "ghi": "Xem số 4 tuần: doanh thu từ 72% lên 108% kế hoạch. Giữ nhịp video, bắt đầu nhắc khách cũ qua Zalo.",
+      "viec": [
+       "Bán gói không ép: trong tuần, mời ít nhất 20 khách da và trị mụn nghe liệu trình sau khi làm xong, không tư vấn lúc đang nằm giường. Mục tiêu chốt 3 gói và nâng trung bình lên 360K/lượt. Ghi riêng tiền gói thu trước và số buổi còn nợ khách.",
+       "Lấp giường sáng: lễ tân gửi Zalo cho 100 khách cũ hay rảnh buổi sáng, kèm khung giờ trống từ thứ Hai đến thứ Sáu. Mục tiêu 15 lượt đặt lịch sáng, trưởng ca đếm mỗi cuối ngày.",
+       "Giữ quảng cáo khoảng 4,3tr/tuần và 8 video, mỗi ngày ghi khách mới, khách cũ, khách đến từ quảng cáo. Cuối tuần lấy tiền quảng cáo chia số khách mới từ quảng cáo: từ 150K trở xuống thì tăng tối đa lên 4,67tr/tuần nếu còn giường, trên 150K đến 200K thì giữ, trên 200K thì dừng mẫu kém."
+      ]
+     }
+    ],
+    "tt": {
+     "luc": "@-2h",
+     "kq": {
+      "tom_tat": "Sau 4 tuần số đã nhập, doanh thu tăng đều từ 40,4tr lên 60,6tr/tuần (72% lên 108% kế hoạch), trong khi tiền quảng cáo giảm từ 5tr còn 4,3tr. Cộng cả 4 tuần mới đạt khoảng 91% kế hoạch và chỉ tuần 4 vượt mốc, nên chưa thể coi là ổn định. Trước khi khen hay tăng tốc, thầy cần đối chiếu số liệu vì bài chặng 10, số tuần và tiến độ trên hồ sơ đang lệch nhau.",
+      "da_lam": [
+       "Video tăng đều 5, 6, 7, 8 mỗi tuần, tổng 26. Nếu mốc là 8 video/tuần thì mới đạt 1 tuần, chưa đủ 2 tuần liền như thầy giao.",
+       "Cộng sự CSKH đã trực tin nhắn (ghi chú tuần 3). Tỷ lệ chốt đi từ 31,4% (tuần 1) lên 33,9% (tuần 3) và 36,1% (tuần 4).",
+       "Đã nhập đủ số 4 tuần. Chưa rõ có nhập đúng mỗi thứ Hai không, và 4 tuần số lại nằm trong khoảng 15 ngày từ buổi trước.",
+       "Ghi chú tuần 4: leadpage đã chạy, khách cũ quay lại nhờ Zalo nhắc.",
+       "Đã có bài chặng 10 với 3 việc ưu tiên và quyết định tháng 2 (bài ghi là số liệu minh họa)."
+      ],
+      "dang_ket": [
+       "Tuần 1 đến 3 hụt doanh thu kế hoạch: 72%, 86%, 97%.",
+       "Video và giờ đăng: học viên hỏi video nào đăng giờ nào. Bài chặng 10 cũng ghi buổi quay hay bị lịch khách chen ngang.",
+       "Chốt khách: hỏi giá rồi im chưa biết nhắn gì. Tuần 2 ghi chốt chậm buổi tối.",
+       "Đọc số quảng cáo: học viên thấy 'đắt hơn' và muốn biết có nên tắt, chưa chắc đã nắm ngưỡng giữ, tăng, dừng.",
+       "Chưa thấy dữ liệu về chặng bị yêu cầu sửa."
+      ],
+      "hoi_ai": [
+       "Giờ đăng và loại video",
+       "Tin nhắn bám đuổi khách hỏi giá rồi im",
+       "Có nên tắt quảng cáo khi chi phí tăng"
+      ],
+      "so_lieu": "4 tuần: 1.703 khách hỏi, 577 lượt, 203,8tr doanh thu, 18,5tr quảng cáo; tuần 4 đạt 477 hỏi (kế hoạch 454), 172 lượt (kế hoạch 158), 60,6tr (kế hoạch 56,1tr). Quảng cáo chia trên tổng lượt giảm từ khoảng 43,6K còn 24,9K, nhưng đây không phải chi phí mỗi khách mới (số này chưa có trong số tuần).",
+      "co_do": [
+       "Số tuần lệch bài chặng 10: 577 lượt và 203,8tr so với 604 lượt và 212,3tr. Cần xác nhận số nào là số thật, hoặc hai bên khác kỳ.",
+       "Hồ sơ ghi đang ở chặng 3, mới qua 2/10, nhưng đã có bài chặng 10. Cần kiểm tra lại việc duyệt chặng.",
+       "Học viên nói quảng cáo tuần này đắt hơn, trong khi 4 tuần đã nhập cho thấy tiền chi giảm. Có thể là tuần chưa nhập hoặc đang nhìn chỉ số khác.",
+       "Chưa có lợi nhuận thật. Mức 38,4tr trong bài chặng 10 chỉ là ước tính trên số minh họa.",
+       "Tuần 4 khoảng 24,6 lượt/ngày: cần theo dõi sức chịu của kỹ thuật viên, vì kỹ thuật viên giỏi hay nghỉ là khó khăn đã nêu.",
+       "Chưa có số về giờ chủ spa có mặt (mốc 8 tiếng/ngày), giường sáng và số buổi gói còn nợ khách."
+      ],
+      "muc_tieu_buoi": [
+       "Chốt một bộ số thật duy nhất, gồm cả khách mới từ quảng cáo và lượt khách buổi sáng.",
+       "Giữ mức tuần 4 thêm 2 tuần liền mà chủ spa không phải ôm thêm việc.",
+       "Thống nhất quy tắc quảng cáo và kịch bản bám đuổi khách hỏi giá."
+      ],
+      "cau_hoi": [
+       "4 tuần số này là ngày nào đến ngày nào, lấy từ phần mềm spa hay ước tính?",
+       "'Quảng cáo đắt hơn' là đắt theo tin nhắn hay theo khách mới, tuần nào, bao nhiêu tiền?",
+       "Khách hỏi giá rồi im thì hiện ai nhắn lại, sau bao lâu, được mấy người quay lại?",
+       "Lượt tăng thêm rơi vào buổi sáng hay dồn vào giờ vốn đã đông?",
+       "Đội kỹ thuật viên phản ứng thế nào khi khách tăng, có ai muốn nghỉ không?",
+       "Việc nào tuần này vẫn bắt buộc phải có chủ spa, ai có thể nhận thay?"
+      ],
+      "viec_giao": [
+       "Đối chiếu số 4 tuần với phần mềm spa, bổ sung số khách mới từ quảng cáo, chi phí mỗi khách mới và lượt sáng ngày thường.",
+       "Đăng đủ 8 video/tuần trong 2 tuần liền, khóa 1 buổi sáng vắng để quay. Ghi giờ đăng và số khách hỏi từng video để tự tìm khung giờ tốt.",
+       "Viết 3 tin bám đuổi khách hỏi giá rồi im (sau vài giờ, 1 ngày, 3 ngày), không ép mua gói. Giao CSKH dùng và đếm số khách đặt lịch lại.",
+       "Quảng cáo không tắt vì một ngày hay một chỉ số lẻ, xét theo chi phí mỗi khách mới cả tuần: đến 150K thì tăng dần khi còn giường (tối đa 20tr/tháng), trên 150K đến 200K thì giữ, trên 200K thì rà mẫu và tệp, gần 244,8K thì dừng mẫu đó.",
+       "Xem lãi lỗ tháng theo dịch vụ, số buổi gói còn nợ khách và ghi giờ chủ spa có mặt mỗi ngày."
+      ]
      }
     }
    }
