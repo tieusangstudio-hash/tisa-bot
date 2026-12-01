@@ -15,6 +15,8 @@ h1{margin:0;font-size:24px}
 .sub b{color:var(--cam)}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(60,40,140,.05)}
 .card h2{margin:0 0 10px;font-size:16.5px}
+.td{margin:10px 0 4px}.td-h{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:#4a4566;margin-bottom:6px}
+.td-bar{height:8px;border-radius:99px;background:#eeeaf9;overflow:hidden;margin-bottom:8px}.td-bar i{display:block;height:100%;background:linear-gradient(90deg,#6d4ce8,#a78bfa);border-radius:99px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink2);font-weight:600;flex:1 1 180px}
 input,select,textarea{font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);outline:none}
@@ -76,7 +78,8 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
 
   <div class="row" style="justify-content:space-between;margin:6px 0 10px">
     <h2 style="margin:0;font-size:17px">Học viên (<span id="dem">0</span>)</h2>
-    <input id="tim" placeholder="Tìm học viên…" style="max-width:260px">
+    <div class="row" style="gap:8px"><button class="btn ghost sm" id="mau" title="Thêm 3 học viên mẫu: ít sản phẩm, nhiều sản phẩm, dịch vụ">+ Học viên mẫu</button>
+    <input id="tim" placeholder="Tìm học viên…" style="max-width:260px"></div>
   </div>
   <div class="list" id="ds"><div class="empty">Đang tải…</div></div>
 </div>
@@ -97,6 +100,12 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
   function chuoiGui(h) { return "Mã kích hoạt Coach 1:1 của " + h.ten + ": " + h.ma_cho + "\nĐịa chỉ máy trung tâm: " + (DIA_CHI || "(thầy chưa điền)") + "\nCách dùng: mở TISA BOT > Cài đặt > Coach 1:1, dán cả 2 dòng này vào ô mã rồi bấm Kích hoạt."; }
   function chep(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Đã chép, dán gửi học viên qua Zalo."); }, function () { prompt("Chép đoạn này:", t); }); }
 
+  function tdHtml(t) {
+    if (!t) return "";
+    var cho = (t.cho_duyet || []).length ? '<span class="chip c-cho"><i></i>Chờ duyệt chặng ' + t.cho_duyet.join(", ") + "</span>" : "";
+    return '<div class="td"><div class="td-h"><span>Chặng ' + t.chang + ": <b>" + esc(t.ten_chang) + "</b></span><span>" + t.so_qua + "/10</span></div>" +
+      '<div class="td-bar"><i style="width:' + (t.phan_tram || 0) + '%"></i></div>' + cho + "</div>";
+  }
   function ve() {
     var q = $("tim").value.trim().toLowerCase();
     var list = DS.filter(function (h) { return !q || (h.ten + " " + h.lien_he + " " + h.ghi_chu).toLowerCase().indexOf(q) >= 0; });
@@ -104,16 +113,18 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     if (!list.length) { $("ds").innerHTML = '<div class="empty">' + (DS.length ? "Không thấy học viên khớp." : "Chưa có học viên. Thêm học viên ở trên để tạo mã kích hoạt.") + "</div>"; return; }
     $("ds").innerHTML = list.map(function (h) {
       var tt = TT[h.trang_thai] || TT.dang_hoc;
-      var noi = h.da_noi ? '<span class="chip c-ok"><i></i>Đã nối máy' + (h.may ? " · " + esc(h.may) : "") + "</span>" : '<span class="chip c-cho"><i></i>Chờ nhập mã</span>';
+      var mau = /^\[Mẫu\]/.test(h.ghi_chu || "");
+      var noi = mau ? '<span class="chip c-xong"><i></i>Học viên mẫu, để làm ví dụ</span>' : h.da_noi ? '<span class="chip c-ok"><i></i>Đã nối máy' + (h.may ? " · " + esc(h.may) : "") + "</span>" : '<span class="chip c-cho"><i></i>Chờ nhập mã</span>';
       var tv = (h.thanh_vien || []).length ? '<div class="tv">Tài khoản phụ: ' + h.thanh_vien.map(function (x) { return "<b>" + esc(x.ten || x.dn) + "</b>" + (x.khoa ? " (khóa)" : ""); }).join(", ") + "</div>" : "";
       return '<div class="hv" data-id="' + h.id + '">' +
         '<div class="hv-top"><div class="av">' + esc((h.ten || "?").trim().charAt(0).toUpperCase()) + '</div><div style="flex:1;min-width:0"><b>' + esc(h.ten) + "</b><small>" + esc(h.lien_he || "") + "</small></div>" +
         '<span class="chip ' + tt[1] + '"><i></i>' + tt[0] + "</span></div>" +
         "<div>" + noi + "</div>" +
-        '<div class="kv"><span>Sơ đồ</span><b>' + (h.so_do || 0) + '</b><span>Sửa lần cuối</span><b>' + luc(h.sua_luc) + '</b><span>Học viên mở bảng</span><b>' + luc(h.hv_mo_luc) + "</b></div>" + tv +
+        tdHtml(h.tien_do) +
+        '<div class="kv"><span>Sửa lần cuối</span><b>' + luc(h.sua_luc) + '</b><span>Học viên mở bảng</span><b>' + luc(h.hv_mo_luc) + "</b></div>" + tv +
         (h.ghi_chu ? '<div class="tv">' + esc(h.ghi_chu) + "</div>" : "") +
         (h.ma_cho ? '<div class="ma"><div>Mã chờ học viên nhập: <code>' + esc(h.ma_cho) + '</code></div><button class="btn sm" data-a="chep">Chép mã + địa chỉ gửi học viên</button></div>' : "") +
-        '<div class="acts"><a class="btn sm" href="/tisa-coach/?hv=' + h.id + '">Mở bảng sơ đồ</a>' +
+        '<div class="acts"><a class="btn sm" href="/tisa-coach/?hv=' + h.id + '">Mở lộ trình</a><a class="btn ghost sm" href="/tisa-coach/so-do?hv=' + h.id + '">Sơ đồ</a>' +
         '<select data-a="tt" title="Trạng thái">' + Object.keys(TT).map(function (k) { return '<option value="' + k + '"' + (k === h.trang_thai ? " selected" : "") + ">" + TT[k][0] + "</option>"; }).join("") + "</select>" +
         '<button class="btn ghost sm" data-a="ma">' + (h.da_noi ? "Cấp mã mới" : "Đổi mã") + '</button><button class="btn ghost sm" data-a="sua">Sửa</button><button class="btn do sm" data-a="xoa">Xóa</button></div></div>';
     }).join("");
@@ -129,6 +140,10 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     }).catch(function () { $("ds").innerHTML = '<div class="empty">Mất kết nối.</div>'; });
   }
   $("tim").oninput = ve;
+  $("mau").onclick = function () {
+    if (!confirm("Thêm 3 học viên mẫu (serum Mộc An: ít sản phẩm; Thời Trang Linen: nhiều sản phẩm; Spa Hồng Ngọc: dịch vụ) có sẵn bài làm chặng 2, 3 và báo cáo AI, để làm ví dụ khi coach?")) return;
+    api("mau", {}).then(function (j) { if (!j.ok) return toast(j.error, true); toast(j.them.length ? "Đã thêm " + j.them.length + " học viên mẫu." : "Học viên mẫu đã có sẵn."); tai(); });
+  };
   $("dcLuu").onclick = function () {
     api("dia-chi", { dia_chi: $("dc").value.trim() }).then(function (j) { if (!j.ok) return toast(j.error, true); DIA_CHI = j.dia_chi; toast("Đã lưu địa chỉ."); tai(); });
   };

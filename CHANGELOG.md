@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.37] - 2026-12-01
+### Thêm mới
+- **Bộ TISA V3.86: Coach 1:1 thành lộ trình 10 chặng.** Mở Coach 1:1 là thấy trang 3 cột: bên trái lộ trình (Giới thiệu, Chẩn đoán doanh nghiệp, Mục tiêu tài chính, Chân dung khách hàng, Marketing đa kênh, Thương hiệu và nội dung, Leadpage, CRM và chăm sóc khách, Chạy quảng cáo, Đo lường), giữa là khu làm bài, bên phải là Trợ lý Coach 1:1. Thanh số liệu trên cùng luôn hiện lợi nhuận mục tiêu, doanh thu cần, số cần bán, đơn mỗi ngày, hòa vốn và tiến độ. Bảng sơ đồ cũ vẫn ở tab "Sơ đồ".
+- **Trợ lý Coach 1:1:** khung trò chuyện đọc toàn bộ hồ sơ, bảng tài chính, báo cáo và nhận xét của thầy, trả lời theo đúng doanh nghiệp của học viên. Có chế độ Phỏng vấn: trợ lý hỏi từng câu, học viên trả lời tự nhiên, trợ lý tự điền vào bộ câu hỏi.
+- **Chặng 2, chẩn đoán doanh nghiệp:** bộ 28 câu hỏi chia 6 nhóm (doanh nghiệp, tài chính, khách hàng, marketing và bán hàng, nhân sự và vận hành, học tập và mục tiêu), mỗi câu có gợi ý, ví dụ và nút nhờ AI. Bấm "Phân tích và lập báo cáo": AI chấm điểm 8 mảng (có biểu đồ), chỉ ra điểm mạnh, thiếu sót, cách tăng doanh thu, giảm chi phí, các hệ thống cần áp dụng gắn với chặng, kế hoạch 90 ngày. Báo cáo có bản đẹp để tải PDF.
+- **Chặng 3, mục tiêu tài chính:** nhập lợi nhuận mong muốn, giá bán, giá vốn, chi phí biến đổi và cố định (gõ 100tr, 500k, 1,2 tỷ đều được). Máy tự tính bằng công thức: doanh thu cần, số sản phẩm, đơn và khách mỗi ngày, tỷ suất lợi nhuận, hòa vốn, biên an toàn, giá thành đầy đủ, quảng cáo tối đa mỗi đơn, 3 kịch bản, và cảnh báo khi số vô lý. Có chế độ nhiều sản phẩm hoặc dịch vụ: điền bảng từng nhóm, máy tính trung bình theo tỷ trọng và chia số cần bán cho từng nhóm; đổi đơn vị thành lượt khách, liệu trình…
+- **Thầy duyệt từng chặng:** học viên bấm nộp, thầy mở lộ trình của học viên trên máy trung tâm, bấm "Cho qua" hoặc "Yêu cầu sửa" kèm nhận xét; chặng sau chỉ mở khi chặng trước được cho qua. Thẻ học viên ở trang quản lý hiện chặng đang làm, tiến độ và các chặng chờ duyệt.
+- **3 học viên mẫu** (serum Mộc An: ít sản phẩm; Thời Trang Linen: nhiều sản phẩm; Spa Hồng Ngọc: dịch vụ) có sẵn bài làm, báo cáo và câu trả lời AI thật, thêm bằng nút "+ Học viên mẫu" để thầy làm ví dụ.
+
 ## [0.631.36] - 2026-11-30
 ### Thêm mới
 - **Bộ TISA V3.85: Coach 1:1 trong TISA BOT.** Bảng sơ đồ tư duy học theo mục tiêu (lấy từ bộ vẽ sơ đồ của tool.hocvientisa.com): mục tiêu lớn ở gốc, chia xuống mục tiêu phụ (doanh thu, số sản phẩm, số khách), rồi ráp các hệ thống vào (đa kênh, leadpage, CRM) nối bằng mũi tên. Bảng mới có sẵn sơ đồ mẫu theo đúng hướng đó.

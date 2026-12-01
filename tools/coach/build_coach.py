@@ -110,6 +110,92 @@ html = f"""<!doctype html>
 </html>
 """
 w("index.html", html)
+
+# ---- V3.86: trang lộ trình 10 chặng (coach.html) và trang báo cáo in PDF (bao-cao.html) ----
+h2 = {n: w(n, rd(os.path.join(SRC, n))) for n in ("coach-du-lieu.js", "tai-chinh.js", "bao-cao-ve.js", "coach-app.js", "bao-cao-trang.js")}
+h_ca = w("coach-app.css", rd(os.path.join(SRC, "coach-app.css")) + "\n" + rd(os.path.join(SRC, "bao-cao.css")))
+h_bc = w("bao-cao.css", rd(os.path.join(SRC, "bao-cao.css")))
+FONT1 = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">'
+DAU = f"""<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="same-origin">
+<meta name="robots" content="noindex,nofollow">
+<title>Coach 1:1 | TISA BOT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{FONT1}
+"""
+coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.css?v={h_ca}">
+<!--COACH_CFG-->
+</head>
+<body>
+<div class="ca-app">
+  <header class="ca-bar">
+    <a class="ca-back" id="ca-back" href="/tisa-coach/" hidden>‹ Danh sách học viên</a>
+    <span class="ca-logo" aria-hidden="true">S</span>
+    <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 10 chặng · TISA BOT</small></h1>
+    <div class="ca-tabs" id="ca-tabs" role="group" aria-label="Chế độ xem"><button data-tab="lt" aria-pressed="true">Lộ trình</button><button data-tab="sd" aria-pressed="false">Sơ đồ</button></div>
+    <span class="ca-sp"></span>
+    <span class="ca-pill peer" id="ca-peer" hidden><i></i><span></span></span>
+    <span class="ca-pill" id="ca-st" data-s="luu"><i></i><span>Đang tải…</span></span>
+    <button class="ca-btn ca-tl-mo" id="ca-tl-mo">💬 Trợ lý</button>
+    <button class="ca-btn" id="ca-out" hidden></button>
+  </header>
+  <div class="ca-so" id="ca-so"></div>
+  <div class="ca-main" id="ca-main">
+    <nav class="ca-lt" id="ca-lt" aria-label="Lộ trình"></nav>
+    <main class="ca-bai" id="ca-bai"><div class="ca-bai-in" id="ca-bai-in"></div></main>
+    <aside class="ca-tl" id="ca-tl" aria-label="Trợ lý Coach 1:1">
+      <div class="tl-dau"><span class="tl-av">🧭</span><div><b>Trợ lý Coach 1:1</b><small>Đã đọc hồ sơ, số liệu và bài làm của anh/chị</small></div><button class="ca-btn nho x" id="tl-x" title="Đóng">×</button></div>
+      <div class="tl-pv" id="tl-pv" hidden>🎙 Đang phỏng vấn: trả lời tự nhiên, trợ lý tự điền vào bộ câu hỏi.<button class="ca-btn nho" id="tl-dung">Dừng</button></div>
+      <div class="tl-ds" id="tl-ds" aria-live="polite"></div>
+      <div class="tl-chip" id="tl-chip"></div>
+      <div class="tl-go" id="tl-go"><textarea id="tl-o" rows="1" placeholder="Nhắn cho trợ lý… (Enter để gửi)"></textarea><button class="ca-btn chinh" id="tl-gui">Gửi</button></div>
+      <div class="tl-chi" id="tl-chi" hidden>Đây là hội thoại của học viên với trợ lý. Thầy chỉ xem.</div>
+    </aside>
+  </div>
+  <div class="ca-map" id="ca-map" hidden></div>
+</div>
+<div class="ca-tai" id="ca-tai"><div><div class="ca-quay"></div>Đang mở lộ trình…</div></div>
+<div class="ca-toast" id="ca-toast" aria-live="polite"></div>
+<script src="/tisa-coach/tai-nguyen/coach-du-lieu.js?v={h2['coach-du-lieu.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/tai-chinh.js?v={h2['tai-chinh.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/bao-cao-ve.js?v={h2['bao-cao-ve.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/coach-app.js?v={h2['coach-app.js']}"></script>
+</body>
+</html>
+"""
+w("coach.html", coach)
+bao = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/bao-cao.css?v={h_bc}">
+<style>
+body{{margin:0;background:#eeebf7;font-family:"Be Vietnam Pro",system-ui,sans-serif}}
+.bc-cong{{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid #e6e1f6}}
+.bc-cong button,.bc-cong a{{font:inherit;font-weight:600;border-radius:10px;padding:8px 16px;border:1px solid #d6ccfb;background:#fff;color:#6d4ce8;text-decoration:none;cursor:pointer}}
+.bc-cong button{{background:#6d4ce8;color:#fff;border-color:#6d4ce8}}.bc-cong button:disabled{{opacity:.5}}
+.bc-cong span{{font-size:12.5px;color:#6b6788}}
+#bc-noi{{max-width:900px;margin:20px auto 40px;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(40,25,110,.12);background:#fff}}
+.bc-trong{{padding:40px;text-align:center;color:#6b6788}}
+@page{{size:A4;margin:12mm}}
+@media print{{body{{background:#fff}}.bc-cong{{display:none}}#bc-noi{{margin:0;max-width:none;box-shadow:none;border-radius:0}}
+.bc *{{-webkit-print-color-adjust:exact;print-color-adjust:exact}}}}
+</style>
+<!--COACH_CFG-->
+</head>
+<body>
+<div class="bc-cong"><button id="bc-in" disabled>⬇ Tải PDF</button><a href="javascript:history.length>1?history.back():window.close()">Quay lại</a><span>Bấm Tải PDF, chọn "Lưu dưới dạng PDF".</span></div>
+<div id="bc-noi"><div class="bc-trong">Đang tải báo cáo…</div></div>
+<script src="/tisa-coach/tai-nguyen/coach-du-lieu.js?v={h2['coach-du-lieu.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/tai-chinh.js?v={h2['tai-chinh.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/bao-cao-ve.js?v={h2['bao-cao-ve.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/bao-cao-trang.js?v={h2['bao-cao-trang.js']}"></script>
+</body>
+</html>
+"""
+w("bao-cao.html", bao)
+w("hoc-vien-mau.json", rd(os.path.join(SRC, "hoc-vien-mau.json")))
 print("Đã ghép vào", os.path.normpath(OUT))
 for n in sorted(os.listdir(OUT)):
     print(" ", n, os.path.getsize(os.path.join(OUT, n)))

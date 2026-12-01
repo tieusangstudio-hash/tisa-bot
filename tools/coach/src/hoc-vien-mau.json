@@ -1,0 +1,914 @@
+[
+ {
+  "ten": "Minh Thư (mẫu ít sản phẩm)",
+  "ghi_chu": "[Mẫu] Ít sản phẩm: serum thiên nhiên Mộc An, 2 sản phẩm",
+  "hs_main": {
+   "v": 1,
+   "f": {
+    "cd.a1": "Mộc An, serum rau má thiên nhiên, bán online được 1 năm rưỡi, làm tại nhà ở Đà Lạt",
+    "cd.a2": "Bán lẻ sản phẩm",
+    "cd.a3": "Chỉ có 2 sản phẩm: serum rau má 30ml 390K (bán chạy nhất, chiếm khoảng 80%), combo 2 chai 720K",
+    "cd.a4": "Nguyên liệu tự trồng, không cồn, không hương liệu, có giấy kiểm nghiệm. Khách khen dịu da, không kích ứng",
+    "cd.a5": "100% online: Facebook 60%, TikTok Shop 25%, cộng tác viên 15%",
+    "cd.b1": "Khoảng 45tr/tháng, tháng cao nhất 70tr khi có video TikTok lên xu hướng, thấp nhất 30tr",
+    "cd.b2": "Chỉ khoảng 3 đến 5tr/tháng, chưa trừ lương của em. Có tháng gần như hòa vốn",
+    "cd.b3": "Khoảng 105 đơn/tháng, trung bình 430K/đơn",
+    "cd.b4": "Giá vốn 1 chai khoảng 95K (nguyên liệu, chai, hộp, tem). Quảng cáo Facebook 12tr/tháng, lương 1 bạn đóng gói 8tr, thuê kho nhỏ 3tr",
+    "cd.b5": "Chưa tách, ghi vào Google Sheet nhưng hay quên cập nhật",
+    "cd.c1": "Nữ 22 đến 35 tuổi, da nhạy cảm, hay bị mụn, nhân viên văn phòng và sinh viên năm cuối, thu nhập 8 đến 20tr",
+    "cd.c2": "Muốn hết đỏ da, giảm mụn mà không sợ kích ứng. Hay hỏi: da nhạy cảm dùng được không, bao lâu thấy hiệu quả, có dùng chung với tretinoin được không",
+    "cd.c3": "Chủ yếu từ quảng cáo tin nhắn Facebook và video TikTok. Khoảng 30% mua lại sau 1 đến 2 tháng",
+    "cd.c4": "Một số thương hiệu serum rau má lớn trên Shopee giá 250K đến 300K, có KOL review nhiều; vài shop handmade nhỏ giá 200K",
+    "cd.d1": "Fanpage 5K theo dõi, TikTok 9K theo dõi, Zalo cá nhân. Ra đơn nhiều nhất là tin nhắn Facebook",
+    "cd.d2": "2 bài Facebook, 2 video TikTok mỗi tuần, tự quay. Video tốt nhất 180K view ra khoảng 60 đơn",
+    "cd.d3": "Có, 12tr/tháng, khoảng 18K/tin nhắn, 110K/đơn",
+    "cd.d4": "Em tự tư vấn hết, hỏi loại da rồi gửi feedback. Chốt khoảng 25% tin nhắn",
+    "cd.d5": "Có danh sách trên Sheet nhưng chưa chăm lại, chỉ nhắn khi có khuyến mãi",
+    "cd.e1": "1 bạn đóng gói, giao hàng bán thời gian. Em làm tất cả còn lại",
+    "cd.e2": "Trả lời tin nhắn và làm video, khoảng 6 tiếng/ngày",
+    "cd.e3": "Google Sheet, Canva, CapCut, ChatGPT miễn phí",
+    "cd.e4": "Chưa có quy trình viết sẵn. Hay sót tin nhắn buổi tối, trả lời chậm thì khách đi",
+    "cd.f1": "Học 1 khóa TikTok bán hàng, áp dụng được quay video review. Chưa làm được nội dung đều và chưa biết chạy quảng cáo ra lời",
+    "cd.f2": "3 tháng: 20tr/tháng. 12 tháng: 40tr/tháng",
+    "cd.f3": "Một mình làm hết, quảng cáo ngày càng đắt, chỉ có 2 sản phẩm nên khách mua 1 lần là đủ dùng lâu",
+    "cd.f4": "8 tiếng/tuần. Ngân sách quảng cáo tối đa 15tr/tháng",
+    "cd.f5": "Có lợi nhuận đều 20tr trở lên, có người trực tin nhắn thay mình, ra thêm 1 sản phẩm bán kèm",
+    "tc.don_vi": "sản phẩm",
+    "tc.ln": "20tr",
+    "tc.gia": "385k",
+    "tc.von": "95k",
+    "tc.sp_don": "1,1",
+    "tc.chot": "25",
+    "tc.ngay": "30",
+    "tc.dt_ht": "45tr",
+    "tc.bd": "[{\"ten\": \"Vận chuyển, giao hàng\", \"kieu\": \"tien\", \"gt\": \"25k\"}, {\"ten\": \"Đóng gói, quà kèm\", \"kieu\": \"tien\", \"gt\": \"15k\"}, {\"ten\": \"Phí sàn, phí thanh toán\", \"kieu\": \"pt\", \"gt\": \"\"}, {\"ten\": \"Hoa hồng sale\", \"kieu\": \"pt\", \"gt\": \"2\"}, {\"ten\": \"Quảng cáo mỗi sản phẩm (nếu đã biết)\", \"kieu\": \"tien\", \"gt\": \"100k\", \"qc\": true}]",
+    "tc.cd": "[{\"ten\": \"Thuê kho nhỏ\", \"gt\": \"3tr\"}, {\"ten\": \"Lương nhân viên\", \"gt\": \"8tr\"}, {\"ten\": \"Lương của chủ\", \"gt\": \"15tr\"}, {\"ten\": \"Phần mềm, công cụ, AI\", \"gt\": \"1tr\"}, {\"ten\": \"Điện, nước, internet\", \"gt\": \"1tr\"}, {\"ten\": \"Chi phí khác\", \"gt\": \"500k\"}]",
+    "tc.cam_ket": "Mỗi ngày: bán 11 đơn (12 sản phẩm), doanh thu 4,4tr, có 42 khách hỏi. Quảng cáo không quá 266,5K cho mỗi đơn."
+   },
+   "nop": {
+    "1": "@-120h",
+    "2": "@-74h",
+    "3": "@-3h"
+   },
+   "bc": {
+    "tom_tat": "Mộc An có nền sản phẩm tốt: giá 390K trên giá vốn 95K, khách khen dịu da, khoảng 30% mua lại và đã có video 180K view ra khoảng 60 đơn. Nhưng doanh thu 45tr chỉ để lại 3 đến 5tr chưa trừ lương chị, vì tiền quảng cáo, chi phí cố định và 6 tiếng mỗi ngày tự làm đang ăn hết phần lãi. Bảng tài chính cần soát lại trước khi chốt chặng 3: nhiều khả năng quảng cáo bị tính hai lần, và mức 310 đơn mỗi tháng không khớp với ngân sách tối đa 15tr. Mốc 20tr sau 3 tháng là rất căng, nên đi theo thứ tự: sửa số, giữ khách cũ, tăng giá trị đơn, có người trực tin nhắn, rồi mới tăng quảng cáo.",
+    "diem": [
+     {
+      "mang": "Sản phẩm và giá",
+      "diem": 6.0,
+      "nhan_xet": "Giá vốn chỉ khoảng 24% giá bán lẻ và có điểm khác biệt rõ, nhưng mới có 1 sản phẩm dưới dạng chai lẻ và combo nên khó bán thêm."
+     },
+     {
+      "mang": "Tài chính và lợi nhuận",
+      "diem": 3.0,
+      "nhan_xet": "Lãi 3 đến 5tr trên 45tr khi chưa trừ lương chủ, tiền chưa tách và sổ ghi không đều."
+     },
+     {
+      "mang": "Khách hàng và thị trường",
+      "diem": 7.0,
+      "nhan_xet": "Chân dung và câu hỏi trước khi mua rất rõ (da nhạy cảm, mụn, tretinoin), nhưng chưa có lý do đủ mạnh để khách chọn 390K thay vì hàng 200K đến 300K."
+     },
+     {
+      "mang": "Marketing và thu hút khách",
+      "diem": 5.0,
+      "nhan_xet": "Đã chứng minh video TikTok ra đơn, nhưng nội dung ít, không đều và còn phụ thuộc quảng cáo tin nhắn."
+     },
+     {
+      "mang": "Bán hàng và chốt đơn",
+      "diem": 4.0,
+      "nhan_xet": "Chốt khoảng 25% nhưng chưa có kịch bản, hay sót tin buổi tối và chỉ mình chị tư vấn."
+     },
+     {
+      "mang": "Chăm sóc và giữ chân khách",
+      "diem": 3.0,
+      "nhan_xet": "30% tự quay lại dù chưa chăm là tín hiệu tốt và là phần tiền dễ lấy nhất đang bỏ ngỏ."
+     },
+     {
+      "mang": "Nhân sự và vận hành",
+      "diem": 3.0,
+      "nhan_xet": "Chị tự ôm gần hết, riêng tin nhắn và video đã khoảng 6 tiếng mỗi ngày, chưa có quy trình viết sẵn."
+     },
+     {
+      "mang": "Hệ thống, công nghệ và AI",
+      "diem": 3.0,
+      "nhan_xet": "Mới dùng Sheet, Canva, CapCut, ChatGPT miễn phí, chưa có CRM, tự động nhắc chăm hay theo dõi số theo kênh."
+     }
+    ],
+    "diem_manh": [
+     "Giá vốn khoảng 95K trên giá bán 390K, còn nhiều dư địa nếu kiểm soát được chi phí bán hàng.",
+     "Khác biệt cụ thể: nguyên liệu tự trồng ở Đà Lạt, không cồn, không hương liệu, có giấy kiểm nghiệm, khách khen không kích ứng.",
+     "Khoảng 30% khách mua lại sau 1 đến 2 tháng dù chưa có quy trình chăm sóc.",
+     "Video tốt nhất đạt 180K view, ra khoảng 60 đơn, bằng hơn nửa số đơn trung bình một tháng.",
+     "Có sẵn tài sản để khai thác: Fanpage 5K, TikTok 9K, cộng tác viên đóng góp 15% và danh sách khách trên Sheet."
+    ],
+    "thieu_sot": [
+     {
+      "van_de": "Bảng tài chính có dấu hiệu tính quảng cáo hai lần. Với mức hiện tại khoảng 117 sản phẩm, lãi góp là 117 x 142,3K = 16,6tr, trừ cố định 28,5tr thành lỗ khoảng 11,9tr, trái với thực tế đang lãi 3 đến 5tr.",
+      "anh_huong": "Chi phí biến đổi có vẻ đã gồm quảng cáo 110K mỗi đơn. Nếu 28,5tr cố định cũng gồm 12tr quảng cáo thì cố định còn 16,5tr, số cần bán là (16,5 + 20) / 0,1423 = khoảng 257 sản phẩm, gần 99tr doanh thu thay vì 131,3tr. Đây là giả định, cần soát từng khoản.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Mức 266,5K quảng cáo mỗi đơn đang được ghi trong cam kết ngày dễ bị hiểu là mức an toàn.",
+      "anh_huong": "Theo bảng, đây là mức mà đơn hàng không còn đồng nào bù chi phí cố định. Muốn đạt lãi 20tr phải giữ quanh 110K hoặc thấp hơn, không được nới lên 266,5K.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Kế hoạch số đơn không khớp ngân sách quảng cáo.",
+      "anh_huong": "310 đơn x 110K = 34,1tr, hơn gấp đôi mức tối đa 15tr. Với 15tr chỉ mua được khoảng 136 đơn, phần còn lại phải đến từ video tự nhiên, khách cũ và cộng tác viên.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Cần kiểm tra pháp lý mỹ phẩm cho hàng làm tại nhà: giấy kiểm nghiệm không thay cho phiếu công bố sản phẩm và điều kiện sản xuất. Cũng cần soát lời quảng cáo về mụn, đỏ da.",
+      "anh_huong": "Nếu thiếu, có thể bị gỡ quảng cáo, khóa gian hàng, xử phạt, mất toàn bộ doanh thu. Cần xác minh trước khi mở rộng và trước khi ra sản phẩm mới.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Chưa chăm khách sau mua, chỉ nhắn khi có khuyến mãi.",
+      "anh_huong": "Mất đơn mua lại gần như không tốn tiền quảng cáo và dễ làm khách quen chờ giảm giá.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Sót tin nhắn buổi tối, trả lời chậm, chưa có kịch bản tư vấn.",
+      "anh_huong": "Tiền đã trả khoảng 18K cho mỗi tin nhắn nhưng khách bỏ đi, làm chi phí mỗi đơn tăng.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Số liệu quảng cáo chưa khớp: 12tr / 18K = khoảng 667 tin, chốt 25% phải ra khoảng 167 đơn, trong khi tổng mọi kênh chỉ khoảng 105 đơn.",
+      "anh_huong": "Chưa biết tỷ lệ chốt và chi phí mỗi đơn thật, nên dễ rót tiền sai chỗ.",
+      "muc": "vua"
+     },
+     {
+      "van_de": "Chỉ có 8 tiếng mỗi tuần để triển khai trong khi đang tự làm gần hết; chi phí thuê người trực tin cũng chưa có trong bảng.",
+      "anh_huong": "Dễ đuối giữa chừng. Giả định thuê thêm 5tr mỗi tháng thì phải bán thêm khoảng 36 sản phẩm để bù (5tr / 142,3K).",
+      "muc": "vua"
+     }
+    ],
+    "tang_doanh_thu": [
+     "Chăm lại danh sách khách cũ: nhắn ngày 3 hỏi da, ngày 14 hướng dẫn dùng, ngày 30 đến 45 mời mua lại. Bắt đầu với khách mua trong 90 ngày gần nhất.",
+     "Đẩy combo 2 chai bằng liệu trình theo tình trạng da. Cứ 20 đơn chuyển từ chai lẻ sang combo thì thêm 6,6tr doanh thu, thêm khoảng 4,7tr sau giá vốn (chưa trừ phí khác).",
+     "Làm lại công thức video 180K view thành chuỗi 3 đến 4 video mỗi tuần, xoay quanh 3 câu khách hỏi nhất và vườn rau má Đà Lạt. Quay gộp 1 buổi mỗi tuần.",
+     "Mở rộng cộng tác viên và người review nhỏ có da nhạy cảm, trả hoa hồng theo đơn để không tốn tiền trước.",
+     "Thử nhu cầu sản phẩm thứ hai bán kèm (ví dụ sữa rửa mặt dịu nhẹ, đây là gợi ý cần khảo sát) bằng cách hỏi khách cũ. Chỉ bán khi đủ hồ sơ pháp lý."
+    ],
+    "giam_chi_phi": [
+     "Tắt mẫu quảng cáo đắt, giữ mẫu ra đơn, dùng video tự nhiên tốt làm quảng cáo. Nếu giảm từ 110K xuống 90K mỗi đơn, với 105 đơn tiết kiệm khoảng 2,1tr mỗi tháng.",
+     "Xem lại khoản đóng gói 8tr: đang khoảng 76K mỗi đơn (8tr / 105). Giao thêm việc trực tin theo kịch bản cho bạn này nếu phù hợp, hoặc chuyển sang trả theo giờ, theo đơn.",
+     "Soát phí từng kênh (TikTok Shop, hoa hồng cộng tác viên, ship, quà tặng) để dồn lực vào kênh còn lãi nhiều nhất trên mỗi đơn.",
+     "Hạn chế giảm giá đại trà, thay bằng quà nhỏ hoặc ưu đãi combo riêng cho khách cũ."
+    ],
+    "he_thong": [
+     {
+      "ten": "CRM và lịch chăm sóc khách qua Zalo",
+      "lam_gi": "Lưu loại da, ngày mua, tự nhắc việc chăm ngày 3, 14, 30 đến 45. TISA AGENT soạn sẵn tin nhắn cho từng nhóm khách.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 8,
+      "uu_tien": 1
+     },
+     {
+      "ten": "Kịch bản tư vấn và trực tin nhắn",
+      "lam_gi": "Bộ câu hỏi loại da, trả lời câu hỏi thường gặp, feedback theo tình trạng da; AI trực buổi tối và chuyển ca khó cho người thật. Câu hỏi về tretinoin hoặc kích ứng nặng phải khuyên khách hỏi bác sĩ da liễu.",
+      "tac_dong": "Tiết kiệm thời gian",
+      "chang": 8,
+      "uu_tien": 2
+     },
+     {
+      "ten": "Xưởng nội dung hằng tuần",
+      "lam_gi": "Lịch nội dung, kịch bản video, quay gộp 1 buổi; TISA AGENT viết bài, làm ảnh và hỗ trợ dựng video.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 6,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Chân dung khách và thông điệp bán hàng",
+      "lam_gi": "Chốt thông điệp cho nữ 22 đến 35 tuổi da nhạy cảm, trả lời rõ vì sao đáng giá hơn hàng 200K đến 300K.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 4,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Bảng đo lường lãi theo kênh",
+      "lam_gi": "Ghi hằng ngày doanh thu, đơn, tiền quảng cáo, tin nhắn theo từng kênh, kèm tài khoản riêng cho doanh nghiệp. Nên lập ngay từ bây giờ, không đợi đến chặng 10.",
+      "tac_dong": "Giảm chi phí",
+      "chang": 10,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Leadpage soi da và đặt liệu trình",
+      "lam_gi": "Khách trả lời vài câu về da, để lại số Zalo, xem giấy kiểm nghiệm, feedback và combo phù hợp.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 7,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Quy trình chạy quảng cáo có ngưỡng cắt lỗ",
+      "lam_gi": "Thử vài video mỗi tuần, đặt ngưỡng tắt theo chi phí mỗi đơn, chỉ tăng ngân sách khi giữ được quanh 110K hoặc thấp hơn, không vượt 15tr mỗi tháng.",
+      "tac_dong": "Giảm chi phí",
+      "chang": 9,
+      "uu_tien": 3
+     }
+    ],
+    "ke_hoach_90": [
+     {
+      "moc": "Tháng 1",
+      "trong_tam": "Sửa số và nhặt lại tiền đang rơi (mốc gợi ý: lãi 8tr)",
+      "viec": [
+       "Soát bảng tài chính, tách khoản quảng cáo, đưa lương chị và chi phí người trực tin vào.",
+       "Tách tài khoản doanh nghiệp, ghi sổ mỗi ngày 10 phút.",
+       "Kiểm tra hồ sơ công bố mỹ phẩm, điều kiện sản xuất và lời quảng cáo.",
+       "Viết kịch bản tư vấn và nhắn lại khách cũ mua trong 90 ngày."
+      ]
+     },
+     {
+      "moc": "Tháng 2",
+      "trong_tam": "Tăng giá trị đơn và giải phóng thời gian (mốc gợi ý: lãi 12tr)",
+      "viec": [
+       "Đưa combo liệu trình vào mọi cuộc tư vấn.",
+       "Giao trực tin nhắn cho 1 người hoặc AI kèm người duyệt.",
+       "Đăng đều 3 đến 4 video mỗi tuần, quay gộp.",
+       "Khảo sát khách cũ về sản phẩm bán kèm."
+      ]
+     },
+     {
+      "moc": "Tháng 3",
+      "trong_tam": "Tăng quy mô phần đã có lãi (mốc gợi ý: lãi 15 đến 20tr, đạt 20tr là mức phấn đấu)",
+      "viec": [
+       "Tăng quảng cáo từng bước đến tối đa 15tr khi chi phí mỗi đơn ổn định.",
+       "Tuyển thêm cộng tác viên và người review nhỏ.",
+       "Chạy thử leadpage soi da.",
+       "Chốt phương án và hồ sơ cho sản phẩm thứ hai."
+      ]
+     }
+    ],
+    "chi_so": [
+     "Lãi thực tuần, đã trừ quảng cáo và phí bán hàng",
+     "Số đơn và giá trị trung bình mỗi đơn (hiện khoảng 430K)",
+     "Chi phí mỗi tin nhắn và mỗi đơn (hiện khoảng 18K và 110K)",
+     "Tỷ lệ chốt tin nhắn (hiện khoảng 25%, cần đo lại)",
+     "Số đơn mua lại và tỷ lệ khách quay lại (hiện khoảng 30%)",
+     "Thời gian phản hồi tin nhắn và số tin bị sót"
+    ],
+    "cau_hoi_coach": [
+     "28,5tr chi phí cố định gồm những khoản nào, có 12tr quảng cáo và lương chị trong đó không?",
+     "Sản phẩm đã có phiếu công bố mỹ phẩm và nơi sản xuất đủ điều kiện chưa?",
+     "Trong 105 đơn, bao nhiêu đơn thật sự đến từ quảng cáo, TikTok tự nhiên, khách cũ và cộng tác viên?",
+     "Mốc 20tr sau 3 tháng có gồm lương của chị và lương người trực tin không?",
+     "Nếu mỗi tuần chỉ có 8 tiếng triển khai, chị chịu giao việc nào trước và trả được bao nhiêu cho người làm thay?"
+    ]
+   },
+   "bc_luc": "@-75h"
+  },
+  "hs_duyet": {
+   "c": {
+    "2": {
+     "tt": "qua",
+     "luc": "@-50h",
+     "loi": "Báo cáo đúng. Chú ý điểm yếu lớn nhất là 1 mình làm hết, chặng 6 và 8 sẽ ưu tiên tạo cộng sự trực tin nhắn và làm video."
+    }
+   }
+  },
+  "hs_chat": {
+   "m": [
+    {
+     "t": "@-4h",
+     "r": "u",
+     "x": "Soát giúp em bảng mục tiêu tài chính.",
+     "by": "chu",
+     "k": "soat_tc"
+    },
+    {
+     "t": "@-4h+1",
+     "r": "a",
+     "x": "Anh/chị Minh Thư ơi, **em đề nghị chưa chốt bảng này**. Phép tính đúng công thức, nhưng đầu vào có vẻ đang tính quảng cáo hai lần.\n\n**1. Mục tiêu có thực tế không?**\n- Bảng đòi 310 đơn, gấp khoảng 3 lần mức 105 đơn hiện tại. Với 8 tiếng/tuần thì rất khó.\n- Ở mức 110K/đơn, 310 đơn cần khoảng 34tr quảng cáo nếu đơn nào cũng từ quảng cáo. Trần của mình là 15tr.\n- Sửa số xong, 20tr vẫn cần khoảng gấp đôi số đơn. Em đề xuất mốc 3 tháng là 12 đến 15tr, mốc 20tr lùi sang tháng 4 đến 6. Anh/chị bàn với thầy coach nhé.\n\n**2. Chi phí cần soát**\n- **Tính trùng:** em suy ngược từ bảng, trong 147,7K có khoảng 100K quảng cáo. Chi phí cố định 28,5tr nhiều khả năng lại gồm 12tr quảng cáo.\n- **Thử lại:** 117 chai x 142,3K trừ 28,5tr là lỗ khoảng 11,9tr, trong khi thực tế đang lãi 3 đến 5tr.\n- **Mức 266,5K/đơn:** đừng dùng làm trần. Chi tới đó thì đơn không còn đồng nào bù lương, kho.\n- **Có thể thiếu:** người trực tin, lương của anh/chị, phí sàn, hoa hồng cộng tác viên, hàng hoàn, thuế, công bố mỹ phẩm.\n- **Chưa khớp:** 12tr / 18K = 667 tin, chốt 25% phải ra 167 đơn, nhưng thực tế cả shop chỉ 105 đơn.\n\n**Tính lại tạm (giả định)**\n- Lãi góp trước quảng cáo: 142,3 + 100 = 242,3K/chai.\n- Cố định không gồm quảng cáo: 28,5 - 12 = 16,5tr.\n- Thêm người trực tin 5tr, quảng cáo 15tr.\n- Cần: (20 + 16,5 + 5 + 15) / 242,3K = **234 chai**, khoảng **212 đơn** (1,1 chai/đơn).\n\n**3. Ba cách dễ đạt hơn** (tính riêng từng cách)\n- **Tăng giá serum 390K lên 420K:** lãi góp thành 272,3K, còn cần 208 chai, khoảng 189 đơn. Đối thủ bán 200 đến 300K nên phải thử trước.\n- **Tăng đơn mua combo từ khoảng 10% lên 30%:** lãi mỗi đơn từ khoảng 266K lên 303K (giá vốn và phí 142,7K/chai). Còn cần khoảng **187 đơn**.\n- **Bán kèm món mới 150K:** giả định vốn và phí 60K, 30% đơn mua thêm. Mỗi đơn thêm 27K, còn cần khoảng 193 đơn. Cách này làm sau vì phải công bố sản phẩm.\n\nEm chọn làm combo trước, kèm nhắn lại khách cũ để có đơn không tốn quảng cáo.\n\n**4. Cam kết mỗi ngày cho tháng đầu**\n- 5 đơn/ngày (150 đơn/tháng), hiện khoảng 3,5.\n- 20 khách hỏi/ngày, chốt 25%.\n- Quảng cáo tối đa 400K/ngày, giữ quanh 110K/đơn quảng cáo.\n- 3 trong 10 đơn là combo.\n- Nhắn chăm 5 khách cũ/ngày.\n\nNếu đạt đủ và có người trực tin: 150 x 303,5K - 16,5tr - 5tr - 12tr = **lãi khoảng 12tr**, chưa trừ lương của anh/chị. Đây là kịch bản, chưa phải con số chắc chắn.\n\n**Việc làm tiếp:** anh/chị mở Sheet tháng gần nhất, ghi riêng 5 số: tiền quảng cáo, chi phí cố định không gồm quảng cáo, phí và ship mỗi đơn, số đơn từng nguồn, số chai bán ra. Gửi em để em tính lại bảng trước khi trình thầy duyệt.",
+     "by": "chu",
+     "k": "soat_tc"
+    },
+    {
+     "t": "@-3h",
+     "r": "u",
+     "x": "Bước tiếp theo em nên làm gì?",
+     "by": "chu",
+     "k": "chat"
+    },
+    {
+     "t": "@-3h+1",
+     "r": "a",
+     "x": "Anh/chị Minh Thư ơi, bước tiếp theo là **sửa bảng mục tiêu tài chính**, chưa sang chặng 4. Cam kết 11 đơn/ngày và mức 266,5K quảng cáo/đơn cũng **tạm đừng làm theo**.\n\n**1. Gom số thật (khoảng 1 giờ)**\n\nLấy 3 tháng gần nhất, tính trung bình mỗi tháng:\n- Doanh thu, số đơn, số chai bán ra.\n- Tiền quảng cáo thực trả, và số đơn đến từ quảng cáo.\n- Phí mỗi đơn: ship shop chịu, đóng gói, phí sàn, hoa hồng cộng tác viên, hàng hoàn.\n- Chi cố định: lương đóng gói, kho, phần mềm, các khoản khác. **Không gồm quảng cáo.**\n- Lương cho chính anh/chị và lương người trực tin dự kiến. Ghi thành hai dòng riêng.\n\n**2. Nhập lại bảng**\n\n- Quảng cáo chỉ ghi **một chỗ**. Em đề xuất ghi vào chi phí cố định, tối đa 15tr/tháng, và bỏ khỏi chi phí mỗi sản phẩm.\n- Thử với số hiện tại trước. Bảng phải ra lãi gần 3 đến 5tr như thực tế, rồi mới tính mục tiêu.\n\n**3. Ước tính tạm cho mốc 20tr**\n\nGiả định 28,5tr đang gồm 12tr quảng cáo, và trong 147,7K có khoảng 100K quảng cáo:\n- Cố định ngoài quảng cáo: 28,5 - 12 = 16,5tr.\n- Lãi góp trước quảng cáo: 385 - 95 - 47,7 = 242,3K/sản phẩm.\n- Cần bán: (20 + 16,5 + 15) / 0,2423 = khoảng **213 sản phẩm/tháng**, tức khoảng 194 đơn (1,1 sản phẩm/đơn).\n\nCon số này nhẹ hơn 310 đơn nhiều, nhưng vẫn gần gấp đôi hiện tại. Nó **chưa gồm** lương người trực tin và lương anh/chị. Ở mức 110K/đơn, 15tr chỉ ra khoảng 136 đơn, còn khoảng 58 đơn phải đến từ khách mua lại, TikTok và cộng tác viên.\n\n**4. Gửi thầy coach duyệt**\n\nGửi bảng mới kèm câu hỏi: \"Mốc 3 tháng nên giữ 20tr hay hạ còn 12 đến 15tr?\"\n\n**Việc làm ngay:** tối nay anh/chị mở Google Sheet và Trình quản lý quảng cáo, lấy **tiền quảng cáo và tổng chi cố định của tháng gần nhất**. Gửi em hai số đó, kèm danh sách các khoản trong chi cố định, em soát tiếp xem quảng cáo có bị tính trùng không.",
+     "by": "chu",
+     "k": "chat"
+    }
+   ]
+  }
+ },
+ {
+  "ten": "Kiều Nguyễn (mẫu nhiều sản phẩm)",
+  "ghi_chu": "[Mẫu] Nhiều sản phẩm: Thời Trang Linen, khoảng 60 mẫu gom 4 nhóm",
+  "hs_main": {
+   "v": 1,
+   "f": {
+    "cd.a1": "Thời Trang Linen, bán được 3 năm, 1 cửa hàng ở Q.10 TP.HCM",
+    "cd.a2": "Bán lẻ sản phẩm",
+    "cd.a3": "Khoảng 60 mẫu, gom 4 nhóm: áo linen 480K (bán chạy nhất), quần linen 420K, set bộ 850K, phụ kiện (túi, khăn) 150K",
+    "cd.a4": "Vải linen Nhật, may kỹ, đổi size miễn phí 7 ngày, có size đến 3XL",
+    "cd.a5": "Cửa hàng 30%, Facebook và Zalo 50%, Shopee 20%",
+    "cd.b1": "Khoảng 180tr/tháng, cao nhất 230tr (mùa hè), thấp nhất 140tr",
+    "cd.b2": "Khoảng 12tr, chưa trừ lương của em",
+    "cd.b3": "Khoảng 350 đơn/tháng, trung bình 520K/đơn",
+    "cd.b4": "Giá vốn áo 220K, quần 190K, set 400K, phụ kiện 50K. Mặt bằng 15tr, lương 3 nhân viên 24tr, quảng cáo 20tr",
+    "cd.b5": "Chưa tách, ghi tay vào sổ, cuối tháng mới cộng",
+    "cd.c1": "Nữ 28 đến 40 tuổi, nhân viên văn phòng, thu nhập 12 đến 25tr, ở TP.HCM và Hà Nội",
+    "cd.c2": "Muốn mặc mát, lịch sự đi làm, che khuyết điểm. Hay hỏi: vải có nhăn không, có size lớn không, có giặt máy được không",
+    "cd.c3": "Quảng cáo Facebook và bạn giới thiệu. Khoảng 25% quay lại",
+    "cd.c4": "Linen A giá thấp hơn 10% và live mỗi tối; Linen B đắt hơn 15%, làm TikTok mạnh",
+    "cd.d1": "Fanpage 12K theo dõi, TikTok mới lập, Zalo cá nhân 3K bạn. Ra đơn nhiều nhất là Fanpage",
+    "cd.d2": "3 bài, 1 video mỗi tuần, tự làm. Video tốt nhất 40K view, ra khoảng 15 đơn",
+    "cd.d3": "20tr/tháng, khoảng 25K/tin nhắn, 90K/đơn",
+    "cd.d4": "2 bạn sale trực inbox, gửi ảnh và bảng size rồi báo giá. Chốt khoảng 30%",
+    "cd.d5": "Có lưu trên Excel nhưng chưa chăm lại, thỉnh thoảng nhắn khi có hàng mới",
+    "cd.e1": "3 người: 2 sale kiêm đóng gói, 1 kho. Em làm nội dung và quảng cáo",
+    "cd.e2": "Làm nội dung và trả lời khách, khoảng 5 giờ/ngày",
+    "cd.e3": "KiotViet, Canva, ChatGPT miễn phí. Chưa có website, chưa có chatbot",
+    "cd.e4": "Chưa viết thành văn bản. Hay giao nhầm size và trả lời chậm buổi tối",
+    "cd.f1": "Học 2 khóa quảng cáo Facebook, áp dụng được target. Chưa làm được nội dung đều",
+    "cd.f2": "3 tháng: 60tr/tháng. 12 tháng: 100tr/tháng",
+    "cd.f3": "Không có thời gian làm nội dung, quảng cáo ngày càng đắt, tồn kho mẫu cũ",
+    "cd.f4": "10 tiếng/tuần. Ngân sách 25 đến 30tr/tháng",
+    "cd.f5": "Có hệ thống ra đơn đều mỗi ngày mà không phải tự ôm hết, lợi nhuận đạt 60tr/tháng",
+    "tc.che_do": "nhieu",
+    "tc.don_vi": "sản phẩm",
+    "tc.ln": "60tr",
+    "tc.sp_don": "1,05",
+    "tc.chot": "30",
+    "tc.ngay": "30",
+    "tc.dt_ht": "180tr",
+    "tc.sp": "[{\"ten\": \"Áo linen\", \"gia\": \"480k\", \"von\": \"220k\", \"ty\": \"180\"}, {\"ten\": \"Quần linen\", \"gia\": \"420k\", \"von\": \"190k\", \"ty\": \"90\"}, {\"ten\": \"Set bộ\", \"gia\": \"850k\", \"von\": \"400k\", \"ty\": \"50\"}, {\"ten\": \"Phụ kiện (túi, khăn)\", \"gia\": \"150k\", \"von\": \"50k\", \"ty\": \"30\"}]",
+    "tc.bd": "[{\"ten\": \"Vận chuyển, giao hàng\", \"kieu\": \"tien\", \"gt\": \"20k\"}, {\"ten\": \"Đóng gói, quà kèm\", \"kieu\": \"tien\", \"gt\": \"8k\"}, {\"ten\": \"Phí sàn, phí thanh toán\", \"kieu\": \"pt\", \"gt\": \"4\"}, {\"ten\": \"Hoa hồng sale\", \"kieu\": \"pt\", \"gt\": \"3\"}, {\"ten\": \"Quảng cáo mỗi sản phẩm (nếu đã biết)\", \"kieu\": \"tien\", \"gt\": \"55k\", \"qc\": true}]",
+    "tc.cd": "[{\"ten\": \"Mặt bằng\", \"gt\": \"15tr\"}, {\"ten\": \"Lương nhân viên\", \"gt\": \"24tr\"}, {\"ten\": \"Lương của chủ\", \"gt\": \"15tr\"}, {\"ten\": \"Phần mềm, công cụ, AI\", \"gt\": \"1tr\"}, {\"ten\": \"Điện, nước, internet\", \"gt\": \"2tr\"}, {\"ten\": \"Chi phí khác\", \"gt\": \"1tr\"}]",
+    "tc.cam_ket": "Mỗi ngày: bán 26 đơn (27 sản phẩm), doanh thu 13tr, có 85 khách hỏi. Quảng cáo không quá 213,6K cho mỗi đơn."
+   },
+   "nop": {
+    "1": "@-120h",
+    "2": "@-74h",
+    "3": "@-3h"
+   },
+   "bc": {
+    "tom_tat": "Thời Trang Linen có nền tốt: sản phẩm rõ khác biệt, 3 năm bán hàng, Fanpage 12K, Zalo 3K và danh sách khách sẵn có, nhưng doanh thu 180tr mà chỉ lãi khoảng 12tr, chưa trừ lương chủ. Để lãi 60tr cần khoảng 389tr doanh thu và 758 đơn/tháng, gấp hơn 2 lần hiện tại, nên mốc 3 tháng là rất căng nếu chỉ tăng quảng cáo. Bảng tính còn cho hòa vốn 191,3tr, cao hơn doanh thu hiện tại, lệch với mức lãi 12tr anh/chị báo, nên cần soát lại chi phí trước tiên. Đòn bẩy chính là chăm khách cũ, tăng giá trị đơn, tăng tỷ lệ chốt, làm nội dung đều bằng AI và xả tồn kho.",
+    "diem": [
+     {
+      "mang": "Sản phẩm và giá",
+      "diem": 7.0,
+      "nhan_xet": "Vải linen Nhật, may kỹ, size đến 3XL, đổi size 7 ngày là lợi thế thật, nhưng 60 mẫu dễ đọng vốn và set bộ lãi góp cao nhất (307,5K) mới chiếm 14,3% số lượng."
+     },
+     {
+      "mang": "Tài chính và lợi nhuận",
+      "diem": 3.0,
+      "nhan_xet": "Chưa tách tiền, cuối tháng mới cộng sổ, lãi 12tr trên 180tr (khoảng 6,7%) và chưa trừ lương chủ."
+     },
+     {
+      "mang": "Khách hàng và thị trường",
+      "diem": 7.0,
+      "nhan_xet": "Chân dung và câu hỏi trước khi mua rất rõ, nhưng chưa khai thác thành nội dung và chưa có cách đối phó Linen A live mỗi tối, Linen B mạnh TikTok."
+     },
+     {
+      "mang": "Marketing và thu hút khách",
+      "diem": 4.0,
+      "nhan_xet": "Phụ thuộc Fanpage và quảng cáo, mỗi tuần chỉ 3 bài 1 video, TikTok mới lập dù đã có video đạt 40K view ra khoảng 15 đơn."
+     },
+     {
+      "mang": "Bán hàng và chốt đơn",
+      "diem": 5.0,
+      "nhan_xet": "Chốt khoảng 30% nhưng chưa có kịch bản viết sẵn, trả lời chậm buổi tối và hay nhầm size."
+     },
+     {
+      "mang": "Chăm sóc và giữ chân khách",
+      "diem": 3.0,
+      "nhan_xet": "Có Excel và 25% khách quay lại tự nhiên, nhưng gần như chưa chăm sau mua."
+     },
+     {
+      "mang": "Nhân sự và vận hành",
+      "diem": 4.0,
+      "nhan_xet": "Chủ ôm nội dung và trả lời khách khoảng 5 giờ/ngày, 3 nhân viên chưa có quy trình văn bản."
+     },
+     {
+      "mang": "Hệ thống, công nghệ và AI",
+      "diem": 3.0,
+      "nhan_xet": "Mới dùng KiotViet, Canva, ChatGPT miễn phí, chưa có website, chatbot hay CRM."
+     }
+    ],
+    "diem_manh": [
+     "Khác biệt cụ thể, dễ chứng minh bằng video: linen Nhật, may kỹ, size đến 3XL, đổi size miễn phí 7 ngày",
+     "Có sẵn tài sản khách: Fanpage 12K, Zalo 3K bạn, danh sách Excel, khoảng 25% khách quay lại",
+     "Quảng cáo đang ra đơn khoảng 90K/đơn, còn thấp hơn nhiều so với trần hòa vốn 213,6K trong bảng tính",
+     "Đa kênh từ sớm: Facebook và Zalo 50%, cửa hàng 30%, Shopee 20%",
+     "Mục tiêu rõ, dành được 10 giờ/tuần và ngân sách marketing 25 đến 30tr/tháng"
+    ],
+    "thieu_sot": [
+     {
+      "van_de": "Số liệu lãi chưa khớp: bảng tính cho hòa vốn 191,3tr trong khi doanh thu khoảng 180tr vẫn báo lãi 12tr",
+      "anh_huong": "Nếu chi phí trong bảng đúng thì có thể đang lãi ít hơn nhiều hoặc lỗ nhẹ. Cần soát chi phí cố định 58tr và chi phí biến đổi 117,2K/sp, tránh tính quảng cáo hai lần.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Kế hoạch đơn hàng vượt ngân sách quảng cáo",
+      "anh_huong": "Cần 758 đơn/tháng. Với 90K/đơn, 30tr chỉ mang về khoảng 333 đơn (30tr / 90K), còn khoảng 425 đơn phải đến từ khách cũ, nội dung miễn phí, cửa hàng và Shopee.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Dễ hiểu nhầm mức 213,6K/đơn là mức được phép chi",
+      "anh_huong": "Đây là trần trước khi lỗ, chi tới đó thì không thể đạt lãi 60tr. Nên giữ quanh 90K và đặt cảnh báo khi vượt 110K (ngưỡng đề xuất).",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Chưa chăm sóc lại khách sau mua",
+      "anh_huong": "Bỏ lỡ đơn mua lại gần như không tốn quảng cáo, khiến doanh thu phụ thuộc khách mới ngày càng đắt.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Nội dung không đều và phụ thuộc một mình chủ",
+      "anh_huong": "Ít khách tự nhiên, quảng cáo nhanh chai mẫu và đắt dần, chủ không còn giờ quản lý.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Tồn kho mẫu cũ, 60 mẫu chưa phân loại bán chạy và bán chậm",
+      "anh_huong": "Đọng vốn, thiếu tiền nhập mẫu tốt và chạy quảng cáo.",
+      "muc": "vua"
+     },
+     {
+      "van_de": "Trả lời chậm buổi tối và giao nhầm size",
+      "anh_huong": "Mất đơn đúng giờ khách rảnh, tốn phí ship đổi hàng và giảm khách quay lại.",
+      "muc": "vua"
+     },
+     {
+      "van_de": "Phụ kiện bán lẻ gần như không lãi (lãi góp 6,5K/sản phẩm theo bảng)",
+      "anh_huong": "Chạy quảng cáo hoặc bán riêng phụ kiện tốn công mà không ra lợi nhuận. Chỉ nên bán kèm đơn áo quần.",
+      "muc": "vua"
+     }
+    ],
+    "tang_doanh_thu": [
+     "Chăm lại danh sách Excel và 3K bạn Zalo theo nhóm: mua trong 30 ngày, 30 đến 90 ngày, trên 90 ngày; gửi gợi ý phối đồ theo đúng size đã mua",
+     "Đẩy set bộ và combo áo cộng quần, phụ kiện làm quà hoặc mua kèm. Giả định thêm 10% đơn mua thêm 1 áo: 35 đơn x 143,4K = khoảng 5tr lãi góp/tháng",
+     "Nâng tỷ lệ chốt từ 30% lên 35% bằng kịch bản và trả lời buổi tối. Giả định khoảng 1.167 khách hỏi/tháng (350 / 30%): thêm khoảng 58 đơn, ước tính 9tr lãi góp",
+     "Làm video trả lời 3 câu khách hay hỏi (nhăn, size lớn, giặt máy), nhân bản mẫu video 40K view, đăng cả TikTok và Facebook",
+     "Thử live 2 buổi tối/tuần để xả mẫu cũ và cạnh tranh với Linen A, không cần giảm giá đại trà"
+    ],
+    "giam_chi_phi": [
+     "Tắt mẫu quảng cáo đắt, dồn tiền cho mẫu ra đơn rẻ và nhắm lại người đã tương tác. Nếu giảm từ 90K còn 75K trên khoảng 222 đơn quảng cáo (20tr / 90K) thì tiết kiệm khoảng 3,3tr/tháng",
+     "Phân loại 60 mẫu theo tốc độ bán, ngừng nhập mẫu chậm, xả tồn bằng set phối và live để thu hồi vốn",
+     "Bắt buộc hỏi chiều cao, cân nặng, số đo và xác nhận size trước khi đóng gói để giảm đổi trả",
+     "Soát phí sàn Shopee, phí ship và các khoản trong chi phí biến đổi theo từng kênh, kênh nào lãi mỏng thì chỉnh giá hoặc chỉnh combo"
+    ],
+    "he_thong": [
+     {
+      "ten": "Sổ lãi lỗ tuần và tách tiền",
+      "lam_gi": "Tách tài khoản doanh nghiệp, tự trả lương cho chủ, chốt doanh thu, giá vốn, chi phí mỗi tuần từ KiotViet.",
+      "tac_dong": "Giảm chi phí",
+      "chang": 10,
+      "uu_tien": 1
+     },
+     {
+      "ten": "CRM và chăm sóc Zalo",
+      "lam_gi": "Đưa danh sách Excel vào CRM, gắn nhãn size và lần mua, TISA AGENT nhắc lịch chăm sóc và gợi ý bán thêm.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 8,
+      "uu_tien": 1
+     },
+     {
+      "ten": "Kịch bản chốt đơn và trả lời buổi tối",
+      "lam_gi": "Viết kịch bản tư vấn, bảng size, bước xác nhận đơn; TISA AGENT trả lời câu hỏi thường gặp ngoài giờ và chuyển sale chốt.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 8,
+      "uu_tien": 2
+     },
+     {
+      "ten": "Xưởng nội dung AI",
+      "lam_gi": "Lên lịch theo tuần, TISA AGENT viết bài, làm ảnh, dựng video; chủ chỉ quay thô và duyệt theo đợt.",
+      "tac_dong": "Tiết kiệm thời gian",
+      "chang": 6,
+      "uu_tien": 2
+     },
+     {
+      "ten": "Chân dung khách và thông điệp",
+      "lam_gi": "Chuẩn hóa nhu cầu mặc mát, lịch sự, che khuyết điểm thành thông điệp và ưu đãi cho từng nhóm khách.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 4,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Kênh đa nền tảng",
+      "lam_gi": "Phối hợp Fanpage, TikTok, Zalo, Shopee, cửa hàng; có chương trình giới thiệu bạn và xin số Zalo ở mọi điểm bán.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 5,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Leadpage chọn size và nhận ưu đãi",
+      "lam_gi": "Trang gọn để khách chọn size, xem set phối và để lại số điện thoại.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 7,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Quản trị quảng cáo theo trần chi phí",
+      "lam_gi": "Theo dõi chi phí mỗi tin nhắn và mỗi đơn hằng ngày, thử mẫu mới mỗi tuần, chỉ tăng ngân sách khi giữ được chi phí đơn.",
+      "tac_dong": "Giảm chi phí",
+      "chang": 9,
+      "uu_tien": 3
+     }
+    ],
+    "ke_hoach_90": [
+     {
+      "moc": "Tháng 1",
+      "trong_tam": "Soát số thật, giữ khách cũ, bịt chỗ rò đơn",
+      "viec": [
+       "Tách tiền, soát lại chi phí và tính lại bảng tài chính",
+       "Phân loại 60 mẫu, lập danh sách xả tồn",
+       "Gắn nhãn khách và chạy đợt chăm sóc đầu tiên trước Tết",
+       "Viết kịch bản chốt đơn, quy trình xác nhận size, phân ca trực buổi tối",
+       "Đo tỷ lệ chốt, số đơn mua lại, chi phí đơn làm mốc gốc"
+      ]
+     },
+     {
+      "moc": "Tháng 2",
+      "trong_tam": "Nội dung đều và tăng giá trị đơn, tính đến mùa Tết",
+      "viec": [
+       "Chạy lịch nội dung 5 bài và 3 video/tuần với TISA AGENT",
+       "Ra set phối và combo, phụ kiện bán kèm",
+       "Thử live 2 tối/tuần để xả mẫu cũ",
+       "Giao một nhân viên phụ trách chăm khách theo lịch",
+       "Chốt lịch giao hàng và chăm khách quanh kỳ nghỉ Tết"
+      ]
+     },
+     {
+      "moc": "Tháng 3",
+      "trong_tam": "Mở rộng phần đã chứng minh hiệu quả, chuẩn bị mùa nóng",
+      "viec": [
+       "Tăng quảng cáo trong khung 25 đến 30tr nếu chi phí đơn giữ ổn",
+       "Đưa Leadpage và chương trình giới thiệu bạn vào chạy",
+       "Nhập hàng theo mẫu bán chạy cho mùa hè",
+       "Cân nhắc sale bán thời gian ca tối nếu khách hỏi vượt sức 2 bạn",
+       "So kết quả với mốc gốc và đặt lại lộ trình đến 60tr. Đề xuất coi 30tr lãi là mốc trung gian (giả định để thầy và anh/chị cân nhắc)"
+      ]
+     }
+    ],
+    "chi_so": [
+     "Doanh thu, số đơn và giá trị trung bình mỗi đơn",
+     "Lãi góp và lãi ước tính trong tuần",
+     "Số khách hỏi, tỷ lệ chốt và thời gian phản hồi buổi tối",
+     "Chi phí quảng cáo mỗi tin nhắn và mỗi đơn",
+     "Tỷ lệ khách mua lại và số đơn từ khách cũ",
+     "Giá trị tồn kho mẫu cũ và số đơn đổi do sai size"
+    ],
+    "cau_hoi_coach": [
+     "Lãi 12tr được tính thế nào, chi phí cố định 58tr và chi phí biến đổi 117,2K/sp gồm những khoản gì, quảng cáo có bị tính hai lần không?",
+     "Mốc 60tr sau 3 tháng là bắt buộc hay có thể lùi, khi phải tăng hơn 2 lần đơn trong giai đoạn có Tết và có thể chưa vào mùa cao điểm?",
+     "Tồn kho mẫu cũ đang chiếm bao nhiêu tiền và bao nhiêu mẫu, có đủ vốn nhập hàng để gấp đôi doanh số không?",
+     "Hai bạn sale kiêm đóng gói và một bạn kho chịu được tối đa bao nhiêu đơn mỗi ngày?",
+     "Anh/chị sẵn sàng giao việc nào đầu tiên để lấy lại thời gian trong 5 giờ/ngày đang tự làm?"
+    ]
+   },
+   "bc_luc": "@-75h"
+  },
+  "hs_duyet": {
+   "c": {
+    "2": {
+     "tt": "qua",
+     "luc": "@-50h",
+     "loi": "Báo cáo chuẩn. Buổi tới mình làm rõ con số lợi nhuận thật trước khi đặt mục tiêu 100tr."
+    }
+   }
+  },
+  "hs_chat": {
+   "m": [
+    {
+     "t": "@-4h",
+     "r": "u",
+     "x": "Soát giúp em bảng mục tiêu tài chính.",
+     "by": "chu",
+     "k": "soat_tc"
+    },
+    {
+     "t": "@-4h+1",
+     "r": "a",
+     "x": "Chị Kiều ơi, bảng **tính đúng công thức, nhưng chưa nên dùng để cam kết** vì còn lệch với thực tế.\n\n**1. Mục tiêu có thực tế không?**\n- Lãi 60tr cần 758 đơn, hiện có 350. Doanh thu cần 388,9tr, cao hơn cả tháng đỉnh 230tr.\n- Với 10 giờ/tuần và đội 3 người, **60tr sau 3 tháng là rất căng**. Em đề xuất mốc 3 tháng là 30tr, còn 60tr đặt ở tháng 6 đến 9.\n\n**2. Chi phí cần soát**\n- **Lệch lãi:** ở mức 180tr, bảng ra 180 × 30,4% - 58 = **lỗ khoảng 3,3tr**, trong khi chị báo lãi 12tr. Chênh khoảng 15tr.\n- **Định phí 58tr:** mặt bằng và lương mới là 39tr. Chị liệt kê rõ 19tr còn lại gồm gì.\n- **Chi phí biến đổi 117,2K/sp:** tách riêng quảng cáo, ship, đổi size, đóng gói, phí Shopee.\n- **Có thể đang thiếu:** lương của chị, thuế, vốn chôn ở hàng tồn, giảm giá xả mẫu cũ. Nếu đã nằm trong 19tr thì không cộng lần nữa.\n- **Phụ kiện lãi 6,5K:** bảng đang gánh cho nó 93,5K chi phí. Nếu bán kèm đơn thì gần như không tốn thêm quảng cáo, lãi thực cao hơn nhiều.\n- **213,6K/đơn là ngưỡng hết lãi**, không phải mức được chi. Chị giữ quanh 90K như hiện tại.\n- **Ngân sách quảng cáo:** nếu 63% đơn đến từ quảng cáo (20tr ÷ 90K = 222/350 đơn), 758 đơn cần khoảng 43tr. Mức này vượt trần 30tr của chị.\n\n**3. Ba cách để dễ đạt hơn**\nCần tổng lãi góp 118tr (60 + 58). Hiện khoảng 155,7K/đơn.\n\n- **Tăng giá 5%, thử trên mẫu mới trước:** lãi góp mỗi sp từ 148,5K lên khoảng 173K. Cần **683 sp (khoảng 651 đơn)** thay vì 795 sp. Lưu ý Linen A đang rẻ hơn chị 10%.\n- **Bán kèm phụ kiện cho 25% số đơn:** giả định mỗi món lãi thêm 90K (150K - 50K vốn - 10K phí). Lãi góp lên 178,2K/đơn, cần **663 đơn**.\n- **Kéo 150 đơn/tháng từ khách cũ qua Zalo, không tốn quảng cáo:** giả định tiết kiệm 58K/đơn, tức 8,7tr. Cần **702 đơn**.\n\n**Làm được cả ba:** cần khoảng **537 đơn (18 đơn/ngày)**, doanh thu khoảng 309tr. Điều kiện là tăng giá không làm giảm đơn.\n\n**4. Cam kết mỗi ngày trong tháng đầu**\nChưa nên nhận ngay 26 đơn/ngày.\n- **14 đơn/ngày** (hiện khoảng 12).\n- **47 khách hỏi/ngày**, với tỷ lệ chốt 30%.\n- **Nhắn 30 khách cũ/ngày**.\n- **Mời mua kèm ở mọi đơn**, mục tiêu 1/4 khách đồng ý.\n- **Quảng cáo tối đa 1tr/ngày**, khoảng 90K/đơn từ quảng cáo.\n\nĐạt 14 đơn có bán kèm thì theo bảng hiện tại lãi khoảng 17tr/tháng (420 đơn × 178,2K - 58tr). Muốn lên 30tr cần khoảng 17 đơn/ngày.\n\n**Việc làm tiếp:** tối nay chị lấy sổ và KiotViet của tháng gần nhất, ghi từng khoản chi thành 2 cột: **cố định** và **theo đơn**, có cả lương của chị. Gửi lại em để sửa bảng rồi mới trình thầy coach duyệt chặng 3.",
+     "by": "chu",
+     "k": "soat_tc"
+    },
+    {
+     "t": "@-3h",
+     "r": "u",
+     "x": "Bước tiếp theo em nên làm gì?",
+     "by": "chu",
+     "k": "chat"
+    },
+    {
+     "t": "@-3h+1",
+     "r": "a",
+     "x": "Chị Kiều ơi, bước tiếp theo là **chốt lại chi phí thật** để hoàn tất chặng 3. Bảng đang ra lỗ khoảng 3,3tr ở mức 180tr, còn chị báo lãi 12tr. Chưa khớp chỗ này thì mọi mục tiêu phía sau đều dễ sai.\n\n**1. Gom số 3 tháng gần nhất** (khoảng 2 giờ)\nLấy từ sổ tay, KiotViet, Shopee và tài khoản ngân hàng. Tính trung bình mỗi tháng:\n- Doanh thu và tiền vốn của hàng đã bán.\n- Chi phí cố định: mặt bằng 15tr, lương 24tr, và 19tr còn lại gồm những gì.\n- Chi phí theo đơn: quảng cáo, ship, đóng gói, đổi size, phí Shopee, giảm giá.\n- Tiền nhập hàng ghi riêng, vì hàng chưa bán chưa phải giá vốn.\n- Lương của chị: ghi một mức chị muốn tự trả.\n\n**2. Sửa bảng rồi so lại**\nChạy bảng ở mức 180tr, xem lãi hoặc lỗ có sát thực tế không.\n\n**3. Chọn mục tiêu 3 tháng**\nEm đề xuất 30tr, và dời 60tr sang tháng 6 đến 9. Nếu chi phí giữ như bảng hiện tại:\n- Số sản phẩm: (58tr + 30tr) ÷ 148,5K = khoảng 593 sản phẩm/tháng.\n- Doanh thu: 593 × 489,1K = khoảng 290tr/tháng.\n\nĐây là số tạm, sửa chi phí xong sẽ đổi. Mức này vẫn cao hơn tháng đỉnh 230tr, nên chị cần soát cả ngân sách quảng cáo đi kèm.\n\n**4. Gửi thầy coach duyệt**\nGửi bảng đã sửa, kèm mục tiêu chị chọn và lý do. Thầy duyệt xong thì mình sang chặng 4, Chân dung khách hàng.\n\nTừ hôm nay chị cũng nên **dùng riêng một tài khoản cho cửa hàng**. Việc này giúp số tháng 12 rõ hơn nhiều.\n\n**Việc làm ngay tối nay:** chị liệt kê khoản 19tr chi phí cố định còn lại, mỗi dòng gồm tên khoản và số tiền, rồi gửi em. Em sẽ soát cùng chị xem có khoản nào thiếu hoặc bị tính hai lần.",
+     "by": "chu",
+     "k": "chat"
+    }
+   ]
+  }
+ },
+ {
+  "ten": "Hồng Ngọc (mẫu dịch vụ)",
+  "ghi_chu": "[Mẫu] Dịch vụ: Spa Hồng Ngọc, 4 nhóm dịch vụ, đơn vị là lượt khách",
+  "hs_main": {
+   "v": 1,
+   "f": {
+    "cd.a1": "Spa Hồng Ngọc, chăm sóc da và gội đầu dưỡng sinh, hoạt động 4 năm, 1 cơ sở 6 giường ở Biên Hòa",
+    "cd.a2": "Dịch vụ (spa, phòng khám, sửa chữa…)",
+    "cd.a3": "Chăm sóc da cơ bản 350K, trị mụn chuyên sâu 650K, gội đầu dưỡng sinh 150K (đông khách nhất), liệu trình trẻ hóa 10 buổi 12tr (1,2tr/buổi)",
+    "cd.a4": "Kỹ thuật viên lâu năm, làm kỹ, không ép mua gói. Khách khen phòng sạch, thư giãn",
+    "cd.a5": "Khách tới cơ sở 100%. Đặt lịch qua Zalo 60%, gọi điện 25%, khách vãng lai 15%",
+    "cd.b1": "Khoảng 210tr/tháng, tháng Tết 320tr, thấp nhất 170tr",
+    "cd.b2": "Khoảng 30tr, đã trừ lương em 15tr",
+    "cd.b3": "Khoảng 600 lượt khách/tháng, trung bình 350K/lượt",
+    "cd.b4": "Mỗi lượt: vật tư 25 đến 120K, hoa hồng kỹ thuật viên 20 đến 150K. Mặt bằng 25tr, lương cứng 6 kỹ thuật viên và 1 lễ tân 40tr, khấu hao máy 5tr",
+    "cd.b5": "Có tách tài khoản, dùng phần mềm quản lý spa nhưng chưa xem báo cáo lãi lỗ",
+    "cd.c1": "Nữ 25 đến 45 tuổi, nhân viên văn phòng, chủ shop, mẹ bỉm, thu nhập 10 đến 30tr, sống trong bán kính 5km",
+    "cd.c2": "Muốn da sạch mụn, trẻ hơn, có chỗ thư giãn sau giờ làm. Hay hỏi: làm bao nhiêu buổi thì thấy, có đau không, có bị ép mua gói không",
+    "cd.c3": "Bạn giới thiệu 50%, Facebook 30%, đi ngang qua 20%. Khoảng 55% quay lại trong 2 tháng",
+    "cd.c4": "Thẩm mỹ viện X lớn hơn, giá cao hơn 30%, quảng cáo mạnh; 2 spa nhỏ gần đó giá thấp hơn 20% nhưng ít kỹ thuật viên giỏi",
+    "cd.d1": "Fanpage 8K theo dõi, Zalo OA 2K, Google Maps 210 đánh giá 4,8 sao. Chưa làm TikTok",
+    "cd.d2": "Lễ tân đăng 4 bài/tuần (ảnh trước sau), chưa làm video",
+    "cd.d3": "Có, 15tr/tháng quảng cáo tin nhắn, khoảng 40K/tin nhắn, 150K/khách mới tới spa",
+    "cd.d4": "Lễ tân trả lời tin nhắn và hẹn lịch, kỹ thuật viên tư vấn gói khi khách nằm giường. Khoảng 35% tin nhắn đặt lịch, 20% khách lẻ mua gói",
+    "cd.d5": "Có lưu trên phần mềm spa, nhắn Zalo nhắc lịch thủ công, hay quên",
+    "cd.e1": "6 kỹ thuật viên, 1 lễ tân, em quản lý và đào tạo",
+    "cd.e2": "Điều phối lịch, xử lý khách phàn nàn, đào tạo kỹ thuật viên mới. Khoảng 8 tiếng/ngày ở spa",
+    "cd.e3": "Phần mềm quản lý spa, Zalo OA, Canva",
+    "cd.e4": "Có quy trình làm dịch vụ nhưng chưa có quy trình tư vấn bán gói và chăm sóc sau dịch vụ. Hay trống giường buổi sáng ngày thường",
+    "cd.f1": "Học khóa quản lý spa và 1 khóa Facebook Ads. Áp dụng được phần mềm, chưa làm được nội dung video",
+    "cd.f2": "3 tháng: 50tr/tháng. 12 tháng: 80tr/tháng",
+    "cd.f3": "Giường trống buổi sáng, kỹ thuật viên giỏi hay nghỉ, chưa biết làm video để kéo khách trẻ",
+    "cd.f4": "6 tiếng/tuần. Ngân sách 20tr/tháng",
+    "cd.f5": "Lấp đầy giường buổi sáng, khách quay lại đều, lợi nhuận đạt 50tr/tháng mà em bớt phải có mặt ở spa",
+    "tc.che_do": "nhieu",
+    "tc.don_vi": "lượt khách",
+    "tc.ln": "50tr",
+    "tc.sp_don": "1",
+    "tc.chot": "35",
+    "tc.ngay": "30",
+    "tc.dt_ht": "210tr",
+    "tc.sp": "[{\"ten\": \"Chăm sóc da cơ bản\", \"gia\": \"350k\", \"von\": \"90k\", \"ty\": \"200\"}, {\"ten\": \"Trị mụn chuyên sâu\", \"gia\": \"650k\", \"von\": \"180k\", \"ty\": \"80\"}, {\"ten\": \"Gội đầu dưỡng sinh\", \"gia\": \"150k\", \"von\": \"45k\", \"ty\": \"280\"}, {\"ten\": \"Liệu trình trẻ hóa (1 buổi)\", \"gia\": \"1,2tr\", \"von\": \"300k\", \"ty\": \"40\"}]",
+    "tc.bd": "[{\"ten\": \"Phí cà thẻ, chuyển khoản\", \"kieu\": \"pt\", \"gt\": \"1\"}, {\"ten\": \"Nước uống, khăn, quà\", \"kieu\": \"tien\", \"gt\": \"10k\"}, {\"ten\": \"Quảng cáo mỗi lượt khách (nếu đã biết)\", \"kieu\": \"tien\", \"gt\": \"25k\", \"qc\": true}]",
+    "tc.cd": "[{\"ten\": \"Mặt bằng\", \"gt\": \"25tr\"}, {\"ten\": \"Lương cứng kỹ thuật viên, lễ tân\", \"gt\": \"40tr\"}, {\"ten\": \"Lương của chủ\", \"gt\": \"15tr\"}, {\"ten\": \"Phần mềm, công cụ, AI\", \"gt\": \"1,5tr\"}, {\"ten\": \"Điện, nước, internet\", \"gt\": \"8tr\"}, {\"ten\": \"Khấu hao máy móc\", \"gt\": \"5tr\"}, {\"ten\": \"Chi phí khác\", \"gt\": \"5tr\"}]",
+    "tc.cam_ket": "Mỗi ngày: phục vụ 23 lượt khách, doanh thu 8tr, có 65 khách hỏi. Quảng cáo không quá 244,8K cho mỗi lượt khách."
+   },
+   "nop": {
+    "1": "@-120h",
+    "2": "@-74h",
+    "3": "@-3h"
+   },
+   "bc": {
+    "tom_tat": "Spa Hồng Ngọc có nền tốt: 4 năm hoạt động, 4,8 sao với 210 đánh giá, khoảng 55% khách quay lại trong 2 tháng, doanh thu khoảng 210tr và lãi 30tr sau lương chủ. Mục tiêu 50tr cần khoảng 681 lượt và 240,6tr/tháng, tức thêm khoảng 81 lượt (gần 3 lượt/ngày), khả thi nếu lấp được giường sáng và bán thêm dịch vụ lãi cao. Điểm nghẽn chính là gội đầu chiếm 46,7% lượt nhưng chỉ khoảng 15% lãi góp, chưa có quy trình bán gói và chăm sóc sau dịch vụ. Chị còn đang ở spa khoảng 8 tiếng/ngày, nên muốn bớt có mặt thì phải chuẩn hóa và giao việc song song với tăng khách.",
+    "diem": [
+     {
+      "mang": "Sản phẩm và giá",
+      "diem": 7.0,
+      "nhan_xet": "Danh mục đủ từ 150K đến liệu trình 12tr, nhưng gội đầu đông nhất lại lãi góp mỏng (68,5K/lượt so với 853K/buổi trẻ hóa)."
+     },
+     {
+      "mang": "Tài chính và lợi nhuận",
+      "diem": 5.0,
+      "nhan_xet": "Đã tách tài khoản và có lãi, biên an toàn 33,5%, nhưng chưa xem báo cáo lãi lỗ và lợi nhuận hiện chỉ khoảng 14% doanh thu."
+     },
+     {
+      "mang": "Khách hàng và thị trường",
+      "diem": 7.0,
+      "nhan_xet": "Chân dung khá rõ (nữ 25 đến 45 tuổi, bán kính 5km, biết nỗi lo trước khi mua), nhưng chưa tách nhóm nào có thể đến vào buổi sáng."
+     },
+     {
+      "mang": "Marketing và thu hút khách",
+      "diem": 5.0,
+      "nhan_xet": "Có Fanpage 8K, Google Maps mạnh và quảng cáo ra khách mới khoảng 150K/người, nhưng chưa có video, TikTok và còn phụ thuộc ảnh trước sau."
+     },
+     {
+      "mang": "Bán hàng và chốt đơn",
+      "diem": 4.0,
+      "nhan_xet": "Tỷ lệ đặt lịch 35% và mua gói 20% đang dựa vào tay nghề từng người vì chưa có kịch bản tư vấn."
+     },
+     {
+      "mang": "Chăm sóc và giữ chân khách",
+      "diem": 5.0,
+      "nhan_xet": "55% quay lại là nền tốt, nhưng nhắc lịch thủ công và hay quên nên đang rơi khách."
+     },
+     {
+      "mang": "Nhân sự và vận hành",
+      "diem": 4.0,
+      "nhan_xet": "Có quy trình dịch vụ, nhưng kỹ thuật viên giỏi hay nghỉ, giường sáng trống và chủ spa còn ôm điều phối, phàn nàn, đào tạo."
+     },
+     {
+      "mang": "Hệ thống, công nghệ và AI",
+      "diem": 4.0,
+      "nhan_xet": "Đã có phần mềm spa, Zalo OA, Canva, nhưng chưa khai thác dữ liệu khách, báo cáo và tự động hóa."
+     }
+    ],
+    "diem_manh": [
+     "Uy tín địa phương rõ: 4 năm hoạt động, Google Maps 4,8 sao với 210 đánh giá, bạn giới thiệu chiếm 50% khách mới.",
+     "Khác biệt đúng với nỗi lo của khách: kỹ thuật viên lâu năm, làm kỹ, phòng sạch, không ép mua gói.",
+     "Khoảng 55% khách quay lại trong 2 tháng, đã có dữ liệu khách trên phần mềm và Zalo OA 2K.",
+     "Quảng cáo đang có hiệu quả: khoảng 150K ra một khách mới tới spa, thấp hơn mức trần 244,8K trong bảng tài chính.",
+     "Lãi góp trung bình 62,2%, nên mỗi lượt lấp thêm vào giường trống đóng góp tốt vào lợi nhuận."
+    ],
+    "thieu_sot": [
+     {
+      "van_de": "Giường trống buổi sáng ngày thường, chưa có ưu đãi hay lịch riêng cho khung giờ này.",
+      "anh_huong": "Mặt bằng 25tr và lương cứng 40tr vẫn phải trả khi giường trống. Thêm 3 lượt/ngày trong 26 ngày thường là 78 lượt, khoảng 17tr lãi góp (78 x 219,8K, giả định giữ nguyên tỷ trọng dịch vụ và giá).",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Chưa có quy trình tư vấn bán gói, kỹ thuật viên tư vấn lúc khách đang nằm giường.",
+      "anh_huong": "Bỏ lỡ phần lãi cao nhất. Mỗi liệu trình 10 buổi tạo khoảng 8,53tr lãi góp khi làm đủ buổi (10 x 853K). Tư vấn không đúng lúc còn dễ làm khách thấy bị ép.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Chăm sóc sau dịch vụ và nhắc lịch làm thủ công, hay quên.",
+      "anh_huong": "Khoảng 45% khách không quay lại trong 2 tháng, spa phải tốn thêm tiền quảng cáo để bù khách.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Kỹ thuật viên giỏi hay nghỉ, chưa rõ lý do và chưa có lộ trình giữ người.",
+      "anh_huong": "Mất điểm khác biệt chính, có thể mất khách quen, chị tốn thêm giờ đào tạo người mới.",
+      "muc": "cao"
+     },
+     {
+      "van_de": "Chưa xem báo cáo lãi lỗ, chưa biết lãi thật theo từng dịch vụ và tiền gói khách trả trước còn nợ bao nhiêu buổi.",
+      "anh_huong": "Dễ đẩy nhầm dịch vụ lãi mỏng, hoặc tưởng lãi cao vì đã thu tiền gói trước.",
+      "muc": "vua"
+     },
+     {
+      "van_de": "Chưa làm video và TikTok.",
+      "anh_huong": "Khó tiếp cận khách trẻ, nguồn khách mới phụ thuộc vào giới thiệu và quảng cáo Facebook.",
+      "muc": "vua"
+     },
+     {
+      "van_de": "Chỉ tiêu 65 khách hỏi/ngày đang tính như thể mọi lượt đều đến từ khách mới hỏi, trong khi spa có nhiều khách quay lại.",
+      "anh_huong": "Chỉ tiêu bị cao hơn thực tế, dễ nản hoặc chi quảng cáo quá tay. Nên tách lượt khách cũ và khách mới rồi tính lại.",
+      "muc": "vua"
+     },
+     {
+      "van_de": "Chủ spa ở cơ sở khoảng 8 tiếng/ngày, chưa có người được giao điều phối và xử lý phàn nàn.",
+      "anh_huong": "Khó dành đủ 6 giờ/tuần để triển khai và chưa đạt được mong muốn bớt phải có mặt.",
+      "muc": "vua"
+     }
+    ],
+    "tang_doanh_thu": [
+     "Làm lịch giờ vàng buổi sáng thứ 2 đến thứ 6 cho mẹ bỉm và chủ shop: tặng thêm một bước thư giãn ngắn thay vì giảm giá sâu, nhắn trước cho khách cũ trên Zalo. Mục tiêu thử: thêm 3 lượt/ngày.",
+     "Nâng gội đầu (150K) lên chăm sóc da cơ bản (350K) bằng combo hoặc buổi soi da, gợi ý nhẹ. Lãi góp mỗi lượt hiện là 68,5K so với 221,5K. Combo cần tính lại giá vốn trước khi bán.",
+     "Bán thêm liệu trình theo đúng nhu cầu: soi da, ghi tình trạng, nói rõ số buổi dự kiến thấy kết quả, có đau không, không ép mua. Thêm 3 liệu trình trẻ hóa/tháng tạo khoảng 25,6tr lãi góp (3 x 8,53tr), ghi nhận dần theo số buổi đã làm.",
+     "Nhắc lịch tự động theo chu kỳ từng dịch vụ và gọi lại khách quá 60 ngày chưa quay lại.",
+     "Chương trình giới thiệu bạn đi cùng vào buổi sáng, kèm xin đánh giá Google Maps ngay sau buổi làm khách hài lòng."
+    ],
+    "giam_chi_phi": [
+     "Lập định mức vật tư cho từng dịch vụ (hiện 25 đến 120K/lượt) và đối chiếu tồn kho hằng tuần. Nếu giảm được 5K/lượt thì tiết kiệm khoảng 3tr/tháng (600 x 5K).",
+     "Giữ quảng cáo ở 15tr cho tới khi sửa xong khâu trả lời và nhắc hẹn. Sau đó mới tăng dần tới 20tr, theo dõi giá mỗi khách tới spa quanh mức 150K.",
+     "Giảm khách đặt rồi không đến bằng tin xác nhận trước 1 ngày và trước 2 giờ.",
+     "Giữ kỹ thuật viên giỏi bằng thưởng theo khách quay lại và lộ trình tay nghề, giảm chi phí và thời gian đào tạo người mới. Tính thử chi phí thưởng trước khi áp dụng."
+    ],
+    "he_thong": [
+     {
+      "ten": "CRM nhắc lịch và chăm sóc sau dịch vụ qua Zalo",
+      "lam_gi": "Phân nhóm khách theo dịch vụ và ngày đến cuối, tự nhắc lịch, hỏi thăm sau buổi làm, gọi lại khách lâu chưa đến. Tận dụng phần mềm spa và Zalo OA đang có.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 8,
+      "uu_tien": 1
+     },
+     {
+      "ten": "Kịch bản tư vấn, chốt lịch và bán gói không ép",
+      "lam_gi": "Viết sẵn câu trả lời cho 3 câu khách hay hỏi, cách mời khung giờ sáng và cách đề xuất liệu trình sau khi soi da. Lễ tân và kỹ thuật viên dùng chung.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 8,
+      "uu_tien": 2
+     },
+     {
+      "ten": "Bảng đo hằng tuần theo dịch vụ và khung giờ",
+      "lam_gi": "Theo dõi lượt khách, tỷ lệ lấp giường sáng, lãi góp từng dịch vụ, khách quay lại và số buổi gói còn nợ.",
+      "tac_dong": "Giảm chi phí",
+      "chang": 10,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Dây chuyền video ngắn với TISA AGENT",
+      "lam_gi": "Lên kịch bản và dựng video về quy trình làm kỹ, phòng sạch, giải đáp có đau không, bao lâu thấy kết quả. Kỹ thuật viên quay nhanh bằng điện thoại, khách đồng ý mới được lên hình.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 6,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Leadpage đặt lịch giờ sáng",
+      "lam_gi": "Một trang giới thiệu ưu đãi buổi sáng, đánh giá thật và nút đặt lịch qua Zalo, gắn vào Fanpage, Google Maps và quảng cáo.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 7,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Quảng cáo theo bán kính 5km và đo tới khách đến spa",
+      "lam_gi": "Tách chiến dịch cho khung giờ sáng và dịch vụ lãi cao, đo từ tin nhắn tới lịch hẹn tới khách đến. Kiểm tra chính sách Meta trước khi dùng ảnh trước sau.",
+      "tac_dong": "Tăng doanh thu",
+      "chang": 9,
+      "uu_tien": 3
+     },
+     {
+      "ten": "Trả lời tin nhắn và xác nhận lịch có AI hỗ trợ",
+      "lam_gi": "Trả lời nhanh câu hỏi thường gặp, xin số điện thoại, xác nhận lịch và chuyển ca khó cho lễ tân.",
+      "tac_dong": "Tiết kiệm thời gian",
+      "chang": 8,
+      "uu_tien": 3
+     }
+    ],
+    "ke_hoach_90": [
+     {
+      "moc": "Tháng 1",
+      "trong_tam": "Giữ khách cũ, bắt đầu lấp giường sáng, nhìn rõ số",
+      "viec": [
+       "Xem báo cáo lãi lỗ tháng gần nhất, đối chiếu với bảng tài chính.",
+       "Đếm tỷ lệ lấp giường theo khung giờ trong 2 tuần để có mốc gốc.",
+       "Lọc khách quá 60 ngày chưa đến và nhắn mời lịch buổi sáng.",
+       "Viết kịch bản nhắc lịch, hỏi thăm và tư vấn gói.",
+       "Nếu tháng 1 rơi vào tháng 12/2026: mở đặt lịch trước Tết sớm, ưu tiên kéo khách sang buổi sáng."
+      ]
+     },
+     {
+      "moc": "Tháng 2",
+      "trong_tam": "Bán thêm và làm video đều",
+      "viec": [
+       "Đào tạo lễ tân và kỹ thuật viên theo kịch bản, tập đóng vai mỗi tuần.",
+       "Chạy thử combo gội kèm chăm sóc da sau khi tính lãi góp.",
+       "Đăng 2 video ngắn/tuần, quay gom một buổi.",
+       "Tách số liệu mùa Tết ra khỏi mức nền để không tưởng nhầm là đã tăng bền."
+      ]
+     },
+     {
+      "moc": "Tháng 3",
+      "trong_tam": "Tăng quảng cáo có kiểm soát và giao việc để đạt 50tr",
+      "viec": [
+       "Chuẩn bị chiến dịch cho giai đoạn vắng sau Tết.",
+       "Đưa leadpage vào chạy, tăng quảng cáo dần tới tối đa 20tr nếu giá mỗi khách tới spa vẫn ổn.",
+       "Giao một trưởng ca lo điều phối lịch và phàn nàn mức thường, có quy định khi nào mới báo chị.",
+       "Nói chuyện riêng với từng kỹ thuật viên và chốt chính sách giữ người.",
+       "Đối chiếu lợi nhuận thực với mốc 50tr, giữ việc hiệu quả và bỏ việc không ra khách."
+      ]
+     }
+    ],
+    "chi_so": [
+     "Tỷ lệ lấp giường buổi sáng ngày thường",
+     "Tổng lượt khách và doanh thu so với mốc khoảng 23 lượt, 8tr/ngày",
+     "Tỷ lệ khách quay lại trong 60 ngày (hiện khoảng 55%)",
+     "Tỷ lệ tin nhắn đặt lịch (hiện 35%) và tỷ lệ đặt lịch rồi đến",
+     "Số gói bán ra, tỷ lệ mua gói và số buổi còn nợ khách",
+     "Chi phí quảng cáo cho mỗi khách mới tới spa (hiện khoảng 150K, trần 244,8K)"
+    ],
+    "cau_hoi_coach": [
+     "Buổi sáng đang trống bao nhiêu giường, mấy giờ, và nhóm khách nào thật sự rảnh lúc đó?",
+     "Kỹ thuật viên giỏi nghỉ vì thu nhập, ca làm, cách quản lý hay ra mở riêng? Trong 12 tháng qua nghỉ mấy người?",
+     "210tr là tiền thu vào hay giá trị dịch vụ đã làm? Còn bao nhiêu buổi gói khách trả trước chưa dùng?",
+     "Tỷ lệ 20% khách lẻ mua gói tính thế nào, mỗi tháng bán được mấy gói, loại nào, và có khớp với khoảng 40 đến 45 buổi trẻ hóa ước theo tỷ trọng không?",
+     "Chị sẵn sàng giao việc nào trước, cho ai, để có đủ 6 giờ/tuần triển khai?"
+    ]
+   },
+   "bc_luc": "@-75h"
+  },
+  "hs_duyet": {
+   "c": {
+    "2": {
+     "tt": "qua",
+     "luc": "@-50h",
+     "loi": "Đúng trọng tâm: giường trống buổi sáng là tiền đang bỏ phí. Chặng 5 mình làm gói giờ vàng buổi sáng."
+    }
+   }
+  },
+  "hs_chat": {
+   "m": [
+    {
+     "t": "@-4h",
+     "r": "u",
+     "x": "Soát giúp em bảng mục tiêu tài chính.",
+     "by": "chu",
+     "k": "soat_tc"
+    },
+    {
+     "t": "@-4h+1",
+     "r": "a",
+     "x": "Chị Ngọc, bảng này dùng được để đặt mục tiêu, nhưng cần sửa chỉ tiêu khách hỏi và soát lại chi phí.\n\n**1. Mục tiêu có thực tế không?**\n- **Có.** Doanh thu từ 210tr lên 240,6tr là tăng khoảng 15%, thêm 81 lượt/tháng (gần 3 lượt/ngày).\n- Lợi nhuận phải tăng từ khoảng 30tr lên 50tr, tức thêm khoảng 2/3. Không nên xem là dễ.\n- Con số 81 lượt chỉ đúng khi **tỷ trọng dịch vụ giữ nguyên**. Nếu khách thêm toàn gội đầu, 20tr : 68,5K = khoảng 292 lượt.\n- Mốc 3 tháng rơi vào mùa Tết. Chị đừng lấy tháng Tết để kết luận đã đạt, hãy xem cả tháng thường sau đó.\n\n**2. Chi phí cần soát**\n- Kiểm tra xem đã có đủ: điện nước, giặt khăn, phần mềm, thuế, bảo hiểm, thưởng Tết, lương tháng 13, sửa máy.\n- Xem 15tr quảng cáo đã nằm trong bảng chưa. Nếu tăng lên 20tr mà không thêm khách, lãi giảm 5tr.\n- Muốn bớt ở spa thì cần người điều phối. Giả định phụ cấp thêm 5tr/tháng, lãi góp phải kiếm thêm đúng 5tr, khoảng 23 lượt.\n- **244,8K là trần trước khi lỗ**, không phải mức nên chi. Chị đang tốn khoảng 150K/khách mới, hãy giữ quanh mức đó.\n\n**3. Ba cách đạt dễ hơn**\n\nTheo công thức, 600 lượt hiện tại lãi khoảng 32,4tr (600 × 219,8K - 99,5tr). Còn thiếu khoảng **17,6tr**.\n\n- **Bán thêm liệu trình:** thêm 10 buổi trẻ hóa/tháng (tương đương 1 gói): 10 × 853K = **thêm 8,5tr**.\n- **Lấp giường sáng:** giả định giảm 10% chăm sóc da cơ bản, còn 315K, lãi góp còn 186,5K. Thêm 2 lượt/ngày × 30 ngày × 186,5K = **thêm 11,2tr**. Mời khách cũ qua Zalo trước.\n- **Tăng giá nhẹ (để dự phòng):** da cơ bản +30K × 200 lượt = 6tr, trị mụn +50K × 80 lượt = 4tr. Tổng **thêm 10tr** nếu không mất khách và hoa hồng giữ nguyên.\n\nHai cách đầu cộng lại được 19,7tr, lãi khoảng **52tr** mà chưa cần tăng giá. Điều kiện là khách buổi sáng phải là lượt mới, không phải khách buổi chiều chuyển sang.\n\n**4. Cam kết mỗi ngày**\n- **23 lượt khách**, trong đó có thêm 2 lượt buổi sáng ngày thường so với hiện nay.\n- **Doanh thu trung bình 8tr.**\n- **Chưa nên cam kết 65 khách hỏi/ngày.** Con số này coi mọi lượt đều từ khách hỏi mới, trong khi chị có nhiều khách quay lại. Quảng cáo hiện ra khoảng 375 tin/tháng (15tr : 40K), tức 12-13 tin/ngày, chưa kể nguồn khác.\n- **Nhắc lịch 100% khách đến hạn** trong ngày.\n- Theo tuần: theo dõi số gói bán được và số buổi liệu trình đã làm.\n\n**Việc làm tiếp:** tối nay chị xuất báo cáo thu chi 3 tháng gần nhất từ phần mềm spa, đối chiếu với tổng chi phí cố định 99,5tr và ghi ra khoản nào còn thiếu.",
+     "by": "chu",
+     "k": "soat_tc"
+    },
+    {
+     "t": "@-3h",
+     "r": "u",
+     "x": "Bước tiếp theo em nên làm gì?",
+     "by": "chu",
+     "k": "chat"
+    },
+    {
+     "t": "@-3h+1",
+     "r": "a",
+     "x": "Chị Ngọc, bước tiếp theo là **chốt bảng mục tiêu bằng số thật rồi gửi thầy coach duyệt chặng 3**. Hôm nay 1/12, tháng 11 vừa kết thúc nên rất tiện để soát. Việc này vừa trong 6 tiếng tuần này của chị.\n\n**1. Mở báo cáo tháng 9, 10, 11 (khoảng 2 tiếng)**\n- Ghi doanh thu, lượt khách, từng khoản chi và lãi thật mỗi tháng.\n- Kiểm tra chi phí đã đủ chưa: lương chị 15tr, quảng cáo 15tr, điện nước, thuế, bảo hiểm, thưởng Tết.\n- Đếm số buổi liệu trình khách đã trả tiền nhưng chưa làm. Tiền đó đã thu nhưng spa còn nợ dịch vụ.\n\n**2. Sửa chỉ tiêu 65 khách hỏi/ngày (khoảng 1 tiếng)**\n- Lọc trong phần mềm spa: tháng 11 có bao nhiêu lượt khách cũ, bao nhiêu lượt khách mới.\n- Khách hỏi cần có chỉ nên tính cho phần khách mới. Khách cũ thì theo dõi bằng tỷ lệ đặt lại lịch.\n\n**3. Đo giường trống buổi sáng (khoảng 1 tiếng)**\n- Xem 4 tuần gần nhất, từ thứ Hai đến thứ Sáu, mỗi sáng trống mấy giường, mấy giờ.\n- Mục tiêu cần thêm khoảng 81 lượt/tháng. Số này giúp mình biết giường sáng chứa được bao nhiêu trong đó.\n\n**4. Chốt cách đạt 50tr và gửi thầy (khoảng 2 tiếng)**\n- Ghi rõ thêm bao nhiêu lượt, vào dịch vụ nào, khung giờ nào.\n- Ưu tiên dịch vụ lãi góp cao. Một buổi trị mụn lãi góp 428,5K, một lượt gội đầu chỉ 68,5K.\n- Đặt mốc kiểm tra cả sau Tết, để doanh thu mùa Tết không làm mình tưởng đã đạt.\n\nThầy duyệt xong thì mình sang **chặng 4, Chân dung khách hàng**. Ở đó mình sẽ làm rõ ai có thể đi spa buổi sáng ngày thường, ví dụ chủ shop hay mẹ bỉm. Đây mới là giả định, cần đối chiếu với danh sách khách của chị.\n\n**Việc làm ngay hôm nay:** chị xuất báo cáo thu chi tháng 11 từ phần mềm spa rồi gửi em các dòng doanh thu, từng khoản chi và số lượt khách. Em sẽ đối chiếu với bảng mục tiêu giúp chị.",
+     "by": "chu",
+     "k": "chat"
+    }
+   ]
+  }
+ }
+]

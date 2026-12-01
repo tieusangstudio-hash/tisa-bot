@@ -17,10 +17,11 @@
   }
   function backTo() { location.href = "/tisa-coach/"; }
   var back = $("bd-back");
-  if (CFG.admin) { back.hidden = false; $("bd-back-t").textContent = "Danh sách học viên"; }
+  var NHUNG = window.top !== window; // mở trong tab "Sơ đồ" của trang lộ trình: trang ngoài đã có nút quay lại, đăng xuất
+  if (CFG.admin && !NHUNG) { back.hidden = false; $("bd-back-t").textContent = "Danh sách học viên"; }
   back.addEventListener("click", function (e) { e.preventDefault(); if (B.info().dirty) B.flush().then(backTo, backTo); else backTo(); });
   var nguoi = CFG.nguoi || {};
-  if (nguoi.loai === "phu") {
+  if (nguoi.loai === "phu" && !NHUNG) {
     var out = $("bd-out"); out.hidden = false;
     out.querySelector("span").textContent = nguoi.ten || "Đăng xuất";
     out.addEventListener("click", function () {
