@@ -36276,10 +36276,67 @@ def _coach_chu(request) -> bool:
     return bool(_bearer(request)) and _token_ok(request, duong_dan_router(request))
 
 
-async def _coach_ask(he_thong: str, cau_hoi: str) -> str:
-    """Một lượt chỉ chữ trên bộ não chính cho ô Hỏi AI của Coach 1:1 (cùng cách với trang Quảng Cáo)."""
+async def _coach_xem_anh(paths: list, yeu_cau: str) -> dict:
+    """Coach 1:1 (V3.97): đọc ẢNH học viên tải lên (ảnh sản phẩm, bảng giá, menu, ảnh chụp màn hình) bằng một bộ não
+    nhìn được ảnh đã kết nối, cùng thứ tự với đường "xem hộ" của bot (`_mat_muon_ung_vien`). Gửi từng nhóm
+    `vision_input.MAX_IMAGES` ảnh, các nhóm chạy song song. Trả {ok, text, who, errors}; text có nhãn "Ảnh N:" theo thứ tự."""
+    cands = _mat_muon_ung_vien("", "")
+    if not cands:
+        return {"ok": False, "text": "", "errors": ["Chưa kết nối bộ não nào nhìn được ảnh (Claude, ChatGPT hoặc model API có xem ảnh)."]}
+    n = vision_input.MAX_IMAGES
+    nhom = [paths[i:i + n] for i in range(0, len(paths), n)]
+
+    async def mot(i0: int, ds: list):
+        loi_dan = (yeu_cau + "\nCó %d ảnh, đánh số từ Ảnh %d. Mở đầu phần của mỗi ảnh bằng \"Ảnh N:\"." % (len(ds), i0 + 1))
+        parts = vision_input.user_parts(loi_dan, ds)
+        if not parts:
+            return "", "", "không đọc được tệp ảnh"
+        msgs = [{"role": "user", "content": parts}]
+        errs = []
+        for _l, prov, model in cands:
+            async def nhin():
+                out = []
+                async for ev in _mat_muon_stream(prov, model, msgs):
+                    if ev.get("type") == "text":
+                        out.append(str(ev.get("content") or ""))
+                    elif ev.get("type") == "error":
+                        raise RuntimeError(str(ev.get("content") or "lỗi")[:160])
+                return "".join(out).strip()
+            try:
+                t = await asyncio.wait_for(nhin(), 150)
+            except Exception as e:  # noqa: BLE001 - bộ não này hỏng thì thử bộ não kế
+                errs.append("%s: %s" % (prov, str(e)[:160] or type(e).__name__))
+                continue
+            if t:
+                return t, (prov + ("/" + model if model else "")), ""
+        return "", "", "; ".join(errs)[:300]
+
+    sem = asyncio.Semaphore(3)
+
+    async def co_han(i0, ds):
+        async with sem:
+            return await mot(i0, ds)
+    kq = await asyncio.gather(*[co_han(i * n, ds) for i, ds in enumerate(nhom)])
+    text = "\n\n".join(t for t, _w, _e in kq if t)
+    return {"ok": bool(text), "text": text[:40000], "who": next((w for _t, w, _e in kq if w), ""), "errors": [e for _t, _w, e in kq if e]}
+
+
+async def _coach_ask(he_thong: str, cau_hoi: str, model: dict = None) -> str:
+    """Một lượt chỉ chữ trên bộ não chính cho ô Hỏi AI của Coach 1:1 (cùng cách với trang Quảng Cáo).
+
+    V3.97: `model` = {provider, model} học viên chọn ở khung Trợ lý Coach; chỉ nhận nhà đã kết nối (như thanh model
+    của khung chat), còn lại chạy model chính."""
+    spec = aux_engine.main_spec()
+    if isinstance(model, dict) and model.get("provider"):
+        hop = {p["provider"]: p for p in _gate_models().get("providers", [])}
+        p = hop.get(str(model.get("provider")))
+        if p is not None:
+            m = str(model.get("model") or "")
+            spec = {"provider": p["provider"], "model": m if (not m or m in p["models"] or not p["models"]) else ""}
+    if isinstance(model, dict) and str(model.get("reasoning") or "") in ("off", "low", "medium", "high", "xhigh", "ultra"):
+        spec = dict(spec, reasoning=str(model["reasoning"]))
     base = _reply_policy_sandbox_engine(he_thong, "coach-ai", cwd_name="coach_ai_cwd")
-    cli = aux_engine.swap(base, mode="suggest", tag="coach-ai", spec=aux_engine.main_spec(), codex_profile=_write_codex_profile)
+    cli = aux_engine.swap(base, mode="suggest", tag="coach-ai", spec=spec, codex_profile=_write_codex_profile)
     cli = aux_engine.strip_tools(cli, base)
     if not cli.is_available():
         raise RuntimeError("main brain not ready")
@@ -36296,7 +36353,7 @@ async def _coach_ask(he_thong: str, cau_hoi: str) -> str:
 
 try:
     import tisa_coach
-    tisa_coach.gan(app, chu=_coach_chu, ask=_coach_ask)
+    tisa_coach.gan(app, chu=_coach_chu, ask=_coach_ask, models=_gate_models, xem_anh=_coach_xem_anh)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_coach] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 

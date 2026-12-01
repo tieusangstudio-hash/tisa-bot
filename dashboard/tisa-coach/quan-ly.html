@@ -49,6 +49,14 @@ input:focus,select:focus,textarea:focus{border-color:#8b74ef;box-shadow:0 0 0 3p
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#201a3a;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9;max-width:90vw}
 .toast.err{background:var(--do)}
 details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
+.bo-khung{margin-top:10px;border:1px solid #e3dcfb;background:#faf8ff;border-radius:12px;padding:10px 12px}
+.bo-khung>small{display:block;color:#6b6788;font-size:12px;margin:2px 0 8px}
+.bo-ds{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.bo-o{display:flex;gap:7px;align-items:center;font-size:13px;cursor:pointer;padding:3px 0}
+.bo-o i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#efeaff;color:#6d4ce8;font-size:10.5px;font-weight:800;margin-right:5px}
+.bo-o em{font-style:normal;color:#9a95b5;font-size:11.5px}
+.bo-o.tat span{text-decoration:line-through;color:#9a95b5}
+.bo-nut{display:flex;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -91,7 +99,7 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var DS = [], DIA_CHI = "";
+  var DS = [], DIA_CHI = "", LO_TRINH = [], MO_BO = {};
   var TT = { dang_hoc: ["Đang học", "c-ok"], tam_dung: ["Tạm dừng", "c-dung"], da_xong: ["Đã xong (chỉ xem)", "c-xong"] };
   function toast(m, err) { var t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, err ? 5000 : 2600); }
   function api(path, body) {
@@ -108,13 +116,23 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     var cho = (t.cho_duyet || []).length ? '<span class="chip c-cho"><i></i>Chờ duyệt chặng ' + t.cho_duyet.join(", ") + "</span>" : "";
     var co = (t.co || []).map(function (c) { return '<div class="co ' + c.muc + '">' + (c.muc === "do" ? "🚩 " : "⚠️ ") + esc(c.t) + "</div>"; }).join("");
     var bu = t.buoi_gan ? '<div class="tv">Buổi coach gần nhất: <b>' + luc(t.buoi_gan) + "</b> · " + t.so_buoi + " buổi</div>" : "";
-    return '<div class="td"><div class="td-h"><span>Chặng ' + t.chang + ": <b>" + esc(t.ten_chang) + "</b></span><span>" + t.so_qua + "/11</span></div>" +
-      '<div class="td-bar"><i style="width:' + (t.phan_tram || 0) + '%"></i></div>' + cho + co + bu + "</div>";
+    return '<div class="td"><div class="td-h"><span>Chặng ' + t.chang + ": <b>" + esc(t.ten_chang) + "</b></span><span>" + t.so_qua + "/" + (t.tong || 12) + "</span></div>" +
+      '<div class="td-bar"><i style="width:' + (t.phan_tram || 0) + '%"></i></div>' + cho +
+      ((t.bo || []).length ? '<div class="tv">Đã bỏ: ' + t.bo.map(function (m) { var c = LO_TRINH.filter(function (x) { return x.ma === m; })[0]; return c ? "chặng " + c.so + " " + esc(c.ten) : ""; }).join(", ") + "</div>" : "") + co + bu + "</div>";
   }
   function veMayQt(ds) { // các máy quản trị khác của thầy (dùng chung danh sách học viên)
     var el = $("mayQt"); if (!el) return;
     el.innerHTML = ds.length ? "<b>Máy quản trị dùng chung:</b> " + ds.map(function (m) { return esc(m.may || "máy khác") + ' <small>(' + luc(m.luc) + ')</small> <button class="btn ghost sm" data-qt="' + esc(m.id) + '">Thu hồi</button>'; }).join(" · ") : "";
     el.querySelectorAll("[data-qt]").forEach(function (b) { b.onclick = function () { if (!confirm("Thu hồi quyền quản trị của máy này? Máy đó sẽ không quản lý học viên được nữa.")) return; api("may-qt/" + b.dataset.qt, {}).then(function (r) { if (!r.ok) return toast(r.error, true); toast("Đã thu hồi."); tai(); }); }; });
+  }
+  // Thầy chọn chặng học viên cần làm (V3.97): bỏ tích chặng không hợp với việc kinh doanh của học viên.
+  function veBoChang(h) {
+    if (!MO_BO[h.id] || !LO_TRINH.length) return "";
+    var bo = (h.tien_do || {}).bo || [];
+    return '<div class="bo-khung"><b>Chặng học viên cần làm</b><small>Bỏ tích chặng không hợp với việc kinh doanh của ' + esc(h.ten) + '. Chặng bị bỏ không tính vào tiến độ và không chặn các chặng sau; khôi phục lúc nào cũng được.</small><div class="bo-ds">' +
+      LO_TRINH.map(function (c) { var lam = bo.indexOf(c.ma) < 0;
+        return '<label class="bo-o' + (lam ? "" : " tat") + '"><input type="checkbox" data-bo-ma="' + c.ma + '"' + (lam ? " checked" : "") + (c.bat_buoc ? " disabled" : "") + "><span><i>" + c.so + "</i>" + esc(c.ten) + (c.bat_buoc ? " <em>(bắt buộc)</em>" : "") + "</span></label>"; }).join("") +
+      '</div><div class="bo-nut"><button class="btn sm" data-a="bo-luu">Lưu</button><button class="btn ghost sm" data-a="bo">Đóng</button></div></div>';
   }
   function ve() {
     var q = $("tim").value.trim().toLowerCase();
@@ -137,13 +155,13 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
         (h.ma_cho ? '<div class="ma"><div>Mã chờ học viên nhập: <code>' + esc(h.ma_cho) + '</code></div><button class="btn sm" data-a="chep">Chép mã + địa chỉ gửi học viên</button></div>' : "") +
         '<div class="acts"><a class="btn sm" href="/tisa-coach/?hv=' + h.id + '">Mở lộ trình</a>' + (mau ? '<a class="btn ghost sm" href="/tisa-coach/?hv=' + h.id + '&xem=hv">Xem như học viên</a>' : "") + '<a class="btn ghost sm" href="/tisa-coach/so-do?hv=' + h.id + '">Sơ đồ</a>' +
         '<select data-a="tt" title="Trạng thái">' + Object.keys(TT).map(function (k) { return '<option value="' + k + '"' + (k === h.trang_thai ? " selected" : "") + ">" + TT[k][0] + "</option>"; }).join("") + "</select>" +
-        '<button class="btn ghost sm" data-a="ma">' + (h.da_noi ? "Cấp mã mới" : "Đổi mã") + '</button><button class="btn ghost sm" data-a="sua">Sửa</button><button class="btn do sm" data-a="xoa">Xóa</button></div></div>';
+        '<button class="btn ghost sm" data-a="ma">' + (h.da_noi ? "Cấp mã mới" : "Đổi mã") + '</button><button class="btn ghost sm" data-a="bo">⤼ Chọn chặng</button><button class="btn ghost sm" data-a="sua">Sửa</button><button class="btn do sm" data-a="xoa">Xóa</button></div>' + veBoChang(h) + "</div>";
     }).join("");
   }
   function tai() {
     api("hv").then(function (j) {
       if (!j.ok) { $("ds").innerHTML = '<div class="empty">' + esc(j.error || "Không tải được.") + "</div>"; return; }
-      DS = j.hv || []; DIA_CHI = j.dia_chi || "";
+      DS = j.hv || []; DIA_CHI = j.dia_chi || ""; LO_TRINH = j.lo_trinh || [];
       veMayQt(j.may_qt || []); $("qt").textContent = j.quan_tri || "tieusang";
       if (!$("dc").value) $("dc").value = DIA_CHI || (/^(localhost|127\.|\[::1\])/.test(location.hostname) ? "" : location.origin);
       $("dcNote").style.color = DIA_CHI ? "" : "#c98a00";
@@ -182,6 +200,11 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
     var b = e.target.closest("button[data-a]"); if (!b) return; var id = +b.closest(".hv").dataset.id; var h = DS.filter(function (x) { return x.id === id; })[0]; if (!h) return;
     var a = b.dataset.a;
     if (a === "chep") return chep(chuoiGui(h));
+    if (a === "bo") { MO_BO[id] = !MO_BO[id]; return ve(); }
+    if (a === "bo-luu") {
+      var bo = [].slice.call(b.closest(".hv").querySelectorAll("[data-bo-ma]")).filter(function (x) { return !x.checked && !x.disabled; }).map(function (x) { return +x.dataset.boMa; });
+      return api("hv/" + id + "/bo-chang", { bo: bo }).then(function (j) { if (!j.ok) return toast(j.error, true); MO_BO[id] = false; toast(bo.length ? "Đã bỏ " + bo.length + " chặng cho " + h.ten + "." : "Học viên làm đủ cả lộ trình."); tai(); });
+    }
     if (a === "ma") {
       if (h.da_noi && !confirm("Cấp mã mới cho " + h.ten + "? Máy đang nối sẽ bị ngắt, học viên phải nhập mã mới. Bảng sơ đồ vẫn giữ nguyên.")) return;
       return api("hv/" + id, { ma_moi: true }).then(function (j) { if (!j.ok) return toast(j.error, true); toast("Đã tạo mã mới."); tai(); });

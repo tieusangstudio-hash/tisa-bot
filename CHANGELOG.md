@@ -6,6 +6,25 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.48] - 2026-12-02
+### Thêm mới
+- **Bộ TISA V3.97: Coach 1:1 lộ trình 12 chặng, mỗi chặng chia 6 phần rõ ràng.** Thêm chặng mới **Phễu sản phẩm 0đ-1đ-3đ-10đ** (quà miễn phí, món mở đầu, sản phẩm chính, gói cao cấp và đường đưa khách lên từng bậc), sắp lại thứ tự 12 chặng theo 6 giai đoạn: Hiểu doanh nghiệp, Khách hàng và sản phẩm, Con số mục tiêu, Thương hiệu và kéo khách, Chốt và giữ khách, Tăng tốc và tối ưu. Bài cũ tự chuyển sang chặng mới, không mất.
+  - Mỗi chặng có 6 tab: **Hiểu chặng, Bài thầy giao, Làm cùng AI, Gỡ vướng, Ghi chú, Tổng kết**. Mọi câu hỏi đều có nút **Gợi ý** khi chưa có ý.
+  - **Bài thầy giao:** mặc định là toàn bộ bài Làm cùng AI và Gỡ vướng; thầy thêm bài riêng, AI gợi ý bài tập và câu hỏi theo từng học viên để thầy tích chọn.
+  - **Thầy cho bỏ chặng** không hợp với học viên ngay ở trang quản lý học viên.
+  - **Trợ lý Coach chọn được model và mức suy nghĩ** như khung chat; khung trợ lý thu gọn thành nút nổi, gọn hơn trên laptop.
+- **Chẩn đoán doanh nghiệp (chặng 2):**
+  - **Danh mục sản phẩm, dịch vụ:** tự nhập từng món (danh mục, giá vốn, giá bán, đơn vị, công dụng, ghi chú, tối đa 4 ảnh mỗi món, lãi gộp tự tính, gợi ý theo ngành), hoặc để AI đọc **ảnh** (tối đa 20), **tệp** PDF, Excel, Word, CSV (tối đa 10) và **link** trang sản phẩm (tối đa 10) rồi soạn thành bảng để sửa; ô thiếu giá vốn được tô vàng.
+  - **Bảng nhân sự và lương:** vị trí, số người, lương, việc chính, nhóm việc; tự tính quỹ lương trên doanh thu.
+  - **Nút "Tôi mới khởi nghiệp":** bỏ qua các câu cần số liệu vận hành, đổi sang cách hỏi cho người mới, AI khuyên theo hướng kiểm chứng ý tưởng và bán thử nhỏ.
+  - Thêm câu hỏi về phễu sản phẩm, thương hiệu, mùa vụ, tồn kho, phàn nàn của khách, tốc độ trả lời, giấy tờ.
+  - **Báo cáo chẩn đoán chi tiết hơn:** 3 việc làm ngay trong 7 ngày, ước tính tiền đang mất mỗi tháng kèm cách tính, so với mức tham khảo của ngành, bậc thang sản phẩm hiện tại, độ tin cậy; mục **Chi phí nhân sự** đánh giá từng vị trí (giữ, tối ưu, giảm, nên tăng) và việc giao được cho AI, không bao giờ đề xuất cắt người trực tiếp làm ra dịch vụ; **Kế hoạch 90 ngày** chia đúng 6 giai đoạn của lộ trình, mỗi việc ghi chặng và gọi đúng sản phẩm của học viên. Mục câu hỏi đào sâu chỉ thầy thấy.
+- **Chân dung khách hàng (chặng 3) làm theo 5 bước:** điều đang biết, dữ liệu thật, dựng tệp khách, chọn tệp ưu tiên, bản đồ thông điệp (thông điệp chính, 5 hook, câu gỡ chần chừ). Quét dữ liệu thật nhiều nền tảng hơn (TikTok, YouTube, Facebook, Google, Instagram, Google Search) có ước tính chi phí; quét xong AI tự dựng 3 tệp khách, bấm gợi ý thêm 3 tệp, tích chọn hoặc xóa tệp không hợp. Mỗi tệp có nhân khẩu học và từ khóa target quảng cáo.
+- Chặng 1 vẽ lại thành sơ đồ hành trình 6 giai đoạn dễ hình dung; cột trái lộ trình đẹp và gọn hơn.
+- Máy trung tâm Coach (máy thầy) và máy học viên nên cùng lên bản này để dùng đủ tính năng mới (bỏ chặng, chọn model, đọc tài liệu sản phẩm).
+### Sửa lỗi
+- Coach 1:1: hộp xác nhận hiện ngay trong trang thay cho hộp thoại thô của trình duyệt; thanh 6 tab không còn xuống 3 dòng; tab Tổng kết không còn hiện trùng thanh bước; thẻ phễu sản phẩm không còn bị dồn chữ thành cột dọc; biểu đồ điểm 8 mảng không bị cắt chữ; trang không còn văng lên đầu khi bấm nút trong thẻ.
+
 ## [0.631.47] - 2026-12-01
 ### Sửa lỗi
 - **Bộ TISA V3.96: Kết nối Zalo Agent MCP hiện được mã QR trên mọi máy.** Một số máy (thường là Windows) bấm "Tôi hiểu rủi ro, hiện mã QR" không ra mã mà báo "requesting a package version that doesn't exist": bộ nhớ tạm của npm trên máy giữ danh sách gói cũ. Nay TISA BOT tự tải lại danh sách gói rồi hiện mã QR, không cần làm gì thêm.

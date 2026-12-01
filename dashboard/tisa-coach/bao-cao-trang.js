@@ -18,7 +18,7 @@
         bd: bd || DL.CP_BIEN_DOI, cd: cd || DL.CP_CO_DINH });
       var dn = String(f["cd.a1"] || "").split(/[,.;\n]/)[0].trim();
       document.title = "Bao cao chan doan" + (dn ? " - " + dn : "") + " - TISA Coach 1:1";
-      el.innerHTML = window.CoachBaoCao.ve(hs.bc, { ten: CFG.ten, dn: f["cd.a1"], nganh: f["cd.a2"], luc: hs.bc_luc, tc: o.sp_can ? o : null, TC: TC });
+      el.innerHTML = window.CoachBaoCao.ve(hs.bc, { ten: CFG.ten, dn: f["cd.a1"], nganh: f["cd.a2"], luc: hs.bc_luc, tc: o.sp_can ? o : null, TC: TC, thay: !!CFG.admin });
       document.getElementById("bc-in").disabled = false;
     }, function () { loi("Mất kết nối, chưa tải được báo cáo."); });
   document.getElementById("bc-in").addEventListener("click", function () { window.print(); });
