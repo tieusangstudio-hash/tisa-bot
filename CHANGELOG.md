@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.51] - 2026-12-02
+### Thêm mới
+- **Bộ TISA V4.00: Coach 1:1 tạo thêm tối đa 5 lộ trình tự làm.** Học viên muốn áp dụng 12 chặng cho công ty thứ hai, thứ ba thì bấm **+ Tạo lộ trình mới** ở đầu cột trái, đặt tên công ty. Lộ trình tự làm mở sẵn cả 12 chặng, không cần thầy duyệt (cuối mỗi chặng có nút Đánh dấu xong chặng), bài làm, danh mục sản phẩm, khung Trợ lý và thư mục Bộ não tách riêng, không đụng lộ trình chính thầy đang coach. Chuyển qua lại hoặc xóa lộ trình ngay ở cột trái. **Máy trung tâm của thầy phải lên bản này** thì học viên mới tạo được.
+- **Nói thay gõ:** mọi ô nhập trong Coach có nút micro ở góc ô (dùng bộ chép lời của TISA BOT, có viết lại câu khi dừng). Ô nhắn Trợ lý Coach có nút micro và nút **Đàm thoại** giống khung chat: ô trống thì nút tròn là Đàm thoại, có chữ thì là Gửi.
+- **Đàm thoại ChatGPT Live với Trợ lý Coach:** bấm nút sóng âm là nói chuyện trực tiếp như gọi cộng sự; trợ lý đã đọc hồ sơ và bài làm của học viên, lời hai bên ghi vào khung chat. Máy chưa có đường Live thì tự dùng đàm thoại cơ bản (nghe, trả lời, đọc to).
+### Sửa lỗi
+- Nút mở lại Trợ lý Coach ở góc dưới bên phải; dòng trạng thái đàm thoại không còn đè lên các nút.
+
 ## [0.631.50] - 2026-12-02
 ### Sửa lỗi
 - **Bộ TISA V3.99: Coach 1:1 nhận ra Apify đã kết nối qua Apify MCP.** Trước đây ai kết nối Apify bằng kết nối Apify MCP (dán token vào tiêu đề Authorization) thì các cộng sự dùng được nhưng Coach vẫn báo "chưa kết nối Apify" và không cho chạy nghiên cứu dữ liệu thật. Nay Coach đọc được token ở kết nối Apify MCP (tiêu đề hoặc biến môi trường), các kỹ năng AI dùng Apify cũng nhận theo.

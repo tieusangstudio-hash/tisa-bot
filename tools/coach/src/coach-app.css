@@ -880,3 +880,50 @@ b .sua-o,small .sua-o{display:inline-block;width:100%;margin-top:2px}
 .cu-o i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 .cu-o.xong{border-color:#bbf7d0;background:#f0fdf4;color:#166534}.cu-o.xong i{background:#22c55e;color:#fff}
 .cu-o small{font-weight:500;color:#94a3b8}
+/* V4.00: nút Trợ lý luôn thấy (không bị khung app che ở đáy) */
+/* micro nổi trong ô nhập */
+.mic-noi{position:fixed;z-index:60;width:30px;height:30px;border-radius:50%;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;display:none;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 2px 8px rgba(60,40,140,.15);padding:0}
+.mic-noi:hover{background:#e0e7ff}
+.mic-noi.nghe{background:#ef4444;border-color:#ef4444;color:#fff;animation:mic-nhip 1.2s infinite}
+.mic-noi.viet{background:#f59e0b;border-color:#f59e0b;color:#fff}
+@keyframes mic-nhip{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}70%{box-shadow:0 0 0 10px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+/* micro và trò chuyện ở ô nhắn trợ lý */
+.tl-mic,.tl-noi{width:34px;height:34px;border-radius:50%;border:1px solid var(--vien,#e4def7);background:#fff;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.tl-mic:hover,.tl-noi:hover{background:#f5f3ff}
+.tl-mic.nghe{background:#ef4444;color:#fff;border-color:#ef4444;animation:mic-nhip 1.2s infinite}
+.tl-mic:disabled{opacity:.4;cursor:default}
+.tl-noi.bat{background:#16a34a;border-color:#16a34a;animation:mic-nhip 1.6s infinite}
+.tl-noi-tt{font-size:12px;color:#166534;margin-right:auto;align-self:center;max-width:220px;line-height:1.3}
+.tl-go-chan{gap:6px}
+/* V4.00: nút giống khung chat chính: micro viền mảnh, Đàm thoại là vòng tròn đặc ở chỗ nút Gửi */
+.tl-mic{width:34px;height:34px;border-radius:50%;border:1px solid transparent;background:transparent;color:#64748b;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.tl-mic:hover{border-color:var(--tim,#6d4ce8);color:var(--tim,#6d4ce8);background:transparent}
+.tl-mic.nghe{border-color:#ef4444;color:#ef4444;background:transparent;box-shadow:0 0 0 3px rgba(239,68,68,.15);animation:mic-nhip 1.2s infinite}
+.tl-mic.viet{border-color:#f59e0b;color:#f59e0b}
+.tl-noi{width:36px;height:36px;border-radius:50%;border:none;background:#1e2a6e;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-size:0}
+.tl-noi:hover{opacity:.85;background:#1e2a6e}
+.tl-noi.bat{background:#ef4444;animation:mic-nhip 1.4s infinite}
+.mic-noi{background:#fff;color:#64748b;border:1px solid #e2e8f0}
+.mic-noi svg{width:16px;height:16px}
+.mic-noi:hover{color:var(--tim,#6d4ce8);border-color:var(--tim,#6d4ce8);background:#fff}
+.mic-noi.nghe{background:#fff;color:#ef4444;border-color:#ef4444}
+.mic-noi.viet{background:#fff;color:#f59e0b;border-color:#f59e0b}
+/* V4.00: dòng trạng thái đàm thoại nằm riêng một hàng, không đè nút */
+.tl-go-chan{flex-wrap:wrap}
+.tl-noi-tt{order:-1;flex:1 0 100%;max-width:none;margin:0 0 4px;padding:4px 8px;border-radius:8px;background:#f0fdf4}
+.tl-noi-tt[hidden]{display:none}
+/* V4.00: chọn Lộ trình 1 / Lộ trình 2 */
+.lt-chon{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+.lt-chon button{border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:7px 8px;text-align:left;cursor:pointer;font:inherit;line-height:1.2}
+.lt-chon button b{display:block;font-size:13px;color:#334155}.lt-chon button small{font-size:11px;color:#64748b}
+.lt-chon button.on{border-color:var(--tim,#6d4ce8);background:#f5f3ff}.lt-chon button.on b{color:var(--tim,#6d4ce8)}
+.lt2-ghi{margin:0 0 10px;font-size:12px;line-height:1.45;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:7px 9px}
+.lt-chon{display:flex;flex-direction:column;gap:6px}
+.lt-o{display:flex;align-items:stretch;gap:0;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;overflow:hidden}
+.lt-o button:first-child{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:7px 9px;cursor:pointer;font:inherit;line-height:1.2}
+.lt-o button:first-child b{display:block;font-size:13px;color:#334155}.lt-o button:first-child small{font-size:11px;color:#64748b;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt-o.on{border-color:var(--tim,#6d4ce8);background:#f5f3ff}.lt-o.on b{color:var(--tim,#6d4ce8)}
+.lt-xoa{border:0;background:transparent;color:#94a3b8;width:28px;cursor:pointer;font-size:15px}.lt-xoa:hover{color:#dc2626;background:#fef2f2}
+.lt-moi{border:1.5px dashed #c7d2fe;background:#f8faff;color:#4338ca;border-radius:12px;padding:7px 9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.lt-moi small{font-weight:400;color:#64748b}
+.lt-tao{display:flex;gap:4px;align-items:center}.lt-tao input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:6px 8px;font:inherit;font-size:13px}

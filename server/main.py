@@ -20904,7 +20904,9 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
     # `_voice_persona` logs its own failures; anything else still starts the call, as TISA BOT.
     _persona_kw = {}
     try:
-        _p = _voice_persona(session_id, brain)
+        # V4.00: cuộc gọi từ Trợ lý Coach 1:1 (session_id "coach:<mã>") nói bằng vai trợ lý kèm hồ sơ học viên.
+        import tisa_coach as _tc
+        _p = _tc.persona_giong(session_id) or _voice_persona(session_id, brain)
         if _p:
             _persona_kw["persona"] = _p
     except Exception:  # noqa: BLE001
@@ -20921,7 +20923,9 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
         return
     store = get_store()
     try:
-        conv_sid = store.get_or_create(session_id or None, brain=_brain_key(brain),
+        # Cuộc gọi Trợ lý Coach (session_id "coach:<mã>") ghi vào MỘT cuộc trò chuyện cố định, không đẻ phiên mới mỗi lần gọi.
+        _sid_luu = "coach-tro-ly" if str(session_id or "").startswith("coach:") else session_id
+        conv_sid = store.get_or_create(_sid_luu or None, brain=_brain_key(brain),
                                        engine=f"voice-live:{prov.name}", model=prov.model)
     except Exception:
         conv_sid = session_id or ""

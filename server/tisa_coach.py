@@ -32,7 +32,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Awaitable, Callable, Optional
+from typing import Any, Awaitable, Callable, Dict, Optional
 
 from fastapi import Request  # ở cấp module: chú thích kiểu dạng chuỗi (__future__) phải tra ra được Request
 
@@ -67,7 +67,9 @@ def key_ok(k: str) -> bool:
         return True
     if k.startswith("mm_") and k != "mm_last":
         return True
-    return k.startswith("mmimg_") or k.startswith("mmai_") or k in HS_KEYS
+    # V4.00: lộ trình học viên tự làm cho công ty khác (tối đa 5, không qua thầy duyệt): hs2_main..hs6_chat, danh sách ở hs_lt
+    return (k.startswith("mmimg_") or k.startswith("mmai_") or k in HS_KEYS or k == "hs_lt"
+            or re.match(r"^hs[2-6]_(main|chat)$", k) is not None)
 
 
 # Lộ trình 11 chặng (V3.86, V3.94 thêm Tư vấn và chốt sale): hồ sơ học viên (hs_main), thầy duyệt chặng (hs_duyet, chỉ quản trị ghi), hội thoại trợ lý (hs_chat).
@@ -1103,6 +1105,20 @@ async def nghien_cuu_1(token: str, nt: str, tu_khoa: list, fanpage: list, khu_vu
 
 # ------------------------------------------------------------------ gắn đường
 _xem_anh = None
+# Đàm thoại giọng nói với Trợ lý Coach (V4.00): trang gửi hồ sơ, máy giữ vai trợ lý theo mã trong 3 giờ; cuộc gọi
+# ChatGPT Live (/ws/voice-live?session_id=coach:<mã>) lấy vai này như khi gọi một cộng sự.
+_GOI_GIONG: Dict[str, tuple] = {}
+
+
+def persona_giong(session_id: str) -> Optional[tuple]:
+    """(tên, khối vai) cho cuộc gọi Live của Trợ lý Coach, hoặc None nếu không phải cuộc gọi Coach."""
+    s = str(session_id or "")
+    if not s.startswith("coach:"):
+        return None
+    v = _GOI_GIONG.get(s[6:])
+    if not v or time.time() - v[2] > 3 * 3600:
+        return None
+    return v[0], v[1]
 
 
 def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitable[str]]] = None, models: Optional[Callable[[], dict]] = None,
@@ -2292,6 +2308,9 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return loi(str(e))
         tep = b.get("tep") if isinstance(b.get("tep"), dict) else {}
         goc = thu_muc_bo_nao()
+        lt = b.get("lt")
+        if isinstance(lt, int) and 2 <= lt <= 6:   # lộ trình tự làm (công ty khác) ghi thư mục riêng, không lẫn với lộ trình thầy coach
+            goc = goc.parent / ("coach-1-1-lo-trinh-%d" % lt)
 
         def ghi():
             goc.mkdir(parents=True, exist_ok=True)
@@ -2411,6 +2430,26 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         return tra({"ok": True, "khach": ds[:100], "tong": len(dong)})
 
     # ---------- hỏi AI theo ô ----------
+    @app.post("/tisa-coach/api/goi-giong")
+    async def _goi_giong(request: Request):
+        """Chuẩn bị cuộc đàm thoại ChatGPT Live với Trợ lý Coach: nhận hồ sơ học viên, trả mã cuộc gọi."""
+        if not nguoi(request)["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        if not da_kich_hoat():
+            return loi("Coach 1:1 chưa kích hoạt.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        for k in [k for k, v in _GOI_GIONG.items() if time.time() - v[2] > 3 * 3600]:
+            _GOI_GIONG.pop(k, None)
+        ma = secrets.token_urlsafe(12)
+        khoi = (HE_THONG_COACH + "\n\nĐANG ĐÀM THOẠI BẰNG GIỌNG NÓI: trả lời ngắn như nói chuyện điện thoại (2 đến 4 câu), không đọc ký hiệu, "
+                "không liệt kê dài; cần nhiều ý thì nói ý quan trọng nhất trước rồi hỏi học viên có muốn nghe tiếp không. "
+                "Xưng là Trợ lý, gọi học viên là anh/chị.\n\nHỒ SƠ VÀ BÀI LÀM CỦA HỌC VIÊN:\n" + _cat(b.get("ho_so"), 24000))
+        _GOI_GIONG[ma] = ("Trợ lý Coach 1:1", khoi, time.time())
+        return tra({"ok": True, "ma": ma})
+
     @app.post("/tisa-coach/api/hoi")
     async def _hoi(request: Request):
         if not nguoi(request)["loai"]:
