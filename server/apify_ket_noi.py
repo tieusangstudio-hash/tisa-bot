@@ -47,6 +47,21 @@ def _quet() -> str:
             elif (("apify" in ten or "facebook-monitor" in ten or "apify" in str(k).lower()) and "token" in str(k).lower()
                   and re.match(r"^[A-Za-z0-9_\-]{20,200}$", v)):
                 ung_vien.append(v)
+    # V3.99: kết nối "Apify MCP" (mcp.apify.com) dán token vào tiêu đề Authorization hoặc biến môi trường: token nằm ở
+    # headers/env của kết nối chứ không ở secrets, trước đây bộ dò bỏ sót nên Coach báo "chưa kết nối Apify".
+    try:
+        for c in mcp_store.resolved():
+            ten = ("%s %s %s" % (c.get("connector_id") or "", c.get("label") or "", c.get("url") or "")).lower()
+            nguon = list((c.get("headers") or {}).items()) + list((c.get("env") or {}).items())
+            for k, v in nguon:
+                v = str(v or "").strip()
+                v = v[7:].strip() if v.lower().startswith("bearer ") else v
+                if v.startswith("apify_api_"):
+                    ung_vien.insert(0, v)
+                elif "apify" in ten and ("authorization" in str(k).lower() or "token" in str(k).lower()) and re.match(r"^[A-Za-z0-9_\-]{20,200}$", v):
+                    ung_vien.append(v)
+    except Exception:  # noqa: BLE001 - kho kết nối lỗi thì dùng cái đã tìm được
+        pass
     return ung_vien[0] if ung_vien else ""
 
 

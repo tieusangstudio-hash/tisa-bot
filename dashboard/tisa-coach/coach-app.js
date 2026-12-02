@@ -925,7 +925,7 @@
   function oApify() { // token Apify lấy từ phần Kết nối của TISA BOT, trang không hỏi token
     if (AP.co) return '<p class="goi-y" style="margin:0 0 8px">✓ TISA BOT đã kết nối Apify, quét được ngay.</p>';
     if (!suaDuoc(CHON)) return '<p class="goi-y" style="margin:0 0 8px">Chặng này dùng kết nối Apify ở phần Kết nối của TISA BOT.</p>';
-    return '<div class="cb vang" style="margin-bottom:10px"><b>TISA BOT chưa kết nối Apify.</b> Vào phần <b>Kết nối</b> của TISA BOT, kết nối Apify theo hướng dẫn của thầy, rồi bấm <button class="ai-nho" data-c45="kiem-apify">Kiểm tra lại</button>. Chưa có Apify vẫn làm được: AI vẽ chân dung dạng giả định.</div>';
+    return '<div class="cb vang" style="margin-bottom:10px"><b>TISA BOT chưa có token Apify.</b> Vào phần <b>Kết nối</b> của TISA BOT, kết nối Apify (thẻ Apify hoặc Apify MCP) bằng <b>API token</b> lấy ở console.apify.com, mục Settings, Integrations. Kết nối Apify MCP kiểu <i>đăng nhập tài khoản</i> chỉ dùng được trong khung chat, Coach cần API token. Xong bấm <button class="ai-nho" data-c45="kiem-apify">Kiểm tra lại</button>. Chưa có Apify vẫn làm được: AI vẽ chân dung dạng giả định.</div>';
   }
   function trangQuet(tho) {
     if (!tho) return "";
@@ -1020,8 +1020,8 @@
   function viecC45(viec, nut) {
     if (viecC69(viec, nut)) return;
     if (viec === "kiem-apify") {
-      fetch("/tisa-coach/api/trang-thai", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-        AP.co = !!j.co_apify; toast(AP.co ? "Đã thấy kết nối Apify." : "Vẫn chưa thấy kết nối Apify. Kiểm tra lại phần Kết nối (đã bật chưa).", !AP.co); veBai();
+      fetch("/tisa-coach/api/trang-thai?moi=1", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        AP.co = !!j.co_apify; toast(AP.co ? "Đã thấy kết nối Apify." : "Vẫn chưa thấy token Apify. Kiểm tra phần Kết nối: kết nối Apify đã bật chưa, và có dán API token chưa.", !AP.co); veBai();
       }, function () { toast("Mất kết nối.", true); });
       return;
     }

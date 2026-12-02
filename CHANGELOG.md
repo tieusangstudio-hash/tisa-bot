@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.50] - 2026-12-02
+### Sửa lỗi
+- **Bộ TISA V3.99: Coach 1:1 nhận ra Apify đã kết nối qua Apify MCP.** Trước đây ai kết nối Apify bằng kết nối Apify MCP (dán token vào tiêu đề Authorization) thì các cộng sự dùng được nhưng Coach vẫn báo "chưa kết nối Apify" và không cho chạy nghiên cứu dữ liệu thật. Nay Coach đọc được token ở kết nối Apify MCP (tiêu đề hoặc biến môi trường), các kỹ năng AI dùng Apify cũng nhận theo.
+- Bấm "Kiểm tra lại" trong Coach là dò lại ngay, không phải đợi.
+- Lời nhắc nói rõ: Coach cần **API token** của Apify (console.apify.com, Settings, Integrations); kết nối Apify MCP kiểu đăng nhập tài khoản chỉ dùng được trong khung chat.
+
 ## [0.631.49] - 2026-12-02
 ### Cải thiện
 - **Bộ TISA V3.98: Coach 1:1 đủ 6 tab cho cả lộ trình.** Các chặng Mục tiêu tài chính, Thương hiệu và nội dung, Marketing đa kênh, Leadpage, Tư vấn và chốt sale, CRM, Chạy quảng cáo, Đo lường và tối ưu nay cũng chia 6 tab giống chặng 2 đến 4:

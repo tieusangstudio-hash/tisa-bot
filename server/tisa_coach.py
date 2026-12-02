@@ -1316,13 +1316,13 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             d["quan_tri"] = ADMIN_TEN
             d["so_hv"] = int((k.one("SELECT COUNT(*) n FROM hv") or {}).get("n") or 0)
             d["dia_chi"] = k.get("dia_chi_cong")
-            d["co_apify"] = bool(token_apify())
+            d["co_apify"] = bool(token_apify(request.query_params.get("moi") == "1"))
         elif vai == "quan_tri_phu":
             d["quan_tri"] = ADMIN_TEN
             d["may_chu"] = k.get("may_chu")
-            d["co_apify"] = bool(token_apify())
+            d["co_apify"] = bool(token_apify(request.query_params.get("moi") == "1"))
         elif vai == "hoc_vien":
-            d["co_apify"] = bool(token_apify())
+            d["co_apify"] = bool(token_apify(request.query_params.get("moi") == "1"))
             d["hv_ten"] = k.get("hv_ten")
             d["may_chu"] = k.get("may_chu")
             if ai["loai"] == "chu":
@@ -1851,16 +1851,16 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         return await board_xu_ly(request, phan, sid, "admin", False, r["ten"], by="admin")
 
     # ---------- Apify: token của chủ máy, quét bình luận / bài đối thủ ----------
-    def token_ket_noi() -> str:
+    def token_ket_noi(moi: bool = False) -> str:
         """Token Apify học viên đã kết nối ở phần KẾT NỐI của TISA BOT (apify_ket_noi.py), không hỏi lại."""
         try:
             import apify_ket_noi
-            return apify_ket_noi.tim_token()
+            return apify_ket_noi.tim_token(moi)
         except Exception:  # noqa: BLE001
             return ""
 
-    def token_apify() -> str:
-        return token_ket_noi() or kho().get("apify_token") or os.getenv("APIFY_TOKEN", "").strip()
+    def token_apify(moi: bool = False) -> str:
+        return token_ket_noi(moi) or kho().get("apify_token") or os.getenv("APIFY_TOKEN", "").strip()
 
     @app.post("/tisa-coach/api/apify/token")
     async def _ap_token(request: Request):
