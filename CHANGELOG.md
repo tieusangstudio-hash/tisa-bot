@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.54] - 2026-12-02
+### Sửa lỗi
+- **Bộ TISA V4.03: Coach 1:1 sửa lỗi mất dữ liệu ở Mục tiêu tài chính.** Bảng sản phẩm, dịch vụ (nhiều sản phẩm) gõ vào không lưu được, tải lại trang là mất: nay lưu bình thường. Học viên đã nhập trước đó thì nhập lại một lần.
+- Bỏ ô chữ nổi tên chặng hay hiện đè lên nội dung khi rê chuột qua cột trái.
+### Thêm mới
+- **Lấy từ Danh mục sản phẩm:** đã nhập danh mục ở chặng Chẩn đoán thì bấm một nút là bảng tài chính có sẵn tên, giá bán, giá vốn, không phải gõ lại (bỏ món trùng tên).
+- **📊 Bảng thống kê mục tiêu:** mục tiêu theo ngày, tuần, tháng, quý, năm (doanh thu, số đơn, số sản phẩm, khách hỏi cần, lợi nhuận), số cần bán và lãi gộp từng sản phẩm, các chỉ số chính (hòa vốn, biên an toàn, quảng cáo tối đa mỗi đơn, ROAS hòa vốn). Tự tính lại khi sửa số; chép dán vào Google Sheets, Excel hoặc tải về file CSV.
+
 ## [0.631.53] - 2026-12-02
 ### Cải thiện
 - **Bộ TISA V4.02: Coach 1:1 đổi tên lộ trình tự làm.** Bấm nút ✎ cạnh tên lộ trình ở cột trái, gõ tên mới rồi Lưu (hoặc Enter).

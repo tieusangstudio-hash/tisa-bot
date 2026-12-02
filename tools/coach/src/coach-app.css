@@ -928,3 +928,12 @@ b .sua-o,small .sua-o{display:inline-block;width:100%;margin-top:2px}
 .lt-moi small{font-weight:400;color:#64748b}
 .lt-tao{display:flex;gap:4px;align-items:center}.lt-tao input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:6px 8px;font:inherit;font-size:13px}
 .lt-sua{font-size:13px}.lt-sua:hover{color:var(--tim,#6d4ce8);background:#f5f3ff}
+/* V4.03: bảng thống kê mục tiêu tài chính */
+.tk-the h4{margin:14px 0 6px;font-size:14.5px;color:#334155}
+.tk-bang{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+.tk-bang th{background:#f1f5f9;text-align:right;padding:7px 9px;font-weight:600;color:#334155;white-space:nowrap}
+.tk-bang th:first-child,.tk-bang td:first-child{text-align:left}
+.tk-bang td{border-top:1px solid #e2e8f0;padding:7px 9px;text-align:right;white-space:nowrap}
+.tk-bang tr:hover td{background:#fafbff}
+.tk-dm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.the h3 .dem{display:inline-flex;gap:6px}
