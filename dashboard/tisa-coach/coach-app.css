@@ -927,6 +927,7 @@ b .sua-o,small .sua-o{display:inline-block;width:100%;margin-top:2px}
 .lt-moi{border:1.5px dashed #c7d2fe;background:#f8faff;color:#4338ca;border-radius:12px;padding:7px 9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
 .lt-moi small{font-weight:400;color:#64748b}
 .lt-tao{display:flex;gap:4px;align-items:center}.lt-tao input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:6px 8px;font:inherit;font-size:13px}
+.lt-sua{font-size:13px}.lt-sua:hover{color:var(--tim,#6d4ce8);background:#f5f3ff}
 
 /* Báo cáo chẩn đoán: dùng chung cho khung xem trước (chặng 2) và trang in PDF. */
 .bc{color:#201a3a;font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;background:#fff}

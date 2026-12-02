@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.53] - 2026-12-02
+### Cải thiện
+- **Bộ TISA V4.02: Coach 1:1 đổi tên lộ trình tự làm.** Bấm nút ✎ cạnh tên lộ trình ở cột trái, gõ tên mới rồi Lưu (hoặc Enter).
+
 ## [0.631.52] - 2026-12-02
 ### Cải thiện
 - **Bộ TISA V4.01: Coach 1:1 bỏ nút micro ở các ô nhỏ cột trái** (ô gõ tên lộ trình mới). Micro vẫn có ở mọi ô nhập bài làm và ô nhắn Trợ lý Coach.

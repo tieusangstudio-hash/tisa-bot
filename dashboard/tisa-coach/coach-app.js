@@ -383,7 +383,12 @@
     var di = function () { localStorage.setItem(LT_KEY, String(lt)); location.reload(); };
     if (KEYS.some(function (k) { return Object.keys(BAN[k]).length; })) { KEYS.forEach(function (k) { luu(k); }); setTimeout(di, 1500); } else di();
   }
-  var LT_TAO = false;
+  var LT_TAO = false, LT_SUA = 0;
+  function doiTenLT(so, ten) {
+    ten = String(ten || "").trim().slice(0, 60);
+    if (!ten) { toast("Nhập tên mới cho lộ trình.", true); return; }
+    luuDsLT(DS_LT.map(function (x) { return x.so === so ? Object.assign({}, x, { ten: ten }) : x; }), function () { LT_SUA = 0; toast("Đã đổi tên lộ trình."); });
+  }
   function luuDsLT(moi, xong) {
     api("put", { method: "POST", body: JSON.stringify({ items: [{ k: "hs_lt", v: JSON.stringify({ ds: moi }), base: SEQ_LT }] }) }).then(function (j) {
       var ap = (j.applied || [])[0], xung = (j.conflicts || [])[0];
@@ -421,7 +426,8 @@
     var hien = DS_LT.filter(function (x) { return x.so === LTN; })[0];
     return '<div class="lt-chon"><button class="' + (LT2 ? "" : "on") + '" data-lt="1"><b>Lộ trình 1</b><small>Thầy coach</small></button>' +
       DS_LT.slice().sort(function (a, b) { return a.so - b.so; }).map(function (x) {
-        return '<span class="lt-o' + (x.so === LTN ? " on" : "") + '"><button data-lt="' + x.so + '"><b>Lộ trình ' + x.so + "</b><small>" + esc(x.ten) + '</small></button><button class="lt-xoa" data-lt-xoa="' + x.so + '" title="Xóa lộ trình này">×</button></span>';
+        if (LT_SUA === x.so) return '<span class="lt-tao"><input id="lt-ten-sua" data-so="' + x.so + '" value="' + esc(x.ten) + '" maxlength="60"><button class="ca-btn chinh nho" data-lt-luu="' + x.so + '">Lưu</button><button class="ai-nho" data-lt-sua-huy="1">×</button></span>';
+        return '<span class="lt-o' + (x.so === LTN ? " on" : "") + '"><button data-lt="' + x.so + '"><b>Lộ trình ' + x.so + "</b><small>" + esc(x.ten) + '</small></button><button class="lt-xoa lt-sua" data-lt-sua="' + x.so + '" title="Đổi tên lộ trình">✎</button><button class="lt-xoa" data-lt-xoa="' + x.so + '" title="Xóa lộ trình này">×</button></span>';
       }).join("") +
       (DS_LT.length < 5 ? (LT_TAO ? '<span class="lt-tao"><input id="lt-ten" placeholder="Tên công ty, ví dụ: Spa Hoa Mai" maxlength="60"><button class="ca-btn chinh nho" data-lt-tao="1">Tạo</button><button class="ai-nho" data-lt-huy="1">×</button></span>'
         : '<button class="lt-moi" data-lt-moi="1">+ Tạo lộ trình mới <small>(còn ' + (5 - DS_LT.length) + ")</small></button>") : "") + "</div>" +
@@ -2723,6 +2729,9 @@
     $("ca-lt").addEventListener("click", function (e) {
       var t = e.target.closest("button"); if (t) {
         if (t.dataset.ltXoa) { xoaLT(+t.dataset.ltXoa); return; }
+        if (t.dataset.ltSua) { LT_SUA = +t.dataset.ltSua; veLoTrinh(); setTimeout(function () { var i = $("lt-ten-sua"); if (i) { i.focus(); i.select(); } }, 30); return; }
+        if (t.dataset.ltSuaHuy) { LT_SUA = 0; veLoTrinh(); return; }
+        if (t.dataset.ltLuu) { doiTenLT(+t.dataset.ltLuu, ($("lt-ten-sua") || {}).value); return; }
         if (t.dataset.ltMoi) { LT_TAO = true; veLoTrinh(); setTimeout(function () { if ($("lt-ten")) $("lt-ten").focus(); }, 30); return; }
         if (t.dataset.ltHuy) { LT_TAO = false; veLoTrinh(); return; }
         if (t.dataset.ltTao) { taoLT(($("lt-ten") || {}).value); return; }
@@ -2730,7 +2739,8 @@
       }
       var b = e.target.closest("[data-ch]"); if (b) chonChang(+b.dataset.ch);
     });
-    $("ca-lt").addEventListener("keydown", function (e) { if (e.target.id === "lt-ten" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); taoLT(e.target.value); } });
+    $("ca-lt").addEventListener("keydown", function (e) { if (e.target.id === "lt-ten" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); taoLT(e.target.value); }
+      if (e.target.id === "lt-ten-sua" && !e.isComposing) { if (e.key === "Enter") { e.preventDefault(); doiTenLT(+e.target.dataset.so, e.target.value); } else if (e.key === "Escape") { LT_SUA = 0; veLoTrinh(); } } });
     taiDsLT();
     $("ca-so").addEventListener("click", function (e) { var b = e.target.closest("[data-di]"); if (b) chonChang(+b.dataset.di); });
     var bai = $("ca-bai");
