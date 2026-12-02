@@ -2405,7 +2405,7 @@
   // Nút 🎤 nổi: hiện ở góc phải dưới của ô đang bấm vào (mọi ô chữ trong bài và ô nhắn trợ lý có nút riêng)
   var MIC = { o: null, el: null, chay: null };
   function oMicHop(el) {
-    if (!el || el.disabled || el.readOnly || el.id === "tl-o") return false;
+    if (!el || el.disabled || el.readOnly || el.id === "tl-o" || (el.closest && el.closest("#ca-lt"))) return false;   // cột trái (tên lộ trình) không cần micro
     if (el.tagName === "TEXTAREA") return true;
     return el.tagName === "INPUT" && /^(text|search|)$/.test(el.type || "") && !el.hidden && el.offsetWidth > 120;
   }
