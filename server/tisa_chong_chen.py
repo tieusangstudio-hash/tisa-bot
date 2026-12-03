@@ -264,7 +264,7 @@ def mo_chrome(ten_ho_so: str = "", url: str = "", chay: bool = True, cua_so_moi:
     if not h:
         ds = ", ".join("%s (%s)" % (x["ten"] or x["thu_muc"], x["thu_muc"]) for x in liet_ke_ho_so()) or "không đọc được danh sách hồ sơ Chrome"
         return "LOI: không thấy hồ sơ Chrome \"%s\". Các hồ sơ có: %s." % (ten_ho_so, ds)
-    if url and not re.match(r"^https?://[^\s]+$", url):
+    if url and url != "about:blank" and not re.match(r"^https?://[^\s]+$", url):
         return "LOI: url phải bắt đầu bằng http:// hoặc https://."
     cmd = lenh_mo_chrome(h["thu_muc"], url, cua_so_moi)
     if chay:

@@ -1576,13 +1576,22 @@ async def _tab_moi_ho_so_chrome(url: str):
             with _khoa:
                 _tt.setdefault("tab_ho_so", {})[moi[0]["id"]] = g.get("thu_muc")       # tab này CHẮC CHẮN thuộc hồ sơ đã chọn
             return moi[0]["id"]
-    return None
+    # V4.04: Chrome đã mở tab thật mà chưa khớp địa chỉ (trang chuyển hướng, đang tải): nhận bất kỳ tab mới nào, đừng mở thêm tab thứ hai.
+    moi = [t for t in await asyncio.to_thread(_trang_dang_co) if t["id"] not in truoc and not la_bang_tisa(t.get("url"))]
+    if moi:
+        _dat_tab(moi[-1]["id"])
+        with _khoa:
+            _tt.setdefault("tab_ho_so", {})[moi[-1]["id"]] = g.get("thu_muc")
+        return moi[-1]["id"]
+    return ""   # đã mở bằng Chrome nhưng chưa thấy tab: KHÔNG được mở tab khác (trước đây sinh 2 tab mỗi lần)
 
 
 async def _tab_moi(url: str) -> str:
     ma_ghim = await _tab_moi_ho_so_chrome(url)
     if ma_ghim:
         return ma_ghim
+    if ma_ghim == "":
+        raise RuntimeError("Đã mở tab trong Chrome nhưng TISA BOT chưa nhận ra tab đó. Đợi vài giây rồi thử lại, không cần mở thêm tab.")
     co_trang = bool(await asyncio.to_thread(_trang_dang_co))
     async with _Phien(await _ws_url_trinh_duyet()) as b:
         r = await b.gui("Target.createTarget", {"url": url, "newWindow": not co_trang, **({"background": True} if co_trang else {})})     # anh đã đóng hết cửa sổ (Chrome vẫn chạy nền): mở lại cửa sổ mới

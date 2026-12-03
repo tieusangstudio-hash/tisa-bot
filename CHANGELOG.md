@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.55] - 2026-12-03
+### Sửa lỗi
+- **Bộ TISA V4.04: Chrome không còn mọc tab google.com liên tục.** Dùng Chrome ngoài (hồ sơ đã chọn) mà bấm "Kết nối tự động" hoặc để cửa sổ trợ lý nổi chạy thì Chrome từng mọc tab Google trắng liên tục, mỗi lần 2 tab, có khi tới 10 tab, làm tab TISA BOT bị trượt. Nay mỗi ô chat chỉ mở một tab trống, mở xong thì chờ tab hiện ra chứ không mở thêm, và không còn mở 2 tab mỗi lần. Chrome mở chậm thì TISA BOT báo đợi vài giây rồi thử lại.
+
 ## [0.631.54] - 2026-12-02
 ### Sửa lỗi
 - **Bộ TISA V4.03: Coach 1:1 sửa lỗi mất dữ liệu ở Mục tiêu tài chính.** Bảng sản phẩm, dịch vụ (nhiều sản phẩm) gõ vào không lưu được, tải lại trang là mất: nay lưu bình thường. Học viên đã nhập trước đó thì nhập lại một lần.

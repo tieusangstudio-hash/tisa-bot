@@ -34,6 +34,8 @@ except ImportError:  # pragma: no cover
 
 CHAT_LUONG = 60          # JPEG
 TOI_DA_CANH = 1600       # px khung hình gửi lên, giữ băng thông vừa phải khi xem qua mạng
+_KHOA_MO: dict = {}      # (V4.04) ô chat -> khóa: mỗi ô chat chỉ một lần mở tab tại một thời điểm
+_VUA_MO: dict = {}       # (V4.04) ô chat -> (mã tab vừa mở, lúc mở); mã rỗng = đã nhờ Chrome mở mà chưa nhận ra tab
 _CHU_CO = {}             # mã tab -> khung đang đặt cỡ cho tab đó: mở khung ở 2 cửa sổ cùng lúc thì chỉ một khung đặt cỡ, không giành nhau (trang co giãn liên tục, nháy)
 KHONG_KHUNG_THI_CHUP = 1.4   # giây không có khung screencast (cửa sổ bị che, tab nền) thì tự chụp bù
 
@@ -274,7 +276,23 @@ class Khung:
             pass
 
     # ---- chọn tab
+    # V4.04 (lỗi mọc tab google.com liên tục với Chrome ngoài): mỗi ô chat chỉ một lần mở tab tại một thời điểm, tab mới là tab trống,
+    # mở xong chờ tab hiện trong danh sách (Chrome ngoài báo chậm) chứ không mở tab khác; tab vừa mở được nhớ 60 giây để lần gọi sau dùng lại.
     async def chon_tab(self, tid: str = ""):
+        khoa = _KHOA_MO.setdefault(self.chat or "", asyncio.Lock())
+        async with khoa:
+            return await self._chon_tab(tid)
+
+    async def _cho_tab(self, tid: str, lan: int = 10):
+        for _ in range(lan):
+            ds = await asyncio.to_thread(B._trang_dang_co, self.hs)
+            t = next((x for x in ds if x["id"] == tid), None)
+            if t:
+                return t
+            await asyncio.sleep(0.5)
+        return None
+
+    async def _chon_tab(self, tid: str = ""):
         B._HS.set(self.hs)
         B._CHAT.set(self.chat)
         ds = B.tab_cua_chat(await asyncio.to_thread(B._trang_dang_co, self.hs), self.chat)
@@ -286,13 +304,25 @@ class Khung:
         if not t and self.cho_ai:
             raise RuntimeError("Đang chờ TISA BOT mở trang web cho việc này.")
         if not t:
-            # Ô chat này chưa có tab (hoặc Chrome của anh: không lấy tab anh đang dùng): mở một tab riêng cho ô chat.
-            tid = await B._tab_moi("https://www.google.com/")
-            await asyncio.sleep(0.5)
-            ds = await asyncio.to_thread(B._trang_dang_co, self.hs)
-            t = next((x for x in ds if x["id"] == tid), None)
+            vua = _VUA_MO.get(self.chat or "")
+            if vua and not vua[0] and time.time() - vua[1] < 30:
+                raise RuntimeError("Chrome đang mở tab cho ô chat này. Đợi vài giây rồi thử lại, không cần mở thêm tab.")
+            if vua and vua[0] and time.time() - vua[1] < 60:
+                t = await self._cho_tab(vua[0], 6)          # tab mở ở lần trước còn đang hiện ra: dùng lại, không mở thêm
         if not t:
-            raise RuntimeError("Chưa mở được tab cho ô chat này.")
+            # Ô chat này chưa có tab (hoặc Chrome của anh: không lấy tab anh đang dùng): mở MỘT tab trống riêng cho ô chat.
+            try:
+                tid = await B._tab_moi("about:blank")
+            except RuntimeError:
+                _VUA_MO[self.chat or ""] = ("", time.time())   # Chrome đã nhận lệnh mở: 30 giây tới không mở thêm
+                raise
+            if tid:
+                _VUA_MO[self.chat or ""] = (tid, time.time())
+                B._dat_tab(tid, self.chat)
+                t = await self._cho_tab(tid)
+        if not t:
+            raise RuntimeError("Đã mở tab cho ô chat này nhưng Chrome chưa báo lại. Đợi vài giây rồi thử lại, không cần mở thêm tab.")
+        _VUA_MO.pop(self.chat or "", None)
         if self.ket:
             await self._tat_ket()
         nghe = self._su_kien
@@ -478,7 +508,7 @@ class Khung:
                     B.gan_hs_chat(self.chat, self.hs)
             B._HS.set(self.hs)
             B._CHAT.set(self.chat)
-            tid = await B._tab_moi(chuan_dia_chi(str(d.get("url") or "")) or "https://www.google.com/")
+            tid = await B._tab_moi(chuan_dia_chi(str(d.get("url") or "")) or "about:blank")
             await asyncio.sleep(0.4)
             await self.chon_tab(tid)
             return
