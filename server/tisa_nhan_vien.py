@@ -34,6 +34,7 @@ KHO = Path(cfgmod.STATE_DIR) / "tisa_nhan_vien"
 TEP_DS = KHO / "tai-khoan.json"
 TEP_PHIEN = KHO / "phien.json"
 TEP_DEM = KHO / "dem.json"
+TEP_DE_XUAT = KHO / "de-xuat-luu.json"     # câu trả lời nhân viên đề xuất lưu vào bộ não, chờ admin duyệt
 COOKIE = "tisa_nv"
 PHIEN_NGAY = 30
 VN = timezone(timedelta(hours=7))
@@ -181,8 +182,74 @@ def chatbot_co():
 
 
 def _cong_khai(nv):
-    return {k: nv.get(k) for k in ("id", "ten", "user", "khoa", "hoi_nhanh", "chuyen_gia", "chatbot", "gioi_han", "tao_luc", "mo_hinh")} | \
-        {"da_dung": _da_dung(nv.get("id"))}
+    return {k: nv.get(k) for k in ("id", "ten", "user", "khoa", "hoi_nhanh", "chuyen_gia", "chatbot", "gioi_han", "tao_luc", "mo_hinh",
+                                   "luu_bo_nao", "gio", "het_han", "bo_nao_thu_muc", "goi_y")} | \
+        {"da_dung": _da_dung(nv.get("id")), "quyen": _pq().quyen_cua(nv)}
+
+
+def _pq():
+    import tisa_phan_quyen
+    return tisa_phan_quyen
+
+
+# ---------------------------------------------------------------- bộ não: thư mục, đề xuất lưu
+
+def _goc_tep():
+    """Gốc bộ não chính (main._brain_root). KHÔNG dùng trần duyệt của trang Bộ não: chạy không bắt đăng nhập thì trần đó
+    là cả ổ đĩa."""
+    import sys
+    m = sys.modules.get("main")
+    try:
+        return Path(m._brain_root("brain")).resolve()
+    except Exception:  # noqa: BLE001
+        return _brain_dir()
+
+
+def thu_muc_bo_nao():
+    """Thư mục cấp 1 và cấp 2 của bộ não chính, để admin tích chọn phần nhân viên được đọc."""
+    goc = _goc_tep()
+    out = []
+    try:
+        for a in sorted(goc.iterdir()):
+            if a.is_dir() and not a.name.startswith("."):
+                out.append(a.name)
+                for b in sorted(a.iterdir()):
+                    if b.is_dir() and not b.name.startswith("."):
+                        out.append(a.name + "/" + b.name)
+    except OSError:
+        pass
+    return out[:400]
+
+
+def _ten_tep(s):
+    s = re.sub(r"[\\/:*?\"<>|\x00-\x1f]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip(" .")
+    return s[:70] or "Ghi chú"
+
+
+def _luu_vao_bo_nao(x):
+    """Ghi một đề xuất thành ghi chú .md trong thư mục "Nhân viên/<tên>/" của bộ não chính. Trả đường tương đối."""
+    thu_muc = "/".join(_ten_tep(p) for p in str(x.get("thu_muc") or "").replace("\\", "/").split("/") if p.strip(" .")) \
+        if x.get("thu_muc") else ""
+    rel_dir = ("Nhân viên/" + _ten_tep(x.get("ten") or "nhan-vien")) if not thu_muc else thu_muc
+    goc = _goc_tep()
+    d = (goc / rel_dir).resolve()
+    if goc.resolve() not in d.parents and d != goc.resolve():
+        raise ValueError("Thư mục không hợp lệ")
+    d.mkdir(parents=True, exist_ok=True)
+    ngay = datetime.fromtimestamp(x.get("t") or time.time(), VN).strftime("%Y-%m-%d")
+    ten = "%s %s.md" % (ngay, _ten_tep(x.get("tieu_de") or ""))
+    f = d / ten
+    i = 2
+    while f.exists():
+        f = d / ("%s %s (%d).md" % (ngay, _ten_tep(x.get("tieu_de") or ""), i))
+        i += 1
+    noi = "---\nnguon: nhân viên\nnguoi_de_xuat: %s\nngay: %s\n---\n\n# %s\n\n%s\n" % (
+        x.get("ten") or "", ngay, x.get("tieu_de") or "", x.get("noi_dung") or "")
+    if x.get("hoi"):
+        noi += "\n---\nCâu hỏi gốc: %s\n" % x["hoi"]
+    f.write_text(noi, encoding="utf-8")
+    return str(f.relative_to(goc)).replace("\\", "/")
 
 
 # ---------------------------------------------------------------- phiên nhân viên
@@ -311,10 +378,17 @@ def gan(app):
             return JSONResponse({"ok": False, "error": "Sai tên đăng nhập hoặc mật khẩu."}, status_code=401)
         if nv.get("khoa"):
             return JSONResponse({"ok": False, "error": "Tài khoản đang bị khoá. Hỏi quản lý của bạn."}, status_code=403)
+        ok, ly_do = _pq().con_hieu_luc(nv)
+        if not ok:
+            return JSONResponse({"ok": False, "error": ly_do}, status_code=403)
         tok = _tao_phien(nv["id"])
         r = JSONResponse({"ok": True})
-        r.set_cookie(COOKIE, tok, max_age=PHIEN_NGAY * 86400, httponly=True, samesite="lax", path="/nv",
+        r.set_cookie(COOKIE, tok, max_age=PHIEN_NGAY * 86400, httponly=True, samesite="lax", path="/",
                      secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https")
+        # Một trình duyệt chỉ giữ MỘT tài khoản: đăng nhập nhân viên thì bỏ phiên admin trên trình duyệt này, nếu không
+        # "Mở TISA BOT" sẽ vào giao diện admin (phiên admin luôn được ưu tiên).
+        if request.cookies.get("tisa_session"):
+            r.delete_cookie("tisa_session", path="/")
         return r
 
     @app.post("/nv/api/dang-xuat")
@@ -326,12 +400,16 @@ def gan(app):
                 d.pop(hashlib.sha256(tok.encode()).hexdigest(), None)
                 _ghi(TEP_PHIEN, d)
         r = JSONResponse({"ok": True})
-        r.delete_cookie(COOKIE, path="/nv")
+        r.delete_cookie(COOKIE, path="/nv")      # cookie của bản cũ
+        r.delete_cookie(COOKIE, path="/")
         return r
 
     def _can_nv(request):
         nv = _nv_cua(request)
-        return nv, (None if nv else JSONResponse({"ok": False, "error": "Hết phiên, đăng nhập lại.", "dang_nhap": True}, status_code=401))
+        if not nv:
+            return None, JSONResponse({"ok": False, "error": "Hết phiên, đăng nhập lại.", "dang_nhap": True}, status_code=401)
+        ok, ly_do = _pq().con_hieu_luc(nv)
+        return (nv, None) if ok else (None, JSONResponse({"ok": False, "error": ly_do}, status_code=403))
 
     @app.get("/nv/api/toi")
     async def _nv_toi(request: Request):
@@ -341,11 +419,17 @@ def gan(app):
         cg = {c["slug"]: c for c in chuyen_gia_co()}
         cb = {c["id"]: c for c in chatbot_co()}
         gioi = int(nv.get("gioi_han") or 0)
-        return {"ok": True, "ten": nv.get("ten"), "user": nv.get("user"), "hoi_nhanh": bool(nv.get("hoi_nhanh")),
+        out = {"ok": True, "ten": nv.get("ten"), "user": nv.get("user"), "hoi_nhanh": bool(nv.get("hoi_nhanh")),
                 "chuyen_gia": [cg[s] for s in (nv.get("chuyen_gia") or []) if s in cg],
                 "chatbot": [cb[i] for i in (nv.get("chatbot") or []) if i in cb],
                 "gioi_han": gioi, "da_dung": _da_dung(nv["id"]), "ten_app": _ten_app(),
-                "mo_hinh": str(nv.get("mo_hinh") or "").rpartition("|")[2]}
+                "mo_hinh": str(nv.get("mo_hinh") or "").rpartition("|")[2],
+                "mo_tisa": bool(_pq().trang_cua(nv)), "luu_bo_nao": nv.get("luu_bo_nao") or "khong"}
+        # Phiên đăng nhập từ bản trước có cookie chỉ ở /nv: cấp lại cho cả trang để nút "Mở TISA BOT" dùng được.
+        r = JSONResponse(out)
+        r.set_cookie(COOKIE, request.cookies.get(COOKIE, ""), max_age=PHIEN_NGAY * 86400, httponly=True, samesite="lax", path="/",
+                     secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https")
+        return r
 
     @app.post("/nv/api/hoi")
     async def _nv_hoi(request: Request):
@@ -384,6 +468,7 @@ def gan(app):
             _dang_hoi.discard(nv["id"])
         _ghi_lich_su(nv["id"], {"ts": t0, "cuoc": cuoc, "chuyen_gia": slug, "hoi": text, "dap": dap, "giay": round(time.time() - t0, 1)})
         _cham_cuoc(nv["id"], cuoc, slug, text)
+        _pq().ghi_nhat_ky(nv, "Hỏi " + (("chuyên gia " + slug) if slug else "nhanh"), text[:160])
         return {"ok": True, "dap": dap, "nguon": nguon, "cuoc": cuoc, "da_dung": _da_dung(nv["id"]), "gioi_han": gioi}
 
     @app.get("/nv/api/lich-su")
@@ -471,6 +556,39 @@ def gan(app):
         import chatbot_log
         return {"ok": True, "luot": chatbot_log.doc(bot_id, 80)}
 
+    @app.post("/nv/api/de-xuat-luu")
+    async def _nv_de_xuat(request: Request):
+        """Nhân viên muốn đưa một câu trả lời vào bộ não. Admin tắt thì không được; "duyet" thì vào hàng chờ;
+        "co" thì ghi thẳng vào thư mục Nhân viên/<tên>/."""
+        nv, loi = _can_nv(request)
+        if loi:
+            return loi
+        luu = nv.get("luu_bo_nao") or "khong"
+        if luu not in ("duyet", "co"):
+            return JSONResponse({"ok": False, "error": "Admin không cho lưu vào bộ não, để bộ não khỏi bị nhiễu."}, status_code=403)
+        try:
+            d = await request.json()
+        except ValueError:
+            d = {}
+        noi = str(d.get("noi_dung") or "").strip()[:20000]
+        tieu = re.sub(r"[\x00-\x1f]", " ", str(d.get("tieu_de") or "")).strip()[:120]
+        if not noi:
+            return JSONResponse({"ok": False, "error": "Không có nội dung để lưu."}, status_code=400)
+        x = {"id": "dx_" + secrets.token_hex(5), "t": time.time(), "nv": nv["id"], "ten": nv.get("ten") or nv.get("user"),
+             "tieu_de": tieu or noi.splitlines()[0][:80], "noi_dung": noi, "hoi": str(d.get("hoi") or "")[:2000], "tt": "cho"}
+        if luu == "co":
+            try:
+                x["tep"] = _luu_vao_bo_nao(x)
+            except (OSError, ValueError) as e:
+                return JSONResponse({"ok": False, "error": "Không lưu được: %s" % str(e)[:150]}, status_code=500)
+            x["tt"] = "da_luu"
+        with _khoa:
+            ds = _doc(TEP_DE_XUAT, [])
+            ds.append(x)
+            _ghi(TEP_DE_XUAT, ds[-2000:])
+        _pq().ghi_nhat_ky(nv, "Lưu vào bộ não" if luu == "co" else "Đề xuất lưu vào bộ não", x["tieu_de"])
+        return {"ok": True, "cho_duyet": luu == "duyet", "tep": x.get("tep", "")}
+
     # ---------- quản lý của chủ (đòi phiên TISA BOT như mọi đường khác) ----------
     @app.get("/tisa-nv/")
     async def _ql_trang():
@@ -487,7 +605,8 @@ def gan(app):
             chinh = {}
         return {"ok": True, "ds": [_cong_khai(x) for x in _ds()], "chuyen_gia": chuyen_gia_co(), "chatbot": chatbot_co(),
                 "nha_chinh": chinh.get("provider") or "", "mo_hinh_chinh": chinh.get("model") or "",
-                "gioi_han_mac_dinh": GIOI_HAN_MAC_DINH}
+                "gioi_han_mac_dinh": GIOI_HAN_MAC_DINH, "menu": _pq().MENU, "ten_muc": _pq().TEN_MUC,
+                "thu_muc": thu_muc_bo_nao(), "cho_duyet": len([x for x in _doc(TEP_DE_XUAT, []) if x.get("tt") == "cho"])}
 
     @app.post("/tisa-nv/api/luu")
     async def _ql_luu(request: Request):
@@ -525,6 +644,10 @@ def gan(app):
             if mh and not re.match(r"^[\w.-]*\|[\w.:/-]{1,80}$", mh):
                 return JSONResponse({"ok": False, "error": "Mô hình không hợp lệ."}, status_code=400)
             nv["mo_hinh"] = mh
+            try:
+                nv.update(_pq().lam_sach(d, nv))
+            except ValueError as e:
+                return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
             nv.update(ten=ten or user, user=user, khoa=bool(d.get("khoa")), hoi_nhanh=bool(d.get("hoi_nhanh")),
                       chuyen_gia=[s for s in (d.get("chuyen_gia") or []) if s in cg],
                       chatbot=[i for i in (d.get("chatbot") or []) if i in cb], gioi_han=gioi)
@@ -544,6 +667,44 @@ def gan(app):
             _ghi(TEP_DS, {"ds": ds})
         _bo_phien_cua(str(d.get("id") or ""))
         return {"ok": True}
+
+    @app.get("/tisa-nv/api/de-xuat")
+    async def _ql_de_xuat(tt: str = "cho"):
+        ds = [x for x in _doc(TEP_DE_XUAT, []) if not tt or x.get("tt") == tt]
+        return {"ok": True, "ds": list(reversed(ds))[:300]}
+
+    @app.post("/tisa-nv/api/de-xuat/xu-ly")
+    async def _ql_de_xuat_xu_ly(request: Request):
+        """Admin duyệt (ghi vào bộ não, có thể sửa tiêu đề, nội dung, thư mục) hoặc bỏ một đề xuất."""
+        try:
+            d = await request.json()
+        except ValueError:
+            d = {}
+        with _khoa:
+            ds = _doc(TEP_DE_XUAT, [])
+            x = next((y for y in ds if y.get("id") == d.get("id")), None)
+            if not x or x.get("tt") != "cho":
+                return JSONResponse({"ok": False, "error": "Đề xuất không còn chờ duyệt."}, status_code=404)
+            if d.get("duyet"):
+                for k in ("tieu_de", "noi_dung", "thu_muc"):
+                    if d.get(k) is not None:
+                        x[k] = str(d[k])[:20000]
+                try:
+                    x["tep"] = _luu_vao_bo_nao(x)
+                except (OSError, ValueError) as e:
+                    return JSONResponse({"ok": False, "error": "Không lưu được: %s" % str(e)[:150]}, status_code=500)
+                x["tt"] = "da_luu"
+            else:
+                x["tt"] = "bo"
+            x["xu_ly_luc"] = time.time()
+            _ghi(TEP_DE_XUAT, ds)
+        return {"ok": True, "tep": x.get("tep", "")}
+
+    @app.get("/tisa-nv/api/nhat-ky")
+    async def _ql_nhat_ky(ngay: str = "", id: str = ""):
+        pq = _pq()
+        ngay = ngay or _hom_nay()
+        return {"ok": True, "ngay": ngay, "cac_ngay": pq.ngay_co_nhat_ky(), "dong": list(reversed(pq.doc_nhat_ky(ngay, id)))}
 
     @app.get("/tisa-nv/api/lich-su")
     async def _ql_lich_su(id: str, gioi_han: int = 300):

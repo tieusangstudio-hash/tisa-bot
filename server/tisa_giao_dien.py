@@ -316,7 +316,8 @@ def gan(app):
         if path.rstrip("/") in ("/doiquanai", "/doi-quan-ai") and request.method == "GET":
             return RedirectResponse("/#doiquan", status_code=302)
         if (path == TIEN_TO or path == TIEN_TO + "/") and request.method == "GET" and cfgmod.gate_active() \
-                and not cfgmod.valid_session(request.cookies.get("tisa_session", "")):
+                and not cfgmod.valid_session(request.cookies.get("tisa_session", "")) \
+                and not request.scope.get("tisa_nv"):      # nhân viên được cấp xem Kết quả (tisa_phan_quyen.py)
             return RedirectResponse("/#doiquan", status_code=302)
         return await call_next(request)
 

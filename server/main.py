@@ -474,7 +474,10 @@ async def _auth_guard(request: Request, call_next):
                   # Đường HTTP của plugin mà CHÍNH plugin khai là công khai (0.64.26). Chỉ hỏi
                   # khi đúng tiền tố, để request thường không phải đi tra danh sách plugin.
                   or ((path.startswith("/ext/") or path.startswith("/.well-known/"))
-                      and plugins_host.http_cong_khai(path, request.method)))
+                      and plugins_host.http_cong_khai(path, request.method))
+                  # Nhân viên đã qua cổng phân quyền (server/tisa_phan_quyen.py, middleware ngoài cùng hơn) với đúng
+                  # đường này: cổng đó mặc định chặn, chỉ đánh dấu khi quyền của nhân viên cho phép.
+                  or bool(request.scope.get("tisa_nv")))
         if not public and not cfgmod.valid_session(request.cookies.get("tisa_session", "")):
             # Client ngoài trình duyệt (CLI, script, cron) không có cookie. Nhánh token là
             # đường DUY NHẤT của chúng - xem docs/dev/2026-08-cli-spec.md. Đặt SAU nhánh
@@ -36379,6 +36382,9 @@ def _coach_chu(request) -> bool:
         return True
     if cfgmod.valid_session(request.cookies.get("tisa_session", "")):
         return True
+    # Nhân viên được cổng phân quyền (tisa_phan_quyen.py) cho qua đúng đường này, đúng mức admin cấp.
+    if request.scope.get("tisa_nv"):
+        return True
     return bool(_bearer(request)) and _token_ok(request, duong_dan_router(request))
 
 
@@ -36563,6 +36569,14 @@ try:
     tisa_nhan_vien.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_nhan_vien] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+# ---- Bộ TISA: phân quyền nhân viên trên giao diện chính, mặc định chặn (server/tisa_phan_quyen.py) ----
+# Gắn SAU mọi middleware khác của main.py để nó chạy NGOÀI CÙNG, trước _auth_guard.
+try:
+    import tisa_phan_quyen
+    tisa_phan_quyen.gan(app)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_phan_quyen] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: mở tệp kết quả bằng ứng dụng trên chính máy chủ (server/tisa_mo_tep.py) ----

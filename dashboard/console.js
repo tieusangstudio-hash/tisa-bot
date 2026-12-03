@@ -183,6 +183,11 @@
     }
     // The top rows ride along as one headerless "solo" block, first in the list (index.html hides its header).
     if (top.length) groups.unshift({ label: "solo:" + RAIL_TOP.join(","), icon: "", foot: false, solo: true, items: top });
+    // Nhân viên (server/tisa_phan_quyen.py chèn window.TISA_NV): chỉ các trang admin cấp. Máy chủ cũng chặn phần còn lại.
+    if (window.TISA_NV) {
+      const duoc = new Set(window.TISA_NV.trang || []);
+      return groups.map(g => Object.assign({}, g, { items: g.items.filter(i => duoc.has(i.id)) })).filter(g => g.items.length);
+    }
     return groups;
   }
   // Nhãn nhóm chứa một mục id (cho accordion: mở đúng nhóm của trang đang xem).
@@ -404,6 +409,7 @@
       const resolved = TRANG_GOP[saved] || saved;
       if (resolved === "chat" || resolved === "workspace") id = resolved;
     } catch (e) {}
+    if (window.TISA_NV) id = (window.TISA_NV.trang || [])[0] || id;     // nhân viên: trang đầu tiên được cấp
     const store = Alpine.store("nav");
     store.openGroup = groupLabelOf(id) || groupLabelOf("home");   // Chat stands alone: keep the Brain group open
     navigateTo(id, true);
@@ -417,6 +423,11 @@
     }
     if (id === "selfimprove") { try { localStorage.setItem("tisa.nv.view", "rep"); } catch (e) {} }
     id = TRANG_GOP[id] || id;
+    // Nhân viên chỉ tới được trang admin cấp (lệnh nói, đường tắt, liên kết trong trang cũng đi qua đây).
+    if (window.TISA_NV && !(window.TISA_NV.trang || []).includes(id)) {
+      if (window.TISANvChe) window.TISANvChe.bao("Bạn chưa được cấp quyền mở trang này.");
+      return;
+    }
     const store = Alpine.store("nav");
     const oldTab = { pet: "pet", usage: "usage", logs: "updates" }[id];
     let tab = oldTab || (id === "settings" ? arguments[2] || "general" : null);
@@ -11180,10 +11191,13 @@
   // Tooltip NHANH cho rail khi thu gọn (native title trễ ~500ms). 1 node body-level, thoát mọi overflow clip.
   // Từ điển i18n về (hoặc user đổi ngôn ngữ giao diện): đá biến đếm cho Alpine vẽ lại rail
   // và tiêu đề trang, rồi quét lại các nhãn tĩnh trong index.html.
+  let _nvDungLai = !!window.TISA_NV;
   window.addEventListener("tisa:i18n", () => {
     try {
       const st = window.Alpine && Alpine.store("nav");
       if (st) st.i18nTick++;
+      // Nhân viên mở thẳng một trang quản lý (Chatbot, Việc...) trước khi từ điển về: dựng lại trang đó một lần.
+      if (_nvDungLai && st && st.active) { _nvDungLai = false; renderPage(st.active); }
     } catch (e) { /* Alpine chưa dựng xong - lát nữa nó đọc từ điển đã đầy rồi */ }
     try { refreshEngineBanner(); } catch (e) { /* TISA: cảnh báo model vẽ lại bằng từ điển vừa về */ }
     // Trang Cộng sự dựng khung bằng t() và không tự nghe sự kiện này. Trang cuối được khôi phục

@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.58] - 2026-12-03
+### Thêm mới
+- **Bộ TISA V4.07: Phân quyền nhân viên trên giao diện chính.** Nhân viên đăng nhập ở trang Hỏi đáp rồi bấm Mở TISA BOT là vào giao diện chính, nhưng chỉ thấy các menu admin cấp. Mỗi menu có 4 mức Ẩn / Xem / Dùng / Cài đặt, có 3 mẫu nhanh (Hỏi đáp, Vận hành, Quản lý). Cấp được: Chatbot và Hộp thư (chỉ các bot được giao), Việc, Kết quả và Đội ngũ Đội Quân (chỉ xem), Bộ não (toàn bộ hoặc chỉ thư mục chọn), Quảng cáo, Coach 1:1, Kỹ năng và Plugin (chỉ xem), Quản lý web, Link chia sẻ.
+- **Lưu vào bộ não có 3 chế độ:** Không cho (mặc định, bộ não không bị nhiễu), Cần admin duyệt (nhân viên bấm Đề xuất lưu, admin duyệt ở tab Chờ duyệt), Được lưu.
+- **Giới hạn thời gian và nhật ký:** giờ làm việc, ngày hết hạn tài khoản, khoá tạm; mọi thao tác ghi của nhân viên (được làm hay bị chặn) có ở tab Nhật ký.
+### Bảo mật
+- **Máy chủ mặc định chặn mọi thứ chưa cấp**, kể cả đường mới thêm sau này. Không bao giờ cấp được: tài khoản và phân quyền, mật khẩu admin, khoá API và kết nối, cập nhật và khôi phục, xoá bộ não, AI chạy lệnh trên máy, giao việc cho cộng sự Đội Quân, chạy thay đổi thật trên chiến dịch quảng cáo, sửa kỹ năng và plugin, gói AI. Bot do nhân viên bấm thử hay nhờ trả lời chỉ chạy ở mức Gợi ý hoặc Đọc tài liệu; nhân viên sửa bot được giao nhưng không đổi được mức quyền công cụ, cộng sự trả lời hay kênh của bot.
+- **Mỗi trình duyệt một tài khoản:** đăng nhập nhân viên thì trình duyệt đó thoát admin và ngược lại, để Mở TISA BOT luôn vào đúng giao diện nhân viên.
+
 ## [0.631.57] - 2026-12-03
 ### Thêm mới
 - **Bộ TISA V4.06: Nhiều công ty trong một bộ não.** Ô chọn công ty nằm trên cùng trang Cộng sự, lọc cả Cộng sự và Quy trình. Mỗi công ty có tên, ngành, logo riêng (bấm bút chì để đổi tên, gắn logo). Nút Tổng quan (bánh răng) xem đội, chatbot, việc của từng công ty; nút Nhân bản đội sao chép cả đội sang công ty khác. Chatbot và Tâm chia việc chỉ dùng hồ sơ, sản phẩm của đúng công ty đó.

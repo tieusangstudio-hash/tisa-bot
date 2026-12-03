@@ -74,6 +74,11 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
 .dau-luu button:hover { background: rgba(255, 255, 255, .24); }
 .dau-luu svg { width: 16px; height: 16px; }
 .dau-luu small { margin-left: auto; font-weight: 600; font-size: 11.5px; color: rgba(255, 255, 255, .6); }
+.mo-tisa { margin-left: auto; flex: none; padding: 8px 14px; border-radius: 11px; background: var(--chinh, #172f72); color: #fff; font-weight: 700; font-size: 13.5px; text-decoration: none; }
+.mo-tisa.an { display: none; }
+.luu-bn { display: block; margin-top: 8px; padding: 5px 11px; border: 1px solid var(--vien); border-radius: 999px; background: transparent; color: inherit; font: 600 12.5px/1.3 inherit; cursor: pointer; white-space: nowrap; opacity: .8; }
+.luu-bn:hover { opacity: 1; }
+.luu-bn:disabled { cursor: default; opacity: .65; }
 .bao-luu { align-self: center; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, #f59e0b 14%, var(--the)); border: 1px solid color-mix(in srgb, #f59e0b 40%, transparent); font-size: 13.5px; }
 .bao-luu button { padding: 6px 11px; border: 0; border-radius: 9px; background: #f59e0b; color: #fff; font-weight: 700; cursor: pointer; }
 .thong-bao { position: fixed; left: 50%; bottom: 90px; z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 14px; background: #172033; color: #fff; font-size: 13.5px; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); }
@@ -182,6 +187,7 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
         <div class="chon-ai an" id="chonAi"></div>
       </div>
       <span class="the-mh an" id="moHinh"></span>
+      <a class="mo-tisa an" id="moTisa" href="/">Mở TISA BOT</a>
     </div>
     <div class="tin" id="tin"></div>
     <form class="go" id="goForm">
@@ -409,6 +415,23 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
       (dang.slug ? "Hỏi đúng chuyên môn của " + esc(ten) + "." : "Trợ lý trả lời dựa trên bộ não của doanh nghiệp.") + '</div>';
   }
   function themBong(cls, html) { var t = $("tin"), c = t.querySelector(".chao"); if (c) c.remove(); var d = document.createElement("div"); d.className = "b " + cls; d.innerHTML = html; t.appendChild(d); t.scrollTop = t.scrollHeight; return d; }
+  // Nút "Đề xuất lưu vào bộ não" dưới câu trả lời, khi admin cho lưu (cần duyệt hoặc lưu thẳng).
+  function nutLuu(bong, hoi, dap) {
+    if (!TOI || (TOI.luu_bo_nao !== "duyet" && TOI.luu_bo_nao !== "co") || !dap) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "luu-bn";
+    b.textContent = TOI.luu_bo_nao === "co" ? "Lưu vào bộ não" : "Đề xuất lưu vào bộ não";
+    b.onclick = async function () {
+      var tieu = prompt("Tiêu đề ghi chú trong bộ não:", String(hoi || "").replace(/\s+/g, " ").slice(0, 80));
+      if (tieu === null) return;
+      b.disabled = true; b.textContent = "Đang gửi…";
+      try {
+        var j = await goi("/nv/api/de-xuat-luu", { tieu_de: tieu, noi_dung: dap, hoi: hoi });
+        b.textContent = j.cho_duyet ? "Đã gửi, chờ admin duyệt" : "Đã lưu vào bộ não";
+      } catch (e) { b.disabled = false; b.textContent = "Chưa lưu được: " + e.message; }
+    };
+    bong.appendChild(b);
+  }
   function datTieuDe() {
     $("avAi").innerHTML = avCua(dang.slug, dang.loai);
     $("tenAi").textContent = dang.loai === "cb" ? (((TOI.chatbot || []).filter(function (c) { return c.id === dang.slug; })[0] || {}).ten || "Chatbot") : tenCua(dang.slug);
@@ -444,7 +467,7 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
       var ds = (await goi("/nv/api/lich-su?cuoc=" + encodeURIComponent(c.id))).luot || [];
       $("tin").innerHTML = "";
       if (!ds.length) return chao();
-      ds.forEach(function (x) { themBong("hoi", esc(x.hoi)); if (x.dap) themBong("dap", dinhDang(x.dap)); else if (x.loi) themBong("loi-tin", esc("Lỗi: " + x.loi)); });
+      ds.forEach(function (x) { themBong("hoi", esc(x.hoi)); if (x.dap) nutLuu(themBong("dap", dinhDang(x.dap)), x.hoi, x.dap); else if (x.loi) themBong("loi-tin", esc("Lỗi: " + x.loi)); });
       if (c.luu_tru) {
         var bl = document.createElement("div"); bl.className = "bao-luu";
         bl.innerHTML = "<span>Cuộc hỏi này đang lưu trữ. Hỏi tiếp sẽ đưa nó về danh sách.</span><button>Đưa về ngay</button>";
@@ -463,6 +486,7 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
     try {
       var j = await goi("/nv/api/hoi", { text: t, chuyen_gia: dang.slug, cuoc: dang.cuoc });
       cho.classList.remove("cho"); cho.innerHTML = dinhDang(j.dap || "(Không có câu trả lời)");
+      nutLuu(cho, t, j.dap);
       TOI.da_dung = j.da_dung; veLuot();
       napCuoc();
     } catch (e) {
@@ -481,7 +505,10 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
     $("toiLa").textContent = ten; $("chuCai").textContent = (ten.trim()[0] || "?").toUpperCase();
     $("moHinh").textContent = TOI.mo_hinh ? "Mô hình: " + TOI.mo_hinh : ""; $("moHinh").classList.toggle("an", !TOI.mo_hinh);
     veLuot();
+    $("moTisa").classList.toggle("an", !TOI.mo_tisa);
     if (!TOI.hoi_nhanh && !TOI.chuyen_gia.length) {
+      // Không được hỏi đáp mà được vào TISA BOT: vào thẳng giao diện được cấp.
+      if (TOI.mo_tisa) { location.href = "/"; return; }
       $("goForm").classList.add("an"); $("cuocMoi").classList.add("an");
       if (TOI.chatbot.length) return chon("cb", TOI.chatbot[0].id);
       $("tin").innerHTML = '<div class="chao">Tài khoản chưa được cấp quyền nào. Hỏi quản lý của bạn.</div>'; return;

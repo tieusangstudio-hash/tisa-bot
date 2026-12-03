@@ -1,0 +1,41 @@
+/* tisa-nv-che.css - giao diện chính khi nhân viên đăng nhập (xem tisa-nv-che.js). */
+html.tisa-nv .hud-left, html.tisa-nv .hud-right, html.tisa-nv .vault-expand, html.tisa-nv .chatcol-expand { display: none !important; }
+.tnv-dai {
+  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 9000;
+  display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 14px; border-radius: 999px;
+  background: var(--panel, #fff); color: var(--text, #222); border: 1px solid var(--line, rgba(0,0,0,.12));
+  box-shadow: 0 6px 24px rgba(0,0,0,.14); font-size: 13px; max-width: calc(100vw - 24px);
+}
+.tnv-ten { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.tnv-nut { display: flex; gap: 6px; flex: none; }
+.tnv-nut a, .tnv-nut button {
+  font: inherit; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line, rgba(0,0,0,.12));
+  background: transparent; color: inherit; cursor: pointer; text-decoration: none;
+}
+.tnv-nut a { background: var(--accent, #2563eb); color: #fff; border-color: transparent; }
+.tnv-bao {
+  position: fixed; left: 50%; top: 64px; transform: translate(-50%, -20px); opacity: 0; pointer-events: none; z-index: 9001;
+  max-width: min(560px, calc(100vw - 24px)); padding: 10px 16px; border-radius: 10px; font-size: 14px; line-height: 1.45;
+  background: #7c2d12; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.2); transition: opacity .2s, transform .2s;
+}
+.tnv-bao.hien { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 700px) { .tnv-dai { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
+/* Đầu trang và chân thanh bên: chọn bộ não, thông báo của chủ, nhóm Hệ thống. */
+html.tisa-nv .bp-btn, html.tisa-nv #notificationTrigger, html.tisa-nv:not(.tnv-he-thong) .tisa-chan-nut, html.tisa-nv #newChatBtn { display: none !important; }
+
+/* Đợt 2 rà lại: phần chỉ admin luôn giấu; nút cần mức cao hơn thì giấu theo lớp mức quyền (nv-<menu>-xem|dung|cai) mà
+   máy chủ đặt sẵn trên <html> trước khi trang vẽ. Máy chủ vẫn chặn thật; giấu để nhân viên khỏi bấm vào chỗ không dùng được. */
+html.tisa-nv .hud,
+html.tisa-nv .ht-tab[data-t="kenh"], html.tisa-nv .kn-add, html.tisa-nv .kn-an-nut,
+html.tisa-nv .cb-new, html.tisa-nv .cb-kenh-them, html.tisa-nv .cb-del, html.tisa-nv .ht-mo-kenh,
+html.tisa-nv #skImport, html.tisa-nv #skNew, html.tisa-nv .tab-kho, html.tisa-nv .sk3-sw, html.tisa-nv #skAll, html.tisa-nv .sk2-sel,
+html.tisa-nv .pl-sw, html.tisa-nv .pl-btn,
+html.tisa-nv .nv-sw { display: none !important; }
+html.tisa-nv:not(.nv-chatbot-cai) .cb-edit, html.tisa-nv:not(.nv-chatbot-cai) .cb-try,
+html.tisa-nv:not(.nv-chatbot-cai) .cb-toggle, html.tisa-nv:not(.nv-chatbot-cai) .cb-rp,
+html.tisa-nv:not(.nv-chatbot-cai) .ib-cfgbtn { display: none !important; }
+html.tisa-nv:not(.nv-bo_nao-ghi) #fmNewDir, html.tisa-nv:not(.nv-bo_nao-ghi) #fmNewFile,
+html.tisa-nv:not(.nv-bo_nao-ghi) .fm-page button[title="Đổi tên"], html.tisa-nv:not(.nv-bo_nao-ghi) .fm-page button[title="Sửa nội dung"],
+html.tisa-nv:not(.nv-bo_nao-xoa) .fm-page button.danger { display: none !important; }
+html.tisa-nv:not(.nv-chia_se-cai) button[aria-label^="Thu hồi link"],
+html.tisa-nv:not(.nv-chia_se-cai) button[aria-label^="Sửa tên và đường dẫn"] { display: none !important; }
