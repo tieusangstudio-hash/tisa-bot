@@ -1143,9 +1143,41 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
     if not vault_root:
         return tools, route
 
+    def _ct_meta():
+        """Frontmatter của cộng sự đang chạy lượt này, None khi host không gắn (khi đó không chặn gì, như trước)."""
+        try:
+            ag = (turn_context.current() or {}).get("agent") or {}
+            slug = str(ag.get("slug") or "") if isinstance(ag, dict) else ""
+            if not slug or "/" in slug or "\\" in slug:
+                return None
+            import fastyaml
+            f = next((x for x in (Path(vault_root) / "agents" / (slug + ".md"),
+                                  Path(vault_root) / "TISA" / "agents" / (slug + ".md")) if x.is_file()), None)
+            if f is None:
+                return None
+            parts = fastyaml.split_frontmatter(f.read_text(encoding="utf-8"))
+            meta = (fastyaml.safe_load(parts[0]) or {}) if parts else {}
+            return meta if isinstance(meta, dict) else {}
+        except Exception:  # noqa: BLE001 - rào thêm, lỗi thì không chặn
+            return None
+
+    def _chan_ct(rel):
+        """V4.06: cộng sự của một công ty không đọc/ghi thư mục cong-ty/<công ty khác>/."""
+        meta = _ct_meta()
+        if meta is None:
+            return ""
+        try:
+            import cong_ty
+            return cong_ty.chan(vault_root, meta, rel)
+        except Exception:  # noqa: BLE001
+            return ""
+
     async def _read(args):
         rel = (args or {}).get("path")
         _off, _lim = (args or {}).get("offset"), (args or {}).get("limit")
+        _c = _chan_ct(rel)
+        if _c:
+            return _c
         try:
             p = _safe_read_path(vault_root, rel, cho_phep_staging=staging,
                                 workspace_root=workspace_root)
@@ -1194,6 +1226,9 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         return text[:100_000] + (f"\n… [cắt, file dài {len(text):,} ký tự]" if len(text) > 100_000 else "")
 
     async def _ls(args):
+        _c = _chan_ct((args or {}).get("path") or ".")
+        if _c:
+            return _c
         p = _safe_path(vault_root, (args or {}).get("path") or ".",
                        workspace_root=workspace_root)
         if not p.is_dir():
@@ -1205,6 +1240,9 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
 
     async def _kiem_ghi(args, ten_tool="tisa_write_file"):  # noqa: C901
         """(đường dẫn đã duyệt, lỗi). Mọi rào trước khi GHI, dùng chung cho ghi và sửa file."""
+        _c = _chan_ct((args or {}).get("path"))
+        if _c:
+            return None, _c
         if mcp_catalog.effective_perm("full", mode) == "readonly":
             # Câu này phải NÓI RÕ ĐÂY LÀ QUYỀN CỦA TISA BOT, không phải lỗi máy. Bản cũ chỉ ghi
             # "chế độ hiện tại (suggest/chỉ đọc) không được ghi file", và model đọc xong tự
@@ -1313,11 +1351,23 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
             return (f"ERROR: '{raw}' nằm ngoài nơi tool này được phép tìm"
                     + (f" (bộ não và thư mục làm việc: {_ten_goc(workspace_root)})." if workspace_root else
                        " (bộ não đang làm việc)."))
+        _c = _chan_ct(raw) if raw else ""
+        if _c:
+            return _c
         hien_thi = _goc_cua(dich) or (str(vault_root) if vault_root else str(dich))
-        return await asyncio.to_thread(
+        ra = await asyncio.to_thread(
             coding_files.tim, dich, str(args.get("pattern") or ""), str(args.get("target") or "content"),
             str(args.get("file_glob") or ""), args.get("limit") or coding_files.TIM_MAC_DINH,
             args.get("offset") or 0, args.get("context") or 0, Path(hien_thi))
+        _m = _ct_meta()
+        if _m is not None and isinstance(ra, str) and "cong-ty/" in ra:
+            # V4.06: bỏ kết quả nằm trong thư mục của công ty khác.
+            import cong_ty as _CT
+            _mine = _CT.cua(_m)
+            ra = "\n".join(d for d in ra.split("\n")
+                            if not any(g != _mine and not g.startswith(("_", "."))
+                                       for g in re.findall(r"(?:^|[/\\\s])cong-ty/([^/\\\s]+)/", d)))
+        return ra
 
     def _skill_base_line(root, asset):
         """0.370.0: a skill that ships its own files (scripts/, references/, rules/...) names them relative to its

@@ -391,6 +391,16 @@ def build_bot_prompt(bot: dict) -> str:
     vai = str(meta.get("role") or "")
 
     phan = [f"Bạn là **{ten}**." + (f" {vai}" if vai else "")]
+    # V4.06: cộng sự của một công ty (cong-ty/<slug>) trả lời thay mặt đúng công ty đó, không lấy sản phẩm công ty khác.
+    try:
+        import cong_ty
+        _ct = cong_ty.cua(meta)
+        _info = cong_ty.tim(_deps["brain_root"](a.get("brain") or "brain"), _ct) if (_ct and _deps.get("brain_root")) else None
+        if _info:
+            phan.append(f"\nCÔNG TY: bạn trả lời khách thay mặt **{_info['ten']}**. Sản phẩm, giá, chính sách chỉ lấy theo hồ sơ "
+                        f"và tài liệu của {_info['ten']}; chưa có thông tin thì nói sẽ hỏi lại, không lấy của công ty khác.")
+    except Exception as e:      # noqa: BLE001
+        print(f"[chatbot prompt] công ty lỗi: {type(e).__name__}: {e}", file=sys.stderr)
 
     # NGÔN NGỮ của bot, và đây là hòn đảo prompt tách hẳn: nó không nối CLAUDE.md, không đi
     # qua ContextCompiler, không đi qua build_system_prompt. Bỏ sót chỗ này thì bot không có
@@ -2000,6 +2010,14 @@ def bot_doc_files(cfg: dict) -> tuple:
             continue        # outside the bot's brain (an Agent kept in another brain): not readable by this bot
         if rel and rel != ".":
             out.append(rel)
+    # V4.06: cộng sự gắn một công ty thì bot đọc thêm hồ sơ của ĐÚNG công ty đó (cong-ty/<slug>/01-ho-so).
+    try:
+        import cong_ty
+        ct = cong_ty.cua(meta)
+        if ct and agent_root == root:
+            out.extend(r for r in cong_ty.tep_ho_so(root, ct) if r not in out)
+    except Exception as e:      # noqa: BLE001 - hồ sơ công ty là phần thêm, không làm hỏng lượt trả lời
+        print(f"[chatbot docs] hồ sơ công ty lỗi: {type(e).__name__}: {e}", file=sys.stderr)
     return tuple(out)
 
 

@@ -79,7 +79,7 @@ Anh bảo dừng hoặc đổi sang nền tảng khác thì dừng ngay, không 
 
 ## Gặp tình huống thường thấy
 - **Meta (Facebook) Ads**: MCP chính chủ của Meta cần đăng nhập tài khoản (OAuth) ở thẻ **Meta Ads (MCP chính chủ)**: bấm Đăng nhập tài khoản trong TISA BOT, anh đăng nhập và cấp quyền. Muốn API riêng (tự tạo app): mở developers.facebook.com, tạo app, thêm Marketing API, tạo token quyền `ads_read` (xem) và `ads_management` (bật tắt, đổi ngân sách) chỉ khi anh muốn ghi. Ứng dụng ở chế độ Development vẫn dùng được cho tài khoản của chính anh.
-- **Fanpage / Messenger**: thẻ **Kết nối Meta**, bấm Kết nối Fanpage, anh đăng nhập và chọn Trang.
+- **Fanpage / Messenger (bot tự trả lời)**: hộp **Kết nối Meta** (Facebook Messenger), KHÔNG phải thẻ Meta Ads. Làm theo mục "Kết nối Meta" cuối tệp này.
 - **Zalo OA**: cần OA đã xác minh; lấy ID ứng dụng và khóa ở developers.zalo.me.
 - **TikTok Ads**: ads.tiktok.com và trang nhà phát triển; cần tài khoản quảng cáo và quyền Admin.
 - **Google (Ads, Sheets, Drive, Gmail)**: thường đăng nhập Google OAuth ngay ở thẻ; Ads còn cần Developer Token (xin duyệt, mất vài ngày): nói rõ để anh khỏi chờ.
@@ -124,9 +124,13 @@ Bấm "Nhờ TISA BOT kết nối giúp" thì TISA BOT bắt anh chọn hồ sơ
 Anh đã kết nối MCP bên Claude Code (Meta Ads, Google Drive, Canva...) thì TISA BOT dùng luôn, không cần kết nối lại bằng API hay MCP trong TISA BOT. Trang Kết nối có thẻ "Đã nối MCP của Claude Code vào TISA BOT" (chạy `claude mcp list` ở nền). Hỏi anh "kết nối Meta Ads" thì xem thẻ đó trước: đã nối (xanh) thì dùng công cụ `ads_*`, cần đăng nhập lại (cam) thì nói anh mở Claude Code, vào Connectors, đăng nhập lại; chưa có thì nói anh thêm Meta Ads ở Claude Code. Chỉ engine Claude dùng được các MCP này.
 
 
-## Kết nối Meta (Fanpage, Messenger, Instagram, số liệu bài viết) - bổ sung 19/11/2026
-Làm theo mục `ket-noi-meta` trong hướng dẫn và phần "Meta / Fanpage" ở `dq-dau-noi-cong-cu/references/kinh-nghiem-da-lam.md`. Ba điều hay sai:
-1. **HTTPS trước tiên.** Nút Đăng nhập Facebook xám hoặc hộp báo cần HTTPS: bật Truy cập từ xa (hoặc tên miền riêng) và mở lại hộp, rồi mới làm tiếp. Địa chỉ quay về dán vào Meta phải là địa chỉ https đó.
-2. **Hai ô quyền thêm để TRỐNG** (Nối cả Instagram, Đọc số liệu bài viết) khi nối lần đầu. Chỉ tick khi anh muốn dùng VÀ app Meta đã thêm đúng quyền (instagram_basic, instagram_manage_messages, instagram_manage_comments; read_insights). Sai thì Facebook báo "Invalid Scopes" và hỏng cả lần đăng nhập. Muốn thêm sau thì thêm quyền vào app, rồi ở Trang đã nối bấm Đổi token, tick ô, đăng nhập lại.
-3. **Không báo xong sớm.** Sau khi nối bấm Kiểm tra ở Trang, đọc bảng kiểm tra; nhớ tick kênh vào một bot và bật bot. Chuyển app sang Live phải hỏi anh trước.
-Gặp "Invalid Scopes": bỏ tick hai ô, đóng tab lỗi, bấm Đăng nhập Facebook lại. Không đổi quyền hay cài đặt khác của app khi chưa được anh đồng ý.
+## Kết nối Meta (Fanpage, Messenger, Instagram, số liệu bài viết) - viết lại V4.06
+Làm theo mục `ket-noi-meta` trong hướng dẫn (có bảng lỗi ở ghi chú) và phần "Meta / Fanpage" ở `dq-dau-noi-cong-cu/references/kinh-nghiem-da-lam.md`.
+Học viên hỏng khoảng một nửa số máy không phải vì App ID hay App secret mà vì 5 chỗ dưới đây. Giữ đúng thứ tự:
+1. **Kiểm tra máy trước.** Hộp Kết nối Meta có bảng **Kiểm tra trước khi nối**: "Có địa chỉ https" và "Meta gọi tới được máy này" phải xanh rồi mới lên developers.facebook.com. Đỏ mà vẫn làm tiếp thì chắc chắn hỏng ở bước đăng ký webhook. Đỏ: bật Cài đặt > Truy cập từ xa, đợi 1 phút, Kiểm tra lại.
+2. **Đủ 8 quyền trong app**: pages_show_list, pages_messaging, pages_manage_metadata, pages_read_engagement, pages_read_user_content, pages_manage_engagement, pages_manage_posts, business_management. Thiếu một quyền là Facebook báo "Invalid Scopes" và hỏng cả lần đăng nhập. Chụp màn hình đối chiếu đủ 8 trước khi đi tiếp.
+3. **Địa chỉ quay về đọc lại ngay trước khi dán** (đường hầm nhanh đổi địa chỉ sau mỗi lần TISA BOT khởi động lại), lưu xong tải lại trang Meta đối chiếu từng ký tự. Thêm tên miền đó vào "Miền ứng dụng".
+4. **Hai ô quyền thêm để TRỐNG** (Nối cả Instagram, Đọc số liệu bài viết) khi nối lần đầu.
+5. **Gặp lỗi thì đọc "Lỗi gần đây"** trong bảng Kiểm tra trước khi nối (TISA BOT ghi lại mọi lỗi: bước nào, Meta báo gì) rồi sửa đúng chỗ theo bảng lỗi. Mỗi cách sửa tối đa 2 lần, rồi báo anh nguyên văn lỗi. KHÔNG làm lại từ đầu, KHÔNG tạo kết nối thử ("kết nối thử a"...), KHÔNG dùng thẻ Meta Ads cho việc trả lời Fanpage.
+Không báo xong sớm: sau khi nối bấm Kiểm tra ở Trang, tick kênh vào một bot và bật bot; chỉ báo xong khi dòng nhắn tin và bình luận xanh. Chuyển app sang Live phải hỏi anh trước.
+TISA BOT tự trỏ lại webhook khi đường hầm nhanh đổi địa chỉ (5 phút một lần, chỉ khi địa chỉ cũ đã chết), nên sau khi khởi động lại không cần làm lại gì trừ khi phải đăng nhập Facebook lại.

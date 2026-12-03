@@ -21,6 +21,7 @@ tăng seq, ghi kèm base, ai ghi trên bản cũ thì nhận conflict để trì
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
 import hmac
 import json
@@ -547,10 +548,76 @@ Nguyên tắc:
 MANG_CHAM = ["Sản phẩm và giá", "Tài chính và lợi nhuận", "Khách hàng và thị trường", "Marketing và thu hút khách",
              "Bán hàng và chốt đơn", "Chăm sóc và giữ chân khách", "Nhân sự và vận hành", "Hệ thống, công nghệ và AI"]
 KIEU_COACH = ("chat", "luyen_sale", "tu_van", "phong_van", "bao_cao", "soat_tc", "chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "leadpage_html", "crm", "quang_cao",
-              "tuan", "tom_tat_coach", "the_ai", "giai_phap", "trien_khai", "goi_y_bai", "goi_y_nc", "goi_y_tk", "goi_y_cau")
+              "tuan", "tom_tat_coach", "the_ai", "giai_phap", "trien_khai", "goi_y_bai", "goi_y_nc", "goi_y_tk", "goi_y_cau",
+              "th_goi_y", "th_lam", "th_cong_su", "nd_ap", "nd_goi_y", "nd_ke_hoach",
+              "lp_goi_y", "lp_ke_hoach", "lp_html", "lp_sua",
+              "qc_mau", "qc_soi", "qc_toi_uu", "cs_chang")  # V4.06: cs_chang = cộng sự từ chặng (tisa_coach_cs.py)  # V4.08: chặng 11, 12 (tisa_coach_qc.py)  # V4.06: bộ trang chặng 8 (tisa_coach_trang.py)
 CONG_SU_JSON = ('"cong_su": [{"ten": "tên cộng sự (ví dụ: Content Mộc An)", "vai_tro": "1 dòng", "viec": "việc giao hằng ngày, hằng tuần", '
                 '"huong_dan": "bản hướng dẫn đầy đủ cho cộng sự AI này: bối cảnh doanh nghiệp, khách hàng, giọng văn, quy trình, tiêu chuẩn đầu ra, '
                 'những điều không được làm (200 đến 400 chữ)"}]')
+
+# V3.99: chặng 6 (Thương hiệu và sản xuất nội dung) chia thành từng phần. Mỗi phần: học viên ghi mong muốn (hoặc bấm AI gợi ý rồi
+# chọn), AI làm 5 phương án, học viên chọn 1. Phần sau đọc phần đã chọn trước đó (nằm trong hồ sơ, mục BỘ NHẬN DIỆN ĐÃ CHỐT).
+# Khóa: (tên phần, việc của phần, khung JSON của MỘT phương án).
+FONT_VIET = ("Be Vietnam Pro, Montserrat, Inter, Roboto, Open Sans, Nunito, Mulish, Lexend, Quicksand, Raleway, Josefin Sans, "
+             "Oswald, Baloo 2, Comfortaa, Playfair Display, Lora, Merriweather, Noto Serif, Cormorant Garamond, EB Garamond, Prata, "
+             "Dancing Script, Pacifico, Lobster, Patrick Hand")
+PHAN_TH = {
+    "dinh_vi": ("NỀN TẢNG VÀ ĐỊNH VỊ THƯƠNG HIỆU",
+                "sứ mệnh, tầm nhìn, giá trị cốt lõi, tính cách thương hiệu, câu định vị (dành cho ai, là gì, khác biệt nhờ đâu), "
+                "điểm khác đối thủ và lời hứa với khách",
+                '{"ten": "tên ngắn của hướng này", "vi_sao": "vì sao hợp doanh nghiệp và khách, 1 câu", "su_menh": "", "tam_nhin": "", '
+                '"gia_tri": ["3 đến 4 giá trị, mỗi giá trị kèm nửa câu giải thích"], "tinh_cach": "tính cách thương hiệu như một con người", '
+                '"dinh_vi": "câu định vị", "khac_doi_thu": "", "loi_hua": "lời hứa với khách, 1 câu"}'),
+    "thong_diep": ("KHẨU HIỆU VÀ THÔNG ĐIỆP",
+                   "câu khẩu hiệu, thông điệp chủ đạo, thông điệp riêng cho từng tệp khách trong hồ sơ, câu chuyện thương hiệu",
+                   '{"ten": "", "vi_sao": "", "khau_hieu": "dưới 10 chữ, dễ nhớ", "thong_diep_chinh": "1 câu", '
+                   '"theo_tep": [{"tep": "tên tệp khách", "thong_diep": "", "hook": "câu mở đầu đánh vào nỗi đau của tệp này"}], '
+                   '"cau_chuyen": "câu chuyện thương hiệu 3 đến 5 câu, kể được trong video"}'),
+    "giong_van": ("GIỌNG VĂN",
+                  "tính cách giọng văn, cách xưng hô, nên và không nên, từ hay dùng, từ cấm, caption mẫu, tin nhắn trả lời khách mẫu",
+                  '{"ten": "", "vi_sao": "", "tinh_cach": "3 tính từ", "xung_ho": "xưng gì, gọi khách là gì", "nen": ["4 ý"], "khong_nen": ["4 ý"], '
+                  '"tu_dung": ["5 từ, cụm từ hay dùng"], "tu_cam": ["4 từ không dùng"], "vi_du_caption": "1 caption mẫu đúng giọng", '
+                  '"vi_du_tin_nhan": "1 tin trả lời khách hỏi giá đúng giọng"}'),
+    "mau": ("BẢNG MÀU THƯƠNG HIỆU",
+            "đúng 5 màu có mã HEX (vai trò: chinh, phu, nhan, nen, chu), hợp ngành, khách hàng và tính cách thương hiệu; chữ màu 'chu' đặt trên "
+            "màu 'nen' và chữ trắng trên màu 'chinh' phải dễ đọc. 5 bảng màu khác nhau rõ (ấm, lạnh, trung tính, tương phản mạnh, nhẹ nhàng...)",
+            '{"ten": "tên bảng màu", "vi_sao": "", "cam_xuc": "cảm giác mang lại", "mau": [{"ten": "tên màu tiếng Việt", "hex": "#4A7C59", '
+            '"vai_tro": "chinh|phu|nhan|nen|chu", "dung": "dùng cho gì"}], "ty_le": "tỷ lệ dùng, ví dụ 60/30/10"}'),
+    "font": ("FONT CHỮ",
+             "cặp font tiêu đề và nội dung CÓ TIẾNG VIỆT, CHỈ chọn trong danh sách Google Fonts sau: " + FONT_VIET +
+             ". 5 cặp khác nhau rõ về cảm giác",
+             '{"ten": "", "vi_sao": "", "tieu_de": "tên font đúng như danh sách", "noi_dung": "tên font đúng như danh sách", '
+             '"cam_giac": "", "dung": "cỡ chữ, độ đậm gợi ý cho tiêu đề, nội dung"}'),
+    "logo": ("LOGO VÀ QUY TẮC DÙNG LOGO",
+             "ý tưởng logo: khái niệm, biểu tượng, kiểu chữ tên thương hiệu, bố cục, màu lấy từ bảng màu đã chốt, quy tắc dùng logo. "
+             "Logo phải đơn giản, nhìn rõ khi nhỏ (ảnh đại diện Zalo, Facebook), không quá 2 màu",
+             '{"ten": "tên ý tưởng", "vi_sao": "", "y_tuong": "khái niệm, ý nghĩa", "bieu_tuong": "biểu tượng vẽ gì", "kieu_chu": "kiểu chữ tên thương hiệu", '
+             '"bo_cuc": "ngang, đứng hay biểu tượng riêng", "mau_dung": "màu nào trong bảng màu", '
+             '"quy_tac": ["4 quy tắc: khoảng trống quanh logo, nền sáng và nền tối, cỡ nhỏ nhất, điều cấm"], '
+             '"prompt_ve": "câu lệnh TIẾNG ANH để AI vẽ logo: flat vector logo, nền trắng, nêu tên thương hiệu cần viết, biểu tượng, màu HEX"}'),
+    "guong_mat": ("GƯƠNG MẶT THƯƠNG HIỆU",
+                  "người đại diện (thường là chủ hoặc chuyên gia trong doanh nghiệp) hoặc nhân vật đại diện (mascot): là ai, ngoại hình, "
+                  "trang phục, góc chụp, biểu cảm, câu cửa miệng, xuất hiện ở loại nội dung nào. Có phương án người thật và phương án nhân vật",
+                  '{"ten": "", "vi_sao": "", "kieu": "nguoi_that|nhan_vat", "la_ai": "", "mo_ta": "ngoại hình, phong thái", "trang_phuc": "", '
+                  '"goc_chup": "", "bieu_cam": "", "cau_cua_mieng": "", "xuat_hien": "xuất hiện ở loại nội dung nào", '
+                  '"prompt_anh": "câu lệnh TIẾNG ANH để AI tạo ảnh nhân vật hoặc ảnh chân dung theo phong cách này"}'),
+    "hinh_anh": ("PHONG CÁCH HÌNH ẢNH, VIDEO VÀ ẤN PHẨM",
+                 "quy tắc chụp ảnh và thiết kế (ánh sáng, bố cục, đạo cụ, màu, chữ trên ảnh), phong cách video (nhịp, 3 giây đầu, chữ trên video, nhạc), "
+                 "danh sách ấn phẩm cần làm hợp ngành (ảnh bìa Fanpage, ảnh đại diện, mẫu bài đăng, story, danh thiếp, bao bì, biển hiệu...) có kích thước",
+                 '{"ten": "", "vi_sao": "", "mo_ta": "1 câu tả phong cách", "quy_tac_anh": ["5 quy tắc"], '
+                 '"video": {"nhip": "", "mo_dau": "3 giây đầu làm gì", "chu_tren_video": "", "nhac": ""}, '
+                 '"an_pham": [{"ten": "", "kich_thuoc": "ví dụ 1640x624", "mo_ta": "trên ấn phẩm có gì", "prompt": "câu lệnh TIẾNG ANH để AI tạo ảnh"}]}'),
+    "quy_trinh": ("QUY TRÌNH SẢN XUẤT NỘI DUNG",
+                  "cách tổ chức làm nội dung đều mỗi tuần theo nhân sự thật trong hồ sơ: nhịp tuần, quy trình viết content và làm video chia rõ việc của "
+                  "người và việc của cộng sự AI trong TISA BOT, bản giao việc edit video, 3 ý tưởng video quảng cáo. 5 phương án khác nhau về nhịp và "
+                  "cách chia việc (chủ tự làm cùng AI, có nhân viên, thuê ngoài...)",
+                  '{"ten": "", "vi_sao": "", "nhip_tuan": "mỗi tuần bao nhiêu bài, video, ai làm", '
+                  '"quy_trinh_content": [{"buoc": "", "ai_lam": "Chủ | Nhân viên | Cộng sự AI", "ghi_chu": ""}], '
+                  '"quy_trinh_video": [{"buoc": "", "ai_lam": "", "ghi_chu": ""}], '
+                  '"brief_edit": "bản giao việc cho người hoặc cộng sự edit video: thời lượng, nhịp, chữ, nhạc, màu", '
+                  '"y_tuong_video_qc": [{"hook": "câu 3 giây đầu", "noi_dung": "", "cta": ""}]}'),
+}
 
 
 def dung_cau_coach(b: dict) -> tuple:
@@ -635,6 +702,9 @@ def dung_cau_coach(b: dict) -> tuple:
                  '{"tong_quan": "3 câu", "doi_thu": [{"ten": "", "diem_manh": "", "diem_yeu": "", "noi_dung_hut": ""}], '
                  '"bai_hut": [{"y": "kiểu nội dung", "vi_sao": "", "so": "số view/tương tác minh chứng"}], "gia_thi_truong": "", '
                  '"muc_quan_tam": "", "khoang_trong": [""], "goi_y": ["việc nên làm ngay"]}')
+        if "DANH SÁCH DẠNG NỘI DUNG" in dl:  # V4.07: gắn nhãn 🔥 cho các thẻ trong Kho dạng nội dung (chặng 7)
+            p.append('Thêm vào JSON khóa "dang_hut": ["mã dạng"] gồm 2 đến 6 mã lấy ĐÚNG trong DANH SÁCH DẠNG NỘI DUNG ở trên, là các dạng mà bài, video '
+                     'nhiều view hoặc tương tác của đối thủ đang dùng. Không có dữ liệu quét thì để [].')
     elif kieu == "kenh":
         p.append("VIỆC: Đề xuất HỆ THỐNG MARKETING ĐA KÊNH cho doanh nghiệp này dựa trên chân dung khách hàng, bảng tài chính và đối thủ trong hồ sơ: "
                  "chọn kênh chính, kênh phụ, kênh thử; 3 đến 4 tuyến nội dung có ví dụ tiêu đề; và các con số giả định hợp ngành để tính phễu "
@@ -642,6 +712,31 @@ def dung_cau_coach(b: dict) -> tuple:
                  '{"kenh": [{"ten": "Facebook", "vai_tro": "chinh|phu|thu", "vi_sao": "", "tan_suat": "bao nhiêu bài/video mỗi tuần"}], '
                  '"tuyen": [{"ten": "", "muc_tieu": "", "vi_du": ["tiêu đề 1", "tiêu đề 2", "tiêu đề 3"]}], '
                  '"gia_dinh": {"view_don": 1000, "view_video": 2000, "so_kenh": 2, "cpa": 90000, "pt0": 50, "ly_do": "vì sao chọn các số này"}}')
+    elif kieu in ("th_goi_y", "th_lam") and str(b.get("phan") or "") in PHAN_TH:
+        ten, viec, khung = PHAN_TH[str(b.get("phan"))]
+        mm = _cat(b.get("mong_muon"), 2000)
+        chung = ("Đây là phần %s của bộ nhận diện thương hiệu (chặng 6). Phần này gồm: %s. Bám hồ sơ: sản phẩm, chân dung và tệp khách, đối thủ, "
+                 "kênh, và các phần BỘ NHẬN DIỆN ĐÃ CHỐT (nếu có) để mọi phần ăn khớp nhau. Có TÀI SẢN ĐANG CÓ (logo, màu, người đại diện, ấn phẩm cũ) "
+                 "thì tôn trọng và phát triển từ đó, không bỏ đi làm lại." % (ten, viec))
+        if str(b.get("phan")) == "logo":
+            chung += (" Nếu TÀI SẢN ĐANG CÓ đã có logo: không vẽ logo mới, 5 phương án là 5 cách chuẩn hóa hoặc làm mới nhẹ giữ nhận diện cũ "
+                      "(bản đầy đủ, rút gọn, đơn sắc...) kèm quy tắc dùng.")
+        if str(b.get("phan")) == "guong_mat":
+            chung += " Nếu TÀI SẢN ĐANG CÓ có ảnh người đại diện hoặc nhân vật: lấy đúng người, nhân vật đó, các phương án là cách thể hiện khác nhau."
+        if kieu == "th_goi_y":
+            p.append("VIỆC: " + chung + " Học viên chưa biết mình muốn gì ở phần này. Đưa 5 GỢI Ý HƯỚNG ĐI khác nhau để học viên bấm chọn rồi AI mới làm. "
+                     "Mỗi gợi ý là một mong muốn cụ thể viết như lời học viên nói (ví dụ: 'Tôi muốn trông sang trọng, tối giản, hợp khách văn phòng 30 tuổi')."
+                     + ((" Học viên đã ghi: " + mm) if mm else "") + "\nTrả lời DUY NHẤT một JSON: "
+                     '{"goi_y": [{"ngan": "nhãn 3 đến 6 chữ", "chi_tiet": "1 câu mong muốn cụ thể"}]}')
+        else:
+            p.append("VIỆC: " + chung + " Làm ĐÚNG 5 PHƯƠNG ÁN khác nhau rõ rệt (không phải 5 biến thể nhỏ của một ý), đều làm được ngay, "
+                     "viết cho đúng doanh nghiệp này. Xếp phương án hợp nhất lên đầu. MONG MUỐN CỦA HỌC VIÊN: " + (mm or "(chưa ghi, tự chọn theo hồ sơ)")
+                     + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON: {\"phuong_an\": [5 phương án, mỗi phương án dạng " + khung + "]}")
+    elif kieu == "th_cong_su":
+        p.append("VIỆC: Bộ nhận diện thương hiệu (BỘ NHẬN DIỆN ĐÃ CHỐT trong hồ sơ) và quy trình sản xuất nội dung đã chốt. Đề xuất 2 đến 3 cộng sự AI "
+                 "trong TISA BOT làm nội dung theo đúng bộ này (ví dụ: viết content, thiết kế ảnh, kịch bản và edit video). Bản hướng dẫn của từng "
+                 "cộng sự phải chép đủ màu HEX, font, giọng văn, khẩu hiệu, thông điệp theo tệp khách, quy tắc ảnh để cộng sự làm đúng thương hiệu."
+                 + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON: {" + CONG_SU_JSON + "}")
     elif kieu == "thuong_hieu":
         p.append("VIỆC: Xây BỘ NHẬN DIỆN và QUY TRÌNH SẢN XUẤT NỘI DUNG cho doanh nghiệp này (chặng 6), dựa trên chân dung khách hàng, kênh và đối thủ trong hồ sơ. "
                  "Màu phải hợp ngành và khách hàng, có mã HEX; font có tiếng Việt (Google Fonts). Quy trình chia rõ việc của người và việc của cộng sự AI trong TISA BOT. "
@@ -682,9 +777,15 @@ def dung_cau_coach(b: dict) -> tuple:
         p.append("VIỆC: Xây HỆ THỐNG TƯ VẤN VÀ CHỐT SALE (chặng 9) cho doanh nghiệp này, dựa trên chân dung khách hàng (nỗi đau, lý do chần chừ, câu hay hỏi), "
                  "giá và gói, leadpage, CRM và quảng cáo trong hồ sơ: quy trình từ lúc khách nhắn tới lúc chốt và chăm sau bán, tin nhắn mẫu viết sẵn đúng "
                  "giọng thương hiệu (ngắn như nhắn Zalo, Messenger), bộ xử lý từ chối (đắt, để suy nghĩ, hỏi chồng/vợ, so sánh chỗ khác, sợ không hợp...), "
-                 "kỹ thuật chốt, bán thêm, chăm sau bán, câu trả lời cho chatbot, chỉ số tư vấn. Đề xuất 1 đến 2 cộng sự AI (ví dụ: tư vấn trực tin nhắn, chăm sau bán)."
+                 "kỹ thuật chốt, bán thêm, chăm sau bán, câu trả lời cho chatbot, chỉ số tư vấn. Đề xuất 1 đến 2 cộng sự AI (ví dụ: tư vấn trực tin nhắn, chăm sau bán). "
+                 "QUAN TRỌNG: đọc kỹ phần THỰC TẾ TƯ VẤN HIỆN TẠI trong hồ sơ (ai trả lời, bao lâu, đoạn chat thật, từ chối hay gặp, cách báo giá, có nhắn lại không, chăm sau bán). "
+                 "chan_doan chỉ ra 3 đến 6 chỗ cụ thể học viên đang làm khiến rơi khách (trích đúng việc học viên kể, không nói chung) và sửa thành gì. "
+                 "Quy trình đủ 8 bước: trả lời nhanh, hỏi nhu cầu, tư vấn đúng nhu cầu, báo giá kèm giá trị, xử lý từ chối, chốt, nhắn lại khi khách im (theo lịch 1 giờ, 1 ngày, 3 ngày, 7 ngày), chăm sau bán. "
+                 "Tin mẫu dùng ĐÚNG tên sản phẩm, giá trong DANH MỤC SẢN PHẨM hoặc câu A3, đúng giọng học viên (xưng hô như trong đoạn chat thật nếu có). "
+                 "tu_choi phải có các câu từ chối học viên kể. ap_dung_7_ngay là 5 đến 7 việc làm ngay trong 7 ngày, có số đo (ví dụ: ghi số khách hỏi, số chốt, lý do không chốt mỗi tối)."
                  + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
-                 '{"quy_trinh": [{"buoc": "Chào và hỏi nhu cầu", "muc_tieu": "", "mau": ["tin nhắn mẫu"], "luu_y": ""}], '
+                 '{"chan_doan": [{"dang_lam": "việc học viên đang làm", "van_de": "vì sao mất khách", "sua": "sửa thành"}], "ap_dung_7_ngay": ["việc cụ thể, có số đo"], '
+                 '"quy_trinh": [{"buoc": "Chào và hỏi nhu cầu", "muc_tieu": "", "mau": ["tin nhắn mẫu"], "luu_y": ""}], '
                  '"cau_hoi_nhu_cau": ["câu hỏi khai thác nhu cầu"], '
                  '"tu_choi": [{"cau": "Đắt quá", "y_nghia": "khách thực sự lo gì", "tra_loi": "tin trả lời mẫu", "cau_chot": "câu chốt sau khi trả lời"}], '
                  '"ky_thuat_chot": [{"ten": "", "khi": "dùng khi nào", "mau": "tin mẫu"}], "ban_them": [{"khi": "", "mau": ""}], '
@@ -711,6 +812,39 @@ def dung_cau_coach(b: dict) -> tuple:
                  '{"muc_tieu": "1 đến 2 câu, có số", "buoc": [{"ten": "tên bước ngắn, dưới 10 chữ", "viec": "cách làm, tối đa 2 câu", "ai_lam": "", "khi": "ngày hoặc tuần", "ket_qua": "1 câu"}], '
                  '"kpi": ["chỉ số theo dõi, ngắn"], "rui_ro": [{"rui_ro": "", "cach_xu_ly": ""}], "viec_hom_nay": "1 việc làm ngay"}. buoc 4 đến 7 mục. '
                  "Viết NGẮN, dễ hiểu cho chủ shop không rành số liệu: mỗi ý một câu, tránh phép tính dài (cần thì để ở 1 câu cuối).")
+    elif kieu == "nd_ap":
+        # V4.07: chặng 7, Kho dạng nội dung: áp một dạng bài viết hoặc video vào đúng doanh nghiệp này.
+        p.append("DẠNG NỘI DUNG HỌC VIÊN ĐANG XEM:\n" + _cat(b.get("du_lieu"), 4000))
+        video = "LOẠI: video" in str(b.get("du_lieu") or "")
+        p.append("VIỆC: Áp DẠNG NỘI DUNG trên vào đúng doanh nghiệp này (sản phẩm, giá, chân dung và tệp khách, nỗi đau, giọng văn, kênh, tuyến nội dung trong hồ sơ). "
+                 "Viết bằng chất liệu thật của doanh nghiệp, gọi đúng tên sản phẩm, đúng nỗi đau khách; không chung chung, không bịa số liệu, cam kết hay feedback khách "
+                 "(cần bằng chứng thật thì ghi [chèn ảnh feedback thật]). Theo đúng công thức của dạng." + ((" YÊU CẦU THÊM CỦA HỌC VIÊN: " + cau) if cau else "") +
+                 "\nTrả lời DUY NHẤT một JSON:\n" +
+                 ('{"tuyen": "tuyến nội dung hợp nhất trong hồ sơ", "tep": "tệp khách nhắm tới", '
+                  '"y": [{"t": "hook 3 giây đầu hoặc tiêu đề video", "goc": "góc khai thác, dưới 12 chữ"}], '
+                  '"kich_ban": {"ten": "tên video", "do_dai": "30 đến 60 giây", "canh": [{"giay": "0 đến 3s", "hinh": "quay gì, góc máy", "loi": "lời nói", "chu": "chữ trên màn hình"}], '
+                  '"cta": "câu kêu gọi cuối video", "caption": "caption đăng kèm, có 3 đến 5 hashtag"}, '
+                  '"chuan_bi": ["đạo cụ, cảnh quay, người cần có"], "meo": ["2 đến 3 mẹo để video này hút view hơn"], "do": ["chỉ số nên xem sau khi đăng"]}. '
+                  'y đúng 5 mục, canh 4 đến 8 cảnh.' if video else
+                  '{"tuyen": "tuyến nội dung hợp nhất trong hồ sơ", "tep": "tệp khách nhắm tới", '
+                  '"y": [{"t": "tiêu đề hoặc câu mở đầu bài", "goc": "góc khai thác, dưới 12 chữ"}], '
+                  '"bai": {"tieu_de": "", "noi_dung": "bài viết hoàn chỉnh 150 đến 300 chữ, xuống dòng bằng \\n, đúng giọng văn của thương hiệu", "cta": "câu kêu gọi", "hashtag": ["3 đến 5 hashtag"]}, '
+                  '"anh": "gợi ý ảnh hoặc thiết kế đi kèm, 1 đến 2 câu", "meo": ["2 đến 3 mẹo để bài này tương tác cao hơn"], "do": ["chỉ số nên xem sau khi đăng"]}. y đúng 5 mục.'))
+    elif kieu == "nd_goi_y":
+        p.append("KHO DẠNG NỘI DUNG (mã | tên | loại | mục tiêu | độ khó | cần gì):\n" + _cat(b.get("du_lieu"), 9000))
+        p.append("VIỆC: Chọn 6 dạng trong KHO trên hợp nhất với doanh nghiệp này để bắt đầu: hợp sản phẩm, tệp khách, kênh chính, nguồn lực (một mình hay có nhân viên, "
+                 "có muốn lộ mặt không) và mục tiêu bán hàng trong hồ sơ. Phối đủ 3 mục tiêu (thu hút, niềm tin, chốt), ưu tiên dạng dễ làm cho người mới. "
+                 "Nếu hồ sơ có phân tích đối thủ thì ưu tiên dạng đang hút trong ngành." + ((" Lưu ý thêm của học viên: " + cau) if cau else "") +
+                 '\nTrả lời DUY NHẤT một JSON: {"ds": [{"id": "mã đúng trong kho", "ly_do": "1 câu vì sao hợp với doanh nghiệp này"}], "loi_khuyen": "1 đến 2 câu"}')
+    elif kieu == "nd_ke_hoach":
+        p.append("DẠNG NỘI DUNG ĐÃ CHỌN VÀ CON SỐ TỪ PHỄU:\n" + _cat(b.get("du_lieu"), 8000))
+        p.append("VIỆC: Lập KẾ HOẠCH NỘI DUNG 4 TUẦN cho doanh nghiệp này: ghép các DẠNG ĐÃ CHỌN với các TUYẾN NỘI DUNG và tệp khách trong hồ sơ, đúng số bài và video "
+                 "mỗi tuần ở trên, đúng tỷ lệ mục tiêu (thu hút, niềm tin, chốt), rải đều các ngày, đăng lên đúng kênh chính và kênh phụ. Mỗi mục có tiêu đề hoặc hook cụ thể "
+                 "cho đúng sản phẩm, không trùng nhau. Tuần sau có chủ đề nối tiếp tuần trước, tuần 4 dồn chốt đơn hơn." + ((" YÊU CẦU THÊM CỦA HỌC VIÊN: " + cau) if cau else "") +
+                 "\nTrả lời DUY NHẤT một JSON:\n"
+                 '{"tuan": [{"tuan": 1, "chu_de": "chủ đề tuần, dưới 12 chữ", "muc": [{"thu": "T2", "kenh": "TikTok", "loai": "video hoặc bai", "dang": "mã dạng đã chọn", '
+                 '"tuyen": "tên tuyến", "muc_tieu": "thu_hut|niem_tin|chot", "t": "tiêu đề hoặc hook cụ thể"}]}], "ghi_chu": "1 đến 2 câu: cách làm theo kế hoạch này cho đều"}. '
+                 "Đủ 4 tuần, mỗi tuần tối đa 12 mục (nhiều hơn thì gom bài đăng nhiều kênh vào một mục và ghi các kênh cách nhau dấu phẩy).")
     elif kieu == "goi_y_cau":
         # V3.97: học viên chưa có ý tưởng cho một câu hỏi: đưa vài phương án để chọn, rồi sửa lại theo ý mình.
         p.append(_cat(b.get("du_lieu"), 3000))
@@ -767,6 +901,15 @@ def dung_cau_coach(b: dict) -> tuple:
         p.append("VIỆC: Nhận xét BẢNG TÀI CHÍNH của học viên, gạch đầu dòng, ngắn: (1) mục tiêu có thực tế so với hiện tại không; "
                  "(2) chi phí nào có thể đang thiếu hoặc vô lý; (3) 3 cách cụ thể để đạt mục tiêu dễ hơn (tăng giá, tăng giá trị đơn, bán thêm, "
                  "giảm chi phí...) kèm con số tính lại; (4) con số học viên nên cam kết mỗi ngày." + ((" Lưu ý thêm: " + cau) if cau else ""))
+    elif kieu.startswith("qc_"):  # V4.08: chặng 11, 12
+        import tisa_coach_qc as QC
+        p.append(QC.cau_lenh(kieu, b, cau))
+    elif kieu.startswith("lp_"):  # V4.06: bộ trang chặng 8
+        import tisa_coach_trang as LP
+        p.append(LP.cau_lenh(kieu, b, cau))
+    elif kieu == "cs_chang":  # V4.06: cộng sự từ bài làm của chặng
+        import tisa_coach_cs as CS
+        p.append(CS.cau_lenh(b, cau))
     else:
         p.append("HỌC VIÊN HỎI: " + (cau or "Bước tiếp theo em nên làm gì?"))
     return kieu, "\n\n".join(p)
@@ -807,6 +950,16 @@ def _sach(x: Any, sau: int = 0) -> Any:
 
 def chuan_ket_qua(kieu: str, j: dict) -> dict:
     j = _sach(j) or {}
+    if kieu == "nd_goi_y":
+        j["ds"] = [x for x in (j.get("ds") or []) if isinstance(x, dict) and re.match(r"^[a-z0-9_]{2,30}$", str(x.get("id") or ""))][:8]
+    if kieu == "nd_ke_hoach":
+        tu = [t for t in (j.get("tuan") or []) if isinstance(t, dict)][:4]
+        for t in tu:
+            t["muc"] = [m for m in (t.get("muc") or []) if isinstance(m, dict) and str(m.get("t") or "").strip()]
+            for m in t["muc"]:
+                if m.get("muc_tieu") not in ("thu_hut", "niem_tin", "chot"):
+                    m["muc_tieu"] = "thu_hut"
+        j["tuan"] = tu
     if kieu == "kenh":
         g = j.get("gia_dinh") if isinstance(j.get("gia_dinh"), dict) else {}
         for k, lo, hi in (("view_don", 50, 100000), ("view_video", 50, 5000000), ("so_kenh", 1, 8), ("cpa", 1000, 50000000), ("pt0", 0, 100)):
@@ -822,6 +975,10 @@ def chuan_ket_qua(kieu: str, j: dict) -> dict:
         except (TypeError, ValueError):
             tn["diem"] = None
         j["tiem_nang"] = tn
+    if kieu == "th_lam":
+        j["phuong_an"] = [x for x in (j.get("phuong_an") if isinstance(j.get("phuong_an"), list) else []) if isinstance(x, dict)][:5]
+    if kieu == "th_goi_y":
+        j["goi_y"] = [x for x in (j.get("goi_y") if isinstance(j.get("goi_y"), list) else []) if isinstance(x, dict)][:6]
     return j
 
 
@@ -2334,10 +2491,11 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
     # ---------- chặng 7, 8: dùng nền "Quản lý web" có sẵn của TISA BOT (tisa_web + tisa_web_mau) ----------
     # Leadpage AI dựng được phát ở /tisa-web/trang/<slug>/ và gom khách qua /tisa-web/thu/<khoa> của chính TISA BOT học viên,
     # nên trang và danh sách khách hiện luôn trong mục Quản lý web; sau khóa học, học viên tiếp tục dùng đúng chỗ đó.
-    _GUI_FORM = ('<script>(function(){var U="/tisa-web/thu/%s";document.addEventListener("submit",function(e){var f=e.target;e.preventDefault();'
+    _GUI_FORM = ('<script>(function(){var U="/tisa-web/thu/%s",R=%s;document.addEventListener("submit",function(e){var f=e.target;e.preventDefault();'
                  'var d={};f.querySelectorAll("input,select,textarea").forEach(function(i,n){if(/^(submit|button|hidden)$/.test(i.type))return;'
                  'var k=i.name||i.id||i.getAttribute("placeholder")||("o"+n);d[k]=i.value;});d._gotcha="";'
                  'fetch(U,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)}).then(function(r){'
+                 'if(r.ok&&R){location.href=R;return;}'
                  'f.innerHTML=r.ok?\'<p style="padding:16px;font-weight:700">Cảm ơn anh/chị! Bên em sẽ liên hệ sớm.</p>\':\'<p style="padding:16px">Chưa gửi được, anh/chị thử lại giúp em.</p>\';});},true);})();</script>')
 
     def cong_khai(request: Request) -> str:
@@ -2369,6 +2527,10 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         except Exception as e:  # noqa: BLE001
             return loi("Máy này chưa có phần Quản lý web (%s)." % type(e).__name__, 500)
         html = re.sub(r"<script[\s\S]*?</script>", "", html, flags=re.I)
+        # V4.06: bộ trang chặng 8, khách gửi form xong chuyển sang trang kế tiếp (chỉ trang của chính Quản lý web)
+        sau = str(b.get("sau") or "")
+        sau = sau if re.match(r"^/tisa-web/trang/[\w-]{1,80}/$", sau) else ""
+        loai_t = re.sub(r"\s+", " ", str(b.get("loai") or "")).strip()[:60]
 
         def lam():
             with W._KHOA:
@@ -2376,11 +2538,12 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 w = W._tim(ds, b.get("webid")) if b.get("webid") else None
                 if w is None:
                     w = {"id": "web_" + secrets.token_hex(5), "tao": W._bay_gio(), "khoa": secrets.token_urlsafe(18),
-                         "slug": W._khong_dau(ten), "lich_su": [], "nen_tang": "TISA BOT", "ghi_chu": "Leadpage từ Coach 1:1 (chặng 8)"}
+                         "slug": W._khong_dau(ten), "lich_su": [], "nen_tang": "TISA BOT",
+                         "ghi_chu": "Coach 1:1 chặng Leadpage" + ((" · " + loai_t) if loai_t else "")}
                     ds.append(w)
                     W._luu_ds(ds)
                 khoa = w["khoa"]
-            trang_html_ = re.sub(r"</body>", (_GUI_FORM % khoa) + "</body>", html, count=1, flags=re.I) if re.search(r"</body>", html, re.I) else html + (_GUI_FORM % khoa)
+            trang_html_ = re.sub(r"</body>", (_GUI_FORM % (khoa, json.dumps(sau))) + "</body>", html, count=1, flags=re.I) if re.search(r"</body>", html, re.I) else html + (_GUI_FORM % (khoa, json.dumps(sau)))
             with M._KHOA:
                 d = M._mac_dinh(M._doc())
                 t = next((x for x in d["trang"] if x.get("id") == b.get("trang_id")), None) if b.get("trang_id") else None
@@ -2409,6 +2572,23 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 ww.update(ten=ten, link=(goc + duong) if goc else duong, thu_muc="", cap_nhat=W._bay_gio())
                 W._luu_ds(ds)
         return tra({"ok": True, "webid": w["id"], "trang_id": t["id"], "slug": t["slug"], "duong": duong, "url": (goc + duong) if goc else ""})
+
+    @app.get("/tisa-coach/api/web/dem")
+    async def _web_dem(request: Request):
+        """V4.06: số khách để lại thông tin của từng trang trong bộ trang (đếm dòng tệp khach-<id>.jsonl)."""
+        if not chu(request):
+            return loi("Chỉ chủ máy xem được.", 403)
+        ids = [re.sub(r"[^\w]", "", x)[:40] for x in request.query_params.get("ids", "").split(",")][:20]
+        dem = {}
+        try:
+            import tisa_web as W
+            for wid in ids:
+                p = W.KHO / ("khach-%s.jsonl" % wid)
+                if wid:
+                    dem[wid] = sum(1 for d in p.read_text(encoding="utf-8").splitlines() if d.strip()) if p.is_file() else 0
+        except Exception:  # noqa: BLE001
+            pass
+        return tra({"ok": True, "dem": dem})
 
     @app.get("/tisa-coach/api/web/khach")
     async def _web_khach(request: Request):
@@ -2449,6 +2629,99 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 "Xưng là Trợ lý, gọi học viên là anh/chị.\n\nHỒ SƠ VÀ BÀI LÀM CỦA HỌC VIÊN:\n" + _cat(b.get("ho_so"), 24000))
         _GOI_GIONG[ma] = ("Trợ lý Coach 1:1", khoi, time.time())
         return tra({"ok": True, "ma": ma})
+
+    # ---- V3.99 chặng 6: đọc ảnh tài sản thương hiệu học viên tải lên, vẽ thử logo bằng gói ChatGPT (nếu máy đã kết nối)
+    def _luu_anh_tam(d: str, anh: list) -> tuple:
+        duong, nhan = [], []
+        for i, t in enumerate(anh):
+            try:
+                raw = base64.b64decode(re.sub(r"^data:image/[a-z+]+;base64,", "", str(t.get("b64") or "")), validate=False)
+            except Exception:  # noqa: BLE001
+                raw = b""
+            if not raw:
+                continue
+            fp = os.path.join(d, "anh%02d.jpg" % (i + 1))
+            with open(fp, "wb") as f:
+                f.write(raw)
+            duong.append(fp)
+            nhan.append("Ảnh %d: %s" % (len(duong), _cat(t.get("loai"), 60) or "ảnh"))
+        return duong, nhan
+
+    @app.post("/tisa-coach/api/th/doc-anh")
+    async def _th_doc_anh(request: Request):
+        if not nguoi(request)["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        if not da_kich_hoat():
+            return loi("Coach 1:1 chưa kích hoạt.", 403)
+        if _xem_anh is None:
+            return loi("Máy này chưa đọc được ảnh. Ghi tay vào ô thông tin đã có giúp em.", 503)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        anh = [t for t in (b.get("anh") or []) if isinstance(t, dict)][:10]
+        if not anh:
+            return loi("Chưa có ảnh nào để đọc.")
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            duong, nhan = _luu_anh_tam(d, anh)
+            if not duong:
+                return loi("Ảnh hỏng, tải lại giúp em.")
+            try:
+                kq = await _xem_anh(duong, "Đây là tài sản thương hiệu học viên đang có, theo thứ tự: " + "; ".join(nhan) + ". "
+                                    "Với từng ảnh: logo thì tả biểu tượng, kiểu chữ, chữ viết trong logo, các màu (ước mã HEX); người hoặc nhân vật đại diện "
+                                    "thì tả giới tính, độ tuổi ước chừng, phong thái, trang phục, kiểu ảnh; ảnh sản phẩm, không gian, ấn phẩm cũ thì tả màu chủ đạo "
+                                    "(mã HEX), kiểu font, phong cách thiết kế và chụp ảnh, chữ viết trên ảnh. Cuối cùng viết mục TỔNG HỢP: bảng màu đang dùng (HEX), "
+                                    "phong cách chung, điều nên giữ khi làm bộ nhận diện. Viết tiếng Việt, gọn, không đoán điều ảnh không cho thấy.")
+            except Exception as e:  # noqa: BLE001
+                kq = {"ok": False, "errors": [type(e).__name__]}
+        if not kq.get("ok"):
+            return loi(("AI chưa xem được ảnh: " + "; ".join(kq.get("errors") or []))[:300], 502)
+        return tra({"ok": True, "mo_ta": _cat(kq.get("text"), 6000)})
+
+    def _ve_san_sang() -> bool:
+        try:
+            import image_gen
+            return bool(image_gen._image_account_order())
+        except Exception:  # noqa: BLE001
+            return False
+
+    @app.get("/tisa-coach/api/th/ve-san-sang")
+    async def _th_ve_san_sang(request: Request):
+        if not nguoi(request)["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        return tra({"ok": True, "san_sang": await asyncio.to_thread(_ve_san_sang)})
+
+    @app.post("/tisa-coach/api/th/ve-anh")
+    async def _th_ve_anh(request: Request):
+        if not nguoi(request)["loai"]:
+            return loi("Cần đăng nhập.", 401)
+        if not da_kich_hoat():
+            return loi("Coach 1:1 chưa kích hoạt.", 403)
+        try:
+            b = await doc_json(request)
+        except ValueError as e:
+            return loi(str(e))
+        prompt = _cat(b.get("prompt"), 2500)
+        if not prompt:
+            return loi("Thiếu mô tả để vẽ.")
+        if not await asyncio.to_thread(_ve_san_sang):
+            return loi("Máy chưa kết nối ChatGPT nên chưa vẽ thử được. Chủ máy vào trang Model đăng nhập ChatGPT rồi thử lại.", 503)
+        import image_gen
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                kq = await image_gen.generate_chatgpt(prompt, aspect_ratio="square", quality="medium", vault_root=d, timeout_s=240.0)
+            except Exception as e:  # noqa: BLE001
+                kq = {"ok": False, "error": type(e).__name__}
+            if not kq.get("ok"):
+                return loi("Chưa vẽ được: " + _cat(kq.get("error"), 300), 502)
+            try:
+                with open(kq["abs_path"], "rb") as f:
+                    raw = f.read()
+            except OSError as e:
+                return loi("Vẽ xong nhưng chưa đọc được ảnh: %s" % e, 502)
+        return tra({"ok": True, "anh": "data:image/png;base64," + base64.b64encode(raw).decode("ascii")})
 
     @app.post("/tisa-coach/api/hoi")
     async def _hoi(request: Request):
@@ -2493,7 +2766,38 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             html = re.sub(r"<script[\s\S]*?</script>", "", m.group(0), flags=re.I)  # trang xem trước không chạy script
             d["html"] = html[:80000]
             d.pop("tra_loi", None)
-        elif kieu in ("chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "crm", "quang_cao", "tuan", "tom_tat_coach", "tu_van", "the_ai", "giai_phap", "trien_khai", "goi_y_bai", "goi_y_nc", "goi_y_tk", "goi_y_cau"):
+        elif kieu in ("lp_html", "lp_sua"):  # V4.06: bộ trang chặng 8
+            import tisa_coach_trang as LP
+            html = LP.tach_html(tl)
+            if not html:
+                return loi("AI chưa viết ra trang HTML đúng dạng. Bấm làm lại giúp em.", 502)
+            d["html"] = html
+            d.pop("tra_loi", None)
+        elif kieu == "cs_chang":  # V4.06: cộng sự từ chặng
+            import tisa_coach_cs as CS
+            j = tach_json(tl)
+            if j is None:
+                return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)
+            d["ket_qua"] = CS.chuan(j, b)
+            if not d["ket_qua"]["cong_su"]:
+                return loi("AI chưa soạn được cộng sự đủ chi tiết. Bấm làm lại giúp em.", 502)
+            d.pop("tra_loi", None)
+        elif kieu.startswith("qc_"):  # V4.08: chặng 11, 12
+            import tisa_coach_qc as QC
+            j = tach_json(tl)
+            if j is None:
+                return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)
+            d["ket_qua"] = QC.chuan(kieu, j)
+            d.pop("tra_loi", None)
+        elif kieu in ("lp_goi_y", "lp_ke_hoach"):
+            import tisa_coach_trang as LP
+            j = tach_json(tl)
+            if j is None:
+                return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)
+            d["ket_qua"] = LP.chuan(kieu, chuan_ket_qua(kieu, j))
+            d.pop("tra_loi", None)
+        elif kieu in ("chan_dung", "doi_thu", "kenh", "thuong_hieu", "leadpage", "crm", "quang_cao", "tuan", "tom_tat_coach", "tu_van", "the_ai", "giai_phap", "trien_khai", "goi_y_bai", "goi_y_nc", "goi_y_tk", "goi_y_cau",
+                      "th_goi_y", "th_lam", "th_cong_su", "nd_ap", "nd_goi_y", "nd_ke_hoach"):
             j = tach_json(tl)
             if j is None:
                 return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)

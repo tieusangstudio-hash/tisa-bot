@@ -13,6 +13,12 @@ Thay luồng của zalo_login (giữ nguyên status/cancel và cách lưu kết 
   %LOCALAPPDATA%/npm-cache dùng chung cả máy, nên chỉ máy nào từng cài gói cũ mới dính. Gặp lỗi đó thì tự chạy lại với
   --prefer-online (npm tải lại danh sách và ghi đè cache cũ), vẫn lỗi thì thêm registry chính thức (máy đặt nguồn npm
   riêng chưa có bản mới). Mọi lỗi khác đổi sang câu tiếng Việt kèm cách sửa (`loi_de_hieu`), không dán nguyên log npm.
+- Bấm hiện mã rồi chờ mãi không ra QR (chủ báo 03/12/2026, nhiều máy Windows): trước đây chỉ canh giờ SAU khi có mã, nên
+  npm cài chậm (lần đầu, diệt virus quét từng file) hay máy chủ Zalo không trả lời (zca-js gọi id.zalo.me không có giới
+  hạn thời gian, lỗi giữa chừng bị nuốt ở chế độ --json) thì màn hình đứng "đang tạo mã" tới 10 phút. Nay chia 2 bước có
+  giới hạn riêng: tải bộ đăng nhập (`--version`, tối đa CHUAN_BI_TOI_DA) rồi lấy mã (mỗi lượt QR_DAU, thử LAY_QR_THU
+  lần), bước nào hỏng báo đúng câu của bước đó; status kèm `buoc` + `cho` để màn hình hiện đang làm gì, chờ bao lâu.
+  Windows gọi thẳng node + npx-cli.js, bỏ lớp `cmd.exe /c npx.cmd`.
 """
 import os
 import re
@@ -32,6 +38,9 @@ from config import STATE_DIR
 QR_SONG = 95          # mã QR Zalo sống 100 giây: làm mới trước đó một chút
 TONG = 600            # cả phiên đăng nhập tối đa 10 phút
 LAM_MOI_TOI_DA = 8
+CHUAN_BI_TOI_DA = 300   # bước tải bộ đăng nhập: lần đầu ~20 MB, Windows có diệt virus quét từng file
+QR_DAU = 60             # từ lúc chạy bộ đăng nhập tới lúc máy chủ Zalo trả mã QR
+LAY_QR_THU = 2          # số lần thử lấy mã QR trước khi báo lỗi
 REGISTRY_CHINH = "https://registry.npmjs.org/"
 
 # Các lần chạy lại khi npm báo không có phiên bản (ETARGET), theo thứ tự. Đều cùng cache npm của máy để bản cài ở
@@ -153,7 +162,35 @@ def _tat(proc):
         pass
 
 
-def _chay(sess):
+def _npx_goc():
+    """Lệnh gọi npx, chưa kèm tham số. None khi máy không có Node.js.
+
+    Windows: gọi thẳng `node.exe <thư mục node>/node_modules/npm/bin/npx-cli.js` (đúng việc npx.cmd làm) thay vì
+    `cmd.exe /c npx.cmd`. Bỏ lớp cmd.exe thì không còn rủi ro trích dẫn đường dẫn có dấu cách, có dấu tiếng Việt, và
+    kill_tree hạ được node trực tiếp. Máy dùng bộ quản lý Node kiểu Volta (node.exe là shim, không có npm cạnh bên)
+    thì quay về npx.cmd qua cmd.exe như cũ."""
+    if os.name == "nt":
+        node = shutil.which("node")
+        if node:
+            cli = os.path.join(os.path.dirname(os.path.realpath(node)), "node_modules", "npm", "bin", "npx-cli.js")
+            if os.path.isfile(cli):
+                return [node, cli]
+        npx = shutil.which("npx.cmd") or shutil.which("npx")
+        if not npx:
+            return None
+        return ["cmd.exe", "/d", "/c", npx] if npx.lower().endswith((".cmd", ".bat")) else [npx]
+    npx = shutil.which("npx")
+    return [npx] if npx else None
+
+
+def _lenh(sess, *cuoi):
+    goc = _npx_goc()
+    if not goc:
+        return None
+    return goc + ["-y", "--prefer-online" if sess.get("online") else "--prefer-offline", zl._CLI_PACKAGE] + list(cuoi)
+
+
+def _chay(sess, argv):
     kwargs = {}
     if os.name == "nt":
         kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -161,7 +198,7 @@ def _chay(sess):
         # Nhóm tiến trình riêng để winproc.kill_tree (killpg) hạ cả node cháu mà npx sinh ra. Thiếu cờ này killpg trượt,
         # chỉ npx bị giết, còn `tisa-zalo login` mồ côi chạy tiếp sau mỗi lần làm mới mã QR.
         kwargs["start_new_session"] = True
-    proc = subprocess.Popen(sess["argv"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
                             text=True, encoding="utf-8", errors="replace", env=sess["env"], **kwargs)
     sess["proc"] = proc
     sess["qr_luc"] = 0.0
@@ -179,14 +216,92 @@ def _chay(sess):
     return proc, nhat_ky, t
 
 
+def _loi_khong_chay(e):
+    return localefmt.chu(f"Không chạy được Node.js (npx) trên máy này: {e}. Cài lại Node.js bản LTS tại nodejs.org rồi "
+                         "khởi động lại TISA BOT.",
+                         f"Could not run Node.js (npx) on this computer: {e}. Reinstall the Node.js LTS version from "
+                         "nodejs.org and restart TISA BOT.")
+
+
+def _chuan_bi(sess) -> bool:
+    """Bước 1: tải và cài bộ đăng nhập Zalo (lần đầu khoảng 20 MB qua npm), chạy thử `--version`. True khi sẵn sàng.
+
+    Tách khỏi bước lấy mã QR để mỗi bước có giới hạn thời gian và câu báo lỗi riêng. Trước đây cả hai chung một tiến
+    trình: npm cài chậm (lần đầu, diệt virus quét từng file) hay máy chủ Zalo không trả lời thì màn hình cùng một câu
+    "đang tạo mã" tới 10 phút mới báo "Mã QR hết hạn"."""
+    while True:
+        argv = _lenh(sess, "--version")
+        if not argv:
+            sess["loi_cuoi"] = localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
+                                             "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")
+            return False
+        sess.update(buoc="tai", buoc_luc=time.time())
+        try:
+            proc, nhat_ky, doc = _chay(sess, argv)
+        except OSError as e:
+            sess["loi_cuoi"] = _loi_khong_chay(e)
+            return False
+        bat_dau = time.time()
+        while proc.poll() is None:
+            if sess.get("state") in ("done", "error"):
+                _tat(proc)
+                return False
+            if time.time() - bat_dau > CHUAN_BI_TOI_DA:
+                _tat(proc)
+                doc.join(3)
+                cuoi = _dong_cuoi("".join(nhat_ky))
+                print("[tisa_zalo_qr] tải bộ đăng nhập quá %d giây: %s" % (CHUAN_BI_TOI_DA, "".join(nhat_ky).strip()[-600:]),
+                      file=sys.stderr)
+                sess["loi_cuoi"] = localefmt.chu(
+                    "Tải bộ đăng nhập Zalo quá %d phút chưa xong. Thường do mạng chậm hoặc chặn registry.npmjs.org, "
+                    "codeload.github.com, hoặc phần mềm diệt virus (kể cả Windows Defender) đang quét từng file npm tải về. "
+                    "Kiểm tra mạng, tạm tắt VPN/proxy, thêm thư mục npm-cache vào danh sách loại trừ của diệt virus rồi bấm "
+                    "thử lại; lần sau phần đã tải được giữ lại nên nhanh hơn." % (CHUAN_BI_TOI_DA // 60),
+                    "Downloading the Zalo sign-in tool took more than %d minutes. Usually the network is slow or blocks "
+                    "registry.npmjs.org or codeload.github.com, or an antivirus (Windows Defender included) scans every file "
+                    "npm downloads. Check the network, turn off VPN/proxy, exclude the npm-cache folder in the antivirus and "
+                    "try again; what was already downloaded is kept, so the next try is faster." % (CHUAN_BI_TOI_DA // 60)) \
+                    + (" (%s)" % cuoi if cuoi else "")
+                return False
+            time.sleep(0.5)
+        doc.join(3)
+        sess["nhat_ky"] = "".join(nhat_ky)
+        if proc.returncode == 0:
+            return True
+        print("[tisa_zalo_qr] tải bộ đăng nhập lỗi (thoát %s): %s" % (proc.returncode, sess["nhat_ky"].strip()[-600:]),
+              file=sys.stderr)
+        if _thu_lai_npm(sess):
+            continue
+        sess["loi_cuoi"] = loi_de_hieu(sess["nhat_ky"])
+        return False
+
+
+def _loi_zalo(chi_tiet=""):
+    return localefmt.chu(
+        "Đã tải xong bộ đăng nhập nhưng không lấy được mã QR từ máy chủ Zalo (đã thử %d lần). Thường do mạng hoặc tường "
+        "lửa chặn id.zalo.me, VPN/proxy, hoặc phần mềm diệt virus soi HTTPS. Mở thử https://id.zalo.me trên trình duyệt "
+        "của máy này, tạm tắt VPN/diệt virus rồi bấm thử lại." % LAY_QR_THU,
+        "The Zalo sign-in tool is ready but could not get a QR code from the Zalo server (tried %d times). Usually the "
+        "network or a firewall blocks id.zalo.me, a VPN/proxy is in the way, or an antivirus inspects HTTPS. Open "
+        "https://id.zalo.me in a browser on this computer, pause the VPN/antivirus and try again." % LAY_QR_THU) \
+        + (" (%s)" % chi_tiet[:200] if chi_tiet else "")
+
+
 def _mot_luot(sess):
-    """Một lần chạy bộ đăng nhập. Trả "xong" | "loi" | "lam_moi"."""
+    """Một lần chạy bộ đăng nhập. Trả "xong" | "loi" | "lam_moi" | "khong_qr" (chưa ra mã QR: Zalo báo lỗi hoặc quá
+    QR_DAU giây không trả lời)."""
     import json
+    argv = _lenh(sess, "login", "--json")
+    if not argv:
+        sess["loi_cuoi"] = localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
+                                         "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")
+        return "loi"
+    sess.update(buoc="qr", buoc_luc=time.time(), het_gio_qr=False)
     try:
-        proc, nhat_ky, doc = _chay(sess)
+        proc, nhat_ky, doc = _chay(sess, argv)
     except OSError as e:
         sess["nhat_ky"] = ""
-        sess["loi_cuoi"] = localefmt.chu(f"Không chạy được npx: {e}", f"Could not run npx: {e}")
+        sess["loi_cuoi"] = _loi_khong_chay(e)
         return "loi"
     ket, co_qr = "", False
     try:
@@ -215,7 +330,9 @@ def _mot_luot(sess):
                 break
             if ev in zl._ERROR_EVENTS:
                 sess["loi_cuoi"] = str(obj.get("message") or obj.get("error") or "")
-                ket = "lam_moi"
+                # Lỗi sau khi đã hiện mã (từ chối trên điện thoại, mã chết): làm mới mã. Lỗi trước khi có mã: máy chủ
+                # Zalo không cấp mã, chạy lại mãi cũng vậy.
+                ket = "lam_moi" if co_qr else "khong_qr"
                 break
     except Exception as e:  # noqa: BLE001
         sess["loi_cuoi"] = "%s: %s" % (type(e).__name__, e)
@@ -230,6 +347,14 @@ def _mot_luot(sess):
     _tat(proc)
     if sess.get("state") in ("done", "error"):
         return "loi"
+    if sess.get("het_gio_qr") and not co_qr:
+        doc.join(3)
+        sess["nhat_ky"] = "".join(nhat_ky)
+        print("[tisa_zalo_qr] quá %d giây chưa có mã QR: %s" % (QR_DAU, sess["nhat_ky"].strip()[-600:]), file=sys.stderr)
+        sess["loi_cuoi"] = _dong_cuoi(sess["nhat_ky"])
+        return "khong_qr"
+    if ket == "khong_qr":
+        return ket
     if not co_qr and not ket:
         # Chưa từng ra mã QR mà đã thoát: lỗi thật (thiếu mạng, không tải được gói), không làm mới.
         doc.join(3)     # đọc nốt stderr: npm in mã lỗi rồi mới thoát, luồng đọc có thể chưa kịp
@@ -249,11 +374,8 @@ def _thu_lai_npm(sess) -> bool:
     if n >= len(_THU_LAI_NPM):
         return False
     cach = _THU_LAI_NPM[n]
-    argv = zl._npx_argv(online=cach["online"])
-    if not argv:
-        return False
     sess["thu_lai_npm"] = n + 1
-    sess["argv"] = argv
+    sess["online"] = cach["online"]
     sess["env"].update(cach["env"])
     sess["loi_cuoi"] = ""
     print(f"[tisa_zalo_qr] npm báo không có phiên bản (cache npm cũ?), chạy lại lần {n + 1}: --prefer-online"
@@ -261,51 +383,71 @@ def _thu_lai_npm(sess) -> bool:
     return True
 
 
+def _bao_loi(sess, loi):
+    if sess.get("state") not in ("done", "error"):
+        sess.update(state="error", error=loi)
+
+
 def _dieu_phoi(sid):
     sess = zl._sessions.get(sid)
     if not sess:
         return
-    lan = 0
+    if not _chuan_bi(sess):
+        _bao_loi(sess, sess.get("loi_cuoi") or loi_de_hieu(sess.get("nhat_ky", "")))
+        return
+    lan, khong_qr = 0, 0
     while True:
         kq = _mot_luot(sess)
         if kq == "xong" or sess.get("state") in ("done", "error"):
             return
+        if kq == "khong_qr":
+            khong_qr += 1
+            if khong_qr >= LAY_QR_THU:
+                _bao_loi(sess, _loi_zalo(sess.get("loi_cuoi", "")))
+                return
+            time.sleep(2)
+            continue
         if kq == "loi" and _thu_lai_npm(sess):
             continue
         lan += 1
         het_gio = time.time() - sess["bat_dau"] > TONG
         if kq == "loi" or het_gio or lan > LAM_MOI_TOI_DA:
-            if sess.get("state") not in ("done", "error"):
-                if het_gio or lan > LAM_MOI_TOI_DA:
-                    loi = localefmt.chu("Mã QR hết hạn, bấm thử lại", "The QR code expired, press try again")
-                else:
-                    loi = sess.get("loi_cuoi") or loi_de_hieu(sess.get("nhat_ky", ""))
-                sess.update(state="error", error=loi)
+            if het_gio or lan > LAM_MOI_TOI_DA:
+                _bao_loi(sess, localefmt.chu("Mã QR hết hạn, bấm thử lại", "The QR code expired, press try again"))
+            else:
+                _bao_loi(sess, sess.get("loi_cuoi") or loi_de_hieu(sess.get("nhat_ky", "")))
             return
         sess["lam_moi"] = lan        # giữ mã cũ trên màn hình tới khi mã mới về
         time.sleep(1)
 
 
 def _canh(sid):
-    """Mã QR đứng quá lâu (chết hoặc bị từ chối trên điện thoại): tắt lượt hiện tại để _dieu_phoi tạo mã mới."""
+    """Canh giờ: mã QR đứng quá lâu (chết hoặc bị từ chối trên điện thoại) thì tắt lượt hiện tại để _dieu_phoi tạo mã
+    mới; lượt đang chạy quá QR_DAU giây mà chưa ra mã thì tắt để _dieu_phoi thử lại hoặc báo lỗi."""
     while True:
-        time.sleep(3)
+        time.sleep(2)
         sess = zl._sessions.get(sid)
         if not sess or sess.get("state") in ("done", "error"):
             return
-        if sess.get("state") == "qr" and sess.get("qr_luc") and time.time() - sess["qr_luc"] > QR_SONG:
+        bay_gio = time.time()
+        if sess.get("state") == "qr" and sess.get("qr_luc") and bay_gio - sess["qr_luc"] > QR_SONG:
             sess["qr_luc"] = 0.0
             sess["loi_cuoi"] = ""
+            sess["buoc_luc"] = bay_gio
             _tat(sess.get("proc"))
-        if time.time() - sess["bat_dau"] > TONG + 30:
+        elif sess.get("buoc") == "qr" and not sess.get("qr_luc") and sess.get("buoc_luc") \
+                and bay_gio - sess["buoc_luc"] > QR_DAU:
+            sess["buoc_luc"] = 0.0
+            sess["het_gio_qr"] = True
+            _tat(sess.get("proc"))
+        if bay_gio - sess["bat_dau"] > TONG + CHUAN_BI_TOI_DA + 30:
             _tat(sess.get("proc"))
             return
 
 
 def start(label=None):
     zl._sweep()
-    argv = zl._npx_argv()
-    if not argv:
+    if not _npx_goc():
         return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
                                                     "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")}
     sid = uuid.uuid4().hex[:10]
@@ -316,7 +458,8 @@ def start(label=None):
     env["HOME"] = home
     env["USERPROFILE"] = home
     sess = {"state": "starting", "qr": "", "label": (label or "").strip(), "conn_id": "", "error": "", "proc": None,
-            "home": home, "ts": time.time(), "bat_dau": time.time(), "argv": argv, "env": env}
+            "home": home, "ts": time.time(), "bat_dau": time.time(), "env": env, "online": False,
+            "buoc": "tai", "buoc_luc": time.time()}
     zl._sessions[sid] = sess
     try:
         threading.Thread(target=_dieu_phoi, args=(sid,), daemon=True).start()
@@ -326,7 +469,26 @@ def start(label=None):
     return {"ok": True, "sid": sid}
 
 
+_status_goc = zl.status
+
+
+def status(sid):
+    """Như zalo_login.status, kèm `buoc` (đang làm gì, câu cho người dùng) và `cho` (đã chờ bao nhiêu giây) khi chưa có
+    mã QR, để màn hình không đứng một câu suốt mấy phút."""
+    kq = _status_goc(sid)
+    sess = zl._sessions.get(sid)
+    if sess and kq.get("state") == "starting":
+        kq["cho"] = int(time.time() - sess.get("bat_dau", time.time()))
+        if sess.get("buoc") == "qr":
+            kq["buoc"] = localefmt.chu("Đang lấy mã QR từ máy chủ Zalo...", "Getting the QR code from the Zalo server...")
+        else:
+            kq["buoc"] = localefmt.chu("Đang tải bộ đăng nhập Zalo. Lần đầu trên máy này có thể mất 1 đến 3 phút.",
+                                       "Downloading the Zalo sign-in tool. The first time on this computer can take 1 to 3 minutes.")
+    return kq
+
+
 def gan():
-    """Thay start của zalo_login (main.py gọi zalo_login.start qua tên module nên thay là ăn ngay)."""
+    """Thay start/status của zalo_login (main.py gọi qua tên module nên thay là ăn ngay)."""
     zl.start = start
-    zl._SESS_TTL = max(getattr(zl, "_SESS_TTL", 900), TONG + 300)
+    zl.status = status
+    zl._SESS_TTL = max(getattr(zl, "_SESS_TTL", 900), TONG + CHUAN_BI_TOI_DA + 300)

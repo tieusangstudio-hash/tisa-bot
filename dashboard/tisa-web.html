@@ -388,7 +388,15 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     $("baoCk").hidden = !!CK || !DS.length;
     ve();
     if (dangMo) { var w = DS.find(function (x) { return x.id === dangMo; }); if (w) veNgan(w); }
+    moTheoHash();
   }
+  // V4.06: Coach 1:1 mở thẳng một web: /tisa-web/#web=<id>
+  function moTheoHash() {
+    var m = /[#&]web=([\w-]+)/.exec(location.hash || ""); if (!m) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (DS.some(function (x) { return x.id === m[1]; })) moNgan(m[1], "khach");
+  }
+  window.addEventListener("hashchange", function () { if (DS.length) moTheoHash(); });
   function ve() {
     var tot = 0, loi = 0, khach = 0;
     DS.forEach(function (w) { var t = trangThai(w); if (t.nhom === "tot") tot++; if (t.nhom === "loi") loi++; khach += w.so_khach || 0; });

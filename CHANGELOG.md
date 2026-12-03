@@ -6,6 +6,21 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.57] - 2026-12-03
+### Thêm mới
+- **Bộ TISA V4.06: Nhiều công ty trong một bộ não.** Ô chọn công ty nằm trên cùng trang Cộng sự, lọc cả Cộng sự và Quy trình. Mỗi công ty có tên, ngành, logo riêng (bấm bút chì để đổi tên, gắn logo). Nút Tổng quan (bánh răng) xem đội, chatbot, việc của từng công ty; nút Nhân bản đội sao chép cả đội sang công ty khác. Chatbot và Tâm chia việc chỉ dùng hồ sơ, sản phẩm của đúng công ty đó.
+- **Coach 1:1 tạo cộng sự từ mỗi chặng.** Ở tab Tổng kết của các chặng 2 đến 12, AI đọc bài đã làm và đề xuất một cộng sự đã cá nhân hoá (lời dặn, tệp kiến thức, kỹ năng). Học viên sửa, chọn công ty rồi bấm Tạo; có Tạo cả đội và Cập nhật cộng sự khi bài thay đổi.
+- **Coach 1:1 chặng 7 Hệ thống marketing đa kênh:** Kho 38 dạng bài viết, video viết sẵn và Kế hoạch nội dung 4 tuần do AI lên theo kênh và chân dung khách.
+- **Coach 1:1 chặng 8 thành "Bộ trang của tôi":** 6 loại trang (tặng quà 0đ, thu data, bán hàng, sự kiện, đặt lịch, cảm ơn). AI gợi ý trang hợp ngành, chỉ cần làm 1 trang là xong chặng; các trang nối với nhau, gửi form xong tự sang trang cảm ơn; xem số khách từng trang.
+- **Coach 1:1 chặng 9 và 10:** chặng Tư vấn chốt sale có chẩn đoán thực tế và việc áp dụng 7 ngày; chặng CRM làm lại với bảng khách hàng, mẫu tin nhắn chăm sóc và áp dụng vào Web CRM.
+- **Coach 1:1 chặng 11 và 12:** xưởng mẫu quảng cáo, AI tự phán kết quả test, "bác sĩ phễu" soi chỗ rơi khách, bảng thử nghiệm chấm điểm ICE.
+### Cải thiện
+- **Coach 1:1 chặng 5 Mục tiêu tài chính** làm lại theo 6 bước rõ ràng, kết quả dễ đọc hơn; thẻ tỷ lệ chốt ở chặng Tư vấn chốt sale có giải thích và nút mở chặng 5. Sửa lỗi giao diện điện thoại ở mọi chặng.
+- **Thẻ cộng sự gọn hơn:** giờ chat lên cùng hàng tên; Auto đang bật hiện dấu tia sét trên ảnh đại diện (bật, tắt ở menu ba chấm); nút ba chấm nằm ngay dưới nút (i); cột hẹp thì tên xuống 2 dòng thay vì bị cắt. Cả công ty bị Ẩn bớt thì có nút "Hiện lại".
+- **Kết nối Meta cho Fanpage tự trả lời chắc hơn:** nút chẩn đoán kết nối Messenger, tự sửa webhook khi lệch, ghi sổ lỗi đăng nhập Meta để biết hỏng ở bước nào. Thẻ hướng dẫn Meta Ads và Kết nối Meta viết lại.
+### Sửa lỗi
+- **Zalo Agent MCP bấm hiện mã chờ mãi không ra QR (thường trên Windows):** mỗi bước nay có giới hạn thời gian (tải bộ đăng nhập, chờ Zalo cấp mã), màn hình nói đang làm gì và đã chờ bao lâu, quá giờ thì thử lại hoặc báo lỗi dễ hiểu thay vì đứng mãi.
+
 ## [0.631.56] - 2026-12-03
 ### Cải thiện
 - **Bộ TISA V4.05: Coach 1:1 nói thành chữ giống khung chat.** Bấm micro ở một ô nhập: dưới ô hiện thanh ghi âm (đồng hồ, Dừng, Huỷ), chữ hiện ngay khi nói. Bấm Dừng thì AI viết lại câu cho đúng chính tả và đúng ý, dựa vào câu hỏi của chính ô đó. Viết lại xong có nút "Dùng bản nghe gốc" nếu muốn giữ đúng lời đã nói; bấm Huỷ thì ô trở về như cũ.

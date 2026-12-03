@@ -1394,6 +1394,15 @@ body.locked .nav-side,body.locked .nav-mtop,body.locked .nav-backdrop{display:no
   background:radial-gradient(120% 60% at 0% 0%,color-mix(in srgb,var(--b1) 26%,transparent) 0,transparent 55%),linear-gradient(180deg,var(--b2) 0%,color-mix(in srgb,var(--b2) 78%,#050816) 100%);
   box-shadow:1px 0 0 rgba(255,255,255,.06),12px 0 40px -28px rgba(10,16,40,.6);overflow:hidden;transition:width .22s ease}
 .ns-brand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:2px 4px 4px}
+/* V4.06 nhiều công ty: chọn công ty đang quản lý (lọc Đội ngũ, việc, kết quả; việc mới giao cho công ty này) */
+.ns-cty{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:2px 4px 10px;min-width:0}
+.ns-cty-l{font:600 12px/1 var(--font-body);color:var(--muted);white-space:nowrap}
+.ns-cty .seg{max-width:100%}
+.ns-cty .seg button{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ns-cty[hidden]{display:none!important}
+.ns-cty.tren{margin:0 0 14px}
+.nav-side .ns-cty-l{color:rgba(255,255,255,.72)}
+:root.side-mini .ns-cty:not(.tren){display:none}
 .ns-logo,.ns-mark{width:42px;height:42px;border-radius:13px;flex:none;overflow:hidden;display:grid;place-items:center}
 .ns-logo{background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .ns-logo img{width:100%;height:100%;object-fit:contain;display:block}
@@ -1912,6 +1921,7 @@ button.kh-med{cursor:zoom-in}
     <div class="ns-name"><h1 class="ns-title" data-kit-html="band.title"></h1><p class="ns-eyebrow" data-kit="band.eyebrow"></p></div>
     <button type="button" class="ns-x" data-nav-close aria-label="Đóng menu"><span data-ico="x"></span></button>
   </div>
+  <div class="ns-cty" id="ns-cty" hidden><span class="ns-cty-l">Công ty</span><div class="seg seg-sm" id="ns-cty-sel" role="group" aria-label="Công ty đang quản lý: đội ngũ, việc và kết quả chỉ của công ty này"></div></div>
   <button type="button" class="ns-cta" data-nav-give title="Giao việc mới"><span data-ico="plus"></span><span class="ns-l">Giao việc mới</span></button>
   <nav class="ns-nav" data-kit-aria="nav">
     <p class="ns-group"><span class="ns-l">Làm việc</span></p>
@@ -2221,6 +2231,19 @@ button.kh-med{cursor:zoom-in}
   /* tên do chủ tự đặt: bỏ ký tự có thể biến thành mã HTML */
   function clean(v,max){return String(v==null?'':v).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,max||80);}
   var BIZ={name:KB.name||'Doanh nghiệp của tôi',short:KB.short||'',team:KB.team||'Đội Quân AI',slogan:KB.slogan||'',logo:KB.logo||'',color:KB.color||'#FF6B35',color2:KB.color2||'#172F72'};
+  /* V4.06 nhiều công ty trong một bộ não (TISA BOT đồng bộ kit.congTy, team.congTyCua). Chưa có công ty nào khác: y như cũ. */
+  var CTY=(function(){var C=KIT.congTy||{},ds=(Array.isArray(C.ds)?C.ds:[]).filter(function(c){return c&&/^[a-z0-9][a-z0-9-]{0,59}$/.test(String(c.slug||''));});
+    var chon='';try{chon=localStorage.getItem('dq.congTy')||'';}catch(e){}
+    var ct=null;ds.forEach(function(c){if(c.slug===chon)ct=c;});if(!ct)chon='';
+    return {ds:ds,goc:clean(C.goc,60)||'Công ty gốc',cua:KT.congTyCua||{},chon:chon,ten:ct?clean(ct.ten,60):'',hs:ct?String(ct.ho_so||''):'',thuMuc:ct?String(ct.thu_muc||('cong-ty/'+chon)):'',nhieu:ds.length>0};})();
+  if(CTY.chon){BIZ.name=CTY.ten||BIZ.name;BIZ.short='';}
+  function veCty(){var L=document.getElementById('ns-cty'),S_=document.getElementById('ns-cty-sel');if(!L||!S_||!CTY.nhieu)return;
+    S_.innerHTML=[{slug:'',ten:CTY.goc}].concat(CTY.ds).map(function(c){var t=clean(c.ten,60);return '<button type="button" data-cty="'+String(c.slug).replace(/"/g,'')+'" aria-pressed="'+(c.slug===CTY.chon)+'" title="'+t+'">'+t+'</button>';}).join('');
+    if(/[?&]nhung=1/.test(location.search)){var M_=document.querySelector('main.main');if(M_){M_.insertBefore(L,M_.firstChild);L.classList.add('tren');}}
+    L.hidden=false;S_.addEventListener('click',function(e){var b=e.target.closest('[data-cty]');if(!b||b.getAttribute('aria-pressed')==='true')return;
+      S_.querySelectorAll('[data-cty]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+      try{localStorage.setItem('dq.congTy',b.getAttribute('data-cty'));}catch(x){}location.reload();});}
+  function hopCty(x){return !CTY.nhieu||String((x&&x.congTy)||'')===CTY.chon;}
   var OWNER_CALL=['anh','chị','bạn','sếp','em'].indexOf(String(KO.call||'').toLowerCase())>=0?String(KO.call).toLowerCase():'anh';
   var OWNER_CALL_C=OWNER_CALL.charAt(0).toUpperCase()+OWNER_CALL.slice(1);
   var OWNER_FIRST=clean(KO.name,40);
@@ -2235,6 +2258,7 @@ button.kh-med{cursor:zoom-in}
     .concat((KT.custom||[]).filter(function(a){return a&&/^x-[\w-]{2,40}$/.test(a.id);}).map(function(a){return {id:a.id,name:clean(a.name,60)||'Nhân sự mới',title:clean(a.title,120),room:a.room,gender:a.gender==='m'?'m':'f',custom:true,skill:'tu-chon',to:clean(a.to,120),input:clean(a.input,200),jobs:(a.jobs||[]).map(String).slice(0,8),can:(a.jobs||[]).map(String).slice(0,8),output:String(a.output||'')};}))
     .filter(function(a){return a&&a.id&&a.id!=='chu'&&(a.id==='tam'||OFF.indexOf(a.id)<0)&&ROOMS.some(function(r){return r.id===a.room;});})
     .map(function(a){return Object.assign({short:a.name,title:'',skill:a.id,jobs:[],can:[],cmds:[],input:'',output:'',to:'',tools:[]},a);});
+  if(CTY.nhieu)AGENTS=AGENTS.filter(function(a){return a.id==='tam'||String(CTY.cua[a.id]||'')===CTY.chon;});
   var OWNER={id:'chu',short:clean(KO.label,40)||('Sếp '+OWNER_FIRST).trim(),name:clean(KO.label,40)||('Sếp '+OWNER_FIRST).trim(),title:KO.title||'Giám đốc: giao việc, nộp dữ liệu, duyệt'};
   var ALIAS={'tong-quan':'tam','nghien-cuu':'my','content':'linh','edit-video':'dung','quang-cao':'dai','bao-cao':'bao','sang':'chu','owner':'chu'};
   var FLOW=['my','linh','hoa|dung','liem','trang','dai','thao|ngoc','bao|phuc','tam'];
@@ -2243,7 +2267,7 @@ button.kh-med{cursor:zoom-in}
   var BRAIN_ABS=KBR.abs||KBR.path||'';
   var OFFICE_PATH=KBR.office||'Van Phong AI';
   var RULES=(KIT.rules||[]).filter(Boolean);
-  var BUSINESS=BIZ.name+(BIZ.slogan?' (khẩu hiệu: "'+BIZ.slogan+'")':'')+'. '+(KIT.business||'Chưa có hồ sơ chi tiết: hỏi lại chủ khi thiếu thông tin quan trọng.')+
+  var BUSINESS=BIZ.name+(BIZ.slogan?' (khẩu hiệu: "'+BIZ.slogan+'")':'')+'. '+((CTY.chon?CTY.hs:KIT.business)||'Chưa có hồ sơ chi tiết: hỏi lại chủ khi thiếu thông tin quan trọng.')+
     (RULES.length?' LUẬT BẮT BUỘC: '+RULES.join(' '):'')+' Người giao việc là '+OWNER.short+' (gọi là "'+OWNER_CALL+'").';
   var BRAIN_ITEMS=(KIT.brainItems||[]).filter(function(x){return Array.isArray(x)&&x[0];});
   var EXAMPLES=(KIT.examples||[]).filter(Boolean).slice(0,6);
@@ -2286,7 +2310,7 @@ button.kh-med{cursor:zoom-in}
   function fmtDay(s){if(!s)return '';if(s===today())return 'Hôm nay';if(s===addDays(-1))return 'Hôm qua';var d=new Date(s+'T00:00:00');var dn=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d.getDay()];return dn+', '+fmtDate(s)+'/'+s.slice(0,4);}
   function plain(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');}
   function slug(s,max){s=plain(s).replace(/[^A-Za-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();var words=s.split(' '),out='';for(var i=0;i<words.length;i++){var nx=out?out+' '+words[i]:words[i];if(nx.length>(max||34))break;out=nx;}out=out||'Viec';return out.charAt(0).toUpperCase()+out.slice(1).toLowerCase();}
-  function folderFor(date,time,title){return OFFICE_PATH+'/03 - Ket qua/'+date.slice(0,4)+'/'+date.slice(0,7)+'/'+date+'/'+time.replace(':','')+' '+slug(title)+'/';}
+  function folderFor(date,time,title){return (CTY.chon?CTY.thuMuc+'/04-ket-qua/':OFFICE_PATH+'/03 - Ket qua/')+date.slice(0,4)+'/'+date.slice(0,7)+'/'+date+'/'+time.replace(':','')+' '+slug(title)+'/';}
   function fileSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(0)+' KB';return (n/1048576).toFixed(1)+' MB';}
   function linkOrText(v){
     v=String(v||'').trim();if(!v)return '';
@@ -3892,7 +3916,7 @@ button.kh-med{cursor:zoom-in}
           var title=b.querySelector('#f-title').value.trim();if(!title){var er=b.querySelector('#f-error');er.textContent='Nhập tên việc trước khi lưu.';er.hidden=false;b.querySelector('#f-title').focus();return;}
           var now=new Date().toISOString();var d={title:title,assignee:b.querySelector('#f-assignee').value,status:b.querySelector('#f-status').value,priority:b.querySelector('#f-priority').value,due:b.querySelector('#f-due').value,input:b.querySelector('#f-input').value.trim(),note:b.querySelector('#f-note').value.trim(),updated:now};
           var btn=this;btn.disabled=true;
-          try{if(t){await S.db.collection('tasks').doc(t.id).update(d);toast('Đã lưu thay đổi');}else{d.created=now;d.createdBy='chu';d.output='';await S.db.collection('tasks').add(d);toast('Đã giao việc');}Drawer.close();}catch(e){handleWriteError(e);btn.disabled=false;}
+          try{if(t){await S.db.collection('tasks').doc(t.id).update(d);toast('Đã lưu thay đổi');}else{d.created=now;d.createdBy='chu';d.congTy=CTY.chon;d.output='';await S.db.collection('tasks').add(d);toast('Đã giao việc');}Drawer.close();}catch(e){handleWriteError(e);btn.disabled=false;}
         });
       }});
   }
@@ -4498,7 +4522,7 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
     if(!writable()){toast('Cần quyền sửa bảng để gửi việc cho TISA BOT.');return false;}
     var d=new Date();var id='job-'+d.getTime().toString(36);
     var doc={title:extra&&extra.title?extra.title:(task.length>90?task.slice(0,88)+'…':task),task:task,date:ymd(d),time:hm(d),created:d.toISOString(),updated:d.toISOString(),status:'hang-doi',mode:'claude',demo:false,
-      folder:folderFor(ymd(d),hm(d),task),plan:[],summary:'',insights:[],synced:false,brain:'cho-nap',settings:currentAll(),files:files||[]};if(extra)Object.keys(extra).forEach(function(k){doc[k]=extra[k];});
+      folder:folderFor(ymd(d),hm(d),task),congTy:CTY.chon,plan:[],summary:'',insights:[],synced:false,brain:'cho-nap',settings:currentAll(),files:files||[]};if(extra)Object.keys(extra).forEach(function(k){doc[k]=extra[k];});
     try{await S.db.collection('results').doc(id).set(doc);}catch(e){handleWriteError(e);return false;}
     if(Runner&&Runner.clearFinished)Runner.clearFinished();Office.reset();
     FEED=[];feed('chu',task+((files||[]).length?' (kèm '+files.length+' tệp)':''),{silent:true});
@@ -4611,12 +4635,12 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
     function waveNames(plan){return levels(plan).map(function(w){var names=w.map(function(a){return shortName(a.agent);});return names.length>1?names.join(' và ')+' cùng làm':names[0];});}
     function nextNames(a){var nx=JOB.plan.filter(function(p){return p.deps.indexOf(a.n)>=0;}).map(function(p){return shortName(p.agent);});return nx.filter(function(x,i){return nx.indexOf(x)===i;}).join(', ');}
     function lastLine(t){var ls=String(t||'').split('\n').map(function(x){return x.replace(/^[-*•\s]+/,'').trim();}).filter(Boolean);var l=ls[ls.length-1]||'';return l.length>92?l.slice(0,90)+'…':l;}
-    function resultDoc(){return {title:JOB.title,task:JOB.task,date:JOB.date,time:JOB.time,created:JOB.created,status:JOB.status,demo:JOB.demo,folder:JOB.folder,summary:JOB.summary||'',insights:JOB.insights||[],synced:false,brain:'cho-nap',realPass:JOB.demo?'':'cho',updated:new Date().toISOString(),
+    function resultDoc(){return {title:JOB.title,task:JOB.task,date:JOB.date,time:JOB.time,created:JOB.created,status:JOB.status,demo:JOB.demo,folder:JOB.folder,congTy:JOB.congTy||'',summary:JOB.summary||'',insights:JOB.insights||[],synced:false,brain:'cho-nap',realPass:JOB.demo?'':'cho',updated:new Date().toISOString(),
       plan:JOB.plan.map(function(p){return {n:p.n,agent:p.agent,viec:p.viec,mo_ta:p.mo_ta,dau_ra:p.dau_ra,duyet:p.duyet,deps:p.deps,state:p.state,pct:Math.round(p.pct||0),out:String(p.out||'').slice(0,6000),inputId:p.inputId||''};})};}
     async function saveResult(){var d=resultDoc();var local=Object.assign({id:JOB.id,local:true},d);S.localResults=S.localResults.filter(function(r){return r.id!==JOB.id;});S.localResults.push(local);
       if(writable()){try{await S.db.collection('results').doc(JOB.id).set(d);local.local=false;}catch(e){handleWriteError(e);}}rerender();}
     async function updTask(p,patch){if(!p.taskId||!writable())return;try{await S.db.collection('tasks').doc(p.taskId).update(Object.assign({updated:new Date().toISOString()},patch));}catch(e){}}
-    async function createTasks(){if(JOB.demo||!writable())return;var now=new Date().toISOString();await Promise.all(JOB.plan.map(async function(p){try{var ref=await S.db.collection('tasks').add({title:p.viec,assignee:p.agent,status:'cho',priority:'tb',due:p.han||addDays(1),input:'Việc giao '+TAM_SHORT+': '+JOB.task.slice(0,200),output:'',note:p.mo_ta||'',jobId:JOB.id,created:now,updated:now,createdBy:'tam'});p.taskId=ref.id;}catch(e){}}));}
+    async function createTasks(){if(JOB.demo||!writable())return;var now=new Date().toISOString();await Promise.all(JOB.plan.map(async function(p){try{var ref=await S.db.collection('tasks').add({title:p.viec,assignee:p.agent,status:'cho',priority:'tb',due:p.han||addDays(1),input:'Việc giao '+TAM_SHORT+': '+JOB.task.slice(0,200),output:'',note:p.mo_ta||'',jobId:JOB.id,congTy:JOB.congTy||'',created:now,updated:now,createdBy:'tam'});p.taskId=ref.id;}catch(e){}}));}
     function ownerStep(a){
       setItem(a.n,{state:'owner',pct:0});Office.setStatus('chu','duyet','Cần anh nộp: '+a.viec.slice(0,60));live('chu','duyet','Cần nộp: '+a.viec);
       feed('tam',OWNER.short+' ơi, đội cần anh nộp: '+a.viec+'. Anh bấm Nộp dữ liệu trong thẻ Việc đang chạy nhé.',{clip:'ask'});
@@ -4678,7 +4702,7 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
     }
     async function begin(task,demo){
       stopped=false;ctrls=[];S.live={};Office.reset();setRunning(true);
-      var d=new Date();JOB={id:'job-'+d.getTime().toString(36),title:task.length>90?task.slice(0,88)+'…':task,task:task,date:ymd(d),time:hm(d),created:d.toISOString(),demo:demo,plan:[],status:'dang-chay',folder:folderFor(ymd(d),hm(d),task)};
+      var d=new Date();JOB={id:'job-'+d.getTime().toString(36),title:task.length>90?task.slice(0,88)+'…':task,task:task,date:ymd(d),time:hm(d),created:d.toISOString(),demo:demo,plan:[],status:'dang-chay',folder:folderFor(ymd(d),hm(d),task),congTy:CTY.chon};
       FEED=[];feed('chu',task,{silent:true});renderLive();renderTeam();
       Office.setStatus('chu','xong','Giao việc cho '+TAM_SHORT+'');Sound.whoosh();
       await tisaGoi('chu','tam','#F0D27A');Sound.chime();Office.setStatus('chu','idle','');
@@ -4858,7 +4882,7 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
       var oldest=S.results.reduce(function(m,r){return r.date&&r.date<m?r.date:m;},'9999-12-31');if(b[0]>=oldest)return;
       var key=b[0]+'|'+b[1];if(fetched[key])return;fetched[key]=1;
       try{var snap=await S.db.collection('results').where('date','>=',b[0]).where('date','<=',b[1]).limit(300).get();
-        var add=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});S.extraResults=(S.extraResults||[]).concat(add);rerender();}catch(e){fetched[key]=0;}}
+        var add=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());}).filter(hopCty);S.extraResults=(S.extraResults||[]).concat(add);rerender();}catch(e){fetched[key]=0;}}
     function sum(kind,text){var el=$('.date-filter[data-df="'+kind+'"] [data-dfsum]');if(el)el.textContent=text;}
     return {has:has,label:label,sync:sync,sum:sum,isAll:function(){return st.k==='all';}};
   })();
@@ -6608,12 +6632,13 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
   var loadTimer=null;
   function watch(path,key,build){
     try{var q=S.db.collection(path);if(build)q=build(q);
-      q.onSnapshot(function(snap){S[key]=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});if(key==='messages')S[key].sort(function(x,y){return String(x.created||'').localeCompare(String(y.created||''));});S.loaded[key]=true;
+      q.onSnapshot(function(snap){S[key]=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});if(key==='results'||key==='tasks')S[key]=S[key].filter(hopCty);if(key==='messages')S[key].sort(function(x,y){return String(x.created||'').localeCompare(String(y.created||''));});S.loaded[key]=true;
         if(key==='tasks'&&!snap.metadata.fromCache){S.confirmed=true;clearTimeout(loadTimer);showNotice('');}
         rerender();},function(){S.loaded[key]=true;if(key==='tasks'){clearTimeout(loadTimer);showNotice('Không tải được dữ liệu văn phòng. Mở lại trang sau ít phút.');}rerender();});
     }catch(e){S.loaded[key]=true;rerender();}
   }
   async function init(){
+    try{veCty();}catch(e){}
     renderTeamView();renderFeed();rerender();route();syncMode();
     loadTimer=setTimeout(function(){if(!S.confirmed&&!S.unavailable)showNotice(S.loaded.tasks?'Dữ liệu có thể chưa mới nhất. Kiểm tra kết nối mạng.':'Chưa kết nối được dữ liệu. Kiểm tra mạng rồi mở lại trang.');},10000);
     var C=window.claude;var db=null;

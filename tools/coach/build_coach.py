@@ -112,8 +112,8 @@ html = f"""<!doctype html>
 w("index.html", html)
 
 # ---- V3.86: trang lộ trình (coach.html) và trang báo cáo in PDF (bao-cao.html) ----
-h2 = {n: w(n, rd(os.path.join(SRC, n))) for n in ("coach-du-lieu.js", "tai-chinh.js", "bao-cao-ve.js", "coach-app.js", "bao-cao-trang.js")}
-h_ca = w("coach-app.css", rd(os.path.join(SRC, "coach-app.css")) + "\n" + rd(os.path.join(SRC, "bao-cao.css")))
+h2 = {n: w(n, rd(os.path.join(SRC, n))) for n in ("coach-du-lieu.js", "coach-noi-dung.js", "coach-trang.js", "coach-quang-cao.js", "tai-chinh.js", "bao-cao-ve.js", "coach-app.js", "bao-cao-trang.js")}
+h_ca = w("coach-app.css", rd(os.path.join(SRC, "coach-app.css")) + "\n" + rd(os.path.join(SRC, "bao-cao.css")) + "\n" + rd(os.path.join(SRC, "coach-noi-dung.css")) + "\n" + rd(os.path.join(SRC, "coach-trang.css")) + "\n" + rd(os.path.join(SRC, "coach-quang-cao.css")))
 h_bc = w("bao-cao.css", rd(os.path.join(SRC, "bao-cao.css")))
 FONT1 = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">'
 DAU = f"""<!doctype html>
@@ -172,6 +172,9 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
 <script src="/tisa-coach/tai-nguyen/coach-du-lieu.js?v={h2['coach-du-lieu.js']}"></script>
 <script src="/tisa-coach/tai-nguyen/tai-chinh.js?v={h2['tai-chinh.js']}"></script>
 <script src="/tisa-coach/tai-nguyen/bao-cao-ve.js?v={h2['bao-cao-ve.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/coach-noi-dung.js?v={h2['coach-noi-dung.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/coach-trang.js?v={h2['coach-trang.js']}"></script>
+<script src="/tisa-coach/tai-nguyen/coach-quang-cao.js?v={h2['coach-quang-cao.js']}"></script>
 <script src="/tisa-coach/tai-nguyen/coach-app.js?v={h2['coach-app.js']}"></script>
 </body>
 </html>

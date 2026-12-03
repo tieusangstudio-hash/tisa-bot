@@ -435,6 +435,12 @@ def send_to_tisa(job):
     lan = 'sua' if job.get('status') == 'can-sua' else 'duyet' if job.get('status') == 'da-duyet' else 'moi'
     body = {'loai': 'viec-tu-bang', 'lan': lan, 'job_id': job['id'], 'tieu_de': job.get('title', ''), 'yeu_cau': job.get('task', ''),
             'ngay': job.get('date', ''), 'gio': job.get('time', ''), 'thu_muc': job.get('folder', ''), 'bang': C['BOARD_URL']}
+    if re.match(r'^[a-z0-9][a-z0-9-]{0,59}$', str(job.get('congTy') or '')):
+        # V4.06: việc của một công ty trong bộ não. `lay JOB` trả đội hình và hồ sơ đã lọc theo công ty này.
+        tm = 'cong-ty/%s' % job['congTy']
+        body['cong_ty'] = {'slug': job['congTy'], 'thu_muc': tm, 'ho_so_tai': tm + '/01-ho-so/',
+                           'luu_y': 'Việc của công ty này: chỉ chia cho người trong `doi` của `lay JOB`, đọc hồ sơ ở %s/01-ho-so/, '
+                                    'lưu kết quả vào thu_muc của việc, không dùng hồ sơ, sản phẩm, giá của công ty khác.' % tm}
     if job.get('kind') == 'tao-skill':
         body['loai_viec'] = 'tao-ky-nang'
         body['ky_nang'] = {'cho_nhan_su': job.get('skillFor', ''), 'mong_muon': job.get('skillWish', ''), 'tim_tren_github': bool(job.get('github'))}

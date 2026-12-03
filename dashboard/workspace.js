@@ -108,6 +108,8 @@
     if (document.getElementById("wsanCss")) return;
     var st = document.createElement("style"); st.id = "wsanCss";
     st.textContent = ".wsan-bar{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}" +
+      ".wsan-bao{border:1px dashed var(--accent-line,#f3b79a);background:var(--accent-wash,#fff4ee);border-radius:12px;padding:10px 12px;margin:2px 0 8px;display:flex;flex-direction:column;gap:4px}" +
+      ".wsan-bao b{font-size:13.5px;color:var(--accent-ink,#9a3d12)}.wsan-bao span{font-size:12.5px;color:var(--text2,#5b6478)}.wsan-bao .wsan-bar{margin:4px 0 0}" +
       ".wsan-bar button{background:var(--mm-soft2,#f4f6fc);color:var(--mm-ink,#172033);border:1px solid var(--mm-line2,#d8deee);border-radius:999px;padding:5px 12px;font:600 12px/1.2 inherit;cursor:pointer}" +
       ".wsan-bar button:hover{border-color:#ff5a1f;color:#ff5a1f}" +
       ".wsan-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(10,18,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}" +
@@ -121,13 +123,113 @@
       ".wsan-btn{background:var(--mm-soft2,#f4f6fc);color:var(--mm-ink,#172033);border:1px solid var(--mm-line2,#d8deee);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}.wsan-btn.pri{background:#ff5a1f;border-color:#ff5a1f;color:#fff}";
     document.head.appendChild(st);
   }
+  // 03/12/2026 (chủ máy: "có 7 cộng sự mà không thấy"): số "Đang ẩn" chỉ tính trong công ty đang chọn, và khi mọi cộng sự
+  // của công ty đó đều đang ẩn thì danh sách nói rõ điều đó, kèm nút hiện lại ngay tại chỗ (trước đây chỉ còn TISA Core, trông như mất người).
+  function anTrongCongTy() {
+    var CT = window.TISACongTy;
+    return (S.agents || []).filter(function (a) { return !a.system && daAn(a.slug) && (!CT || CT.hopLoc(a, S.ct)); });
+  }
   function thanhAn(laTag) {
     if (!laTag) return "";
     napAn();
-    var n = (S.agents || []).filter(function (a) { return !a.system && daAn(a.slug); }).length;
+    var n = anTrongCongTy().length;
     if (S.xemAn) return '<div class="wsan-bar"><button type="button" data-wsan="thoat">← Quay lại danh sách</button></div><div class="ws-glabel">Cộng sự đang ẩn (' + n + ')</div>';
-    return '<div class="wsan-bar"><button type="button" data-wsan="chon" title="Chọn cộng sự nào hiện, cộng sự nào ẩn cho gọn">Ẩn bớt cộng sự</button>' +
-      (n ? '<button type="button" data-wsan="xem">Đang ẩn ' + n + ' · Xem</button>' : "") + "</div>";
+    if (n && !S.q && !S.nhom) {
+      var CT = window.TISACongTy, conHien = (S.agents || []).some(function (a) { return !a.system && !daAn(a.slug) && (!CT || CT.hopLoc(a, S.ct)); });
+      if (!conHien) {
+        var c = CT && CT.daTai() && CT.nhieu() && S.ct != null && S.ct !== "*" ? CT.ds().find(function (x) { return x.slug === S.ct; }) : null;
+        return '<div class="wsan-bao"><b>' + n + ' cộng sự' + (c ? ' của ' + esc(c.ten) : '') + ' đang ẩn</b>' +
+          '<span>Ẩn chỉ che khỏi danh sách, cộng sự vẫn làm việc bình thường.</span>' +
+          '<div class="wsan-bar"><button type="button" data-wsan="hien-ct">Hiện lại cả ' + n + '</button><button type="button" data-wsan="xem">Xem danh sách ẩn</button></div></div>';
+      }
+    }
+    return "";
+  }
+  // Hàng công cụ (V4.06): nút Ẩn bớt (kèm số đang ẩn) và Nhân bản đội, nằm cạnh ô tìm.
+  function veNutCongCu() {
+    var el = S.el; if (!el) return;
+    var h = el.querySelector("#wsToolBtns"); if (!h) return;
+    veCongTy();
+    var laAgent = S.loai === "agent";
+    // Ô tìm theo tab đang mở (trước đây tab Quy trình vẫn ghi "Tìm cộng sự...").
+    var sq = el.querySelector("#wsSearch"), ph = laAgent ? t("ws.search_ph") : "Tìm quy trình...";
+    if (sq && sq.placeholder !== ph) { sq.placeholder = ph; sq.setAttribute("aria-label", ph); }
+    // Mẫu A (03/12): nút Nhóm là biểu tượng cạnh ô tìm; đang lọc nhóm thì nút tô màu và hiện tên nhóm.
+    var tenNhom = S.nhom ? (laAgent ? nhanTag(S.nhom) : nhanNhom(S.nhom)) : "";
+    var tNhom = laAgent ? t("ws.tag_pick_title") : "Lọc quy trình theo nhóm";
+    var html = '<button type="button" class="ws-nut-cc' + (S.nhom ? " on" : " ic") + '" data-ws-nhom aria-label="' + esc(tNhom) + '" title="' + esc(tNhom) + '">' +
+      ic(laAgent ? "tag" : "folder") + (S.nhom ? '<span class="ws-nut-ten">' + esc(tenNhom) + '</span>' : "") + '</button>';
+    if (laAgent) {
+      napAn();
+      var n = anTrongCongTy().length;
+      html += '<button type="button" class="ws-nut-cc ic" data-wsan="chon" aria-label="Ẩn bớt cộng sự" title="Ẩn bớt cộng sự: chọn ai hiện, ai ẩn cho gọn">' + ic("eye-off") + '</button>' +
+        (n ? '<button type="button" class="ws-nut-cc" data-wsan="xem" title="Xem ' + n + ' cộng sự đang ẩn">Đang ẩn ' + n + '</button>' : "");
+    }
+    if (h.__html === html) return;
+    h.__html = html; h.innerHTML = html;
+    ganThanhAn(h);
+    var nn = h.querySelector("[data-ws-nhom]");
+    if (nn) nn.onclick = function (e) { if (S.loai === "agent") moBangTag(e.currentTarget); else moBangNhom(e.currentTarget); };
+  }
+  // ---------- Ô chọn công ty (V4.06, mẫu A) ----------
+  // Công ty là tầng ngoài cùng: chọn công ty trước, rồi mới tới Cộng sự / Quy trình của công ty đó.
+  // S.ct "*" = mọi công ty. Bên phải ô: Tổng quan các công ty (khi có từ 2 công ty) và Nhân bản đội.
+  function demCongTy() {
+    var d = { "*": 0 };
+    (S.agents || []).forEach(function (a) { if (a.system) return; var k = a.cong_ty || ""; d[k] = (d[k] || 0) + 1; d["*"]++; });
+    return d;
+  }
+  function veCongTy() {
+    var el = S.el; if (!el) return;
+    var h = el.querySelector("#wsCongTy"); if (!h) return;
+    var CT = window.TISACongTy;
+    if (!CT || !CT.daTai()) { if (h.__html) { h.__html = ""; h.innerHTML = ""; } return; }
+    var ds = CT.ds(), nhieu = ds.length > 1, d = demCongTy();
+    var c = nhieu && S.ct != null && S.ct !== "*" ? ds.find(function (x) { return x.slug === S.ct; }) : null;
+    if (!nhieu) c = ds[0] || null;
+    var ten = c ? c.ten : "Tất cả công ty";
+    var tat = c ? ten.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase() : "";
+    var phu = c ? (d[c.slug] || 0) + " cộng sự" : d["*"] + " cộng sự";
+    var nhan = c ? "Công ty · " : ds.length + " công ty · ";   // cột hẹp (cong-ty.css) ẩn phần này, chỉ còn số cộng sự
+    var html = '<div class="ct-top">' +
+      '<button type="button" class="ct-o" data-ct-mo title="Chọn công ty" aria-haspopup="menu">' +
+        '<span class="ct-av' + (c && c.logo ? " co-logo" : "") + '">' + (c && c.logo ? '<img src="' + esc(CT.logoUrl(brain(), c)) + '" alt="">' : c ? esc(tat) : ic("layers")) + '</span>' +
+        '<span class="ct-o-chu"><small><span class="ct-o-nhan">' + esc(nhan) + '</span>' + esc(phu) + '</small><b>' + esc(ten) + '</b></span>' + ic("chevron-down") + '</button>' +
+      (nhieu ? '<button type="button" class="ws-nut-cc ic ct-top-nut" data-ct-tong-quan aria-label="Tổng quan các công ty" title="Tổng quan các công ty: đội, chatbot, việc, hồ sơ">' + ic("settings") + '</button>' : "") +
+      '<button type="button" class="ws-nut-cc ic ct-top-nut" data-ct-nhan-ban aria-label="Nhân bản đội" title="Nhân bản đội sang công ty khác">' + ic("copy") + '</button>' +
+    '</div>';
+    if (h.__html !== html) { h.__html = html; h.innerHTML = html; }
+    var o = h.querySelector("[data-ct-mo]"); if (o) o.onclick = function (e) { moBangCongTy(e.currentTarget); };
+    var tq = h.querySelector("[data-ct-tong-quan]"); if (tq) tq.onclick = moTongQuanCongTy;
+    var nb = h.querySelector("[data-ct-nhan-ban]"); if (nb) nb.onclick = function () { moNhanBanDoi([]); };
+  }
+  function datCongTy(v) {
+    S.ct = v; try { localStorage.setItem("tisa.ws.cong_ty", S.ct); } catch (e) {}
+    S.hien = TRANG; veDanhSach();
+  }
+  function moBangCongTy(neo) {
+    var cs = window.TISAChatSide, CT = window.TISACongTy; if (!cs || !cs.menu || !CT) return;
+    var ds = CT.ds(), d = demCongTy(), tatCa = S.ct == null || S.ct === "*" || !ds.some(function (x) { return x.slug === S.ct; });
+    var rows = [];
+    if (ds.length > 1) rows.push({ label: "Tất cả công ty", icon: "layers", right: String(d["*"]), on: tatCa, run: function () { datCongTy("*"); } }, { sep: true });
+    ds.forEach(function (c) {
+      rows.push({ label: c.ten, icon: c.goc ? "house" : "folder-tree", right: String(d[c.slug] || 0), on: ds.length > 1 && !tatCa && S.ct === c.slug,
+                  run: function () { datCongTy(c.slug); },
+                  acts: [{ icon: "pencil", title: "Đổi tên, logo " + c.ten, run: function () { suaCongTy(c); } }] });
+    });
+    rows.push({ sep: true });
+    var dang = ds.length === 1 ? ds[0] : (!tatCa ? ds.find(function (x) { return x.slug === S.ct; }) : null);
+    if (dang) rows.push({ label: "Đổi tên, logo công ty này", icon: "pencil", run: function () { suaCongTy(dang); } });
+    rows.push({ label: "Thêm công ty (nhân bản đội)", icon: "copy", run: function () { moNhanBanDoi([]); } });
+    cs.menu(neo, rows);
+  }
+  function suaCongTy(c) {
+    window.TISACongTy.moCaiDat(c, { brain: brain(), rs: S.rs, agents: S.agents, workflows: S.workflows,
+      layAgents: function () { return S.agents; }, onDone: saiCongTy, onLoc: function (slug) { datCongTy(slug); } });
+  }
+  function moTongQuanCongTy() {
+    window.TISACongTy.moTongQuan({ brain: brain(), rs: S.rs, agents: S.agents, workflows: S.workflows,
+      layAgents: function () { return S.agents; }, onDone: saiCongTy, onLoc: function (slug) { datCongTy(slug); } });
   }
   function ganThanhAn(host) {
     host.querySelectorAll("[data-wsan]").forEach(function (b) {
@@ -136,6 +238,10 @@
         if (a === "xem") { S.xemAn = true; S.hien = TRANG; veDanhSach(); }
         else if (a === "thoat") { S.xemAn = false; S.hien = TRANG; veDanhSach(); }
         else if (a === "chon") moChonAn();
+        else if (a === "hien-ct") {
+          var bo = anTrongCongTy().map(function (x) { return x.slug; });
+          luuDsAn(dsAn().filter(function (x) { return bo.indexOf(x) < 0; })); S.hien = TRANG; veTrai();
+        }
       };
     });
   }
@@ -300,6 +406,7 @@
 
   // `laTag`: lọc theo TAG của agent (nhom = khoá hay tên tag, TAG_NONE = chưa gắn tag). Không truyền: lọc theo nhóm.
   // `rs`: the Auto state map (S.rs), needed only for the TAG_AUTO filter.
+  function docCt() { try { var v = localStorage.getItem("tisa.ws.cong_ty"); return v == null ? "*" : v; } catch (e) { return "*"; } }
   function loc(ds, q, nhom, laTag, rs) {
     var nq = khongDau(q || "").trim();
     var khoa = laTag && nhom && !laLocGia(nhom) ? laKhoa(ds, nhom) : null;
@@ -310,6 +417,7 @@
         if (S.xemAn) { if (!an) return false; } else if (an && !nq && !cho) return false;
       }
       if (laTag && x.system && S.xemAn) return false;   // TISA Core không bao giờ nằm trong mục "đã ẩn"
+      if (window.TISACongTy && !window.TISACongTy.hopLoc(x, S.ct)) return false;   // V4.06: lọc theo công ty (cộng sự và quy trình)
       if (laTag) {
         if (nhom === TAG_NONE) { if (tagsCua(x).length) return false; }
         else if (nhom === TAG_AUTO) { if (!autoBat(rs, x.slug)) return false; }
@@ -402,7 +510,7 @@
   // vài chục trợ lý, vẽ hết một lượt là một cột cuộn dài dằng dặc mà chín phần mười số hàng
   // chẳng ai nhìn tới.
   var TRANG = 20;
-  var S = { loai: "agent", q: "", nhom: "", thu: docThu(), agents: [], workflows: [], chon: { agent: null, workflow: null },
+  var S = { ct: docCt(), loai: "agent", q: "", nhom: "", thu: docThu(), agents: [], workflows: [], chon: { agent: null, workflow: null },
             el: null, tienDo: {}, sessionCuaPhien: {}, tabPhai: "lichsu",
             // T0 nhóm chat team: trạng thái Cộng hưởng theo slug, và các dòng đang chờ server trả lời.
             rs: {}, rsSaving: {}, packSaving: {},
@@ -633,6 +741,7 @@
     loadJobCounts().then(function (ok) { if (ok && active && S.loai === "agent") listSoon(); });
     loadUnread().then(function (ok) { if (ok && active && S.loai === "agent") listSoon(); });
     S.agents = sapXep(r[0].agents, "last_chat_at");
+    if (window.TISACongTy) window.TISACongTy.tai(b0).then(function () { if (active && S.loai === "agent") { if (S.el) veThanhNhom(S.el); listSoon(); } }).catch(function () {});
     S.workflows = sapXep(r[1].workflows.filter(function (w) { return w.status === "active"; }), "last_run_at");
     daTai = true;
     return true;
@@ -664,26 +773,23 @@
     el.innerHTML =
       '<div class="wspage" id="wsPage">' +
         '<aside class="ws-left" id="wsLeft">' +
+          // V4.06 (chủ máy 03/12, mẫu A): ô chọn công ty đứng TRÊN hai tab, lọc cả Cộng sự lẫn Quy trình (veCongTy).
+          '<div class="ws-ct-top" id="wsCongTy"></div>' +
           '<div class="ws-seg"><button type="button" data-loai="agent">' + ic("bot") + ' ' + esc(t("ws.tab_agent")) + '</button>' +
           '<button type="button" data-loai="workflow">' + ic("workflow") + ' ' + esc(t("ws.tab_workflow")) + '</button></div>' +
-          // Ô tìm KHÔNG mở sẵn (chủ repo yêu cầu): cột trái chỉ rộng 210-260px, một ô nhập
-          // nằm đó suốt ngày ăn mất một dòng mà chín trên mười lần người dùng không gõ gì.
-          // Bấm nút kính lúp mới bung ra, gõ xong xoá hết rồi rời đi là nó tự thu lại.
           '<div class="ws-filters" id="wsFilters">' +
             // Thanh chọn nhóm: ĐÚNG khuôn thanh project của cột trái trang Trò chuyện (nút mở
             // bảng nổi + nút tạo nhóm), thay cho ô <select> cũ. Chủ repo 20/09: "xem phần
             // project trong trò chuyện thì agent làm tương tự".
             '<div class="cside-proj ws-nhom-bar" id="wsGroup"></div>' +
-            // Ô nhập được GIEO LẠI từ S.q, và nút mang aria-controls trỏ vào nó: câu đang lọc
-            // phải luôn NHÌN THẤY ĐƯỢC. Dựng khung với ô rỗng trong khi S.q còn chữ là danh
-            // sách thiếu người mà không có gì trên màn hình giải thích vì sao.
-            '<button type="button" class="ws-ico ws-search-btn" id="wsSearchBtn" aria-controls="wsSearch" ' +
-            'aria-expanded="' + (S.q ? "true" : "false") + '" ' +
-            'title="' + esc(t("ws.search_ph")) + '" aria-label="' + esc(t("ws.search_ph")) + '">' + ic("search") + '</button>' +
-            // data-esc: khai với trình sửa note (console.js _neOTextNgoai) rằng ô này TỰ xử
-            // Esc. Bộ bắt phím của trình sửa gắn ở mức document + capture nên nếu không khai
-            // thì Esc ở đây đóng mất file đang mở thay vì xoá chữ đang gõ.
-            '<input class="ws-search" id="wsSearch" data-esc' + (S.q ? "" : " hidden") + ' value="' + esc(S.q) + '" placeholder="' + esc(t("ws.search_ph")) + '">' +
+            // Ô nhập được GIEO LẠI từ S.q: câu đang lọc phải luôn NHÌN THẤY ĐƯỢC.
+            // V4.06 (chủ máy): "nút nằm tè le". Ô tìm giờ luôn hiện, rộng hết phần còn lại của MỘT
+            // hàng công cụ, chung hàng với "Ẩn bớt" và "Nhân bản đội" (veNutCongCu điền nút).
+            // Cột hẹp thì cụm nút xuống dòng NGUYÊN KHỐI, ô tìm giữ cả hàng trên.
+            '<div class="ws-cong-cu" id="wsTools"><label class="ws-tim">' + ic("search") +
+            // data-esc: khai với trình sửa note (console.js _neOTextNgoai) rằng ô này TỰ xử Esc.
+            '<input class="ws-search" id="wsSearch" type="search" data-esc value="' + esc(S.q) + '" placeholder="' + esc(t("ws.search_ph")) + '" aria-label="' + esc(t("ws.search_ph")) + '"></label>' +
+            '<div class="ws-cong-cu-nut" id="wsToolBtns"></div></div>' +
           '</div>' +
           // 2026-11-09 (owner): "Đang tải" while the list is on its way, instead of an empty column people took for
           // a frozen page. veDanhSach replaces it with the list (or the empty-state text once loaded).
@@ -831,23 +937,14 @@
   // Nút kính lúp bung ô nhập ra; ô nhập RỖNG mà mất tiêu điểm thì tự thu lại. Esc xoá chữ,
   // vẽ lại danh sách đầy đủ rồi thu - nếu chỉ thu mà không xoá thì danh sách vẫn đang lọc
   // theo một câu không còn nhìn thấy ở đâu, và người dùng tưởng cộng sự của mình biến mất.
-  function moODoTim(el, mo) {
-    var o = el.querySelector("#wsSearch"), nut = el.querySelector("#wsSearchBtn");
-    if (!o || !nut) return;
-    o.hidden = !mo;
-    nut.setAttribute("aria-expanded", mo ? "true" : "false");
-    if (mo) o.focus(); else nut.focus();
-  }
   function noiODoTim(el) {
-    var o = el.querySelector("#wsSearch"), nut = el.querySelector("#wsSearchBtn");
-    if (!o || !nut) return;
-    nut.onclick = function () { if (o.hidden) moODoTim(el, true); else if (!o.value.trim()) moODoTim(el, false); else o.focus(); };
+    var o = el.querySelector("#wsSearch");
+    if (!o) return;
     o.oninput = function (e) { S.q = e.target.value; S.hien = TRANG; veDanhSach(); };
-    o.onblur = function () { if (!o.value.trim()) { o.hidden = true; nut.setAttribute("aria-expanded", "false"); } };
     o.onkeydown = function (e) {
       if (e.key !== "Escape" && e.key !== "Esc") return;
       e.preventDefault(); e.stopPropagation();
-      o.value = ""; S.q = ""; S.hien = TRANG; veDanhSach(); moODoTim(el, false);
+      o.value = ""; S.q = ""; S.hien = TRANG; veDanhSach(); o.blur();
     };
   }
 
@@ -997,6 +1094,7 @@
   function veThanhNhom(el) {
     var bar = el.querySelector("#wsGroup"); if (!bar) return;
     if (S.loai === "agent") { veThanhTag(bar); return; }
+    bar.innerHTML = ""; veNutCongCu(); return;   // Mẫu A (03/12): nút Nhóm của quy trình nằm ở hàng công cụ
     var icNhom = !S.nhom ? "layers" : S.nhom === NHOM_MD ? "circle" : "folder";
     bar.innerHTML =
       '<button type="button" class="cs-proj-cur" title="' + esc(t("ws.group_pick_title")) + '">' +
@@ -1024,8 +1122,8 @@
     var ic0 = !S.nhom ? "layers" : S.nhom === TAG_NONE ? "circle" : S.nhom === TAG_AUTO ? "zap" : "tag";
     // 0.195.0: the bar markup is shared with the Teams page (tag-picker.js), so both look and behave the same.
     bar.innerHTML =
-      window.TISATagPicker.barHtml({ label: nhanTag(S.nhom), icon: ic0, canClear: !!S.nhom,
-                                      pickTitle: t("ws.tag_pick_title"), clearTitle: t("ws.tag_clear_title") }) +
+      // Mẫu A (03/12): nút chọn tag đã lên hàng công cụ (veNutCongCu), ở đây chỉ còn ghi chú và xác nhận gói.
+      "" +
       // Kết quả thao tác tag (gộp tag, lỗi một phần) nằm ngay dưới thanh, sống tới lần thao tác kế.
       (S.tagNote ? '<div class="ws-tag-note' + (S.tagNote.loi ? " loi" : "") + '" role="status">' +
         esc(S.tagNote.msg) + '<button type="button" class="ws-tag-note-x" title="' + esc(t("common.close")) + '">' +
@@ -1187,6 +1285,7 @@
   //    thì chỉ tổ chật cột.
   function veDanhSach() {
     var el = S.el; if (!el) return;
+    veNutCongCu();
     var laTag = S.loai === "agent";
     var ds = loc(danhSach(), S.q, S.nhom, laTag, S.rs), chon = S.chon[S.loai];
     var host = el.querySelector("#wsList");
@@ -1261,7 +1360,7 @@
   function chipTagHtml(x, max) {
     var tg = tagsCua(x);
     if (!tg.length) return "";
-    var cap = max > 0 ? max : CHIP_TOI_DA;
+    var cap = max > 0 ? max : max < 0 ? 0 : CHIP_TOI_DA;   // max < 0: không chip nào, chỉ "+n" (hàng quá hẹp)
     var hien = tg.slice(0, cap), du = tg.length - hien.length;
     return '<span class="ws-tags" aria-label="' + esc(t("ws.tags_aria")) + '">' +
       // title = tên đầy đủ: tag cũ dài (dữ liệu trước 0.100.0 không cắt, R1) bị CSS cắt chữ thì vẫn đọc được.
@@ -1275,7 +1374,10 @@
   // corner. One line only: two chips, the rest folded into "+n" (every name in its title), each chip cuts its own text.
   var CARD_TAG_MAX = 2;
   function cardSubInner(x, he, max) {
-    return (he ? '<span class="ws-sys">' + esc(t("ws.system_badge")) + '</span>' : "") + chipTagHtml(x, max);
+    return (he ? '<span class="ws-sys">' + esc(t("ws.system_badge")) + '</span>' : "") +
+      // 03/12/2026: đang lọc đúng một công ty thì nhãn công ty trên thẻ là thừa (ô trên cùng đã ghi), bỏ để nhường chỗ.
+      (window.TISACongTy && !(S.ct != null && S.ct !== "*" && x.cong_ty === S.ct) ? window.TISACongTy.nhanHtml(x) : "") +
+      chipTagHtml(x, max);
   }
   function cardSubHtml(x, he) {
     var inner = cardSubInner(x, he, CARD_TAG_MAX);
@@ -1293,8 +1395,12 @@
       var btn = wrap && wrap.querySelector("[data-slug]"), end = wrap && wrap.querySelector(".ws-item-end");
       var x = btn && danhSach().find(function (m) { return m.slug === btn.dataset.slug; });
       var tg = x ? tagsCua(x) : [];
-      if (!tg.length || !end || !sub.getBoundingClientRect) return;
-      var room = Math.floor(end.getBoundingClientRect().left - sub.getBoundingClientRect().left - 8);
+      if (!tg.length || !sub.getBoundingClientRect) return;
+      // 03/12/2026: cột hẹp thì cụm giờ + Auto xuống hàng riêng dưới cùng (console.css, @container wslist):
+      // lúc đó hàng tag được dùng hết bề ngang phần chữ, không tính tới cụm kia nữa.
+      var eb = end ? end.getBoundingClientRect() : null, sb = sub.getBoundingClientRect(), txt = sub.parentNode;
+      var room = (!eb || eb.top >= sb.bottom - 1) && txt && txt.getBoundingClientRect
+        ? Math.floor(txt.getBoundingClientRect().right - sb.left - 2) : Math.floor(eb.left - sb.left - 8);
       if (!(room > 0) || !sub.clientWidth) return;
       sub.style.paddingRight = "0"; sub.style.maxWidth = room + "px";
       var he = wrap.classList.contains("he");
@@ -1304,6 +1410,10 @@
         var box = sub.querySelector(".ws-tags");
         if (k === 1 || !box || box.scrollWidth <= box.clientWidth + 1) break;
       }
+      // Chip đầu bị ép còn vài chữ ("Đ…") thì gom hết vào "+n" (tên đủ trong title) cho gọn và đọc được.
+      sub.classList.remove("measure");
+      var c1 = sub.querySelector(".ws-tags .ws-tag:not(.ws-tag-more)");
+      if (c1 && c1.scrollWidth > c1.clientWidth + 1 && c1.clientWidth < 64) sub.innerHTML = cardSubInner(x, he, -1);
       sub.classList.remove("measure");
     });
   }
@@ -1335,6 +1445,14 @@
     var hqua = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
     if (cungNgay(d, hqua)) return t("ws.yesterday");
     return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + (d.getFullYear() !== n.getFullYear() ? "/" + d.getFullYear() : "");
+  }
+  // Dấu Auto trên ảnh đại diện (Mẫu 1, 03/12/2026): chỉ hiện khi Auto đang bật (TISA Core luôn bật), đang lưu thì nhạt đi.
+  function autoDauHtml(x, he) {
+    var luu = !he && !!S.rsSaving[x.slug];
+    if (!he && !autoBat(S.rs, x.slug) && !luu) return "";
+    var tit = (luu ? t("resonance.t0_saving") : t("resonance.t0_state_on")) + " · " + t("resonance.auto_desc") +
+      (he ? "" : " Bật, tắt ở menu ba chấm của thẻ.");
+    return '<span class="ws-av-auto' + (luu ? " is-saving" : "") + '" title="' + esc(tit) + '" aria-label="' + esc(tit) + '">' + ic("zap") + '</span>';
   }
   function gioNhanHtml(ts) {
     var g = gioNgan(ts);
@@ -1374,12 +1492,13 @@
     var nTin = laAgent ? chuaDoc(x.slug) : 0;
     var info = laAgent ? agentInfoHtml(x, tg) : "";
     return '<div class="ws-item-wrap' + (x.pinned ? " ghim" : "") + (he ? " he" : "") + (coTt ? " co-tt" : "") + (nTin ? " has-unread" : "") +
-      (laAgent ? " has-end" : "") + (info ? " has-info" : "") + '"' + (jst ? ' data-st="' + jst + '"' : "") + '>' +
+      (laAgent && !he && autoBlocked(S.rs, x.slug) ? " has-end" : "") + (info ? " has-info" : "") + '"' + (jst ? ' data-st="' + jst + '"' : "") + '>' +
       '<button type="button" class="ws-item' + (x.slug === chon ? " on" : "") + '" aria-pressed="' + (x.slug === chon) + '" data-slug="' + esc(x.slug) + '"' +
         (title ? ' title="' + esc(title) + '"' : "") + '>' +
-      '<span class="ws-item-ic">' + (laAgent ? avatar(x, 40) + soTinHtml(x)
+      '<span class="ws-item-ic">' + (laAgent ? avatar(x, 40) + soTinHtml(x) + autoDauHtml(x, he)
         : (chay ? ic("loader", { cls: "ic-spin", title: t("ws.running") }) : ic("workflow"))) + '</span>' +
-      '<span class="ws-item-text"><span class="ws-item-top"><strong>' + esc(x.name) + '</strong></span>' +
+      '<span class="ws-item-text"><span class="ws-item-top"><strong>' + esc(x.name) + '</strong>' +
+        (laAgent ? tinHtml(x) + gioNhanHtml(x.last_chat_at) : "") + '</span>' +
       (laAgent ? cardSubHtml(x, he) : "") +
       (phu ? '<small>' + esc(phu) + '</small>' : "") +
       (coTt ? '<span class="ws-item-tt">' + bd + '</span>' : "") + '</span>' +
@@ -1387,11 +1506,10 @@
       // 0.190.0 (owner, 16/10/2026: "thời gian phải cùng hàng với nút bật tắt auto và nhỏ thôi"): giờ chat gần nhất và
       // công tắc Auto đứng chung một cụm nhỏ ở góc dưới phải của thẻ. Công tắc có trên MỌI trợ lý, tắt thì màu xám.
       // Cụm nằm ngoài nút chọn mục (không lồng nút trong nút); CSS đặt nó BÊN TRONG thẻ.
-      (laAgent ? '<div class="ws-item-end">' + gioNhanHtml(x.last_chat_at) + tinHtml(x) +
-        // 2026-11-05 (owner): TISA Core shows the same switch, always on and locked.
-        (window.TISAResonanceAgent
-          ? window.TISAResonanceAgent.rowToggleHtml(he ? coreAutoRow(x) : S.rs[x.slug],
-              { saving: !he && !!S.rsSaving[x.slug], locked: he }) : "") + '</div>' : "") +
+      // 03/12/2026 (chủ máy chọn Mẫu 1): giờ và chuông tắt lên hàng tên; công tắc Auto rời thẻ, bật tắt ở menu ba chấm,
+      // đang bật thì có dấu tia sét trên ảnh (autoDauHtml). Cụm góc chỉ còn nút xác nhận khi trợ lý cần xác nhận hoặc đã nghỉ.
+      (laAgent && !he && autoBlocked(S.rs, x.slug) && window.TISAResonanceAgent
+        ? '<div class="ws-item-end">' + window.TISAResonanceAgent.rowToggleHtml(S.rs[x.slug], { saving: !!S.rsSaving[x.slug] }) + '</div>' : "") +
       (he ? "" : '<button type="button" class="ws-item-more" data-more="' + esc(x.slug) + '" title="' +
         esc(t("ws.manage")) + '" aria-label="' + esc(t("ws.manage")) + '">' + ic("ellipsis-vertical") + '</button>') +
       info + '</div>';
@@ -1583,6 +1701,9 @@
         : nutMenu("bell-off", t("ws.mute"), "tb")) : "") +
       (laTag ? nutMenu("tag", t("ws.tag_menu"), "nhom") : nutMenu("folder", t("ws.move_group"), "nhom")) +
       (laTag ? nutMenu("copy", "Nhân bản", "nhanban") : "") +
+      (laTag && !item.system && window.TISACongTy ? nutMenu("folder-tree", "Chuyển sang công ty khác", "congty") : "") +
+      (laTag && !item.system && window.TISACongTy ? nutMenu("users", "Nhân bản sang công ty khác", "nhanbandoi") : "") +
+      (laTag && !item.system && item.nhan_ban_tu && window.TISACongTy ? nutMenu("refresh-cw", "Cập nhật từ bản gốc", "capnhatgoc") : "") +
       nutMenu("pencil", t("ws.edit"), "sua") +
       nutMenu("trash-2", t("common.delete"), "xoa");
     m.querySelector('[data-act="ghim"]').onclick = function () {
@@ -1604,6 +1725,12 @@
     m.querySelector('[data-act="nhom"]').onclick = function () { if (laTag) veMenuTag(item, m); else veMenuNhom(item, m); };
     var mb = m.querySelector('[data-act="nhanban"]');
     if (mb) mb.onclick = function () { dongMenu(); nhanBan(item); };
+    var mct = m.querySelector('[data-act="congty"]');
+    if (mct) mct.onclick = function () { dongMenu(); window.TISACongTy.moChuyen(item, brain(), saiCongTy); };
+    var mcn = m.querySelector('[data-act="capnhatgoc"]');
+    if (mcn) mcn.onclick = function () { dongMenu(); window.TISACongTy.moCapNhat(item, brain(), saiCongTy); };
+    var mbd = m.querySelector('[data-act="nhanbandoi"]');
+    if (mbd) mbd.onclick = function () { dongMenu(); moNhanBanDoi([item.slug]); };
     m.querySelector('[data-act="sua"]').onclick = function () { dongMenu(); suaMuc(item); };
     m.querySelector('[data-act="xoa"]').onclick = function () { dongMenu(); xoaMuc(item); };
   }
@@ -2443,6 +2570,18 @@
       await taiDanhSach(); if (!active) return;
       S.nhom = ""; S.chon.agent = d.slug; luuChon(); veTrai(); chonMacDinh();
     } catch (e) { window.alert(e.message); }
+  }
+  // V4.06: nhân bản cả đội (nhiều cộng sự) sang công ty khác, chọn kiến thức giữ / quên (dashboard/cong-ty.js).
+  function moNhanBanDoi(chon) {
+    if (!window.TISACongTy) return;
+    window.TISACongTy.moNhanBan({ brain: brain(), agents: S.agents, workflows: S.workflows, chon: chon || [], onDone: saiCongTy });
+  }
+  async function saiCongTy() {
+    try { await taiDanhSach(); } catch (e) { return; }
+    if (!active) return;
+    if (window.TISACongTy) { try { await window.TISACongTy.tai(brain()); } catch (e) { /* thanh công ty để như cũ */ } }
+    if (!active) return;
+    veTrai(); if (S.el) veThanhNhom(S.el);
   }
   function taoMoi(loai) {
     if (!window.TISAStudio) return;

@@ -189,6 +189,21 @@ function bizInfo(K) {
     chu: { ten: o.name || '', goi_la: o.call || 'anh', nhan: o.label || ('Sếp ' + (o.name || '')).trim() },
     bo_nao: (K.brain || {}).abs || (K.brain || {}).path || '', thu_muc_van_phong: (K.brain || {}).office || '' };
 }
+// V4.06 nhiều công ty trong một bộ não: việc mang congTy thì Tâm chỉ thấy đội hình và hồ sơ của công ty đó.
+// kit.congTy = {goc, ds:[{slug, ten, nganh, thu_muc, ho_so}]}, kit.team.congTyCua = {mã nhân sự: slug} do TISA BOT đồng bộ.
+function theoCongTy(K, slug, dn, doi) {
+  const C = K.congTy || {}; const ds = Array.isArray(C.ds) ? C.ds : [];
+  if (!ds.length) return { dn, doi };
+  slug = String(slug || ''); const cua = (K.team || {}).congTyCua || {};
+  const ct = slug ? ds.find((c) => c && c.slug === slug) : null;
+  const doi2 = doi.filter((a) => a.ma === 'tam' || String(cua[a.ma] || '') === slug);
+  if (!ct) return { dn: { ...dn, cong_ty: { slug: '', ten: C.goc || dn.ten, goc: true,
+    luu_y: 'Việc của công ty gốc: không dùng thư mục cong-ty/ của công ty khác.' } }, doi: doi2 };
+  const tm = String(ct.thu_muc || ('cong-ty/' + slug));
+  return { doi: doi2, dn: { ...dn, ten: ct.ten || dn.ten, khau_hieu: '', ho_so: String(ct.ho_so || '') || 'Hồ sơ công ty này còn trống: hỏi lại chủ, không lấy thông tin công ty khác.',
+    cong_ty: { slug, ten: ct.ten || slug, nganh: ct.nganh || '', thu_muc: tm, ho_so_tai: tm + '/01-ho-so/',
+      luu_y: 'Việc của công ty ' + (ct.ten || slug) + ': chỉ chia cho người trong doi, đọc hồ sơ ở ' + tm + '/01-ho-so/, lưu kết quả vào folder của việc, không dùng dữ liệu công ty khác.' } } };
+}
 const BRAND_KEYS = ['name', 'short', 'team', 'slogan', 'logo', 'color', 'color2'];
 async function kitScript(env, auth) {
   const kit = await kitDoc(env);
@@ -289,9 +304,9 @@ async function syncTasks(env, jobId, job) {
     const status = TASK_STATE[p.state] || 'cho';
     await mutate(env, 'tasks', id, (t) => {
       const base = t || { created: now(), priority: 'tb', createdBy: 'tam', due: job.date || now().slice(0, 10) };
-      const n = { ...base, title: p.viec || base.title || 'Phần ' + p.n, assignee: p.agent || base.assignee || 'tam', status, jobId,
+      const n = { ...base, title: p.viec || base.title || 'Phần ' + p.n, assignee: p.agent || base.assignee || 'tam', status, jobId, congTy: String(job.congTy || ''),
         input: 'Việc giao Tâm: ' + String(job.task || '').slice(0, 200), output: String(p.out || '').slice(0, 1200) };
-      if (t && t.status === n.status && t.title === n.title && t.output === n.output) return undefined;
+      if (t && t.status === n.status && t.title === n.title && t.output === n.output && (t.congTy || '') === n.congTy) return undefined;
       n.updated = now();
       return n;
     });
@@ -387,7 +402,8 @@ async function apiV1(req, env, path, url) {
     const d = await getDoc(env, 'results', id); if (!d) return err(404, 'không có việc này');
     const inputs = (await listCol(env, 'inputs')).filter((x) => x.jobId === id);
     const K = mergeKit(await kitDoc(env));
-    return json({ id, ...d.data, inputs, doanh_nghiep: bizInfo(K), doi: roster(K) });
+    const ct = theoCongTy(K, d.data.congTy, bizInfo(K), roster(K));
+    return json({ id, ...d.data, inputs, doanh_nghiep: ct.dn, doi: ct.doi });
   }
   if (req.method !== 'POST') return err(405, 'sai phương thức');
   const b = await req.json().catch(() => null);

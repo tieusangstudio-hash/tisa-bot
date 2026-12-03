@@ -249,6 +249,7 @@ class Sync:
         self.state_path = Path(data_dir) / "team-sync.json"
         self.dau_ket_noi = None
         self._bo_nhom = set()
+        self._cty_cache = {}     # slug hồ sơ -> (mtime, công ty) để không đọc lại cả trăm hồ sơ mỗi 10 giây
 
     def cfg(self):
         out = {}
@@ -389,6 +390,24 @@ class Sync:
                         ed[ma] = dict(ed.get(ma) or {}, name=name, title=title)
                     kit_dirty = True
                     self.log("TISA BOT -> bảng: sửa %s" % a["slug"])
+        # V4.06: danh sách công ty, hồ sơ từng công ty, và nhân sự nào thuộc công ty nào, để bảng lọc và Tâm chia việc đúng đội.
+        try:
+            cty = self.cong_ty_cho_bang(board_roster(kit), files)
+        except Exception as e:      # noqa: BLE001 - lỗi phần công ty không được chặn đồng bộ đội hình
+            cty = None
+            self.log("Công ty: chưa báo được lên bảng: %s: %s" % (type(e).__name__, e))
+        if cty is not None:
+            ds_cty, cua = cty
+            if (kit.get("congTy") or None) != ds_cty or (team.get("congTyCua") or {}) != cua:
+                if ds_cty is None:
+                    kit.pop("congTy", None)
+                else:
+                    kit["congTy"] = ds_cty
+                if cua:
+                    team["congTyCua"] = cua
+                else:
+                    team.pop("congTyCua", None)
+                kit_dirty = True
         if kit_dirty:
             self.board("PUT", "/api/db/settings/kit", kit)
             roster = board_roster(kit)
@@ -470,6 +489,35 @@ class Sync:
             except urllib.error.HTTPError as e:     # cộng sự vừa tạo chưa vào danh sách của TISA BOT: vòng sau thử lại
                 self.log("Nhóm: chưa khớp được, vòng sau thử lại: %s %s" % (e, (e.read() or b"")[:200].decode("utf-8", "replace")))
         return True
+
+    def cong_ty_cho_bang(self, roster, files):
+        """({goc, ds:[{slug, ten, nganh, thu_muc, ho_so}]} hoặc None khi chưa có công ty nào khác, {mã nhân sự: slug công ty})."""
+        try:
+            import cong_ty
+        except ImportError:
+            return None
+        ds = cong_ty.danh_sach(self.brain)
+        khac = [c for c in ds if c["slug"]]
+        if not khac:
+            return None, {}
+        out = {"goc": ds[0]["ten"], "ds": [{"slug": c["slug"], "ten": c["ten"], "nganh": c["nganh"], "thu_muc": c["thu_muc"],
+                                            "ho_so": cong_ty.ho_so(self.brain, c["slug"])} for c in khac]}
+        cua = {}
+        for ma, a in roster.items():
+            p = files.get(a["slug"])
+            if not p:
+                continue
+            try:
+                mt = p.stat().st_mtime_ns
+            except OSError:
+                continue
+            c = self._cty_cache.get(a["slug"])
+            if not c or c[0] != mt:
+                c = (mt, cong_ty.cua(read_agent(p)["meta"]))
+                self._cty_cache[a["slug"]] = c
+            if c[1]:
+                cua[ma] = c[1]
+        return out, cua
 
     def ghi_tam_xep(self, team, state, ma, phong, ly_do):
         """Ghi để bảng hiện được "Tâm Tổng Quản đã xếp vào phòng ..." và để không xét lại cộng sự này."""

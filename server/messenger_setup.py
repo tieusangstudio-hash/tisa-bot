@@ -20,6 +20,7 @@ Nothing here prints or returns a token. Results carry ids, names, scopes and dat
 """
 from __future__ import annotations
 
+import asyncio
 import time
 from typing import Optional
 
@@ -30,6 +31,9 @@ from messenger_bot import (ECHO_FIELD, FEED_FIELD, REFERRAL_FIELD, GRAPH, IG_OBJ
                            appsecret_proof, subscribe_page, whoami)
 
 WEBHOOK_PATH = "/messenger/webhook"
+# V4.06: đợi địa chỉ https thông tối đa bấy nhiêu giây trước khi nhờ Meta xác minh webhook, và nghỉ giữa các lần thử lại.
+WEBHOOK_CHO_THONG = 75.0
+WEBHOOK_NGHI = 8.0
 # What the bot needs at run time. `pages_show_list` is only needed while deriving the Page token,
 # so it is not part of the run-time check.
 REQUIRED_SCOPES = ("pages_messaging", "pages_manage_metadata", "pages_read_engagement")
@@ -377,9 +381,29 @@ async def repair(client, page_id: str, page_token: str, app_id: str, app_secret:
     """Fix what can be fixed without the owner: the app webhook and the Page subscription."""
     notes = []
     if webhook_url.startswith("https://"):
-        r = await set_app_webhook(client, app_id, app_secret, webhook_url, verify_token)
+        # V4.06: đường hầm nhanh vừa bật cần vài chục giây mới gọi được từ Internet. Meta gọi thử ngay lúc đăng ký, gặp lúc chưa
+        # thông là báo "không xác minh được URL gọi lại" và bản cũ bỏ cuộc sau một lần. Đợi thông rồi mới nhờ Meta, hụt thì thử lại.
+        import tisa_meta_ket_noi as mk
+        kq = await mk.cho_thong(webhook_url, verify_token, lau=WEBHOOK_CHO_THONG)
+        if not kq.get("ok"):
+            mk.ghi("webhook_chua_thong", "Địa chỉ %s chưa gọi được từ Internet (%s)" % (webhook_url, kq.get("loi", "")),
+                   page_id=page_id, app_id=app_id, url=webhook_url)
+        r = {}
+        for lan in range(3):
+            r = await set_app_webhook(client, app_id, app_secret, webhook_url, verify_token)
+            if r.get("ok") or lan == 2:
+                break
+            await asyncio.sleep(WEBHOOK_NGHI)
         if not r.get("ok"):
-            notes.append(r.get("error", ""))
+            loi = r.get("error", "")
+            if not kq.get("ok"):
+                loi = localefmt.chu(
+                    "Meta không gọi được địa chỉ https của máy này (%s). Kiểm tra Cài đặt > Truy cập từ xa đang chạy, đợi 1 phút "
+                    "rồi bấm Kiểm tra > Sửa ở Trang đã nối. Meta báo: %s" % (webhook_url, loi),
+                    "Meta cannot reach this machine's https address (%s). Check Settings > Remote access is running, wait a "
+                    "minute, then Check > Repair on the connected Page. Meta says: %s" % (webhook_url, loi))
+            mk.ghi("dang_ky_webhook", loi, page_id=page_id, app_id=app_id, url=webhook_url)
+            notes.append(loi)
     else:
         notes.append(localefmt.chu("Mở TISA BOT bằng địa chỉ HTTPS rồi bấm lại, Meta chỉ gửi tin tới HTTPS.",
                                    "Open TISA BOT over its HTTPS address and try again, Meta only calls HTTPS."))

@@ -6170,10 +6170,23 @@
       m.querySelector("#qGo").style.display = "none";
       const zone = m.querySelector("#qrZone");
       zone.innerHTML = '<div class="mp-note" style="margin-top:8px">' + esc(window.t("cs.cn_qr_booting")) + '</div>';
+      let hong = 0;   // số lần liền không hỏi được máy chủ: quá 30 giây thì báo lỗi thay vì chờ mãi
       _connPoll = setInterval(async () => {
         let st;
-        try { st = await (await fetch("/connect/zalo/status?sid=" + encodeURIComponent(r.sid))).json(); } catch (e) { return; }
-        if (st.state === "qr" && st.qr) {
+        try { st = await (await fetch("/connect/zalo/status?sid=" + encodeURIComponent(r.sid))).json(); } catch (e) {
+          if (++hong < 20) return;
+          clearInterval(_connPoll); _connPoll = null;
+          zone.innerHTML = "";
+          err.textContent = window.t("cs.cn_signin_err");
+          m.querySelector("#qGo").style.display = "";
+          return;
+        }
+        hong = 0;
+        if (st.state === "starting" && st.buoc) {
+          // Máy chủ báo đang ở bước nào (tải bộ đăng nhập / lấy mã từ Zalo) và đã chờ bao lâu.
+          zone.innerHTML = '<div class="mp-note" style="margin-top:8px">' + esc(st.buoc)
+            + (st.cho ? " (" + esc(String(st.cho)) + "s)" : "") + '</div>';
+        } else if (st.state === "qr" && st.qr) {
           zone.innerHTML = '<img class="qr-img" src="' + st.qr + '"><div class="mp-note">' + esc(window.t("cs.cn_qr_howto")) + '</div>';
         } else if (st.state === "done") {
           clearInterval(_connPoll); _connPoll = null;

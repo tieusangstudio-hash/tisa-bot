@@ -75,6 +75,28 @@ def _err(d: dict, fallback: str) -> str:
     return _explain_error(e.get("code"), e.get("message") or fallback, e.get("error_subcode"))
 
 
+def _loi_doi_ma(d: dict, redirect_uri: str) -> str:
+    """V4.06: lỗi lúc đổi mã đăng nhập lấy token. Bản cũ đưa qua bảng lỗi nhắn tin nên mã 100 hiện thành "Page id không đúng
+    với token", học viên và Đại Đấu Nối đi sửa nhầm chỗ. Ở bước này mã 100 gần như luôn là địa chỉ quay về không khớp."""
+    e = (d or {}).get("error") or {}
+    goc = str(e.get("message") or "exchange failed")
+    sub = str(e.get("error_subcode") or "")
+    if sub in ("36008", "36007") or "redirect_uri" in goc:
+        return _c("Địa chỉ quay về không khớp. Trong app Meta, ô 'URI chuyển hướng OAuth hợp lệ' phải có đúng %s (chép từ hộp "
+                  "Kết nối Meta, đường hầm nhanh đổi địa chỉ sau mỗi lần khởi động lại thì phải dán lại). Meta báo: %s" % (redirect_uri, goc),
+                  "The return address does not match. In the Meta app, 'Valid OAuth Redirect URIs' must contain exactly %s (copy it "
+                  "from the Connect Meta box; a quick tunnel changes address after every restart, so paste it again). Meta says: %s"
+                  % (redirect_uri, goc))
+    if sub in ("36009", "36006") or "authorization code" in goc.lower() or "verification code" in goc.lower():
+        return _c("Mã đăng nhập đã dùng hoặc hết hạn. Bấm Đăng nhập Facebook lại một lần, đừng tải lại trang quay về. Meta báo: " + goc,
+                  "The sign-in code was used or expired. Click Log in with Facebook once more, do not reload the return page. "
+                  "Meta says: " + goc)
+    if str(e.get("code") or "") in ("1", "101") or "client secret" in goc.lower() or "app secret" in goc.lower():
+        return _c("App secret không khớp App ID. Chép lại App secret ở Cài đặt ứng dụng > Thông tin cơ bản. Meta báo: " + goc,
+                  "The App secret does not match the App ID. Copy it again from App settings > Basic. Meta says: " + goc)
+    return goc + (" (%s)" % e.get("code") if e.get("code") else "")
+
+
 def check_input(app_id: str, app_secret: str) -> str:
     """'' when the App ID and App secret look right, else the error to show."""
     if not str(app_id or "").strip().isdigit():
@@ -158,7 +180,7 @@ async def callback(state: str, code: str, error: str = "", error_description: st
         d = r.json() or {}
         short = str(d.get("access_token") or "")
         if not short:
-            msg = _c("Không đổi được mã đăng nhập: ", "Could not exchange the sign-in code: ") + _err(d, "exchange failed")
+            msg = _c("Không đổi được mã đăng nhập: ", "Could not exchange the sign-in code: ") + _loi_doi_ma(d, p["redirect_uri"])
             _set(state, status="error", error=msg)
             return {"ok": False, "error": msg}
         r = await client.get(f"{GRAPH}/oauth/access_token", params={

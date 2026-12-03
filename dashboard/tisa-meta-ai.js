@@ -26,45 +26,56 @@
   }
 
   function soanPrompt(d) {
+    var mien = "";
+    try { mien = new URL(d.quayVe).hostname; } catch (e) {}
     return [
-      "Dùng skill dq-ho-tro-ket-noi: nối Fanpage Facebook vào TISA BOT để bot tự trả lời tin nhắn và bình luận. Làm luôn từng bước.",
-      "Dùng trình duyệt đã chọn cho AI. Chưa đăng nhập Facebook bằng tài khoản quản trị viên Fanpage thì dừng (wait_user) để tôi tự đăng nhập.",
-      "Làm trên https://developers.facebook.com, bấm từng bước, chụp màn hình kiểm tra sau mỗi bước, giao diện tiếng Việt hay tiếng Anh đều được.",
+      "Dùng skill dq-ho-tro-ket-noi, mục \"Kết nối Meta\": nối Fanpage Facebook vào TISA BOT để bot tự trả lời tin nhắn và bình luận. Làm luôn từng bước, chụp màn hình kiểm tra sau mỗi bước.",
+      "Việc này dùng hộp \"Kết nối Meta\" (Facebook Messenger) của TISA BOT. KHÔNG dùng thẻ \"Meta Ads\" (thẻ đó chỉ đọc số liệu quảng cáo, không trả lời Fanpage).",
+      "KHÔNG tạo kết nối thử (kiểu \"kết nối thử a\"); hỏng thì sửa đúng chỗ theo bảng lỗi bên dưới, không làm lại từ đầu.",
       "",
-      "THÔNG TIN CỦA TÔI (dán đúng từng ký tự):",
+      "THÔNG TIN CỦA MÁY NÀY (đọc lại trong hộp Kết nối Meta ngay trước khi dán, vì đường hầm nhanh đổi địa chỉ sau mỗi lần TISA BOT khởi động lại):",
       "- Địa chỉ quay về: " + d.quayVe,
+      "- Tên miền của app: " + (mien || "(phần tên miền của Địa chỉ quay về)"),
       "- Link chính sách quyền riêng tư: " + d.chinhSach,
-      "- Tên app: lấy tên Fanpage của tôi, thêm chữ Bot (hỏi tôi nếu tôi có nhiều Fanpage).",
+      "- Tên app: tên Fanpage + chữ Bot (hỏi tôi nếu tôi có nhiều Fanpage).",
       "",
       "LUẬT AN TOÀN, BẮT BUỘC:",
-      "- KHÔNG gõ mật khẩu, mã OTP, mã xác minh. Gặp thì dừng, nhờ tôi tự gõ rồi làm tiếp.",
-      "- KHÔNG bấm \"Hiển thị\" App secret, KHÔNG đọc, KHÔNG chép App secret ra chat. Nếu cần chuyển thì chỉ dùng tisa_browser_do op=dan_vao_tisa.",
-      "- KHÔNG bấm đồng ý cấp quyền thay tôi.",
-      "- KHÔNG gạt app sang Live khi chưa hỏi tôi.",
-      "- Ngoài các bước dưới đây thì không đổi gì khác trong tài khoản Facebook của tôi.",
-      "- Hộp Kết nối Meta của TISA BOT có hai ô quyền thêm: \"Nối cả Instagram của Trang\" và \"Đọc số liệu bài viết\". ĐỂ TRỐNG, không tick,",
-      "  trừ khi tôi nói muốn dùng VÀ app đã thêm đúng quyền (instagram_basic, instagram_manage_messages, instagram_manage_comments; read_insights).",
-      "  Tick mà app chưa có quyền thì Facebook báo \"Invalid Scopes\" và hỏng cả lần đăng nhập. Gặp lỗi đó: bỏ tick hai ô rồi bấm Đăng nhập Facebook lại.",
-      "- Facebook chỉ nhận địa chỉ quay về https. Hộp báo cần HTTPS hoặc nút Đăng nhập Facebook xám: Cài đặt > Truy cập từ xa, bật rồi mở lại hộp, đừng làm tiếp trên Meta bằng địa chỉ http.",
+      "- KHÔNG gõ mật khẩu, mã OTP, mã xác minh. Gặp thì wait_user để tôi tự gõ rồi làm tiếp.",
+      "- App secret: KHÔNG đọc, KHÔNG chép ra chat. Chỉ chuyển vào ô App secret của TISA BOT bằng tisa_browser_do op=dan_vao_tisa.",
+      "- KHÔNG bấm đồng ý cấp quyền thay tôi. KHÔNG gạt app sang Live khi chưa hỏi tôi. Ngoài các bước dưới đây không đổi gì khác.",
       "",
-      "CÁC BƯỚC:",
-      "1. Vào \"Ứng dụng của tôi\" (My Apps). Nếu đã có app dùng cho Fanpage này thì dùng lại, báo tôi tên app.",
-      "   Chưa có thì bấm \"Tạo ứng dụng\", đặt tên như trên, điền email của tài khoản, chọn trường hợp sử dụng",
-      "   \"Tương tác với khách hàng trên Messenger from Meta\" (Engage with customers on Messenger from Meta),",
-      "   chọn Business portfolio đang quản lý Fanpage (không có thì chọn chưa kết nối), bấm Tạo. Meta hỏi mật khẩu thì dừng chờ tôi.",
-      "2. Mục \"Trường hợp sử dụng\" (Use cases): đảm bảo có Messenger. Ở dòng \"Quản lý mọi thứ trên Trang\" bấm Tùy chỉnh,",
-      "   thêm 4 quyền: pages_read_engagement, pages_read_user_content, pages_manage_engagement, pages_manage_posts.",
-      "   Hộp hỏi ảnh hưởng trường hợp khác thì bấm Add. Kiểm tra các quyền đều hiện \"Sẵn sàng thử nghiệm\" (Ready for testing).",
-      "3. Mục \"Facebook Login\" (Facebook Login for Business) → Cài đặt: bật \"Đăng nhập OAuth ứng dụng khách\" và \"Đăng nhập OAuth trên web\",",
-      "   dán Địa chỉ quay về vào ô \"URI chuyển hướng OAuth hợp lệ\" (Valid OAuth Redirect URIs), bấm Lưu thay đổi.",
-      "   Chưa có mục này thì thêm sản phẩm / trường hợp sử dụng Facebook Login trước.",
-      "4. \"Cài đặt ứng dụng\" → \"Thông tin cơ bản\" (App settings → Basic): dán Link chính sách vào \"URL chính sách quyền riêng tư\"",
-      "   và \"Hướng dẫn xoá dữ liệu người dùng\" (User data deletion), chọn Hạng mục phù hợp với shop, bấm Lưu thay đổi.",
-      "5. Đọc cho tôi ID ứng dụng (App ID, một dãy số). Nhắc tôi tự bấm \"Hiển thị\" App secret và tự chép vào TISA BOT.",
-      "6. Dừng lại và báo tôi đúng câu: \"Xong phần Meta. Anh dán App ID và App secret vào hộp Kết nối Meta của TISA BOT,",
-      "   bấm Đăng nhập Facebook (để trống hai ô quyền thêm), chọn Fanpage và đồng ý tất cả quyền.\"",
-      "7. Hỏi tôi có muốn bật chế độ Live để khách thật nhắn được không. Tôi đồng ý thì mới gạt Live.",
-      "Cuối cùng tóm tắt ngắn: bước nào đã xong, bước nào tôi cần tự làm, có lỗi gì Meta báo."
+      "BƯỚC 0. KIỂM TRA MÁY TRƯỚC (đừng lên Meta khi bước này còn đỏ):",
+      "   Mở hộp Kết nối Meta của TISA BOT, đọc bảng \"Kiểm tra trước khi nối\".",
+      "   - \"Có địa chỉ https\" đỏ: dừng, nhờ tôi bật Cài đặt > Truy cập từ xa, rồi mở lại hộp.",
+      "   - \"Meta gọi tới được máy này\" đỏ: đợi 1 phút, bấm Kiểm tra lại. 3 lần vẫn đỏ thì báo tôi, đừng làm tiếp.",
+      "",
+      "BƯỚC 1. APP: vào developers.facebook.com > Ứng dụng của tôi. Đã có app cho Fanpage này thì DÙNG LẠI. Chưa có thì Tạo ứng dụng,",
+      "   trường hợp sử dụng \"Tương tác với khách hàng trên Messenger from Meta\", chọn Business portfolio đang quản lý Fanpage (không có thì chưa kết nối).",
+      "BƯỚC 2. QUYỀN: TISA BOT xin đúng 8 quyền sau, thiếu một quyền là Facebook báo \"Invalid Scopes\" và hỏng cả lần đăng nhập:",
+      "   pages_show_list, pages_messaging, pages_manage_metadata, pages_read_engagement, pages_read_user_content,",
+      "   pages_manage_engagement, pages_manage_posts, business_management.",
+      "   Vào Trường hợp sử dụng > Messenger > Tùy chỉnh > Quyền, và \"Quản lý mọi thứ trên Trang\" > Tùy chỉnh. Quyền nào còn nút Thêm thì bấm Thêm.",
+      "   Chụp màn hình danh sách quyền, đối chiếu đủ 8 quyền rồi mới đi tiếp.",
+      "BƯỚC 3. ĐỊA CHỈ QUAY VỀ: mục Facebook Login (hoặc Facebook Login for Business) > Cài đặt: bật \"Đăng nhập OAuth ứng dụng khách\" và",
+      "   \"Đăng nhập OAuth trên web\". Đọc lại Địa chỉ quay về trong hộp Kết nối Meta, dán vào \"URI chuyển hướng OAuth hợp lệ\", bấm Lưu.",
+      "   Tải lại trang, đối chiếu từng ký tự ô đã lưu với địa chỉ trong hộp (https, không dấu cách, không dấu / thừa ở cuối).",
+      "BƯỚC 4. THÔNG TIN CƠ BẢN: Cài đặt ứng dụng > Thông tin cơ bản: \"Miền ứng dụng\" dán tên miền ở trên (không https://, không dấu /),",
+      "   \"URL chính sách quyền riêng tư\" và \"Hướng dẫn xoá dữ liệu người dùng\" dán Link chính sách, chọn Hạng mục, bấm Lưu thay đổi.",
+      "BƯỚC 5. DÁN MÃ VÀO TISA BOT: gõ App ID vào ô App ID của hộp Kết nối Meta. App secret: bấm Hiển thị (Meta hỏi mật khẩu thì wait_user),",
+      "   rồi chuyển bằng dan_vao_tisa vào ô App secret. Để TRỐNG hai ô \"Nối cả Instagram\" và \"Đọc số liệu bài viết\". Bấm Đăng nhập Facebook.",
+      "BƯỚC 6. TÔI DUYỆT: wait_user \"anh chọn các Fanpage và bấm Tiếp tục / Lưu trên Facebook\". Không bấm thay tôi.",
+      "BƯỚC 7. NỐI TRANG: quay lại hộp, tick Fanpage, bấm Nối. Đọc bảng kết quả từng Trang.",
+      "BƯỚC 8. BẬT BOT: Chatbot > Bot: tick kênh vừa nối vào một bot và bật bot. Ở Trang đã nối bấm Kiểm tra, chỉ báo xong khi dòng nhắn tin và bình luận đều xanh.",
+      "",
+      "GẶP LỖI: đọc mục \"Lỗi gần đây\" trong bảng Kiểm tra trước khi nối (TISA BOT ghi lại mọi lỗi), sửa đúng chỗ, mỗi cách thử tối đa 2 lần:",
+      "- \"Địa chỉ quay về không khớp\" hoặc Facebook báo \"URL bị chặn\": làm lại BƯỚC 3 với đúng địa chỉ trong lỗi, rồi bấm Đăng nhập Facebook lại.",
+      "- \"Không thể tải URL\" / miền không có trong miền của ứng dụng: làm lại BƯỚC 4 (Miền ứng dụng).",
+      "- \"Invalid Scopes: <tên quyền>\": thêm đúng quyền đó ở BƯỚC 2, đóng tab lỗi, bấm Đăng nhập Facebook lại.",
+      "- \"App secret không khớp\" / \"App ID hoặc App secret không đúng\": làm lại BƯỚC 5.",
+      "- \"Meta không gọi được địa chỉ https\" / webhook đỏ: đợi 1 phút, ở Trang đã nối bấm Kiểm tra > Sửa. Không cần đăng nhập lại.",
+      "- \"Không quản lý Fanpage nào\": tài khoản Facebook đang dùng phải là quản trị viên Trang; đăng nhập lại và tick đủ Trang.",
+      "- Bot trả lời được tôi nhưng khách lạ không nhận được (lỗi 200): app đang ở Chế độ phát triển. Hỏi tôi có bật Live không.",
+      "Cuối cùng tóm tắt: bước nào xong, bước nào tôi cần tự làm, lỗi Meta báo nguyên văn (nếu có)."
     ].join("\n");
   }
 
@@ -160,7 +171,63 @@
     }, true);
   }
 
-  function quet() { document.querySelectorAll(".msc-form").forEach(function (f) { gan(f); chinhHop(f); }); }
+  /* V4.06: bảng "Kiểm tra trước khi nối". Một nửa số máy học viên nối hỏng vì địa chỉ https (đường hầm) chưa thông hoặc đã đổi,
+     không phải vì App ID hay App secret. Bảng này đọc /messenger/chan-doan: có https chưa, Meta gọi tới được chưa, đường hầm có đổi địa chỉ
+     không, và các lỗi kết nối Meta gần nhất (TISA BOT ghi lại) để anh và Đại Đấu Nối sửa đúng chỗ thay vì làm lại từ đầu. */
+  var BUOC = { bat_dau_dang_nhap: "Bấm Đăng nhập Facebook", facebook_tra_ve: "Facebook trả về", noi_trang: "Nối Trang",
+    dang_ky_webhook: "Đăng ký webhook", webhook_chua_thong: "Địa chỉ https", tu_sua_webhook: "Tự trỏ lại webhook" };
+  function gio(t) { try { return new Date(t * 1000).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }); } catch (e) { return ""; } }
+  function dong(ok, chu, them) {
+    return '<li class="tcd-' + (ok === true ? "xanh" : ok === false ? "do" : "vang") + '"><span aria-hidden="true">' + (ok === true ? "✓" : ok === false ? "✗" : "!") + "</span> "
+      + "<div><b>" + esc(chu) + "</b>" + (them ? "<small>" + esc(them) + "</small>" : "") + "</div></li>";
+  }
+  async function veChanDoan(o) {
+    var noi = o.querySelector(".tcd-noi");
+    noi.innerHTML = '<p class="lv-note">Đang kiểm tra...</p>';
+    var d;
+    try { d = await (await fetch("/messenger/chan-doan")).json(); } catch (e) { d = null; }
+    if (!d || !d.ok) { noi.innerHTML = '<p class="lv-note">Chưa kiểm tra được, bấm Kiểm tra lại.</p>'; return; }
+    var h = "<ul class='tcd-ds'>";
+    h += dong(d.https, "Có địa chỉ https", d.https ? d.webhook_url : "Chưa có. Bật Cài đặt > Truy cập từ xa rồi mở lại hộp này. Facebook chỉ nhận https.");
+    if (d.https) h += dong(d.thong, "Meta gọi tới được máy này", d.thong ? "Đường https đã thông." :
+      "Chưa thông (" + (d.thong_loi || "") + "). Đường hầm vừa bật cần khoảng 1 phút: đợi rồi bấm Kiểm tra lại. Vẫn đỏ thì tắt bật lại Truy cập từ xa.");
+    if (d.doi_dia_chi) h += dong(null, "Địa chỉ đổi sau mỗi lần khởi động lại (đường hầm nhanh)",
+      "TISA BOT tự trỏ lại webhook về địa chỉ mới. Chỉ khi đăng nhập Facebook lại mới phải dán lại Địa chỉ quay về vào app Meta. Muốn địa chỉ cố định thì dùng tên miền riêng.");
+    h += "</ul>";
+    var L = d.loi_gan_day || [];
+    if (L.length) {
+      h += "<div class='tcd-loi'><b>Lỗi gần đây</b><ol>";
+      L.forEach(function (x) { h += "<li" + (x.ok ? " class='tcd-xanh'" : "") + "><small>" + esc(gio(x.t)) + " · " + esc(BUOC[x.buoc] || x.buoc) + (x.trang ? " · " + esc(x.trang) : "") + "</small>" + esc(x.loi) + "</li>"; });
+      h += "</ol></div>";
+    }
+    noi.innerHTML = h;
+  }
+  function ganChanDoan(form) {
+    if (!form || form.classList.contains("th-form") || !form.querySelector('[data-f="login"]') || form.querySelector(".tisa-chan-doan")) return;
+    var dau = form.querySelector(".tisa-meta-ai") || form.querySelector(".msc-form-head");
+    if (!dau) return;
+    var o = document.createElement("div");
+    o.className = "tisa-chan-doan";
+    o.innerHTML = '<div class="tcd-dau"><b>Kiểm tra trước khi nối</b><button type="button" class="s-btn-ghost tcd-lai">Kiểm tra lại</button></div><div class="tcd-noi" role="status"></div>';
+    dau.insertAdjacentElement("afterend", o);
+    o.querySelector(".tcd-lai").onclick = function () { veChanDoan(o); };
+    veChanDoan(o);
+  }
+  (function css() {
+    if (document.getElementById("tcd-css")) return;
+    var st = document.createElement("style"); st.id = "tcd-css";
+    st.textContent = ".tisa-chan-doan{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin:10px 0}"
+      + ".tcd-dau{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}"
+      + ".tcd-ds,.tcd-loi ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}"
+      + ".tcd-ds li{display:flex;gap:8px;align-items:flex-start}.tcd-ds li>span{font-weight:800;width:16px;flex:0 0 16px}"
+      + ".tcd-ds small,.tcd-loi small{display:block;opacity:.75;font-size:12px;overflow-wrap:anywhere}"
+      + ".tcd-xanh>span{color:#15803d}.tcd-do>span{color:#b91c1c}.tcd-vang>span{color:#b45309}"
+      + ".tcd-loi{margin-top:8px}.tcd-loi li{font-size:13px;padding:6px 8px;border-radius:8px;background:rgba(185,28,28,.06);overflow-wrap:anywhere}"
+      + ".tcd-loi li.tcd-xanh{background:rgba(21,128,61,.07)}";
+    document.head.appendChild(st);
+  })();
+
+  function quet() { document.querySelectorAll(".msc-form").forEach(function (f) { gan(f); chinhHop(f); ganChanDoan(f); }); }
   new MutationObserver(quet).observe(document.documentElement, { childList: true, subtree: true });
   quet();
   window.TISAMetaAI = { soanPrompt: soanPrompt };

@@ -28,9 +28,9 @@
     { ma: 5, ten: "Hệ thống marketing đa kênh", ngan: "Chọn kênh, tuyến nội dung, phễu 0 đồng",
       muc_tieu: "Từ số sản phẩm cần bán, chọn kênh nơi các tệp khách hay ở, tuyến nội dung bám từng tệp, nghiên cứu đối thủ và giá thị trường. Tính phễu 0 đồng (bao nhiêu view, bao nhiêu video) và phễu trả phí (ngân sách quảng cáo cần mỗi tháng).",
       dau_ra: ["Danh sách kênh và tuyến nội dung", "Bảng phễu 0 đồng và trả phí"] },
-    { ma: 7, ten: "Leadpage", ngan: "Trang tặng quà 0đ đổi thông tin hoặc bán sản phẩm 1đ",
-      muc_tieu: "Thiết kế trang thu thông tin khách (tặng quà 0đ) hoặc trang bán sản phẩm mở đầu 1đ, đúng bộ nhận diện, đưa lên mạng có link thật.",
-      dau_ra: ["Link leadpage chạy thật", "Quà tặng hoặc ưu đãi kèm theo"] },
+    { ma: 7, ten: "Leadpage", ngan: "Trang tặng quà, thu data, bán hàng hoặc đặt lịch hợp ngành",
+      muc_tieu: "Làm ít nhất 1 trang hợp ngành (tặng quà 0đ, thu data, bán hàng, sự kiện, đặt lịch), không bắt buộc làm đủ các loại. Khi cần thì làm thêm trang và nối thành đường đi của khách, đúng bộ nhận diện, đưa lên Quản lý web của TISA BOT có link thật.",
+      dau_ra: ["Ít nhất 1 trang chạy thật trên Quản lý web", "Đường đi của khách (nếu làm nhiều trang)"] },
     { ma: 10, ten: "Tư vấn và chốt sale", ngan: "Trả lời khách, chốt đơn, chăm sau bán",
       muc_tieu: "Xây kịch bản từ lúc khách nhắn tới lúc chốt và chăm sau bán: chào, hỏi nhu cầu, tư vấn, báo giá, xử lý từ chối, chốt đơn, mời đúng bậc sản phẩm. Cài câu trả lời cho chatbot 24/7, tạo cộng sự tư vấn trong TISA BOT và luyện chốt sale với khách giả lập do AI đóng vai.",
       dau_ra: ["Kịch bản tư vấn và chốt sale", "Bộ xử lý từ chối", "Chatbot và cộng sự tư vấn", "Tỷ lệ chốt mục tiêu"] },
@@ -155,6 +155,19 @@
   // Khung 6 phần cho mỗi chặng (V3.97 thử ở chặng 4): hiểu chặng, bài thầy giao, làm cùng AI theo từng vấn đề,
   // gỡ vướng, ghi chú, tổng kết. "the" là từng thẻ vấn đề: câu hỏi (tu = lấy sẵn từ câu chẩn đoán), khoa = phần kết quả
   // AI ghi vào x.<luu> (giữ đúng khóa cũ để bài đã làm không mất), dang = khuôn JSON gửi cho AI.
+  // Chặng 6 chia phần (V3.99): [mã, biểu tượng, tên, mô tả]. Dùng chung cho khung thẻ ở đây và giao diện trong coach-app.js.
+  var TH_PHAN = [
+    ["tai_san", "📁", "Tài sản đang có", "Tải lên logo, ảnh người hoặc nhân vật đại diện, ảnh sản phẩm, ấn phẩm cũ. AI đọc ảnh để giữ lại màu và phong cách đang dùng, các phần sau phát triển từ đó. Chưa có gì thì bỏ qua."],
+    ["dinh_vi", "🧭", "Nền tảng và định vị", "Sứ mệnh, giá trị cốt lõi, tính cách thương hiệu, câu định vị (bán cho ai, khác đối thủ ở đâu), lời hứa với khách."],
+    ["thong_diep", "💬", "Khẩu hiệu và thông điệp", "Câu khẩu hiệu, thông điệp chủ đạo, thông điệp riêng cho từng tệp khách, câu chuyện thương hiệu."],
+    ["giong_van", "🗣", "Giọng văn", "Cách xưng hô, nên và không nên, từ hay dùng, từ cấm, caption và tin nhắn mẫu."],
+    ["mau", "🎨", "Bảng màu", "5 màu có mã HEX: chính, phụ, nhấn, nền, chữ. Xem trước ngay trên một bài đăng mẫu."],
+    ["font", "🔤", "Font chữ", "Cặp font tiêu đề và nội dung có tiếng Việt, xem trước bằng chữ có dấu."],
+    ["logo", "✒️", "Logo và quy tắc dùng logo", "Ý tưởng logo, màu, bố cục và quy tắc dùng. Máy đã kết nối ChatGPT thì vẽ thử được. Đã có logo thì AI chuẩn hóa và viết quy tắc."],
+    ["guong_mat", "🧑", "Gương mặt thương hiệu", "Người thật hoặc nhân vật đại diện: ngoại hình, trang phục, góc chụp, biểu cảm, câu cửa miệng."],
+    ["hinh_anh", "📷", "Hình ảnh, video và ấn phẩm", "Quy tắc chụp và thiết kế ảnh, phong cách video, danh sách ấn phẩm cần làm kèm kích thước và câu lệnh tạo ảnh."],
+    ["quy_trinh", "🎬", "Quy trình nội dung và cộng sự AI", "Nhịp đăng mỗi tuần, quy trình viết bài và làm video, bản giao việc edit video, ý tưởng video quảng cáo, cộng sự AI làm thay."]
+  ];
   var KHUNG = {
     2: {
       luu: "c2",
@@ -291,23 +304,22 @@
       ly_thuyet: {
         la_gi: "Thương hiệu là cách khách nhận ra và nhớ anh/chị: màu sắc, font chữ, phong cách ảnh, giọng văn và thông điệp. Chặng này dựng bộ nhận diện cho từng tệp khách, rồi xây quy trình làm nội dung đều tay: viết bài, thiết kế ảnh, quay dựng video, có cộng sự AI làm cùng.",
         giup_gi: ["Khách nhìn bài là nhận ra của anh/chị, tin hơn và nhớ lâu hơn", "Nội dung ra đều mỗi tuần mà chủ không phải tự ôm hết", "Giọng văn, hình ảnh thống nhất trên mọi kênh", "Có sẵn cộng sự Content, Thiết kế, Edit video làm theo đúng bộ nhận diện"],
-        lam_gi: ["Để AI đề xuất bộ nhận diện: màu, font, phong cách, giọng văn, thông điệp theo tệp khách", "Sửa lại cho đúng gu và sản phẩm thật", "Dựng quy trình viết bài, làm ảnh, làm video theo tuần", "Tạo cộng sự AI trong TISA BOT để làm nội dung"],
+        lam_gi: ["Tải lên logo, ảnh người đại diện, ấn phẩm đang có (nếu có)", "Làm lần lượt 9 phần: định vị, khẩu hiệu và thông điệp, giọng văn, màu, font, logo, gương mặt thương hiệu, hình ảnh và ấn phẩm, quy trình nội dung", "Mỗi phần ghi mong muốn hoặc bấm AI gợi ý, AI làm 5 phương án, chọn 1 rồi sửa tay", "Tải cẩm nang thương hiệu, tạo cộng sự AI trong TISA BOT để làm nội dung"],
         sai_lam: ["Mỗi bài một kiểu màu, một giọng văn", "Chỉ đăng ảnh sản phẩm, không có câu chuyện, không trả lời nỗi lo của khách", "Làm nội dung theo hứng, tuần nhiều tuần không", "Bắt chước đối thủ nên khách không phân biệt được"],
         lay_tu: [[4, "Tệp khách, thông điệp, hook"], [12, "Sản phẩm từng bậc"]],
         dua_cho: [[5, "Tuyến nội dung từng kênh"], [7, "Màu, giọng văn của leadpage"], [9, "Mẫu quảng cáo"]]
       },
-      the: [
-        { id: "nhan_dien", ten: "Bộ nhận diện và quy trình nội dung", icon: "🎨", dac_biet: "cu", kiem: "c6" },
-        { id: "cong_su", ten: "Cộng sự nội dung trong TISA BOT", icon: "🤖", dac_biet: "cu", kiem: "cs6", tuy_chon: 1 }
-      ],
-      dau_ra: [["Bộ nhận diện thương hiệu và quy trình content, ảnh, video", "nhan_dien"], ["Cộng sự Content, Thiết kế, Edit video (nên có)", "cong_su"]]
+      the: TH_PHAN.map(function (p) { return { id: "th_" + p[0], ten: p[2], icon: p[1], dac_biet: "cu", kiem: "th_" + p[0], tuy_chon: p[0] === "tai_san" ? 1 : 0 }; })
+        .concat([{ id: "cong_su", ten: "Cộng sự nội dung trong TISA BOT", icon: "🤖", dac_biet: "cu", kiem: "cs6", tuy_chon: 1 }]),
+      dau_ra: [["Nền tảng, định vị, khẩu hiệu và thông điệp", "th_thong_diep"], ["Giọng văn", "th_giong_van"], ["Bảng màu và font chữ", "th_font"], ["Logo và quy tắc dùng logo", "th_logo"],
+        ["Gương mặt thương hiệu", "th_guong_mat"], ["Phong cách hình ảnh, video và ấn phẩm", "th_hinh_anh"], ["Quy trình sản xuất nội dung", "th_quy_trinh"], ["Cộng sự Content, Thiết kế, Edit video (nên có)", "cong_su"]]
     },
     5: {
       cu: true, luu: "c5_kenh",
       ly_thuyet: {
         la_gi: "Hệ thống marketing đa kênh trả lời: khách của anh/chị đang ở kênh nào, mỗi kênh đăng gì, đăng bao nhiêu, và cần bao nhiêu lượt xem hoặc bao nhiêu tiền quảng cáo để ra đủ số đơn ở chặng Mục tiêu tài chính. Đối thủ đang làm gì và nội dung nào đang hút view cũng được nghiên cứu ở đây.",
         giup_gi: ["Dồn sức vào đúng kênh có khách, không dàn trải", "Biết mỗi tháng cần bao nhiêu video, bao nhiêu view để đủ đơn", "Biết khi nào phải chạy quảng cáo và cần bao nhiêu tiền", "Học được từ nội dung thắng của đối thủ"],
-        lam_gi: ["Để AI đề xuất kênh chính, kênh phụ và các tuyến nội dung theo tệp khách", "Quét và phân tích nội dung đối thủ (nếu có kết nối Apify)", "Tính phễu 0 đồng: cần bao nhiêu view, bao nhiêu video", "Tính phễu trả phí: ngân sách quảng cáo mỗi tháng"],
+        lam_gi: ["Để AI đề xuất kênh chính, kênh phụ và các tuyến nội dung theo tệp khách", "Quét và phân tích nội dung đối thủ (nếu có kết nối Apify)", "Chọn dạng bài viết, dạng video hợp với mình trong Kho dạng nội dung, để AI viết mẫu cho đúng sản phẩm", "Tính phễu 0 đồng: cần bao nhiêu view, bao nhiêu video", "Tính phễu trả phí: ngân sách quảng cáo mỗi tháng", "Để AI xếp các dạng đã chọn thành lịch đăng 4 tuần"],
         sai_lam: ["Mở cùng lúc 5, 6 kênh rồi kênh nào cũng làm dở", "Đăng nội dung không gắn với tệp khách nào", "Không tính trước nên view nhiều mà không ra đơn", "Chạy quảng cáo khi nội dung tự nhiên còn chưa ra đơn"],
         lay_tu: [[4, "Tệp khách, nơi khách hay ở"], [3, "Số sản phẩm cần bán mỗi tháng"], [6, "Bộ nhận diện, quy trình nội dung"]],
         dua_cho: [[8, "Kênh dẫn về leadpage"], [9, "Ngân sách quảng cáo"], [11, "Số view, số tin nhắn kế hoạch"]]
@@ -315,92 +327,157 @@
       the: [
         { id: "kenh", ten: "Kênh và tuyến nội dung", icon: "📣", dac_biet: "cu", kiem: "c5_kenh" },
         { id: "doi_thu", ten: "Đối thủ và thị trường", icon: "🔎", dac_biet: "cu", kiem: "c5_dt", tuy_chon: 1 },
-        { id: "pheu", ten: "Phễu 0 đồng và trả phí", icon: "🧪", dac_biet: "cu", kiem: "c5_pheu" }
+        { id: "kho_nd", ten: "Dạng nội dung", icon: "🎬", dac_biet: "cu", kiem: "c5_nd", tuy_chon: 1 },
+        { id: "pheu", ten: "Phễu 0 đồng và trả phí", icon: "🧪", dac_biet: "cu", kiem: "c5_pheu" },
+        { id: "ke_hoach", ten: "Kế hoạch 4 tuần", icon: "📅", dac_biet: "cu", kiem: "c5_kh", tuy_chon: 1 }
       ],
-      dau_ra: [["Danh sách kênh và tuyến nội dung", "kenh"], ["Bảng phễu 0 đồng và trả phí", "pheu"], ["Phân tích đối thủ (nên có)", "doi_thu"]]
+      dau_ra: [["Danh sách kênh và tuyến nội dung", "kenh"], ["Bảng phễu 0 đồng và trả phí", "pheu"], ["Phân tích đối thủ (nên có)", "doi_thu"], ["Dạng nội dung và kế hoạch đăng 4 tuần (nên có)", "ke_hoach"]]
     },
     7: {
       cu: true, luu: "c7",
       ly_thuyet: {
-        la_gi: "Leadpage là một trang web ngắn có một việc duy nhất: đổi quà 0đ lấy thông tin liên hệ của khách, hoặc bán món mở đầu 1đ. Chặng này soạn nội dung trang, dựng trang đúng bộ nhận diện và đưa lên mạng có link thật để gắn vào nội dung, quảng cáo.",
+        la_gi: "Leadpage, salepage là những trang web ngắn, mỗi trang một việc: tặng quà 0đ lấy thông tin khách, thu data tư vấn, bán món 1đ hay sản phẩm chính, đăng ký sự kiện, đặt lịch, cảm ơn. Chỉ cần 1 trang hợp ngành là đạt chặng (spa làm trang đặt lịch, shop làm trang bán hàng…); ai cần thì làm thêm trang theo phễu sản phẩm và nối các trang thành đường đi của khách (ví dụ Quà 0đ → Cảm ơn → Bán món 1đ), dựng đúng bộ nhận diện và đưa lên Quản lý web của TISA BOT có link thật.",
         giup_gi: ["Có danh sách khách để chăm sóc và bán thêm, không phụ thuộc thuật toán mạng xã hội", "Quảng cáo dẫn về trang có một việc rõ ràng nên ra khách rẻ hơn", "Biết chính xác bao nhiêu người xem, bao nhiêu người để lại thông tin"],
-        lam_gi: ["Để AI soạn nội dung trang: tiêu đề, lợi ích, quà, câu kêu gọi", "Dựng trang HTML theo bộ nhận diện", "Đưa trang lên mạng, có link thật", "Thử điền form, kiểm tra thông tin về đúng chỗ"],
-        sai_lam: ["Trang dài, nhiều nút, khách không biết bấm gì", "Quà không liên quan sản phẩm nên thu toàn khách không mua", "Form hỏi quá nhiều thông tin", "Làm xong không gắn link vào đâu"],
+        lam_gi: ["Để AI gợi ý trang hợp ngành, chọn 1 trang làm trước (làm thêm sau nếu cần)", "Mỗi trang: AI lên kế hoạch, sửa lại theo ý mình, AI dựng trang theo bộ nhận diện", "Sửa trang bằng lời (thêm đánh giá, đổi màu nút…) đến khi ưng", "Đưa lên Quản lý web, nối các trang, tự điền thử form xem khách về đúng chỗ"],
+        sai_lam: ["Một trang ôm nhiều việc, khách không biết bấm gì", "Quà không liên quan sản phẩm nên thu toàn khách không mua", "Form hỏi quá nhiều thông tin", "Khách đăng ký xong không có bước tiếp theo (không trang cảm ơn, không mời món kế tiếp)", "Làm xong không gắn link vào đâu"],
         lay_tu: [[12, "Quà 0đ, sản phẩm 1đ"], [6, "Màu, font, giọng văn"], [4, "Nỗi đau, thông điệp"]],
         dua_cho: [[10, "Khách để lại thông tin thì tư vấn"], [8, "Lưu khách vào CRM"], [9, "Quảng cáo dẫn về trang"]]
       },
       the: [
-        { id: "noi_dung", ten: "Nội dung leadpage", icon: "📝", dac_biet: "cu", kiem: "c7" },
+        { id: "noi_dung", ten: "Trang và kế hoạch", icon: "📝", dac_biet: "cu", kiem: "c7" },
         { id: "trang", ten: "Trang dựng theo bộ nhận diện", icon: "🖥", dac_biet: "cu", kiem: "c7_html" },
         { id: "link", ten: "Link chạy thật", icon: "🔗", dac_biet: "cu", kiem: "c7_link" }
       ],
-      dau_ra: [["Nội dung trang và quà tặng", "noi_dung"], ["Trang dựng xong", "trang"], ["Link leadpage chạy thật", "link"]]
+      dau_ra: [["Bộ trang theo phễu và kế hoạch từng trang", "noi_dung"], ["Trang dựng xong", "trang"], ["Link chạy thật trên Quản lý web", "link"]]
     },
     10: {
       cu: true, luu: "c_tv",
       ly_thuyet: {
-        la_gi: "Tư vấn và chốt sale là đoạn từ lúc khách nhắn tới lúc khách chuyển tiền, và chăm sóc sau khi mua. Chặng này viết kịch bản từng bước, bộ câu xử lý từ chối, cách chốt và bán thêm, câu trả lời cho chatbot; rồi luyện với AI đóng vai khách thật.",
-        giup_gi: ["Cùng số khách hỏi mà chốt được nhiều đơn hơn", "Nhân viên mới làm được ngay theo kịch bản", "Chatbot trả lời đúng giọng 24/7, không bỏ lỡ khách đêm", "Biết khách thật sự lo gì để trả lời trúng"],
-        lam_gi: ["Để AI viết kịch bản theo chân dung khách và bậc sản phẩm", "Sửa câu chữ theo cách nói thật của anh/chị", "Đưa câu trả lời vào chatbot, tạo cộng sự tư vấn", "Luyện chốt sale với AI đóng vai khách, nhận chấm điểm"],
-        sai_lam: ["Báo giá ngay khi khách vừa hỏi, chưa hỏi nhu cầu", "Khách chê đắt là giảm giá", "Không hẹn bước tiếp theo nên khách im luôn", "Bán xong không chăm, không mời mua lại"],
-        lay_tu: [[4, "Nỗi lo, lý do chần chừ của khách"], [12, "Mời đúng bậc sản phẩm"], [7, "Khách từ leadpage"]],
+        la_gi: "Tư vấn và chốt sale là đoạn từ lúc khách nhắn tới lúc khách chuyển tiền, và chăm sóc sau khi mua. Phần lớn doanh nghiệp nhỏ không thiếu khách hỏi mà rơi khách ở đây: trả lời chậm, báo giá trống, không hỏi nhu cầu, khách im là thôi. Chặng này nhìn lại cách anh/chị đang tư vấn thật, rồi dựng một quy trình 8 bước có tin mẫu, bộ xử lý từ chối, lịch nhắn lại, chăm sau bán và chatbot, đo bằng tỷ lệ chốt mỗi tuần.",
+        giup_gi: ["Cùng số khách hỏi mà chốt được nhiều đơn hơn, đỡ tiền quảng cáo", "Nhân viên mới làm được ngay theo kịch bản, không phụ thuộc chủ", "Chatbot trả lời đúng giọng 24/7, không bỏ lỡ khách đêm", "Biết khách thật sự lo gì để trả lời trúng, không phải giảm giá", "Có số đo rõ: chậm ở bước nào thì sửa đúng bước đó"],
+        lam_gi: ["Trả lời bộ câu hỏi Thực tế tư vấn hiện tại (dán 1 đoạn chat thật nếu có)", "Để AI chỉ ra chỗ đang rơi khách và viết kịch bản 8 bước theo đúng sản phẩm, giá, giọng của anh/chị", "Sửa câu chữ theo cách nói thật của mình, chép vào tin nhắn mẫu, chatbot", "Luyện chốt sale với AI đóng vai khách, nhận chấm điểm", "Áp dụng 7 ngày, ghi số khách hỏi, số chốt, lý do không chốt mỗi ngày"],
+        sai_lam: ["Trả lời chậm hơn 5 phút, nhất là buổi tối và cuối tuần", "Khách hỏi giá là gửi ngay bảng giá, chưa hỏi nhu cầu", "Khách chê đắt là giảm giá thay vì nói rõ giá trị", "Khách im lặng là thôi, không nhắn lại", "Không hẹn bước tiếp theo (giữ lịch, đặt cọc, gửi địa chỉ)", "Bán xong không chăm, không xin đánh giá, không mời mua lại", "Không ghi lý do khách không mua nên không biết sửa gì"],
+        kien_thuc: [
+          { ten: "Phễu chốt 8 bước và chỉ số mỗi bước", y: ["1. Trả lời nhanh: dưới 5 phút trong giờ bán, ngoài giờ có chatbot", "2. Chào và hỏi nhu cầu: 2 đến 4 câu hỏi trước khi tư vấn", "3. Tư vấn đúng nhu cầu: nói lợi ích cho đúng nỗi lo của khách, kèm bằng chứng (ảnh, feedback)", "4. Báo giá kèm giá trị: nêu giá trị trước, đưa 2 đến 3 lựa chọn", "5. Xử lý từ chối: hiểu khách lo gì thật rồi mới trả lời", "6. Chốt: mời bước tiếp theo rõ ràng (chọn gói, giữ lịch, đặt cọc)", "7. Nhắn lại khi khách im: theo lịch, mỗi lần một lý do mới", "8. Chăm sau bán: hướng dẫn, hỏi thăm, xin đánh giá, mời mua lại"], vd: "Đo mỗi tuần: số khách hỏi, tỷ lệ được trả lời dưới 5 phút, tỷ lệ báo giá, tỷ lệ chốt, lý do không chốt." },
+          { ten: "Hỏi trước, tư vấn sau", y: ["Hỏi hoàn cảnh: đang dùng gì, cho ai, khi nào cần", "Hỏi vấn đề: điều gì làm khách chưa hài lòng", "Hỏi hậu quả: chuyện đó ảnh hưởng thế nào", "Hỏi mong muốn: khách muốn kết quả ra sao"], vd: "Khách hỏi giá áo: \"Dạ chị mặc đi làm hay đi chơi ạ, chị cao và nặng khoảng bao nhiêu để em chọn size vừa nhất?\"" },
+          { ten: "Báo giá không bị chê đắt", y: ["Nói giá trị và kết quả trước, giá sau", "Đưa 2 đến 3 lựa chọn (cơ bản, phổ biến, cao cấp), gợi ý gói phổ biến", "Chia nhỏ giá theo ngày, theo lần dùng nếu hợp", "Kèm bằng chứng: feedback, ảnh trước sau, cam kết đổi trả"], vd: "\"Gói 5 buổi 1,2 triệu, tính ra 240 nghìn một buổi, đã gồm tinh dầu và tư vấn chăm da tại nhà ạ.\"" },
+          { ten: "Xử lý từ chối 5 bước", y: ["Nghe hết, không cắt lời", "Đồng cảm: \"Dạ em hiểu, nhiều chị cũng lo như vậy\"", "Hỏi lại khách lo gì thật (đắt so với gì, sợ không hợp chỗ nào)", "Trả lời bằng bằng chứng, không cãi", "Mời bước tiếp theo nhỏ, dễ đồng ý"], vd: "6 từ chối hay gặp: đắt quá, để suy nghĩ thêm, hỏi chồng/vợ đã, chỗ khác rẻ hơn, sợ không hợp, chưa cần lúc này." },
+          { ten: "Các cách chốt", y: ["Chốt giả định: \"Chị lấy màu be hay màu nâu ạ?\"", "Chốt 2 lựa chọn: đưa 2 phương án đều là mua", "Chốt bước nhỏ: giữ lịch, đặt cọc, gửi địa chỉ trước", "Chốt khan hiếm THẬT: hết slot, hết ưu đãi theo ngày thật, không bịa"], vd: "Không hỏi \"Chị có lấy không ạ?\" vì dễ nhận câu \"để chị suy nghĩ\"." },
+          { ten: "Nhắn lại khi khách im lặng", y: ["Phần lớn đơn chốt ở lần nhắn thứ 2 đến thứ 5", "Lịch gợi ý: sau 1 giờ, 1 ngày, 3 ngày, 7 ngày", "Mỗi lần nhắn một lý do mới: feedback mới, câu trả lời cho nỗi lo, ưu đãi có hạn thật", "Dừng sau 4 đến 5 lần, đưa khách vào nhóm chăm dài hạn"], vd: "\"Chị ơi em gửi chị video khách 60kg mặc mẫu này nè, chị xem có ưng không ạ?\"" },
+          { ten: "Chăm sau bán và bán thêm", y: ["Ngay sau mua: cảm ơn, hướng dẫn dùng", "Sau vài ngày: hỏi thăm, gỡ vướng", "Khi khách hài lòng: xin đánh giá, ảnh thật", "Đúng thời điểm: mời món kế tiếp trong phễu sản phẩm"], vd: "Khách cũ mua lại dễ hơn khách mới nhiều lần, chi phí gần như bằng 0." }
+        ],
+        lay_tu: [[4, "Nỗi lo, lý do chần chừ của khách"], [12, "Mời đúng bậc sản phẩm"], [7, "Khách từ leadpage"], [5, "Tỷ lệ chốt cần đạt"]],
         dua_cho: [[8, "Chăm sau bán, bán thêm"], [9, "Chỉ chạy quảng cáo khi chốt được"], [11, "Tỷ lệ chốt theo dõi mỗi tuần"]]
       },
       the: [
+        { id: "thuc_te", ten: "Thực tế tư vấn hiện tại", icon: "🔍", dac_biet: "hoi",
+          mo_ta: "Trả lời thật, càng cụ thể càng tốt. AI dùng các câu này để chỉ ra chỗ đang rơi khách và viết kịch bản đúng cách anh/chị bán, không viết chung chung.",
+          cau: [
+            { id: "ai_tl", hoi: "Ai đang trả lời khách, trên kênh nào, trực giờ nào? Khách nhắn thì bao lâu được trả lời?", tu: "cd.d7", vd: "Chủ tự trả lời Zalo và fanpage, 8h đến 21h, thường 10 đến 30 phút mới trả lời, tối muộn để sáng hôm sau" },
+            { id: "so", hoi: "Mỗi tháng khoảng bao nhiêu khách hỏi, chốt được bao nhiêu đơn? Giá trị mỗi đơn khoảng bao nhiêu?", tu: "cd.d4", vd: "Khoảng 300 khách hỏi, chốt 60 đơn (20%), mỗi đơn khoảng 500 nghìn" },
+            { id: "chat", hoi: "Dán 1 đoạn chat thật gần đây với một khách không mua (bỏ tên, số điện thoại). Không có thì kể lại khách hỏi gì, mình trả lời gì.", vd: "Khách: Áo này bao nhiêu? / Shop: 480k chị ơi / Khách: Đắt vậy / (không trả lời tiếp)" },
+            { id: "tu_choi", hoi: "Khách hay từ chối, chần chừ bằng câu gì nhất? Anh/chị thường trả lời thế nào?", vd: "\"Để chị suy nghĩ\" thì em để đó; \"Đắt quá\" thì em giảm 10%" },
+            { id: "bao_gia", hoi: "Khi khách hỏi giá, anh/chị báo thế nào (gửi bảng giá, báo ngay, hỏi trước)? Có quà, combo, ưu đãi gì để chốt?", vd: "Gửi bảng giá ảnh, có freeship đơn trên 500k" },
+            { id: "nhan_lai", hoi: "Khách im lặng sau khi báo giá thì có nhắn lại không? Nhắn mấy lần, nói gì?", vd: "Thường không nhắn lại, sợ khách phiền" },
+            { id: "sau_ban", hoi: "Sau khi khách mua, có hướng dẫn, hỏi thăm, xin đánh giá, mời mua lại không? Có lưu danh sách khách không?", tu: "cd.d5", vd: "Có lưu Excel nhưng chưa chăm lại" },
+            { id: "muc_tieu", hoi: "Anh/chị muốn đạt tỷ lệ chốt bao nhiêu, trả lời khách trong bao lâu? Ai sẽ dùng kịch bản (chủ, nhân viên, chatbot)?", vd: "Chốt 30%, trả lời dưới 5 phút, 2 bạn sale và chatbot buổi tối dùng" }
+          ] },
         { id: "kich_ban", ten: "Kịch bản tư vấn và chốt", icon: "💬", dac_biet: "cu", kiem: "tv_kich_ban" },
         { id: "tu_choi", ten: "Bộ xử lý từ chối", icon: "🛡", dac_biet: "cu", kiem: "tv_tu_choi" },
         { id: "chatbot", ten: "Chatbot và cộng sự tư vấn", icon: "🤖", dac_biet: "cu", kiem: "tv_chatbot", tuy_chon: 1 }
       ],
-      dau_ra: [["Kịch bản tư vấn và chốt sale", "kich_ban"], ["Bộ xử lý từ chối", "tu_choi"], ["Chatbot và cộng sự tư vấn (nên có)", "chatbot"]]
+      dau_ra: [["Bức tranh tư vấn hiện tại và chỗ đang rơi khách", "thuc_te"], ["Kịch bản tư vấn và chốt sale 8 bước", "kich_ban"], ["Bộ xử lý từ chối", "tu_choi"], ["Chatbot và cộng sự tư vấn (nên có)", "chatbot"]]
     },
     8: {
-      cu: true, luu: "c8",
+      luu: "c_crm",
       ly_thuyet: {
-        la_gi: "CRM là nơi lưu khách hàng để chăm sóc và bán thêm: ai đã hỏi, ai đã mua, mua gì, lần cuối lúc nào. Chặng này dựng bảng CRM, chia nhóm khách, viết kịch bản chăm sóc qua Zalo và đưa khách đi lên từng bậc sản phẩm.",
-        giup_gi: ["Bán cho khách cũ rẻ hơn nhiều so với tìm khách mới", "Không quên khách đã hỏi mà chưa mua", "Đưa khách từ món 1đ lên món chính 3đ, gói cao cấp 10đ", "Có số khách quay lại để đo mỗi tháng"],
-        lam_gi: ["Để AI dựng bảng CRM và các nhóm khách", "Viết kịch bản chăm sóc, nhắc mua lại, mời lên bậc", "Tạo cộng sự Sale, CSKH trong TISA BOT", "Gom khách từ leadpage về một chỗ"],
-        sai_lam: ["Khách nằm rải rác ở Zalo, Messenger, sổ tay", "Chỉ nhắn khi có khuyến mãi nên khách chặn", "Không ghi khách đã mua gì nên mời sai món", "Không ai chịu trách nhiệm chăm khách cũ"],
-        lay_tu: [[10, "Khách đã tư vấn"], [7, "Khách để lại thông tin trên leadpage"], [12, "Bậc sản phẩm để mời lên"]],
-        dua_cho: [[9, "Tệp khách cũ để quảng cáo"], [11, "Tỷ lệ mua lại mỗi tháng"]]
+        la_gi: "CRM là cuốn sổ khách hàng sống: ai đã hỏi, ai đã mua, mua gì, lần cuối nói chuyện khi nào, đang ở giai đoạn nào và lần tới nhắn gì. Doanh nghiệp nhỏ thường mất tiền ở đây: khách hỏi rồi im, khách mua một lần rồi thôi, không ai nhắc lại. Chặng này nhìn lại cách anh/chị đang giữ khách, AI tư vấn cách chia nhóm và chăm sóc, dựng sẵn các bảng CRM mẫu để chọn, anh/chị chỉnh cho đúng doanh nghiệp rồi áp dụng vào Web CRM nối với TISA BOT hoặc bảng tính.",
+        giup_gi: ["Bán cho khách cũ rẻ hơn nhiều lần so với tìm khách mới", "Không quên khách đã hỏi mà chưa mua, nhắc đúng lúc", "Đưa khách từ món 1đ lên món chính 3đ, gói cao cấp 10đ", "Ai cũng chăm khách theo cùng một quy trình, không phụ thuộc chủ", "Đo được tỷ lệ khách quay lại mỗi tháng"],
+        lam_gi: ["Trả lời bộ câu hỏi Thực tế khách hàng hiện tại", "Để AI tư vấn: đang mất khách ở đâu, chia nhóm khách, các giai đoạn chăm sóc, bán thêm", "Chọn 1 trong các bảng CRM mẫu AI dựng sẵn", "Chỉnh cột, nhóm khách, giai đoạn, tin nhắn mẫu cho đúng doanh nghiệp", "Áp dụng vào Web CRM của TISA BOT hoặc tải bảng tính, tạo cộng sự chăm sóc khách"],
+        sai_lam: ["Khách nằm rải rác ở Zalo, Messenger, sổ tay, không ai nắm hết", "Chỉ nhắn khách khi có khuyến mãi nên khách chặn", "Không ghi khách đã mua gì nên mời sai món", "Không có ngày liên hệ lại nên khách nguội dần", "Bảng quá nhiều cột, ghi được vài hôm rồi bỏ", "Không ai chịu trách nhiệm chăm khách cũ"],
+        kien_thuc: [
+          { ten: "Vì sao phải giữ khách cũ", y: ["Khách cũ đã tin, mua lại không cần quảng cáo", "Chỉ cần tăng một ít tỷ lệ quay lại là lợi nhuận tăng rõ", "Khách hài lòng giới thiệu thêm khách mới"], vd: "Nếu 100 khách mua mỗi tháng, giữ thêm 10 khách quay lại là thêm 10 đơn gần như không tốn tiền quảng cáo." },
+          { ten: "Cần lưu những thông tin gì", y: ["Ít mà đủ: tên, số điện thoại hoặc Zalo, nguồn khách, đã mua gì, ngày mua gần nhất", "Giai đoạn chăm sóc và ngày liên hệ lại", "Ghi chú: khách thích gì, lo gì, nói gì", "Bắt đầu 6 đến 8 cột, quen rồi mới thêm"], vd: "Ghi \"thích màu be, mặc size L, hỏi đồ đi tiệc\" giúp lần sau mời đúng món." },
+          { ten: "Chia nhóm khách", y: ["Theo hành động: mới hỏi, đã báo giá, đã mua 1 lần, mua nhiều lần, lâu không quay lại", "Theo giá trị: khách VIP, khách thường", "Mỗi nhóm có mục tiêu riêng: chốt lần đầu, mua lại, lên gói cao hơn, đánh thức"], vd: "Khách lâu không quay lại (quá 90 ngày) là nhóm dễ bỏ quên nhất mà lại dễ bán nhất." },
+          { ten: "Các giai đoạn chăm sóc", y: ["Mới đăng ký → Đã liên hệ → Đang quan tâm → Khách đã mua → (mua lại, lên gói cao) hoặc Ngừng chăm sóc", "Mỗi giai đoạn có việc cần làm và tin nhắn mẫu", "Luôn đặt ngày liên hệ lại, không để khách nằm im"], vd: "Web CRM của TISA BOT có sẵn 5 trạng thái này, chặng này giúp gắn việc cụ thể vào từng trạng thái." },
+          { ten: "Lịch chăm sóc sau mua", y: ["Ngay sau mua: cảm ơn, hướng dẫn dùng", "Sau 3 đến 7 ngày: hỏi thăm, gỡ vướng", "Khi hài lòng: xin đánh giá, ảnh thật", "Đúng chu kỳ dùng hết: mời mua lại", "Mỗi tháng: tin có giá trị (mẹo dùng, ưu đãi khách cũ), không chỉ quảng cáo"], vd: "Bán serum dùng 30 ngày thì ngày 25 nhắn hỏi thăm và mời lấy chai mới." },
+          { ten: "Bán thêm theo phễu sản phẩm", y: ["Khách mua món 1đ mở đầu: mời lên món chính 3đ khi đã thấy hiệu quả", "Khách món chính hài lòng: mời gói cao cấp 10đ, combo, gói dài hạn", "Mời đúng lúc, đúng nhu cầu, kèm lý do rõ"], vd: "Khách đã làm 3 buổi gội dưỡng sinh và khen: mời gói 10 buổi giá tốt hơn." },
+          { ten: "Đo kết quả mỗi tháng", y: ["Tỷ lệ khách quay lại", "Số khách cần liên hệ hôm nay đã liên hệ chưa", "Doanh thu từ khách cũ", "Số khách được mời lên gói cao hơn và tỷ lệ đồng ý"], vd: "Mỗi sáng mở CRM lọc \"Cần liên hệ hôm nay\" là xong việc chăm khách của ngày." }
+        ],
+        lay_tu: [[10, "Kịch bản tư vấn, chăm sau bán"], [12, "Bậc sản phẩm để mời lên"], [7, "Khách để lại thông tin từ trang"], [4, "Nhóm khách, nỗi lo"]],
+        dua_cho: [[9, "Tệp khách cũ để chạy quảng cáo"], [11, "Tỷ lệ mua lại mỗi tháng"]]
       },
       the: [
-        { id: "crm", ten: "Bảng CRM và kịch bản chăm sóc", icon: "🗂", dac_biet: "cu", kiem: "c8" },
-        { id: "cong_su", ten: "Cộng sự Sale, CSKH", icon: "🤖", dac_biet: "cu", kiem: "cs8", tuy_chon: 1 }
+        { id: "thuc_te", ten: "Thực tế khách hàng hiện tại", icon: "🔍", dac_biet: "hoi",
+          mo_ta: "Trả lời thật để AI tư vấn đúng doanh nghiệp. Chưa có thì ghi chưa có, AI sẽ gợi ý cách bắt đầu đơn giản.",
+          cau: [
+            { id: "luu", hoi: "Hiện đang lưu thông tin khách ở đâu (Excel, sổ tay, Zalo, phần mềm bán hàng, Web CRM)? Ghi những thông tin gì?", tu: "cd.d5", vd: "Lưu Excel tên và số điện thoại, đơn hàng nằm trong KiotViet" },
+            { id: "so", hoi: "Có khoảng bao nhiêu khách cũ? Bao nhiêu phần trăm khách quay lại mua lần 2?", tu: "cd.c3", vd: "Khoảng 1.200 khách, khoảng 20% mua lại" },
+            { id: "chu_ky", hoi: "Khách thường bao lâu thì cần mua lại hoặc dùng tiếp? Mùa nào mua nhiều?", vd: "Serum dùng 30 ngày; liệu trình 10 buổi trong 2 tháng" },
+            { id: "phan_loai", hoi: "Anh/chị đang phân loại khách thế nào (khách mới, khách quen, VIP...)? Có biết khách nào đã lâu không quay lại không?", vd: "Chưa phân loại, chỉ nhớ mặt khách quen" },
+            { id: "cham", hoi: "Ai đang chăm sóc khách sau khi mua, qua kênh nào (Zalo, gọi điện, tin nhắn fanpage)? Đang nhắn những gì?", vd: "Chủ tự nhắn Zalo khi có hàng mới, không đều" },
+            { id: "mat", hoi: "Anh/chị thấy đang mất khách ở khâu nào nhất (hỏi rồi im, mua một lần rồi thôi, khách cũ quên mình...)?", vd: "Khách mua một lần rồi thôi, không nhắc lại" },
+            { id: "ban_them", hoi: "Khách mua rồi có thể mua thêm món gì, gói gì? Đã từng mời chưa, kết quả ra sao?", tu: "cd.a6", vd: "Mua áo thì mua thêm khăn; khách quen có thể mua combo 3 set" },
+            { id: "cong_cu", hoi: "Anh/chị muốn dùng gì để quản lý khách: Web CRM của TISA BOT, Google Sheets, Excel? Ai sẽ cập nhật mỗi ngày?", vd: "Web CRM của TISA BOT, bạn sale cập nhật mỗi tối" }
+          ] },
+        { id: "tu_van", ten: "AI tư vấn giữ khách và bán thêm", icon: "🩺", khoa: ["tu_van"],
+          mo_ta: "AI đọc câu trả lời ở trên cùng hồ sơ (chân dung khách, phễu sản phẩm, kịch bản tư vấn) rồi nói rõ: đang mất khách ở đâu, nên chia nhóm khách thế nào, cần lưu gì, chăm sóc theo giai đoạn nào, bán thêm món gì lúc nào.",
+          cau: [], goi_y_nut: "AI dùng câu trả lời ở bước 1 và hồ sơ các chặng trước.",
+          dang: '{"tu_van": {"tom_tat": "2 đến 3 câu nhận định", "dang_mat_khach": [{"cho": "khâu đang mất khách", "vi_sao": "", "sua": "sửa thế nào"}], "nhom_khach": [{"ten": "", "dau_hieu": "nhận ra khách nhóm này thế nào", "muc_tieu": "", "uu_tien": "cao|vua|thap"}], "thong_tin_can_luu": ["cột thông tin cần lưu"], "giai_doan": [{"ten": "", "khi_nao": "", "viec": "việc cần làm"}], "ban_them": [{"tu": "món khách đã mua", "sang": "món mời tiếp", "khi": "thời điểm", "cach": "cách mời"}], "chi_so": ["chỉ số theo dõi mỗi tháng"], "cong_su": [{"ten": "", "vai_tro": "", "viec": "", "huong_dan": "200 đến 400 chữ"}]}}',
+          ghi: "Nói bằng lời dễ hiểu, cụ thể theo đúng sản phẩm, giá, kênh của học viên. nhom_khach 4 đến 6 nhóm. giai_doan 5 đến 7 giai đoạn. ban_them dùng đúng các bậc trong phễu sản phẩm nếu có. 1 cộng sự chăm sóc khách." },
+        { id: "mau", ten: "Bảng CRM mẫu để chọn", icon: "📋", khoa: ["mau"],
+          mo_ta: "AI dựng 3 bảng CRM mẫu từ mức gọn tới đầy đủ. Xem cột, nhóm khách, giai đoạn và vài dòng ví dụ, rồi bấm chọn 1 bảng hợp nhất để chỉnh ở bước sau.",
+          cau: [], goi_y_nut: "AI dựng bảng mẫu theo phần tư vấn ở bước 2.",
+          dang: '{"mau": [{"ten": "tên mẫu", "phu_hop": "hợp với ai", "cot": ["tên cột"], "nhom": ["nhóm khách"], "giai_doan": [{"ten": "", "crm": "new|contacted|interested|student|closed", "tin_mau": "tin nhắn mẫu cho giai đoạn này", "nhac_sau": "số ngày liên hệ lại"}], "vi_du": [["giá trị từng cột theo đúng thứ tự cột"]]}]}',
+          ghi: "Đúng 3 mẫu: 1) Gọn cho người mới (6 đến 7 cột), 2) Đầy đủ (10 đến 12 cột), 3) Tự động với chatbot và Web CRM. vi_du 3 dòng khách giả định đúng ngành học viên. crm là trạng thái gần nhất trong Web CRM: new Mới đăng ký, contacted Đã liên hệ, interested Đang quan tâm, student Khách đã mua, closed Ngừng chăm sóc." },
+        { id: "chot", ten: "Bảng CRM của anh/chị", icon: "✏️", khoa: ["chot"],
+          mo_ta: "Bảng đã chọn. Sửa cột, nhóm khách, giai đoạn, tin nhắn mẫu và ngày liên hệ lại cho đúng cách doanh nghiệp làm. Muốn AI chỉnh thì gõ yêu cầu ở ô bên dưới.",
+          cau: [], goi_y_nut: "Chọn 1 bảng mẫu ở bước 3, hoặc để AI tự dựng từ phần tư vấn.",
+          dang: '{"chot": {"ten": "", "cot": ["tên cột"], "nhom": ["nhóm khách"], "giai_doan": [{"ten": "", "crm": "new|contacted|interested|student|closed", "tin_mau": "", "nhac_sau": "số ngày"}], "vi_du": [["giá trị từng cột"]]}}',
+          ghi: "Giữ nguyên phần học viên không nhắc tới." },
+        { id: "ap_dung", ten: "Áp dụng vào Web CRM, bảng tính và cộng sự", icon: "🔗", dac_biet: "crm_ap",
+          mo_ta: "Đưa bảng vào dùng thật: chăm khách trong Web CRM nối với TISA BOT theo đúng giai đoạn, hoặc tải bảng về Excel, Google Sheets; tạo cộng sự chăm sóc khách." }
       ],
-      dau_ra: [["Bảng CRM, kịch bản chăm sóc và bán thêm", "crm"], ["Cộng sự Sale, CSKH trong TISA BOT (nên có)", "cong_su"]]
+      dau_ra: [["Bức tranh khách hàng hiện tại", "thuc_te"], ["Tư vấn nhóm khách, giai đoạn chăm sóc, bán thêm", "tu_van"], ["Bảng CRM đã chỉnh đúng doanh nghiệp", "chot"], ["Đã áp dụng vào Web CRM hoặc bảng tính", "ap_dung"]]
     },
     9: {
       cu: true, luu: "c9",
       ly_thuyet: {
         la_gi: "Quảng cáo là cái loa khuếch đại hệ thống đã chạy: nội dung có người xem, leadpage thu được khách, kịch bản chốt được đơn. Chặng này lên kế hoạch chiến dịch theo ngân sách đã tính, đặt ngưỡng tắt, giữ, tăng ngân sách theo chi phí mỗi đơn.",
         giup_gi: ["Ra đơn đều và tăng nhanh khi đã có công thức thắng", "Không đốt tiền nhờ có ngưỡng dừng rõ ràng", "Biết mẫu quảng cáo nào thắng để nhân bản"],
-        lam_gi: ["Để AI lên kế hoạch chiến dịch theo ngân sách ở chặng marketing đa kênh", "Đặt ngưỡng tắt, giữ, tăng theo chi phí mỗi đơn tối đa", "Chuẩn bị mẫu quảng cáo theo hook của từng tệp khách", "Lên chiến dịch ở trạng thái tạm dừng, duyệt rồi mới chạy"],
+        lam_gi: ["Rà 9 điều kiện sẵn sàng: máy tự xem 5 mục từ các chặng trước, anh/chị tick 4 mục", "Để AI lên kế hoạch chiến dịch theo ngân sách ở chặng marketing đa kênh", "Dùng Xưởng mẫu quảng cáo: chọn tệp khách và góc đánh, AI viết mẫu, chọn 3 đến 5 mẫu khác góc để test",
+          "Test 3 giai đoạn (test, lọc, tăng), mỗi tối nhập số từng mẫu, máy tự phán Tắt, Giữ, Tăng theo ngưỡng", "Lên chiến dịch ở trạng thái tạm dừng, duyệt rồi mới chạy"],
         sai_lam: ["Chạy quảng cáo khi chưa chốt được khách tự nhiên", "Không có ngưỡng dừng, đợi mãi mong chi phí giảm", "Thay đổi nhiều thứ cùng lúc nên không biết cái gì có tác dụng", "Một mẫu quảng cáo chạy mãi tới mỏi"],
         lay_tu: [[3, "Chi phí quảng cáo tối đa mỗi đơn"], [5, "Ngân sách phễu trả phí"], [4, "Hook theo tệp khách"], [7, "Link leadpage"]],
         dua_cho: [[11, "Số quảng cáo thực mỗi tuần"]]
       },
       the: [
-        { id: "ke_hoach", ten: "Kế hoạch chiến dịch và ngưỡng", icon: "📢", dac_biet: "cu", kiem: "c9" }
+        { id: "san_sang", ten: "Sẵn sàng chạy chưa", icon: "🚦", dac_biet: "cu", kiem: "qc_ss" },
+        { id: "ke_hoach", ten: "Kế hoạch chiến dịch và ngưỡng", icon: "📢", dac_biet: "cu", kiem: "c9" },
+        { id: "mau_qc", ten: "Xưởng mẫu quảng cáo", icon: "🎨", dac_biet: "cu", kiem: "qc_mau" },
+        { id: "test_qc", ten: "Test và nhật ký số", icon: "🧪", dac_biet: "cu", kiem: "qc_test", tuy_chon: 1 }
       ],
-      dau_ra: [["Chiến dịch quảng cáo và ngưỡng tắt, giữ, tăng ngân sách", "ke_hoach"]]
+      dau_ra: [["Chiến dịch quảng cáo và ngưỡng tắt, giữ, tăng ngân sách", "ke_hoach"], ["Ít nhất 3 mẫu quảng cáo khác góc để test", "mau_qc"], ["Nhật ký số từng mẫu (khi đã chạy)", "test_qc"]]
     },
     11: {
       cu: true, luu: "c10",
       ly_thuyet: {
         la_gi: "Đo lường và tối ưu là nhịp hằng tuần: nhập số thật (khách hỏi, đơn, doanh thu, chi phí quảng cáo), AI so với kế hoạch ở chặng Mục tiêu tài chính, chỉ ra chỗ nghẽn trong phễu và 3 việc nên làm tuần sau.",
         giup_gi: ["Thấy sớm chỗ hỏng trước khi mất cả tháng", "Biết việc nào đang có tác dụng để làm nhiều hơn", "Mỗi tuần chỉ tập trung 3 việc quan trọng nhất", "Có số để thầy coach đúng chỗ"],
-        lam_gi: ["Mỗi tuần nhập số thực của tuần", "Để AI phân tích so với kế hoạch", "Chọn 3 việc ưu tiên tuần sau", "Mang số lên buổi coach để thầy xem"],
+        lam_gi: ["Mỗi tuần nhập số thực của tuần", "Xem Bác sĩ phễu: máy chia doanh thu thành 4 khâu (kéo khách, chốt đơn, giá trị đơn, quảng cáo) và chỉ khâu nghẽn nhất", "Để AI phân tích và giao 3 việc tuần sau",
+          "Chọn 1 đến 2 thử nghiệm nhắm đúng khâu nghẽn, ghi kết quả sau 7 ngày", "Mang số lên buổi coach để thầy xem"],
         sai_lam: ["Chỉ nhìn doanh thu, không nhìn khách hỏi và tỷ lệ chốt", "Nhập số lúc nhớ lúc quên nên không so được", "Sửa cả chục thứ một lúc", "Thấy số xấu là bỏ, không tìm chỗ nghẽn"],
         lay_tu: [[3, "Số kế hoạch"], [5, "Số view, tin nhắn dự tính"], [9, "Chi phí quảng cáo"]],
         dua_cho: [[3, "Chỉnh lại mục tiêu nếu cần"], [5, "Đổi kênh, tuyến nội dung"], [10, "Sửa kịch bản chốt"]]
       },
       the: [
         { id: "so_tuan", ten: "Số thực của tuần", icon: "📊", dac_biet: "cu", kiem: "c10_so" },
-        { id: "phan_tich", ten: "AI phân tích và 3 việc tuần sau", icon: "🔍", dac_biet: "cu", kiem: "c10_ai" }
+        { id: "phan_tich", ten: "AI phân tích và 3 việc tuần sau", icon: "🔍", dac_biet: "cu", kiem: "c10_ai" },
+        { id: "thu_nghiem", ten: "Thử nghiệm tối ưu", icon: "🧪", dac_biet: "cu", kiem: "tu_tn" }
       ],
-      dau_ra: [["Báo cáo tuần có số thực", "so_tuan"], ["3 việc ưu tiên tuần sau", "phan_tich"]]
+      dau_ra: [["Báo cáo tuần có số thực", "so_tuan"], ["3 việc ưu tiên tuần sau", "phan_tich"], ["Ít nhất 1 thử nghiệm đang làm hoặc có kết quả", "thu_nghiem"]]
     }
   };
 
-  window.COACH_DL = { KHUNG: KHUNG, CHANG: CHANG, SO_MA: SO_MA, NHOM: NHOM, NGANH: NGANH, CAU_HOI: CAU_HOI, CP_BIEN_DOI: CP_BIEN_DOI, CP_CO_DINH: CP_CO_DINH };
+  window.COACH_DL = { TH_PHAN: TH_PHAN, KHUNG: KHUNG, CHANG: CHANG, SO_MA: SO_MA, NHOM: NHOM, NGANH: NGANH, CAU_HOI: CAU_HOI, CP_BIEN_DOI: CP_BIEN_DOI, CP_CO_DINH: CP_CO_DINH };
 })();

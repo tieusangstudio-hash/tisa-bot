@@ -1,0 +1,172 @@
+/* Nhiều công ty (V4.06): thanh công ty ở trang Cộng sự, nhãn công ty trên thẻ, cửa sổ nhân bản đội. JS: cong-ty.js */
+.ct-thanh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;min-width:0;flex:1 1 100%}
+.ct-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%;min-width:0}
+.ct-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ct-chips::-webkit-scrollbar{display:none}
+.ct-chip{flex:none;border:1px solid var(--border);background:var(--surface-1,transparent);color:var(--text2);border-radius:999px;padding:3px 9px;font:600 12px var(--font);cursor:pointer;white-space:nowrap}
+.ct-chip b{font-weight:700;color:var(--text3);margin-left:2px}
+.ct-chip.on{background:var(--accent-wash);border-color:var(--accent-line);color:var(--accent-ink)}
+.ct-chip.on b{color:var(--accent-ink)}
+.ct-goi-y{font-size:11.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-nut,.ct-nut2,.ct-nut3{font:600 12.5px var(--font);border-radius:9px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.ct-nut{border:0;background:var(--accent);color:var(--on-accent,#fff)}
+.ct-nut:disabled{opacity:.45;cursor:not-allowed}
+.ct-thanh .ct-nut{flex:none;padding:4px 10px;font-size:12px}
+.ct-nut2{border:1px solid var(--border);background:var(--surface-1,transparent);color:var(--text)}
+.ct-nut3{border:0;background:none;color:var(--accent-ink);padding:2px 6px;font-size:12px}
+.ct-nhan{display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;font:700 10.5px var(--font);border-radius:6px;padding:1px 6px;margin-right:4px;background:var(--accent-wash);color:var(--accent-ink)}
+.ct-nhan.goc{background:var(--surface-2,#eee);color:var(--text2)}
+
+.ct-modal{position:fixed;inset:0;z-index:9000;background:rgba(15,12,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.ct-hop{background:var(--bg,#fff);color:var(--text);width:min(760px,100%);max-height:min(88vh,900px);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;font:14px/1.5 var(--font)}
+.ct-dau{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;font-size:16px}
+.ct-x{border:0;background:none;font-size:24px;line-height:1;color:var(--text3);cursor:pointer}
+.ct-buoc{display:flex;gap:6px;list-style:none;margin:0;padding:0 18px 10px;border-bottom:1px solid var(--hairline,var(--border));flex-wrap:wrap}
+.ct-buoc li{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text3);font-weight:600}
+.ct-buoc li span{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface-2,#eee);font-size:11px}
+.ct-buoc li.on{color:var(--accent-ink)}.ct-buoc li.on span{background:var(--accent);color:var(--on-accent,#fff)}
+.ct-buoc li.xong span{background:var(--green,#16a34a);color:#fff}
+.ct-buoc li+li:before{content:"›";margin-right:4px;color:var(--text3)}
+.ct-than{padding:14px 18px;overflow-y:auto;flex:1;min-height:120px}
+.ct-chan{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--hairline,var(--border))}
+.ct-mo{margin:0 0 12px;color:var(--text2)}
+.ct-dang{color:var(--text3);padding:24px 0;text-align:center}
+.ct-loi{color:var(--danger-ink,#b42323);background:rgba(220,38,38,.08);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:13px}
+.ct-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ct-the{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative}
+.ct-the input{position:absolute;opacity:0;pointer-events:none}
+.ct-the.on{border-color:var(--accent);background:var(--accent-wash)}
+.ct-the small{color:var(--text3);font-size:12px}
+.ct-tao{margin-top:14px;border-top:1px dashed var(--border);padding-top:12px}
+.ct-hang{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.ct-hang input{flex:1;min-width:140px;border:1px solid var(--border);border-radius:9px;padding:7px 10px;background:var(--bg2,transparent);color:var(--text);font:13px var(--font)}
+.ct-nho{margin:0 0 8px}
+.ct-dem{font-size:12.5px;color:var(--text3);margin-left:auto}
+.ct-chan .ct-dem{margin:0 auto 0 8px}
+.ct-phong{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.ct-phong-dau{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin-bottom:4px}
+.ct-phong-dau small{color:var(--text3);font-weight:600}
+.ct-cs{display:flex;align-items:center;gap:8px;padding:4px 2px;border-radius:8px;flex-wrap:wrap}
+.ct-cs label{display:flex;align-items:center;gap:8px;flex:1;min-width:180px;cursor:pointer}
+.ct-cs label span{display:flex;flex-direction:column;min-width:0}
+.ct-cs small,.ct-qt small{color:var(--text3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
+.ct-cs.on{background:var(--accent-wash)}
+.ct-ten-moi{flex:1;min-width:160px;border:1px solid var(--accent-line,var(--border));border-radius:8px;padding:5px 8px;font:13px var(--font);background:var(--bg,#fff);color:var(--text)}
+.ct-qt{display:flex;align-items:center;gap:8px;padding:4px 2px;cursor:pointer}
+.ct-qt span{display:flex;flex-direction:column;min-width:0}
+.ct-qt.tat{opacity:.55;cursor:not-allowed}
+.ct-ai{border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;background:var(--warn-wash,#fff7e6);color:var(--warn-ink,#8a6200)}
+.ct-ai.xong{background:rgba(22,163,74,.09);color:var(--text)}
+.ct-ai.loi{background:rgba(220,38,38,.08);color:var(--danger-ink,#b42323)}
+.ct-kt{border:1px solid var(--border);border-radius:12px;padding:6px 10px;margin-bottom:8px}
+.ct-kt summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0}
+.ct-kt summary small{color:var(--text3)}
+.ct-kt summary .ct-hang{margin:0 0 0 auto}
+.ct-muc{display:flex;gap:8px;align-items:flex-start;padding:5px 2px;border-top:1px dashed var(--hairline,var(--border));font-size:13px;color:var(--text3);cursor:pointer}
+.ct-muc input{margin-top:3px;flex:none}
+.ct-muc.giu{color:var(--text)}
+.ct-muc small{color:var(--text3);font-size:11.5px}
+.ct-loai,.ct-nguon{font-style:normal;font-size:10.5px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:5px;white-space:nowrap}
+.ct-loai.chung{background:rgba(22,163,74,.14);color:#166534}
+.ct-loai.rieng{background:rgba(220,38,38,.12);color:#991b1b}
+.ct-nguon{background:var(--surface-2,#eee);color:var(--text2)}
+.ct-trong{color:var(--text3);font-size:12.5px;padding:4px 0}
+.ct-tl{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin:10px 0}
+.ct-thay{border:1px solid var(--border);border-radius:12px;padding:8px 10px}
+.ct-thay small{display:block;color:var(--text3);font-size:12px}
+.ct-thay .ct-hang span{color:var(--text3)}
+.ct-bang{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+.ct-bang th,.ct-bang td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--hairline,var(--border))}
+.ct-bang th{color:var(--text3);font-size:12px}
+.ct-luu-y{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text2)}
+.ct-luu-y li{margin-bottom:4px}
+.ct-luu-y code,.ct-mo code{font-size:12px;background:var(--surface-2,#eee);border-radius:5px;padding:0 4px;word-break:break-all}
+.ct-xong{font-size:15px;margin-bottom:8px}
+@media (max-width:560px){.ct-hop{max-height:94vh;border-radius:14px}.ct-than{padding:12px}.ct-buoc li{font-size:0}.ct-buoc li.on{font-size:12px}.ct-chan{flex-wrap:wrap}}
+.ct-ld{border:1px solid var(--accent-line,var(--border));background:var(--accent-wash);border-radius:10px;padding:8px 10px;margin:4px 0 8px}
+.ct-ld-dau{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.ct-ld-dau small{color:var(--text3)}
+.ct-ld-dau label{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12.5px}
+.ct-ld-chu{font-size:12.5px;color:var(--text2);margin-top:4px}
+.ct-ld-chu.loi,.ct-do{color:var(--danger-ink,#b42323)}
+.ct-ld-vai{width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:600 13px var(--font);background:var(--bg,#fff);color:var(--text)}
+.ct-ld-than{width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--border);border-radius:8px;padding:8px;font:12.5px/1.5 var(--font);background:var(--bg,#fff);color:var(--text);resize:vertical;min-height:140px}
+/* Đợt 3: tổng quan các công ty, cập nhật từ bản gốc */
+.ct-chip.ct-chip-tq{border-style:dashed;color:var(--accent-ink)}
+.ct-tq{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ct-tq-the{border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ct-tq-dau{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ct-tq-dau b{font-size:15px}.ct-tq-dau small{color:var(--text3);flex-basis:100%}
+.ct-tq-so{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0}
+.ct-tq-so div{background:var(--surface-2,#f3f3f6);border-radius:10px;padding:6px 8px;min-width:0}
+.ct-tq-so dt{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-tq-so dd{margin:2px 0 0;font:700 16px var(--font)}.ct-tq-so dd small{display:block;font:500 11px var(--font);color:var(--text3)}
+.ct-tq-dong{font-size:12.5px;color:var(--text2)}.ct-tq-dong span{color:var(--text3)}
+.ct-tq-the .ct-hang{margin-top:auto}
+.ct-buoc[hidden]{display:none}
+/* Cài đặt đội, xoá đội (V4.06) */
+.ct-tq-cd{margin-top:0;justify-content:space-between}
+.ct-xoa{color:var(--danger-ink,#b42323)!important}
+.ct-nguy{border-color:rgba(220,38,38,.35)}
+.ct-nut-xoa{background:#dc2626}
+.ct-tl > b{display:block;margin-bottom:2px}
+.ct-tl .ct-hang input{flex:1;min-width:140px;border:1px solid var(--border);border-radius:9px;padding:7px 10px;background:var(--bg2,transparent);color:var(--text);font:13px var(--font)}
+.ct-tl .ct-cs{border-top:1px dashed var(--hairline,var(--border))}
+.ct-chon{border:1px solid var(--border);border-radius:8px;padding:5px 8px;font:600 12.5px var(--font);background:var(--bg,#fff);color:var(--text);max-width:100%}
+.ct-tq-cd .ct-nut3{display:inline-flex;align-items:center;gap:5px}.ct-tq-cd svg{width:14px;height:14px}
+
+/* Mẫu A (03/12/2026, chủ máy duyệt): ô chọn công ty đứng TRÊN hai tab Cộng sự / Quy trình.
+   Bên phải ô là 2 nút biểu tượng (Tổng quan các công ty, Nhân bản đội) cùng cỡ nút ở hàng tìm. */
+.ws-ct-top:empty{display:none}
+.ct-top{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}
+.ct-o{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface-1,transparent);color:var(--text);cursor:pointer;font:inherit;text-align:left}
+.ct-o:hover{border-color:var(--accent)}
+.ct-o>svg{width:15px;height:15px;color:var(--text3);flex:none}
+.ct-av{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-wash);color:var(--accent-ink);display:grid;place-items:center;font:700 12px var(--font)}
+.ct-av svg{width:15px;height:15px}
+.ct-o-chu{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.ct-o-chu small{font-size:11px;color:var(--text3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-o-chu b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-top .ct-top-nut{height:auto;width:42px;background:var(--accent-wash);border-color:var(--accent-line);color:var(--accent-ink)}
+.ct-top .ct-top-nut svg{width:17px;height:17px;stroke-width:2.2}
+.ct-top .ct-top-nut:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+/* Nút chỉ có biểu tượng ở hàng tìm và cạnh ô công ty: vuông, cùng cao 32px. */
+.ws-nut-cc.ic{width:32px;padding:0;justify-content:center}
+.ws-nut-cc.on{background:var(--accent-wash);border-color:var(--accent-line);color:var(--accent-ink)}
+.ws-nut-ten{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+/* Nút chọn nhóm đã lên hàng tìm: thanh nhóm cũ chỉ còn ghi chú tag / xác nhận gói, rỗng thì ẩn. */
+.ws-filters .ws-nhom-bar:empty{display:none}
+@media (max-width:900px){.ct-o-chu b{font-size:16px}.ct-o-chu small{font-size:12px}}
+
+/* 03/12/2026: thẻ trong Tổng quan các công ty gọn lại. Chân thẻ bám đáy (thẻ cạnh nhau thẳng hàng), 3 nút đều nhau,
+   hàng Cài đặt đội / Xoá đội tách bằng một đường kẻ mảnh. */
+.ct-tq-chan{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.ct-tq-nut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ct-tq-nut button{padding:7px 6px;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.ct-tq-chan .ct-tq-cd{display:flex;align-items:center;margin:0;padding-top:8px;border-top:1px solid var(--hairline,var(--border))}
+.ct-tq-chan .ct-tq-cd .ct-nut3{padding:2px 0}
+
+/* 03/12/2026 (chủ máy: "gắn logo + làm nổi bật lên"): ô công ty nền sáng, viền cam nhạt, bóng nhẹ; logo thay chữ tắt. */
+.ct-o{background:var(--bg,#fff);border:1.5px solid var(--accent-line);box-shadow:0 2px 8px rgba(224,122,60,.10);padding:7px 11px}
+.ct-o:hover{border-color:var(--accent);box-shadow:0 3px 12px rgba(224,122,60,.18)}
+.ct-av{width:36px;height:36px;border-radius:10px;font-size:13px}
+.ct-av.co-logo{background:var(--bg,#fff);border:1px solid var(--border);overflow:hidden}
+.ct-av img{width:100%;height:100%;object-fit:contain;display:block}
+.ct-o-chu b{font-size:15px}
+.ct-logo-hang{display:flex;align-items:center;gap:12px;margin:6px 0 8px}
+.ct-logo-xem{flex:none;width:56px;height:56px;border-radius:14px;background:var(--accent-wash);color:var(--accent-ink);display:grid;place-items:center;font:700 18px var(--font);overflow:hidden;border:1px solid var(--border)}
+.ct-logo-xem img{width:100%;height:100%;object-fit:contain;background:var(--bg,#fff)}
+.ct-logo-nut{display:flex;flex-direction:column;gap:4px;min-width:0}.ct-logo-nut .ct-hang{margin:0}
+
+/* Cột hẹp: tên công ty xuống 2 dòng thay vì cắt, dòng nhỏ bỏ chữ "Công ty ·" chỉ giữ số cộng sự. */
+.ws-ct-top{container:wsct / inline-size}
+@container wsct (max-width: 380px){
+  .ct-o-chu b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:anywhere}
+  .ct-o-nhan{display:none}
+  .ct-o{gap:7px;padding:6px 8px}.ct-av{width:32px;height:32px}
+}
+
+/* Điện thoại: tên công ty và ngành mỗi ô một hàng (không bị cắt chữ), lời gợi ý logo được xuống dòng. */
+.ct-logo-nut .ct-goi-y{white-space:normal;overflow:visible;text-overflow:clip}
+@media (max-width: 600px){
+  .ct-hang input, .ct-tl .ct-hang input{flex-basis:100%;min-width:0;font-size:16px}
+}

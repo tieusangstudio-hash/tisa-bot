@@ -10538,6 +10538,8 @@ def agents_index(brain: str, *, kem_prompt: bool = True) -> list:
                     "model_provider": meta.get("model_provider", ""),
                     "chatgpt_voice": meta.get("chatgpt_voice", ""),
                     "pinned": bool(meta.get("pinned")),
+                    "cong_ty": str(meta.get("cong_ty") or ""),
+                    "nhan_ban_tu": str(meta.get("nhan_ban_tu") or ""),
                     "avatar": agent_avatar.for_agent(meta, f.stem)})
         if kem_prompt:
             out[-1]["prompt"] = body
@@ -12896,6 +12898,10 @@ def workflows_index(brain: str) -> list:
                     "description": meta.get("description", ""),
                     "group": _nhom_cua(meta),
                     "pinned": bool(meta.get("pinned")),
+                    "cong_ty": str(meta.get("cong_ty") or ""),
+                    # V4.06: cộng sự trong quy trình dạng nodes (cửa sổ nhân bản đội cần biết quy trình cần ai).
+                    "nodes": [{"agent": n.get("agent", ""), "verify_agent": n.get("verify_agent", "")}
+                              for n in (meta.get("nodes") or []) if isinstance(n, dict)],
                     "steps": meta.get("steps", []) or []})
     # Mốc chạy gần nhất để trang Cộng sự/Studio biết workflow nào còn "sống": đọc một lần
     # cho CẢ danh sách (moc_moi_nhat_theo_slug group theo brain) thay vì N lần lay() riêng lẻ.
@@ -14226,6 +14232,15 @@ def _workflow_agent_helpers(brain, tools, mode=None):
         if _hs:
             _cut = sysprompt.find("\n\nSkills khả dụng:")
             sysprompt = (sysprompt[:_cut] + _hs + sysprompt[_cut:]) if _cut > 0 else (sysprompt + _hs)
+        # V4.06: công ty cộng sự phụ trách (hồ sơ công ty, thư mục làm việc, không đụng công ty khác). Đặt SAU hồ sơ
+        # của chủ để phần sản phẩm, giá của công ty thắng phần nghề nghiệp chung trong hồ sơ của chủ.
+        try:
+            _ct = _CONG_TY.khoi_prompt(_brain_root(brain), ameta) if _CONG_TY else ""
+        except Exception:  # noqa: BLE001
+            _ct = ""
+        if _ct:
+            _cut = sysprompt.find("\n\nSkills khả dụng:")
+            sysprompt = (sysprompt[:_cut] + _ct + sysprompt[_cut:]) if _cut > 0 else (sysprompt + _ct)
         return (ameta.get("name", aslug), sysprompt,
                 (ameta.get("model") or "").strip() or None,
                 (ameta.get("model_provider") or "").strip())
@@ -31132,6 +31147,8 @@ async def messenger_oauth_start(request: Request):
                                       str(body.get("brain") or ""), str(body.get("label") or ""),
                                       instagram=bool(body.get("instagram")), insights=bool(body.get("insights")))
     if not res.get("ok"):
+        import tisa_meta_ket_noi as mk
+        mk.ghi("bat_dau_dang_nhap", res.get("error", ""), app_id=str(body.get("app_id") or "").strip())
         return JSONResponse(res, status_code=400)
     return res
 
@@ -31140,6 +31157,9 @@ async def messenger_oauth_start(request: Request):
 async def messenger_oauth_callback(state: str = Query(""), code: str = Query(""), error: str = Query(""),
                                    error_description: str = Query("")):
     res = await messenger_oauth.callback(state, code, error, error_description)
+    if not res.get("ok"):
+        import tisa_meta_ket_noi as mk
+        mk.ghi("facebook_tra_ve", res.get("error", "") + (f" [{error}]" if error else ""))
     if res.get("ok"):
         title = localefmt.chu("✓ Đã đăng nhập Facebook", "✓ Signed in with Facebook")
         body = localefmt.chu(f"Tìm thấy {len(res['pages'])} Fanpage. Quay lại tab TISA BOT để chọn Trang muốn nối, "
@@ -31191,6 +31211,8 @@ async def messenger_oauth_finish(request: Request):
             res = await messenger_setup.connect(pid, p["app_id"], p["app_secret"], p["user_token"], url,
                                                 _ms_verify_token(), client=c)
             if not res.get("ok"):
+                import tisa_meta_ket_noi as mk
+                mk.ghi("noi_trang", res.get("error", ""), page_id=pid, app_id=p.get("app_id", ""), trang=known[pid]["name"])
                 out.append({"page_id": pid, "page_name": known[pid]["name"], "ok": False,
                             "error": res.get("error", "")})
                 continue
@@ -31332,6 +31354,86 @@ async def messenger_check(request: Request):
             chk.setdefault("items", []).append(messenger_setup.instagram_item(ig, info.get("scopes", []), wh))
     return {"ok": True, "account": _ms_account_view(channel_accounts.get_account(aid) or a),
             "check": chk, "repair_errors": errs}
+
+
+# ---- V4.06: kết nối Meta chắc ăn trên máy học viên (xem tisa_meta_ket_noi) ----
+def _ms_https_may_nay() -> str:
+    """Địa chỉ webhook https của chính máy này theo đường hầm đang chạy (không theo trình duyệt). '' khi chưa có."""
+    import tisa_meta_https
+    base = tisa_meta_https.https_base("http://localhost")
+    return (base + "/messenger/webhook") if base.startswith("https://") else ""
+
+
+@app.get("/messenger/chan-doan")
+async def messenger_chan_doan(request: Request):
+    """Bảng kiểm tra trước khi nối Fanpage, hiện trong hộp Kết nối Meta để chủ và Đại Đấu Nối đọc: có địa chỉ https chưa,
+    địa chỉ có đổi mỗi lần khởi động không, Meta có gọi tới được không, và các lỗi kết nối Meta gần nhất."""
+    import tisa_meta_ket_noi as mk
+    url = _ms_webhook_url(request)
+    dh = mk.mo_ta_duong_ham()
+    kq = await mk.thong(url, _ms_verify_token()) if url.startswith("https://") else {"ok": False, "trang_thai": "chet",
+                                                                                    "loi": "chưa có địa chỉ https"}
+    return {"ok": True, "webhook_url": url, "https": url.startswith("https://"), "thong": bool(kq.get("ok")),
+            "thong_loi": kq.get("loi", ""), "duong_ham": dh, "doi_dia_chi": mk.la_duong_ham_nhanh(url),
+            "loi_gan_day": mk.doc(6)}
+
+
+async def _ms_tu_sua_webhook_mot_lan() -> list:
+    """Đường hầm nhanh đổi địa chỉ sau khi khởi động lại: trỏ lại webhook của app Meta về địa chỉ mới, chỉ khi địa chỉ cũ
+    đã chết và địa chỉ mới của máy này đã thông (tisa_meta_ket_noi.can_sua). Trả danh sách việc đã làm để ghi log."""
+    import httpx
+    import tisa_meta_ket_noi as mk
+    moi = _ms_https_may_nay()
+    if not moi:
+        return []
+    nhom = {}
+    for a in channel_accounts.list_accounts(channel="messenger"):
+        meta = a.get("meta") or {}
+        cu, app_id = str(meta.get("webhook_url") or ""), str(meta.get("app_id") or "")
+        if app_id and cu and cu != moi and mk.la_duong_ham_nhanh(cu):
+            nhom.setdefault((app_id, cu), []).append(a)
+    if not nhom:
+        return []
+    vt = _ms_verify_token()
+    kq_moi = await mk.thong(moi, vt)
+    if not kq_moi.get("ok"):
+        return []
+    lam = []
+    async with httpx.AsyncClient(timeout=25) as c:
+        for (app_id, cu), accs in nhom.items():
+            _a, cr = _ms_account_creds(accs[0].get("id", ""))
+            if not cr or not cr.get("app_secret"):
+                continue
+            kq_cu = await mk.thong(cu, vt, client=c)
+            wh = await messenger_setup.app_webhook(c, app_id, cr["app_secret"])
+            if not mk.can_sua(cu, moi, kq_cu, kq_moi, str(wh.get("callback_url") or "")):
+                continue
+            r = await messenger_setup.set_app_webhook(c, app_id, cr["app_secret"], moi, vt)
+            if not r.get("ok"):
+                mk.ghi("tu_sua_webhook", r.get("error", ""), app_id=app_id, url=moi)
+                continue
+            for a in accs:
+                channel_accounts.update_account(a["id"], {"meta": {**(a.get("meta") or {}), "webhook_url": moi}})
+                if (a.get("meta") or {}).get("ig_id"):
+                    await messenger_setup.set_instagram_webhook(c, app_id, cr["app_secret"], moi, vt)
+            mk.ghi("tu_sua_webhook", "Đường hầm đổi địa chỉ: đã trỏ webhook app Meta về %s" % moi, app_id=app_id, url=moi, ok=True)
+            lam.append(app_id)
+    return lam
+
+
+@app.on_event("startup")
+async def _ms_tu_sua_webhook_vong():
+    async def _vong():
+        await asyncio.sleep(90)              # đợi đường hầm lên và tên mới phân giải được
+        while True:
+            try:
+                lam = await _ms_tu_sua_webhook_mot_lan()
+                if lam:
+                    print(f"[messenger] đã trỏ lại webhook cho {len(lam)} app Meta sau khi đường hầm đổi địa chỉ", file=sys.stderr)
+            except Exception as e:  # noqa: BLE001 - vòng nền không được làm sập máy chủ
+                print(f"[messenger tu sua webhook] {type(e).__name__}: {e}", file=sys.stderr)
+            await asyncio.sleep(300)
+    asyncio.ensure_future(_vong())
 
 
 # ============================================================
@@ -36367,6 +36469,68 @@ try:
     apify_ket_noi.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[apify_ket_noi] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# Nhiều công ty trong một bộ não (V4.06): thư mục cong-ty/<slug>/, nhãn công ty trên cộng sự, nhân bản đội sang công ty khác.
+def _ct_bai_hoc(brain, slug):
+    try:
+        if _RESONANCE_STORE is None and not (Path(cfgmod.STATE_DIR) / "resonance.sqlite3").is_file():
+            return []
+        key = _agent_jobs_key(_brain_key(_brain_root(brain)), slug)
+        return agent_lessons.lessons(_resonance_store(), key, status="active") if key else []
+    except Exception as e:  # noqa: BLE001 - kho bài học lỗi thì chỉ còn ghi nhớ trong MEMORY.md
+        print(f"[cong_ty bai hoc] {type(e).__name__}: {e}", file=sys.stderr)
+        return []
+
+
+def _ct_chep_bai_hoc(brain, slug, rows):
+    store = _resonance_store()
+    key = _agent_jobs_key(_brain_key(_brain_root(brain)), slug, register=True)
+    n = 0
+    for r in rows:
+        kind = r.get("kind") if r.get("kind") in agent_lessons.KINDS else "method"
+        scope = "*" if r.get("scope") == "*" else "dm:" + key
+        try:
+            agent_lessons.add(store, agent_key=key, scope=scope, kind=kind, text=str(r.get("text") or ""),
+                              source="owner", by="owner")
+            n += 1
+        except ValueError:
+            continue
+    return n
+
+
+def _ct_ds_bot(brain):
+    """[(slug cộng sự, đang bật)] các bot chatbot của bộ não này, cho trang tổng quan công ty."""
+    out = []
+    for b in chatbot_store.list_bots():
+        a = b.get("agent") or {}
+        if not brain_ident.same_brain(b.get("brain") or a.get("brain"), brain):
+            continue
+        if a.get("slug"):
+            out.append((str(a["slug"]), bool(b.get("enabled"))))
+    return out
+
+
+def _ct_them_tai_lieu(brain, slug, rel_brain, name=""):
+    """Gắn tệp (đường dẫn tính từ gốc brain) vào Tài liệu của cộng sự; _agent_add_doc tính từ trần duyệt nên đổi gốc."""
+    p = (Path(_brain_root(brain)) / rel_brain).resolve()
+    _agent_add_doc(brain, slug, os.path.relpath(p, _files_root(brain)).replace(os.sep, "/"), name)
+
+
+def _ct_nghi(brain, slug):
+    if _RESONANCE_STORE is not None or (Path(cfgmod.STATE_DIR) / "resonance.sqlite3").is_file():
+        _resonance_store().agent_retire(resonance_store.Principal("owner", "owner", _brain_key(brain)), slug,
+                                        reason="huy_nhan_ban")
+
+
+try:
+    import cong_ty as _CONG_TY
+    _CONG_TY.gan(app, agents_dir=_agents_dir, brain_root=_brain_root, memory_dir=_brain_memory_dir,
+                 workflows_dir=_workflows_dir, read_md=_read_md, write_md=_write_md, lock=_AGENT_META_LOCK,
+                 bai_hoc=_ct_bai_hoc, chep_bai_hoc=_ct_chep_bai_hoc, nghi=_ct_nghi, ds_bot=_ct_ds_bot, them_tai_lieu=_ct_them_tai_lieu)
+except Exception as e:      # noqa: BLE001
+    _CONG_TY = None
+    print(f"[cong_ty] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: trang Quảng Cáo, số liệu Facebook / TikTok / Google Ads, chỉ đọc (server/tisa_quang_cao.py) ----
