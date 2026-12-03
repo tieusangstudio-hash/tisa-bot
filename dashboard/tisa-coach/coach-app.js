@@ -2418,38 +2418,90 @@
   var LOI_MIC = { denied: "Trình duyệt chưa cho dùng micro. Bấm biểu tượng ổ khóa trên thanh địa chỉ, cho phép Micro rồi thử lại.", unsupported: "Trình duyệt này chưa hỗ trợ nhập bằng giọng nói. Dùng Chrome, Edge hoặc Safari.",
     nothing: "Chưa nghe được lời nào. Nói gần micro hơn rồi thử lại.", service: "Máy đang tắt nhận giọng nói (Đọc chính tả). Bật trong Cài đặt hệ thống rồi thử lại." };
   // Chép lời vào một ô: trả về { stop } ; cb.trang(state: "nghe" | "viet" | "xong")
+  // Ngữ cảnh cho bước viết lại câu (/stt/fix): câu hỏi của ô đang nhập và chữ đã có trong ô, như khung chat dùng các tin gần nhất.
+  function ngCanhO(el) {
+    var out = [], c = el.closest && el.closest(".cau, .kh-cau, .the, label, td");
+    var hoi = c && c.querySelector ? c.querySelector("label span:not(.ma), :scope > span, h3, h4") : null;
+    var t = (hoi && hoi.innerText) || (c && c.closest && c.closest(".the") && c.closest(".the").querySelector("h3") ? c.closest(".the").querySelector("h3").innerText : "") || el.placeholder || "";
+    if (t) out.push("Câu hỏi đang trả lời: " + String(t).replace(/\s+/g, " ").trim().slice(0, 300));
+    if (el.value.trim()) out.push("Đã viết trước đó: " + el.value.trim().slice(-300));
+    return out;
+  }
+  function vietLaiCau(chu, ngCanh) {
+    var D = window.TISADictate;
+    if (D && D.polishText) return D.polishText(chu, ngCanh, 15000, false);
+    return fetch("/stt/fix", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: chu, final: true, context: ngCanh }) })
+      .then(function (r) { return r.json(); }).then(function (d) { return d && d.ok && d.text ? String(d.text) : chu; }, function () { return chu; });
+  }
+  // Chép lời vào một ô như micro khung chat: chữ hiện ngay khi nói, dừng thì AI viết lại câu cho đúng ngữ cảnh.
+  // cb.trang(state "nghe" | "viet" | "xong"), cb.sau(bản nghe gốc, bản đã viết lại). Trả về { stop, huy }.
   function chepLoi(el, cb) {
-    cb = cb || {}; var goc = el.value, xong = false, ctl = { stop: function () {} };
+    cb = cb || {}; var goc = el.value, xong = false, nghe = "", ctl = { stop: function () {}, huy: function () {} }, ngc = ngCanhO(el), daHuy = false;
     var het = function () { if (xong) return; xong = true; if (cb.trang) cb.trang("xong"); };
+    ctl.huy = function () { daHuy = true; if (document.body.contains(el)) ghiO(el, goc); ctl.stop(); };
     napDictate(function () {
       var D = window.TISADictate;
       if (D && D.create) {
+        var live = !(D.isPhoneUA && D.isPhoneUA());
         var run = D.create({
-          onText: function (t) { if (document.body.contains(el)) ghiO(el, D.joinText(goc, t)); },
+          onText: function (t, cuoi) {
+            if (daHuy || !document.body.contains(el)) return;
+            if (!cuoi) { nghe = String(t || ""); if (live) ghiO(el, D.joinText(goc, nghe)); return; }
+            ghiO(el, D.joinText(goc, t)); if (cb.sau) cb.sau(nghe, String(t || ""), goc);
+          },
           onState: function (s) { if (cb.trang) cb.trang(s === "listening" ? "nghe" : s === "transcribing" ? "viet" : "xong"); if (s === "idle") het(); },
-          onError: function (c) { toast(LOI_MIC[c] || "Micro gặp lỗi (" + c + ").", true); },
-          context: function () { return []; }
+          onError: function (c) { if (!daHuy) toast(LOI_MIC[c] || "Micro gặp lỗi (" + c + ").", true); },
+          context: function () { return ngc; }
         });
-        ctl.stop = function () { try { run.stop(); } catch (e) { het(); } };
+        ctl.stop = function () { try { if (daHuy && run.cancel) run.cancel(); else run.stop(); } catch (e) { het(); } };
         try { run.start(); } catch (e) { toast(LOI_MIC.unsupported, true); het(); }
         return;
       }
       if (!SR_) { toast(LOI_MIC.unsupported, true); het(); return; }
       var r = new SR_(); r.lang = "vi-VN"; r.continuous = true; r.interimResults = true;
-      r.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; ghiO(el, noiGhep(goc, t)); };
+      r.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; nghe = t; ghiO(el, noiGhep(goc, t)); };
       r.onerror = function (e) { if (e.error !== "no-speech" && e.error !== "aborted") toast(LOI_MIC[e.error === "not-allowed" ? "denied" : "nothing"] || e.error, true); };
-      r.onend = het;
+      r.onend = function () {
+        if (daHuy || !nghe.trim()) { het(); return; }
+        if (cb.trang) cb.trang("viet");
+        vietLaiCau(nghe, ngc).then(function (t) { if (!daHuy && document.body.contains(el)) { ghiO(el, noiGhep(goc, t)); if (cb.sau) cb.sau(nghe, t, goc); } het(); });
+      };
       ctl.stop = function () { try { r.stop(); } catch (e) { het(); } };
       try { r.start(); if (cb.trang) cb.trang("nghe"); } catch (e) { het(); }
     });
     return ctl;
   }
-  // Nút 🎤 nổi: hiện ở góc phải dưới của ô đang bấm vào (mọi ô chữ trong bài và ô nhắn trợ lý có nút riêng)
-  var MIC = { o: null, el: null, chay: null };
+  // Nút micro nổi ở góc ô đang nhập + thanh ghi âm dưới ô (như khung chat: huỷ, đồng hồ, dừng; xong thì xem lại bản nghe gốc)
+  var MIC = { o: null, el: null, chay: null, thanh: null, dong: 0, bd: 0, sau: null, hen: 0 };
   function oMicHop(el) {
-    if (!el || el.disabled || el.readOnly || el.id === "tl-o" || (el.closest && el.closest("#ca-lt"))) return false;   // cột trái (tên lộ trình) không cần micro
+    if (!el || el.disabled || (el.readOnly && el !== MIC.el) || el.id === "tl-o" || (el.closest && el.closest("#ca-lt"))) return false;   // cột trái (tên lộ trình) không cần micro
     if (el.tagName === "TEXTAREA") return true;
     return el.tagName === "INPUT" && /^(text|search|)$/.test(el.type || "") && !el.hidden && el.offsetWidth > 120;
+  }
+  function veThanhMic(tt) {
+    var b = MIC.thanh; if (!b) { b = MIC.thanh = document.createElement("div"); b.className = "mic-thanh"; document.body.appendChild(b);
+      b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      b.addEventListener("click", function (e) {
+        var x = e.target.closest("button"); if (!x) return;
+        if (x.dataset.m === "dung" && MIC.chay) MIC.chay.stop();
+        else if (x.dataset.m === "huy" && MIC.chay) MIC.chay.huy();
+        else if (x.dataset.m === "goc" && MIC.sau && document.body.contains(MIC.sau.el)) { ghiO(MIC.sau.el, noiGhep(MIC.sau.goc, MIC.sau.nghe)); MIC.sau = null; veThanhMic("an"); toast("Đã dùng bản nghe gốc."); }
+        else if (x.dataset.m === "dong") { MIC.sau = null; veThanhMic("an"); }
+      });
+    }
+    clearInterval(MIC.dong); clearTimeout(MIC.hen);
+    if (tt === "an") { b.style.display = "none"; return; }
+    if (tt === "nghe") {
+      MIC.bd = Date.now();
+      var dh = function () { var s = Math.floor((Date.now() - MIC.bd) / 1000), x = b.querySelector(".mt-gio"); if (x) x.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); if (s >= 300 && MIC.chay) MIC.chay.stop(); };
+      b.innerHTML = '<span class="mt-cham"></span><span class="mt-chu">Đang nghe, cứ nói tự nhiên</span><span class="mt-gio">0:00</span><button data-m="dung" title="Dừng ghi, AI viết lại câu cho đúng">■ Dừng</button><button data-m="huy" class="mt-x" title="Huỷ ghi âm, trả ô về như cũ">×</button>';
+      MIC.dong = setInterval(dh, 500);
+    } else if (tt === "viet") b.innerHTML = '<span class="mt-sao">✨</span><span class="mt-chu">Đang viết lại câu cho đúng…</span>';
+    else if (tt === "sau") {
+      b.innerHTML = '<span class="mt-sao">✨</span><span class="mt-chu">Đã viết lại câu cho đúng ngữ cảnh</span><button data-m="goc" title="Thay bằng đúng lời đã nghe">↺ Dùng bản nghe gốc</button><button data-m="dong" class="mt-x">×</button>';
+      MIC.hen = setTimeout(function () { MIC.sau = null; veThanhMic("an"); }, 12000);
+    }
+    b.style.display = "flex"; viTriMic();
   }
   function datMic(el) {
     if (!MIC.o) {
@@ -2458,7 +2510,15 @@
       MIC.o.addEventListener("click", function () {
         if (MIC.chay) { MIC.chay.stop(); return; }
         var el2 = MIC.el; if (!el2) return;
-        MIC.chay = chepLoi(el2, { trang: function (s) { MIC.o.className = "mic-noi" + (s === "nghe" ? " nghe" : s === "viet" ? " viet" : ""); if (s === "xong") { MIC.chay = null; viTriMic(); } } });
+        MIC.sau = null; el2.readOnly = true;
+        MIC.chay = chepLoi(el2, {
+          trang: function (s) {
+            MIC.o.className = "mic-noi" + (s === "nghe" ? " nghe" : s === "viet" ? " viet" : "");
+            if (s === "nghe" || s === "viet") veThanhMic(s);
+            if (s === "xong") { MIC.chay = null; el2.readOnly = false; veThanhMic(MIC.sau ? "sau" : "an"); viTriMic(); }
+          },
+          sau: function (nghe, moi, goc) { if (nghe && moi && nghe.trim() !== moi.trim()) MIC.sau = { el: el2, nghe: nghe, goc: goc }; }
+        });
       });
       document.body.appendChild(MIC.o);
     }
@@ -2467,10 +2527,11 @@
   }
   function viTriMic() {
     var el = MIC.el, o = MIC.o; if (!o) return;
-    if (!el || !document.body.contains(el)) { if (!MIC.chay) o.style.display = "none"; return; }
+    var b = MIC.thanh, thay = b && b.style.display === "flex", dich = MIC.sau && MIC.sau.el ? MIC.sau.el : el;
+    if (!el || !document.body.contains(el)) { if (!MIC.chay) o.style.display = "none"; if (thay && !(MIC.sau && document.body.contains(MIC.sau.el))) b.style.display = "none"; return; }
     var r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) { o.style.display = "none"; return; }
-    o.style.display = "flex"; o.style.top = (r.bottom - 34) + "px"; o.style.left = (r.right - 36) + "px";
+    if (r.bottom < 0 || r.top > innerHeight) { o.style.display = "none"; } else { o.style.display = "flex"; o.style.top = (r.bottom - 34) + "px"; o.style.left = (r.right - 36) + "px"; }
+    if (thay) { var q = dich.getBoundingClientRect(), cao = b.offsetHeight || 36, tren = q.bottom + 6 + cao > innerHeight; b.style.top = (tren ? q.top - cao - 6 : q.bottom + 6) + "px"; b.style.left = Math.max(8, q.right - b.offsetWidth) + "px"; }
   }
   document.addEventListener("focusin", function (e) { if (oMicHop(e.target)) datMic(e.target); });
   document.addEventListener("mouseover", function (e) { if (!MIC.chay && oMicHop(e.target) && document.activeElement !== MIC.el) datMic(e.target); });
