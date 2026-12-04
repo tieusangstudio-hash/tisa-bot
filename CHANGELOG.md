@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.60] - 2026-12-04
+### Sửa lỗi
+- **Bộ TISA V4.09: nút "Mở cộng sự" trong Coach 1:1 mở được cộng sự.** Trước đây cộng sự mở ở trang Cộng sự nằm phía sau khung Coach nên học viên tưởng nút không chạy. Giờ khung Coach tự đóng rồi mở đúng cộng sự vừa tạo; cộng sự mới chưa có trong danh sách thì trang Cộng sự tự tải lại danh sách.
+
 ## [0.631.59] - 2026-12-04
 ### Cải thiện
 - **Bộ TISA V4.08: Coach 1:1 tải trang nhanh hơn.** Máy dùng lại một kết nối giữ sẵn tới máy trung tâm thay vì bắt tay lại mỗi lần gọi. Lúc mở lộ trình, hai lượt tải dữ liệu chạy cùng lúc. Máy quản trị phụ nhớ danh sách học viên 5 phút nên mở trang từng học viên không phải chờ máy trung tâm.

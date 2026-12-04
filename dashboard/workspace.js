@@ -899,6 +899,8 @@
     S.loai = cmd.kind; S.chon[cmd.kind] = cmd.slug; S.q = ""; S.nhom = "";
     luuChon(); veTrai();
     var item = dangChon();
+    // V4.09: cộng sự vừa tạo ở nơi khác (Coach 1:1 "Mở cộng sự") chưa có trong danh sách đã tải: tải lại một lần rồi tìm tiếp
+    if (!item) { try { if (await taiDanhSach()) { S.loai = cmd.kind; S.chon[cmd.kind] = cmd.slug; veTrai(); item = dangChon(); } } catch (e) {} }
     if (!item) { cmd.resolve(false); return; }
     cmd.resolve(await moPhien(item, false, cmd.sid));
   }

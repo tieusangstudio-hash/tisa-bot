@@ -1705,7 +1705,15 @@
     }, function () { nut.disabled = false; toast("Mất kết nối.", true); });
   }
   function moCongSu(slug) {
-    try { if (window.top && window.top.TISAOpenCongSu) { window.top.TISAOpenCongSu("agent:" + slug); return; } } catch (e) { /* khác khung */ }
+    // V4.09: Coach nằm trong khung phủ lên giao diện chính; trước đây cộng sự mở ở trang Cộng sự PHÍA SAU khung nên
+    // học viên tưởng nút không chạy. Giờ đóng khung trước rồi mới mở cộng sự.
+    try {
+      var tp = window.top;
+      if (tp && tp !== window && tp.TISAOpenCongSu) {
+        if (tp.TISADoiQuan && tp.TISADoiQuan.dong) tp.TISADoiQuan.dong();
+        if (tp.TISAOpenCongSu("agent:" + slug) !== false) return;
+      }
+    } catch (e) { /* khác khung */ }
     window.open("/#cs=" + encodeURIComponent("agent:" + slug), "_blank");
   }
   // ------------------------------------------------------------------ chặng 10: tư vấn và chốt sale (V3.94)
