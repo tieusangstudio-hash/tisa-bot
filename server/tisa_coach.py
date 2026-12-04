@@ -310,8 +310,10 @@ class Kho:
                 raise ValueError("Khóa không hợp lệ.")
         if not keys:
             return {"ok": True, "items": []}
-        rows = self.q("SELECT k,v,seq FROM board WHERE sid=? AND k IN (%s)" % ",".join("?" * len(keys)), (sid, *keys))
-        return {"ok": True, "items": [{"k": r["k"], "v": r["v"], "seq": r["seq"]} for r in rows]}
+        with self.lock:  # V4.08: trả kèm head cùng lúc đọc để trang tải sync và get song song mà không lỡ bản ghi
+            m = self.one("SELECT seq FROM board_meta WHERE sid=?", (sid,)) or {}
+            rows = self.q("SELECT k,v,seq FROM board WHERE sid=? AND k IN (%s)" % ",".join("?" * len(keys)), (sid, *keys))
+        return {"ok": True, "head": int(m.get("seq") or 0), "items": [{"k": r["k"], "v": r["v"], "seq": r["seq"]} for r in rows]}
 
     def board_doc(self, sid: int, k: str) -> Any:
         r = self.one("SELECT v FROM board WHERE sid=? AND k=?", (sid, k))
@@ -466,6 +468,49 @@ Cách trả lời:
 
 _ask: Optional[Callable[[str, str], Awaitable[str]]] = None
 _sem = asyncio.Semaphore(2)
+# V4.08: trước đây không giới hạn thời gian: một lượt AI kẹt giữ chỗ trong _sem mãi, mọi nút AI sau đó (gợi ý cộng sự...) xoay không dừng.
+AI_TOI_DA = float(os.getenv("TISA_COACH_AI_TIMEOUT") or 600)   # giây một lượt AI
+CHO_CHO = float(os.getenv("TISA_COACH_AI_CHO") or 120)          # giây chờ tới lượt khi đã có 2 việc AI đang chạy
+
+
+class AiQuaLau(Exception):
+    pass
+
+
+class AiBan(Exception):
+    pass
+
+
+class _ChoLuot:
+    """Thay `async with _sem`: chờ tới lượt tối đa CHO_CHO giây, quá thì báo bận (không treo)."""
+    async def __aenter__(self):
+        try:
+            await asyncio.wait_for(_sem.acquire(), timeout=CHO_CHO)
+        except asyncio.TimeoutError:
+            raise AiBan()
+
+    async def __aexit__(self, *a):
+        _sem.release()
+        return False
+
+
+def cho_luot() -> _ChoLuot:
+    return _ChoLuot()
+
+
+# V4.08: tốc độ. Mỗi lần gọi máy trung tâm trước đây mở kết nối HTTPS mới (bắt tay TLS ~0,1 đến 0,2 giây qua Internet);
+# máy quản trị phụ và máy học viên gọi máy trung tâm liên tục (mở bài, đồng bộ mỗi vài giây) nên giữ sẵn một kết nối dùng lại.
+_KHACH = {"c": None}
+
+
+def khach_trung_tam():
+    import httpx
+    c = _KHACH["c"]
+    if c is None or c.is_closed:
+        c = httpx.AsyncClient(timeout=httpx.Timeout(60.0, connect=10.0), follow_redirects=False,
+                              limits=httpx.Limits(max_keepalive_connections=8, max_connections=16, keepalive_expiry=120.0))
+        _KHACH["c"] = c
+    return c
 
 
 def _cat(s: Any, n: int) -> str:
@@ -581,7 +626,9 @@ PHAN_TH = {
                   '"vi_du_tin_nhan": "1 tin trả lời khách hỏi giá đúng giọng"}'),
     "mau": ("BẢNG MÀU THƯƠNG HIỆU",
             "đúng 5 màu có mã HEX (vai trò: chinh, phu, nhan, nen, chu), hợp ngành, khách hàng và tính cách thương hiệu; chữ màu 'chu' đặt trên "
-            "màu 'nen' và chữ trắng trên màu 'chinh' phải dễ đọc. 5 bảng màu khác nhau rõ (ấm, lạnh, trung tính, tương phản mạnh, nhẹ nhàng...)",
+            "màu 'nen' và chữ trắng trên màu 'chinh' phải dễ đọc. 5 bảng màu khác nhau rõ (ấm, lạnh, trung tính, tương phản mạnh, nhẹ nhàng...). "
+            "NẾU hồ sơ có TÀI SẢN THƯƠNG HIỆU ĐANG CÓ với màu (logo, ấn phẩm) thì phương án 1 giữ ĐÚNG các mã HEX đó (chỉ xếp vai trò, thêm màu còn thiếu), "
+            "các phương án còn lại phát triển từ các màu đó, không đổi hẳn sang tông khác",
             '{"ten": "tên bảng màu", "vi_sao": "", "cam_xuc": "cảm giác mang lại", "mau": [{"ten": "tên màu tiếng Việt", "hex": "#4A7C59", '
             '"vai_tro": "chinh|phu|nhan|nen|chu", "dung": "dùng cho gì"}], "ty_le": "tỷ lệ dùng, ví dụ 60/30/10"}'),
     "font": ("FONT CHỮ",
@@ -1116,6 +1163,12 @@ def chuan_muc(loai: str, it: dict) -> Optional[dict]:
 async def apify_chay(token: str, loai: str, u: str, n: int) -> dict:
     import httpx
     actor, dung = (AP_BINH_LUAN.get(loai) or AP_BAI.get(loai))
+    if token.startswith("mcp:"):
+        ds, e = await apify_qua_mcp(token[4:], actor, dung(u, n), n * 2)
+        if e:
+            return {"nguon": u, "loai": loai, "loi": e, "muc": []}
+        muc = [m for m in (chuan_muc(loai, it) for it in ds[: n * 2]) if m][:n]
+        return {"nguon": u, "loai": loai, "muc": muc, "loi": "" if muc else "Không lấy được dữ liệu (link riêng tư, sai link hoặc chưa có bình luận)."}
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=15.0)) as c:
             r = await c.post("%s/acts/%s/run-sync-get-dataset-items?timeout=240&format=json&clean=1" % (APIFY, actor),
@@ -1151,6 +1204,8 @@ NC_TEN = {"tt": "TikTok", "yt": "YouTube", "fb": "Facebook", "gg": "Google Maps"
 
 async def apify_goi(token: str, actor: str, dau_vao: dict, gioi_han: int) -> tuple:
     """Chạy 1 actor, trả (danh sách item thô, lỗi)."""
+    if token.startswith("mcp:"):
+        return await apify_qua_mcp(token[4:], actor, dau_vao, gioi_han)
     import httpx
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(330.0, connect=15.0)) as c:
@@ -1169,6 +1224,75 @@ async def apify_goi(token: str, actor: str, dau_vao: dict, gioi_han: int) -> tup
     except Exception:  # noqa: BLE001
         ds = []
     return [x for x in (ds if isinstance(ds, list) else []) if isinstance(x, dict)][: max(1, gioi_han)], ""
+
+
+def _json_mcp(t) -> Any:
+    if isinstance(t, (dict, list)):
+        return t
+    s = str(t or "").strip()
+    for a in (s.find("{"), s.find("[")):   # MCP Apify trả JSON rồi thêm vài dòng hướng dẫn phía sau: chỉ đọc khối JSON đầu
+        if a < 0:
+            continue
+        try:
+            return json.JSONDecoder().raw_decode(s[a:])[0]
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+async def apify_qua_mcp(cid: str, actor: str, dau_vao: dict, gioi_han: int) -> tuple:
+    """V4.08: chạy actor qua kết nối Apify MCP trong phần Kết nối (call-actor → get-actor-run → get-dataset-items).
+    Dùng khi máy chỉ có kết nối Apify MCP kiểu đăng nhập tài khoản: token đó không gọi thẳng API Apify được."""
+    try:
+        import mcp_store
+        import mcp_client
+        conns = [c for c in mcp_store.resolved() if c.get("id") == cid]
+        _tools, route = await mcp_client.discover_resolved(conns) if conns else ([], {})
+    except Exception as e:  # noqa: BLE001
+        return [], "Không mở được kết nối Apify MCP (%s)." % type(e).__name__
+    fn = lambda ten: next((k for k in route if k.endswith("__" + ten)), "")  # noqa: E731
+    if not fn("call-actor"):
+        return [], "Kết nối Apify MCP chưa dùng được (Apify từ chối đăng nhập). Vào phần Kết nối, đăng nhập lại Apify hoặc kết nối bằng API token."
+    goi = lambda ten, a: mcp_client.call_route(route, fn(ten), a)  # noqa: E731
+    tho = await goi("call-actor", {"actor": actor.replace("~", "/"), "input": dau_vao, "waitSecs": 45, "callOptions": {"timeout": 300}})
+    ra = _json_mcp(tho)
+    if not isinstance(ra, dict):  # không gọi lại call-actor (sẽ chạy 2 lần, tốn tiền): thử nhặt runId trong chữ trả về
+        m = re.search(r'"?runId"?\s*[:=]\s*"?([A-Za-z0-9]{10,})', str(tho or ""))
+        ra = {"runId": m.group(1), "status": "RUNNING"} if m else None
+    if not isinstance(ra, dict):
+        return [], "Apify MCP báo lỗi khi chạy %s." % actor.split("~")[-1]
+    run = str(ra.get("runId") or ra.get("id") or "")
+    het = time.monotonic() + 360
+    while str(ra.get("status") or "").upper() not in ("SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT", "TIMED_OUT") and run and time.monotonic() < het:
+        r2 = _json_mcp(await goi("get-actor-run", {"runId": run, "waitSecs": 45}))
+        if not isinstance(r2, dict):  # MCP chập chờn: thử lại một lần
+            r2 = _json_mcp(await goi("get-actor-run", {"runId": run, "waitSecs": 10}))
+        if not isinstance(r2, dict):
+            break
+        ra = r2
+    tt = str(ra.get("status") or "").upper()
+    if tt not in ("SUCCEEDED", "TIMED-OUT", "TIMED_OUT"):
+        if "402" in json.dumps(ra) or "limit" in str(ra.get("statusMessage") or "").lower():
+            return [], "Tài khoản Apify hết hạn mức tháng này."
+        return [], "Apify chạy %s chưa xong (%s)." % (actor.split("~")[-1], tt.lower() or "không rõ")
+    dsid = str((((ra.get("storages") or {}).get("datasets") or {}).get("default") or {}).get("id") or ra.get("defaultDatasetId") or ra.get("datasetId") or "")
+    if not dsid:
+        return [], ""
+    ds, off, co = [], 0, 20
+    while len(ds) < max(1, gioi_han):
+        n = min(co, max(1, gioi_han) - len(ds))
+        r3 = _json_mcp(await goi("get-dataset-items", {"datasetId": dsid, "offset": off, "limit": n, "clean": True}))
+        it = (r3 or {}).get("items") if isinstance(r3, dict) else (r3 if isinstance(r3, list) else None)
+        if it is None and co > 3:  # trang quá 256KB thì Apify trả lỗi thay vì dữ liệu: lấy trang nhỏ hơn
+            co = 3
+            continue
+        if not it:
+            break
+        ds += [x for x in it if isinstance(x, dict)]
+        off += len(it)
+        if len(it) < n:
+            break
+    return ds[: max(1, gioi_han)], ""
 
 
 def _url_bai(it: dict) -> str:
@@ -1296,6 +1420,19 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         return ra if (ra["provider"] or ra.get("reasoning")) else None
 
     async def hoi_ai(he: str, cau: str, b: dict) -> str:
+        t0, kieu = time.monotonic(), str(b.get("kieu") or "")
+        try:
+            tl = await asyncio.wait_for(_hoi_ai_goc(he, cau, b), timeout=AI_TOI_DA)
+        except asyncio.TimeoutError:
+            print("[coach-ai] %s QUÁ LÂU, dừng sau %ds" % (kieu, time.monotonic() - t0), flush=True)
+            raise AiQuaLau()
+        except Exception as e:  # noqa: BLE001
+            print("[coach-ai] %s LỖI sau %ds: %s" % (kieu, time.monotonic() - t0, type(e).__name__), flush=True)
+            raise
+        print("[coach-ai] %s xong sau %ds, %d ký tự" % (kieu, time.monotonic() - t0, len(str(tl or ""))), flush=True)
+        return tl
+
+    async def _hoi_ai_goc(he: str, cau: str, b: dict) -> str:
         m = model_chon(b)
         if m:
             try:
@@ -1359,7 +1496,8 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return loi("Dữ liệu gửi lên quá lớn.", 413)
         url = mc + request.url.path + (("?" + request.url.query) if request.url.query else "")
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(60.0, connect=10.0), follow_redirects=False) as c:
+            if True:  # V4.08: dùng lại kết nối giữ sẵn tới máy trung tâm
+                c = khach_trung_tam()
                 r = await c.request(request.method, url, content=body or None,
                                     headers={"authorization": "Bearer " + (kho().get("qt_token") or ""), "content-type": "application/json",
                                              "accept": "application/json", "user-agent": "TISA-BOT-Coach-QT/1"})
@@ -1377,6 +1515,8 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         return Response(content=r.content, status_code=r.status_code, media_type="application/json", headers=NS)
 
     # ---------- trang ----------
+    _DS_HV: dict = {"t": 0.0, "ds": None}
+
     async def mo_trang(request: Request, ten_trang: str):
         """Trang của lộ trình (coach.html), bảng sơ đồ (index.html) hoặc báo cáo (bao-cao.html), cho học viên hoặc thầy (?hv=)."""
         ai = nguoi(request)
@@ -1391,11 +1531,16 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 return RedirectResponse("/tisa-coach/dang-nhap", status_code=303)
             if not hv:
                 return trang_html("quan-ly.html") if ten_trang == "coach.html" else RedirectResponse("/tisa-coach/", status_code=303)
-            try:
-                j = await goi_trung_tam("GET", "/tisa-coach/api/admin/hv", token=kho().get("qt_token"), cho=20)
-            except Exception as e:  # noqa: BLE001
-                return HTMLResponse("Chưa kết nối được máy trung tâm (%s). Kiểm tra mạng rồi tải lại trang." % type(e).__name__, status_code=503)
-            r = next((x for x in (j.get("hv") or []) if str(x.get("id")) == hv), None)
+            # V4.08: nhớ danh sách học viên 5 phút để mở trang không phải chờ máy trung tâm mỗi lần (tên, cờ mẫu ít khi đổi)
+            r = next((x for x in (_DS_HV["ds"] or []) if str(x.get("id")) == hv), None) if time.time() - _DS_HV["t"] < 300 else None
+            if not r:
+                try:
+                    j = await goi_trung_tam("GET", "/tisa-coach/api/admin/hv", token=kho().get("qt_token"), cho=20)
+                except Exception as e:  # noqa: BLE001
+                    return HTMLResponse("Chưa kết nối được máy trung tâm (%s). Kiểm tra mạng rồi tải lại trang." % type(e).__name__, status_code=503)
+                if j.get("ok") and isinstance(j.get("hv"), list):
+                    _DS_HV.update(t=time.time(), ds=j["hv"])
+                r = next((x for x in (j.get("hv") or []) if str(x.get("id")) == hv), None)
             if not r:
                 return RedirectResponse("/tisa-coach/", status_code=303)
             mau = la_mau(r)
@@ -1490,12 +1635,15 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             d["so_hv"] = int((k.one("SELECT COUNT(*) n FROM hv") or {}).get("n") or 0)
             d["dia_chi"] = k.get("dia_chi_cong")
             d["co_apify"] = bool(token_apify(request.query_params.get("moi") == "1"))
+            d["apify_mcp"] = token_apify().startswith("mcp:")
         elif vai == "quan_tri_phu":
             d["quan_tri"] = ADMIN_TEN
             d["may_chu"] = k.get("may_chu")
             d["co_apify"] = bool(token_apify(request.query_params.get("moi") == "1"))
+            d["apify_mcp"] = token_apify().startswith("mcp:")
         elif vai == "hoc_vien":
             d["co_apify"] = bool(token_apify(request.query_params.get("moi") == "1"))
+            d["apify_mcp"] = token_apify().startswith("mcp:")
             d["hv_ten"] = k.get("hv_ten")
             d["may_chu"] = k.get("may_chu")
             if ai["loai"] == "chu":
@@ -1517,8 +1665,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         tk = token or kho().get("token")
         if tk:
             h["authorization"] = "Bearer " + tk
-        async with httpx.AsyncClient(timeout=httpx.Timeout(cho, connect=8.0), follow_redirects=False) as c:
-            r = await c.request(method, mc + path, json=body, headers=h)
+        r = await khach_trung_tam().request(method, mc + path, json=body, headers=h, timeout=httpx.Timeout(cho, connect=8.0))
         try:
             j = r.json()
         except Exception:  # noqa: BLE001
@@ -2033,7 +2180,15 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return ""
 
     def token_apify(moi: bool = False) -> str:
-        return token_ket_noi(moi) or kho().get("apify_token") or os.getenv("APIFY_TOKEN", "").strip()
+        tk = token_ket_noi(moi) or kho().get("apify_token") or os.getenv("APIFY_TOKEN", "").strip()
+        if tk:
+            return tk
+        try:  # V4.08: chỉ có kết nối Apify MCP (đăng nhập tài khoản) thì chạy actor qua MCP
+            import apify_ket_noi
+            cid = apify_ket_noi.ket_noi_mcp()
+        except Exception:  # noqa: BLE001
+            cid = ""
+        return ("mcp:" + cid) if cid else ""
 
     @app.post("/tisa-coach/api/apify/token")
     async def _ap_token(request: Request):
@@ -2301,7 +2456,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                     '"gia_ban": "", "gia_von": "", "don_vi": "cái, bộ, buổi, liệu trình...", "ghi_chu": "size, biến thể, ưu đãi nếu có"}], '
                     '"thieu": ["thông tin còn thiếu"], "tom_tat": "1 đến 2 câu về danh mục"}. Tối đa 60 sản phẩm.')
         try:
-            async with _sem:
+            async with cho_luot():
                 tl = await hoi_ai(HE_THONG_COACH, cau_lenh, b)
         except Exception as e:  # noqa: BLE001
             return tra({"ok": False, "error": "AI chưa soạn được (%s). Thử lại sau ít phút." % type(e).__name__, "nguon": nguon})
@@ -2433,7 +2588,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                     "Không đưa vào: số tài khoản, mật khẩu, khóa API, token, số điện thoại, địa chỉ nhà riêng.\n"
                     'Trả lời DUY NHẤT một JSON: {"cap_nhat": {"a1": "câu trả lời"}, "thieu": ["mã câu chưa có thông tin"], "nguon": {"a1": "tên tệp lấy thông tin"}}')
         try:
-            async with _sem:
+            async with cho_luot():
                 tl = await hoi_ai(HE_THONG_COACH, cau_lenh, b)
         except Exception as e:  # noqa: BLE001
             return loi("AI chưa đọc được Bộ não (%s). Thử lại sau ít phút." % type(e).__name__, 502)
@@ -2647,6 +2802,20 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             nhan.append("Ảnh %d: %s" % (len(duong), _cat(t.get("loai"), 60) or "ảnh"))
         return duong, nhan
 
+    def _mau_tu_chu(t) -> list:
+        """Tách dòng 'BẢNG MÀU: vai | tên | #HEX; ...' AI ghi cuối bài đọc ảnh."""
+        m = re.search(r"B[ẢA]NG M[ÀA]U\s*\**\s*:([^\n]+)", str(t or ""), re.I)
+        ra, da = [], set()
+        for x in (m.group(1).split(";") if m else []):
+            hx = re.search(r"#[0-9a-fA-F]{6}\b", x)
+            if not hx or hx.group(0).upper() in da:
+                continue
+            da.add(hx.group(0).upper())
+            a = [y.replace("*", "").strip() for y in x.split("|")]
+            vai = a[0].lower() if a and a[0].lower() in ("chinh", "phu", "nhan", "nen", "chu") else ""
+            ra.append({"ten": (a[1] if len(a) > 2 else "")[:40] or "Màu %d" % (len(ra) + 1), "hex": hx.group(0).upper(), "vai_tro": vai})
+        return ra[:6]
+
     @app.post("/tisa-coach/api/th/doc-anh")
     async def _th_doc_anh(request: Request):
         if not nguoi(request)["loai"]:
@@ -2672,12 +2841,14 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                                     "Với từng ảnh: logo thì tả biểu tượng, kiểu chữ, chữ viết trong logo, các màu (ước mã HEX); người hoặc nhân vật đại diện "
                                     "thì tả giới tính, độ tuổi ước chừng, phong thái, trang phục, kiểu ảnh; ảnh sản phẩm, không gian, ấn phẩm cũ thì tả màu chủ đạo "
                                     "(mã HEX), kiểu font, phong cách thiết kế và chụp ảnh, chữ viết trên ảnh. Cuối cùng viết mục TỔNG HỢP: bảng màu đang dùng (HEX), "
-                                    "phong cách chung, điều nên giữ khi làm bộ nhận diện. Viết tiếng Việt, gọn, không đoán điều ảnh không cho thấy.")
+                                    "phong cách chung, điều nên giữ khi làm bộ nhận diện. Viết tiếng Việt, gọn, không đoán điều ảnh không cho thấy. "
+                                    "DÒNG CUỐI CÙNG ghi đúng một dòng dạng: BẢNG MÀU: chinh | tên màu tiếng Việt | #HEX; nhan | tên màu | #HEX; nen | tên màu | #HEX; chu | tên màu | #HEX "
+                                    "(3 đến 5 màu thật sự xuất hiện trong logo và ấn phẩm, vai trò chọn trong chinh, phu, nhan, nen, chu).")
             except Exception as e:  # noqa: BLE001
                 kq = {"ok": False, "errors": [type(e).__name__]}
         if not kq.get("ok"):
             return loi(("AI chưa xem được ảnh: " + "; ".join(kq.get("errors") or []))[:300], 502)
-        return tra({"ok": True, "mo_ta": _cat(kq.get("text"), 6000)})
+        return tra({"ok": True, "mo_ta": _cat(kq.get("text"), 6000), "mau": _mau_tu_chu(kq.get("text"))})
 
     def _ve_san_sang() -> bool:
         try:
@@ -2738,8 +2909,12 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         coach = str(b.get("kieu") or "") in KIEU_COACH
         kieu, cau = dung_cau_coach(b) if coach else dung_cau_hoi(b)
         try:
-            async with _sem:
+            async with cho_luot():
                 tl = await hoi_ai(HE_THONG_COACH if coach else HE_THONG_AI, cau, b)
+        except AiBan:
+            return loi("AI đang bận 2 việc khác của Coach. Chờ 1 đến 2 phút rồi bấm lại giúp em.", 503)
+        except AiQuaLau:
+            return loi("AI làm quá %d phút chưa xong nên em dừng lại. Bấm lại giúp em (lần sau thường nhanh hơn)." % int(AI_TOI_DA // 60), 504)
         except Exception as e:  # noqa: BLE001
             msg = str(e)
             if "signed out" in msg:

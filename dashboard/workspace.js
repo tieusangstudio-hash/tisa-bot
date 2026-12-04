@@ -1357,8 +1357,13 @@
   // cột (CSS .ws-tags), không đẩy cột ra ngang. Tên tag do người dùng gõ nên luôn qua esc().
   var CHIP_TOI_DA = 3;
   // `max` caps the chips for a tighter spot (the card's one-line sub row uses CARD_TAG_MAX).
+  // 03/12/2026 (chủ máy: "Đội Quân AI dưới tên cộng sự không cần thiết"): thẻ không vẽ nhãn chung "Đội Quân AI" (hầu như
+  // cộng sự nào cũng có); lọc theo tag và menu Gắn tag vẫn có đủ.
+  function tagsThe(x) {
+    return tagsCua(x).filter(function (g) { return String(g).trim().toLowerCase() !== "đội quân ai"; });
+  }
   function chipTagHtml(x, max) {
-    var tg = tagsCua(x);
+    var tg = tagsThe(x);
     if (!tg.length) return "";
     var cap = max > 0 ? max : max < 0 ? 0 : CHIP_TOI_DA;   // max < 0: không chip nào, chỉ "+n" (hàng quá hẹp)
     var hien = tg.slice(0, cap), du = tg.length - hien.length;
@@ -1394,7 +1399,7 @@
       var wrap = sub.closest ? sub.closest(".ws-item-wrap") : null;
       var btn = wrap && wrap.querySelector("[data-slug]"), end = wrap && wrap.querySelector(".ws-item-end");
       var x = btn && danhSach().find(function (m) { return m.slug === btn.dataset.slug; });
-      var tg = x ? tagsCua(x) : [];
+      var tg = x ? tagsThe(x) : [];
       if (!tg.length || !sub.getBoundingClientRect) return;
       // 03/12/2026: cột hẹp thì cụm giờ + Auto xuống hàng riêng dưới cùng (console.css, @container wslist):
       // lúc đó hàng tag được dùng hết bề ngang phần chữ, không tính tới cụm kia nữa.

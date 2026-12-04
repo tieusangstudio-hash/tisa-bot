@@ -1095,6 +1095,7 @@ textarea[readonly].dang-ghi,input[readonly].dang-ghi{background:#fffbeb}
 .cst-tt{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:#f1edff;color:#5b4bb7}
 .cst-tt.da{background:#e7f7ee;color:#167a43}.cst-tt.cho{background:#fff4e0;color:#8a5a00}.cst-tt.chua{background:#f3f3f6;color:#888}
 @media (max-width:640px){.cst-hang{grid-template-columns:1fr}}
+.cst-loi{flex-basis:100%;margin-top:6px;padding:8px 12px;border-radius:10px;background:#fff4f2;border:1px solid #f6c9c2;color:#a8321f;font-size:13.5px;line-height:1.45}
 
 /* Báo cáo chẩn đoán: dùng chung cho khung xem trước (chặng 2) và trang in PDF. */
 .bc{color:#201a3a;font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;background:#fff}

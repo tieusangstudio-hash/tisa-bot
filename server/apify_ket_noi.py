@@ -65,6 +65,21 @@ def _quet() -> str:
     return ung_vien[0] if ung_vien else ""
 
 
+def ket_noi_mcp() -> str:
+    """V4.08: id kết nối "Apify MCP" (mcp.apify.com) đang bật, kể cả kiểu đăng nhập tài khoản (OAuth) không có API token.
+    Coach 1:1 dùng nó để chạy actor QUA MCP khi máy không có API token (tisa_coach.apify_qua_mcp). Kết nối đăng nhập
+    tài khoản được ưu tiên sau kết nối dán token vì token gọi thẳng API nhanh hơn."""
+    try:
+        import mcp_store
+        ds = [c for c in mcp_store.resolved() if "apify" in str(c.get("url") or "").lower() and str(c.get("transport") or "") in ("http", "sse", "streamable-http", "")]
+        bat = {c.get("id") for c in mcp_store.list_connections() if c.get("enabled")}
+    except Exception:  # noqa: BLE001
+        return ""
+    ds = [c for c in ds if c.get("id") in bat and c.get("url")]
+    ds.sort(key=lambda c: 0 if (c.get("headers") or {}).get("Authorization") else 1)
+    return str(ds[0].get("id") or "") if ds else ""
+
+
 def tim_token(moi: bool = False) -> str:
     """Token Apify đang kết nối (nhớ 60 giây)."""
     if not moi and time.time() - _dem["t"] < 60:

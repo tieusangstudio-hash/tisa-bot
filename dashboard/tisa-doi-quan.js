@@ -70,8 +70,19 @@
   }
 
   // Mở một trang riêng của TISA (không phải bảng) trong cùng khung, ví dụ /tisa-nv/.
+  // V4.08: tải lại trang (F5) khi đang ở trang riêng (Coach 1:1, Quảng Cáo...) thì mở lại đúng trang đó, đúng chỗ đang xem
+  // bên trong: địa chỉ ghi #p=<mục> (console.js mở lại mục khi tải), chỗ đang xem trong khung lưu ở sessionStorage của tab.
+  var KHOA_TRANG = "tisa.trang.trong";
+  function trongKhac() { try { var l = khac.contentWindow.location; return l.origin === location.origin ? l.pathname + l.search + l.hash : ""; } catch (e) { return ""; } }
+  function luuTrong() { if (!dangMo || !khac || khac.hidden) return; var u = trongKhac(); if (u) try { sessionStorage.setItem(KHOA_TRANG, JSON.stringify({ muc: mucTrang, url: u })); } catch (e) {} }
+  window.addEventListener("pagehide", luuTrong);
+  var mucTrang = "";
   function moTrang(url, muc) {
     dung();
+    if (!khac.getAttribute("src")) { // lần mở đầu của tab: trang trước khi tải lại đang ở đâu thì vào đúng chỗ đó
+      try { var c = JSON.parse(sessionStorage.getItem(KHOA_TRANG) || "null"); if (c && c.muc === muc && String(c.url || "").indexOf(url) === 0) url = c.url; } catch (e) {}
+    }
+    mucTrang = muc || "";
     if (khac.getAttribute("src") !== url) khac.src = url;
     dangMo = true;
     khung.hidden = false;
@@ -81,7 +92,8 @@
     document.body.classList.remove("nav-open");
     var nen = document.getElementById("navBackdrop"); if (nen) nen.hidden = true;
     datMuc(muc);
-    if (location.hash.indexOf(HASH) === 0) history.replaceState(null, "", location.pathname + location.search);
+    var h = muc ? "#p=" + muc : "";
+    if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
   }
 
   function dong() {
@@ -89,6 +101,8 @@
     dangMo = false;
     khung.hidden = true;
     document.body.classList.remove("tisa-dq-mo");
+    if (mucTrang && location.hash === "#p=" + mucTrang) history.replaceState(null, "", location.pathname + location.search);
+    mucTrang = "";
     if (location.hash.indexOf(HASH) === 0) history.replaceState(null, "", location.pathname + location.search);
   }
 
@@ -96,8 +110,9 @@
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || !e.data || !e.data.tisaDoiQuan) return;
     var d = e.data, s = nav();
+    // V4.08: chỉ nghe bảng khi bảng đang hiện; bảng nạp ngầm sau trang riêng (Coach, Quảng Cáo) không kéo menu về Giao dự án
     if (d.tisaDoiQuan === "trang") {            // bảng tự chuyển trang (nút "Làm ngay", liên kết trong bảng)
-      if (dangMo) { datMuc(mucCua(d.trang)); history.replaceState(null, "", location.pathname + location.search + HASH + "/" + d.trang); }
+      if (dangMo && iframe && !iframe.hidden && e.source === iframe.contentWindow) { datMuc(mucCua(d.trang)); history.replaceState(null, "", location.pathname + location.search + HASH + "/" + d.trang); }
       return;
     }
     if (d.tisaDoiQuan === "mo-chat") {

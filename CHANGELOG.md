@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.59] - 2026-12-04
+### Cải thiện
+- **Bộ TISA V4.08: Coach 1:1 tải trang nhanh hơn.** Máy dùng lại một kết nối giữ sẵn tới máy trung tâm thay vì bắt tay lại mỗi lần gọi. Lúc mở lộ trình, hai lượt tải dữ liệu chạy cùng lúc. Máy quản trị phụ nhớ danh sách học viên 5 phút nên mở trang từng học viên không phải chờ máy trung tâm.
+- **Coach 1:1 tự dùng Apify MCP ở phần Kết nối:** máy không có API token Apify nhưng đã kết nối Apify MCP (kể cả kiểu đăng nhập tài khoản) thì các chặng quét dữ liệu chạy actor qua MCP, học viên không phải làm gì thêm.
+- **Mọi chặng: học viên đã gõ nội dung là tính đã làm** (trả lời thẻ, bài thầy giao, ô ghi chú, công cụ cũ), mở được "Gợi ý cộng sự" ở Tổng kết. Chặng 6: ô Mong muốn đã điền là "Đã trả lời".
+- **Chặng 6: bộ màu thương hiệu lấy từ màu trong tài sản học viên tải lên** (AI đọc ảnh), không còn lấy bộ màu cũ.
+- **Tải lại trang vẫn ở đúng trang đang mở** (Coach 1:1 và các trang khác), không bị đẩy về Giao dự án.
+- Thẻ cộng sự không hiện nhãn chung "Đội Quân AI" nữa (lọc theo tag vẫn đủ).
+### Sửa lỗi
+- **"Gợi ý cộng sự" không còn xoay mãi:** AI có giới hạn thời gian và hàng chờ, trang hiện đồng hồ đang chờ và báo lỗi rõ ràng ngay dưới nút khi AI bận hay quá lâu.
+
 ## [0.631.58] - 2026-12-03
 ### Thêm mới
 - **Bộ TISA V4.07: Phân quyền nhân viên trên giao diện chính.** Nhân viên đăng nhập ở trang Hỏi đáp rồi bấm Mở TISA BOT là vào giao diện chính, nhưng chỉ thấy các menu admin cấp. Mỗi menu có 4 mức Ẩn / Xem / Dùng / Cài đặt, có 3 mẫu nhanh (Hỏi đáp, Vận hành, Quản lý). Cấp được: Chatbot và Hộp thư (chỉ các bot được giao), Việc, Kết quả và Đội ngũ Đội Quân (chỉ xem), Bộ não (toàn bộ hoặc chỉ thư mục chọn), Quảng cáo, Coach 1:1, Kỹ năng và Plugin (chỉ xem), Quản lý web, Link chia sẻ.
