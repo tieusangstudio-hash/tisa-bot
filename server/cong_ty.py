@@ -905,6 +905,202 @@ def ap_cap_nhat(brain, slug, giu, ky_nang, cap=None) -> dict:
     return {"ok": True, "phieu": phieu}
 
 
+# ------------------------------------------------------------------ Thiết lập lại một cộng sự (sau khi đã tạo công ty)
+# Cùng cách làm với bước 3 nhân bản: mọi ghi nhớ bản gốc (tick là có, bỏ tick là quên), ghi nhớ cộng sự tự học ở công ty
+# này, lời dặn (giữ hay AI viết lại bản chung), tài liệu đính kèm bản gốc, đổi tên. Lưu một lần, có phiếu để hoàn tác.
+
+def _giong(a, b) -> bool:
+    """Hai ghi nhớ là một (bản sao có thể đã đổi tên công ty khi nhân bản)."""
+    import difflib
+    a, b = re.sub(r"\s+", " ", str(a or "")).strip().lower(), re.sub(r"\s+", " ", str(b or "")).strip().lower()
+    if not a or not b:
+        return False
+    return a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
+
+
+def _ds_tai_lieu(tl) -> list:
+    if isinstance(tl, dict):
+        return [x for v in tl.values() if isinstance(v, list) for x in v]
+    return list(tl) if isinstance(tl, list) else []
+
+
+def _gop_tai_lieu(cua_sao, cua_goc):
+    """Thêm tài liệu bản gốc mà bản sao chưa có, giữ nguyên dạng (dict theo nhóm hay list)."""
+    def k(x):
+        return json.dumps(x, sort_keys=True, ensure_ascii=False, default=str)
+    if isinstance(cua_goc, dict):
+        ra = dict(cua_sao) if isinstance(cua_sao, dict) else ({"docs": list(cua_sao)} if isinstance(cua_sao, list) and cua_sao else {})
+        for nhom, ds in cua_goc.items():
+            if not isinstance(ds, list):
+                continue
+            cu = list(ra.get(nhom) or [])
+            co = {k(x) for x in cu}
+            ra[nhom] = cu + [x for x in ds if k(x) not in co]
+        return ra
+    if isinstance(cua_goc, list):
+        if isinstance(cua_sao, dict):
+            ra = dict(cua_sao)
+            co = {k(x) for x in _ds_tai_lieu(cua_sao)}
+            them = [x for x in cua_goc if k(x) not in co]
+            if them:
+                ra["docs"] = list(ra.get("docs") or []) + them
+            return ra
+        cu = list(cua_sao or [])
+        co = {k(x) for x in cu}
+        return cu + [x for x in cua_goc if k(x) not in co]
+    return cua_sao
+
+
+def xem_thiet_lap(brain, slug) -> dict:
+    root = Path(D["brain_root"](brain))
+    agents_dir = Path(D["agents_dir"](brain))
+    slug = Path(str(slug or "")).name
+    f = agents_dir / (slug + ".md")
+    if not slug or not f.is_file():
+        return {"ok": False, "error": "Không còn cộng sự này."}
+    meta, _b = D["read_md"](f)
+    goc = Path(str(meta.get("nhan_ban_tu") or "")).name
+    fg = agents_dir / (goc + ".md") if goc else None
+    co_goc = bool(fg and fg.is_file())
+    kt = {a["slug"]: a for a in kien_thuc(brain, [slug] + ([goc] if co_goc else []))["agents"]}
+    sao = (kt.get(slug) or {}).get("muc") or []
+    da_khop = set()
+    muc_goc = []
+    if co_goc:
+        for x in (kt.get(goc) or {}).get("muc") or []:
+            m = next((y for y in sao if y["id"] not in da_khop and _giong(x["text"], y["text"])), None)
+            if m:
+                da_khop.add(m["id"])
+            muc_goc.append(dict(x, id="g:" + x["id"], da_co=bool(m), khoa=bool(m and m["id"].startswith("l"))))
+    muc_rieng = [dict(y, id="s:" + y["id"], da_co=True, khoa=y["id"].startswith("l")) for y in sao if y["id"] not in da_khop]
+    meta_g = D["read_md"](fg)[0] if co_goc else {}
+    tl_goc = _ds_tai_lieu(meta_g.get("assets"))
+    co_tl = {json.dumps(x, sort_keys=True, ensure_ascii=False, default=str) for x in _ds_tai_lieu(meta.get("assets"))}
+    tl_thieu = [x for x in tl_goc if json.dumps(x, sort_keys=True, ensure_ascii=False, default=str) not in co_tl]
+    sk_sao = [str(s) for s in (meta.get("skills") or [])]
+    ct = tim(root, cua(meta)) or {}
+    ct_g = (tim(root, cua(meta_g)) or {}) if co_goc else {}
+    return {"ok": True, "slug": slug, "ten": str(meta.get("name") or slug), "role": str(meta.get("role") or ""),
+            "loi_dan": len(_than_loi_dan(f)), "cong_ty": {"slug": ct.get("slug") or "", "ten": ct.get("ten") or "", "nganh": ct.get("nganh") or ""},
+            "goc": ({"slug": goc, "ten": str(meta_g.get("name") or goc), "cong_ty": ct_g.get("ten") or ""} if co_goc else None),
+            "muc_goc": muc_goc, "muc_rieng": muc_rieng, "tai_lieu_thieu": len(tl_thieu), "tai_lieu_goc": len(tl_goc),
+            "ky_nang": [str(s) for s in (meta_g.get("skills") or []) if str(s) not in sk_sao]}
+
+
+def _bo_dong_memory(text: str, bo: set) -> str:
+    """Bỏ các mục (số thứ tự như _tach_memory) khỏi MEMORY.md, giữ nguyên phần còn lại."""
+    out, i = [], 0
+    for dong in (text or "").splitlines():
+        s = dong.strip()
+        if s and not s.startswith("#"):
+            if i in bo:
+                i += 1
+                continue
+            i += 1
+        out.append(dong)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).rstrip() + "\n"
+
+
+def ap_thiet_lap(brain, slug, yc: dict) -> dict:
+    """yc: {giu: [id], loi_dan: {role, body} | None, tai_lieu: bool, ky_nang: [..], thay: [[cũ, mới]]}."""
+    import yaml
+    from tisa_team_sync import read_agent
+    xem = xem_thiet_lap(brain, slug)
+    if not xem.get("ok"):
+        return xem
+    slug = xem["slug"]
+    root = Path(D["brain_root"](brain))
+    agents_dir = Path(D["agents_dir"](brain))
+    mem_dir = Path(D["memory_dir"](brain)) / "agents" / slug
+    giu = {str(x) for x in (yc.get("giu") or [])}
+    cap = [(_gon(c[0], 120), _gon(c[1], 120)) for c in (yc.get("thay") or [])
+           if isinstance(c, (list, tuple)) and len(c) == 2 and _gon(c[0], 120)][:10]
+    them = [x for x in xem["muc_goc"] if not x["da_co"] and x["id"] in giu]
+    quen = [x for x in xem["muc_goc"] + xem["muc_rieng"] if x["da_co"] and not x["khoa"] and x["id"] not in giu]
+    # id của mục trong bản sao (m<i>) cần bỏ: mục riêng thì có sẵn; mục bản gốc thì dò lại mục khớp trong bản sao
+    kt_sao = (kien_thuc(brain, [slug])["agents"] or [{}])[0].get("muc") or []
+    bo, dung = set(), set()
+    for x in quen:
+        if x["id"].startswith("s:"):
+            bo.add(int(x["id"][3:]))
+            dung.add(x["id"][2:])
+        else:
+            m = next((y for y in kt_sao if y["id"].startswith("m") and y["id"] not in dung and _giong(x["text"], y["text"])), None)
+            if m:
+                bo.add(int(m["id"][1:]))
+                dung.add(m["id"])
+    ld = yc.get("loi_dan") if isinstance(yc.get("loi_dan"), dict) else None
+    if ld and len(str(ld.get("body") or "").strip()) < 80:
+        return {"ok": False, "error": "Lời dặn viết lại quá ngắn, anh xem lại hoặc chọn Giữ nguyên."}
+    sk = [s for s in (yc.get("ky_nang") or []) if s in xem["ky_nang"]]
+    tl = bool(yc.get("tai_lieu")) and xem["tai_lieu_thieu"] > 0
+    pid = time.strftime("%Y%m%d-%H%M%S")
+    tm = root / GOC / THU_MUC_PHIEU / THU_MUC_CAP_NHAT
+    n = 2
+    while (tm / (pid + ".json")).exists():
+        pid = time.strftime("%Y%m%d-%H%M%S") + "-%d" % n
+        n += 1
+    luu = tm / pid
+    f = agents_dir / (slug + ".md")
+    mem = mem_dir / "MEMORY.md"
+    moc_f = mem_dir / TEP_MOC
+    with D["lock"]:
+        luu.mkdir(parents=True, exist_ok=True)
+        for src in (f, mem, moc_f):
+            if src.is_file():
+                shutil.copy2(src, luu / src.name)
+        if them or bo:
+            try:
+                text = mem.read_text(encoding="utf-8") if mem.is_file() else ""
+            except OSError:
+                text = ""
+            if bo:
+                text = _bo_dong_memory(text, bo)
+            luat = [_thay_chu(x["text"], cap) for x in them if x.get("nguon") == "luat"]
+            bai = [_thay_chu(x["text"], cap) for x in them if x.get("nguon") != "luat"]
+            if luat:
+                text = _chen_memory(text, "## Luật chủ dặn", luat)
+            if bai:
+                text = _chen_memory(text, "## Bài học (tự học)", bai)
+            mem.parent.mkdir(parents=True, exist_ok=True)
+            mem.write_text(text, encoding="utf-8")
+        if ld or sk or tl:
+            cur = read_agent(f)
+            meta, body = dict(cur["meta"]), cur["body"]
+            if ld:
+                khoi, _cu = _tach_khoi(body)
+                body = ((khoi + "\n\n") if khoi else "") + str(ld["body"]).strip()[:20000] + "\n"
+                if _gon(ld.get("role"), 300):
+                    meta["role"] = _gon(ld.get("role"), 300)
+                if cap:
+                    body = _thay_ngoai_khoi(body, cap)
+            if sk:
+                meta["skills"] = list(dict.fromkeys([str(s) for s in (meta.get("skills") or [])] + sk))
+            if tl:
+                meta_g = D["read_md"](agents_dir / (xem["goc"]["slug"] + ".md"))[0]
+                meta["assets"] = _gop_tai_lieu(meta.get("assets"), meta_g.get("assets"))
+            f.write_text("---\n" + yaml.safe_dump(meta, allow_unicode=True, sort_keys=False).strip() + "\n---\n" + body,
+                         encoding="utf-8")
+        if xem["goc"]:
+            # Mốc: mọi điều bản gốc đang có coi như đã xem, nút "Cập nhật từ bản gốc" chỉ mời điều bản gốc học sau lúc này.
+            fg = agents_dir / (xem["goc"]["slug"] + ".md")
+            moc = _doc_json(moc_f, None)
+            if not (isinstance(moc, dict) and moc.get("goc") == xem["goc"]["slug"]):
+                moc = {"goc": xem["goc"]["slug"], "da_biet": [], "ky_nang": [], "loi_dan": ""}
+            moc["da_biet"] = sorted(set(moc.get("da_biet") or []) | {_bam(x["text"]) for x in xem["muc_goc"]})
+            moc["ky_nang"] = [str(s) for s in (D["read_md"](fg)[0].get("skills") or [])]
+            moc["loi_dan"] = _bam(_than_loi_dan(fg))
+            moc["luc"] = time.strftime("%Y-%m-%d %H:%M")
+            mem_dir.mkdir(parents=True, exist_ok=True)
+            _ghi_json(moc_f, moc)
+        phieu = {"id": pid, "loai": "thiet_lap", "luc": time.strftime("%Y-%m-%d %H:%M"), "slug": slug, "ten": xem["ten"],
+                 "goc": (xem["goc"] or {}).get("slug", ""), "so_muc": len(them), "so_quen": len(bo), "ky_nang": sk,
+                 "loi_dan": bool(ld), "tai_lieu": xem["tai_lieu_thieu"] if tl else 0,
+                 "co_tep": [p.name for p in luu.iterdir()], "trang_thai": "xong"}
+        _ghi_json(tm / (pid + ".json"), phieu)
+    return {"ok": True, "phieu": phieu}
+
+
 def huy_cap_nhat(brain, pid) -> dict:
     """Trả bản sao về đúng như trước lần cập nhật (lời dặn, ghi nhớ, mốc)."""
     if not re.fullmatch(r"[0-9-]{8,20}", str(pid or "")):
@@ -1351,6 +1547,18 @@ def gan(app, **deps) -> None:
         d = await request.json()
         kq = await asyncio.to_thread(ap_cap_nhat, d.get("brain") or "brain", str(d.get("slug") or ""),
                                      [str(x) for x in (d.get("giu") or [])], [str(x) for x in (d.get("ky_nang") or [])], d.get("thay"))
+        return kq if kq.get("ok") else _loi(kq.get("error"))
+
+    @app.post("/cong-ty/thiet-lap/xem")
+    async def _tl_xem(request: Request):
+        d = await request.json()
+        kq = await asyncio.to_thread(xem_thiet_lap, d.get("brain") or "brain", str(d.get("slug") or ""))
+        return kq if kq.get("ok") else _loi(kq.get("error"))
+
+    @app.post("/cong-ty/thiet-lap/ap")
+    async def _tl_ap(request: Request):
+        d = await request.json()
+        kq = await asyncio.to_thread(ap_thiet_lap, d.get("brain") or "brain", str(d.get("slug") or ""), d)
         return kq if kq.get("ok") else _loi(kq.get("error"))
 
     @app.post("/cong-ty/cap-nhat/huy")
