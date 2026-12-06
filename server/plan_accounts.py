@@ -10,7 +10,8 @@ Rotation is sequential: the first account switched on, signed in and not resting
 All accounts of a card are used before the next card in the usage order.
 Chat turns, background work, team turns and workflow steps all pick the account this way (team turns and workflow
 steps since 10/11/2026: before, they always ran on account 1, so a team kept answering "You've hit your weekly limit"
-while the card's other account had quota).
+while the card's other account had quota). The ChatGPT model list asks the same account (`current`, 23/11/2026), so the
+picker shows the models of the account that will answer.
 
 What an extra account does NOT carry (stated plainly in the guide): the plan usage meters, image generation and
 the HTTP-only ChatGPT paths (chat without tools, bots) still read account 1. ChatGPT Live calls DO rotate (06/11/2026):
@@ -434,15 +435,44 @@ def in_use(provider: str) -> bool:
     return True
 
 
+def current(m: dict, provider: str) -> str:
+    """The account a run on this provider uses now: MAIN when account 1 runs, when the card has no extra account, or
+    when no account can run (the turn then reports the provider's own error, as before).
+
+    `apply` points engines with it and the ChatGPT model list asks the same account (2026-11-23), so the picker always
+    shows the models of the account that will answer. Before, the list always came from account 1: with account 1
+    (Free) switched off and a Plus account on, the picker offered 3 models while the turns ran on the Plus account."""
+    if not in_use(provider) or not has_extra(m, provider):
+        return MAIN
+    acc = pick(m, provider) or fallback(m, provider)
+    return acc["id"] if acc else MAIN
+
+
 def apply(engine, provider: str, m: dict):
-    """Point one engine at the account that should run now. Returns the account id (MAIN when account 1 runs or
-    when no account can run, so the turn reports the provider's own error as before)."""
+    """Point one engine at the account that should run now. Returns the account id (see `current`)."""
     if engine is None or not in_use(provider):
         return MAIN
-    acc = (pick(m, provider) or fallback(m, provider)) if has_extra(m, provider) else None
-    aid = acc["id"] if acc else MAIN
+    aid = current(m, provider)
     use(engine, provider, aid)
     return aid
+
+
+def claude_env(m: dict, base_env: dict) -> dict:
+    """The environment a direct `claude` run (one that builds its own SDK options, such as a voice call) gets for the
+    Claude account that should run now. Account 1: `base_env` as given (it already carries claude_auth.env_cho_cli()).
+    An extra account: its own config folder and long-lived token, never account 1's token (customer report
+    2026-12-02: with account 1 switched off, a voice call still ran on it)."""
+    aid = current(m or {}, "anthropic-cli")
+    folder = home("anthropic-cli", aid) if aid != MAIN else None
+    if not folder:
+        return base_env
+    env = dict(base_env)
+    env.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
+    env["CLAUDE_CONFIG_DIR"] = str(folder)
+    tok = claude_token(folder)
+    if tok:
+        env["CLAUDE_CODE_OAUTH_TOKEN"] = tok
+    return env
 
 
 def use(engine, provider: str, account_id: str):

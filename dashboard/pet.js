@@ -989,8 +989,13 @@
       // openTab() để mở đúng tab, chứ TISANav.go("workspace") thì rơi vào tab đang nhớ dở
       // từ lần trước và cú bấm "Quy trình" có khi mở ra danh sách trợ lý.
       if (id === "agent" || id === "workflow") {
-        try { if (window.TISAWorkspace) { window.TISAWorkspace.openTab(id); return; } } catch (err) {}
-        id = "workspace";
+        // 2026-11-23: workspace.js is a lazy file. Load its group, then open the tab; without it, the page itself.
+        var openTab = function () {
+          try { if (window.TISAWorkspace) { window.TISAWorkspace.openTab(id); return; } } catch (err) {}
+          try { window.TISANav && window.TISANav.go("workspace"); } catch (err) {}
+        };
+        if (window.TISANapCham) window.TISANapCham.goi("congviec", openTab); else openTab();
+        return;
       }
       try { window.TISANav && window.TISANav.go(id); } catch (err) {}
     });
@@ -1394,12 +1399,14 @@
       var bao = function (k, loi) { if (msg) { msg.textContent = k; msg.classList.toggle("loi", !!loi); } };
       if (!A || !A.uploadImage) { bao(t("settings.pet_image_fail", "Could not upload the picture."), true); return; }
       if (nut) nut.disabled = true;
-      bao(t("ws.avatar_uploading", "Uploading..."), false);
-      A.uploadImage(f).then(function (ten) {
+      bao("", false);
+      A.uploadImage(f, function () { bao(t("ws.avatar_uploading", "Uploading..."), false); }).then(function (ten) {
         if (!anhHopLe(ten)) throw new Error("");
         doi({ image: ten });
       }).catch(function (err) {
         if (nut) nut.disabled = false;
+        // Cancel in the frame: nothing to say.
+        if (A.isCancel && A.isCancel(err)) { bao("", false); return; }
         var m = err && err.message;
         bao(m && m !== "decode" && m !== "encode" ? m : t("settings.pet_image_fail", "Could not upload the picture."), true);
       });

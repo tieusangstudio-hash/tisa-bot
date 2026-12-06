@@ -129,12 +129,8 @@
   // vẫn truyền tên trang cũ (dải .bstat trong index.html, nút Studio trên thanh đầu), nên đổi
   // tên ở ĐÂY thay vì đi sửa từng nút: gọi go("agents") bây giờ là đi tới một trang không tồn
   // tại, rail không sáng mục nào và khung giữa trắng trơn.
-  const TRANG_CU = { agents: "workspace", workflows: "workspace" };
-  window.openStudio = (tab) => {
-    const id = TRANG_CU[tab] || tab || "workspace";
-    if (window.TISANav && window.TISANav.go) window.TISANav.go(id);
-    else if (window.Alpine) Alpine.store("nav").go(id);
-  };
+  // 2026-11-23: this file loads with the lazy group "congviec", so window.openStudio and the Studio button, which
+  // must work from the first second, moved to app.js together with this renaming of the old page names.
   window.TISAStudio = {
     workflows: loadWorkflows, agents: loadAgents, skills: loadSkills,
     // Trang Cộng sự mượn chính hai trình sửa này (xem editAgent/editWorkflow) + nút Xuất.
@@ -144,9 +140,6 @@
     // Lọc/đếm tag của trang agent, để test chạy đúng mã thật (gọi lúc dùng: các hàm khai sau dòng này).
     tags: () => ({ demTag, tagCap, locTheoNhom, khungNhomHtml, TAG_NONE }),
   };
-  const _studioBtn = document.getElementById("studioOpenBtn");
-  if (_studioBtn) _studioBtn.addEventListener("click", () => window.openStudio("workspace"));
-
   const refreshStats = () => { if (window.loadBrainStats) window.loadBrainStats(); };
 
   // ===== Khung NHÓM: cột nhóm bên trái + ô tìm - DÙNG CHUNG cho Workflows / Agents / Skills =====
@@ -864,7 +857,7 @@
     // 0.175.0: câu giải thích dài của Tài liệu và Model nằm sau nút i cạnh nhãn (info-tip.js); câu báo việc cần làm (chưa
     // lưu nên chưa gắn tài liệu được, chưa kết nối nhà cung cấp nào) vẫn hiện thẳng.
     const JI = window.TISAInfo;
-    // 0.193.0: the assistant's own reasoning level (default medium) and, from a team, a button to message it privately.
+    // 0.193.0: the assistant's own reasoning level (default high since 29/11/2026, medium before) and, from a team, a button to message it privately.
     // Same English level names as the main chat's effort chip (eff.*, owner 22/10/2026).
     const REASONING = [["off", "eff.off"], ["low", "eff.low"], ["medium", "eff.medium"], ["high", "eff.high"],
                        ["xhigh", "eff.xhigh"], ["ultra", "eff.ultra"]];
@@ -929,7 +922,8 @@
     });
     // The picker reports its starting value once while it draws; only later changes are edits.
     let avatarSan = false;
-    if (window.TISAAvatar) window.TISAAvatar.picker(box.querySelector("#agAvatar"), avatar, v => { avatar = v; if (avatarSan) danhDau(); });
+    if (window.TISAAvatar) window.TISAAvatar.picker(box.querySelector("#agAvatar"), avatar, v => { avatar = v; if (avatarSan) danhDau(); },
+      {title: () => box.querySelector("#agName").value});
     avatarSan = true;
     // TÀI LIỆU & LINK của trợ lý: mở ĐÚNG ngăn kéo mà project và cuộc trò chuyện đang dùng
     // (sessions-ui.js), không dựng bản thứ hai ở đây. Trợ lý chưa lưu thì chưa có slug để gắn
@@ -1143,10 +1137,10 @@
   const _skState = { cat: "ALL", q: "", skills: [], status: "all", sort: "used", page: 0,
                      open: "", merged: [], bodies: Object.create(null) };
 
-  // Trần mô tả của bộ định tuyến skill: server/skill_router.SKILL_DESC_MAX. Vượt trần thì router
-  // cắt im lặng phần đuôi và POST /skills từ chối lưu, nên form phải đếm trước cho người viết.
-  // tests/python/test_trang_ky_nang.py ghim hai con số này bằng nhau.
-  const SKILL_DESC_MAX = 150;
+  // Longest skill description: server/skill_router.SKILL_DESC_MAX (1,024, the Agent Skills standard, since
+  // 2026-11-27). TISA BOT finds skills by their whole description; past the cap the tail is ignored and POST /skills
+  // refuses to save, so the form counts for the writer. tests/python/test_trang_ky_nang.py pins both numbers equal.
+  const SKILL_DESC_MAX = 1024;
   const _doDai = (s) => [...String(s || "").trim()].length;   // đếm như len() của Python
 
   // CSS tiêm một lần cho CẢ BA trang Studio: phần `.gr*` là khung nhóm dùng chung (cột nhóm +
@@ -1364,6 +1358,7 @@
 
   function renderSkillUI() {
     const panel = document.getElementById("panel-skills");
+    if (!panel) return;
     const all = _skState.skills;
     const enabledN = all.filter(s => s.enabled !== false).length;
     panel.innerHTML = `

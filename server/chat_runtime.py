@@ -61,6 +61,11 @@ class ChatJob:
     tool: str = ""          # công cụ gần nhất lượt gọi (sự kiện tool_call), để báo tiến độ
     tool_at: float = 0.0
     last: float = 0.0       # lần cuối có sự kiện nào của phiên này (epoch), để biết lượt đứng im bao lâu
+    # When the job was registered, and whether Stop cancelled it (cancel_session, cancel_matching). Both live and go
+    # with the job: whoever holds the job (a message queued behind it, the Stop handler) reads them, nothing is kept
+    # per session once the job is gone.
+    started: float = field(default_factory=time.time)
+    stopped: bool = False
 
 
 class ChatRuntime:
@@ -173,6 +178,7 @@ class ChatRuntime:
         job = self.get_job(session_id)
         if not job:
             return None
+        job.stopped = True
         if not job.task.done():
             job.task.cancel()
         return job.tag
@@ -184,6 +190,7 @@ class ChatRuntime:
             if not job.tag.startswith(tag_prefix):
                 continue
             tags.append(job.tag)
+            job.stopped = True
             if not job.task.done():
                 job.task.cancel()
             # Giữ entry tới finally của job để client vẫn nhận turn_done.

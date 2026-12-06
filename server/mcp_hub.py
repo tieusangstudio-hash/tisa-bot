@@ -42,8 +42,13 @@ import mcp_store
 import once_ledger
 import turn_ledger
 import scout
+import agent_recall   # tisa_recall: an assistant's memory searched instead of preloaded (2026-11-27)
+import wiki_recall    # tisa_wiki: the brain's wiki/ and sources/ searched instead of read whole (2026-12-03)
 import code_mode
+import delivery_ledger   # issues #1846, #1851: what a tool delivered is not sent again
 import secret_guard
+import main_prompt_rendering   # the router's fixed skill order, shared with the system prompt
+import skill_finder      # 2026-11-27: find a skill by its whole description (search, suggestions, learning)
 import skill_router
 import skill_usage
 import team_gate
@@ -51,10 +56,12 @@ import tool_finder
 import tool_images
 import tool_pins
 import tool_result_shaper
+import zalo_voice_history
 import tool_result_reuse   # 2026-11-17: compact JSON + per-turn repeat references for CLI engines
 import section_select   # 2026-11-18: load the parts of a long menu-style skill a task needs
 import tool_result_tools
 import turn_context
+import zalo_sent_ledger   # issue #1775: a Zalo message a model sends is TISA BOT's, not the owner's hand
 from config import STATE_DIR
 
 _TOKEN_PATH = STATE_DIR / ".hub_token"
@@ -440,8 +447,8 @@ def _shape_and_log(text, fn, conn, tool, scope):
 SCOUT_HINT = (" tisa_scout(task): giao model nền ĐỌC dữ liệu nặng (nhiều nguồn, nhiều trang, kỳ dài) rồi chỉ trả "
               "về kết luận; gọi qua {run}.")
 # Same idea for tisa_code (code_mode.py): one line, in English like every new prompt text.
-CODE_MODE_HINT = (" tisa_code(code): run a read-only Python script that chains several tool reads and returns only "
-                  "what it prints; call via {run}.")
+CODE_MODE_HINT = (" tisa_code(code): a Python script that chains tool reads (writes only via a Full-access custom "
+                  "API) and returns only what it prints; call via {run}.")
 
 
 def _shape_view(result, name, scope):
@@ -473,6 +480,9 @@ def _shaped_call(call, ent, fn, scope):
             result = await call(args)
         if audience == "":
             return result                       # an internal caller: exactly as before, and not measured
+        if tool == zalo_voice_history.TOOL:
+            # A model reading Zalo history also gets what each voice message said (zalo_voice_history).
+            result = await zalo_voice_history.enrich(result)
         text = result if isinstance(result, str) else str(result)
         if len(text) < tool_result_shaper.MIN_SHAPE_CHARS:
             # nothing to parse or store: decided inline, counted in memory
@@ -502,7 +512,9 @@ def _guard(ent, fn, mode):
     """Bọc 1 route entry MCP thành async call có kiểm quyền + audit."""
     conn = ent["conn"]
     tool = ent["tool"]
-    connector = mcp_catalog.get(conn.get("connector_id"))
+    # Issue #1865: a server that enforces read-only itself (Supabase with read_only=true) may run a plain SELECT.
+    connector = mcp_catalog.with_server_read_only(mcp_catalog.get(conn.get("connector_id")),
+                                                  {"url": (ent.get("spec") or {}).get("url") or conn.get("url")})
 
     async def _call(args):
         cls = mcp_catalog.classify(connector, tool, args)
@@ -531,22 +543,39 @@ def _guard(ent, fn, mode):
                            "err": why[:200], "args_keys": sorted((args or {}).keys()), **team_gate.audit_fields()})
             return "ERROR: " + why
         t0 = time.time()
+
+        def _direct(a):
+            return mcp_client.call_route({fn: {"spec": ent["spec"], "tool": tool}}, fn, a)
+
+        async def _send(a):
+            # Issue #1775: a Zalo message a model sends comes back to the inbox as the account's own. Noting it here
+            # first lets the read loop file it as TISA BOT's work, not the owner typing (zalo_sent_ledger.py).
+            if zalo_sent_ledger.is_send_tool(tool):
+                return await zalo_sent_ledger.sending(conn["id"], tool, a, _direct)
+            return await _direct(a)
+
         if cls == "read":
-            result = await mcp_client.call_route({fn: {"spec": ent["spec"], "tool": tool}}, fn, args)
+            result = await _send(args)
         else:
             # 16/11/2026: a chat turn that acts outside is marked, so a restart in the middle of it does not run the
             # whole turn again by itself (turn_ledger.py). A turn that only read things is safe to run again.
             turn_ledger.mark_acted(str((turn_context.current() or {}).get("session_id") or ""))
             # 0.238.0: a Kanban job that runs again must not send, post or order twice (once_ledger.py).
             # Outside a background job this calls straight through.
-            result = await once_ledger.run(
-                fn, args, lambda a: mcp_client.call_route({fn: {"spec": ent["spec"], "tool": tool}}, fn, a))
+            result = await once_ledger.run(fn, args, _send)
+            # Issues #1846, #1851: what this call delivered to a chat is not sent there again by the end of the turn.
+            delivery_ledger.note_call(args, result)
         _audit_append({"ts": datetime.now().isoformat(timespec="seconds"), "conn_id": conn["id"],
                        "connector": conn.get("connector_id"), "label": conn.get("label"),
                        "tool": tool, "mode": mode, "cls": cls,
                        "ok": not str(result).startswith("ERROR:"), "ms": int((time.time() - t0) * 1000),
                        "err": str(result)[:200] if str(result).startswith("ERROR:") else "",
                        "args_keys": sorted((args or {}).keys()), **team_gate.audit_fields()})
+        if cls == "read" and not str(result).startswith("ERROR:"):
+            # Owner, 28/11/2026: a product photo a POS search returns to a dedicated bot's turn may be sent to that chat
+            # (bot_images.py). Reads only (a send echoes what it sent), never a link that was in the arguments.
+            import bot_images
+            bot_images.note_tool_result(result, args)
         # Lỗi từ dịch vụ trả về NGUYÊN VĂN tiếng Anh thì model phải tự đoán, và nó đoán sai:
         # vụ 2026-07-30 Google trả "The caller does not have permission", model kết luận là hub
         # của TISA BOT chặn quyền rồi đi sửa nhầm tầng. GẮN THÊM chẩn đoán (không thay thế - giữ
@@ -1015,6 +1044,27 @@ def _list_skills(vault_root):
     return skill_router.enabled_slugs(vault_root)
 
 
+# Characters of slugs tisa_use_skill's own description names (about 60 skills); the rest are counted and found
+# with find=. The system prompt's router names up to skill_router.SKILL_LIST_CHAR_BUDGET.
+SKILL_TOOL_NAMES_CHARS = 1500
+SKILL_SEARCH_LIMIT = 5
+
+
+def _skill_search_text(vault_root, query: str, lang: str = "") -> str:
+    """The answer of tisa_use_skill(find=...) and of a wrong name: the skills that fit a job best, each with its
+    whole description (skill_finder.search). Blocking: call it in a thread."""
+    hits = skill_finder.search(vault_root, query, limit=SKILL_SEARCH_LIMIT, lang=lang)
+    if not hits:
+        names = ", ".join(_list_skills(vault_root)) or "(none yet)"
+        return (f"No skill matches '{query}'. Enabled skills: {names}. If none of them fits, do the job without "
+                "a skill.")
+    lines = [f"Skills for '{query}', best first. Load one with tisa_use_skill(name=<slug>) only if it fits:"]
+    for h in hits:
+        label = " · ".join(x for x in (h["name"] if h["name"] != h["slug"] else "", h["group"]) if x)
+        lines.append(f"- `{h['slug']}`" + (f" ({label})" if label else "") + f": {h['description'] or '(no description)'}")
+    return "\n".join(lines)
+
+
 def _rel_trong_goc(p, vault_root, workspace_root):
     """Path of `p` relative to the brain or a working folder, or None when it sits in neither."""
     goc = [vault_root] + list(workspace_root if isinstance(workspace_root, (list, tuple)) else
@@ -1388,6 +1438,11 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
 
     async def _skill(args):
         name = str((args or {}).get("name") or "").strip()
+        find = str((args or {}).get("find") or "").strip()
+        if find or not name:
+            if not find:
+                return "ERROR: pass name=<slug> to load a skill, or find=<the job, a few words> to search for one."
+            return await asyncio.to_thread(_skill_search_text, vault_root, find, lang)
         # 2026-11-18 (section_select): a long skill built as a menu loads the parts this task needs; `section` and
         # `full` fetch more. Every doubt loads the whole skill, as before.
         want_section = str((args or {}).get("section") or "").strip()
@@ -1408,8 +1463,10 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         except (ScopeUnavailable, AssetUnavailable, OSError, sqlite3.Error):
             return 'ERROR: task_skill_scope_unavailable'
         if asset is None:
-            return ("ERROR: không có skill đó. Skill khả dụng: "
-                    + (", ".join(_list_skills(vault_root)) or "(chưa có)"))
+            # A wrong or half-remembered slug: answer with the skills closest to it, by name and by what it says,
+            # rather than the bare list of every slug.
+            near = await asyncio.to_thread(_skill_search_text, vault_root, name.replace("-", " "), lang)
+            return (f"ERROR: no enabled skill is named '{name}'. " + near)
         base = _skill_base_line(vault_root, asset)
         text = base + asset.text[:60_000]
         _sess = section_select.session_key()
@@ -1434,6 +1491,10 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         # loop (WebSocket/telegram poller/loop scheduler đều chạy chung loop này).
         # bump tự nuốt lỗi → sidecar hỏng không bao giờ làm gãy việc nạp skill.
         await asyncio.to_thread(skill_usage.bump, vault_root, asset.slug)
+        # Skill routing learns from what was loaded after what was suggested (skill_finder): a hit counts for the
+        # suggestion, a miss teaches the skill this turn's request. Owner turns only (session_key is "" otherwise).
+        if _sess:
+            await asyncio.to_thread(skill_finder.note_load, vault_root, asset.slug, _sess)
         try:  # 0.341.0: automatic learning remembers which skill this chat turn used
             import auto_learning
             _turn = turn_context.current() or {}
@@ -1520,28 +1581,27 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         {"url": {"type": "string"}, "offset": {"type": "integer"},
          "limit": {"type": "integer", "description": "số ký tự, mặc định 15000, tối đa 50000"}},
         ["url"], _web_fetch)
-    # Mô tả tool = router thu nhỏ: liệt kê slug + mô tả ngắn để engine biết KHI NÀO gọi skill nào.
-    # Trần lấy từ skill_router (CHUNG với system prompt) - trước đây hub tự cắt 60, system prompt
-    # cắt 100 - người viết skill không biết mình bị chấm theo thước nào.
-    # Xếp theo mức hay dùng TRƯỚC khi cắt, rồi cắt theo cả số mục lẫn ngân sách ký tự. Cắt
-    # theo thứ tự thư mục (tức bảng chữ cái) như bản trước là để skill tên vần cuối biến mất
-    # khỏi đây trong im lặng - cùng lỗi với `main._skill_router_block`, và phải chữa ở CẢ HAI
-    # chỗ vì hai nơi này là hai bề mặt khác nhau model nhìn thấy.
+    # The tool names every skill by slug (2026-11-27), like the system prompt's router, and searches them all by
+    # their WHOLE description with find=. It no longer carries the descriptions: cut at 150 characters for 40 skills
+    # at most, that list hid half of a grown brain's skills and most of what each one does (skill_finder docstring).
     metas = skill_router.list_enabled_meta(vault_root, lang)
-    _hien, _con_lai = skill_router.cat_theo_ngan_sach(
-        skill_router.xep_theo_uu_tien(metas, vault_root))
-    listing = "; ".join(f"{s['slug']}: {(s['description'] or '')[:skill_router.SKILL_DESC_MAX]}"
-                        for s in _hien)
-    if _con_lai > 0:
-        listing += (f"; …(+{_con_lai} skill nữa không liệt kê ở đây, vẫn nạp được bằng "
-                    f"name=<slug> nếu biết tên - xem TISA/index.md)")
+    _names, _used, _left = [], 0, 0
+    for _m in main_prompt_rendering.skill_router_order(metas):
+        _slug = str(_m.get("slug") or "")
+        if _used + len(_slug) + 2 > SKILL_TOOL_NAMES_CHARS:
+            _left += 1
+            continue
+        _names.append(_slug)
+        _used += len(_slug) + 2
+    listing = ", ".join(_names) + (f" (+{_left} more: find= searches them)" if _left else "")
     add("tisa_use_skill",
         "Load a skill (in-depth instructions) and FOLLOW it. Pass name=<slug> and task=<what you are about to do, in a "
         "few words, in the language of the skill's description: translate the request if needed>; a long skill may "
-        "come back as the parts this task needs, listing the rest: read one with "
-        "section=<title>, or all with full=true. Available skills (slug: description): " + (listing or "(none yet)"),
+        "come back as the parts this task needs, listing the rest: read one with section=<title>, or all with "
+        "full=true. Not sure which skill fits? Pass find=<the job, a few words, any language> instead of name: it "
+        "searches every skill by its whole description and returns the best matches. Skills: " + (listing or "(none yet)"),
         {"name": {"type": "string"}, "task": {"type": "string"}, "section": {"type": "string"},
-         "full": {"type": "boolean"}}, ["name"], _skill)
+         "full": {"type": "boolean"}, "find": {"type": "string"}}, [], _skill)
 
     # `tisa_run_command` chỉ hiện khi phiên CÓ thư mục làm việc. Phiên chat thường không thấy
     # nó, nên không có chuyện một câu hỏi bình thường lại gọi được lệnh máy. Mức quyền vẫn do
@@ -1903,6 +1963,19 @@ def _hidden_hint(hidden, only_ns=None):
 _SO_KQ_DAY_DU = 3
 _MO_TA_DAY_DU = 4000
 _MO_TA_GON = 400
+# Skills a tool search also returns (2026-11-27), each with its whole description, after the tools.
+_SEARCH_SKILLS = 3
+
+
+def _skills_payload(hits) -> dict:
+    """The skills part of a tool search answer: instructions to load, not tools to run."""
+    return {"skills": [{"name": h["slug"], "group": h.get("group") or "", "description": h.get("description") or ""}
+                       for h in hits],
+            "skills_note": ("Skills are instructions, not tools: load one with tisa_use_skill(name=<name>) "
+                            f"(through {_LAZY_RUN} when tisa_use_skill is not among your tools) and follow it, "
+                            "only if it fits the request.")}
+
+
 # Whole answer of one tool search, in characters. Hits are listed in full (description + schema) while they fit;
 # the rest are named with one line each, and a search by exact name returns the schema of any of them. The best
 # hit is always given in full, whatever its size.
@@ -1967,6 +2040,15 @@ def _lazy_tools_and_route(visible_tools, visible_route, pool, full_route, top_k,
         amb = _match_ambient(ambient, q)
         hits = res["hits"]
         via = res.get("via") or []
+        # 2026-11-27: skills answer the same search, each by its WHOLE description (skill_finder). A skill used to
+        # be found here only through tisa_use_skill's own description, a list cut at 150 characters a skill.
+        skill_hits = []
+        if scope and "tisa_use_skill" in full_route and str(q).strip():
+            # The suggestion bar, not the looser one of an explicit skill search: this search is usually for a tool.
+            skill_hits = await asyncio.to_thread(skill_finder.search, scope, str(q), _SEARCH_SKILLS, "",
+                                                 skill_finder.SUGGEST_MIN_UNITS)
+        if not hits and not amb and not via and skill_hits:
+            return json.dumps(_skills_payload(skill_hits), ensure_ascii=False)
         if not hits and not amb and not via:
             hint = _hidden_hint(hidden)
             return ("Không thấy tool khớp. Nguồn đang đấu: " + (menu or "(chưa có nguồn nào)")
@@ -2063,6 +2145,8 @@ def _lazy_tools_and_route(visible_tools, visible_route, pool, full_route, top_k,
                                     f"(KHÔNG qua {_LAZY_RUN}). Không thấy trong danh sách tool thì nguồn này "
                                     + missing}
                     for s in group]
+        if skill_hits:
+            payload.update(_skills_payload(skill_hits))
         return json.dumps(payload, ensure_ascii=False)
 
     async def _run(args):
@@ -2257,6 +2341,17 @@ def _scope_tools(tools, route, allowlist):
 async def discover_all(mode="full", vault_root=None, include_plugins=True, include_ambient=False,
                        force_refresh=False, force_lazy=False, staging=False, workspace_root=None,
                        coding_ctx_cua_phien=None, for_bot=False, tool_allowlist=None):
+    """(tools_spec, route) for one mode: the shared, cached list (`_discover_all_cached`). See there for the
+    arguments."""
+    return await _discover_all_cached(
+        mode, vault_root, include_plugins, include_ambient, force_refresh=force_refresh, force_lazy=force_lazy,
+        staging=staging, workspace_root=workspace_root, coding_ctx_cua_phien=coding_ctx_cua_phien, for_bot=for_bot,
+        tool_allowlist=tool_allowlist)
+
+
+async def _discover_all_cached(mode="full", vault_root=None, include_plugins=True, include_ambient=False,
+                               force_refresh=False, force_lazy=False, staging=False, workspace_root=None,
+                               coding_ctx_cua_phien=None, for_bot=False, tool_allowlist=None):
     """(tools_spec, route) đầy đủ cho 1 mode. route entries ĐÃ bọc quyền + audit.
     include_plugins=False: bỏ nhóm tool plugin - dùng khi engine SDK đã đấu plugin
     IN-PROCESS (header X-TISA-No-Plugins) để model không thấy tool trùng chức năng.
@@ -2321,10 +2416,11 @@ async def discover_all(mode="full", vault_root=None, include_plugins=True, inclu
 
             async def _refresh():
                 try:
-                    await discover_all(mode, vault_root, include_plugins, include_ambient, force_refresh=True,
-                                       force_lazy=force_lazy, staging=staging, workspace_root=workspace_root,
-                                       coding_ctx_cua_phien=coding_ctx_cua_phien, for_bot=for_bot,
-                                       tool_allowlist=tool_allowlist)
+                    await _discover_all_cached(mode, vault_root, include_plugins, include_ambient,
+                                               force_refresh=True, force_lazy=force_lazy, staging=staging,
+                                               workspace_root=workspace_root,
+                                               coding_ctx_cua_phien=coding_ctx_cua_phien, for_bot=for_bot,
+                                               tool_allowlist=tool_allowlist)
                 except Exception as e:  # noqa: BLE001 - the next caller simply dials again
                     print(f"[hub] background refresh failed: {type(e).__name__}: {e}", file=sys.stderr)
                 finally:
@@ -2356,7 +2452,8 @@ async def discover_all(mode="full", vault_root=None, include_plugins=True, inclu
         if owner_browser and browser_login.is_browser_spec(raw.get("spec")):
             continue
         conn = raw["conn"]
-        connector = mcp_catalog.get(conn.get("connector_id"))
+        connector = mcp_catalog.with_server_read_only(mcp_catalog.get(conn.get("connector_id")),
+                                                      {"url": (raw.get("spec") or {}).get("url") or conn.get("url")})
         # A gated Team step (0.207.0) lists like full: an outside action must be callable so the gate can stop it and
         # turn it into an approval request, and run it once approved. The call itself is still capped (`_guard`).
         eff = mcp_catalog.effective_perm(conn.get("perm"), "full" if mode == team_gate.HUB_MODE else mode)
@@ -2402,11 +2499,11 @@ async def discover_all(mode="full", vault_root=None, include_plugins=True, inclu
         q_entry["full_route"] = query_route      # every route behind the tool search too (job_recipes.replay)
         tools_spec.append(q_spec)
         route[q_spec["fn"]] = q_entry
-        # tisa_code: a read-only script that chains several reads and returns only what it prints (code_mode.py).
-        # Same reach as tisa_query (declared reads only, through the guarded routes), but it runs code the model
-        # wrote, so never for a customer bot.
+        # tisa_code: a script that chains several reads and returns only what it prints (code_mode.py). Same reach
+        # as tisa_query (declared reads, through the guarded routes) plus capped writes through a custom API
+        # connection with Full access; it runs code the model wrote, so never for a customer bot.
         if code_mode.enabled() and not for_bot:
-            c_spec, c_entry = code_mode.build(query_route, str(vault_root or ""))
+            c_spec, c_entry = code_mode.build(query_route, str(vault_root or ""), mode)
             tools_spec.append(c_spec)
             route[c_spec["fn"]] = c_entry
     # tisa_scout: a read-only run on the background model that returns only its findings (scout.py). Never for a
@@ -2416,6 +2513,20 @@ async def discover_all(mode="full", vault_root=None, include_plugins=True, inclu
         s_spec, s_entry = scout.build(vault_root, mode)
         tools_spec.append(s_spec)
         route[s_spec["fn"]] = s_entry
+    # tisa_recall (2026-11-27): searches an assistant's long-term memory and documents (agent_recall.py), the layer a
+    # large memory relies on now that it is no longer preloaded whole. Read-only; never for a customer bot (it reads
+    # the owner's assistants).
+    if agent_recall.tool_available() and not for_bot:
+        r_spec, r_entry = agent_recall.build(vault_root, mode)
+        tools_spec.append(r_spec)
+        route[r_spec["fn"]] = r_entry
+    # tisa_wiki (2026-12-03): searches the brain's wiki/ and sources/ (wiki_recall.py) so a question about the wiki
+    # no longer reads wiki/index.md and whole pages. Read-only; never for a customer bot (it reads the owner's brain).
+    # Not a core tool: the query-wiki skill names it, and the tool search finds it.
+    if vault_root and wiki_recall.tool_available() and not for_bot:
+        w_spec, w_entry = wiki_recall.build(vault_root, STATE_DIR)
+        tools_spec.append(w_spec)
+        route[w_spec["fn"]] = w_entry
 
     # PLUGIN: tool do plugin đăng ký (bundled + vault) → mọi engine, tôn trọng min_mode.
     # Trùng tên tool đã có (MCP/builtin) → BỎ QUA (không cho plugin shadow tool lõi).
@@ -2717,6 +2828,12 @@ def _brain_dang_mo() -> tuple:
     return root, nguon
 
 
+def last_used_brain() -> str:
+    """The brain a call without a header falls back to (the brain of the chat touched last, or the only brain), "" when
+    none can be told. TISA BOT Gate's `tisa_brains` marks it as `last_used` (#1726)."""
+    return _brain_dang_mo()[0] or ""
+
+
 def resolve_vault(raw_vault):
     """(vault_root, nguồn, header_hỏng) cho một lượt gọi hub.
 
@@ -2775,6 +2892,57 @@ def _ghi_chu_brain(nguon, vault_root, header_hong):
     return ra
 
 
+# TISA BOT Gate (#1726): tools that never touch a brain. They get no `brain` argument and no brain line under their
+# result; connection tools (POS, Gmail...) are shared by every brain, so they are left out by their route instead.
+_GATE_BRAINLESS = frozenset({"tisa_connections", "tisa_web_search", "tisa_web_fetch", _LAZY_SEARCH})
+
+
+def _declares_brain(spec) -> bool:
+    """The tool has a `brain` parameter of its own: the Gate then leaves that argument alone."""
+    props = ((spec or {}).get("schema") or {}).get("properties") or {}
+    return isinstance(props, dict) and "brain" in props
+
+
+def _gate_brain_bound(name, ent, spec) -> bool:
+    """A Gate tool whose work happens in one brain: files, skills, tasks, reminders, stored results..."""
+    if name in _GATE_BRAINLESS or (ent or {}).get("conn") or _declares_brain(spec):
+        return False
+    return bool(ent)
+
+
+def _gate_brain_spec(spec, ent):
+    """The tool as the Gate lists it: a brain-bound tool gains the optional `brain` property. A copy, never the cached
+    spec (the same list serves TISA BOT's own engines)."""
+    if not _gate_brain_bound(spec.get("fn"), ent, spec):
+        return spec
+    import gate_brain
+    schema = dict(spec.get("schema") or {"type": "object"})
+    schema["properties"] = dict(schema.get("properties") or {}, brain=dict(gate_brain.BRAIN_PARAM))
+    return dict(spec, schema=schema)
+
+
+def _gate_take_brain(name, arguments, spec, bound):
+    """(arguments without the Gate's `brain`, the brain asked for or "").
+
+    `brain` comes off every tool that does not declare it, so a model that passes it to a web search or a POS tool does
+    not break that call; it only picks a brain for brain-bound tools. Through the lazy `tisa_run_tool` it may sit in
+    the inner args of a TISA BOT tool (not a connection tool: those are named `<source>__<tool>`)."""
+    if not isinstance(arguments, dict) or _declares_brain(spec):
+        return arguments, ""
+    args = dict(arguments)
+    wanted = args.pop("brain", None)
+    inner = args.get("args")
+    if (name == _LAZY_RUN and isinstance(inner, dict) and "brain" in inner
+            and "__" not in str(args.get("name") or "")):
+        inner = dict(inner)
+        lifted = inner.pop("brain", None)
+        args["args"] = inner
+        if wanted in (None, ""):
+            wanted = lifted
+    wanted = wanted if isinstance(wanted, str) else ("" if wanted is None else str(wanted))
+    return args, (wanted.strip() if bound else "")
+
+
 def _chan_doan_thieu_brain(header_hong):
     """Phần đuôi gắn vào lỗi khi hub không suy ra nổi brain nào. Phải nêu ĐÍCH DANH thứ còn
     thiếu và ai gây ra nó, vì đứng từ phía client thì lỗi gốc nói y như một lỗi cấu hình máy."""
@@ -2820,14 +2988,15 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                 "prompts/list": "prompts"}[method]
         return {"jsonrpc": "2.0", "id": mid, "result": {khoa: []}}
     if method == "tools/list":
-        tools, _ = await discover_all(mode, vault_root=vault_root, include_plugins=include_plugins,
-                                      include_ambient=include_ambient,
-                                      for_bot=for_bot, **({"tool_allowlist": tool_allowlist}
-                                                         if tool_allowlist is not None else {}))
+        tools, listed_route = await discover_all(mode, vault_root=vault_root, include_plugins=include_plugins,
+                                                 include_ambient=include_ambient,
+                                                 for_bot=for_bot, **({"tool_allowlist": tool_allowlist}
+                                                                    if tool_allowlist is not None else {}))
         if gate is not None:
             # TISA BOT Gate (0.440.0): bốn tool chat CHỈ có ở cửa cho AI bên ngoài (chat_bridge.py).
+            # #1726: every brain-bound tool also shows the optional `brain` argument there (gate_brain.py).
             import chat_bridge
-            tools = chat_bridge.tool_specs(mode) + list(tools)
+            tools = chat_bridge.tool_specs(mode) + [_gate_brain_spec(t, listed_route.get(t["fn"])) for t in tools]
         if tool_allowlist is not None:
             tools, _ = _scope_tools(tools, {t["fn"]: {} for t in tools}, tool_allowlist)
         return {"jsonrpc": "2.0", "id": mid, "result": {"tools": [
@@ -2846,17 +3015,51 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                 result = await chat_bridge.goi_tool(name, params.get("arguments") or {}, mode,
                                                     (gate or {}).get("source") or "",
                                                     base_url=str((gate or {}).get("base_url") or ""))
+                # #1924: finished work this AI has not read rides on whatever it calls next.
+                result = chat_bridge.attach_unread(name, result, (gate or {}).get("source") or "")
                 return {"jsonrpc": "2.0", "id": mid, "result": {
                     "content": [{"type": "text", "text": result}],
                     "isError": result.startswith("ERROR:"),
                 }}
-        _, route = await discover_all(mode, vault_root=vault_root, include_plugins=include_plugins,
-                                      include_ambient=include_ambient, for_bot=for_bot,
-                                      **({"tool_allowlist": tool_allowlist} if tool_allowlist is not None else {}))
+        discover_kw = dict(include_plugins=include_plugins, include_ambient=include_ambient, for_bot=for_bot,
+                           **({"tool_allowlist": tool_allowlist} if tool_allowlist is not None else {}))
+        arguments = params.get("arguments") or {}
+        tools, route = await discover_all(mode, vault_root=vault_root, **discover_kw)
+        gate_bound = False
+        if gate is not None:
+            # #1726: the optional `brain` argument picks the brain of THIS call, among the registered brains only.
+            # The hub's permission level and the file tools' path checks stay exactly as they are: only the root moves.
+            spec = next((t for t in tools if t.get("fn") == name), None)
+            gate_bound = _gate_brain_bound(name, route.get(name), spec) and not (
+                name == _LAZY_RUN and isinstance(arguments, dict) and "__" in str(arguments.get("name") or ""))
+            arguments, wanted = _gate_take_brain(name, arguments, spec, gate_bound)
+            if wanted:
+                import gate_brain
+                picked, err = await asyncio.to_thread(gate_brain.resolve, wanted)
+                if err:
+                    return {"jsonrpc": "2.0", "id": mid, "result": {
+                        "content": [{"type": "text", "text": "ERROR: " + err}], "isError": True}}
+                vault_nguon = "argument"
+                if picked["path"] != vault_root:
+                    vault_root = picked["path"]
+                    tools, route = await discover_all(mode, vault_root=vault_root, **discover_kw)
         with tool_result_shaper.for_model():
-            result = str(await mcp_client.call_route(route, name, params.get("arguments") or {}))
+            result = str(await mcp_client.call_route(route, name, arguments))
         # A CLI engine's tool loop is out of TISA BOT's sight: compact JSON and per-turn repeat references happen here.
-        result = tool_result_reuse.lean_for_cli(result, name, params.get("arguments") or {})
+        result = tool_result_reuse.lean_for_cli(result, name, arguments)
+        if gate is not None:
+            # The Gate names the brain under every brain-bound result in English (the outside AI reads it), instead of
+            # the hub's note about the X-TISA-Vault header that claude.ai or ChatGPT cannot send anyway.
+            if gate_bound and (vault_root or result.startswith("ERROR:")):
+                import gate_brain
+                result += "\n\n" + gate_brain.result_line(vault_root, vault_nguon)
+            # #1924: finished work this AI has not read rides on any TISA BOT tool it calls next, not only the chat ones.
+            import chat_bridge
+            result = chat_bridge.attach_unread(name, result, (gate or {}).get("source") or "")
+            return {"jsonrpc": "2.0", "id": mid, "result": {
+                "content": [{"type": "text", "text": result}],
+                "isError": result.startswith("ERROR:"),
+            }}
         ghi_chu = _ghi_chu_brain(vault_nguon, vault_root, vault_header_hong)
         if ghi_chu:
             result += "\n\n" + ghi_chu
@@ -2960,6 +3163,13 @@ async def tra_loi_jsonrpc(request, mode, include_plugins=True, include_ambient=F
     Claude Code, Codex và mọi engine của chính TISA BOT không bao giờ thấy chúng.
     """
     vault_root, vault_nguon, vault_header_hong = resolve_vault(raw_vault)
+    if gate is not None and vault_nguon != "header":
+        # TISA BOT Gate (#1726): the default brain the owner picked for the Gate beats "the brain used last". None picked
+        # (or the picked brain is gone): today's fallback stays as it was.
+        import gate_brain
+        fixed = await asyncio.to_thread(gate_brain.default_brain)
+        if fixed:
+            vault_root, vault_nguon = fixed["path"], "gate-default"
     # "read_docs" opens documents of ONE brain, the bot's, named by the X-TISA-Vault header TISA BOT
     # writes into the bot's config. Without a valid header `resolve_vault` would fall back to the
     # brain the owner has open, i.e. hand a stranger the owner's documents. No header, no tools.
@@ -3008,8 +3218,9 @@ def claude_config_path(mode="full", vault_root=None, bot=False):
 
     `vault_root` gắn thêm header X-TISA-Vault, tức hub cấp CẢ nhóm tool file
     (tisa_read_file/tisa_write_file/tisa_use_skill) và khoá chúng vào đúng brain đó qua
-    `_safe_path`. Mặc định KHÔNG gắn, và đó là chủ ý: engine Claude bình thường đã có Read/
-    Write native nên thêm nhóm này chỉ tạo hai bộ tool trùng chức năng.
+    `_safe_path`. Since 2026-12-02 (issue 2058) `_apply_mcp` always passes the run's brain when it knows it: without
+    the header the hub still offered the file tools, but on the brain guessed from the most recent chat, so a
+    scheduled job could read and write in another brain.
 
     Chỗ cần nó là đường Claude bị CHẶN tool native - bot chuyên trách ở mức Được ghi/Toàn
     quyền. Bot không được chạm Read/Write của Claude Code (nó nhận đường dẫn tuyệt đối, trèo
@@ -3107,8 +3318,42 @@ def codex_profile_name():
     return "tisa" if p == 7777 else f"tisa-{p}"
 
 
+def codex_home_dir() -> Path:
+    """The Codex home TISA BOT runs account 1 with, so the profile lands where Codex reads it (#1939).
+
+    Same rule as claude_cli.codex_env (every Codex spawn) and plan_accounts.default_home (the folder an extra
+    ChatGPT account copies its `*.toml` from): CODEX_HOME when set, else `<home>/.codex`. The Windows install sets
+    CODEX_HOME to a folder under the install, and writing the profile to ~/.codex then left `codex -p tisa` with
+    no hub at all."""
+    env = (os.environ.get("CODEX_HOME") or "").strip()
+    if env:
+        return Path(env).expanduser()
+    try:
+        import claude_cli   # lazy: claude_cli is heavy and mcp_hub loads early
+        home = claude_cli._home_dir()
+        if str(home) not in ("", "."):
+            return home / ".codex"
+    except Exception:
+        pass
+    return Path.home() / ".codex"
+
+
 def codex_profile_path():
-    return Path.home() / ".codex" / f"{codex_profile_name()}.config.toml"
+    return codex_home_dir() / f"{codex_profile_name()}.config.toml"
+
+
+# The hub entry pre-approves its own tool calls in Codex (#1722). TISA BOT never runs Codex interactively: `codex exec`
+# gets `--ask-for-approval never`, app-server `approvalPolicy: "never"` (codex_steer). Under a sandbox (`read-only` for
+# suggest and restricted workflow steps, `workspace-write` for auto and gated Team steps) Codex then refuses every hub
+# call with "MCP tool call requires approval, but approval policy is never", so background jobs read no data. The
+# hub enforces X-TISA-Mode on every call, so approving at the Codex layer does not widen what a job may do.
+# Measured against a fake Responses endpoint and a fake hub: `codex exec -s read-only -a never` (and app-server with
+# sandbox read-only) is refused without the key and succeeds with it on 0.147.0, 0.153.4, 0.162.1, 0.163.0 and
+# 0.172.0. Codex knows the key since at least 0.130.0 (it rejects an unknown value of it, naming `approve`), so no
+# version gate. It goes in the profile, the one source for every path: `-p` for exec, the `-c` flattening for
+# app-server (codex_steer.profile_overrides) and the copy an extra ChatGPT account gets (plan_accounts.prepare).
+CODEX_TOOLS_APPROVAL_KEY = "default_tools_approval_mode"
+CODEX_TOOLS_APPROVAL = "approve"
 
 
 def codex_profile(mode="full"):
@@ -3120,6 +3365,7 @@ def codex_profile(mode="full"):
         lines = ["[mcp_servers.tisa]",
                  f"url = {_toml_str(hub_url())}",
                  "startup_timeout_sec = 20",
+                 f"{CODEX_TOOLS_APPROVAL_KEY} = {_toml_str(CODEX_TOOLS_APPROVAL)}",
                  "[mcp_servers.tisa.http_headers]",
                  f'{_toml_str("Authorization")} = {_toml_str("Bearer " + hub_token())}',
                  f'{_toml_str("X-TISA-Mode")} = {_toml_str(mode)}',
@@ -3367,6 +3613,19 @@ def chan_doan_loi(err, conn_id=""):
                 " Bấm Đăng nhập lại và tick chọn đầy đủ các quyền. Nếu vừa cập nhật TISA BOT thì"
                 " BẮT BUỘC đăng nhập lại: token cũ chỉ mang những quyền xin ở bản trước, xoá"
                 " kết nối rồi tạo lại cũng không thêm được quyền mới." + REVOKE_HINT)
+    if "api key not valid" in low or "api_key_invalid" in low:
+        # A Google API key (Maps and other key-based Google servers), not an OAuth sign-in: signing in again does nothing.
+        return localefmt.chu(
+            "Google từ chối API key này: key gõ sai, đã bị xoá hoặc thuộc project khác. Copy lại key ở trang"
+            " Credentials của Google Cloud rồi dán vào.",
+            "Google turned this API key down: it is mistyped, deleted, or belongs to another project. Copy the key"
+            " again from the Credentials page in Google Cloud and paste it.")
+    if "api_key_service_blocked" in low or ("requests to this api" in low and "are blocked" in low):
+        return localefmt.chu(
+            "API key này đã bị giới hạn mà chưa cho phép API cần dùng. Vào Credentials, bấm vào key > API"
+            " restrictions, thêm đúng API của dịch vụ này rồi Save.",
+            "This API key is restricted and does not allow the API this service needs. In Credentials open the key >"
+            " API restrictions, add this service's API and Save.")
     if ("missing required authentication credential" in low or "unauthenticated" in low
             or "invalid_grant" in low or "invalid_token" in low):
         return "Phiên đăng nhập hỏng hoặc hết hạn. Bấm Đăng nhập lại để lấy token mới."
@@ -3469,10 +3728,20 @@ async def validate_connection(conn_id):
                          + "). " + goi_y}
     label = ""
     val = (conn.get("connector") or {}).get("validate")
+    listed = {str(t.get("name")) for t in tools or [] if isinstance(t, dict) and t.get("name")}
+    if val and val.get("tool") and listed and val["tool"] not in listed:
+        # The server renamed or dropped the tool the card checks with. Calling it would fail with "tool not found" and
+        # blame the owner's key, and the Connect flow deletes a connection whose check fails: a good key could no
+        # longer be added at all. The tool list answered, so connect, and say so in the log for the catalog fix.
+        print(f"[hub validate] {conn.get('label') or conn_id}: tool {val['tool']} is not listed, check skipped",
+              file=sys.stderr)
+        val = None
     if val and val.get("tool"):
         res = await mcp_client.pool.call_tool(spec, val["tool"], val.get("args") or {})
         if str(res).startswith("ERROR:"):
-            return {"ok": False, "label": "", "tools": len(tools),
+            # `stage`: the server answered and the real call turned the key down, as opposed to not reaching the
+            # server at all. connect_health.note_key_check keeps only this kind of failure on the status light.
+            return {"ok": False, "label": "", "tools": len(tools), "stage": "validate",
                     "error": _friendly_tool_error(str(res)[7:], conn_id)}
         label = _extract_label(str(res), val.get("label_paths"))
     return {"ok": True, "label": label, "tools": len(tools), "error": ""}

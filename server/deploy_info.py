@@ -34,6 +34,17 @@ def image_source() -> str:
     return os.getenv("TISA_IMAGE_SOURCE", "").strip()
 
 
+def pulls_from_github() -> bool:
+    """True for an install whose compose file still names the ghcr.io copy (installs from before 0.686.0). That copy
+    is kept up to date, but it lives on GitHub: when GitHub locked the account in late 2026 those installs could not
+    update for days. The copy is stamped with its own TISA_IMAGE_SOURCE (publish-image.yml), read here rather than
+    named, so the version card can show the one-time move to OFFICIAL_IMAGE."""
+    # TISA BOT: OFFICIAL_IMAGE stays on ghcr.io (tieusangstudio-hash), so only an image that is NOT the official one
+    # counts as "move needed" - otherwise every TISA docker install would be told to move to the image it already runs.
+    src = image_source()
+    return deploy_mode() == "docker" and src.startswith("ghcr.io/") and not src.startswith(OFFICIAL_IMAGE)
+
+
 def docker_gateway() -> str:
     """IP của MÁY CHỦ nhìn từ trong container ("" nếu không đọc được / không ở trong Docker).
 

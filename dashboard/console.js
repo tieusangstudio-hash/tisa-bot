@@ -47,6 +47,8 @@
     // 0.422.0: the Tasks page (tasks.js) replaces Kanban and Scheduled under Work.
     tasks: "list-checks",
     terminal: "terminal",
+    // The Browser page (browser-panel.js): a real Chromium on the TISA BOT machine, shown here.
+    browser: "globe",
     // </> chứ không phải "một file mã": trang này là chỗ SAI VIỆC cho engine trên một thư
     // mục, không phải chỗ mở một file. Ký hiệu </> ai nhìn cũng hiểu ngay là lập trình.
     coding: "code-xml",
@@ -111,7 +113,7 @@
   // tiếng Việt khi thiếu key, nên một bản dịch làm dở không bao giờ để lại key trần trên rail.
   const RAIL_ITEMS = [
     "home", "chat", "settings", "workspace", "teams", "skills", "chatbots", "conversations", "files",
-    "terminal", "coding", "tasks", "webhooks", "learn", "models", "channels", "mcp", "plugins",
+    "terminal", "coding", "browser", "tasks", "webhooks", "learn", "models", "channels", "mcp", "plugins",
     "packs", "logs", "account", "usage", "logins", "pet", "share",
   ].map(id => ({ id, icon: ICON[id], get label() { return t(`page.${id}.label`); } })).concat(window.TISA_RAIL_THEM ? window.TISA_RAIL_THEM(ic) : []);
 
@@ -133,7 +135,7 @@
     // 0.347.0: the "Code" group is gone (owner, 27/10/2026): every chat now works in a folder and
     // can code, so a separate Coding area is redundant. Terminal lives here; Coding stays a real
     // page (old links, voice commands) but is hidden from the rail, see RAIL_AN.
-    { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: [ "skills", "plugins", "terminal", "teams"] },
+    { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: [ "skills", "plugins", "terminal", "teams", "browser"] },
     { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["tasks", "webhooks"] },
     { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-web", "mcp", "packs", "channels", "logins"] },
     { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "share", "account", "dq-nhan-vien", "dq-chuyen-may"], foot: true },
@@ -205,7 +207,7 @@
   //
   // `page.<id>.title` cho phép tiêu đề trang KHÁC nhãn trên rail khi cần (rail chật nên
   // "Việc", trang rộng nên "Việc (Kanban)"); thiếu key đó thì tự rơi về `page.<id>.label`.
-  const VIEW_META = Object.fromEntries(["home", "chat", "settings", "workspace", "teams", "skills", "files", "terminal", "coding", "tasks", "webhooks", "chatbots", "conversations", "learn", "models", "channels", "mcp", "plugins", "packs", "logs", "account", "usage", "pet", "share", "logins"].map(id => [id, {
+  const VIEW_META = Object.fromEntries(["home", "chat", "settings", "workspace", "teams", "skills", "files", "terminal", "coding", "browser", "tasks", "webhooks", "chatbots", "conversations", "learn", "models", "channels", "mcp", "plugins", "packs", "logs", "account", "usage", "pet", "share", "logins"].map(id => [id, {
     icon: VIEW_ICON[id],
     get label() {
       const rieng = t(`page.${id}.title`);
@@ -232,7 +234,11 @@
   // yên thì cũng không tốn gì, nên điện thoại chạy như máy tính; chỉ công tắc Đồ thị trong Cài đặt tắt được nó.
   const liteMode = () => !graphEnabled;
 
+  const SECRET_ATTRS = 'type="text" data-secret autocomplete="off" autocapitalize="off" spellcheck="false"';
   const esc = (s) => (s || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  // After an automatic rollback the updater keeps the failed start's error line (updater.record_startup_failure), so the
+  // screen says why instead of only "the new version failed" (Python 3.15, 27/11/2026).
+  const _updCause = (st) => (st && st.cause ? " " + esc(window.t("cs.upd_rb_cause")) + " <code>" + esc(st.cause) + "</code>." : "");
   // (i) button (info-tip.js, 0.214.0): long explanations hide behind it. Without info-tip.js
   // (Node tests) the text is drawn open so nothing is lost.
   const _infoLabel = () => (typeof window.t === "function" ? window.t("info.more") : "i");
@@ -384,6 +390,22 @@
   function deepLinkTask(hash) {
     const m = /^#task=([kmr]:[\w.-]{1,80})$/.exec(String(hash == null ? "" : hash));
     return m ? m[1] : "";
+  }
+  // `#ht=<id>` names one conversation of the Inbox (Hộp thư), so a report about a customer can carry a button that opens
+  // that chat. Only a plain positive number counts.
+  function deepLinkConv(hash) {
+    const m = /^#ht=([1-9][0-9]{0,11})$/.exec(String(hash == null ? "" : hash));
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  // conversations.js loads lazily: go to its page, wait (up to ~15 s) until it is there, then open the chat.
+  async function openConvLink(id) {
+    Alpine.store("nav").go("conversations");
+    for (let i = 0; i < 150; i++) {
+      const C = window.TISAConversations;
+      if (C && typeof C.mo === "function") { C.mo({ tab: "inbox", conv: id }); return true; }
+      await new Promise(r => setTimeout(r, 100));
+    }
+    return false;
   }
   // Open the Tasks page, then that item. tasks.js loads lazily, so wait (up to ~15 s: a slow VPS or a phone on a weak line) until it has its data. An id
   // this brain does not have leaves the reader on the Tasks page with a line saying so, never on a blank screen.
@@ -541,13 +563,19 @@
   // Hai đường vào giống hệt link file: cú bấm thường (chat-render.js) và deep-link "#cs=".
   function moCongSu(spec) {
     const m = /^(agent|workflow):([^:]+)(?::(.+))?$/.exec(String(spec == null ? "" : spec).trim());
-    if (!m || !window.TISAWorkspace) return false;
-    window.TISAWorkspace.openCommand(m[1], m[2]).then((ok) => {
-      if (ok && m[3] && window.TISASessions) window.TISASessions.open(m[3]);
+    // 2026-11-23: workspace.js is a lazy file, so "not loaded yet" is no longer "no such page": load, then open.
+    if (!m || !(window.TISAWorkspace || window.TISANapCham)) return false;
+    _goiNhom("congviec", () => {
+      if (!window.TISAWorkspace) return;
+      window.TISAWorkspace.openCommand(m[1], m[2]).then((ok) => {
+        if (ok && m[3] && window.TISASessions) window.TISASessions.open(m[3]);
+      });
     });
     return true;
   }
   if (typeof window !== "undefined") window.TISAOpenCongSu = moCongSu;
+  if (typeof window !== "undefined") window.TISAOpenConv = openConvLink;
+  if (typeof window !== "undefined") window.TISAOpenTask = openTaskLink;
   // Mở note trong editor cây từ đường dẫn TƯƠNG ĐỐI GỐC BRAIN (như openNodePopup). Người gọi: click node
   // đồ thị (app.js onGraphNodeClick) VÀ wikilink [[..]] trong chat-render.js - đều truyền MỘT chuỗi path.
   // ĐỪNG gán đè hàm này bằng openNote thô: mất bước suy tên/đuôi file → note .md rơi nhánh "hãy tải về"
@@ -624,6 +652,9 @@
     workspace: ["congviec"], teams: ["congviec", "teams"], packs: ["packs"], plugins: ["packs"], mcp: ["packs"],
     conversations: ["hoithoai"], chatbots: ["hoithoai"], usage: ["usage"], webhooks: ["webhooks"],
     tasks: ["nhiemvu"],
+    // 2026-11-23: studio.js and workspace.js load with "congviec", so every page in STUDIO_PAGES waits for it too.
+    skills: ["congviec"],
+    browser: ["browser"],
   };
   // Performance (2026-11-05): pointing at (or touching) a page in the side rail starts loading that page's code, so by the
   // time the click lands it is usually there. Costs nothing on a group that is already loaded.
@@ -690,6 +721,9 @@
     // 2026-11-09 (owner): the Account page's own Account | Security tabs sit at the very top, no page header above them.
     // The Webhook page does the same with its Webhook | Token API tabs.
     if (cv) cv.classList.toggle("cview-tk", id === "account" || id === "webhooks");
+    // 2026-12-05 (owner): the Browser page gives the page header's height to the web page; the rail already says
+    // Trình duyệt, and a blank tab shows its own address box in the middle.
+    if (cv) cv.classList.toggle("cview-brw", id === "browser");
     _renderGen++;   // đổi trang → vô hiệu mọi render async đang dở (guard bổ sung cho renderer đã có)
     // 0.417.0: code của trang này có thể chưa nạp (nap-cham.js). Chờ ĐỦ nhóm rồi mới vẽ; trong lúc chờ mà người dùng đã
     // sang trang khác thì dừng hẳn, đừng vẽ (renderWorkspace mượn khung chat: vẽ vào trang đã tháo là mất khung chat).
@@ -768,6 +802,20 @@
       return window.TISATeams.render(el);
     }
     if (id === "conversations") return renderConversations(el);
+    if (id === "browser") {
+      // The Browser page (browser-panel.js, lazy group "browser") fills the frame like the Code page: the page picture
+      // needs the real height, so .cview-flush; leaving closes its WebSocket and observers.
+      if (!window.TISABrowser) {
+        el.innerHTML = placeholder("browser", window.t("cs.mod_not_ready", { ten: "browser-panel.js" }));
+        return;
+      }
+      el.classList.add("cview-flush");
+      _pageLeave = () => {
+        el.classList.remove("cview-flush");
+        try { window.TISABrowser.leave(); } catch (e) {}
+      };
+      return window.TISABrowser.render(el);
+    }
     if (id === "learn")    return renderLearn(el);
     if (id === "logs")     return renderLogs(el);
     if (id === "usage")    return renderUsage(el);
@@ -1384,7 +1432,7 @@
           const stash = state.state.stashed ? ic("package") + " " + window.t("cs.upd_stashed") : "";
           progress(phase, stash);
           if (result === "success") { clearInterval(poll); status.innerHTML = OK_ICON + " " + window.t("cs.upd_done_reload"); setTimeout(_taiLaiKhiSan, 1500); return; }
-          if (result === "rolled_back") { clearInterval(poll); window.__tisaUpdating = false; status.innerHTML = "↩ " + window.t("cs.upd_rb_a") + " <b>" + window.t("cs.upd_rb_b") + "</b>."; update.disabled = false; return; }
+          if (result === "rolled_back") { clearInterval(poll); window.__tisaUpdating = false; status.innerHTML = "↩ " + window.t("cs.upd_rb_a") + " <b>" + window.t("cs.upd_rb_b") + "</b>." + _updCause(state.state); update.disabled = false; return; }
           if (["pull_failed", "rollback_failed", "error"].includes(result)) {
             clearInterval(poll); window.__tisaUpdating = false; q("updVerProgress").style.display = "none";
             status.innerHTML = WARN_ICON + " " + esc(state.state.error || window.t("cs.upd_err")) + " " + window.t("cs.upd_see") + " <code>update.log</code>."; update.disabled = false; return;
@@ -2693,7 +2741,7 @@
         <div class="si-grid" id="bkManual" hidden>
           <div class="si-field"><label for="bkRepo">${esc(window.t("cs.bk_repo_label"))}</label><input id="bkRepo" placeholder="${esc(window.t("cs.bk_repo_ph"))}">
             <div class="dim" id="bkWarn" style="font-size:16px;margin-top:6px;color:var(--warn-ink)">${WARN_ICON} ${esc(window.t("cs.bk_warn"))}</div></div>
-          <div class="si-field"><label>${esc(window.t("cs.bk_token_label"))}</label><input id="bkToken" type="password" placeholder="${esc(window.t("cs.bk_token_ph"))}"></div>
+          <div class="si-field"><label>${esc(window.t("cs.bk_token_label"))}</label><input id="bkToken" ${SECRET_ATTRS} placeholder="${esc(window.t("cs.bk_token_ph"))}"></div>
           <div class="si-field"><label>${esc(window.t("cs.bk_branch"))}</label><input id="bkBranch" value="main" style="max-width:120px"></div>
           <div class="si-actions">
             <button class="s-btn" id="bkSave">${SAVE_ICON} ${esc(window.t("cs.ln_save_cfg"))}</button>
@@ -3101,6 +3149,16 @@
         meta.innerHTML = "v" + esc(j.current) + " · " + esc(ml) + (j.error ? " · " + esc(window.t("cs.upd_nocompare")) : "");
         upd.style.display = "none";
       }
+      // 2026-12-02: still pulling the ghcr.io copy, which lives on GitHub: the one-time move to the official image.
+      if (j.image_move && j.image_move.to) {
+        const mv = j.image_move;
+        meta.innerHTML += '<div class="ov-ghcr-move" style="margin-top:10px;line-height:1.55">' + WARN_ICON + " " +
+          esc(window.t("cs.ov_ghcr_move", { to: mv.to })) +
+          (window.TISAInfo ? window.TISAInfo.pair(esc(window.t("cs.ov_ghcr_move_info", { from: mv.from || "", to: mv.to })), window.t("info.more")) : "") +
+          '<div style="margin-top:6px">' + esc(window.t("cs.ov_ghcr_move_vps")) + "</div>" +
+          '<div style="margin-top:4px"><code>sed -i "s#' + esc(mv.from || "") + "#" + esc(mv.to) + '#" docker-compose.yml && docker compose up -d</code></div>' +
+          '<div style="margin-top:6px">' + esc(window.t("cs.ov_ghcr_move_hpanel", { to: mv.to })) + "</div></div>";
+      }
     }
     async function ovLoadChangelogSnippet(current) {
       const cl = document.getElementById("ovVerChangelog");
@@ -3157,7 +3215,7 @@
           const stashNote = s.state.stashed ? ic("package") + " " + window.t("cs.ov_stashed") : "";
           renderProgress(ph, stashNote);
           if (res === "success") { clearInterval(poll); st.innerHTML = OK_ICON + " " + esc(window.t("cs.upd_done_reload")); setTimeout(_taiLaiKhiSan, 1500); return; }
-          if (res === "rolled_back") { clearInterval(poll); window.__tisaUpdating = false; renderProgress("done", stashNote); st.innerHTML = "↩ " + esc(window.t("cs.upd_rb_a")) + " <b>" + esc(window.t("cs.upd_rb_b")) + "</b>. " + esc(window.t("cs.upd_see")) + " <code>update.log</code>."; verUpd.disabled = false; return; }
+          if (res === "rolled_back") { clearInterval(poll); window.__tisaUpdating = false; renderProgress("done", stashNote); st.innerHTML = "↩ " + esc(window.t("cs.upd_rb_a")) + " <b>" + esc(window.t("cs.upd_rb_b")) + "</b>." + _updCause(s.state) + " " + esc(window.t("cs.upd_see")) + " <code>update.log</code>."; verUpd.disabled = false; return; }
           if (res === "pull_failed" || res === "rollback_failed" || res === "error") {
             clearInterval(poll); window.__tisaUpdating = false;
             const pb = document.getElementById("ovVerProgress"); if (pb) pb.style.display = "none";
@@ -3678,7 +3736,8 @@
     el.innerHTML = `<div class="pg-loading pg-page">${esc(t("common.loading"))}</div>`;
     const s = await freshSettings();
     const m = s.model || {};
-    const providers = m.providers || [];
+    // TISA BOT không bày nhà cung cấp Muse (Meta) trong danh sách (luật gộp bản gốc 0.704, mục 6).
+    const providers = (m.providers || []).filter(p => p.id !== "muse");
     // Đã kết nối xếp LÊN ĐẦU, chưa kết nối dồn xuống dưới; trong mỗi nhóm giữ nguyên thứ tự
     // gốc của PROVIDER_DEFS (sort có tiebreak theo chỉ số nên ổn định, không phụ thuộc engine).
     // Phải hỏi /claude/status mới biết Claude Code có đăng nhập thật không: nó không có
@@ -3776,7 +3835,7 @@
       const pr = prof(p.id);
       return `<div class="ord-chips" data-p="${esc(p.id)}">
           <button type="button" class="mb-chip ord-mchip" data-ordpop="model" aria-expanded="false" title="${esc(t("models.change_model"))}">${ic("cpu")}<span class="ord-mtxt">${esc(pr.model || defName(p.id))}</span>${ic("chevron-up", { cls: "ord-up" })}</button>
-          ${effChip(p.id, pr.reasoning)}
+          ${p.id === "muse" ? "" : effChip(p.id, pr.reasoning)}
           ${ordBadges(p, ord)}
         </div>`;
     };
@@ -3886,6 +3945,7 @@
     const PLAN_TAG = { "openai-oauth": "models.tag_chatgpt", "grok-cli": "models.tag_xai", "antigravity-cli": "models.tag_google",
                        "anthropic-cli": "models.tag_claude" };
     const kindTag = (p) => {
+      if (p.id === "muse") return t("models.tag_muse");
       if (p.id === "anthropic-cli" && p.auth_mode === "api_key") return t("models.tag_api");
       if (PLAN_TAG[p.id]) return p.plan ? t("models.tag_plan", { goi: p.plan }) : t(PLAN_TAG[p.id]);
       if (isGw(p.id)) return t("models.tag_keys", { n: (accts[p.id] || []).length || (p.configured ? 1 : 0) });
@@ -3903,6 +3963,7 @@
           ${o.check ? `<button type="button" class="ord-act" ${o.check}="1">${ic("refresh-cw")}<span>${esc(t("models.check_short"))}</span></button>` : ""}
           ${o.add === "plan" ? `<button type="button" class="ord-act" data-addacc="${esc(p.id)}">${ic("user-plus")}<span>${esc(t("models.pacct_add"))}</span></button>` : ""}
           ${o.add === "key" ? `<button type="button" class="ord-act" data-addkey="${esc(p.id)}">${ic("plus")}<span>${esc(t("models.acct_add"))}</span></button>` : ""}
+          ${o.add === "muse" ? `<button type="button" class="ord-act" data-museadd="1">${ic("user-plus")}<span>${esc(t("models.pacct_add"))}</span></button>` : ""}
           ${canDisc ? `<button type="button" class="ord-act danger" data-disccard="${esc(p.id)}">${ic("log-out")}<span>${esc(t("models.disconnect"))}</span></button>` : ""}
         </div>`;
     };
@@ -3928,7 +3989,61 @@
       const head = p.tu_cai === "failed" ? t("models.cli_auto_failed", { ten }) : t("models.cli_install");
       return `<div class="prov-steps"><div>${esc(head)}<br><code>${esc(p.cai_lenh || "")}</code></div></div>`;
     };
+    // Muse (owner 26/11/2026): accounts are pasted cookies kept by Muse Gateway (server/muse.py); no Effort. Extra
+    // model names go in the gateway sheet. Not connected: name, cookie, Connect, help and gateway folded.
+    const MUSE_IC = { ready: "circle-check", rest: "circle-alert", off: "pause" };
+    // The Muse guide (docs/37-muse.md, issue #1960): both routes, where the gateway is looked for, a busy port 8080.
+    // Vietnamese UI opens the Vietnamese page, every other language the English one.
+    const museGuide = () => `<a class="prov-doc" href="https://github.com/tieusangstudio-hash/tisa-bot/blob/main/docs/${
+      (window.TISAI18n && window.TISAI18n.lang() === "vi") ? "" : "en/"}37-muse.md" target="_blank" rel="noopener">${
+      ic("book-open")}${esc(t("models.muse_guide"))} ↗</a>`;
+    const museRows = (list) => list.map(a => {
+      const cls = !a.enabled ? "off" : (a.error && !a.online) ? "rest" : "ready";
+      const st = cls === "off" ? t("models.acct_off") : cls === "rest" ? t("models.muse_acct_err") : t("models.acct_ready");
+      const name = a.label || t("models.muse_acct_n");
+      return `<li class="ord-acct${a.enabled ? "" : " off"}" data-muse-acct="${esc(a.id)}">
+          <span class="ord-ai">${ic("user")}</span>
+          <span class="ord-atxt"><span class="ord-aname">${esc(name)}</span>
+            <span class="ord-ast ${cls}">${ic(MUSE_IC[cls])}${esc(st)}</span></span>
+          <span class="ord-actl">
+            <button type="button" class="ord-ib" data-muse-menu="${esc(a.id)}" aria-haspopup="dialog" aria-label="${esc(t("models.acct_menu", { ten: name }))}">${ic("ellipsis")}</button>
+          </span>
+        </li>`;
+    }).join("");
+    const museForm = (p, mu) => `<div class="prov-action muse-form" style="flex-wrap:wrap">
+          <input class="js-input prov-acname" data-muse-f="label" maxlength="60" autocomplete="off" spellcheck="false" placeholder="${esc(t("models.acname_ph"))}">
+          <textarea class="js-input muse-cookie" data-muse-f="cookie" rows="3" autocomplete="off" spellcheck="false" placeholder="${esc(t("models.muse_cookie_ph"))}"></textarea>
+          <button class="gcard-btn" data-muse-connect="1">${esc(t("models.muse_connect"))}</button>
+          <span id="museMsg" class="gcard-meta" style="flex:1;min-width:200px"></span>
+        </div>
+        <details class="prov-help"><summary>${esc(t("models.muse_cookie_q"))}</summary>
+          <ol class="muse-steps"><li>${esc(t("models.muse_step1"))}</li><li>${esc(t("models.muse_step2"))}</li>
+            <li>${esc(t("models.muse_step3"))}</li><li>${esc(t("models.muse_step4"))}</li></ol></details>
+        <details class="prov-help"${mu.ok === false ? " open" : ""}><summary>${esc(t("models.muse_gw_q"))}</summary>
+          <div class="muse-gw">
+            <input class="js-input" data-muse-f="base" inputmode="url" autocomplete="off" spellcheck="false" placeholder="${esc(t("models.muse_base_ph"))}" value="${esc(p.muse_base || "")}">
+            <input class="js-input" data-muse-f="key" ${SECRET_ATTRS} placeholder="${esc(t(mu.key_from === "page" ? "models.muse_key_keep" : "models.muse_key_ph"))}">
+            <div class="gcard-meta">${esc(t("models.muse_gw_note"))}</div>
+          </div></details>
+        ${museGuide()}`;
+    const museCard = (p, ord) => {
+      const mu = p.muse || {};
+      const on = !!p.configured;
+      const list = mu.accounts || [];
+      const ok = list.filter(a => a.enabled && !(a.error && !a.online)).length;
+      const st = on ? t("models.st_connected") + (list.length ? " · " + t("models.pacct_keys", { ok, n: list.length }) : "")
+        : t("models.st_not_connected");
+      return `${cardOpen(p, ord)}
+          ${provHead(p, on, "", st, true, ord)}
+          ${infoBody(esc(t("models.muse_note")) + " " + museGuide())}
+          ${mu.ok === false ? `<div class="prov-note warn"><div>${WARN_ICON} <b>${esc(t("models.muse_gw_down"))}</b></div><div>${esc(mu.error || "")}</div><div>${museGuide()}</div></div>` : ""}
+          ${on && ord && list.length ? `<ol class="ord-accts" data-p="muse">${museRows(list)}</ol>` : ""}
+          ${ordActs(p, ord, { add: on && ord ? "muse" : "" })}
+          ${on && ord ? "" : museForm(p, mu)}
+        </div>`;
+    };
     const provCard = (p, ord) => {
+      if (p.id === "muse") return museCard(p, ord);
       const on = p.configured;
       // Máy thiếu binary CLI thì nói TẠI ĐÂY, đừng để user đăng nhập xanh rồi vào chat mới
       // vỡ (báo cáo 16/08: người mới cài "kết nối được nhưng không sử dụng được").
@@ -4113,7 +4228,7 @@
             <input class="js-input" id="ocLabel" spellcheck="false" style="flex:1 1 100%" placeholder="${esc(t("models.adv_label_ph"))}">
             <input class="js-input" id="ocBase" inputmode="url" spellcheck="false" style="flex:1 1 100%" value="${esc(m.openai_compat_base || "")}" placeholder="${esc(t("models.oc_base_ph"))}">
             <input class="js-input" id="ocModels" spellcheck="false" autocomplete="off" style="flex:1 1 100%;display:none" placeholder="${esc(t("models.adv_models_ph"))}">
-            <input class="js-input" id="ocKey" type="password" style="flex:1" placeholder="${on && masked ? esc(t("models.key_change_ph", { duoi: masked })) : esc(t("models.oc_key_ph"))}">
+            <input class="js-input" id="ocKey" ${SECRET_ATTRS} style="flex:1" placeholder="${on && masked ? esc(t("models.key_change_ph", { duoi: masked })) : esc(t("models.oc_key_ph"))}">
             <button class="gcard-btn" id="ocSave">${on ? esc(t("common.save")) : esc(t("models.connect"))}</button>
             ${on ? `<button class="gcard-btn ghost" data-disc="${p.id}">${esc(t("models.disconnect"))}</button>` : ""}
             <span id="ocMsg" class="gcard-meta" style="flex:1 1 100%"></span>
@@ -4132,7 +4247,7 @@
             <input class="js-input" id="acBase" inputmode="url" spellcheck="false" style="flex:1 1 100%" value="${esc(m.anthropic_compat_base || "")}" placeholder="${esc(t("models.ac_base_ph"))}">
             <input class="js-input" id="acModels" list="acModelSug" spellcheck="false" autocomplete="off" style="flex:1 1 100%${typed ? "" : ";display:none"}" value="${esc(typed)}" placeholder="${esc(t("models.ac_models_ph"))}">
             <datalist id="acModelSug"></datalist>
-            <input class="js-input" id="acKey" type="password" style="flex:1" placeholder="${on && masked ? esc(t("models.key_change_ph", { duoi: masked })) : esc(t("models.ac_key_ph"))}">
+            <input class="js-input" id="acKey" ${SECRET_ATTRS} style="flex:1" placeholder="${on && masked ? esc(t("models.key_change_ph", { duoi: masked })) : esc(t("models.ac_key_ph"))}">
             <button class="gcard-btn" id="acSave">${on ? esc(t("common.save")) : esc(t("models.connect"))}</button>
             ${on ? `<button class="gcard-btn ghost" data-disc="${p.id}">${esc(t("models.disconnect"))}</button>` : ""}
             <span id="acMsg" class="gcard-meta" style="flex:1 1 100%"></span>
@@ -4142,7 +4257,7 @@
       return `${cardOpen(p, ord)}
         ${provHead(p, on, p.kind === "cli" ? "MCP/skill" : "MCP TISA BOT", (on ? t("models.st_connected") : t("models.st_not_connected")) + " · " + p.models.length + " model", false, ord)}
         ${ord && multiKey.indexOf(p.id) >= 0 ? acctList(p) : p.needs_key
-          ? `<div class="prov-action">${!on && multiKey.indexOf(p.id) >= 0 ? acctNameField(p.id) : ""}<input class="js-input" id="pk-${p.id}" type="password" placeholder="${on ? esc(t("models.key_change_ph", { duoi: masked })) : esc(t("models.key_ph"))}"><button class="gcard-btn" data-pk="${p.id}">${on ? esc(t("models.key_change")) : esc(t("models.connect"))}</button>${on && !ord ? `<button class="gcard-btn ghost" data-disc="${p.id}">${esc(t("models.disconnect"))}</button>` : ""}</div>`
+          ? `<div class="prov-action">${!on && multiKey.indexOf(p.id) >= 0 ? acctNameField(p.id) : ""}<input class="js-input" id="pk-${p.id}" ${SECRET_ATTRS} placeholder="${on ? esc(t("models.key_change_ph", { duoi: masked })) : esc(t("models.key_ph"))}"><button class="gcard-btn" data-pk="${p.id}">${on ? esc(t("models.key_change")) : esc(t("models.connect"))}</button>${on && !ord ? `<button class="gcard-btn ghost" data-disc="${p.id}">${esc(t("models.disconnect"))}</button>` : ""}</div>`
           : `<div class="prov-note">${esc(t("models.no_key_note"))}</div>`}
         ${ordActs(p, ord, { add: ord && multiKey.indexOf(p.id) >= 0 ? "key" : "" })}
       </div>`;
@@ -4187,7 +4302,7 @@
               <div class="aux-now-prov">${esc(bgAuto ? bgAutoSub : (bgP.label || bgCfg.provider))}</div>
             </div>
             <div class="aux-now-act ord-chips" data-p="__bg">
-              ${effChip("__bg", bgCfg.reasoning)}
+              ${bgCfg.provider === "muse" ? "" : effChip("__bg", bgCfg.reasoning)}
               <button type="button" class="gcard-btn" id="auxChange" aria-expanded="false">${esc(t("models.change_model"))}</button>
             </div>
           </div>
@@ -4223,6 +4338,7 @@
         renderModelsCloudTab(el);
       };
     });
+    TISANapCham.goi("models", () => TISAPresets.mount(el, providers));
     const ocSave = document.getElementById("ocSave");
     if (ocSave) ocSave.onclick = async () => {
       const base = (document.getElementById("ocBase").value || "").trim();
@@ -4341,6 +4457,35 @@
       if (msg) msg.innerHTML = Icons.warn((r && r.error) || t("models.not_works"));
       setTimeout(() => renderModelsCloudTab(el), 1500);
     };
+    // ---- Muse: connect with one pasted cookie ----
+    const mcn = el.querySelector("[data-muse-connect]");
+    if (mcn) mcn.onclick = async () => {
+      const box = (k) => el.querySelector(`[data-muse-f="${k}"]`);
+      const val = (k) => ((box(k) || {}).value || "").trim();
+      const msg = el.querySelector("#museMsg");
+      const muP = providers.find(p => p.id === "muse") || {};
+      if (!val("cookie") && !((muP.muse || {}).accounts || []).length) {
+        if (box("cookie")) box("cookie").focus();
+        if (msg) msg.innerHTML = Icons.warn(t("models.muse_need_cookie"));
+        return;
+      }
+      mcn.disabled = true; const cu = mcn.textContent; mcn.textContent = t("models.trying");
+      if (msg) msg.textContent = t("models.muse_testing");
+      const r = await postJson("/provider/muse/connect", { label: val("label"), cookie: val("cookie"),
+        base: val("base"), key: val("key") }, 180000);
+      mcn.disabled = false; mcn.textContent = cu;
+      if (!r || !r.ok) { if (msg) msg.innerHTML = Icons.warn((r && r.error) || t("app.err_cap")); return; }
+      _daHoiModel.delete("muse");
+      if (r.warn && window.TISAToast) window.TISAToast(r.warn);
+      renderModelsCloudTab(el);
+    };
+    // No cached gateway view yet: ask once for a fresh one, then draw again.
+    const museP = providers.find(p => p.id === "muse");
+    if (museP && museP.muse && museP.muse.checking && !el._museAsked) {
+      el._museAsked = true;
+      fetch("/provider/muse/status").then(r => r.json()).then(() => { if (el.isConnected) renderModelsCloudTab(el); })
+        .catch(() => {});
+    } else if (museP && museP.muse && !museP.muse.checking) el._museAsked = false;
     // ---- Grok Build CLI: đăng nhập device code ngay trên trang ----
     const gkl = el.querySelector("[data-groklogin]");
     if (gkl) gkl.onclick = async () => {
@@ -4664,14 +4809,14 @@
       };
       opened(btn, sh);
     };
-    // A small form in a sheet. `fields`: [{ f, ph, type, mode, value }]. `onSave(val)` returns nothing when done (the
+    // A small form in a sheet. `fields`: [{ f, ph, secret, mode, value }]. `onSave(val)` returns nothing when done (the
     // sheet closes), an error text to show, or true to stay open quietly (it focused the box that needs filling).
     const formSheet = (btn, title, sub, fields, okLabel, onSave, note) => {
       closePop();
       const sh = shell(null, "ord-msheet", title, sub);
       sh.pop.setAttribute("role", "dialog");
       sh.pop.setAttribute("aria-label", title);
-      sh.body.innerHTML = `<div class="ord-sform">${fields.map(x => `<input class="js-input" data-f="${x.f}"${x.type ? ` type="${x.type}" autocomplete="off"` : ""}${x.mode ? ` inputmode="${x.mode}" spellcheck="false"` : ""} placeholder="${esc(x.ph)}" value="${esc(x.value || "")}">`).join("")}
+      sh.body.innerHTML = `<div class="ord-sform">${fields.map(x => `<input class="js-input" data-f="${x.f}"${x.secret ? " " + SECRET_ATTRS : ""}${x.mode ? ` inputmode="${x.mode}" spellcheck="false"` : ""} placeholder="${esc(x.ph)}" value="${esc(x.value || "")}">`).join("")}
         ${note ? `<div class="ord-offnote">${ic("info")}<span>${esc(note)}</span></div>` : ""}
         <div class="ord-sfmsg gcard-meta"></div>
         <div class="ord-btns"><button type="button" class="ord-btn" data-sf="cancel">${esc(t("common.cancel"))}</button>
@@ -4700,7 +4845,7 @@
     // ---- the keys of an API card ----
     const addKeySheet = (btn, pid) => formSheet(btn, t("models.acct_add"), cardOf(pid).label, [
       { f: "label", ph: t("models.acct_label_ph") },
-      { f: "key", ph: t("models.acct_key_ph"), type: "password" },
+      { f: "key", ph: t("models.acct_key_ph"), secret: 1 },
     ], t("common.save"), (v, box) => {
       if (!v("key")) return need(box, "key");
       const l = items(pid);
@@ -4710,13 +4855,67 @@
     el.querySelectorAll("[data-addkey]").forEach(b => b.onclick = () => (isGw(b.dataset.addkey)
       ? advSheet(b, null, b.dataset.addkey) : addKeySheet(b, b.dataset.addkey)));
 
+    // ---- Muse: every change goes through /provider/muse/ ----
+    const museInfo = () => cardOf("muse").muse || {};
+    const musePost = (url, body) => postJson(url, body, 180000);
+    const museAddSheet = (btn) => formSheet(btn, t("models.pacct_add"), "Muse", [
+      { f: "label", ph: t("models.acname_ph") },
+      { f: "cookie", ph: t("models.muse_cookie_ph"), secret: 1 },
+    ], t("models.muse_connect_short"), async (v, box) => {
+      if (!v("cookie")) return need(box, "cookie");
+      const r = await musePost("/provider/muse/account", { op: "add", label: v("label"), cookie: v("cookie") });
+      if (!r || !r.ok) return (r && r.error) || t("app.err_cap");
+      setTimeout(c.again, 0);
+      return r.warn || undefined;
+    }, t("models.muse_add_note"));
+    const museGwSheet = (btn) => formSheet(btn, t("models.muse_gw_t"), museInfo().base || "", [
+      { f: "base", ph: t("models.muse_base_ph"), mode: "url", value: cardOf("muse").muse_base || "" },
+      { f: "key", ph: t(museInfo().key_from === "page" ? "models.muse_key_keep" : "models.muse_key_ph"), secret: 1 },
+      { f: "models", ph: t("models.muse_models_ph"), value: (cardOf("muse").muse_models || []).join(", ") },
+    ], t("common.save"), async (v) => {
+      const r = await musePost("/provider/muse/gateway", { base: v("base"), key: v("key"), models: v("models") });
+      if (!r || !r.ok) return (r && r.error) || t("app.err_cap");
+      forgetModelLists();
+      try { await fetch("/provider/models?provider=muse&refresh=1"); } catch (e) {}
+      setTimeout(c.again, 0);
+    }, t("models.muse_gw_note"));
+    const museCookieSheet = (btn, a) => formSheet(btn, t("models.muse_recookie"), a.label || "Muse", [
+      { f: "cookie", ph: t("models.muse_cookie_ph"), secret: 1 },
+    ], t("common.save"), async (v, box) => {
+      if (!v("cookie")) return need(box, "cookie");
+      const r = await musePost("/provider/muse/account", { op: "cookie", id: a.id, cookie: v("cookie") });
+      if (!r || !r.ok) return (r && r.error) || t("app.err_cap");
+      setTimeout(c.again, 0);
+      return r.warn || undefined;
+    });
+    el.querySelectorAll("[data-museadd]").forEach(b => b.onclick = () => museAddSheet(b));
+    el.querySelectorAll("[data-muse-menu]").forEach(b => b.onclick = () => {
+      const list = museInfo().accounts || [];
+      const a = list.find(x => x.id === b.dataset.museMenu) || { id: b.dataset.museMenu };
+      const name = a.label || t("models.muse_acct_n");
+      const act = async (body) => {
+        const r = await musePost("/provider/muse/account", Object.assign({ id: a.id }, body));
+        if ((!r || !r.ok) && window.TISAToast) window.TISAToast((r && r.error) || t("app.err_cap"));
+        c.again();
+      };
+      menuSheet(b, name, [[
+        { ic: a.enabled ? "pause" : "play", label: t(a.enabled ? "models.acct_disable" : "models.acct_enable"),
+          sub: a.enabled ? t("models.muse_off_d") : "", run: () => act({ op: a.enabled ? "off" : "on" }) },
+        { ic: "cookie", label: t("models.muse_recookie"), sub: a.error || t("models.muse_recookie_d"), run: () => museCookieSheet(b, a) },
+      ], [
+        { ic: "trash-2", label: t("models.acct_rm"), danger: true, run: () => confirmSheet(b, t("models.rm_t", { ten: name }),
+          t(list.length > 1 ? "models.muse_rm_q" : "models.muse_rm_last_q", { ten: name }), t("models.acct_rm"), "trash-2",
+          () => act({ op: "remove" })) },
+      ]], a.error || "");
+    });
+
     // ---- A gateway card (OpenAI Compatible or Claude Compatible): one gateway
     // = a name, an address, a key and (for a seller that lists none) model names. The server checks the address and
     // the key before it saves (/provider/<card>/connect). ----
     const advSheet = (btn, g, ADV) => formSheet(btn, t(g ? "models.adv_edit" : "models.acct_add"), g ? g.label : cardOf(ADV).label, [
       { f: "label", ph: t("models.adv_label_ph"), value: g ? g.label : "" },
       { f: "base", ph: t(GW_TEXT[ADV].base), mode: "url", value: g ? g.base : "" },
-      { f: "key", ph: g && g.key ? t("models.key_change_ph", { duoi: g.key.slice(-4) }) : t(GW_TEXT[ADV].key), type: "password" },
+      { f: "key", ph: g && g.key ? t("models.key_change_ph", { duoi: g.key.slice(-4) }) : t(GW_TEXT[ADV].key), secret: 1 },
       { f: "models", ph: t("models.adv_models_ph"), value: g ? (g.models || []).join(", ") : "" },
     ], t(g ? "common.save" : "models.connect"), async (v, box) => {
       if (!/^https?:\/\//i.test(v("base"))) { box("base").focus(); return t("models.oc_need_base"); }
@@ -4780,7 +4979,7 @@
               saveAcc(pid, l);
             }) },
           { ic: "key-round", label: t("models.acct_rekey"), sub: t("models.acct_rekey_d"), run: () => formSheet(btn,
-            t("models.acct_rekey"), name, [{ f: "key", ph: t("models.acct_key_ph"), type: "password" }], t("common.save"), (v, box) => {
+            t("models.acct_rekey"), name, [{ f: "key", ph: t("models.acct_key_ph"), secret: 1 }], t("common.save"), (v, box) => {
               if (!v("key")) return need(box, "key");
               const l = items(pid);
               l[idx()].key = v("key");
@@ -4826,10 +5025,17 @@
       go.disabled = true;
       msg.textContent = t("models.opening");
       let r;
-      try {
-        r = await postJson("/plan-accounts/login-start", { provider: pid, account_id: box.dataset.re || "",
-          label: box.querySelector('[data-f="label"]').value.trim() }, 60000);
-      } catch (e) { r = { ok: false, error: String(e) }; }
+      const tUpd = Date.now();
+      for (;;) {
+        try {
+          r = await postJson("/plan-accounts/login-start", { provider: pid, account_id: box.dataset.re || "",
+            label: box.querySelector('[data-f="label"]').value.trim() }, 60000);
+        } catch (e) { r = { ok: false, error: String(e) }; }
+        // 2026-11-30: an old Claude Code is updated in the background first; the sheet asks again every few seconds.
+        if (!(r && r.updating) || !box.isConnected || Date.now() - tUpd > 8 * 60 * 1000) break;
+        msg.textContent = r.error || t("models.opening");
+        await new Promise((res) => setTimeout(res, 4000));
+      }
       go.disabled = false;
       msg.textContent = "";
       if (!r || !r.ok) { msg.innerHTML = WARN_ICON + " " + esc((r && r.error) || t("app.err_cap")); return; }
@@ -5068,27 +5274,38 @@
       sh.body.innerHTML = `<input class="mb-search" type="search" enterkeyhint="search" placeholder="${esc(t("mpick.search_ph"))}">`
         + `<div class="ord-mlist"></div>`;
       const ML = window.TISAModelList;
-      let ids = ML ? ML.peek(pid) : [], q = "";
+      // Every open asks the server again (2026-11-23, owner's report "the Models page shows only 3 GPT models"). It
+      // used to open on `peek` and ask only when nothing was in hand, so a list kept from earlier stayed for good: 3
+      // models of a switched-off account while the account in use had 10. What is in hand is drawn at once, with a
+      // "loading" line under it, and the fresh list replaces it when it comes.
+      let ids = ML ? ML.peek(pid) : [], q = "", loading = !!ML;
       const row = (id) => {
         const on = id === (cur.model || "");
         return `<div class="mb-item${on ? " cur" : ""}" role="option" tabindex="0" aria-selected="${on}" data-m="${esc(id)}"><span class="tick">${on ? ic("check", { cls: "ic-ok" }) : ""}</span><span class="ord-mname">${esc(id || defName(pid))}</span></div>`;
       };
+      const wait = `<div class="mb-empty pg-loading">${esc(t("mpick.loading"))}</div>`;
       const draw = () => {
         const box = sh.body.querySelector(".ord-mlist");
-        if (ids == null) { box.innerHTML = `<div class="mb-empty pg-loading">${esc(t("mpick.loading"))}</div>`; return; }
+        if (ids == null) { box.innerHTML = wait; return; }
         const f = q.trim().toLowerCase();
         const hit = (id) => !f || (id || defName(pid)).toLowerCase().includes(f);
         const now = cur.model || "";
         const rest = ids.filter(id => id && id !== now).sort((a, b) => a.localeCompare(b));
         const top = [""].concat(now ? [now] : []).filter(hit);
         const all = rest.filter(hit);
-        box.innerHTML = !top.length && !all.length ? `<div class="mb-empty">${esc(t("mpick.no_match"))}</div>`
+        box.innerHTML = (!top.length && !all.length ? `<div class="mb-empty">${esc(t("mpick.no_match"))}</div>`
           : top.map(row).join("") + (all.length ? `<div class="mb-prov ord-msec"><span>${esc(t("models.sheet_all"))}</span></div>`
-            + all.slice(0, 200).map(row).join("") : "");
+            + all.slice(0, 200).map(row).join("") : ""))
+          + (loading ? wait : "");   // last, so the rows above never jump when the fresh list lands
       };
       draw();
       opened(btn, sh);
-      if (ids == null && ML) ML.models(pid).then(x => { ids = x; if (openPop && openPop.el === pop) draw(); });
+      if (ML) ML.refresh(pid).then(x => {
+        loading = false;
+        // An empty answer does not wipe a list already in hand (the server or the network failed this once).
+        if ((x && x.length) || ids == null) ids = x || [];
+        if (openPop && openPop.el === pop) draw();
+      });
       const inp = sh.body.querySelector(".mb-search");
       inp.oninput = () => { q = inp.value; draw(); };
       sh.body.onclick = (e) => {
@@ -5200,6 +5417,8 @@
          i > 1 && { ic: "arrow-up", label: t("models.move_up"), run: () => save({ order: MO.move(c.order, i, i - 1) }) },
          i >= 0 && i < n - 1 && { ic: "arrow-down", label: t("models.move_down"), run: () => save({ order: MO.move(c.order, i, i + 1) }) }],
         [q("[data-addkey]") && { ic: "key-round", label: t("models.acct_add"), sub: t("models.acct_add_d"), run: () => (isGw(pid) ? advSheet(b, null, pid) : addKeySheet(b, pid)) },
+         q("[data-museadd]") && { ic: "user-plus", label: t("models.pacct_add"), sub: t("models.muse_add_note"), run: () => museAddSheet(b) },
+         pid === "muse" && { ic: "plug-zap", label: t("models.muse_gw_t"), sub: museInfo().base || "", run: () => museGwSheet(b) },
          q("[data-addacc]") && { ic: "user-plus", label: t("models.pacct_add"), sub: t("models.pacct_add_d"), run: () => planSheet(b, pid) },
          // A plan card with one account has no list to rename it from: its name is edited here.
          PLAN_CLI.indexOf(pid) >= 0 && (c.accts[pid] || []).length < 2 && !(pid === "anthropic-cli" && p.auth_mode === "api_key")
@@ -5265,14 +5484,10 @@
       el.querySelector("#cliRecheck").onclick = () => refreshClaudeCard(el, true);
       return;
     }
-    // KHÔNG hỏi được KHÁC hẳn "chưa đăng nhập", và trước bản này hai thứ đó vẽ y như nhau: một
-    // lần hết giờ (hay gặp lúc đổi Main Model, khi trang cùng lúc gọi mấy tiến trình con) là
-    // thẻ bày ra nút Đăng nhập, người dùng tưởng mất tài khoản rồi đi nối lại - trong khi
-    // chẳng có gì mất cả (chủ repo báo 2026-08-13). Chưa biết thì nói là chưa biết.
     const inOrd = !!(act.closest && act.closest(".ord-card"));
     const box = (mode) => {
       act.innerHTML = `<div class="prov-tok" id="cliTok">${claudeTokenBox(d, mode, inOrd)}</div>`;
-      bindClaudeToken(el);
+      bindClaudeToken(el, d, mode);
     };
     // A machine still on an Anthropic API key here (before 22/11/2026): its choice above says what runs.
     if (d.auth_mode === "api_key") {
@@ -5283,10 +5498,18 @@
     }
     if (d.auth_mode === "token" && d.auth_token && d.auth_token.set) {
       st.className = "prov-status" + (d.auth_token.expired ? "" : " on");
-      st.textContent = d.auth_token.expired ? t("models.tok_expired") : t("models.st_connected") + acctNameTag("anthropic-cli");
+      // 2026-12-02 (customer report): while the claude.ai sign-in runs (token as backup) the line names its e-mail and
+      // plan, as the plain sign-in does. It used to show nothing, so a sign-in on another account than the token's
+      // went unseen.
+      st.textContent = d.auth_token.expired ? t("models.tok_expired") : t("models.st_connected")
+        + acctLine("anthropic-cli", d.auth_runs_on === "login" ? [d.email, d.plan] : []);
       box("saved");
       return;
     }
+    // KHÔNG hỏi được KHÁC hẳn "chưa đăng nhập", và trước bản này hai thứ đó vẽ y như nhau: một
+    // lần hết giờ (hay gặp lúc đổi Main Model, khi trang cùng lúc gọi mấy tiến trình con) là
+    // thẻ bày ra nút Đăng nhập, người dùng tưởng mất tài khoản rồi đi nối lại - trong khi
+    // chẳng có gì mất cả (chủ repo báo 2026-08-13). Chưa biết thì nói là chưa biết.
     // KHÔNG hỏi được KHÁC hẳn "chưa đăng nhập", và trước bản này hai thứ đó vẽ y như nhau: một
     // lần hết giờ (hay gặp lúc đổi Main Model, khi trang cùng lúc gọi mấy tiến trình con) là
     // thẻ bày ra nút Đăng nhập, người dùng tưởng mất tài khoản rồi đi nối lại - trong khi
@@ -5302,8 +5525,7 @@
       return;
     }
     if (d.connected) {
-      // Still on the CLI's own sign-in (before 22/11/2026): it keeps running until it runs out; one button moves it
-      // to a long-lived token so it is not signed out midway.
+      // On the CLI's own sign-in with no token behind it: one button adds the token.
       st.className = "prov-status on";
       st.textContent = t("models.st_connected") + acctLine("anthropic-cli", [d.email, d.plan])
         + (d.stale ? " · " + t("models.st_stale") : "");
@@ -5388,23 +5610,27 @@
   }
 
   // ---- Long-lived Claude token (2026-11-22): `claude setup-token` run by TISA BOT, or a token pasted ----
-  // Owner's report: the plan's sign-in "reached its time limit" and every bot and job stopped. A one-year token is
-  // Anthropic's own answer for unattended runs; the card gets one with a link and a code, like Sign in with Claude.
-  // `mode`: "gate" (not connected: the one way in), "saved" (runs on the token), "switch" (still on the old sign-in).
-  // `d`: /claude/status. `inOrd`: the card sits in the usage order, whose own row already has Disconnect.
+  // `mode`: "gate" (not connected), "saved" (a token saved), "switch" (signed in, no token). `d`: /claude/status.
+  // `inOrd`: the card sits in the usage order, whose own row already has Disconnect.
   function claudeTokenBox(d, mode, inOrd) {
     const tk = d.auth_token || {};
     const auto = d.auth_token_auto !== false;
-    const help = infoBody(`${esc(t(mode === "switch" ? "models.tok_switch_info" : "models.tok_info"))}
+    // 2026-11-28: full sign-in first, the token as its backup (server: claude_auth.login_then_token)
+    const first = d.auth_login_first === true;
+    // 2026-11-30: where `setup-token` cannot run from here (Windows), Connect Claude is the full sign-in and the token
+    // is made in a terminal on this machine, then pasted.
+    const help = infoBody(`${esc(t(!auto ? (mode === "gate" ? "models.tok_info_manual" : "models.tok_info_manual_on")
+      : mode === "switch" ? (first ? "models.tok_backup_info" : "models.tok_switch_info")
+      : first && mode === "gate" ? "models.tok_first_info" : "models.tok_info"))}
       <div class="prov-cmd"><code>claude setup-token</code></div>
       <div>${esc(t("models.tok_info_plan"))}</div>`);
-    const paste = `<div class="prov-action prov-code" id="cliTokPaste"${auto ? " hidden" : ""}>
-        <input class="js-input" id="cliTokIn" type="password" placeholder="${esc(t("models.tok_ph"))}"
+    const paste = `<div class="prov-action prov-code" id="cliTokPaste" hidden>
+        <input class="js-input" id="cliTokIn" ${SECRET_ATTRS} placeholder="${esc(t("models.tok_ph"))}"
           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
         <button class="gcard-btn ghost" type="button" data-tok-save="1">${esc(t("models.tok_save"))}</button>
       </div>`;
     const disc = inOrd ? "" : `<button class="gcard-btn ghost danger" type="button" id="cliLogout">${esc(t("models.disconnect"))}</button>`;
-    const pasteBtn = auto ? `<button class="gcard-btn ghost" type="button" data-tok-paste="1">${esc(t("models.tok_paste"))}</button>` : "";
+    const pasteBtn = `<button class="gcard-btn ghost" type="button" data-tok-paste="1">${esc(t("models.tok_paste"))}</button>`;
     if (mode === "saved") {
       // Anthropic ends each token after a year and only a new sign-in makes another, so the card shows the date (owner
       // 22/11/2026: "since it is the rule, keep showing the date"), turns amber in the last two weeks, and the bell
@@ -5413,10 +5639,22 @@
       const warn = !!tk.expires_at && (tk.expired || (tk.days_left || 0) <= 14);
       const when = !tk.expires_at ? "" : tk.expired ? t("models.tok_expired")
         : t("models.tok_until", { ngay: day, n: Math.max(0, tk.days_left || 0) });
+      // 2026-11-26: only the full sign-in carries claude.ai connectors; with one it runs, the token is its backup.
+      const conn = d.auth_connectors === true;
+      const connRow = d.auth_connectors === undefined ? "" : `<div class="prov-tok-row${conn ? "" : " warn"}">${ic(conn ? "plug" : "unplug")}
+          <span>${esc(t(conn ? "models.conn_on" : "models.conn_off"))}</span></div>`;
+      // Which claude.ai account the turns run on, and a way to change it: a new token only replaces the backup, the
+      // sign-in keeps running (customer report 2026-12-02, Pro sign-in in front of a Max token).
+      const who = conn ? [d.email, d.plan].filter(Boolean).join(" · ") : "";
+      const whoRow = who ? `<div class="prov-tok-row">${ic("user")}<span>${esc(t("models.conn_who", { who }))}</span></div>` : "";
       return `<div class="prov-tok-row${warn ? " warn" : ""}">${ic(warn ? "triangle-alert" : "key-round")}
           <span>${esc(t("models.tok_saved", { tail: tk.tail || "" }))}${when ? " · " + esc(when) : ""}</span>${infoBtn()}</div>
+        ${connRow}
+        ${whoRow}
         ${help}
         <div class="prov-action">
+          ${conn || d.auth_connectors === undefined ? "" : `<button class="gcard-btn" type="button" data-conn-login="1">${esc(t("models.conn_btn"))}</button>`}
+          ${conn ? `<button class="gcard-btn ghost" type="button" data-conn-switch="1">${esc(t("models.conn_switch"))}</button>` : ""}
           ${auto ? `<button class="gcard-btn${warn ? "" : " ghost"}" type="button" data-tok-get="1">${esc(t("models.tok_new"))}</button>` : ""}
           ${pasteBtn}${disc}
         </div>
@@ -5424,16 +5662,21 @@
         <div id="cliTokMsg" class="prov-msg"></div>`;
     }
     if (mode === "switch") {
-      return `<div class="prov-action">
-          ${auto ? `<button class="gcard-btn ghost" type="button" data-tok-get="1">${esc(t("models.tok_switch"))}</button>` : pasteBtn}
-          ${infoBtn()}${disc}
+      // first: signed in, no token behind it (Later on step 2): amber row, one button for the token
+      return `${first ? `<div class="prov-tok-row warn">${ic("triangle-alert")}<span>${esc(t("models.tok_backup_off"))}</span>${infoBtn()}</div>` : ""}
+        <div class="prov-action">
+          ${auto ? `<button class="gcard-btn${first ? "" : " ghost"}" type="button" data-tok-get="1">${esc(t(first ? "models.tok_backup_btn" : "models.tok_switch"))}</button>` : pasteBtn}
+          ${first ? pasteBtn : infoBtn()}${disc}
         </div>
         ${help}
         ${paste}
         <div id="cliTokMsg" class="prov-msg"></div>`;
     }
-    return `<div class="prov-action">
-        ${acctNameField("anthropic-cli")}${auto ? `<button class="gcard-btn" type="button" data-tok-get="1">${esc(t("models.tok_connect"))}</button>` : ""}
+    // A Claude Code too old to sign in (claude_update.MIN_SIGNIN): Connect Claude updates it first, the row says so.
+    const oldRow = d.cli_outdated ? `<div class="prov-tok-row warn">${ic("triangle-alert")}
+        <span>${esc(t("models.cc_old", { v: d.cli_version || "?" }))}</span></div>` : "";
+    return `${oldRow}<div class="prov-action">
+        ${acctNameField("anthropic-cli")}<button class="gcard-btn" type="button" data-tok-get="1">${esc(t("models.tok_connect"))}</button>
         ${pasteBtn}
         <button class="gcard-btn ghost" type="button" id="cliRecheck">${esc(t("models.recheck"))}</button>${infoBtn()}
       </div>
@@ -5442,7 +5685,7 @@
       <div id="cliTokMsg" class="prov-msg">${d.error ? Icons.warn(d.error) : ""}</div>`;
   }
 
-  function bindClaudeToken(el) {
+  function bindClaudeToken(el, d, mode) {
     const box = el.querySelector("#cliTok");
     if (!box) return;
     const msg = () => box.querySelector("#cliTokMsg");
@@ -5485,20 +5728,80 @@
       const name = takeAcctName(el, "anthropic-cli");
       if (name === null) return;
       try { await savePlanName("anthropic-cli", name); } catch (e) {}
-      startClaudeToken(el, box);
+      // Linux: full sign-in, then the token. A Mac: the token. No pseudo-terminal (Windows): the full sign-in alone,
+      // the one way in that runs there (`setup-token` needs a terminal; owner's report 2026-11-30).
+      const auto = d.auth_token_auto !== false;
+      const flow = mode === "gate" && d.auth_login_first === true ? "first" : auto ? "token" : "signin";
+      startClaudeToken(el, box, flow, d.cli_outdated ? (d.cli_version || "?") : "");
     };
+    const connBtn = box.querySelector("[data-conn-login]");
+    if (connBtn) connBtn.onclick = () => startClaudeToken(el, box, "login");
+    const swBtn = box.querySelector("[data-conn-switch]");
+    if (swBtn) swBtn.onclick = () => startClaudeToken(el, box, "relogin");
   }
 
-  async function startClaudeToken(el, box) {
-    const m0 = box.querySelector("#cliTokMsg");
-    if (m0) m0.textContent = t("models.getting_link");
+  // `flow`: "token" runs `claude setup-token` (one-year token); "login" `claude auth login` (claude.ai connectors).
+  const CLAUDE_FLOWS = {
+    token: { start: "/claude/token/start", poll: "/claude/token/poll", code: "/claude/token/code", s1: "models.tok_s1",
+             done: (d) => !!(d && d.token) },
+    login: { start: "/claude/login-start", poll: "/claude/login-poll", code: "/claude/login-code", s1: "models.conn_s1",
+             done: (d) => !!(d && d.connected) },
+  };
+  // 2026-11-28 (owner): Connect Claude = full sign-in, then the token (claude.ai already signed in: one Authorize)
+  CLAUDE_FLOWS.first = { ...CLAUDE_FLOWS.login, s1: "models.conn_s1_first", step: "models.tok_step1", next: "backup" };
+  CLAUDE_FLOWS.backup = { ...CLAUDE_FLOWS.token, s1: "models.tok_s1_backup", step: "models.tok_step2", later: true };
+  // 2026-11-30: no pseudo-terminal (Windows): Connect Claude is the full sign-in alone
+  CLAUDE_FLOWS.signin = { ...CLAUDE_FLOWS.login, s1: "models.conn_s1_first" };
+  // 2026-12-02: a new claude.ai sign-in on another account replaces the one the turns run on
+  CLAUDE_FLOWS.relogin = { ...CLAUDE_FLOWS.login, s1: "models.conn_s1_switch" };
+
+  // `oldVer`: the installed Claude Code is too old to sign in; the server updates it before the link (1-2 minutes).
+  async function startClaudeToken(el, box, flow, oldVer) {
+    const F = CLAUDE_FLOWS[flow] || CLAUDE_FLOWS.token;
+    const m0 = box.querySelector("#cliTokMsg") || box.querySelector("#cliTokMsg2");
+    if (m0) m0.textContent = oldVer ? t("models.cc_upd_first", { v: oldVer }) : t("models.getting_link");
+    // Step 1 of Connect Claude (the full sign-in) did not go through: the token alone still runs Claude Code, without
+    // the claude.ai connectors, so it is one button away instead of a dead end (owner's report 2026-11-30).
+    let halt = null;   // the running sign-in's poll, stopped when the owner moves to the token
+    const skipTo = (m) => {
+      if (!m || flow !== "first") return;
+      m.insertAdjacentHTML("beforeend", `<div class="prov-action"><button class="gcard-btn ghost" type="button" data-tok-skip="1">${esc(t("models.tok_skip"))}</button></div>`);
+      const b = m.querySelector("[data-tok-skip]");
+      if (b) b.onclick = () => { if (halt) halt(); startClaudeToken(el, box, "token"); };
+    };
+    // An old Claude Code is updated in the background before the sign-in (`updating`): ask again every few seconds, so
+    // no request waits minutes (a tunnel cuts it at about 100 s).
     let r;
-    try { r = await (await fetch("/claude/token/start", { method: "POST" })).json(); }
-    catch (e) { if (m0) m0.textContent = t("common.net_err"); return; }
-    if (!r || !r.ok) { if (m0) m0.innerHTML = Icons.warn((r && r.error) || t("models.cant_start")); return; }
+    const tUpd = Date.now();
+    for (;;) {
+      try { r = await (await fetch(F.start, { method: "POST" })).json(); }
+      catch (e) { if (m0) m0.textContent = t("common.net_err"); return; }
+      if (!(r && r.updating) || !el.isConnected || Date.now() - tUpd > 8 * 60 * 1000) break;
+      if (m0) m0.textContent = t("models.cc_upd_first", { v: r.version || oldVer || "?" });
+      await new Promise((res) => setTimeout(res, 4000));
+    }
+    if (!r || !r.ok) {
+      const err = (r && r.error) || t("models.cant_start");
+      if (m0 && F.later) {
+        // Step 2 (the backup token) after a full sign-in that DID go through: say step 1 is done, offer a retry and
+        // Later, which draws the card connected. It used to show only the error under step 1's own form, with the card
+        // still reading "Not signed in", and the owner took the whole sign-in for failed (customer report 2026-12-02).
+        m0.innerHTML = Icons.warn(t("models.tok_backup_fail", { err }))
+          + `<div class="prov-action"><button class="gcard-btn" type="button" data-tok-retry="1">${esc(t("models.tok_again"))}</button>`
+          + `<button class="gcard-btn ghost" type="button" data-tok-done="1">${esc(t("models.tok_later"))}</button></div>`;
+        const again = m0.querySelector("[data-tok-retry]"), done = m0.querySelector("[data-tok-done]");
+        if (again) again.onclick = () => startClaudeToken(el, box, flow);
+        if (done) done.onclick = () => renderModelsCloudTab(el);
+        return;
+      }
+      if (m0) { m0.innerHTML = Icons.warn(err); skipTo(m0); }
+      return;
+    }
     box.innerHTML = `
       <div class="prov-note" style="line-height:1.7">
-        <b>1)</b> ${esc(t("models.tok_s1"))}<br>
+        ${r.cli_updated ? `<div class="prov-tok-row">${ic("circle-check")}<span>${esc(t("models.cc_upd_signin", { truoc: r.cli_updated.from || "?", sau: r.cli_updated.to || "" }))}</span></div>` : ""}
+        ${F.step ? `<b>${esc(t(F.step))}</b><br>` : ""}
+        <b>1)</b> ${esc(t(F.s1))}<br>
         <a href="${esc(safeHref(r.url))}" target="_blank" rel="noopener" style="color:var(--link-ink);word-break:break-all">${esc(r.url || t("models.no_link"))}</a><br>
         <b>2)</b> ${esc(t("models.cli_s2"))}
         <div class="gcard-meta">${esc(t("models.cli_s2_nocode"))}</div>
@@ -5506,6 +5809,7 @@
           <input class="js-input" id="cliTokCode" placeholder="${esc(t("models.code_ph"))}"
             autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
           <button class="gcard-btn" type="button" id="cliTokCodeBtn">${esc(t("models.code_send"))}</button>
+          ${F.later ? `<button class="gcard-btn ghost" type="button" id="cliTokLater">${esc(t("models.tok_later"))}</button>` : ""}
         </div>
         <span id="cliTokMsg2" class="gcard-meta"></span>
       </div>`;
@@ -5513,22 +5817,24 @@
     const ci = box.querySelector("#cliTokCode"), cb = box.querySelector("#cliTokCodeBtn");
     let stopped = false, busy = false, timer = 0;
     const t0 = Date.now();
+    const finish = () => { if (F.next) startClaudeToken(el, box, F.next); else renderModelsCloudTab(el); };
     // On a machine with a browser the command finishes by itself after the sign-in (the page shows no code, owner
     // report 02/11/2026), so the card asks the command itself, and asks again the moment the owner comes back here.
     const stop = () => {
       stopped = true; clearTimeout(timer);
       window.removeEventListener("focus", now); document.removeEventListener("visibilitychange", now);
     };
+    halt = stop;
     const poll = async () => {
       if (stopped || busy) return;
       clearTimeout(timer);
       if (!el.isConnected || Date.now() - t0 > 15 * 60 * 1000) { stop(); return; }
       busy = true;
-      let d = null; try { d = await (await fetch("/claude/token/poll")).json(); } catch (e) {}
+      let d = null; try { d = await (await fetch(F.poll)).json(); } catch (e) {}
       busy = false;
       if (stopped) return;
-      if (d && d.token) { stop(); renderModelsCloudTab(el); return; }
-      if (d && d.ended) { stop(); if (m2) m2.innerHTML = Icons.warn(d.error || t("models.login_incomplete")); return; }
+      if (F.done(d)) { stop(); finish(); return; }
+      if (d && d.ended) { stop(); if (m2) { m2.innerHTML = Icons.warn(d.error || t("models.login_incomplete")); skipTo(m2); } return; }
       timer = setTimeout(poll, 2500);
     };
     const now = () => { if (!document.hidden) poll(); };
@@ -5537,6 +5843,8 @@
     timer = setTimeout(poll, 2500);
     const link = box.querySelector("a[href]");
     if (link && ci) link.addEventListener("click", () => setTimeout(() => ci.focus(), 300));
+    const later = box.querySelector("#cliTokLater");
+    if (later) later.onclick = () => { stop(); renderModelsCloudTab(el); };
     if (ci && cb) ci.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cb.click(); } });
     if (cb) cb.onclick = async () => {
       const code = ((ci && ci.value) || "").replace(/\s+/g, "");
@@ -5546,16 +5854,17 @@
       cb.disabled = true;
       const fd = new FormData(); fd.append("code", code);
       let rr;
-      try { rr = await (await fetch("/claude/token/code", { method: "POST", body: fd })).json(); }
+      try { rr = await (await fetch(F.code, { method: "POST", body: fd })).json(); }
       catch (e) { cb.disabled = false; if (m2) m2.textContent = t("common.net_err"); return; }
       cb.disabled = false;
-      if (rr && rr.ok) { stop(); renderModelsCloudTab(el); return; }
+      if (rr && rr.ok) { stop(); finish(); return; }
       // After a refused code Claude wants a fresh sign-in, so the way on is a new link, right under the reason.
       if (m2) {
         m2.innerHTML = Icons.warn((rr && rr.error) || t("models.code_wrong"))
           + `<div class="prov-action"><button class="gcard-btn ghost" type="button" data-tok-again="1">${esc(t("models.tok_again"))}</button></div>`;
         const again = m2.querySelector("[data-tok-again]");
-        if (again) again.onclick = () => { stop(); startClaudeToken(el, box); };
+        if (again) again.onclick = () => { stop(); startClaudeToken(el, box, flow); };
+        skipTo(m2);
       }
     };
   }
@@ -5754,6 +6063,7 @@
   // chỉ cần biết địa chỉ cửa hàng). Nhãn phải nói đúng chuyện đó, đừng để user đi tìm key.
   const AUTH_BADGE = { apikey: "cs.cn_auth_apikey", qr: "cs.cn_auth_qr", oauth: "cs.cn_auth_oauth", none: "cs.cn_auth_none" };
   let _connPoll = null;
+  let _qrCancel = null;
 
   function closeConnModal() {
     const m = document.getElementById("connectModal");
@@ -5761,6 +6071,8 @@
     // của lượt trước là hộp sau vừa mở đã tự đóng vì cú bấm còn đang nổi bọt lên.
     if (m) { m.classList.remove("open"); m.onclick = null; }
     if (_connPoll) { clearInterval(_connPoll); _connPoll = null; }
+    // A QR sign-in still waiting when the box closes is stopped, so its helper process does not wait out the timeout.
+    if (_qrCancel) { const stop = _qrCancel; _qrCancel = null; try { stop(); } catch (e) {} }
   }
   // `pkm=true`: dùng vỏ hộp thoại MỘT CỘT đã dựng sẵn cho trang Kho (xem khối .pkm trong
   // console.css). `.mp-box` mặc định là lưới hai cột của bộ chọn model; nhồi một màn hình đọc
@@ -5816,13 +6128,7 @@
       + (c.is_default ? ' <span class="cstar">' + ic("star", { cls: "ic-fill" }) + '</span>' : "") + " " + permChip(c.perm) + '</button>';
   }
 
-  // ── Sức khoẻ kết nối (khối A): tô chấm màu chip theo /connect/health + nút Kết nối lại ──
-  // `checked_at` là giây kiểu Unix (`connect_health.py` dùng `time.time()`).
-  //
-  // Hàm này thay `zlAgo` - một cái tên còn sót lại từ module Zalo đã gỡ, KHÔNG hề được định
-  // nghĩa ở đâu. Nó ném ReferenceError ngay giữa vòng tô chấm, mà `forEach` thì không bắt lỗi,
-  // nên mọi kết nối SAU cái đầu tiên có `checked_at` đều không được tô - và vòng làm mới 60
-  // giây lại ném thêm một lần nữa. Hỏng lặng lẽ: chấm cứ xám, không ai biết vì sao.
+  // ── Connection health: chip dots from /connect/health + Reconnect button. `checked_at` is Unix seconds. ──
   function _lucNao(ts) {
     const s = Math.max(0, Math.floor(Date.now() / 1000 - Number(ts || 0)));
     if (s < 60) return window.t("noti.ago_now");
@@ -5843,7 +6149,8 @@
       const rec = h[chip.dataset.conn];
       dot.classList.remove("hok", "herr", "hunk");
       if (!rec) { dot.classList.add("hunk"); chip.title = window.t("cs.cn_h_unchecked"); return; }
-      const when = rec.checked_at ? " · " + window.t("cs.cn_h_checked") + " " + _lucNao(rec.checked_at) : "";
+      let when = rec.checked_at ? " · " + window.t("cs.cn_h_checked") + " " + _lucNao(rec.checked_at) : "";
+      if (rec.expiry_note) when += " · " + rec.expiry_note;   // a sign-in TISA BOT cannot renew (#1926, oauth_expiry.py)
       if (rec.ok) {
         dot.classList.add("hok");
         chip.title = window.t("cs.cn_h_ok", { so: rec.tools || 0 }) + when;
@@ -5860,15 +6167,40 @@
     el.querySelectorAll(".conn-fix").forEach(b => b.remove());
     (conns || []).forEach(c => {
       const rec = h[c.id];
-      if (!rec || rec.ok || rec.kind !== "auth" || !c.enabled) return;
+      // A link connection the owner added and that answers 401 gets Sign in, also while it is off: chat leaves it off
+      // until the first sign-in (tisa_add_mcp), and an expired chat link must not strand it there.
+      const own = (c.connector_id || "custom") === "custom" && !!c.url && rec && !rec.ok && rec.kind === "auth";
+      if (!rec || !(c.enabled || own) || !((!rec.ok && rec.kind === "auth") || rec.expires_soon)) return;
       const chip = el.querySelector('.conn-chip[data-conn="' + c.id + '"]');
       if (!chip) return;
       const fix = document.createElement("button");
       fix.className = "conn-chip conn-fix";
-      fix.innerHTML = ic("repeat") + " " + esc(window.t("cs.cn_reconnect")) + " " + esc(c.label || "");
-      fix.onclick = () => reconnectAccount(el, c, byId[c.connector_id]);
+      fix.innerHTML = own ? ic("log-in") + " " + esc(window.t("cs.cn_sign_in")) + " " + esc(c.label || "")
+        : ic("repeat") + " " + esc(window.t("cs.cn_reconnect")) + " " + esc(c.label || "");
+      fix.onclick = () => own ? signInOwn(el, c) : reconnectAccount(el, c, byId[c.connector_id]);
       chip.after(fix);
     });
+  }
+
+  // Sign in on a link connection the owner added (card button): browser sign-in when the server offers MCP OAuth, its
+  // edit form (where an API key goes) when it does not. The tab opens inside the click, before any await.
+  async function signInOwn(el, c) {
+    const w = window.open("", "_blank");
+    let r = null;
+    try {
+      if (c.auth !== "oauth") {
+        const u = await postJson("/mcp/update", { id: c.id, auth: "oauth" });
+        if (!u || u.ok === false) throw new Error((u && u.error) || window.t("cs.cn_error_low"));
+      }
+      r = await postJson("/connect/oauth/start", { id: c.id, enable: true });
+    } catch (e) { r = null; }
+    if (r && r.ok && r.url) {
+      if (w) w.location = r.url; else window.open(r.url, "_blank");
+      window.addEventListener("focus", () => renderConnect(el), { once: true });
+      return;
+    }
+    if (w) w.close();
+    openMcpForm(el, Object.assign({}, c, { auth: (r && r.auth) || "header" }));
   }
 
   // Kết nối lại GIỮ NGUYÊN connection (id, label, quyền, deny) - không xoá tạo lại.
@@ -5900,7 +6232,7 @@
     const rows = flds.map(f =>
       '<label class="mcp-lb">' + esc(f.label || f.key)
       + '<input class="js-input" data-rk="' + esc(f.key) + '" placeholder="' + esc(window.t("cs.cn_keep_old_ph")) + '"'
-      + ((/secret|password|token|key/i.test(f.key)) ? ' type="password"' : "") + '></label>').join("");
+      + ((/secret|password|token|key/i.test(f.key)) ? " " + SECRET_ATTRS : "") + '></label>').join("");
     const m = connModal(mHead(esc(window.t("cs.cn_rekey_head")) + " " + esc(c.label || ""))
       + '<div class="conn-form">' + (con ? reuseHtml(reuseDonors(con, otherAccounts(ctx, c)), con) : "")
       + '<div class="mp-note">' + esc(window.t("cs.cn_rekey_note")) + '</div>'
@@ -5930,7 +6262,7 @@
     const rows = flds.map(f =>
       '<label class="mcp-lb">' + esc(f.label || f.key)
       + '<input class="js-input" data-f="' + esc(f.key) + '" placeholder="' + esc(window.t("cs.cn_keep_old_ph")) + '"'
-      + (f.key === "client_secret" ? ' type="password"' : "") + '></label>').join("");
+      + (f.key === "client_secret" ? " " + SECRET_ATTRS : "") + '></label>').join("");
     const m = connModal(mHead(esc(window.t("cs.cn_rekey_head")) + " " + esc(c.label || ""))
       + '<div class="conn-form">' + reuseHtml(reuseDonors(con, otherAccounts(ctx, c)), con)
       + '<div class="mp-note">' + esc(window.t("cs.cn_rekey_note")) + '</div>'
@@ -5977,10 +6309,9 @@
     return i && typeof i.catLabel === "function" ? i.catLabel(x) : (x || "");
   }
 
-  // ── Nhóm connector (khối B): mọi dịch vụ Google gom về MỘT card, bấm vào chọn dịch vụ ──
+  // ── Nhóm connector (khối B): một card mở bảng chọn dịch vụ. Google không còn gom ở đây (chủ, 27/11/2026): một
+  //    thẻ Google Workspace chính chủ bấm là nối, các dịch vụ Google khác đứng riêng như mọi thẻ khác. ──
   const GROUP_META = {
-    google: { name: "Google", icon: '<span class="gico">G</span>', category: "Văn phòng",
-              desc_key: "cs.cn_g_google" },
     // Built in since 2026-11-05 (owner: a default connection next to GitHub): two ways in, token or web sign-in.
     // No category here: the card takes its members' category from the catalog, so the filter chip matches it.
     cloudflare: { name: "Cloudflare", icon: iconInner({ icon: "/static/logos/cloudflare.jpg" }), desc_key: "cs.cn_g_cloudflare" },
@@ -6159,32 +6490,48 @@
     return window.TISAPacks.caiGoiKho(pack, { batSan: true, sauKhiCai: () => renderConnect(el) });
   }
 
+  // QR sign-in. Zalo keeps its own endpoints. A connector that declares its own sign-in command (`qr_login`, 0.680.0,
+  // e.g. the WhatsApp Store pack) goes through /connect/qr/*: its `warnings` sit behind (i) next to the short risk
+  // line, and the QR button stays off until the owner ticks that they read them.
   function openQrFlow(el, con, isFirst) {
-    const risk = con.risk ? '<div class="conn-risk">' + WARN_ICON + ' ' + esc(con.risk) + '</div>' : "";
+    const generic = !!con.qr_login;
+    const base = generic ? "/connect/qr" : "/connect/zalo";
+    const warns = generic && Array.isArray(con.warnings) ? con.warnings.filter(Boolean) : [];
+    const warnList = warns.length ? '<ol class="conn-warn-list">' + warns.map(w => "<li>" + esc(w) + "</li>").join("") + "</ol>" : "";
+    const warnInfo = warnList && window.TISAInfo ? window.TISAInfo.pair(warnList, window.t("cs.cn_qr_warnings")) : warnList;
+    const risk = (con.risk || warnInfo)
+      ? '<div class="conn-risk">' + WARN_ICON + " " + esc(con.risk || "") + (warnInfo ? " " + warnInfo : "") + "</div>" : "";
     const guide = con.guide
       ? '<div class="conn-guide">' + esc(con.guide)
         + (con.guide_url ? ' <a href="' + esc(safeHref(con.guide_url))
           + '" target="_blank" rel="noopener">' + esc(window.t("cs.cn_guide_full")) + ' ↗</a>' : "")
         + '</div>'
       : "";
+    const ack = warns.length
+      ? '<label class="conn-ack"><input type="checkbox" id="qAck"> ' + esc(window.t("cs.cn_qr_ack")) + "</label>" : "";
     const m = connModal(mHead(esc(window.t("cs.cn_connect_head")) + " " + esc((con.name || "").toUpperCase()))
       + '<div class="conn-form">' + risk + guide
       + '<label class="mcp-lb">' + esc(window.t("cs.cn_label_short")) + '<input class="js-input" id="qLabel"></label>'
-      + '<button class="mp-btn primary" id="qGo">' + esc(window.t(con.risk ? "cs.cn_qr_risk" : "cs.cn_qr_show")) + '</button>'
+      + ack
+      + '<button class="mp-btn primary" id="qGo"' + (warns.length ? " disabled" : "") + '>' + esc(window.t(con.risk ? "cs.cn_qr_risk" : "cs.cn_qr_show")) + '</button>'
       + '<div id="qrZone"></div></div>'
       + '<div class="mp-foot"><span class="mp-note" id="qErr"></span><button class="mp-btn" data-act="close">' + esc(window.t("common.close")) + '</button></div>');
+    const ackBox = m.querySelector("#qAck");
+    if (ackBox) ackBox.onchange = () => { m.querySelector("#qGo").disabled = !ackBox.checked; };
     m.querySelector("#qGo").onclick = async () => {
       const err = m.querySelector("#qErr");
       err.textContent = "";
-      const r = await postJson("/connect/zalo/start", { label: m.querySelector("#qLabel").value.trim() });
+      const label = m.querySelector("#qLabel").value.trim();
+      const r = await postJson(base + "/start", generic ? { connector_id: con.id, label } : { label });
       if (!r.ok) { err.textContent = r.error || window.t("app.err_cap"); return; }
+      if (generic) _qrCancel = () => postJson(base + "/cancel", { sid: r.sid });
       m.querySelector("#qGo").style.display = "none";
       const zone = m.querySelector("#qrZone");
       zone.innerHTML = '<div class="mp-note" style="margin-top:8px">' + esc(window.t("cs.cn_qr_booting")) + '</div>';
       let hong = 0;   // số lần liền không hỏi được máy chủ: quá 30 giây thì báo lỗi thay vì chờ mãi
       _connPoll = setInterval(async () => {
         let st;
-        try { st = await (await fetch("/connect/zalo/status?sid=" + encodeURIComponent(r.sid))).json(); } catch (e) {
+        try { st = await (await fetch(base + "/status?sid=" + encodeURIComponent(r.sid))).json(); } catch (e) {
           if (++hong < 20) return;
           clearInterval(_connPoll); _connPoll = null;
           zone.innerHTML = "";
@@ -6198,11 +6545,14 @@
           zone.innerHTML = '<div class="mp-note" style="margin-top:8px">' + esc(st.buoc)
             + (st.cho ? " (" + esc(String(st.cho)) + "s)" : "") + '</div>';
         } else if (st.state === "qr" && st.qr) {
-          zone.innerHTML = '<img class="qr-img" src="' + st.qr + '"><div class="mp-note">' + esc(window.t("cs.cn_qr_howto")) + '</div>';
+          zone.innerHTML = '<img class="qr-img" src="' + esc(st.qr) + '"><div class="mp-note">'
+            + esc(window.t(generic ? "cs.cn_qr_howto_app" : "cs.cn_qr_howto")) + '</div>';
+        } else if (st.state === "scanned") {
+          zone.innerHTML = '<div class="mp-note" style="margin-top:8px">' + esc(window.t("cs.cn_qr_scanned")) + '</div>';
         } else if (st.state === "done") {
-          clearInterval(_connPoll); _connPoll = null;
-          zone.innerHTML = '<div class="conn-ok">' + CHECK_ICON + ' ' + esc(window.t("cs.cn_signed_in")) + ' <b>' + esc(st.label || "Zalo") + '</b>'
-            + (isFirst ? '<div class="conn-hint">' + esc(window.t("cs.cn_hint_zalo")) + '</div>' : "") + '</div>';
+          clearInterval(_connPoll); _connPoll = null; _qrCancel = null;
+          zone.innerHTML = '<div class="conn-ok">' + CHECK_ICON + ' ' + esc(window.t("cs.cn_signed_in")) + ' <b>' + esc(st.label || con.name || "") + '</b>'
+            + (isFirst ? '<div class="conn-hint">' + esc(generic ? window.t("cs.cn_hint_qr", { name: con.name || "" }) : window.t("cs.cn_hint_zalo")) + '</div>' : "") + '</div>';
           setTimeout(() => {
             closeConnModal(); renderConnect(el);
             // 0.73.0: the extra tools of this service (Zalo: send images, tag people, read group images)
@@ -6211,7 +6561,7 @@
             moiGoiDiKem(el, con.companion_pack);
           }, 1800);
         } else if (st.state === "error") {
-          clearInterval(_connPoll); _connPoll = null;
+          clearInterval(_connPoll); _connPoll = null; _qrCancel = null;
           zone.innerHTML = "";
           err.textContent = st.error || window.t("cs.cn_signin_err");
           m.querySelector("#qGo").style.display = "";
@@ -6448,8 +6798,11 @@
   }
 
   function openAccountMenu(el, c, con, ctx) {
+    // A custom API connection (catalog `internal` http_api) shows its API map first: api-map-menu.js, loaded with
+    // this page's lazy group "packs".
+    const apiMap = window.TISAApiMap ? window.TISAApiMap.html(con) : "";
     const m = connModal(mHead(esc(c.label || window.t("cs.cn_account_fallback")))
-      + '<div class="conn-menu">'
+      + '<div class="conn-menu">' + apiMap
       + ((c.connector_id || "custom") === "custom"
           ? '<button class="conn-menu-btn" data-m="edit">' + ic("settings") + ' ' + esc(window.t("cs.mf_menu_edit")) + '</button>' : "")
       + '<button class="conn-menu-btn" data-m="test">' + ic("rotate-cw") + ' ' + esc(window.t("cs.cn_menu_test")) + '</button>'
@@ -6503,6 +6856,8 @@
         closeConnModal(); openPurgeModal(el, c, con);
       }
     });
+    // After the loop above, so the refresh button gets its own handler instead of the generic one.
+    if (apiMap) window.TISAApiMap.wire(m, c, { postJson, esc, ic, WARN_ICON });
   }
 
   function _dungLuong(b) {
@@ -6704,10 +7059,13 @@
     el.innerHTML = `<div class="pg-loading pg-page">${esc(t("common.loading"))}</div>`;
     let d;
     try { d = await (await fetch("/connect/catalog")).json(); } catch (e) { el.innerHTML = placeholder("mcp", window.t("cs.cn_load_err")); return; }
-    const cat = d.catalog || [];
     const conns = d.connections || [];
     const byId = {};
-    cat.forEach(c => byId[c.id] = c);
+    (d.catalog || []).forEach(c => byId[c.id] = c);
+    // A card another card replaces is offered only to someone who already has a connection of it (2026-11-27: the
+    // community Google Workspace card and the single Gmail / Calendar cards gave way to Google's official one).
+    // `byId` keeps every card, so existing connections still render with their own name and settings.
+    const cat = (d.catalog || []).filter(c => !c.replaced_by || conns.some(x => x.connector_id === c.id));
     byId.custom = { id: "custom", name: window.t("cs.cn_custom_name"), icon: "star", category: "Khác",
                     description: window.t("cs.cn_custom_desc"), auth_type: "apikey" };
     const st = await freshSettings();
@@ -6717,7 +7075,7 @@
     // native, bốn provider API đi qua vòng gọi tool + hub trong _api_stream_mcp. Gemini từng
     // thiếu trong danh sách này nên khách chạy Gemini bị banner vàng "chưa hỗ trợ gọi công cụ"
     // dù bên dưới đã chạy MCP ngon - nhánh vàng giờ chỉ còn để chặn provider lạ.
-    const MCP_PROVIDERS = ["anthropic-cli", "openrouter", "openai", "anthropic-api", "gemini", "groq", "deepseek", "ollama", "ollama-local", "openai-compat", "anthropic-compat"];
+    const MCP_PROVIDERS = ["anthropic-cli", "openrouter", "openai", "anthropic-api", "gemini", "groq", "deepseek", "ollama", "ollama-local", "openai-compat", "anthropic-compat", "muse"];
     const mainLabel = (provs.find(p => p.id === main.provider) || {}).label || main.provider || "-";
     let warn = "";
     // Only a problem is worth a banner here. The green "your engine uses the Connections store"
@@ -6803,6 +7161,9 @@
       // Connected Facebook Pages (messenger-connect.js), one card in this same list, drawn only once a Page is
       // connected. 0.332.0: it used to be a section of its own further down, with the form open in the page.
       + '<div class="prov-list" id="mcpMessenger"></div>'
+      // The TISA BOT Gate card (gate-brain.js, #1726): the brain the Gate uses when ChatGPT or Claude names none. Drawn
+      // only while the TISA BOT Gate package is installed.
+      + '<div class="prov-list" id="mcpGate"></div>'
       + '<div class="mp-empty" id="connNone" hidden>' + esc(window.t("cs.cn_conn_search_none")) + '</div></div>'
       // Lối đi tiếp, đặt ngay dưới danh sách. Không có nó thì tab này là ngõ cụt với
       // người chưa đấu gì: họ nhìn một ô trống mà không biết bước kế tiếp ở đâu.
@@ -6851,6 +7212,7 @@
     window.TISAConnModal = { open: connModal, head: mHead, close: closeConnModal };
     if (window.TISAMessenger) window.TISAMessenger.mount(document.getElementById("mcpMessenger"));
     if (window.TISAGithubRepos) window.TISAGithubRepos.mount(document.getElementById("mcpGithub"));
+    if (window.TISAGateBrain) window.TISAGateBrain.mount(document.getElementById("mcpGate"));
     el.querySelectorAll("#catGrid [data-msc-open]").forEach(b => b.onclick = () => {
       if (window.TISAMessenger && window.TISAMessenger.openForm) window.TISAMessenger.openForm(null);
     });
@@ -6954,6 +7316,13 @@
         msg.style.display = okM ? "" : "none";
         if (okM && q && msg.textContent.trim()) hits++;
       }
+      // The TISA BOT Gate card follows the same rule.
+      const gate = document.getElementById("mcpGate");
+      if (gate) {
+        const okG = !q || gate.textContent.toLowerCase().includes(q);
+        gate.style.display = okG ? "" : "none";
+        if (okG && q && gate.textContent.trim()) hits++;
+      }
       const tab = document.getElementById("mcpTabDaNoi");
       if (tab) tab.classList.toggle("searching", !!q);
       const none = document.getElementById("connNone");
@@ -7018,33 +7387,40 @@
     // Kết nối đã chuyển sang OAuth thì Lưu phải GIỮ chế độ đó: gửi auth=header là token thôi
     // được gắn, máy chủ trả 401 và người dùng bị đẩy đi đăng nhập lại vô cớ.
     let dangOauth = !!(server && server.auth === "oauth");
+    let do_ = null;   // add mode: what /mcp/probe said about the pasted link
     const eyeBtn = '<button type="button" class="mcpf-eye" data-eye title="' + esc(window.t("cs.mf_show")) + '">' + ic("eye") + '</button>';
     const dongKey = (ten, daLuu) => {
       const phV = daLuu ? window.t("cs.mf_saved_ph") : window.t("cs.mf_key_val_ph");
       return '<div class="mcpf-dong">'
       + '<input class="js-input mcpf-k" list="mcpfGoiY" autocomplete="off" spellcheck="false" value="' + esc(ten || "") + '" placeholder="' + esc(window.t("cs.mf_key_name_ph")) + '">'
-      + '<span class="mcpf-gt"><input class="js-input mcpf-v" type="password" autocomplete="new-password" spellcheck="false" data-daluu="' + (daLuu ? "1" : "") + '" placeholder="' + esc(phV) + '">' + eyeBtn + '</span>'
+      + '<span class="mcpf-gt"><input class="js-input mcpf-v" ' + SECRET_ATTRS + ' data-daluu="' + (daLuu ? "1" : "") + '" placeholder="' + esc(phV) + '">' + eyeBtn + '</span>'
       + '<button type="button" class="mcpf-xoa" data-xoa title="' + esc(window.t("cs.mf_remove_row")) + '">' + ic("x") + '</button>'
       + '<div class="mcpf-nhac" hidden></div></div>';
     };
+    // Add mode (plan 03/12/2026): one paste box, a Connect button, the rest folded under one "Advanced". TISA BOT probes
+    // the URL first (/mcp/probe, the same probe tisa_add_mcp uses) and asks only for what that server needs: nothing,
+    // a browser sign-in, or one API key. Edit mode keeps every field open, the owner came to change one of them.
+    const proto = '<label class="mcpf-nhan" for="mfGiao">' + esc(window.t("cs.mf_proto")) + '</label>'
+      + '<select class="js-input" id="mfGiao"><option value="http">' + esc(window.t("cs.mf_proto_http")) + '</option><option value="sse">SSE</option></select>';
     const m = connModal(pgDau(esc(window.t(server ? "cs.mf_edit_head" : "cs.mf_add_head")),
         server ? pgPhu(server.label || server.name, "") : esc(window.t("cs.mf_sub")), { icon: "plug" })
       + '<div class="pkm-than mcpf">'
       + (server ? "" :
         '<div class="mcpf-dan"><label class="mcpf-nhan" for="mfDan">' + ic("clipboard-paste") + esc(window.t("cs.mf_paste_lbl")) + '</label>'
         + '<textarea class="js-input" id="mfDan" rows="3" spellcheck="false" placeholder="' + esc(window.t("cs.mf_paste_ph")) + '"></textarea>'
-        + '<div class="mcpf-dan-kq" id="mfDanKq">' + esc(window.t("cs.mf_paste_hint")) + '</div></div>')
+        + '<div class="mcpf-dan-kq" id="mfDanKq">' + esc(window.t("cs.mf_paste_hint")) + '</div></div>'
+        + '<div id="mfKeyKhoi" hidden><label class="mcpf-nhan" for="mfApiKey">' + esc(window.t("cs.mf_api_key")) + '</label>'
+        + '<span class="mcpf-gt"><input class="js-input mcpf-v" id="mfApiKey" ' + SECRET_ATTRS + ' placeholder="' + esc(window.t("cs.mf_key_val_ph")) + '">' + eyeBtn + '</span></div>')
       + '<label class="mcpf-nhan" for="mfTen">' + esc(window.t("cs.mf_name")) + '</label>'
       + '<input class="js-input" id="mfTen" placeholder="' + esc(window.t("cs.mf_name_ph")) + '">'
+      + (server ? "" : '<details class="mcpf-nc mcpf-nc-all" id="mfNangCao"><summary>' + esc(window.t("cs.mf_adv")) + '</summary>')
       + '<div class="mcpf-nhan">' + esc(window.t("cs.mf_kind")) + '</div>'
       + '<div class="mcpf-kieu" role="tablist">'
       + '<button type="button" data-kieu="url">' + ic("link") + '<span><b>' + esc(window.t("cs.mf_kind_url")) + '</b><small>' + esc(window.t("cs.mf_kind_url_d")) + '</small></span></button>'
       + '<button type="button" data-kieu="stdio">' + ic("terminal") + '<span><b>' + esc(window.t("cs.mf_kind_cmd")) + '</b><small>' + esc(window.t("cs.mf_kind_cmd_d")) + '</small></span></button></div>'
       + '<div id="mfUrlKhoi"><label class="mcpf-nhan" for="mfUrl">' + esc(window.t("cs.mf_url")) + '</label>'
       + '<input class="js-input" id="mfUrl" inputmode="url" spellcheck="false" placeholder="' + esc(window.t("cs.mf_url_ph")) + '">'
-      + '<details class="mcpf-nc"><summary>' + esc(window.t("cs.mf_adv")) + '</summary>'
-      + '<label class="mcpf-nhan" for="mfGiao">' + esc(window.t("cs.mf_proto")) + '</label>'
-      + '<select class="js-input" id="mfGiao"><option value="http">' + esc(window.t("cs.mf_proto_http")) + '</option><option value="sse">SSE</option></select></details></div>'
+      + (server ? '<details class="mcpf-nc"><summary>' + esc(window.t("cs.mf_adv")) + '</summary>' + proto + '</details>' : proto) + '</div>'
       + '<div id="mfCmdKhoi" hidden><label class="mcpf-nhan" for="mfCmd">' + esc(window.t("cs.mf_cmd")) + '</label>'
       + '<input class="js-input" id="mfCmd" spellcheck="false" placeholder="' + esc(window.t("cs.mf_cmd_ph")) + '"></div>'
       + '<div class="mcpf-nhan" id="mfKeyNhan"></div>'
@@ -7052,6 +7428,7 @@
       + '<div id="mfDongUrl" class="mcpf-ds"></div><div id="mfDongCmd" class="mcpf-ds" hidden></div>'
       + '<button type="button" class="mp-btn mcpf-them" id="mfThemDong">' + ic("plus") + esc(window.t("cs.mf_add_row")) + '</button>'
       + '<datalist id="mcpfGoiY">' + (P ? P.HEADER_GOI_Y : []).map(h => '<option value="' + esc(h) + '">').join("") + '</datalist>'
+      + (server ? "" : '</details>')
       + '<div id="mfKq"></div>'
       + '</div>', 0, true);
     m.onclick = null;   // form có ô đang gõ key: bấm trượt ra nền KHÔNG được đóng mất chữ
@@ -7059,7 +7436,8 @@
     const $ = (s) => m.querySelector(s);
     const chan = pgChan(hop, '<span class="mp-note" id="mfErr"></span>'
       + '<button class="mp-btn" data-act="close">' + esc(window.t("common.cancel")) + '</button>'
-      + '<button class="mp-btn primary" id="mfLuu">' + esc(window.t("cs.mf_save_test")) + '</button>');
+      + '<button class="mp-btn primary" id="mfLuu">' + esc(window.t(server ? "cs.mf_save_test" : "cs.mf_connect")) + '</button>');
+    const saveLabelKey = server ? "cs.mf_save_test" : "cs.mf_connect";
     let kieu = "url";
     // Mỗi kiểu một khung dòng riêng, chỉ ẩn/hiện: đổi qua lại giữa URL và Lệnh không mất chữ đã gõ.
     const box = () => $(kieu === "url" ? "#mfDongUrl" : "#mfDongCmd");
@@ -7068,7 +7446,7 @@
       box.querySelectorAll(".mcpf-dong").forEach(d => {
         d.querySelector("[data-xoa]").onclick = () => { d.remove(); capNhatGoiY(); };
         d.querySelector("[data-eye]").onclick = () => {
-          const v = d.querySelector(".mcpf-v"); v.type = v.type === "password" ? "text" : "password";
+          const v = d.querySelector(".mcpf-v"); v.dataset.secret = v.dataset.secret === "shown" ? "" : "shown";
         };
         const k = d.querySelector(".mcpf-k"), v = d.querySelector(".mcpf-v"), n = d.querySelector(".mcpf-nhac");
         const soat = () => {
@@ -7154,11 +7532,32 @@
         $("#mfTen").value = "";
         napNhap(d);
         const n = Object.keys(d.transport === "stdio" ? d.env : d.headers).length;
+        do_ = null; $("#mfKeyKhoi").hidden = true;
+        // A bare link with no key in it: ask the server what it needs instead of showing header rows.
+        if (d.transport !== "stdio" && !n && d.url) { doThu(d.url); return; }
         kq.className = "mcpf-dan-kq ok";
         kq.textContent = window.t(d.transport === "stdio" ? "cs.mf_paste_ok_cmd" : "cs.mf_paste_ok_url", { so: n });
-        // Còn ô key trống thì đưa con trỏ tới đó: bước duy nhất người dùng còn phải làm.
+        // Còn ô key trống thì mở Nâng cao và đưa con trỏ tới đó: bước duy nhất người dùng còn phải làm.
         const trong = Array.from(box().querySelectorAll(".mcpf-v")).find(i => !i.value);
-        if (trong) trong.focus();
+        if (trong) { $("#mfNangCao").open = true; trong.focus(); }
+      };
+      // Probe verdict of the pasted link: {kind: open|oauth|key|unknown, name, url}. A new paste drops the old one.
+      const doThu = async (url) => {
+        const probeTurn = (doThu.n = (doThu.n || 0) + 1);
+        kq.className = "mcpf-dan-kq"; kq.textContent = window.t("cs.mf_probing");
+        let r;
+        try { r = await postJson("/mcp/probe", { url: url }); } catch (e) { r = null; }
+        if (probeTurn !== doThu.n) return;
+        do_ = Object.assign({ kind: "unknown", name: "" }, r || {}, { url: url });
+        if (do_.name && !$("#mfTen").value.trim()) $("#mfTen").value = do_.name;
+        const KQ = { open: "cs.mf_probe_open", oauth: "cs.mf_probe_oauth", key: "cs.mf_probe_key", unknown: "cs.mf_probe_unknown" };
+        kq.className = "mcpf-dan-kq" + (do_.kind === "unknown" ? "" : " ok");
+        kq.textContent = window.t(KQ[do_.kind] || KQ.unknown);
+        $("#mfKeyKhoi").hidden = do_.kind !== "key";
+        if (do_.kind === "key") $("#mfApiKey").focus();
+      };
+      m.querySelector("#mfKeyKhoi [data-eye]").onclick = () => {
+        const v = $("#mfApiKey"); v.dataset.secret = v.dataset.secret === "shown" ? "" : "shown";
       };
       dan.oninput = () => { clearTimeout(dan._t); dan._t = setTimeout(thuDoc, 250); };
     }
@@ -7170,9 +7569,63 @@
       $("#mfKq").scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
+    // Browser sign-in (MCP OAuth) for the connection being saved; `w` is the tab opened inside the click, or null.
+    async function startOAuthSignIn(w) {
+      const syncAuth = async () => {
+        try {
+          const data = await (await fetch("/mcp/list")).json();
+          const current = (data.servers || []).find(c => c.id === editId);
+          if (current) dangOauth = current.auth === "oauth";
+        } catch (e) { /* keep the last known state until the connection can be read */ }
+      };
+      try {
+        const updated = await postJson("/mcp/update", { id: editId, auth: "oauth" });
+        if (!updated || updated.ok === false) {
+          throw new Error((updated && updated.error) || window.t("cs.cn_error_low"));
+        }
+        dangOauth = true;
+        const r = await postJson("/connect/oauth/start", { id: editId });
+        if (!r || r.ok === false) {
+          // A failed start may restore header auth, or retain OAuth when a token already
+          // exists. Follow the server's resulting state before the user saves again.
+          if (r && r.auth) dangOauth = r.auth === "oauth";
+          else await syncAuth();
+          if (w) w.close();
+          baoKq("do", window.t("cs.cn_signin_fail"), (r && r.error) || window.t("cs.cn_error_low"));
+          return;
+        }
+        if (w) w.location = r.url; else window.open(r.url, "_blank");
+        baoKq("tin", window.t("cs.cn_oauth_after"), "");
+        // Quay lại tab này sau khi đăng nhập xong thì tự kiểm tra lại, khỏi bắt bấm Lưu lần nữa.
+        window.addEventListener("focus", async () => {
+          let t2;
+          try { t2 = await postJson("/connect/test", { id: editId }); } catch (e) { t2 = null; }
+          if (t2 && t2.ok) {
+            baoKq("tin", window.t("cs.mf_ok", { so: t2.tools || 0 }), "");
+            chan.querySelector("#mfLuu").textContent = window.t("common.close");
+            chan.querySelector("#mfLuu").onclick = () => { closeConnModal(); renderConnect(el); };
+          }
+        }, { once: true });
+      } catch (e) {
+        await syncAuth();
+        if (w) w.close();
+        baoKq("do", window.t("cs.cn_signin_fail"), String(e));
+      }
+    }
+
     const luu = $("#mfLuu"), err = $("#mfErr");
+    // The probe verdict drives the Connect button only while the owner left Advanced alone and the link is unchanged.
+    const followProbe = () => !server && do_ && !($("#mfNangCao") && $("#mfNangCao").open)
+      && kieu === "url" && $("#mfUrl").value.trim() === do_.url;
     luu.onclick = async () => {
       err.textContent = ""; $("#mfKq").innerHTML = "";
+      if (!editId && !$("#mfTen").value.trim()) {
+        let autoName = (do_ && do_.name) || "";
+        if (!autoName && kieu === "url") {
+          try { autoName = new URL($("#mfUrl").value.trim()).hostname.replace(/^(www|mcp|api)\./, ""); } catch (_) { /* typed link is checked below */ }
+        }
+        if (autoName) $("#mfTen").value = autoName;
+      }
       const name = $("#mfTen").value.trim();
       if (!name) { err.textContent = window.t("cs.cn_mcp_need_name"); $("#mfTen").focus(); return; }
       if (dangOauth && kieu !== "url") {
@@ -7184,6 +7637,11 @@
       for (const x of dong) {
         if (!x.v && !x.daLuu) { err.textContent = window.t("cs.mf_need_val", { k: x.k }); return; }
         bang[x.k] = x.v;   // rỗng + đã lưu = giữ giá trị cũ (server bỏ qua giá trị rỗng)
+      }
+      if (followProbe() && do_.kind === "key") {
+        const apiKey = $("#mfApiKey").value.trim().replace(/^bearer\s+/i, "");
+        if (!apiKey) { err.textContent = window.t("cs.mf_need_key"); $("#mfApiKey").focus(); return; }
+        bang.Authorization = "Bearer " + apiKey;
       }
       if (kieu === "url") {
         body.url = $("#mfUrl").value.trim();
@@ -7211,6 +7669,9 @@
         body.url = "";
         if (editId) body.headers = {};
       }
+      // Sign-in server: open the tab NOW, still inside the click with no await before it (a tab opened after an
+      // await is blocked as a popup). Every check above has passed, so the tab is never left blank by a typo.
+      const signInTab = followProbe() && do_.kind === "oauth" ? (window.open("", "_blank") || "blocked") : null;
       luu.disabled = true; luu.textContent = window.t("settings.saving");
       let r;
       if (editId) { body.id = editId; body.prune = true; r = await postJson("/mcp/update", body); }
@@ -7224,15 +7685,22 @@
         }
       }
       if (!r || !r.ok) {
-        luu.disabled = false; luu.textContent = window.t("cs.mf_save_test");
+        if (signInTab && signInTab !== "blocked") signInTab.close();
+        luu.disabled = false; luu.textContent = window.t(saveLabelKey);
         err.textContent = (r && r.error) || window.t("app.err_cap"); return;
       }
       savedEndpointUrl = body.url || "";
+      if (signInTab) {
+        // The probe already saw the 401 and the sign-in metadata: no test, no red "could not connect", straight in.
+        luu.disabled = false; luu.textContent = window.t(saveLabelKey);
+        await startOAuthSignIn(signInTab === "blocked" ? null : signInTab);
+        return;
+      }
       luu.textContent = window.t("cs.cn_testing");
       let t;
       try { t = await postJson("/connect/test", { id: editId }); } catch (e) { t = { ok: false, error: String(e) }; }
       try { await postJson("/connect/health/check", { id: editId }); } catch (e) { /* chỉ để đèn đổi màu */ }
-      luu.disabled = false; luu.textContent = window.t("cs.mf_save_test");
+      luu.disabled = false; luu.textContent = window.t(saveLabelKey);
       if (t && t.ok) {
         baoKq("tin", window.t("cs.mf_ok", { so: t.tools || 0 }), "");
         chan.querySelector("#mfLuu").textContent = window.t("common.close");
@@ -7252,48 +7720,7 @@
           // Mở tab NGAY trong cú bấm: mở sau await là trình duyệt chặn popup.
           const w = window.open("", "_blank");
           ob.disabled = true;
-          const syncAuth = async () => {
-            try {
-              const data = await (await fetch("/mcp/list")).json();
-              const current = (data.servers || []).find(c => c.id === editId);
-              if (current) dangOauth = current.auth === "oauth";
-            } catch (e) { /* keep the last known state until the connection can be read */ }
-          };
-          try {
-            const updated = await postJson("/mcp/update", { id: editId, auth: "oauth" });
-            if (!updated || updated.ok === false) {
-              throw new Error((updated && updated.error) || window.t("cs.cn_error_low"));
-            }
-            dangOauth = true;
-            const r = await postJson("/connect/oauth/start", { id: editId });
-            if (!r || r.ok === false) {
-              // A failed start may restore header auth, or retain OAuth when a token already
-              // exists. Follow the server's resulting state before the user saves again.
-              if (r && r.auth) dangOauth = r.auth === "oauth";
-              else await syncAuth();
-              if (w) w.close();
-              baoKq("do", window.t("cs.cn_signin_fail"), (r && r.error) || window.t("cs.cn_error_low"));
-              return;
-            }
-            if (w) w.location = r.url; else window.open(r.url, "_blank");
-            baoKq("tin", window.t("cs.cn_oauth_after"), "");
-            // Quay lại tab này sau khi đăng nhập xong thì tự kiểm tra lại, khỏi bắt bấm Lưu lần nữa.
-            window.addEventListener("focus", async () => {
-              let t2;
-              try { t2 = await postJson("/connect/test", { id: editId }); } catch (e) { t2 = null; }
-              if (t2 && t2.ok) {
-                baoKq("tin", window.t("cs.mf_ok", { so: t2.tools || 0 }), "");
-                chan.querySelector("#mfLuu").textContent = window.t("common.close");
-                chan.querySelector("#mfLuu").onclick = () => { closeConnModal(); renderConnect(el); };
-              }
-            }, { once: true });
-          } catch (e) {
-            await syncAuth();
-            if (w) w.close();
-            baoKq("do", window.t("cs.cn_signin_fail"), String(e));
-          } finally {
-            ob.disabled = false;
-          }
+          try { await startOAuthSignIn(w); } finally { ob.disabled = false; }
         };
         $("#mfKq .pkm-canh").appendChild(ob);
       }
@@ -7304,18 +7731,12 @@
   }
 
   // ---- Trang Kênh Admin (0.85.0): mỗi kênh một tab ----
-  // Kênh ADMIN là đường CHỦ nói chuyện với TISA BOT qua app chat, đủ quyền như dashboard. Bot trả lời
-  // KHÁCH nằm ở trang Chatbot, và tên trang nói rõ điều đó vì hai thứ từng bị nhầm.
-  //
-  // Mỗi tab cùng một khuôn, và khuôn đó sửa đúng chỗ người dùng vấp ở bản cũ:
-  //   - Đầu tab là CÔNG TẮC Bật/Tắt có tác dụng ngay. Bản cũ là một ô checkbox phải nhớ bấm Lưu
-  //     mới ăn, trong khi nút bên dưới lại ghi "Lưu & bật": bỏ tích rồi bấm "Lưu & bật" thì kênh
-  //     TẮT. Hai điều khiển nói hai ý ngược nhau.
-  //   - Trạng thái (nhãn màu + một câu nói việc cần làm tiếp) đứng ngay dưới tên kênh, không nằm
-  //     lọt thỏm dưới hai nút như trước.
-  //   - Hai bước đánh số: 1. Kết nối, 2. Ai được dùng. Nút Lưu ở CUỐI, ghi đúng việc nó làm
-  //     ("Lưu và bật kênh" khi đang tắt, "Lưu thay đổi" khi đang chạy).
-  // Một cột, nút xuống cuối: trang cài đặt phải đọc được trên điện thoại.
+  // Admin channels: the OWNER talks to TISA BOT from a chat app, with dashboard rights. Bots answering CUSTOMERS live on
+  // the Chatbot page (the two were confused once). Every tab, one shape, fixing what tripped people before:
+  //   - an On/Off SWITCH at the top acting at once (the old tick needed Save, next to a "Save & enable" button);
+  //   - the status (coloured label + the next thing to do) right under the channel name;
+  //   - two numbered steps, 1. Connect, 2. Who may use it; Save at the END, saying what it does.
+  // One column, buttons last: a settings page must read on a phone.
   const ADMIN_CH = [
     { key: "telegram", set: "telegram", api: "/telegram", title: "Telegram",
       fields: [["token", true, "123456:ABC..."]], allowKey: "chat_id", openAllow: true },
@@ -7405,7 +7826,14 @@
             ${Icons.kenh(c.key, { size: "18px" })}<span>${esc(c.tab || c.title)}</span><i class="ach-dot st-${state[c.key].state}" aria-hidden="true"></i></button>`).join("")}
         </div>
         <section id="ach-panel" class="ach-panel" role="tabpanel" tabindex="0"></section>
+        <div class="ach-opt"><label for="achTrace"><input type="checkbox" id="achTrace"${(s.chat || {}).tool_trace !== false ? " checked" : ""}> ${esc(t("ach.tool_trace"))}</label>${infoBtn()}</div>
+        ${infoBody(esc(t("ach.tool_trace_h")))}
       </div>`;
+    el.querySelector("#achTrace").onchange = async (e) => {   // #1893
+      const c = e.target, ok = (await saveSetting("chat", { tool_trace: c.checked })).ok;
+      if (!ok) c.checked = !c.checked;
+      toast(t(ok ? "ach.tool_trace_saved" : "ach.tool_trace_fail"), !ok);
+    };
     const go = el.querySelector("[data-ach-go]");
     if (go) go.onclick = (e) => { e.preventDefault(); navigateTo("chatbots"); };
     const keys = ADMIN_CH.map(c => c.key);
@@ -7469,7 +7897,7 @@
       const val = secret ? "" : esc(c[f] || "");
       const pholder = esc(isSet ? window.t("ach.secret_keep") : ph);
       return `<label class="js-lbl" for="${id(f)}">${esc(lbl(f))}${isSet ? ' <span class="ach-saved">' + ic("check") + " " + tr("ach.saved_badge") + "</span>" : ""}</label>
-        <input class="js-input" id="${id(f)}" type="${secret ? "password" : "text"}" value="${val}" placeholder="${pholder}" autocomplete="off" spellcheck="false">`;
+        <input class="js-input" id="${id(f)}" ${secret ? SECRET_ATTRS : 'type="text" autocomplete="off" spellcheck="false"'} value="${val}" placeholder="${pholder}">`;
     }).join("");
     const guideLink = DOC_GUIDE[def.guide]
       ? ` <a href="${docGuideUrl(def.guide)}" target="_blank" rel="noopener">${tr("cs.oc_guide_link")} ↗</a>` : "";
@@ -7716,10 +8144,12 @@
         <h3>${esc(window.t("cs.ac_login_head"))}</h3>
         <div class="gcard" style="max-width:560px">
           <div class="gcard-meta" id="acAuthMeta">${auth.has_password ? ic("lock") + " " + esc(window.t("cs.ac_pw_set")) + " <b>" + esc(auth.username || "admin") + "</b>" : esc(window.t("cs.ac_pw_none"))}</div>
-          <label class="js-lbl">${esc(window.t("common.account"))}</label><input class="js-input" id="acUser" value="${esc(auth.username || "")}" placeholder="${esc(window.t("cs.ac_user_ph"))}">
+          <form class="cred-form" onsubmit="return false">
+          <label class="js-lbl">${esc(window.t("common.account"))}</label><input class="js-input" id="acUser" value="${esc(auth.username || "")}" placeholder="${esc(window.t("cs.ac_user_ph"))}" autocomplete="username">
           ${auth.has_password ? '<label class="js-lbl">' + esc(window.t("cs.ac_cur_pw")) + '</label><input class="js-input" id="acCur" type="password" placeholder="' + esc(window.t("cs.ac_cur_pw_ph")) + '" autocomplete="current-password">' : ""}
           <label class="js-lbl">${esc(window.t(auth.has_password ? "cs.ac_new_pw" : "cs.ac_pw"))}</label><input class="js-input" id="acPass" type="password" autocomplete="new-password" placeholder="${esc(window.t(auth.has_password ? "cs.ac_new_pw_ph" : "cs.ac_pw_ph"))}">
           <label class="js-lbl">${esc(window.t(auth.has_password ? "cs.ac_new_pw2" : "cs.ac_pw2"))}</label><input class="js-input" id="acPass2" type="password" autocomplete="new-password" placeholder="${esc(window.t("cs.ac_pw2_ph"))}">
+          </form>
           <div class="js-actions">
             <button class="gcard-btn" id="acSave">${esc(window.t(auth.has_password ? "cs.ac_change_pw" : "cs.ac_set_pw"))}</button>
             ${auth.has_password ? '<button class="gcard-btn ghost" id="acLogout">' + esc(window.t("cs.ac_logout")) + '</button><button class="gcard-btn ghost" id="acDisable">' + esc(window.t("cs.ac_disable")) + '</button>' : ""}
@@ -8022,9 +8452,11 @@
         + (con <= 2 ? ' <span class="tfa-warn">' + esc(window.t("cs.tfa_rec_low")) + '</span>' : "");
       body.innerHTML = `
         <label class="js-lbl">${esc(window.t("cs.tfa_pw_lbl"))}</label>
+        <form class="cred-form" onsubmit="return false">
         <input class="js-input" id="tfaPw" type="password" placeholder="${esc(window.t("cs.ac_cur_pw_ph"))}">
         <label class="js-lbl">${esc(window.t("cs.tfa_code_lbl"))}</label>
         <input class="js-input" id="tfaCode" inputmode="numeric" placeholder="${esc(window.t("cs.tfa_code_ph"))}">
+        </form>
         <div class="js-actions">
           <button class="gcard-btn" id="tfaRegen">${esc(window.t("cs.tfa_regen"))}</button>
           <button class="gcard-btn ghost" id="tfaOff">${esc(window.t("cs.tfa_off"))}</button>
@@ -8331,6 +8763,8 @@
     const gen = _renderGen;
     const $ = (id) => document.getElementById(id);
     if (!$("voiceCard")) return;
+    // Mic and speaker lists (audio-devices.js): names appear once the mic is allowed, so read them again here.
+    try { if (window.TISAAudioDevices) window.TISAAudioDevices.refresh(); } catch (e) {}
     let o = null;
     try { o = await (await fetch("/voice/options?brains=0", { cache: "no-store" })).json(); } catch (e) { o = null; }
     if (gen !== _renderGen) return;
@@ -9402,8 +9836,8 @@
       min-height:0; padding:14px 12px; border-right:1px solid var(--glass-brd); background:var(--surface-1); }
     .chatpage-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; min-height:0; padding:14px 20px 8px; }
     .chatpage-bar{ display:flex; align-items:center; gap:10px; padding:0 4px 10px; flex:none; }
-    /* Chip project lùi hẳn về mép phải: thanh này giờ chỉ còn hai nút bên trái, để chip
-       dính ngay sau chúng thì nó trông như nút thứ ba chứ không phải nhãn của cuộc chat. */
+    /* Chip project lùi hẳn về mép phải, để chip dính ngay sau tên cuộc chat thì nó trông như
+       một nút chứ không phải nhãn của cuộc chat. */
     .chatpage-bar .proj-chip-host{ margin-left:auto; }
     .cp-ico-btn{ background:none; border:1px solid var(--border); color:var(--text2); border-radius:8px;
       padding:4px 10px; cursor:pointer; font-size:14px; line-height:1; }
@@ -9431,8 +9865,7 @@
         border:1px solid var(--border); background:none; color:var(--text2); cursor:pointer; }
       .chatpage.side-thu .chatpage-side > .cside-expand:hover{ color:var(--accent); border-color:var(--accent); }
     }
-    .cp-min{ display:inline-flex; align-items:center; gap:5px; font-family:var(--font); }
-    /* 0.251.0: conversation name beside the collapse button. Quiet by default (no border, a hairline
+    /* 0.251.0: conversation name at the start of the bar (beside the drawer button on a phone). Quiet by default (no border, a hairline
        divider in front) so it reads as the page's heading rather than a third button. It shrinks
        before the chips on the right do. Hover shows a soft background and the pencil that says a
        click renames it. Long names end in an ellipsis. */
@@ -9485,14 +9918,15 @@
       .chatpage-main.edit-on > .chatpage-slot > *{ max-width:none; }
       .chatpage-main.edit-on > .chatpage-slot > .transcript{ grid-row:2; grid-column:2;
         min-height:0; overflow-y:auto; border-left:1px solid var(--border); padding-left:12px; }
-      .chatpage-main.edit-on > .chatpage-slot > .bg-strip{ grid-row:3; grid-column:1 / -1; }
       .chatpage-main.edit-on > .chatpage-slot > .attach-bar{ grid-row:4; grid-column:1 / -1; }
       .chatpage-main.edit-on > .chatpage-slot > .model-bar{ grid-row:5; grid-column:1 / -1; }
       .chatpage-main.edit-on > .chatpage-slot > .hud-voice{ grid-row:6; grid-column:1 / -1; }
       /* Nút thu khung hội thoại phải - đè lên góc trên-phải cột hội thoại (grid cho phép
          hai item cùng ô; slot display:contents nên không dùng position:absolute được). */
+      /* z-index 6, above the chat outline strip (#chatMarks, z-index 4, chat-marks.js): that strip runs the full height of
+         the right edge, so at 3 it covered this button, a hover opened the outline and a click never reached the button. */
       .chatpage-main.edit-on > .chatpage-slot > .cedit-thu-btn{ display:flex; grid-row:2;
-        grid-column:2; justify-self:end; align-self:start; z-index:3; margin:2px 2px 0 0;
+        grid-column:2; justify-self:end; align-self:start; z-index:6; margin:2px 2px 0 0;
         align-items:center; justify-content:center; width:26px; height:26px; border-radius:7px;
         border:1px solid var(--border); background:var(--bg2); color:var(--text3); cursor:pointer; }
       .chatpage-main.edit-on > .chatpage-slot > .cedit-thu-btn:hover{ color:var(--accent); border-color:var(--accent); }
@@ -9520,14 +9954,14 @@
     .chatpage-slot .attach-bar{ flex:none; }
     /* Màn hẹp: cả hàng tiêu đề phải nằm gọn MỘT dòng. Trước đây tiêu đề "Trò chuyện với TISA BOT"
        xuống bốn dòng và chữ "Thu nhỏ" xuống hai dòng, đẩy khung chat tụt hẳn xuống - chủ repo
-       chụp lại đúng cảnh đó. Nay hàng này nhẹ hẳn: tiêu đề tĩnh và nhãn engine đều đã bỏ, chỉ
-       còn hai nút (rút về icon) và chip project ở mép phải (tự cắt, xem style.css). */
+       chụp lại đúng cảnh đó. Nay hàng này nhẹ hẳn: tiêu đề tĩnh, nhãn engine và nút "Thu nhỏ" về
+       màn TISA BOT đều đã bỏ (nút này bỏ 28/11/2026: bộ não không còn là trang chính, và nó chiếm chỗ
+       khiến nút mục lục dính vào chip project), chỉ còn nút mở ngăn hội thoại, tên cuộc chat và
+       chip project ở mép phải (tự cắt, xem style.css). */
     @media (max-width:860px){
       /* Màn hẹp không đủ chỗ xếp chồng trình sửa + chat → trình sửa chiếm chỗ như cũ. */
       .chatpage-main.edit-on > .chatpage-slot{ display:none; }
       .chatpage-bar{ gap:6px; min-width:0; }
-      .cp-min span{ display:none; }
-      .cp-min{ padding:4px 8px; }
       .cp-side-toggle{ display:inline-flex; align-items:center; padding:4px 8px; }
       .cside-thu-btn{ width:34px; height:34px; top:12px; }
       .chatpage-side .cside-tabs{ padding-right:42px; }
@@ -9838,11 +10272,8 @@
             // Phone only (CSS hides it on a computer): opens the Conversations/Files drawer.
             '<button class="cp-ico-btn cp-side-toggle" type="button" data-i18n-title="cs.cp_side_open" data-i18n-aria="cs.cp_side_open" ' +
               'title="' + esc(window.t("cs.cp_side_open")) + '" aria-label="' + esc(window.t("cs.cp_side_open")) + '">' + ic("panel-left") + '</button>' +
-            // Chữ nằm trong <span> để màn hẹp ẩn được, giữ lại icon. Để chữ trần thì không
-            // có cách nào ẩn mà không mất luôn cả nút.
-            '<button class="cp-ico-btn cp-min" type="button" id="cpMinBtn" data-i18n-title="cs.cp_min_title" data-i18n-aria="cs.cp_min_title" ' +
-              'title="' + esc(window.t("cs.cp_min_title")) + '" aria-label="' + esc(window.t("cs.cp_min_title")) + '">' +
-              ic("chevron-left") + '<span data-i18n="cs.cp_min">' + esc(window.t("cs.cp_min")) + '</span></button>' +
+            // The "Thu nhỏ" button back to the TISA BOT screen is gone (owner 2026-11-28): the rail and the
+            // phone menu already reach every page, and its room lets the TOC button breathe.
             // 0.251.0: the open conversation's name (sessions-ui.js renderTitle draws it).
             '<span class="cp-conv-host"></span>' +
             // Tiêu đề tĩnh "Trò chuyện với TISA BOT" ĐÃ BỎ (chủ repo yêu cầu 01/09). Nó nói
@@ -9900,9 +10331,6 @@
       em.onclick = () => datEditThu(false);
       slot.appendChild(et); slot.appendChild(em);
     }
-    // Đường VỀ. Nút phóng to ở màn TISA BOT nay dẫn thẳng sang trang này (lớp nổi .chat-stage đã
-    // bỏ), nên trang này phải có nút thu nhỏ, nếu không người dùng chỉ còn cách bấm rail.
-    el.querySelector("#cpMinBtn").onclick = () => navigateTo("home");
     // Cuộn xuống đáy + focus ô nhập cho tiện gõ ngay
     const ca = document.getElementById("chatArea"); if (ca) ca.scrollTop = ca.scrollHeight;
     const ci = document.getElementById("chatInput"); if (ci) { try { ci.focus(); } catch (e) {} }
@@ -9970,11 +10398,16 @@
   // Autosave and the dictation mic of the open text file (editor-autosave.js, editor-dictate.js, 2026-11-09).
   let _neAuto = null;
   let _neMic = null;
+  // The open file's title control (file name + save/word-count line) and its phone "typing" watcher (editor-bar.js).
+  let _neTitleCtl = null;
+  let _neTyping = null;
   // Detach both from the file being left. The mic first, so words still being heard land in the text that close()
   // writes. `discard` (the file was deleted) writes nothing.
   function _neDropAssist(discard) {
-    const auto = _neAuto, mic = _neMic;
-    _neAuto = null; _neMic = null;
+    const auto = _neAuto, mic = _neMic, typing = _neTyping;
+    _neAuto = null; _neMic = null; _neTyping = null;
+    if (typing) { try { typing.destroy(); } catch (e) {} }
+    try { if (window.TISAEditorBar) { window.TISAEditorBar.closeMenu(); window.TISAEditorBar.hideSelectionBar(); } } catch (e) {}
     if (mic) { try { mic.destroy(); } catch (e) {} }
     return auto ? auto.close(discard) : Promise.resolve(true);
   }
@@ -10511,6 +10944,7 @@
     // nhường thì ô tìm cột trái trang Cộng sự và ô lọc cây Vault không bao giờ nhận được Esc,
     // và người dùng bấm Esc để xoá chữ lại bị đóng mất file đang mở.
     else if (e.key === "Escape") {
+      if (_neBarKeepsEsc(e.target)) return;
       if (_neOTextNgoai(e.target)) return;
       e.preventDefault(); e.stopPropagation(); closeNote();
     }
@@ -10524,6 +10958,12 @@
   function _neOTextNgoai(el) {
     if (!el || _neTrongEditor(el)) return false;
     return !!(el.hasAttribute && el.hasAttribute("data-esc"));
+  }
+  // An open menu of the bar or the rename box on the title takes Esc for itself (editor-bar.js, 2026-11-30): Esc there
+  // closes the menu or cancels the new name, not the file.
+  function _neBarKeepsEsc(el) {
+    if (window.TISAEditorBar && window.TISAEditorBar.isMenuOpen()) return true;
+    return !!(el && el.classList && el.classList.contains("eb-rename"));
   }
   // Chuột có nút lùi/tiến bên hông (button 3/4): dùng được luôn, không phải học gì thêm.
   // Chặn ở `mousedown` mới cắt được hành vi lùi TRANG của trình duyệt (chặn ở mouseup là
@@ -10579,9 +11019,12 @@
   // team, so the team just picked shows instead of the file of the last one.
   if (typeof window !== "undefined") window.TISACloseNote = closeNote;
   // Đổi tên file đang mở: lưu nội dung hiện tại trước (giữ chữ đã gõ), đổi tên, rồi mở lại ở tên mới.
-  async function _neRenameCur(rel, it) {
+  async function _neRenameCur(rel, it, newName) {
     const oldname = (it && it.name) || rel.split("/").pop();
-    const nn = await window.TISANhap(window.t("cs.fm_new_name"), oldname);
+    // The name turns into a box right on the title bar (2026-11-30, editor-bar.js); the TISA BOT name box only without that bar.
+    const EB = window.TISAEditorBar;
+    if (newName === undefined && EB && _neTitleCtl && EB.renameInline(_neTitleCtl, oldname, (v) => _neRenameCur(rel, it, v))) return;
+    const nn = newName === undefined ? await window.TISANhap(window.t("cs.fm_new_name"), oldname) : newName;
     if (!nn || nn === oldname) return;
     if (_neSaveFn) { try { await _neSaveFn(); } catch (e) {} }
     const fd = new FormData(); fd.append("brain", fbrain()); fd.append("path", rel); fd.append("newname", nn);
@@ -10595,9 +11038,10 @@
     _neLichSu.forEach(n => { if (n.rel === rel) { n.rel = newRel; n.name = nn; n.ext = ext; } });
     openNote(newRel, { name: nn, ext: ext, type: "file" });
   }
-  async function _neDeleteCur(rel, it) {
+  async function _neDeleteCur(rel, it, confirmed) {
     const name = (it && it.name) || rel.split("/").pop();
-    if (!(await window.TISAHoi(window.t("cs.vt_del_file", { ten: name })))) return;
+    // `confirmed`: the More menu already asked, inside the menu (editor-bar.js).
+    if (!confirmed && !(await window.TISAHoi(window.t("cs.vt_del_file", { ten: name })))) return;
     await _neDropAssist(true);   // a pending autosave must not recreate the file after it is deleted
     const fd = new FormData(); fd.append("brain", fbrain()); fd.append("path", rel);
     try { await fetch("/files/delete", { method: "POST", body: fd }); } catch (e) {}
@@ -10654,33 +11098,77 @@
     await _vtRevealInTree(rel);
   }
 
+  // The path as people think of it ("05 - Projects/x.md"), the brain's own folder taken off the front. For display only:
+  // what is copied, pinned or opened stays `rel`.
+  function _neShownPath(rel) {
+    const home = typeof _vtHome === "string" ? _vtHome : "";
+    return home && String(rel).indexOf(home + "/") === 0 ? String(rel).slice(home.length + 1) : rel;
+  }
   function _neCommonBtns(actions, rel, it) {
+    // One row for every file type (owner 30/11/2026, editor-bar.js): Share stays on the row on a computer; the file
+    // actions used a few times a week (copy path, file location, open in a tab, download, rename, delete) live in the
+    // More button, a popup on a computer and a sheet from the bottom on a phone, Delete last, in red, asking again
+    // inside the menu. Maximize is for a computer: a phone already shows the editor full screen.
     // label là HTML (icon SVG), không phải chữ trơ - dùng innerHTML kẻo in ra mã.
-    const mk = (label, title, fn) => { const b = document.createElement("button"); b.innerHTML = label; if (title) b.title = title; b.onclick = fn; return b; };
+    const mk = (label, title, fn, cls) => {
+      const b = document.createElement("button"); b.type = "button"; b.innerHTML = label;
+      if (title) { b.title = title; b.setAttribute("aria-label", title); }
+      if (cls) b.className = cls;
+      b.onclick = fn; return b;
+    };
     const ed = document.getElementById("noteEditor");
-    // Chép đường dẫn file đang mở. Đứng đầu hàng nút vì nó nói về CHÍNH file này chứ không
-    // sửa gì nó, và vì đây là thứ hay cần nhất khi đang đọc một file rồi muốn nhắc tới nó ở
-    // chỗ khác. Chép đúng chuỗi `rel` (đường dẫn trong brain) - thứ TISAOpenNoteAt, wikilink
-    // và mọi tool đọc file của TISA BOT nhận vào.
-    const bSao = mk(ic("copy"), window.t("common.copy_path") + ": " + rel,
-                    () => { if (window.TISACopy) window.TISACopy(rel, bSao); });
-    actions.appendChild(bSao);
-    const locationButton = mk(ic("folder") + " " + esc(window.t("cs.ne_file_location")), window.t("cs.ne_file_location"), () => _neShowLocation(rel));
-    locationButton.type = "button";
-    actions.appendChild(locationButton);
-    actions.appendChild(mk(ic("pencil"), window.t("cs.ne_rename_file"), () => _neRenameCur(rel, it)));
-    actions.appendChild(mk(ic("trash-2"), window.t("cs.ne_del_file"), () => _neDeleteCur(rel, it)));
+    const EB = window.TISAEditorBar;
     // CHIA SE: cung cai nut cua trinh sua modal (window.TISAShareBtn), chi khac cho ve thanh
     // link ra la #neShare cua khung nay. Truoc ban 0.59.40 nut chi co o modal, nen nguoi dung
     // mo file tu cay vault - duong pho bien nhat - khong thay nut dau ca.
+    // eb-wide: a narrow bar (a chat column) moves it into the More menu, which then clicks this same button.
+    let share = null;
     if (window.TISAShareBtn) {
       const hop = document.getElementById("neShare");
       if (hop) { hop.innerHTML = ""; hop.hidden = true; }
-      actions.appendChild(window.TISAShareBtn(fbrain(), rel, hop, ""));
+      share = window.TISAShareBtn(fbrain(), rel, hop, "eb-ib eb-wide");
+      actions.appendChild(share);
     }
-    actions.appendChild(mk("↗", window.t("cs.ne_open_tab"), () => window.open(_vtRaw(rel), "_blank")));
-    actions.appendChild(mk("⤓ " + esc(window.t("cs.fm_dl")), window.t("cs.fm_dl_title"), () => _dlFile(rel)));
-    actions.appendChild(mk(ic("maximize"), window.t("cs.ne_zoom"), () => { ed.classList.toggle("ne-full"); _neSyncFull(); }));
+    if (EB) {
+      const name = (it && it.name) || rel.split("/").pop();
+      const shown = (el) => !!(el && el.getClientRects && el.getClientRects().length);
+      // Built at press time: the word count, the mode switch and the hidden header buttons are read as they are now.
+      // Copy path copies `rel`, the path inside the brain that TISAOpenNoteAt, wikilinks and TISA BOT's file tools take.
+      const items = () => {
+        const count = _neTitleCtl && _neTitleCtl.countEl;
+        const fwd = document.querySelector("#neNav button:last-child");
+        return [
+          { header: { icon: _fileIcon(it && it.ext), title: name, sub: _neShownPath(rel), meta: (count && count.dataset.full) || "" } },
+          actions.querySelector(".ne-seg") ? { modes: actions.querySelector(".ne-seg") } : null,
+          share && !shown(share) ? { icon: "share-2", label: window.t("fedit.share_title"), short: window.t("ebar.share"), tile: true, run: () => share.click() } : null,
+          { icon: "copy", label: window.t("common.copy_path"), tile: true, run: () => { if (window.TISACopy) window.TISACopy(rel, more); } },
+          { icon: "folder", label: window.t("cs.ne_file_location"), run: () => _neShowLocation(rel) },
+          { icon: "external-link", label: window.t("cs.ne_open_tab"), tile: true, run: () => window.open(_vtRaw(rel), "_blank") },
+          { icon: "download", label: window.t("cs.ne_dl_link"), tile: true, run: () => _dlFile(rel) },
+          fwd && !shown(fwd) ? { icon: "chevron-right", label: window.t("cs.ne_fwd"), disabled: fwd.disabled, run: () => fwd.click() } : null,
+          { sep: true },
+          { icon: "pencil", label: window.t("cs.ne_rename_file"), run: () => _neRenameCur(rel, it) },
+          { sep: true },
+          { icon: "trash-2", label: window.t("cs.ne_del_file"), danger: true, confirm: window.t("cs.vt_del_file", { ten: name }),
+            run: () => _neDeleteCur(rel, it, true) },
+        ];
+      };
+      const more = EB.menuButton("ellipsis", window.t("ebar.more"), items);
+      actions.appendChild(more);
+    } else {
+      // editor-bar.js did not load: the same file actions as plain buttons, so none of them goes missing.
+      const name = (it && it.name) || rel.split("/").pop();
+      [["copy", window.t("common.copy_path"), (b) => { if (window.TISACopy) window.TISACopy(rel, b); }],
+       ["folder", window.t("cs.ne_file_location"), () => _neShowLocation(rel)],
+       ["pencil", window.t("cs.ne_rename_file"), () => _neRenameCur(rel, it)],
+       ["trash-2", window.t("cs.ne_del_file") + ": " + name, () => _neDeleteCur(rel, it)],
+       ["external-link", window.t("cs.ne_open_tab"), () => window.open(_vtRaw(rel), "_blank")],
+       ["download", window.t("cs.fm_dl_title"), () => _dlFile(rel)]].forEach(([icon, label, run]) => {
+        const b = mk(ic(icon), label, () => run(b));
+        actions.appendChild(b);
+      });
+    }
+    actions.appendChild(mk(ic("maximize"), window.t("cs.ne_zoom"), () => { ed.classList.toggle("ne-full"); _neSyncFull(); }, "eb-desk"));
     actions.appendChild(mk(X_ICON, window.t("cs.ne_close"), closeNote));
   }
   function _neRenderDownload(body, actions, rel, it) {
@@ -10819,10 +11307,18 @@
   // Bảng lệnh nay ở editor-cmds.js (window.TISAEditorCmds), KHÔNG còn nằm trong hàm này:
   // cùng một bảng đó nuôi luôn phím tắt và menu gõ "/". Để mỗi nơi giữ bảng riêng là ba chỗ
   // trôi khỏi nhau ngay lần thêm lệnh đầu tiên. Hàm này giờ chỉ còn việc vẽ nút.
-  function _neBuildToolbar(host, ctx) {
-    if (!host) return;
+  // 2026-11-30: the bar is drawn by editor-bar.js (dropdowns for paragraph style, lists and inserts; Bold, Italic and
+  // Link as buttons; on a phone it only shows while typing, on the keyboard, with OK). Returns its {micSlot}. The loop
+  // below, one button per command, stays only for a page without editor-bar.js.
+  function _neBuildToolbar(host, ctx, opts) {
+    if (!host) return null;
     const EC = window.TISAEditorCmds;
-    if (!EC) { host.innerHTML = ""; return; }   // index.html nạp editor-cmds.js TRƯỚC console.js
+    if (!EC) { host.innerHTML = ""; return null; }   // index.html nạp editor-cmds.js TRƯỚC console.js
+    if (window.TISAEditorBar) {
+      const bar = window.TISAEditorBar.formatBar(host, ctx, opts);
+      if (ctx.wys) window.TISAEditorBar.selectionBar(ctx.wys, ctx);
+      return bar;
+    }
     host.innerHTML = "";
     EC.CMDS.forEach((c) => {
       const b = document.createElement("button"); b.type = "button";
@@ -10842,9 +11338,13 @@
   // Bộ đếm "N từ · M ký tự" trên thanh công cụ của trình sửa (0.65.32, chủ dự án xin 02/10).
   // `doc()` trả {text, md}: md=true thì bỏ cú pháp markdown trước khi đếm (word-count.js).
   // Đếm lại sau mỗi lần gõ, gom 250 ms để file dài không giật. Trả hàm "đếm lại" cho chỗ gọi.
+  // 2026-11-30: `host` can be the .ne-count span of the status line under the file name (editor-bar.js title()). There
+  // the line shows the words only ("6.313 từ"); the full "words · characters" goes in its tooltip and in the More
+  // menu's header (dataset.full).
   function _neGanDemTu(host, doc, nguon) {
     if (!host || !window.TISAWordCount) return () => {};
-    const el = document.createElement("span");
+    const inLine = !!(host.classList && host.classList.contains("ne-count"));
+    const el = inLine ? host : document.createElement("span");
     el.className = "ne-count";
     let lg = "vi";
     try { lg = window.TISAI18n.lang(); } catch (e) {}
@@ -10853,13 +11353,16 @@
     const ve = () => {
       let r;
       try { const d = doc(); r = window.TISAWordCount.dem(d.text, { md: d.md }); } catch (e) { return; }
-      el.textContent = window.t("cs.ne_count", { words: so(r.words), chars: so(r.chars) });
-      el.title = window.t("cs.ne_count_title", { nospace: so(r.charsNoSpace) });
+      const full = window.t("cs.ne_count", { words: so(r.words), chars: so(r.chars) });
+      const noSpace = window.t("cs.ne_count_title", { nospace: so(r.charsNoSpace) });
+      el.textContent = inLine ? window.t("cs.ne_count_words", { words: so(r.words) }) : full;
+      el.title = inLine ? full + ". " + noSpace : noSpace;
+      if (el.dataset) el.dataset.full = full;
     };
     let timer = null;
     const hen = () => { clearTimeout(timer); timer = setTimeout(ve, 250); };
     (nguon || []).forEach((n) => { if (n) n.addEventListener("input", hen); });
-    host.appendChild(el);
+    if (!inLine) host.appendChild(el);
     ve();
     return hen;
   }
@@ -10939,6 +11442,8 @@
         b.title = dich ? `${nhan}: ${dich.name} (${phim})` : `${khiTrong} (${phim})`;
         b.setAttribute("aria-label", b.title);
         b.onclick = () => _neDiLichSu(buoc);
+        // Forward leaves the row on a phone and in a narrow bar (2026-11-30); the More menu lists it there.
+        if (buoc > 0) b.className = "eb-wide eb-desk";
         host.appendChild(b);
       });
   }
@@ -10957,6 +11462,9 @@
 
   async function openNote(rel, it, opts) {
     const ed = document.getElementById("noteEditor"); if (!ed) return;
+    // The toolbar (editor-bar.js) and the Share button (file-editor.js) are the lazy group "editor", so the app opens
+    // lighter; the background load has it ready almost always, and a file opened before that waits for it here.
+    if (!window.TISAEditorBar && window.TISANapCham) { try { await window.TISANapCham.cho("editor"); } catch (e) {} }
     it = it || {}; const ext = (it.ext || "").toLowerCase();
     // Rời một file đang sửa dở (bấm [[wikilink]], bấm file khác trong cây) thì lưu lại trước.
     // Trước bản này chữ vừa gõ bay sạch, im lặng - và nút Lùi/Tiến làm chuyện rời file xảy ra
@@ -10991,7 +11499,13 @@
     document.removeEventListener("keydown", _neKeyHandler, true);
     document.addEventListener("keydown", _neKeyHandler, true);
     try { if (window.__tisaGraph && window.__tisaGraph.pause) window.__tisaGraph.pause(); } catch (e) {}
-    document.getElementById("neTitle").innerHTML = `<span class="vt-ico">${_fileIcon(ext)}</span>${esc(it.name || rel)}`;
+    // File name with a small line under it for the save state and the word count (editor-bar.js, 2026-11-30).
+    const titleEl = document.getElementById("neTitle");
+    _neTitleCtl = window.TISAEditorBar
+      ? window.TISAEditorBar.title(titleEl, { icon: _fileIcon(ext), name: it.name || rel,
+          path: _neShownPath(rel) })
+      : null;
+    if (!_neTitleCtl) titleEl.innerHTML = `<span class="vt-ico">${_fileIcon(ext)}</span>${esc(it.name || rel)}`;
     const actions = document.getElementById("neActions"); const body = document.getElementById("neBody");
     _neDropPz();
     actions.innerHTML = ""; body.innerHTML = ""; body.className = "ne-body"; _neSaveFn = null;
@@ -11043,6 +11557,8 @@
       const pokeAuto = () => { if (auto) auto.poke(); };
       let applyText = (txt) => { ta.value = txt; };    // puts a restored draft into the editor
       let micTarget = () => ({ kind: "ta", el: ta });
+      let fmtBar = null;                               // the .md format bar (editor-bar.js), its mic slot
+      let typingAreas = [ta];                          // where the caret means "typing" (phone keyboard bar)
       if (isMd) {
         const wys = document.getElementById("neWys");
         // Thu muc chua CHINH file nay: de ![](anh.jpg) trong note nam o thu muc con tim anh
@@ -11059,15 +11575,20 @@
         applyText = (txt) => { ta.value = txt; srcToWys(); if (demLai) demLai(); };
         micTarget = () => (curMode === "wys" ? { kind: "wys", el: wys } : { kind: "ta", el: ta });
         let demLai = null;
-        _neBuildToolbar(body.querySelector(".ne-fmt"), { mode: () => curMode, ta, wys,
-          onChange: () => { if (demLai) demLai(); pokeAuto(); } });   // thanh công cụ chạy cả 2 chế độ
+        // OK (phone keyboard bar) saves now; the bar itself lets the keyboard go down.
+        fmtBar = _neBuildToolbar(body.querySelector(".ne-fmt"), { mode: () => curMode, ta, wys,
+          onChange: () => { if (demLai) demLai(); pokeAuto(); } },   // thanh công cụ chạy cả 2 chế độ
+          { onDone: () => { if (_neSaveFn) _neSaveFn(); } });
+        typingAreas = [wys, ta];
         // Đếm chữ HIỆN RA: chế độ Sửa lấy chữ của bản render, chế độ Mã nguồn bỏ cú pháp markdown.
-        demLai = _neGanDemTu(body.querySelector(".ne-fmt"),
+        // 2026-11-30: the count sits in the line under the file name; the format bar only without editor-bar.js.
+        demLai = _neGanDemTu(_neTitleCtl ? _neTitleCtl.countEl : body.querySelector(".ne-fmt"),
           () => (curMode === "wys" ? { text: wys.innerText, md: false } : { text: ta.value, md: true }), [ta, wys]);
         mdGetter = () => (curMode === "wys" ? (_mdFromHtml(wys.innerHTML) != null ? _mdFromHtml(wys.innerHTML) : ta.value) : ta.value);
-        const seg = document.createElement("span"); seg.className = "ne-seg";
+        // eb-desk: on a phone the switch moves into the More sheet (editor-bar.js draws it from this one).
+        const seg = document.createElement("span"); seg.className = "ne-seg eb-desk";
         [[window.t("common.edit"), "mode-wys"], [window.t("cs.ne_source"), "mode-source"]].forEach(([lbl, cls]) => {
-          const b = document.createElement("button"); b.textContent = lbl; b.classList.toggle("active", cls === (curMode === "wys" ? "mode-wys" : "mode-source"));
+          const b = document.createElement("button"); b.type = "button"; b.textContent = lbl; b.classList.toggle("active", cls === (curMode === "wys" ? "mode-wys" : "mode-source"));
           b.onclick = () => {
             const toSrc = cls === "mode-source";
             if (toSrc && curMode === "wys") wysToSrc();
@@ -11075,6 +11596,8 @@
             curMode = toSrc ? "source" : "wys";
             body.className = "ne-body ne-md " + cls;
             if (demLai) demLai();
+            if (fmtBar && fmtBar.refresh) fmtBar.refresh();
+            try { if (window.TISAEditorBar) window.TISAEditorBar.hideSelectionBar(); } catch (e) {}
             seg.querySelectorAll("button").forEach(x => x.classList.remove("active")); b.classList.add("active");
           };
           seg.appendChild(b);
@@ -11088,12 +11611,12 @@
           const hlLang = window.TISACodeHL ? window.TISACodeHL.langFromPath(rel) : "";
           if (hlLang) window.TISACodeHL.attach(ta, hlLang);
         } catch (e) {}
-        // File chữ khác không có thanh định dạng: bộ đếm đứng đầu thanh nút phía trên, đếm nguyên văn.
-        _neGanDemTu(actions, () => ({ text: ta.value, md: false }), [ta]);
+        // File chữ khác không có thanh định dạng: bộ đếm đếm nguyên văn, nằm ở dòng dưới tên file (2026-11-30);
+        // không có editor-bar.js thì đứng đầu thanh nút phía trên như trước.
+        _neGanDemTu(_neTitleCtl ? _neTitleCtl.countEl : actions, () => ({ text: ta.value, md: false }), [ta]);
         // .html (0.430.2): opens on the PREVIEW, like an artifact, with a Code tab (html-preview.js).
         if (window.TISAHtmlPreview && window.TISAHtmlPreview.isHtmlPath(rel)) _neHtmlTabs(body, actions, ta, rel);
       }
-      const saveBtn = document.createElement("button"); saveBtn.innerHTML = SAVE_ICON + " " + esc(window.t("common.save")); saveBtn.title = window.t("cs.ne_save_title");
       // Mốc so sánh "đã sửa gì chưa": lấy SAU khi dựng xong khung soạn, tức là bản đã vòng
       // qua markdown một lượt - xem chú thích ở `_neCoSuaChua`.
       const getter = () => (mdGetter ? mdGetter() : ta.value);
@@ -11112,10 +11635,17 @@
         } catch (e) { /* the autosave keeps the words and tries again */ }
         return false;
       };
-      // The button shows the autosave state, like Google Docs: Save, Saving..., Saved, or the error.
+      // No Save button since 2026-11-30 (owner: autosave on a pause, OK, X, leaving the screen and Ctrl+S is enough).
+      // The line under the file name shows the autosave state like Google Docs: Saved, Saving..., or a red "not saved,
+      // tap to retry". Without editor-bar.js a plain Save button stands in.
+      const titleCtl = _neTitleCtl;
+      let saveBtn = null;
+      if (!titleCtl) {
+        saveBtn = document.createElement("button"); saveBtn.type = "button";
+        saveBtn.innerHTML = SAVE_ICON + " " + esc(window.t("common.save")); saveBtn.title = window.t("cs.ne_save_title");
+      }
       const paintSave = (st) => {
-        saveBtn.classList.toggle("ne-saved", st === "saved");
-        saveBtn.classList.toggle("ne-save-err", st === "error");
+        if (titleCtl) { titleCtl.save(st); return; }
         saveBtn.innerHTML = st === "saved" ? CHECK_ICON + " " + esc(window.t("cs.ne_saved"))
           : st === "saving" ? SAVE_ICON + " " + esc(window.t("cs.ne_saving"))
           : st === "error" ? WARN_ICON + " " + esc(window.t("cs.ne_save_err"))
@@ -11139,21 +11669,30 @@
       } else {
         _neSaveFn = async () => { const ok = await write(getter()); paintSave(ok ? "saved" : "error"); return ok; };
       }
-      saveBtn.onclick = () => _neSaveFn();
-      actions.appendChild(saveBtn);
+      if (titleCtl) { titleCtl.save("idle"); titleCtl.onRetry(() => _neSaveFn && _neSaveFn()); }
+      else { saveBtn.onclick = () => _neSaveFn(); actions.appendChild(saveBtn); }
       // Mic: speak and the words land at the cursor (editor-dictate.js), same recorder as the chat box. Prose files
-      // only (.md, .txt): dictating into JSON or code is not something anyone asked for.
+      // only (.md, .txt): dictating into JSON or code is not something anyone asked for. A .md file has it in the
+      // format bar (on a phone, the keyboard bar); a .txt file on the title row.
       if (window.TISAEditorDictate && (isMd || ext === ".txt")) {
         _neMic = window.TISAEditorDictate.attach({
-          host: body.querySelector(".ne-fmt") || actions,
+          host: (fmtBar && fmtBar.micSlot) || body.querySelector(".ne-fmt") || actions,
           target: micTarget,
           onChange: pokeAuto,
         });
-        if (!body.querySelector(".ne-fmt")) actions.insertBefore(_neMic.button, saveBtn);
+        if (fmtBar) _neMic.button.classList.add("eb-ib");
+        else if (saveBtn && !body.querySelector(".ne-fmt")) actions.insertBefore(_neMic.button, saveBtn);
       }
       _neCommonBtns(actions, rel, it);
+      // Phone: the format bar (or, for other text files, a bar with only OK) shows while the caret is in the text.
+      if (window.TISAEditorBar) {
+        _neTyping = window.TISAEditorBar.typing(document.getElementById("noteEditor"), typingAreas,
+          { onDone: () => { if (_neSaveFn) _neSaveFn(); }, dockHost: isMd ? null : document.getElementById("noteEditor") });
+      }
       _vtMarkActive(isMd ? rel : null);
-      if (!body.classList.contains("mode-preview")) ta.focus();   // a preview needs no keyboard (phones)
+      // A preview needs no keyboard, and on a phone a file opens for reading: the keyboard comes when the text is tapped.
+      const phone = !!(window.TISAEditorBar && window.TISAEditorBar.isPhone());
+      if (!body.classList.contains("mode-preview") && !phone) ta.focus();
       return;
     }
     _neRenderDownload(body, actions, rel, it); _vtMarkActive(null);
@@ -11173,7 +11712,8 @@
       shown = ta.value;
       HP.render(prev, ta.value, rel, (p) => _vtRaw(p));
     };
-    const seg = document.createElement("span"); seg.className = "ne-seg";
+    // eb-desk: on a phone the switch moves into the More sheet (editor-bar.js draws it from this one).
+    const seg = document.createElement("span"); seg.className = "ne-seg eb-desk";
     [["preview", window.t("crender.ap_preview")], ["source", window.t("crender.ap_source")]].forEach(([mode, lbl]) => {
       const b = document.createElement("button"); b.type = "button"; b.textContent = lbl;
       b.classList.toggle("active", mode === "preview");
@@ -11359,6 +11899,8 @@
         if (p) Alpine.store("nav").go(p);
         const tk = deepLinkTask(h);
         if (tk) openTaskLink(tk);
+        const cv = deepLinkConv(h);
+        if (cv) openConvLink(cv);
       } catch (e) {}
     };
     window.addEventListener("hashchange", runDeepLink);
