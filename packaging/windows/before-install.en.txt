@@ -1,7 +1,7 @@
 TISA BOT Setup: what this installer does
 
 TISA BOT is open source (MIT license):
-https://github.com/blogminhquy/tisa-os
+https://git.tisaos.com/tisa-os
 
 CHANGES ON THIS COMPUTER
 
@@ -23,7 +23,7 @@ TISA BOT runs on your own computer. It has no tracking and sends no usage statis
 
 On its own, TISA BOT only downloads public files from GitHub and PyPI to see whether an update exists, and keeps the AI command-line tools up to date through their vendors' own updaters.
 
-Full text: https://github.com/blogminhquy/tisa-os/blob/main/PRIVACY.md
+Full text: https://git.tisaos.com/tisa-os/blob/PRIVACY.md
 
 REMOVING IT
 

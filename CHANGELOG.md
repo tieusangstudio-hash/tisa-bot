@@ -6,6 +6,1168 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.704.1] - 2026-12-06
+### Sửa lỗi
+- **ChatGPT, Claude hay AI khác đổi effort qua TISA BOT Gate là đổi thật và giữ nguyên.** Trước đây effort AI đó chọn chỉ tính cho đúng một tin, nên chip Effort trên khung chat vẫn hiện mức cũ, tin sau quay về mức cũ, và AI hỏi lại cũng thấy mức cũ. Giờ effort được ghim cho hội thoại đó giống như model: chip hiện đúng mức mới, các tin sau giữ nguyên, bạn đổi lại trên chip được. AI gửi `default` là hội thoại theo lại cài đặt. Các hội thoại khác và cài đặt chung không đổi.
+
+## [0.704.0] - 2026-12-06
+### Cải thiện
+- **Tự học chỉ chạy khi bạn đang chat.** Không còn đồng hồ tự mở mẻ học 15 phút sau khi bạn rời đi. Bạn nhắn lại sau một lúc nghỉ thì TISA BOT học cả cuộc trò chuyện trước, chat liền một mạch thì 2 tiếng học một lần, nói "ghi nhớ giúp" thì học ngay. Không ai nhắn thì TISA BOT không gọi model nào để học, kể cả khi chạy cả đêm trên VPS. Áp dụng cho mọi model, không riêng Claude. Hàng chờ học được lưu xuống đĩa, nên bấm Cập nhật cũng không mất phần chưa học.
+- **Không học hội thoại của khách với chatbot.** Tự học chỉ đọc tin bạn tự nhắn; thông tin khách vẫn do hồ sơ khách hàng của chatbot lo. Nút **Học ngay** cũng không bao giờ lấy nhầm hội thoại của khách.
+
+## [0.703.2] - 2026-12-06
+### Sửa lỗi
+- **Ô tìm kiếm không còn bị trình duyệt tưởng là ô đăng nhập.** Trước đây Chrome (nhất là trên điện thoại) hiện bảng "Sử dụng mật khẩu đã lưu?" khi bấm vào ô tìm kiếm, và chọn Tiếp tục thì nó điền mật khẩu TISA BOT vào cả các ô dán API key, token. Giờ ô đăng nhập của TISA BOT nằm riêng một khung, còn ô key, token là ô che chữ thường, nên trình duyệt chỉ gợi ý mật khẩu ở đúng màn đăng nhập và đổi mật khẩu. Giao diện không đổi.
+
+## [0.703.1] - 2026-12-06
+### Cải thiện
+- **Cảnh báo gói Claude nói đúng sự thật mới.** Đã có người dùng TISA BOT bị khoá tài khoản Claude khi để TISA BOT chạy nền trên VPS bằng gói, nên trang Models, README và TISA BOT khi được hỏi không còn nói "chưa ghi nhận ca nào".
+- **Chỉ luôn đường xử lý.** Bị khoá thì gửi kháng nghị trên claude.ai và báo nhà phát triển; hỏi TISA BOT thì nó nhắc thêm việc tạm đổi model chính. Muốn chạy nền yên tâm thì dùng API key.
+
+## [0.703.0] - 2026-12-06
+### Cải thiện
+- **Icon trên tab trình duyệt nay là ngôi sao TISA BOT đặt giữa nền tròn đen.** Nhìn rõ hơn ở cỡ 16px, trên cả tab sáng lẫn tab tối. Logo trong app và icon màn hình chính giữ nguyên; đã tải logo riêng hoặc dùng ảnh linh vật làm icon tab thì vẫn theo ảnh đó.
+
+## [0.702.0] - 2026-12-06
+### Thêm mới
+- **Thẻ Google Maps trong kho Kết nối**, chạy qua máy chủ MCP chính chủ của Google (Maps Grounding Lite). TISA BOT tìm được quán, cửa hàng, đối thủ quanh một khu vực kèm link Maps, tính đường và thời gian đi lại, xem thời tiết và chất lượng không khí.
+- Chỉ cần dán một API key Google Cloud, project phải bật thanh toán và bật Maps Grounding Lite API. Mọi công cụ Maps đều chỉ đọc nên dùng được ngay ở mức Chỉ đọc. Lúc kết nối hay bấm Test kết nối, TISA BOT tra thử một địa chỉ thật, nên key sai báo đỏ ngay chứ không xanh giả.
+### Sửa lỗi
+- **Đổi key xong bấm Lưu và kiểm tra không còn báo thành công với key sai** ở những thẻ có bước gọi thử (Google Maps, Google Ads, Analytics, Gmail, Botcake...). Trước đây bước đó chỉ hỏi danh sách công cụ, mà có máy chủ trả danh sách cho cả key sai.
+- **Đèn trạng thái không còn tự xanh lại** ngay sau khi Test kết nối vừa báo key sai, và vòng kiểm tra 10 phút giữ màu đỏ tới khi key được sửa.
+- Lỗi key của Google giờ nói rõ bệnh (key sai, đã xoá, hay key bị giới hạn mà thiếu API) thay vì một chuỗi JSON thô.
+
+## [0.701.0] - 2026-12-06
+### Cải thiện
+- Xoá một hội thoại giờ xoá luôn các file đã gửi trong đó (ảnh, PDF, file dán vào khung chat) khỏi máy chủ, thay vì để chúng nằm lại tới lượt dọn định kỳ 3 ngày sau.
+- File đã lưu vào brain, file chọn từ brain để gửi kèm, file gắn vào project hay nhóm, file mà một hội thoại khác hay một việc nền chưa xong (việc Kanban, lời nhắc, vòng lặp) còn nhắc tới thì vẫn giữ. Lưu trữ một hội thoại vẫn giữ nguyên mọi thứ.
+
+## [0.700.0] - 2026-12-06
+### Thêm mới
+- **Chọn khung khi tải ảnh đại diện.** Chọn ảnh xong, một khung hiện ra để kéo dời ảnh và phóng to, thu nhỏ (thanh trượt, nút - và +, con lăn chuột, chụm hai ngón). Phần trong vòng tròn là ảnh đại diện. Áp dụng cho trợ lý, Team và linh vật.
+- **Bấm vào ảnh đại diện để xem ảnh gốc.** Ở phần cài đặt trợ lý và Team, bấm vào ảnh tự tải lên là mở cả tấm ảnh, không bị cắt, phóng to và tải về được. TISA BOT giữ bản lớn tối đa 2048px, đã bỏ thông tin vị trí chụp. Ảnh tải lên từ trước chỉ còn bản nhỏ: tải lại một lần để xem được ảnh gốc.
+
+## [0.699.0] - 2026-12-05
+### Thêm mới
+- **Ngoại lệ theo cuộc chat chọn được cả nhóm.** Ô tìm có hai tab Người và Nhóm. Nhóm được cho mức quyền riêng như một người, và nâng mức một nhóm thì bot trả lời được trong nhóm đó (vẫn theo cách lên tiếng trong nhóm).
+- **Nâng mức cho nhóm có câu hỏi riêng.** Form nói rõ mọi thành viên trong nhóm, kể cả người vào sau, đều dùng được mức đó. Nhóm không có ô Giây chờ.
+### Sửa lỗi
+- **Tắt bot trong một cuộc chat đã nâng mức giờ giữ được.** Trước đây bấm tắt ở Hộp thư báo lỗi vì ngoại lệ tự cho bot vào lại.
+- **Nhóm Telegram lên siêu nhóm vẫn giữ quyết định của chủ.** Telegram đổi số hiệu nhóm khi nâng cấp. Trước đây nhóm đã tắt bot có thể bật lại, giờ trạng thái tắt và ngoại lệ của nhóm đi theo số hiệu mới.
+
+## [0.698.1] - 2026-12-05
+### Sửa lỗi
+- **Thẻ việc trong khung chat giữ đúng dấu tick.** Trước đây tick xong, sang trang khác rồi quay lại thì thẻ hiện như chưa làm, dù việc đã được lưu là xong. Giờ thẻ đọc trạng thái thật từ Nhiệm vụ, kể cả việc tick trên trang Nhiệm vụ.
+- **Tên việc trên thẻ không còn màu xanh như link thường**, giống dòng việc trên trang Nhiệm vụ.
+
+## [0.698.0] - 2026-12-05
+### Cải thiện
+- **Trang Trình duyệt rộng hơn.** Bỏ dòng tiêu đề trang ở trên cùng, phần đó dành cho trang web. Trên điện thoại, ô địa chỉ cũng rộng ra vì nút chìa khoá chỉ hiện khi đang mở một trang web.
+- **Tab trống mở ra ô gõ địa chỉ ngay giữa.** Lúc mới bật hay bấm Tab mới, gõ địa chỉ hoặc từ cần tìm vào ô lớn ở giữa rồi bấm mũi tên. Tab trống giờ tên là Tab mới thay vì about:blank.
+
+## [0.697.2] - 2026-12-04
+### Sửa lỗi
+- **Trình duyệt tắt theo TISA BOT trên Windows.** Trước đây TISA BOT bị treo hay bị tắt từ Task Manager thì Chromium của trang Trình duyệt vẫn chạy, còn giữ các phiên đăng nhập. Giờ nó nằm trong một Job object của Windows và tắt cùng TISA BOT.
+- **Không còn cắt bớt cookie của trang khác.** Một đăng nhập gần đủ 600 cookie mà bấm Cập nhật thì TISA BOT báo rõ và bảo lưu thành đăng nhập mới. Lưu ngược lúc tắt thì giữ nguyên bản trong kho.
+
+## [0.697.1] - 2026-12-04
+### Cải thiện
+- **Nhắc việc và thói quen kèm thẻ việc ngay trong khung chat.** Thẻ giống dòng trên trang Nhiệm vụ: ô tròn để tick xong, tên việc và nút mở sang Nhiệm vụ.
+- **Tick là xong luôn, không cần chuyển trang.** Thói quen tick xong hiện ngọn lửa, việc thường hiện dấu tick xanh, bấm lại để bỏ. Lịch hẹn có biểu tượng lịch, không có ô tick. Telegram và Zalo vẫn nhận câu nhắc gọn như cũ.
+
+## [0.697.0] - 2026-12-04
+### Thêm mới
+- **Nhắc việc và thói quen có nút "Đánh dấu xong" ngay trong khung chat.** Bấm một lần là việc được tích xong cho hôm nay, không cần mở trang Nhiệm vụ.
+- **Thêm link "Mở trong Nhiệm vụ"** dưới mỗi lời nhắc, mở thẳng đúng việc đó. Telegram và Zalo vẫn nhận câu nhắc gọn như cũ.
+
+## [0.696.0] - 2026-12-04
+### Thêm mới
+- **Trang Trình duyệt (nhóm Năng lực).** Một Chromium thật chạy trên máy cài TISA BOT, hình hiện ngay trong dashboard. Gõ địa chỉ, bấm, gõ tiếng Việt, mở tối đa 6 tab, dùng được cả trên điện thoại. Tự tắt sau 10 phút không ai xem.
+- **Đăng nhập rồi bấm Lưu đăng nhập là xong.** Phiên vào thẳng trang Cookies, không cần cài Cookie-Editor hay xuất cookie. TISA BOT chạy trên VPS thì trang web thấy đúng IP mà TISA BOT sẽ dùng, nên ít bị bắt xác minh lại.
+- **Đăng nhập lại trong Trình duyệt.** Mỗi thẻ ở trang Cookies có nút này cho lúc phiên hết hạn. Form Thêm cookie cũng có lựa chọn Mở Trình duyệt đứng đầu.
+- **File tải về nằm trong brain.** Lưu ở attachments/browser theo ngày. Bảng Tệp đã tải cho xoá từng file, dọn theo tuổi (file đang dùng luôn được giữ) và bật tự dọn sau 30 ngày.
+
+## [0.695.1] - 2026-12-04
+### Sửa lỗi
+- **Khung chat với cộng sự không còn hiện dòng báo thay đổi kiểu "Đã tạo lịch · Hoàn tác".** Dòng này đôi khi hiện cả lịch do việc khác tạo ra trong lúc đang chat (ví dụ nhắc thanh toán đơn POSCake), trong khi việc tạo ra lịch đã tự báo ở chỗ của nó. Các thay đổi vẫn được ghi nhận bình thường (lịch vẫn nằm ở trang Việc), chỉ không hiện dòng này trong chat với cộng sự. Chat với TISA BOT vẫn giữ dòng này như cũ.
+
+## [0.695.0] - 2026-12-04
+### Thêm mới
+- **Đổi cộng sự chăm riêng một cuộc chat.** Ở trang Hội thoại, khung "Bàn với Agent" có nút Đổi: chọn một cộng sự khác trong bộ não của bot để chăm khách này. Từ tin kế tiếp, bot trả lời bằng cộng sự đó và câu trả lời trong hộp thư mang tên cộng sự đó. Khách khác của bot vẫn do cộng sự của bot chăm. Bấm "Về cộng sự của bot" để trả lại như cũ.
+
+## [0.694.0] - 2026-12-04
+### Thêm mới
+- **Bot trả lời sau vài giây ngẫu nhiên.** Mặc định chờ 3-10 giây, có hiện "đang soạn tin", trông giống người thật hơn và ít bị nền tảng nghi là bot. Mỗi bot chỉnh được khoảng này ở mục "Thời gian phản hồi ngẫu nhiên"; để 0 đến 0 là trả lời ngay.
+- **Đang chờ mà bạn nhận cuộc chat thì bot không gửi nữa.** Chuyển cuộc chat sang "Tôi trả lời", hoặc nhân viên trả lời trong lúc bot chờ, thì câu của bot được bỏ đi.
+### Cải thiện
+- **Form bot: mục "Cộng sự" thay cho "Bot là ai".** Bỏ ô nhập tên, bot mới mang tên cộng sự (sửa bot cũ thì tên giữ nguyên; đổi sang cộng sự khác thì tên cũ vẫn là tên gọi, khách tag tên cũ bot vẫn nghe). Chọn cộng sự bằng ô tìm (gõ không dấu cũng được), cộng sự đã chọn hiện thành thẻ có ảnh đại diện. Chưa chọn cộng sự thì chưa tạo được bot.
+- **Khối "Trả lời ở" gọn hơn.** Mỗi tài khoản là một thẻ có logo, tên và kênh, kèm số tài khoản và nút Đổi ở đầu mục.
+
+## [0.693.1] - 2026-12-04
+### Sửa lỗi
+- **Làm mới bản đồ API bỏ đúng dấu "bị cắt bớt".** File mô tả đọc lại đầy đủ thì thẻ không còn báo bản đồ bị cắt từ lần đọc trước.
+- **Xoá kết nối API tuỳ chỉnh không để lại bản đồ sót.** Kể cả khi xoá lúc TISA BOT còn đang đọc file mô tả của nó.
+- **Lệnh ghi bị chặn không ăn vào trần 10 phút.** Một loop ở mức giới hạn thử ghi rồi bị chặn sẽ không còn làm script của bạn bị từ chối ghi trên cùng kết nối.
+### Cải thiện
+- **Thẻ nói rõ khi bạn tự đặt cách gửi key.** Menu kết nối hiện "Cách gửi key: bạn tự đặt" thay vì bỏ trống, và (i) ghi rõ API GraphQL cần Toàn quyền kể cả khi chỉ đọc.
+
+## [0.693.0] - 2026-12-04
+### Thêm mới
+- **Thẻ API tuỳ chỉnh tự học mọi lệnh của API.** Dán địa chỉ và API key là TISA BOT tự tìm file mô tả (OpenAPI, Swagger, Postman), lưu thành bản đồ API để AI tra đúng lệnh rồi gọi. Menu của kết nối cho thấy số lệnh, key gửi tới đâu, và nút làm mới.
+- **Code mode ghi được qua API tuỳ chỉnh.** Kết nối để Toàn quyền thì một đoạn code có thể tạo, sửa, xoá qua API đó, có trần số lần ghi mỗi lượt và mỗi 10 phút.
+
+## [0.692.0] - 2026-12-03
+### Cải thiện
+- **Hỏi Wiki tốn ít token hơn hẳn.** TISA BOT tìm trong `wiki/` và `sources/` bằng công cụ mới `tisa_wiki` rồi chỉ đọc đúng đoạn hay đúng mục cần, thay vì đọc cả mục lục rồi nguyên từng trang. Gõ không dấu vẫn tìm ra.
+- **Biết rõ phần bị cắt.** Kết quả dài quá trần thì luôn giữ đoạn khớp nhất và nêu tên phần bị bỏ, kèm cách lấy đủ.
+- **Bản đồ wiki gọn.** Hỏi "bản đồ wiki" là thấy số trang, trang được nối nhiều nhất, trang mồ côi và link gãy trong khoảng 1.500 ký tự. Tắt bằng `TISA_WIKI_RECALL=0`.
+
+## [0.691.2] - 2026-12-03
+### Sửa lỗi
+- **Máy chỉ nối OpenRouter (hay model khác) mà Claude Code cài sẵn nhưng chưa đăng nhập giờ chạy bình thường.** Không còn báo "Chưa kết nối model AI", không còn câu "Claude Code mất đăng nhập" mỗi 10 phút, và kênh chat không bao giờ gửi dòng "Not logged in · Please run /login" cho người nhắn.
+- **Model chính tự nhường chỗ.** Claude Code chưa đăng nhập thì thẻ đầu tiên chạy được làm model chính, đúng như trang Models hiển thị. Đăng nhập Claude Code xong, nó tự lên lại vị trí cũ.
+
+## [0.691.1] - 2026-12-03
+### Cải thiện
+- **Vòng màu quanh ảnh cộng sự giờ chỉ báo khung chat.** Xanh dương quay khi cộng sự đang trả lời trong chat, xanh lá khi đã trả lời mà bạn chưa xem, đỏ khi cần bạn duyệt. Việc chạy ngầm không còn tô màu, và khối "Đang chạy" chỉ gồm cộng sự đang trả lời chat.
+- **Thẻ cộng sự thôi ghi chữ "Đang làm",** vì vòng xanh đã nói điều đó. Chỉ còn "Cần bạn" khi có việc phải xem.
+
+## [0.691.0] - 2026-12-03
+### Cải thiện
+- **Nhìn là biết cộng sự nào đang làm.** Ảnh mỗi cộng sự có một vòng màu: xanh dương quay khi đang làm (cả lúc đang trả lời trong chat), đỏ khi cần bạn duyệt, xanh lá khi vừa xong. Không cần rê chuột.
+- **Cộng sự đang chạy lên đầu danh sách,** trong khối "Đang chạy" ngay dưới TISA Core. Màu cam "đang chờ" bỏ đi cho gọn.
+
+## [0.690.0] - 2026-12-03
+### Thêm mới
+- **Thêm MCP chỉ cần dán link rồi bấm Kết nối.** TISA BOT tự dò máy chủ trước khi lưu: vào được thì xong, đòi đăng nhập thì mở trang đăng nhập ngay, đòi key thì hiện đúng một ô API key. Tên tự điền, phần còn lại nằm trong Nâng cao.
+- **Nhờ TISA BOT thêm MCP qua chat thì nhận luôn link đăng nhập.** Đăng nhập xong kết nối tự bật và TISA BOT báo lại vào đúng chat đó.
+- **Thẻ kết nối báo đỏ vì chưa đăng nhập có nút Đăng nhập ngay trên thẻ.**
+### Bảo mật
+- **Mức chỉ đọc chỉ xin quyền đọc.** Kết nối OAuth ở mức chỉ đọc không còn xin thêm các quyền như giao dịch, gửi, xoá khi máy chủ có sẵn quyền đọc riêng.
+
+## [0.689.6] - 2026-12-03
+### Sửa lỗi
+- **Nhắn Zalo theo tên không còn gửi nhầm người có tên na ná.** Trước đây bảo TISA BOT nhắn "Quý" thì có thể tin đi tới "Quỳnh" vì tên này chứa mẩu chữ đó. TISA BOT giờ chạy tisa-zalo 1.15.0: kết quả tìm theo tên ghi rõ khớp đúng cả tên, đúng nguyên chữ hay chỉ một mẩu chữ, và TISA BOT chỉ gửi khi có đúng một cuộc chat an toàn, còn lại thì hỏi anh chị chọn ai. Kết nối Zalo cũ tự chuyển sang bản mới, không cần cài lại.
+
+## [0.689.5] - 2026-12-03
+### Sửa lỗi
+- **Bot nhóm Zalo ở chế độ Mọi tin trả lời cả ảnh gửi không kèm chữ.** Trước đây ảnh trơn trong nhóm chỉ được nhớ cho tin người đó nhắn sau, ở mọi chế độ, nên bot im khi khách chỉ gửi ảnh. Nay một người gửi liền nhiều ảnh thì bot chờ người đó ngừng gửi 20 giây rồi trả lời một lần; người đó nhắn chữ trong lúc chờ thì bot trả lời tin chữ kèm ảnh, không trả lời hai lần. Các chế độ khác giữ nguyên.
+
+## [0.689.4] - 2026-12-03
+### Sửa lỗi
+- **Bot chăm khách mức Toàn quyền không còn quên tin nhân viên gửi tay khi một lượt bị hỏng.** Lượt bot trước không gửi được gì thì lượt sau được xem lại các tin nhân viên và chủ đã gửi trong chat riêng, nên không trả lời ngược với điều nhân viên vừa báo khách.
+
+## [0.689.3] - 2026-12-03
+### Sửa lỗi
+- **Bot chăm khách chạy Claude Code không còn trả lời như trợ lý lập trình.** Lượt của bot giờ chạy trong một thư mục trống riêng, không nạp CLAUDE.md hay cài đặt của chủ, và tin của khách luôn kèm nhãn "[Tin nhắn của khách]". Trước đây, ở tin đầu chỉ có sticker hay vài chữ ngắn, bot có thể hỏi lại khách "muốn mình làm gì trong thư mục E:\TISA-OS".
+### Bảo mật
+- **Câu trả lời có đường dẫn thư mục của máy chủ không bao giờ tới tay khách.** TISA BOT giữ lại câu đó, không gửi, và báo chủ ở chuông thông báo. Đường dẫn trên máy của chính khách (ví dụ C:\Users) vẫn gửi bình thường.
+
+## [0.689.2] - 2026-12-03
+### Cải thiện
+- **Thanh chế độ của cuộc chat ở trang Chatbot gọn hơn.** Bỏ nút "TISA BOT soạn" (cả trên máy tính lẫn bảng chọn trên điện thoại), chỉ còn "A.I. trả lời" và "Tôi trả lời". Khung soạn tin đã có sẵn nút để TISA BOT soạn câu trả lời. Cuộc chat nào đang ở chế độ "TISA BOT soạn" thì vẫn thấy nút này để chuyển sang chế độ khác.
+
+## [0.689.1] - 2026-12-03
+### Sửa lỗi
+- **Bước workflow chạy nền giới hạn công cụ của agent dùng Ollama giờ chạy đúng bằng Ollama.** Trước đây bước đó âm thầm chạy bằng Claude Code và bỏ mất model Ollama đã chọn. Nay bước chạy bằng Ollama (trên máy hoặc Ollama Cloud), chỉ thấy đúng các công cụ bước đó được cấp, không có lệnh máy. Ollama chưa cài hay không kết nối được thì bước báo lỗi rõ, không chuyển sang Claude Code.
+
+## [0.689.0] - 2026-12-03
+### Thêm mới
+- **Xếp chat vào dự án bằng lời.** Nhắn "gợi ý xếp các chat chưa có dự án" để TISA BOT liệt kê chat nào hợp dự án nào, kèm mức Chắc hay Có thể và từ khớp. Nhắn "xếp chat này vào dự án X" là TISA BOT xếp luôn. TISA BOT chỉ xét chat của bộ não đang mở và không tự tạo dự án mới. Chat đã ở dự án khác chỉ được chuyển khi anh chị nói rõ.
+- **Tự xếp chat vào dự án (tuỳ chọn).** Trong menu chọn dự án ở cột chat có công tắc mới "Tự xếp chat vào dự án", mặc định tắt. Khi bật, chat chưa có dự án mà rõ ràng thuộc một dự án sẽ tự vào dự án đó, kèm dòng "Đã xếp chat này vào dự án" có nút Hoàn tác. Chat chỉ có thể thuộc thì hiện dòng gợi ý kèm nút "Xếp vào". Mỗi chat chỉ được báo một lần.
+- Ghi chú dự án loại "term" được dùng làm từ khoá nhận diện chat của dự án đó.
+
+## [0.688.0] - 2026-12-03
+### Thêm mới
+- **Bot trả lời bình luận Facebook có gắn tên người bình luận.** Câu trả lời công khai của bot dưới một bình luận trên Fanpage giờ gắn tên người đã bình luận (tên tô xanh, họ nhận thông báo). Meta chỉ cho gắn tên khi ứng dụng có tính năng Page Mentioning: Trang nào bị từ chối, hoặc tên hiện ra thành chữ thô, thì TISA BOT tự gửi lại câu trả lời không gắn tên và thôi gắn tên cho Trang đó. Instagram giữ cách cũ.
+
+## [0.687.0] - 2026-12-03
+### Thêm mới
+- **Bot hết lượt dùng model thì trả lời bằng model kế tiếp.** Trong cài đặt từng bot có công tắc mới "Hết lượt dùng model: trả lời bằng model kế tiếp". Bật lên, khi model của bot hết hạn mức (ví dụ Antigravity báo hết quota), bot trả lời khách bằng model kế tiếp theo thứ tự ở trang Models, vẫn đúng vai Agent và mức quyền của bot. Lượt nào bot đã dùng công cụ thì không chạy lại, để không làm một việc hai lần. Khách không thấy dòng báo đổi model. Mặc định tắt.
+
+## [0.686.22] - 2026-12-03
+### Cải thiện
+- **Nhắc hẹn gọn thành một dải.** Nhắc hẹn và vòng lặp chạy xong thu lại thành một dải một dòng giống dải việc nền trên thanh trên cùng: icon, tên lịch, giờ chạy. Chạm vào dải mới mở kết quả, kèm nút icon mở trang Việc định kỳ. Thẻ lỗi, bị chặn, đang hỏi hay chưa xác minh vẫn mở nguyên để anh chị đọc ngay. Nút mở trang trên các thẻ việc giờ là icon, ít chữ hơn.
+- **Lịch chỉ nhắc vào chuông.** Nhắc thuần (nhắc uống thuốc, nhắc đi bộ) giờ chỉ báo ở chuông, thông báo điện thoại và Telegram, không đẩy vào khung chat nữa. Lịch làm việc (viết bài, báo cáo) vẫn về chat để trợ lý đọc được khi anh chị nhắn tiếp.
+### Sửa lỗi
+- **Lịch dài không còn bị cắt mất bước cuối.** Nội dung lịch trước đây bị cắt âm thầm ở 2.000 ký tự, nên việc nhiều bước có thể bỏ sót các bước sau. Nay giữ nguyên tới 20.000 ký tự; dài hơn thì báo ngay lúc tạo hoặc sửa để rút gọn hay tách lịch.
+
+## [0.686.21] - 2026-12-03
+### Sửa lỗi
+- **Việc định kỳ ghi đúng bộ não của nó.** Công cụ đọc, ghi file của một việc chạy nền trước đây theo bộ não anh chị vừa chat gần nhất, nên việc của bộ não A có thể ghi nhầm sang bộ não B. Nay việc nào ghi đúng bộ não của việc đó.
+- **Vòng lặp viết code ở mức Toàn quyền ghi được vào thư mục TISA/.** Trước đây nó bị chặn như mức nhẹ hơn.
+- **Đọc được đoạn chữ dài trong kết quả công cụ đã lưu.** `tisa_query` không còn từ chối khi đường dẫn trỏ vào một đoạn chữ dài hay một khối dữ liệu.
+- **Thông báo đổi model có số để hoàn tác,** và một model bị bỏ qua không còn bị tính là chạy lỗi.
+- **Bot trả lời khách biết giờ hiện tại,** nên phân biệt được tin nhắn đến trước hay sau đơn hàng. Lịch sử hội thoại vẫn giữ nguyên lời khách.
+- **Soạn tin trả lời trong Hộp thư trên điện thoại không còn bị bàn phím che.** Khi đang sửa bản nháp, các nút phụ tạm ẩn và nút Gửi tự cuộn vào tầm nhìn.
+- **Phiếu "đã nhớ" dưới câu trả lời chỉ liệt kê điều nhớ trong cuộc chat này,** không lẫn điều một cuộc chat khác vừa ghi.
+- **Trang Việc không báo lỗi khi rời trang lúc đang đếm ngược hoàn tác.**
+- **Windows: TISA BOT tìm thấy Claude Code cài từ bên trong app Claude Desktop,** và câu báo thiếu Claude Code chỉ cách cài lại cho đúng.
+
+## [0.686.20] - 2026-12-03
+### Sửa lỗi
+- **Link cài Hostinger chuyển về GitHub.** Ô "Compose từ URL" của Hostinger không nhận link git.tisaos.com, nên tài liệu cài đặt (README, DEPLOY, QUICKSTART và các bản dịch) nay dùng link GitHub: https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.hostinger.yml
+
+## [0.686.19] - 2026-12-03
+### Cải thiện
+- **Hướng dẫn dùng Muse.** Trang mới giải thích hai cách dùng Muse trong TISA BOT: API key chính thức của Meta qua thẻ OpenAI Compatible (khuyên dùng), hoặc cookie tài khoản Muse qua Muse Gateway (bản beta). Thẻ Muse trên trang Models có link "Hướng dẫn dùng Muse" ngay dưới ô cookie, trong cảnh báo khi không nối được gateway và trong nút (i).
+- **Cài Muse Gateway bằng một lệnh.** TISA BOT build sẵn gateway từ mã nguồn mở và để ở git.tisaos.com, kèm mã kiểm tra: Windows dùng `irm https://git.tisaos.com/dl/muse/latest/install.ps1 | iex`, macOS và Linux dùng `curl -fsSL https://git.tisaos.com/dl/muse/latest/install.sh | sh`. TISA BOT chạy bằng Docker trên VPS thì thêm dịch vụ `git.tisaos.com/muse-gateway` vào file compose, hướng dẫn có sẵn đoạn YAML.
+### Sửa lỗi
+- **Trên Mac, TISA BOT tự đọc được khoá quản trị của Muse Gateway** (trước đây tìm sai thư mục nên phải gõ tay).
+- **Gateway đổi cổng (`muse serve --port 8090`) thì TISA BOT tự nhận cổng mới,** không cần gõ lại địa chỉ.
+
+## [0.686.18] - 2026-12-03
+### Sửa lỗi
+- **Mọi việc chạy Claude đều theo đúng thứ tự tài khoản trên thẻ Claude Code.** Trước đây chỉ khung chat, Telegram và việc nền làm đúng. Tóm tắt, đặt tiêu đề, bot có công cụ, quét Wiki, các bước workflow và cuộc gọi thoại vẫn chạy bằng tài khoản 1, kể cả khi tài khoản 1 đã tắt.
+- **Vòng đo hạn mức tách theo từng tài khoản.** Chuyển sang tài khoản khác thì không còn hiện % và tên gói của tài khoản cũ (ví dụ đã chuyển sang Max mà vòng vẫn ghi "Claude · Pro" và 71%).
+- **Thẻ Claude Code ghi rõ phiên claude.ai đang chạy là email nào, gói gì,** kèm nút **Đổi tài khoản claude.ai**. Trước đây "Lấy token mới" chỉ thay token dự phòng, phiên claude.ai cũ (có thể là tài khoản khác) vẫn chạy mà thẻ không nói.
+- **Kết nối Claude, bước 2 không lấy được token dự phòng thì thẻ nói rõ bước 1 đã đăng nhập xong,** kèm nút thử lại và Để sau. Trước đây thẻ vẫn ghi "Chưa đăng nhập" nên người dùng tưởng hỏng cả. TISA BOT cũng chờ Claude Code lâu hơn (45 giây) trên máy chậm.
+
+## [0.686.17] - 2026-12-02
+### Sửa lỗi
+- **Máy Docker cũ lại nhận được bản mới qua ghcr.io.** Ở bản 0.686.16, bước kiểm bản chép ghcr.io so sai một dấu xuống dòng nên không đẩy được, máy còn kéo từ ghcr.io chưa thấy bản mới. Bản sau sẽ được chép lên bình thường.
+
+## [0.686.16] - 2026-12-02
+### Cải thiện
+- **Máy Docker cài trước 0.686.0 được nhắc đổi nguồn cập nhật.** Máy còn lấy bản mới từ ghcr.io (nằm trên GitHub) thấy lời nhắc ở thẻ phiên bản: một lệnh cho VPS, hoặc các bước trong Docker Manager của Hostinger, để chuyển sang git.tisaos.com một lần và vẫn cập nhật được khi GitHub gặp sự cố. Dữ liệu giữ nguyên.
+
+## [0.686.15] - 2026-12-02
+### Sửa lỗi
+- **Việc định kỳ của trợ lý hiện trong khung Công việc.** Nhắc hẹn và vòng lặp chạy dưới tên một trợ lý trước đây chỉ thấy ở trang Nhiệm vụ. Nay chúng có nguồn "Việc định kỳ" ngay trong khung Công việc của trợ lý đó: đang chạy, giờ chạy tới, lặp ra sao, và nút Mở dẫn sang trang Nhiệm vụ.
+### Cải thiện
+- **Việc đã xong gấp gọn như Lưu trữ.** Khung Công việc mở ra là thấy việc còn đang chạy; mục Đã xong thu thành một dòng, bấm mới mở, và nhớ lựa chọn đó.
+
+## [0.686.14] - 2026-12-02
+### Cải thiện
+- **Đường dự phòng tự cập nhật theo GitHub.** Khi GitHub không trả lời, máy cài vẫn cập nhật được và Zalo vẫn cài được từ bản sao trên Cloudflare, nay được chép lại từ GitHub 10 phút một lần thay vì đứng yên ở bản cũ.
+
+## [0.686.13] - 2026-12-02
+### Sửa lỗi
+- **Cài từ kho không còn dừng ở bước tải với lỗi 404:** token GitHub đã lưu mà hết hạn thì GitHub trả 404 như thể không có tệp. Giờ TISA BOT hỏi lại một lần không kèm token, vì tệp trong kho là công khai. Kho chính thức cũng có hai nơi chứa (git.tisaos.com và GitHub): nơi này hỏng thì TISA BOT tải ở nơi kia, vẫn đối chiếu dấu vân tay như trước.
+
+## [0.686.12] - 2026-12-02
+### Sửa lỗi
+- **Máy Docker không còn kẹt ở "image đang đóng gói" khi có bản mới:** bản phát hành từ nhiều nơi từng không có image cho tới khi có người build tay. Giờ GitHub tự build image cho mỗi bản mới khi kho chưa có, rồi đưa lên cả git.tisaos.com lẫn kho cũ trên GitHub, không cần mã bí mật nào.
+
+## [0.686.11] - 2026-12-02
+### Sửa lỗi
+- **Ảnh kèm lời nhắn mà agent gửi qua Zalo không còn bị mất khỏi hộp thư Chatbot.** Trước đây, nếu trong 15 phút trước đó có một lần gửi ảnh hỏng hoặc chưa có hồi âm, vòng đọc Zalo coi ảnh kế tiếp của tài khoản là tiếng vọng của ảnh cũ và bỏ qua. Khách vẫn nhận được tin (ví dụ ảnh bill kèm chi tiết đơn), nhưng hộp thư không có dòng đó. Nay ảnh có lời nhắn luôn được ghi vào hộp thư, và một lần gửi ảnh hỏng không còn để lại bản ghi treo.
+
+## [0.686.10] - 2026-12-02
+### Sửa lỗi
+- **Bot không còn chèn tên app cờ bạc hay web đen tiếng Trung vào câu trả lời.** Model đời GPT-4o trở về sau thỉnh thoảng nhả bừa một cụm chữ Hán rác (ví dụ tên app cờ bạc "彩神争霸电脑版"), nhất là khi câu trả lời rất ngắn. TISA BOT nay xoá các cụm đó trước khi gửi ra mọi kênh (Zalo, Telegram, Messenger, hòm thư, nhắc việc, kết quả việc nền) và trước khi ghi vào lịch sử. Chữ Hán bình thường giữ nguyên. Câu trả lời chỉ toàn rác thì tính là lượt lỗi, không gửi gì cho khách.
+
+## [0.686.9] - 2026-12-02
+### Sửa lỗi
+- **Máy cài bằng Docker từ trước bản 0.686.0 cập nhật lại được:** các máy này báo "image Docker còn đang đóng gói" mãi không xong, vì chúng tìm bản mới ở kho image cũ trên GitHub. Mỗi bản phát hành giờ được chép sang cả kho đó, nên nút Cập nhật ngay chạy lại như trước.
+
+## [0.686.8] - 2026-12-02
+### Sửa lỗi
+- **Anthropic API không còn dừng giữa chừng khi gọi công cụ:** với Claude Opus 5.5, Sonnet 5.5 và Fable, lượt nhiều bước từng hỏng với lỗi "Invalid signature in thinking block ... bound to a different conversation" sau khi TISA BOT rút gọn kết quả công cụ cũ. Giờ TISA BOT báo cho Anthropic bỏ qua các khối suy nghĩ cũ không còn khớp, hoặc tự gỡ chúng rồi gửi lại, nên lượt chạy tiếp tới cuối.
+- **Haiku 5.5 bật "độ sâu suy nghĩ" được:** trước đây TISA BOT gửi kiểu cài đặt cũ mà model này từ chối.
+
+## [0.686.7] - 2026-12-02
+### Sửa lỗi
+- **Cài trên Hostinger không còn bị chặn vì vượt 32.768 ký tự:** file compose cho Docker Manager gọn hơn một phần tư (rút bớt ghi chú, thiết lập giữ nguyên), nên hPanel nhận được kể cả khi bạn sửa thêm tên miền trong khung soạn. Dự án tạo từ bản cũ: vào Docker Manager, Compose, URL, dán lại link cài và Deploy với cùng tên dự án, dữ liệu vẫn giữ nguyên.
+
+## [0.686.6] - 2026-12-02
+### Sửa lỗi
+- **Con trỏ không còn nhảy lung tung sau thẻ agent hay skill:** chọn một agent hay skill trong ô chat rồi gõ tiếp, con trỏ nằm đúng sau chữ vừa gõ thay vì lùi lại gần một ký tự, trên cả điện thoại lẫn máy tính.
+
+## [0.686.5] - 2026-12-02
+### Cải thiện
+- **Phát hành nhẹ hơn cho GitHub:** mỗi bản mới không còn build image Docker và file cài đặt trên GitHub. Chúng được build trên máy cloud và phát hành ở git.tisaos.com, GitHub chỉ còn chạy test và đánh số phiên bản.
+
+## [0.686.4] - 2026-12-01
+### Cải thiện
+- **Bản Docker mới tải nhẹ trở lại:** image mới dùng lại các lớp của bản trước, nên mỗi lần cập nhật chỉ tải phần thay đổi (thường vài chục MB) thay vì gần 1GB.
+
+## [0.686.3] - 2026-12-01
+### Sửa lỗi
+- **Nút A.I. trả lời đọc cả cuộc chat.** Khi bạn hoặc bot đã nhắn sau tin cuối của khách, bản nháp viết tiếp từ tin mới nhất trong cuộc chat, không trả lời lại một tin cũ của khách như thể khách vừa gửi.
+- **Bỏ bản nháp không còn mất câu lệnh.** Câu lệnh bạn gõ cho A.I. quay lại khung nhập (nếu khung đang trống) để sửa và bấm lại ngay.
+- **Dòng công cụ dưới câu trả lời tắt sẵn.** Telegram, Zalo, Discord, Slack và các kênh chat của bạn không còn dòng "⚙ Chạy lệnh · 12s" dưới mỗi tin, trừ khi bạn bật lại ở trang Kênh.
+
+## [0.686.2] - 2026-12-01
+### Sửa lỗi
+- **Nút tải bộ cài máy tính chạy lại.** Bản Windows (`TISAOS-Setup.exe`) và bản Mac nay nằm trên Cloudflare ở `git.tisaos.com/dl/desktop/`, không còn mất theo GitHub. Bộ cài tải TISA BOT từ `git.tisaos.com`.
+- **Bản Mac là file `.zip`** thay cho `.dmg`: tải về, mở ra rồi kéo **TISA BOT** vào **Applications**. Lệnh cài một dòng cho Mac đọc file mới; link `.dmg` cũ tự chuyển sang file `.zip`.
+
+## [0.686.1] - 2026-12-01
+### Cải thiện
+- **Bản mới được kiểm tra đầy đủ ngay trên máy cloud trước khi phát hành**, không phải chờ GitHub, nên ra bản nhanh hơn. Test nào đỏ vì lý do nằm ngoài mã thì có danh sách riêng kèm lý do; test đỏ mới vẫn chặn phát hành.
+
+## [0.686.0] - 2026-12-01
+### Cải thiện
+- **Image Docker chính thức nay là `git.tisaos.com/tisa-os:latest`**, lưu trên Cloudflare, thay cho ghcr.io đã ngừng theo tài khoản GitHub. Máy chạy Docker cần đổi dòng `image:` trong file compose một lần, sau đó nút Cập nhật chạy như cũ.
+- **Mỗi bản mới tải về nhẹ hơn:** thư viện Python nằm dưới Claude Code và Codex, nên khi hai CLI này lên bản mới thì không phải tải lại gần 600MB thư viện.
+- **Nút Cập nhật trên Docker báo đúng hơn** khi bản mới đã phát hành mà image chưa đóng gói xong: image được đóng gói theo đợt, thường xong trong ngày.
+
+## [0.685.0] - 2026-12-01
+### Cải thiện
+- **TISA BOT lấy mã nguồn, bản cập nhật, Kho gói và gói Zalo qua một địa chỉ riêng: git.tisaos.com.** Phía sau là GitHub, GitLab rồi bản chép trên Cloudflare, nên một nơi hỏng hay khoá tài khoản thì TISA BOT vẫn cập nhật và cài gói được.
+- **Nút Cập nhật tự chuyển sang lịch sử mã mới** khi máy chưa sửa mã riêng. Máy có commit riêng thì TISA BOT dừng, giữ nguyên commit và chỉ cách chuyển bằng tay.
+- **Đường dẫn hướng dẫn, báo lỗi và lệnh cài** trong ứng dụng và tài liệu trỏ về git.tisaos.com.
+
+## [0.684.0] - 2026-12-01
+### Thêm mới
+- **Form thêm tài khoản của kênh từ gói Store có nút Mở Kết nối**, cạnh ô chọn tài khoản đã nối ở trang Kết nối, giống thẻ Zalo cá nhân. Thiếu tài khoản thì bấm sang nối một lần ở đó, không phải dán lại khoá.
+### Cải thiện
+- **Ô Kiểm tra page của Pancake gọn và đẹp hơn:** ô chọn page cùng kiểu, cùng chiều cao với các ô nhập; bấm Kiểm tra page mà ra đúng một page thì tự chọn luôn. Trên điện thoại tên page hiện đủ, nút Kiểm tra page nằm trên ô chọn.
+- **Đoạn hướng dẫn dài của Pancake, Zernio, WhatsApp cá nhân** gập vào nút (i) cạnh tiêu đề, không còn nằm dưới các ô.
+### Sửa lỗi
+- **Form Zernio, WhatsApp cá nhân, Pancake và API nội bộ không còn hiện thừa ô token kiểu Telegram** ("Dạng 123456789:AbC-xyz" kèm nút Kiểm tra).
+
+## [0.683.1] - 2026-12-01
+### Sửa lỗi
+- **Việc Auto chạy được khi bộ não việc nền là ChatGPT (Codex).** Trước đây mục tiêu dừng ngay với lý do "còn công cụ native" và chưa gọi model lượt nào. Giờ TISA BOT chạy Codex ở chế độ chỉ chữ: tắt công cụ chạy lệnh, web, ghi file, không MCP, sandbox chỉ đọc. Lời khuyên trên thẻ việc cũng nêu ChatGPT là một lựa chọn chạy được.
+### Bảo mật
+- **Các lượt chỉ chữ chạy trên Codex không còn giữ shell.** Lượt phán xử nhóm, chính sách trả lời và các lượt đọc chữ người lạ chạy trên Codex trước đây chỉ bị gỡ MCP. Giờ chúng dùng chung công thức chỉ chữ đã kiểm của lượt nhóm.
+
+## [0.683.0] - 2026-12-01
+### Thêm mới
+- **Khung Bàn với Agent có nút + để đính kèm ảnh và file.** Agent mở file ra đọc rồi mới trả lời. Dán ảnh thẳng vào ô cũng được, và tin đã gửi vẫn hiện kèm file sau khi tải lại trang.
+- **Số điện thoại và email của khách tách thành hai dòng ở bảng Thông tin.** Email có dấu @, mỗi dòng có cây bút để sửa ngay tại chỗ. Khách để lại email sau thì không còn đè mất số điện thoại.
+- **Dừng Agent giữa chừng.** Khi Agent đang trả lời, nút Gửi đổi thành nút Dừng màu đỏ. Bấm là Agent dừng ngay, lần hỏi sau Agent đọc lại toàn bộ cuộc chat với khách.
+### Sửa lỗi
+- **Thẻ TISA Core ở trang Cộng sự không còn đè chữ lên giờ khi kéo cột hẹp.** Nhãn Hệ thống tự thu gọn, chật quá thì nhường chỗ để giờ luôn đọc rõ như các trợ lý khác.
+
+## [0.682.0] - 2026-12-01
+### Thêm mới
+- **Bot Fanpage nhắn riêng cho người bình luận**: khi bật ở thẻ Page (chỉ khi bình luận do bot tự trả lời công khai), bot được gửi một tin nhắn riêng Messenger hoặc Instagram cho người bình luận, ví dụ khi họ xin link hay thông tin. Phần nhắn riêng không bao giờ hiện công khai, mỗi bình luận chỉ một tin theo luật của Meta, và tin đó hiện trong Hộp thư như khi chủ bấm "Nhắn riêng". Mặc định tắt.
+
+## [0.681.4] - 2026-12-01
+### Cải thiện
+- **Thẻ Tin gửi khách trong Bàn với Agent gửi được luôn.** Sửa chữ ngay trong thẻ rồi bấm Gửi khách, không phải đưa vào ô trả lời nữa. Gửi xong thẻ mờ đi, kèm dấu Đã gửi khách và giờ gửi.
+- **Nút Nhắn riêng dưới bình luận mở hẳn khung chat riêng.** Chưa có chat riêng thì khung vẫn chuyển sang chat riêng với người đó, ghi rõ chưa nhắn riêng (cả bạn lẫn A.I.) và có ô gõ tin đầu tiên, tách khỏi ô trả lời bình luận. Mũi tên ở đầu khung đưa về bình luận.
+### Sửa lỗi
+- **Bot trả lời bình luận không còn nói là đã nhắn riêng.** Bot không tự nhắn riêng được, nên giờ được dặn không bao giờ nói đã gửi gì qua Messenger, chỉ mời khách nhắn tin cho Trang.
+
+## [0.681.3] - 2026-11-30
+### Sửa lỗi
+- **Nút thu khung chat khi đang mở file bấm được trở lại.** Trước đây dải mục lục ở mép phải phủ lên nút này, nên rê chuột vào là mục lục bung ra và bấm không trúng nút. Giờ nút nằm trên dải mục lục, rê vào không còn mở mục lục.
+
+## [0.681.2] - 2026-11-30
+### Sửa lỗi
+- **Ô tìm hội thoại không còn bị trình duyệt tự điền.** Trước đây Chrome có thể tự điền tên đăng nhập đã lưu vào ô tìm ở cột trái, nên danh sách bị lọc và mỗi dòng hiện một đoạn trích thay cho tên hội thoại. Giờ ô tìm luôn để trống khi mở trang, danh sách hiện đủ tên như thường.
+
+## [0.681.1] - 2026-11-30
+### Cải thiện
+- **Khung Bàn với Agent hiện đúng avatar của agent.** Đầu khung và cạnh mỗi câu trả lời giờ là avatar của agent nối với bot (hình đã chọn hoặc ảnh tự tải lên ở trang Cộng sự), không còn là icon của bot.
+
+## [0.681.0] - 2026-11-30
+### Thêm mới
+- **Gói trong Kho giờ thêm được kết nối đăng nhập bằng quét QR**, như Zalo cá nhân. Trước đây chỉ Zalo có đường này, gói nào muốn làm tương tự phải vá thẳng vào TISA BOT và mất sau mỗi lần cập nhật.
+- **Màn quét QR của gói hiện cảnh báo trước khi hiện mã.** Một câu rủi ro ngắn, danh sách cảnh báo đầy đủ trong nút (i), và phải tích "đã đọc" thì mới bấm hiện mã được. Đóng hộp giữa chừng là TISA BOT dừng luôn lượt đăng nhập.
+- **Gói tự mang bản tiếng Anh** cho tên, mô tả, hướng dẫn và cảnh báo của kết nối, nên người dùng giao diện tiếng Anh đọc được.
+
+## [0.680.0] - 2026-11-30
+### Thêm mới
+- **Bot biết gọi khách là anh hay chị nhờ ảnh đại diện.** Lần đầu bot trả lời một khách ở chat riêng trên Zalo OA, Messenger, Instagram hay Zalo cá nhân, một bộ não xem được ảnh nhìn ảnh đại diện một lần và chỉ ghi lại giới tính, độ tuổi và cách gọi. Bot dùng phỏng đoán đó khi chưa có gì chắc hơn, không nhắc tới ảnh với khách. Ảnh là logo, phong cảnh hay nhiều người thì bot vẫn gọi "anh/chị". Tắt bằng `TISA_AVATAR_HINT=0`.
+
+## [0.679.0] - 2026-11-30
+### Cải thiện
+- **Hộp thư chỉ tải lại khi có chuyện mới.** Trước đây trang Hội thoại tải lại danh sách và cuộc chat đang mở mỗi 5 giây dù không có gì đổi. Giờ server báo ngay khi một cuộc chat đổi (tin khách, tin bot, gắn nhãn, ghim, ẩn, đổi tên...) và trang chỉ tải đúng lúc đó, ở mọi kênh: Zalo, Zalo OA, Messenger, Threads, Telegram, Slack, WhatsApp, WeChat, Lark và API. Vẫn có một lần làm mới dự phòng mỗi phút, và khi mất kết nối thì quay về nhịp 5 giây như cũ.
+
+## [0.678.0] - 2026-11-30
+### Cải thiện
+- **Thẻ việc Auto kẹt vì bộ não việc nền giờ nói rõ cách gỡ.** Thay cho "Bộ não việc nền chưa chạy được", thẻ ghi cần đổi sang Claude Code hoặc một API, có nút **Đổi bộ não** mở thẳng trang Mô hình và nút **Thử lại** chạy lại việc thật.
+- **Việc kẹt không gỡ được thì TISA BOT tự đóng sau 3 ngày**, kèm một tin báo trong chat. Thẻ ghi trước điều này để bạn biết.
+- **"Giao kiểm chứng" đổi thành "Nhờ kiểm tra lại"** và chỉ hiện trên việc đã xong, vì việc đang kẹt chưa có gì để kiểm.
+
+## [0.677.5] - 2026-11-30
+### Cải thiện
+- **Danh sách "Nhóm và người" ở tab Kênh hiện ra nhanh hơn nhiều.** Bấm vào một nick hay Page, khung bên phải chỉ tải đúng 20 cuộc chat của trang đang xem và tổng số, không còn đếm lại cả hòm thư mỗi lần, và không gửi cùng một yêu cầu hai ba lần lúc mở. Trên hòm thư 3.000 cuộc chat, thời gian chờ còn khoảng một phần tư.
+
+## [0.677.4] - 2026-11-30
+### Sửa lỗi
+- **Việc Claude hay ChatGPT gửi qua TISA BOT Gate giờ mở hội thoại mới.** Trước đây tool gửi bắt buộc phải chọn một hội thoại có sẵn, nên AI bên ngoài lấy luôn hội thoại mới nhất và tin chen vào khung chat đang mở dù không liên quan. Nay việc mới tự mở một hội thoại riêng có tên; chỉ khi chủ chỉ đúng hội thoại nào thì mới gửi vào hội thoại đó.
+
+## [0.677.3] - 2026-11-30
+### Cải thiện
+- **Cảm xúc trợ lý thả lên tin nhắn hiện như Zalo.** Thay cho chip dài "emoji + tên" dưới bong bóng, giờ là một viên nhỏ trên mép bong bóng gồm emoji và số người thả. Rê chuột (điện thoại: chạm) vào viên là hiện thẻ gọn, mỗi dòng một emoji và tên trợ lý. Áp cho cả trang Trò chuyện và trang Nhóm.
+
+## [0.677.2] - 2026-11-30
+### Sửa lỗi
+- **Nút A.I. trả lời đã quay lại ở khung Nhắn riêng của hội thoại bình luận.** A.I. soạn tin nhắn riêng gửi tới đúng người bình luận (theo lệnh bạn gõ, hoặc tự soạn khi ô trống) và đặt vào ô để bạn xem trước khi gửi; tin không bị viết kiểu trả lời công khai dưới bài.
+
+## [0.677.1] - 2026-11-30
+### Cải thiện
+- **Hộp thư tốn ít dung lượng mạng hơn khi để mở.** Nhịp tự làm mới 5 giây không tải lại danh sách kênh và logo các mạng nữa, vì chúng chỉ đổi khi cài hay gỡ gói. Mở trang hay đổi bộ lọc vẫn tải đủ.
+
+## [0.677.0] - 2026-11-30
+### Thêm mới
+- **Hộp thư hiện đúng logo và tên của từng sàn.** Cuộc chat đi qua một kênh của gói Store (Pancake, Zernio) giờ mang logo Shopee, Lazada, LINE, Bluesky, Reddit... và tên chuẩn như "TikTok Shop", cả ở danh sách lẫn bộ lọc theo mạng. Logo do gói khai, đã lọc an toàn; mạng có sẵn logo trong TISA BOT thì giữ logo gốc.
+
+## [0.676.0] - 2026-11-30
+### Thêm mới
+- **Bàn với Agent ngay trong cuộc chat.** Cột phải trang Hội thoại có thêm tab "Bàn với Agent" (và nút mở nhanh ở đầu cuộc chat): hỏi Agent đứng sau bot cách xử lý khách, nhờ soạn tin, hoặc dạy bot. Agent đã đọc sẵn cuộc chat và hồ sơ khách, khách không thấy phần này.
+- **Một chạm đưa tin Agent soạn vào ô trả lời**, bạn vẫn là người bấm Gửi. Bài học bạn dạy lưu cho mọi khách (bot làm theo từ tin sau, hiện ở mục Đã học của Agent) hoặc chỉ khách này (bot chỉ dùng ở cuộc chat đó, xem và bỏ ở bảng Thông tin), có Hoàn tác.
+- Mỗi khách có một cuộc bàn riêng, mở lại khách là thấy lại, và Agent tự học từ các cuộc bàn này như mọi cuộc chat riêng.
+### Sửa lỗi
+- **Hội thoại bình luận mang tên khách** như Pancake, và mỗi bình luận hiện tên người viết. Mỗi bình luận có nút Trả lời (đáp ngay dưới bình luận đó) và Nhắn riêng (mở chat riêng với khách, không ghi chung vào hội thoại bình luận nữa).
+
+## [0.675.1] - 2026-11-30
+### Sửa lỗi
+- **Kênh Hộp thư cài từ Store chạy ngay, không cần khởi động lại TISA BOT.** Trước đây tin khách của kênh vừa cài (ví dụ Pancake, Zernio) bị Hộp thư bỏ qua và bot tạo trên kênh đó bị lưu nhầm thành bot Telegram, cho tới lần khởi động lại.
+
+## [0.675.0] - 2026-11-30
+### Cải thiện
+- **Thanh công cụ khi mở file .md, .html, .txt gọn lại còn một hàng.** Chép đường dẫn, Vị trí file, Mở tab mới, Tải về, Đổi tên và Xoá nằm trong nút ⋯; Xoá ở cuối, chữ đỏ, hỏi lại ngay trong menu. Đổi tên sửa ngay trên tên file.
+- **Bỏ nút Lưu.** Dòng nhỏ dưới tên file báo Đã lưu, Đang lưu, hoặc chữ đỏ "Chưa lưu được, bấm để thử lại", kèm số từ. TISA BOT vẫn tự lưu khi ngừng gõ, khi bấm OK hoặc X, khi rời màn hình, và Ctrl+S.
+- **Định dạng gọn bằng dropdown:** Văn bản và Tiêu đề 1-3, kiểu danh sách, đồ chèn thêm; Đậm, Nghiêng, Link vẫn ở ngoài trên máy tính. Khung sửa nằm trong cột chat hẹp cũng không còn rớt nút xuống hai hàng.
+### Thêm mới
+- **Trên điện thoại, thanh định dạng chỉ hiện lúc gõ và nằm sát trên bàn phím:** T (đậm, nghiêng, tiêu đề), Danh sách, Link, Chèn, Mic và nút OK để lưu, ẩn bàn phím. Nút ⋯ mở khay từ dưới lên. Bôi đen chữ thì hiện một thanh nhỏ ngay sát chỗ bôi: đậm, nghiêng, H1, H2, trích dẫn, gạch đầu dòng, danh sách số.
+
+## [0.674.2] - 2026-11-30
+### Sửa lỗi
+- **Popup ở giao diện tối đặc hẳn.** Bảng chọn kênh Chatbot, menu, ngăn kéo và bảng kéo lên không còn để lộ mờ chữ của trang phía sau.
+
+## [0.674.1] - 2026-11-30
+### Sửa lỗi
+- **Chấm màu tự chọn (vòng cầu vồng) thẳng hàng với các ô màu khác.** Ở bộ chỉnh avatar của trợ lý, chấm này nằm thấp hơn ô đen, ô trắng chừng 10px, và dòng "Mã màu" bên dưới bị vỡ bố cục, chữ nhỏ lại. Nay cả hai giữ đúng chỗ dù bộ chỉnh nằm trong khung nào.
+
+## [0.674.0] - 2026-11-30
+### Thêm mới
+- **Trợ lý trong team tự thả cảm xúc vào tin của anh và của đồng đội**, như người thật bấm giữ tin. Bộ phán xử quyết định ai thả, thả gì, ngay trong lần chấm nói/chờ/im vốn đã chạy, nên không tốn thêm lượt model.
+- **Mỗi tin tối đa 2 trợ lý thả**, chỉnh ở bảng giới hạn của team (0 là tắt). Lịch sử quyết định của từng trợ lý ghi rõ đã thả emoji nào.
+- **Chỉ học từ cảm xúc của anh.** Emoji do trợ lý thả không dạy bộ phán xử, không đánh thức ai, và không hiện như góp ý ở lượt sau của đồng đội.
+
+## [0.673.0] - 2026-11-30
+### Thêm mới
+- **Trợ lý ở trang Cộng sự tự thả cảm xúc vào tin của anh**, như người thật bấm giữ tin, khi tin đáng có (cảm ơn, khen, tin vui buồn, câu đùa). Emoji hiện ngay dưới tin của anh và vẫn còn khi tải lại trang.
+- **Chỉ học từ cảm xúc của anh.** Emoji trợ lý thả không đi vào phần học của trợ lý hay của bộ phán xử.
+
+## [0.672.0] - 2026-11-30
+### Thêm mới
+- **Cộng sự làm được nhiều project.** Tab Lịch sử của mỗi cộng sự có thanh project y như trang Trò chuyện: lọc, tạo, ghim, đổi tên, sắp xếp, chuyển cuộc chat vào project.
+- **Chat mới rơi đúng project đang chọn.** Cộng sự giữ vai và giọng của mình, đồng thời nhận hướng dẫn, tài liệu, repo GitHub và phần đã học của project ngay từ tin đầu. Chip tên project hiện trên khung chat, bấm vào mở khung Hướng dẫn và Tài liệu.
+### Cải thiện
+- **Số đếm cạnh mỗi project là của đúng danh sách đang xem.** Trang Trò chuyện chỉ đếm chat của TISA BOT, lịch sử cộng sự chỉ đếm chat của cộng sự đó. Mỗi nơi nhớ project đã chọn riêng.
+- **Dễ nhìn hơn.** Bảng chọn kênh ở trang Chatbot dùng đúng logo Zalo, mỗi kênh có dải tiêu đề riêng tách khỏi danh sách nick. Trên điện thoại, nút mục lục ≡ của cộng sự nằm cùng hàng với tên, không còn đè lên tin nhắn đầu.
+
+## [0.671.6] - 2026-11-30
+### Sửa lỗi
+- **Cài TISA BOT trên Windows không còn dừng ở bước 4 với lỗi "Failed building wheel for cryptography".** Thư viện cryptography giờ chỉ có bản dựng sẵn cho Python 64-bit, nên máy có sẵn Python 32-bit hay bản ARM thì bước cài thư viện luôn hỏng, chạy lại Setup cũng vậy. Setup nay chỉ nhận Python 64-bit: máy chỉ có bản khác thì cài thêm Python 3.12 64-bit riêng cho TISA BOT (bản cũ để nguyên), và tự dựng lại thư mục `.venv` hỏng từ lần cài trước. Cài thư viện, cả lúc cập nhật, cũng ưu tiên bản dựng sẵn.
+
+## [0.671.5] - 2026-11-30
+### Sửa lỗi
+- **Việc nền chạy bằng ChatGPT đọc ghi được file trên VPS cài thẳng (không Docker).** Ubuntu 24.04 chặn rào sandbox riêng của Codex y như trong Docker, nên mọi lệnh đọc ghi file của nó đều hỏng. `install.sh` nay chạy thử rào đó bằng đúng tài khoản chạy TISA BOT, và chỉ khi rào hỏng mới ghi `TISA_CODEX_SANDBOX=off` vào `.env`, kèm lời nói rõ đánh đổi. Giá trị chủ máy đã tự đặt thì giữ nguyên.
+### Cải thiện
+- **Thông báo "rào sandbox của Codex không khởi động được" chỉ đúng cách sửa.** Câu cũ chỉ bảo "đặt biến môi trường" và gọi mọi máy là container. Câu mới nói thêm dòng nào vào tệp `.env`, khởi động lại TISA BOT, và tắt rào thì đánh đổi gì. Tài liệu cũng bỏ lời dặn sai "chạy ngoài Docker thì để auto".
+
+## [0.671.4] - 2026-11-30
+### Cải thiện
+- **Dòng trạng thái trên cùng giữ tin mới nhất tới khi bạn thấy.** Tin chỉ đếm ngược khi bạn đang xem: đến lúc bạn ở tab khác thì chờ, quay lại mới đếm rồi ẩn. Mở app là tin mới nhất bạn chưa thấy nằm sẵn trên dòng, tới khi đọc hoặc bấm X. Tin đã thấy (đủ thời gian trên màn, bấm X, bấm vào, hoặc mở chuông) không hiện lại nữa.
+- **Ba tab Lịch sử, Công việc, Cài đặt của trang Cộng sự chỉ còn biểu tượng trên máy tính**, như trên điện thoại. Tab đang chọn hiện thêm tên.
+- **Tab Công việc bỏ nút "Giao việc".** Giao việc ngay trong khung chat.
+### Sửa lỗi
+- **Menu lọc của chuông không còn bị cắt.** Khi danh sách ngắn, menu cuộn được tới mục cuối và rộng bằng khung chuông.
+- **Con trỏ không còn trông như dính vào tên agent hay skill vừa chọn.** Phần tô màu lệnh trong ô chat vẽ chữ giống hệt ô nhập trên mọi máy.
+
+## [0.671.3] - 2026-11-30
+### Sửa lỗi
+- **Máy Windows đăng nhập Claude Code được trở lại.** Bấm **Kết nối Claude** không còn báo "Máy này không chạy được bước lấy token tự động": trên Windows nút này đăng nhập claude.ai đầy đủ, tài khoản phụ cũng vậy. Token dự phòng vẫn dán được bằng nút **Dán token**.
+- **Claude Code cũ tự được cập nhật lúc đăng nhập.** Máy còn Claude Code cũ hơn 2.1.126 thì thẻ báo dòng vàng, và bấm Kết nối Claude là TISA BOT cập nhật trước rồi mới đưa link, kể cả khi tắt tự cập nhật mỗi ngày.
+- **Thẻ không còn kẹt ở "Chưa đăng nhập" vì Claude Code quá cũ.** Không hỏi được trạng thái thì thẻ nói là chưa kiểm được, không báo nhầm là đã đăng xuất.
+- **Bước 1 hỏng thì có lối ra.** Đăng nhập claude.ai không xong thì cạnh lời báo có nút **Dùng token thay**, Claude Code vẫn chạy được.
+
+## [0.671.2] - 2026-11-30
+### Sửa lỗi
+- Hộp thư tự lấy tên hiển thị từ hồ sơ Zalo cho chat riêng còn trống tên, kể cả khi khách chưa nhắn lại.
+
+## [0.671.1] - 2026-11-30
+### Cải thiện
+- **Thông báo đẩy trong chuông gọn còn một dòng:** tên, trạng thái và một công tắc bật tắt. Gửi thử và báo mỗi câu trả lời chuyển vào "Cài đặt bộ lọc", bỏ tuỳ chọn ẩn nội dung, nên danh sách tin có thêm chỗ, nhất là trên điện thoại.
+- Dòng "Làm mới / Xem nhật ký cập nhật" ở đáy chuông được bỏ: làm mới thành biểu tượng cạnh nút đóng, nhật ký cập nhật nằm cuối menu lọc.
+
+## [0.671.0] - 2026-11-30
+### Cải thiện
+- **Chuông thông báo gộp một danh sách, có nút lọc.** Bỏ ba tab Của tôi, Tin tức, Bộ lọc. Tin xếp theo Hôm nay, Hôm qua, Trước đó; bấm "Tất cả" để xem riêng Cần bạn xử lý, Kết quả việc, Nhắc hẹn hoặc Tin từ TISA BOT, mỗi loại kèm số tin chưa đọc.
+- **Mỗi tin một cột, chữ chạy hết bề ngang,** dễ đọc trên điện thoại. Loại tin chỉ là một chấm màu nhỏ: đỏ cần bạn, xanh lá kết quả, xanh dương nhắc hẹn, tím tin từ TISA BOT. Tin cần bạn có nút chính ngay trên thẻ, như "Trả lời khách".
+- **Nút ⋯ trên mỗi tin** gom các việc phụ: đánh dấu đã đọc, "Tin này có ích", "Không cần báo loại này" (TISA Core vẫn học từ đó), xoá. Tin TISA Core đã lọc bớt và cài đặt bộ lọc nằm cuối menu lọc. "Đọc hết" đọc đúng loại đang xem.
+
+## [0.670.0] - 2026-11-29
+### Thêm mới
+- **Dòng trạng thái trên cùng.** Viên "đang chạy ngầm" dời từ trên khung nhập lên khoảng trống giữa thanh trên cùng, dài hết dòng, trang nào cũng thấy. Bấm vào thì danh sách việc thả xuống, mỗi việc một dòng. Việc kẹt hiện tam giác vàng kèm nút bật tự vận hành ngay tại chỗ.
+- **Tin mới trượt xuống phủ dòng đó vài giây,** chỉ có chữ, bấm vào là mở. Chỉ tin cần anh mới trượt. Kết quả của hội thoại đang mở thì không trượt, vì nó đã hiện trong khung chat. Từ 3 tin trở lên thì gộp thành một dòng.
+- **Đếm ngược lịch hẹn.** Từ lúc nhắc tới lúc bắt đầu, dòng hiện "Họp nhóm K9 · 19:30 · còn 12 phút". Nhắc nhở của Việc của tôi bấm vào là mở đúng việc đó.
+### Cải thiện
+- **Chuông chỉ còn biểu tượng** ở mọi màn hình, nhường chỗ cho dòng trạng thái. **"Đọc tất cả" chỉ đọc tab đang mở** ("Đọc hết tin của tôi" hoặc "Đọc hết tin tức"), và nói tab kia còn bao nhiêu tin.
+
+## [0.669.0] - 2026-11-29
+### Thêm mới
+- **Biết trước khi kết nối Facebook hết hạn.** Thẻ kết nối Facebook Trang và Meta Ads giờ ghi đăng nhập dùng được tới ngày nào. Còn dưới 7 ngày thì chuông báo một lần và thẻ hiện sẵn nút Kết nối lại, thay vì các công cụ đột nhiên báo lỗi.
+
+## [0.668.0] - 2026-11-29
+### Thêm mới
+- **Thẻ Muse cho gõ thêm tên model.** Muse Gateway có thể chạy model không có trong danh sách nó công bố, ví dụ `muse-wonder-1.0`. Mở menu của thẻ Muse, chọn Muse Gateway, gõ tên model (cách nhau bằng dấu phẩy) rồi lưu: model hiện ngay trong ô chọn model.
+
+## [0.667.0] - 2026-11-29
+### Cải thiện
+- **Duyệt một lần cho cả việc khi chỉ là đọc trang web.** Trong nhóm cần chủ duyệt, chủ đã duyệt cho đọc một trang web công khai thì các bước sau của cùng việc đọc lại trang đó không phải hỏi lại. Thẻ duyệt ghi rõ "chỉ đọc, duyệt cho cả việc".
+- **Hành động thật vẫn duyệt từng lần.** Gửi tin, đăng bài, đặt đơn, sửa file hay chạy lệnh vẫn chỉ được làm đúng một lần ở đúng bước đã duyệt.
+
+## [0.666.1] - 2026-11-29
+### Cải thiện
+- **ChatGPT chờ TISA BOT lâu hơn trước khi thôi.** Mỗi lần hỏi kết quả chờ 45 giây thay vì 25 giây, và ChatGPT được dặn chờ tới khoảng 20 phút thay vì 10 phút, nên việc dài ít khi bị bỏ dở giữa chừng.
+
+## [0.666.0] - 2026-11-29
+### Thêm mới
+- **Mỗi cuộc chat ghi mạng xã hội nó đến từ.** Một kênh nối nhiều mạng (Messenger nhận cả Facebook lẫn Instagram, gói Store nối TikTok, LinkedIn...) giờ ghi đúng mạng của từng cuộc chat. Cuộc chat cũ của Messenger được điền một lần khi cập nhật.
+- **Logo đúng theo mạng.** Cuộc chat hiện logo của mạng nó đến từ (Instagram, TikTok, LinkedIn, X, YouTube), không chỉ logo của kênh.
+- **Lọc theo mạng.** Menu Lọc ở Hộp thư có thêm mục Mạng xã hội, kèm số cuộc chat của từng mạng. Mục này chỉ hiện khi đã có cuộc chat mang mạng.
+
+## [0.665.2] - 2026-11-29
+### Sửa lỗi
+- **Bot Zalo mất đăng nhập giờ báo rõ "đăng nhập lại bằng mã QR".** Trước đây thẻ bot chỉ hiện một dòng lỗi bị cắt cụt kết thúc ở chữ "No", vì lý do thật nằm sau một dòng cấu hình dài và bị bỏ mất.
+
+## [0.665.1] - 2026-11-29
+### Sửa lỗi
+- **ChatGPT (Codex) thấy lại đủ tool của TISA BOT trên máy Windows.** Bản cài Windows đặt Codex ở thư mục riêng, mà TISA BOT lại ghi cấu hình kết nối vào chỗ khác nên Codex và việc nhóm chạy bằng Codex không gọi được tool nào.
+- **Truy cập từ xa bằng Tailscale trên macOS không còn báo nhầm "chưa đăng nhập".** Khi TISA BOT chạy nền, ứng dụng Tailscale nay trả lời đúng trạng thái.
+- **Kết nối Facebook Trang không còn hỏng sau vài giờ.** Khi Facebook từ chối cấp mã dài hạn, TISA BOT báo rõ lý do ngay lúc kết nối thay vì lặng lẽ dùng mã chỉ sống 1-2 giờ.
+
+## [0.665.0] - 2026-11-29
+### Cải thiện
+- **ChatGPT tự nhận kết quả TISA BOT làm xong lúc nó đã thôi chờ.** Lần tới ChatGPT (hay AI nào nối qua TISA BOT Gate) gọi bất kỳ công cụ nào của TISA BOT, kết quả còn chưa đọc tự đi kèm, nên chủ không cần nhắn đúng câu "xem kết quả TISA BOT" nữa.
+
+## [0.664.3] - 2026-11-29
+### Sửa lỗi
+- **Đồng bộ brain lớn với GitHub không còn bị cắt sau 30 giây.** Các bước git chạy cả cây thư mục nay có tới 15 phút, nên lần đồng bộ đầu của brain nhiều file chạy xong được. Nếu vẫn quá giờ, lỗi nói rõ bước nào và cần làm gì.
+- **Sao lưu nhẹ hơn.** Thư mục tạm (tmp, temp, node_modules, cache) và bản chép skill trong `.claude/skills` mà TISA BOT tự dựng lại từ `skills/` không còn được đẩy lên. Skill cũ chỉ nằm ở `.claude/skills` vẫn được sao lưu.
+### Cải thiện
+- **Sao lưu lỗi hai lần liên tiếp thì báo lên chuông**, mỗi ngày một lần, kèm lỗi gần nhất. Đồng bộ lại được thì thông báo tự đánh dấu đã đọc.
+
+## [0.664.2] - 2026-11-29
+### Sửa lỗi
+- **Nhóm cần duyệt không còn bắt bạn duyệt những file TISA BOT tự ghi.** Lượt TISA BOT tự lưu brain (tự học, đồng bộ GitHub) và cấu hình kết nối của Antigravity, Grok không còn bị tính là thành viên đã sửa file chạy mã. Ai khác sửa vào đó thì vẫn bị chặn như cũ.
+- **"Cần bạn" không còn đếm trùng.** Một việc nhóm đang chờ bạn chỉ hiện ở cộng sự mà việc đó thật sự chờ, không nhân lên cho mọi thành viên.
+### Cải thiện
+- **Tin báo nghiệm thu trượt nói rõ hơn.** Tin có file kết quả, tối đa ba chỗ chưa đạt và điều bạn cần quyết. Nếu máy đã tự sửa một lần mà vẫn trượt, tin gợi ý gửi lại kèm một câu chỉ dẫn.
+
+## [0.664.1] - 2026-11-29
+### Sửa lỗi
+- **Cộng sự chạy Muse dùng đúng model đã chọn.** Trước đây mọi lượt đều bị ép về `muse-1`, nên cộng sự đặt `muse-wonder-1.0` gọi tool không được và việc nhóm báo lỗi "bỏ qua tool bắt buộc".
+- **Muse gọi tool ổn định hơn.** Khi Muse trả lời bằng một khối JSON trần ở cuối câu thay vì khối quy ước, TISA BOT vẫn nhận ra lệnh gọi tool, miễn là tên tool nằm trong danh sách được cấp.
+- **Danh sách model của thẻ Muse lấy từ gateway**, nên model nào gateway công bố thì chọn được trên trang Model.
+
+## [0.664.0] - 2026-11-29
+### Thêm mới
+- **Khách nhắn từ quảng cáo Facebook thì Hộp thư hiện thẻ bài quảng cáo.** Đầu cuộc chat có ảnh và chữ của bài quảng cáo khách vừa bấm, giống Pancake. Bấm thẻ để mở bài trên Facebook, bấm nút bình luận để xem các bình luận dưới đúng bài đó ngay trong Hộp thư. WhatsApp cũng có thẻ này.
+### Sửa lỗi
+- **Bot không còn hỏi lại "anh muốn lấy loại nào" khi khách đến từ quảng cáo.** Trước đây TISA BOT chỉ biết tên quảng cáo trong trình quản lý (kiểu "Quảng cáo Lượt tương tác mới"), nay đọc nội dung bài quảng cáo và đưa vào mọi lượt trả lời của cuộc chat đó, kể cả khi bấm A.I. trả lời từ Hộp thư.
+- **Thông báo không còn bị biến thành nhiệm vụ trong tab Của tôi.** Webhook (đơn POS mới), bot khách (khách Messenger mới) và việc chạy nền từng "báo" bằng cách thêm việc kiểu "Xử lý đơn mới..." vào tab Của tôi. Nay tab đó chỉ nhận việc khi chính bạn giao trong lúc chat; tin cần báo đi vào chuông thông báo như bình thường.
+
+## [0.663.0] - 2026-11-29
+### Cải thiện
+- **Mức suy nghĩ mặc định giờ là High.** Thẻ model mới đấu vào, chat chính, việc nền, TISA Core và trợ lý chưa chọn mức đều nghĩ ở High, nên câu trả lời tốt hơn ngay từ đầu.
+- **Mức Off cũ được nâng lên High một lần.** Off trước đây phần lớn là mặc định chứ không phải bạn chọn. Muốn nhanh hơn thì chọn lại Off ở chip Effort, TISA BOT sẽ giữ nguyên lựa chọn đó.
+
+## [0.662.0] - 2026-11-29
+### Thêm mới
+- **Chọn nhà cung cấp có sẵn trên trang Models.** Thẻ OpenAI Compatible và Claude Compatible có thêm ô chọn: Kimi Code, GLM Coding Plan, MiniMax, Qwen, xAI, Mistral, Cerebras, NVIDIA, Hugging Face và vài nhà khác. Chọn tên là địa chỉ tự điền, chỉ cần dán API key.
+- **Có link lấy key ngay dưới ô chọn,** mở đúng trang quản lý của nhà đó.
+- **Thẻ Claude Compatible gợi ý đúng tên model của nhà đó** (ví dụ Kimi Code) khi nhà đó không tự báo danh sách, thay vì gợi ý nhầm tên Claude.
+- **Nối Facebook là có luôn Instagram và số liệu bài viết,** không còn ô tick. TISA BOT đọc được lượt share, bình luận, cảm xúc của bài Fanpage, và like, bình luận, lượt lưu, lượt share của bài Instagram. App Meta chưa thêm quyền thì bấm **Chỉ Messenger** khi đăng nhập.
+
+## [0.661.2] - 2026-11-29
+### Sửa lỗi
+- **Thẻ Muse ở trang Model ngăn nắp lại.** Ô tên tài khoản và ô dán cookie kéo hết bề ngang thẻ, nút Kết nối Muse nằm bên phải ngang mép trên ô cookie, giống các thẻ model khác. Trên điện thoại nút xuống dòng dưới.
+
+## [0.661.1] - 2026-11-28
+### Cải thiện
+- **Tab Lịch sử và Công việc có chấm đỏ.** Lịch sử có chấm khi cuộc chat khác của cộng sự còn tin chưa đọc, Công việc có chấm khi có việc cần bạn.
+### Sửa lỗi
+- **Thẻ hiện ra khi rê chuột lên avatar không còn số thừa ở góc dưới.** Số tin chưa đọc vẫn nằm trên avatar ở cột.
+
+## [0.661.0] - 2026-11-28
+### Cải thiện
+- **Kết nối Claude giờ làm 2 bước liền nhau.** Bước 1 đăng nhập claude.ai đầy đủ, nên Gmail, Lịch, Drive... đã thêm trên claude.ai chạy được ngay. Bước 2 tự hiện ra để lấy token dài hạn làm dự phòng, lúc này claude.ai đã đăng nhập sẵn nên chỉ cần bấm Authorize.
+- **Bỏ qua bước 2 vẫn được nhắc.** Thẻ hiện dòng vàng "Chưa có token dự phòng" kèm nút lấy token, và chuông nhắc một lần, để phiên đăng nhập hết hạn không làm bot và việc nền dừng.
+- Mac và Windows giữ cách cũ: token là đường vào duy nhất.
+
+## [0.660.0] - 2026-11-28
+### Cải thiện
+- **Thêm ngoại lệ theo cuộc chat không còn chọn nhầm.** Không có ai được chọn sẵn nữa: bấm Thêm cuộc chat, gõ tên, chạm vào người cần thêm. Ngoại lệ đã thêm chỉ bỏ được bằng nút X.
+- **Ô tìm người dễ dùng hơn trên điện thoại.** Danh sách kết quả hiện tên, tài khoản và lần nhắn gần nhất, chữ to, dễ chạm.
+- **Bỏ mục Người phụ trách ở form bot.** Câu hỏi cũ đang chờ người phụ trách được xoá cùng. Khi bot gặp câu chỉ người thật trả lời được, chuông báo chủ vẫn mở thẳng cuộc chat của khách như trước.
+
+## [0.659.0] - 2026-11-28
+### Thêm mới
+- **Bot chatbot gửi được ảnh sản phẩm lấy từ POS hoặc công cụ nguồn hàng.** Khách xin ảnh thì bot tra sản phẩm trong công cụ đã nối, rồi gửi ảnh mà công cụ đó trả về. Không có nguồn nào có ảnh thì bot nói thẳng là chưa gửi được ảnh, không hứa gửi sau. Bot chỉ gửi link ảnh do chính công cụ tra cứu hoặc tài liệu của nó đưa ra, không bao giờ tải link mà khách từng gõ.
+### Sửa lỗi
+- **Tick "Đọc số liệu bài viết" ở Kết nối Meta không còn bị lỗi khó hiểu.** Facebook báo "Invalid Scopes: read_insights" khi app Meta chưa thêm quyền này. Nút (i) nay chỉ đúng từng bước thêm quyền trong app Meta, và TISA BOT nhắc ngay dưới nút Đăng nhập khi gặp lỗi đó.
+
+## [0.658.7] - 2026-11-28
+### Sửa lỗi
+- **Cuộc chat Zalo bật mã hoá đầu cuối không còn hiện chuỗi ký tự lạ.** Zalo chỉ cho app trên máy đã bật mã hoá đọc những tin này, nên Hộp thư nay hiện "Tin nhắn mã hoá đầu cuối: chỉ xem được trong app Zalo". Bot không trả lời những tin đó nữa và không báo nhầm "có người gọi A.I.". Tin đã lưu từ trước cũng được đổi lại khi TISA BOT khởi động.
+
+## [0.658.6] - 2026-11-28
+### Cải thiện
+- **Đầu trang trên điện thoại chỉ còn nút ba gạch bên trái và chuông bên phải.** Nút "+" đã bỏ, hội thoại mới nằm ở nút "Hội thoại mới" trong ngăn hội thoại (trang Trò chuyện và Cộng sự).
+- **Thanh trang Trò chuyện bỏ nút "Thu nhỏ" về màn TISA BOT.** Nút mục lục không còn dính vào chip thư mục project.
+- **Cột phải trang Cộng sự trên điện thoại gọn một hàng.** Lịch sử, Công việc, Cài đặt có icon, tab chưa chọn chỉ còn icon, nút X nằm cùng hàng.
+### Sửa lỗi
+- **Trang Cộng sự không còn kẹt "Đang tải cuộc trò chuyện…" với nút gửi bấm không ăn.** Danh sách trợ lý tải quá 16 giây thì hiện câu báo kèm nút Thử lại, và Thử lại xin bản mới thay vì chờ sau lượt đang treo.
+- **Bảng emoji trong Nhóm đóng khi chạm ra ngoài.** Trước đây nhấn giữ một tin mà emoji chưa hiện kịp thì bảng đứng yên, chạm đâu cũng không tắt.
+- **Nút ghim trong bảng thao tác chỉ ghi "Ghim"** và không còn xuống dòng.
+
+## [0.658.5] - 2026-11-28
+### Cải thiện
+- **Mỗi thay đổi được Claude đọc kỹ trước khi phát hành.** Trước đây CI xanh là merge, nay còn phải qua một lượt Claude soi lỗi, bảo mật và các luật của dự án, nên bản cập nhật tới máy bạn ít lỗi hơn.
+
+## [0.658.4] - 2026-11-27
+### Sửa lỗi
+- **Khung nháp ở Hội thoại gọn hơn.** Khi bạn ra lệnh cho TISA BOT soạn câu trả lời, khung nháp trước đây chép lại nguyên văn lệnh ở dòng tiêu đề, trên điện thoại chiếm gần nửa màn hình. Giờ tiêu đề chỉ ghi "TISA BOT soạn theo lệnh của bạn", lệnh gốc vẫn xem được khi rê chuột vào dòng này.
+
+## [0.658.3] - 2026-11-27
+### Sửa lỗi
+- **Sửa bot thấy đủ mọi kênh đã nối.** Phần chọn kênh khi tạo hoặc sửa chatbot trước đây chỉ hiện kênh của brain đang mở, nên Fanpage hay bot nối ở brain khác không chọn được. Giờ brain nào cũng thấy mọi kênh; kênh đang có bot khác trực vẫn hiện mờ kèm tên bot và brain. Tick một kênh của brain khác vào bot thì kênh đó chuyển sang brain của bot, để hộp thư của brain đó thấy các cuộc chat bot đang trả lời.
+
+## [0.658.2] - 2026-11-27
+### Sửa lỗi
+- **Brain nào cũng thấy đủ Fanpage đã nối.** Trước đây thẻ Facebook Messenger và Threads ở trang Kết nối chỉ hiện tài khoản của brain đang mở, nên brain này thấy Trang này, brain kia thấy Trang khác. Giờ mọi brain thấy cùng một danh sách Trang, tài khoản Threads và app đã lưu. Trang mới nối vẫn ghi theo brain đang mở.
+
+## [0.658.1] - 2026-11-27
+### Sửa lỗi
+- **Antigravity không còn mất câu hỏi khi ngữ cảnh quá dài.** Cộng sự có bộ nhớ lớn (vài chục KB) chạy bằng Antigravity từng trả lời "yêu cầu bị cắt mất, gửi lại giúp em" dù câu hỏi rất ngắn, vì `agy` cắt phần cuối tin nhắn đầu, đúng chỗ câu hỏi nằm. Nay tin nhắn dài thì câu hỏi mới nhất được chép thêm lên đầu, nên cắt kiểu gì model vẫn thấy và trả lời luôn.
+
+## [0.658.0] - 2026-11-27
+### Thêm mới
+- **Trí nhớ cộng sự tìm theo nhu cầu.** Cộng sự có bộ nhớ lớn không còn nạp nguyên file vào mỗi lượt. Luôn nạp: phần mở đầu, mục "Luật chủ dặn", mục tên bắt đầu bằng "Luật" hay "Quy tắc", mục tên kết thúc bằng "(luôn nạp)", kèm một bản đồ những gì có trong trí nhớ. Phần còn lại và tài liệu đính kèm được tìm theo từng tin nhắn (chat riêng mọi engine, Telegram, CLI, bước quy trình, lượt nhóm), và trợ lý tự tra thêm bằng công cụ mới `tisa_recall`. Trí nhớ 3 MB vẫn chỉ tốn khoảng 1.500 ký tự trong prompt, mỗi lần tìm dưới 40 mili giây. Bộ nhớ dưới 12.000 ký tự chạy y như cũ.
+- **Học lúc ghi.** Mỗi đoạn trí nhớ mới được model nền rẻ đọc ngầm một lần, ghi thêm câu hỏi nó trả lời và các cách gọi khác, nên hỏi bằng từ khác vẫn tìm ra. Có trần số lượt mỗi ngày, tắt được bằng `agent_recall.enrich: false`.
+- **Tab "Đã học" của cộng sự** hiện trí nhớ đang được tìm theo nhu cầu, và cảnh báo khi luật luôn nạp đã quá dài cần gộp lại.
+### Cải thiện
+- **Chỉ mục trí nhớ của TISA BOT cập nhật tăng dần.** Thêm hay sửa một ghi nhớ chỉ đọc lại đúng file đó thay vì dựng lại toàn bộ (5.000 ghi nhớ: từ 2,8 giây xuống 0,3 giây), và gõ không dấu cũng tìm ra chữ có "đ".
+
+## [0.657.0] - 2026-11-27
+### Thêm mới
+- **TISA BOT trên Windows tự bật lại khi server chết hoặc treo.** Một tác vụ nền kiểm TISA BOT mỗi phút, ba lần không trả lời liên tiếp thì khởi động lại, khoảng 3 phút là chạy lại.
+- **Tắt chủ động thì watchdog đứng yên.** Sau `stop-tisa.bat` nó chờ tới khi bạn bật lại, và cũng không chen ngang lúc đang cập nhật.
+- **Không phải gõ lệnh:** máy đang bật "Tự bật TISA BOT khi mở máy" tự có watchdog sau khi cập nhật, tắt mục đó thì watchdog cũng tắt theo. Gỡ hẳn bằng `tisa-watchdog.bat uninstall`.
+
+## [0.656.0] - 2026-11-27
+### Thêm mới
+- **TISA BOT đọc được số liệu Fanpage và từng bài** (lượt xem, người xem, tương tác, lượt theo dõi, click) bằng Trang đã nối ở thẻ Facebook Messenger, không cần kết nối riêng. Cần tick "Đọc số liệu bài viết" khi nối Trang.
+- **Supabase ở mức Chỉ đọc chạy được câu SELECT** khi kết nối là máy chủ MCP chính thức của Supabase có `read_only=true`. Câu ghi, nhiều câu một lúc hay hàm có tác dụng phụ vẫn bị chặn.
+### Bảo mật
+- **Kết nối MCP tự thêm ở mức Chỉ đọc không còn chạy được tool đổi dữ liệu có tên lạ** như `apply_migration`, `reset_branch`, `pause_project` (trước đây bị nhận nhầm là tool đọc).
+
+## [0.655.0] - 2026-11-27
+### Thêm mới
+- **Bấm thông báo "bot cần người thật" là mở thẳng cuộc chat của khách** ở trang Hội thoại, không phải tự đi tìm trong lúc khách chờ.
+- **Mọi bot đều có ô "Câu khó ở chat riêng: im lặng và báo tôi"**, kể cả bot Messenger và Zalo OA. Trước đây chỉ bot có nhóm mới bật được, và bấm Lưu form còn làm mất thiết lập này.
+- **Bot chờ khách nhắn xong rồi mới trả lời một lần** trên mọi kênh (Messenger, Zalo OA, Telegram, WhatsApp...), như Zalo cá nhân đã làm. Khách bấm vài nút trả lời nhanh liền nhau thì nhận một tin gộp. Số giây chỉnh ở form bot, mặc định 5.
+- **Tắt được dòng công cụ "⚙ ... · 12s"** dưới câu trả lời trên Telegram, Zalo và mọi kênh chat của bạn, bằng một ô ở trang Kênh.
+
+## [0.654.0] - 2026-11-27
+### Thêm mới
+- **Đổi tên cuộc chat ngay trong Chatbot.** Mục "Đổi tên" ở menu "..." và nút bút chì cạnh tên trong khung Thông tin.
+- **Tên đồng bộ hai chiều với Zalo.** Đổi tên nhóm trong TISA BOT thì nhóm trên Zalo đổi theo, đổi tên khách thì TISA BOT đặt tên gợi nhớ cho người đó trên Zalo. Sửa tên nhóm hay tên gợi nhớ trên Zalo thì TISA BOT cũng tự đổi theo.
+- **Nhóm Telegram cũng đổi được tên từ TISA BOT** khi bot là quản trị viên. Kênh khác (Messenger, Zalo OA, Slack...) không cho đổi tên qua API nên tên chỉ đổi trong TISA BOT, và vẫn tự theo khi kênh báo một tên mới.
+### Cải thiện
+- **Nút "TISA BOT soạn" và "Gửi" chỉ còn biểu tượng,** rê chuột vào là hiện tên, cho khung chat gọn hơn.
+
+## [0.653.1] - 2026-11-27
+### Sửa lỗi
+- **Lịch do việc nền tạo không còn chen vào cuộc trò chuyện chẳng liên quan.** Trước đây, khi một luồng việc nền (ví dụ xử lý đơn POSCake) tạo lịch nhắc trong lúc anh đang chat chuyện khác, khung chat đó hiện các dòng "Đã tạo lịch · Hoàn tác", rồi tới giờ lại nhận cả thẻ "Nhắc hẹn". Giờ dòng "Đã tạo lịch" chỉ ghi những gì chính cuộc trò chuyện đó tạo, còn kết quả của lịch việc nền về hộp thư và TISA Core thay vì khung chat đang mở.
+- **Lịch tới giờ đã chạy hoặc bị tạm dừng không còn hiện thành "Đã gỡ lịch".** Chỉ lịch mà cuộc trò chuyện huỷ mới có dòng đó.
+
+## [0.653.0] - 2026-11-27
+### Thêm mới
+- **Kênh của gói có logo riêng.** Gói khai `logo_svg` là kênh hiện đúng logo ở trang Chatbot và Hội thoại. Logo được lọc sạch, chỉ giữ hình vẽ, bỏ script và liên kết ngoài.
+- **Form thêm tài khoản theo khai báo của gói.** Gói khai `TOKEN_FORM` (ô chữ, mật khẩu, danh sách chọn tải từ gói) thay cho một ô token trơn, có nút Tạo và Sao chép cho mã bí mật. Ô bí mật không bao giờ được đưa vào đường dẫn webhook. Form hiện ở cả lúc thêm lẫn lúc sửa tài khoản.
+- **Cảnh báo trả lời trùng.** Messenger đã trả lời Facebook và Instagram. Kênh của gói nối lại hai mạng đó thì các lựa chọn này để trống sẵn, chọn vào sẽ hiện cảnh báo rõ, và phải tích xác nhận mới lưu được. Máy chủ cũng chặn nếu chưa xác nhận. Tài khoản cũ vẫn lưu lại được, nhưng đổi sang tài khoản khác trên mạng đã có kênh lõi thì cũng phải xác nhận.
+
+## [0.652.0] - 2026-11-27
+### Cải thiện
+- **Thêm Fanpage không cần dán lại App secret.** Thẻ Facebook Messenger hiện các app đã dùng cho Trang đang nối. Bấm một app, để trống App secret rồi Đăng nhập Facebook là chọn thêm được Trang khác; TISA BOT tự dùng App secret đã lưu. Danh sách chọn đánh dấu Trang đã nối và chỉ tick sẵn Trang mới, kèm hướng dẫn bấm Chỉnh sửa quyền truy cập khi Facebook chỉ trả lại Trang cũ.
+
+## [0.651.1] - 2026-11-27
+### Sửa lỗi
+- **Chấm đỏ chưa đọc của cộng sự khớp với lịch sử hội thoại.** Trước đây mở một hội thoại bất kỳ của cộng sự là số chưa đọc trên thẻ biến mất, trong khi các hội thoại khác của cộng sự đó vẫn còn chấm đỏ, và chấm đỏ ở mục Cộng sự trên menu trái không chỉ ra được cộng sự nào. Nay số trên thẻ đếm đúng các hội thoại còn chấm đỏ, kể cả cộng sự đang mở.
+- **Quy trình cũng có số chưa đọc**, và tab Cộng sự hoặc Quy trình có chấm đỏ khi bên trong có hội thoại chưa đọc.
+- **Cộng sự có tin chưa đọc được kéo lên nhóm "Chưa đọc"** ngay dưới nhóm đã ghim, không còn bị giấu trong nhóm đang thu gọn hay ở trang sau. Bộ lọc đang ẩn một mục chưa đọc thì nút lọc hiện chấm đỏ.
+- Chấm đỏ của mục Cộng sự trên menu trái không còn sáng vì hội thoại của cộng sự đã xoá hay của trang Coding cũ.
+
+## [0.651.0] - 2026-11-27
+### Thêm mới
+- **Mỗi trợ lý nhớ mức suy nghĩ anh chọn khi chat.** Đổi mức suy nghĩ ở khung chat với một trợ lý là chat mới, và các chat chưa chọn mức riêng với trợ lý đó, cũng dùng mức này. Cửa sổ nào anh đã chọn mức riêng thì giữ nguyên. Việc nền của trợ lý vẫn theo mức trong cài đặt.
+- **Một chạm về lại cài đặt của trợ lý.** Dòng "Theo model và mức suy nghĩ trong cài đặt của trợ lý" trong bảng chọn model gỡ cả hai ghim cùng lúc.
+
+## [0.650.0] - 2026-11-27
+### Thêm mới
+- **Chat dài quay lại sau hơn 1 giờ nghỉ không còn đọc lại cả mạch.** Bộ nhớ đệm của Claude Code và ChatGPT chỉ sống khoảng 1 giờ. Khi nó đã nguội và mạch cũ to gấp đôi trở lên so với một mạch mới mồi từ bản ghi hội thoại, TISA BOT mở mạch mới và báo một dòng trong chat, đỡ được phần lớn số token phải ghi lại. Chat đang bật Giữ ấm bộ nhớ đệm thì giữ nguyên mạch.
+- **Trang Mức dùng có bảng "Vì sao tốn token (Claude)".** Đếm từ từng lượt gọi Claude Code đã ghi trên máy: số lần và số token mất vì cache nguội, vì đổi model giữa chat, và phần token nằm ở các lượt có ngữ cảnh trên 200k. Cache nguội ngốn từ 5% token vào trở lên thì phần Đề xuất cảnh báo.
+
+## [0.649.0] - 2026-11-27
+### Cải thiện
+- **TISA BOT thấy đủ mọi skill.** Trước đây danh sách skill trong prompt chỉ chứa khoảng 20 skill (brain 44 skill thì 23 skill bị ẩn). Giờ prompt nêu tên mọi skill, gọn và cố định nên không làm mất cache.
+- **Chọn skill theo trọn mô tả, không còn cắt 150 ký tự.** Mỗi lượt TISA BOT chấm mọi skill theo câu bạn vừa gõ, rồi đưa vài skill khớp nhất kèm mô tả đầy đủ cho model. Đo trên hai bộ thử: chọn đúng 95-96%, cách cũ 23-64%.
+- **Mô tả skill được dài tới 1.024 ký tự** (chuẩn Agent Skills), nên skill nhập từ Anthropic hay kho khác dùng nguyên văn. Cảnh báo "Mô tả dài quá" trên trang Kỹ năng chỉ còn hiện khi quá 1.024.
+- **TISA BOT tự học cách bạn gọi skill.** Câu nào gợi ý bỏ sót mà sau đó skill vẫn được dùng thì lần sau nói tương tự là tìm ra ngay. Model cũng tìm được skill theo việc cần làm qua `tisa_use_skill(find=...)`, tìm tool và `tisa_code`. Phần thử mô tả skill (Duyệt đề xuất cải tiến skill) cũng chấm theo cách chọn mới.
+
+## [0.648.0] - 2026-11-27
+### Thêm mới
+- **Mỗi trợ lý nhớ model anh chọn khi chat.** Đổi model ở khung chat với một trợ lý là trợ lý đó ghim luôn model ấy cho chat: mở chat mới hay quay lại chat cũ với trợ lý đều chạy model vừa chọn. Việc nền của trợ lý (nhắc hẹn, loop, Kanban, team, quy trình, bot) vẫn chạy model trong cài đặt. Bảng chọn model có dòng "Theo model trong cài đặt của trợ lý" để gỡ ghim.
+- **Trợ lý mới tự được chọn model hợp việc.** Trợ lý tạo trong chat, cài từ Store, tạo ở trang Cộng sự hay trong nhóm chat mà để "Mặc định" thì TISA BOT chọn trên thẻ đầu tiên trong Thứ tự dùng: việc nặng như code, dữ liệu, tài chính dùng model mạnh; marketing, bán hàng, chăm sóc khách dùng model vừa; dịch, ghi chú, nhắc lịch dùng model nhẹ. Claude chọn giữa Opus, Sonnet, Haiku; ChatGPT, Antigravity và Grok Build chọn trong đúng danh sách model của tài khoản. Dòng báo dưới câu trả lời ghi rõ model đã chọn, đổi lại lúc nào cũng được.
+
+## [0.647.0] - 2026-11-27
+### Thêm mới
+- **Thẻ Google Workspace chính chủ Google.** Gmail, Lịch, Drive, Docs, Sheets, Slides, Tasks, Chat và Danh bạ đi qua server MCP chính thức của Google (phát hành chính thức 24/11/2026, cùng nền với Google Workspace CLI), chỉ một lần đăng nhập. Đăng nhập ngay trong dashboard nên chạy được cả trên VPS, không cần máy có màn hình như thẻ cũ. Tạo OAuth client khoảng 3 phút bằng trang Personal mode của Google: tự bật API, không phải làm màn hình đồng ý hay xác minh app.
+- **Google hỏi trước khi làm việc nhạy cảm.** Gửi thư ra ngoài, chia sẻ, bỏ vào thùng rác: Google dừng lại hỏi, TISA BOT đưa câu hỏi kèm bản xem trước cho bạn trong khung chat, bạn đồng ý thì việc mới chạy. TISA BOT không bao giờ tự trả lời thay bạn.
+### Cải thiện
+- **Trang Kết nối gọn hơn:** bỏ ô gom nhóm "Google" phải bấm vào chọn dịch vụ. Giờ chỉ một thẻ Google Workspace bấm là nối; Sheets, Keep và các dịch vụ Google khác đứng riêng như mọi thẻ khác.
+- Thẻ Google Workspace cũ (bản cộng đồng workspace-mcp), Google Tasks, Gmail và Google Calendar riêng không còn hiện để thêm mới. Kết nối đã có vẫn chạy y nguyên.
+### Bảo mật
+- **Thẻ Gmail: gửi thư thật giờ cần mức Toàn quyền.** Google vừa thêm vào server Gmail các tool gửi, trả lời, chuyển tiếp, bỏ thùng rác và đánh dấu spam. Trước bản này, kết nối Gmail ở mức Ghi nháp gửi được thư thật, và mức Chỉ đọc đánh dấu spam được.
+
+## [0.646.1] - 2026-11-27
+### Sửa lỗi
+- **TISA BOT lại chạy được trên Windows dùng Python 3.15.** Từ bản 0.642.3, máy Windows chạy Python 3.15 chết ngay lúc khởi động, nên nút Cập nhật tự lùi về bản cũ. Bản vá giữ cổng mở trên Windows giờ nhận đúng tham số mới của Python 3.15, và gặp một bản Python lạ hơn nữa thì tự đứng ngoài, server vẫn chạy bình thường.
+- **Máy nào đã vá tay theo hướng dẫn cũng cập nhật bình thường.** Nếu trình cập nhật báo xung đột ở `server/accept_guard.py`, bỏ sửa đổi riêng ở file đó rồi bấm Cập nhật lại.
+### Cải thiện
+- **Cập nhật hỏng thì nói rõ vì sao.** Bản mới không khởi động được thì trình cập nhật đọc log của chính lần khởi động đó trước khi lùi về, ghi các dòng cuối vào update.log và hiện dòng lỗi ngay trên màn hình Cập nhật, thay vì chỉ báo "Bản mới lỗi".
+
+## [0.646.0] - 2026-11-27
+### Thêm mới
+- **Muse của Meta có thẻ riêng trên trang Models.** Mở "Kết nối thêm nhà cung cấp", chọn Muse, đặt tên, dán cookie tài khoản, bấm Kết nối Muse. Muse vào Thứ tự dùng như ChatGPT hay Claude, kéo làm dự phòng hoặc chọn làm Model việc nền.
+- **Nhiều tài khoản Muse trên một thẻ.** Mỗi tài khoản một dòng: tắt, bật, dán cookie mới khi hết phiên, gỡ. Cần Muse Gateway chạy trên máy bạn hoặc trong Docker cạnh TISA BOT.
+- **Muse làm được việc nền.** Muse không tự gọi công cụ, nên TISA BOT dạy nó gọi bằng chữ: đọc, ghi file trong brain và dùng các kết nối như mọi bộ não khác. Đây là đường không chính thức, tài khoản dùng kiểu này có thể bị Muse khoá.
+
+## [0.645.4] - 2026-11-26
+### Sửa lỗi
+- **Kết nối thêm trên claude.ai (Gmail, Lịch, Drive...) dùng lại được khi Claude Code chạy bằng token dài hạn.** Token từ `claude setup-token` chỉ được Claude Code cho quyền gọi model, không kéo được kết nối claude.ai. Nay nếu máy còn phiên đăng nhập claude.ai đầy đủ, TISA BOT chạy bằng phiên đó để có đủ kết nối, còn token giữ làm dự phòng: phiên hết thì lượt đó tự chạy lại bằng token, bot và việc nền không dừng. Thẻ Claude Code ở trang Models nói rõ kết nối claude.ai đang bật hay tắt, kèm nút Bật kết nối claude.ai để đăng nhập lại một lần.
+- **Đăng nhập ChatGPT bằng trình duyệt xin đủ quyền như Codex.** Trước đây thiếu quyền dùng app và kết nối của ChatGPT nên Codex không thấy chúng. Ai đã đăng nhập theo đường này thì đăng nhập lại một lần để có đủ.
+
+## [0.645.3] - 2026-11-26
+### Sửa lỗi
+- **NotebookLM không còn mất đăng nhập sau vài giờ.** Phiên bạn dán giờ được lưu vào file riêng của kết nối, chỉ máy bạn đọc được, nên cookie Google đổi định kỳ được giữ lại. Kết nối đang có tự chuyển sang cách này ở lần chạy tới, không cần dán lại.
+
+## [0.645.2] - 2026-11-26
+### Sửa lỗi
+- **Hết lỗi console khi rời trang Việc và trang Kỹ năng.** Bộ tự làm mới của trang Việc không còn chạy tiếp sau khi trang đã đóng, và trang Kỹ năng không còn lỗi khi khung hiển thị chưa có trên màn hình.
+
+## [0.645.1] - 2026-11-26
+### Sửa lỗi
+- **Việc nền cần bạn thì hỏi bạn, không lặng lẽ chạy lại.** Bước quy trình kiểm mãi không đạt, hay quy trình đang chờ bạn duyệt, giờ thành một câu hỏi ở trang Nhiệm vụ và trên chuông. Bạn trả lời là việc chạy tiếp.
+- **Nhắc hẹn và loop tạo trong chat với trợ lý chạy bằng đúng model và mức suy nghĩ của trợ lý đó.** Lượt kiểm chứng của loop vẫn dùng model việc nền. Cảm ơn @tunganh0990 (#1847).
+- **ChatGPT biết các mức suy nghĩ ngay sau khi TISA BOT khởi động lại**, không phải đợi mở trang Models.
+- **TISA BOT trên Windows không ngốn CPU khi cổng nhận kết nối lỗi liên tục.** Mỗi lần lỗi TISA BOT đợi một chút rồi mới thử lại.
+
+## [0.645.0] - 2026-11-26
+### Thêm mới
+- **Bot nhớ mình đang chờ khách trả lời.** Bot hay nhân viên hỏi một khách trong nhóm, khách trả lời sau cả tiếng đồng hồ (kể cả không có dấu hỏi, như "7kg e ơi") thì bot vẫn biết đó là câu trả lời và xét để đáp lại.
+- **Bot nhắn nhiều tin ngắn trên Messenger, Zalo OA và Telegram,** như đã làm trên Zalo cá nhân. Bình luận dưới bài đăng vẫn là một câu trả lời.
+- **Chỉnh được khoảng cách giữa hai lần báo chuông** ở form bot (chế độ Tự đánh giá): để trống là 10 phút, đặt 0 thì lần nào cũng báo.
+### Sửa lỗi
+- **Không còn mất chuông báo chủ.** Khách nhắn thêm câu khó trong lúc chờ thì TISA BOT gom lại báo một lần khi hết quãng chờ, kèm số tin và tin mới nhất, trừ khi bạn đã trả lời khách rồi.
+
+## [0.644.0] - 2026-11-26
+### Thêm mới
+- **Bot hỏi người phụ trách rồi báo lại khách.** Khách hỏi điều chỉ người thật biết (giá, còn hàng không, lịch trống, ngày giao), bot nhắn câu hỏi kèm một mã ngắn cho người phụ trách và báo khách là đang kiểm tra.
+- **Người phụ trách trả lời là khách nhận được ngay.** Trả lời vào tin của bot, hoặc nhắn kèm mã, bot tự báo lại khách đúng cuộc chat bằng giọng của bot và ghi vào Hộp thư. Câu hỏi 24 giờ chưa ai trả lời thì hết hạn.
+- **Chọn người phụ trách ở form bot.** Một ô mới, chọn từ các cuộc chat Zalo cá nhân hoặc Telegram mà bot đang trực. Bot cần ở mức Toàn quyền; chưa chọn ai thì bot chạy y như cũ.
+
+## [0.643.0] - 2026-11-26
+### Thêm mới
+- **Chọn mic và loa cho cuộc gọi.** Trong Cài đặt, mục Giọng nói, chọn mic và loa ngay cạnh nút Thử mic, Thử loa. Rút thiết bị đã chọn ra thì TISA BOT tự dùng cái mặc định của máy. iPhone và Safari tự chọn loa nên chỉ có ô chọn mic.
+### Cải thiện
+- **Messenger báo khi tin của khách không về.** Page nhắn cho nhiều người mà TISA BOT không nhận được tin nào của họ thì thẻ bot hiện cảnh báo: có thể Meta chỉ chuyển tin của người có vai trò trong app, cần xin quyền nâng cao cho pages_messaging. Cảnh báo tự tắt khi tin của một khách thường về tới.
+
+## [0.642.5] - 2026-11-26
+### Sửa lỗi
+- **Bot nhớ đủ cả cuộc chat.** Tin nhân viên nhắn từ app Zalo OA, hộp thư Fanpage hay Hộp thư của TISA BOT giờ bot đều đọc được, kể cả cuộc chat do nhân viên mở lời trước. Trước đây bot trả lời như chưa biết gì.
+- **Không còn gửi trùng.** Ảnh, file hay câu trả lời đã gửi qua công cụ trong lượt thì cuối lượt không gửi lại lần nữa, ở mọi kênh.
+
+## [0.642.4] - 2026-11-26
+### Sửa lỗi
+- **Thanh nút trang Cộng sự trên điện thoại gọn còn một dòng.** Bỏ nút "Hội thoại mới" trùng với nút + ở đầu trang, nút "Tài liệu & Đã học" chỉ còn cái ghim, nút thu gọn bên phải không rớt xuống dòng riêng nữa.
+- **Nút + ở đầu trang mở cuộc mới của đúng trợ lý đang chọn** khi đang ở trang Cộng sự.
+
+## [0.642.3] - 2026-11-26
+### Sửa lỗi
+- **TISA BOT trên Windows không còn tự "mất kết nối" phải khởi động lại.** Trước đây một kết nối bị rớt giữa chừng, hay gặp lúc máy vừa thức dậy, làm máy chủ ngừng nhận kết nối mới dù vẫn đang chạy.
+- **Bớt khựng khi dùng Grok.** Bước hỏi phiên bản Grok không còn làm cả ứng dụng đứng hình vài giây.
+- **Giữ lại 5 file log gần nhất** khi khởi động lại trên Windows, để còn dấu vết khi cần tìm lỗi.
+
+## [0.642.2] - 2026-11-26
+### Sửa lỗi
+- **Mỗi cửa sổ chat giữ model và mức suy nghĩ riêng.** Đổi ở cửa sổ này không còn kéo cửa sổ khác, trang Models hay file của trợ lý đổi theo. Chat riêng với trợ lý chạy theo mức của chính cửa sổ đó, chưa chọn thì theo cài đặt của trợ lý.
+- **Chọn model trong khung chat không còn đảo Thứ tự dùng.** Trước đây thẻ vừa chọn tự nhảy lên đầu thành model chính. Giờ thứ tự chỉ đổi ở trang Models, và việc chỉ chuyển xuống thẻ dự phòng bên dưới khi thẻ trên hết lượt.
+- **Việc nền đi đúng Thứ tự dùng.** Bắt đầu từ model việc nền đã cài; hết lượt thì xuống model chính, rồi dự phòng 1, 2... Trước đây model chính bị đẩy xuống cuối.
+- **Khi một thẻ hết lượt, thẻ chạy thay dùng đúng mức suy nghĩ đã đặt cho nó** ở trang Models, trong chat, chat trợ lý, team và chatbot.
+- **Trợ lý làm việc tự động giữ đúng mức suy nghĩ của mình.** Lượt team trên ChatGPT, Grok Build, Antigravity trước đây bỏ qua mức này; bước workflow chạy model API trước đây tắt hẳn suy nghĩ; chatbot trước đây theo mức của thẻ model thay vì của trợ lý.
+- **Việc Kanban giao cho trợ lý chạy bằng model và mức suy nghĩ của trợ lý đó**, không còn chạy model việc nền ở mức "thấp".
+- **Chat cũ với trợ lý theo model hiện tại của trợ lý.** Trước đây mỗi cuộc chat giữ model chụp lúc mở, đổi model ở cài đặt trợ lý không ảnh hưởng. Model anh tự chọn trong một cửa sổ vẫn được giữ.
+- **Lượt ChatGPT không còn trả về bong bóng rỗng không lý do.** Codex dừng giữa chừng hay báo lỗi rồi im thì TISA BOT nói rõ; model trả lời rỗng thì TISA BOT hỏi lại một lần, vẫn rỗng thì gợi ý đổi model.
+- **Tài liệu Messenger:** nói đúng dấu hiệu app Meta chưa có quyền nâng cao (chỉ thấy tin Nhân viên, tên khách là dãy số), kèm mẫu hồ sơ xét duyệt `pages_messaging`.
+
+## [0.642.1] - 2026-11-26
+### Sửa lỗi
+- **Hội thoại Zalo OA trong Hộp thư hiện tên khách, không còn chỉ là mã số.** Trước đây chỉ cần một lần hỏi tên Zalo bị từ chối là TISA BOT nhớ tên rỗng tới khi khởi động lại. Giờ TISA BOT thử lại sau 10 phút, lấy tên từ lịch sử tin nhắn của OA khi Zalo không cho đọc hồ sơ khách, và tự điền tên cho các hội thoại cũ lúc bot khởi động. Tên chủ đã tự đặt thì giữ nguyên.
+- **Cuộc chat do Page hoặc OA mở trước (tin trả lời tự động, tin chào, tin từ quảng cáo) hiện tên khách, không còn là dãy số.** Áp dụng cho Messenger và Zalo OA. Các cuộc cũ đang hiện dãy số được tự điền tên khi bot khởi động.
+
+## [0.642.0] - 2026-11-25
+### Thêm mới
+- **Mở thẳng một cuộc trò chuyện trong Hộp thư.** Báo cáo có link `#ht=<mã hội thoại>` thì bấm vào là tới đúng cuộc trò chuyện của khách, không phải tự tìm.
+
+## [0.641.1] - 2026-11-24
+### Cải thiện
+- **Nhiều cộng sự cùng làm chỉ còn một hàng.** Ảnh xếp sát nhau kèm câu "3 cộng sự đang làm việc"; bấm mũi tên lên để xem từng người.
+### Sửa lỗi
+- **Hết dải trống dưới ô nhập trên điện thoại.** Trang Nhóm và các trang quản lý giờ bám đúng chiều cao màn hình như khung chat chính.
+
+## [0.641.0] - 2026-11-24
+### Thêm mới
+- **Ghim tin nhắn lên đầu cuộc chat, như Zalo.** Thanh ghim nằm trên khung chat, hiện tin ghim mới nhất. Bấm "+N ghim" mở cả danh sách, nút "..." có "Đưa lên đầu" và "Bỏ ghim". Bấm một tin ghim là nhảy tới đúng tin đó, kể cả tin cũ chưa tải.
+- **Trang Chatbot:** ghim được mọi tin của khách và của mình. Trên máy tính, rê chuột vào tin rồi bấm nút ghim cạnh giờ. Trên điện thoại thì nhấn giữ tin. Tin đã ghim trong nhóm Zalo không bị dọn khi nhóm cắt bớt tin cũ.
+- **Cộng sự và Trò chuyện:** câu trả lời đã ghim (nút ghim dưới câu trả lời) hiện trên cùng thanh ghim đó, đứng yên ở đầu khung khi cuộn.
+### Sửa lỗi
+- **Dòng trạng thái trên khung chat ở trang Chatbot không còn bị che mất nửa** khi câu dài xuống hai dòng.
+
+## [0.640.0] - 2026-11-24
+### Thêm mới
+- **Hội thoại có hàng lọc nhanh: Tất cả, Tin nhắn, Bình luận.** Trang Facebook không còn lẫn bình luận với tin Messenger, mỗi lựa chọn kèm số cuộc chat.
+- **Nút điện thoại lọc khách đã để lại SĐT.** Nó thay mục "Có SĐT/email" trong menu Lọc, bộ lọc cũ đã lưu tự chuyển sang.
+
+## [0.639.1] - 2026-11-24
+### Sửa lỗi
+- **Ảnh và tin thoại gửi cho Zalo Bot không còn thành file 0 byte.** Khi máy chủ Zalo chưa kịp có file, TISA BOT chờ chút rồi tải lại, vẫn qua proxy của máy như trước. Tải hỏng thì bot nói thật là chưa xem hay chưa nghe được và nhờ khách gửi lại, không đoán nội dung.
+- **File và video gửi qua Zalo đang chờ máy chủ Zalo chuẩn bị thì được đợi thêm vài giây**, không còn báo nhầm là link đã hết hạn.
+- **Video không ghi thời lượng ở phần đầu file vẫn được xem đủ cả clip**, không chỉ một khung hình ở giây đầu tiên.
+
+## [0.639.0] - 2026-11-24
+### Thêm mới
+- **Chọn brain mặc định cho TISA BOT Gate.** Thẻ TISA BOT Gate ở trang Kết nối có ô chọn brain: claude.ai hay ChatGPT không nêu tên brain thì đọc, ghi vào brain này, không còn lạc sang brain bạn vừa đụng tới. Để "Brain dùng gần nhất" thì mọi thứ y như cũ.
+- **AI bên ngoài chọn đúng brain.** Có nhiều brain thì ChatGPT, Claude hỏi bạn brain nào trước khi ghi, và mọi kết quả ghi đều nói đã ghi vào brain nào.
+
+## [0.638.1] - 2026-11-24
+### Sửa lỗi
+- **Bấm Dừng là dừng hẳn.** Tin gõ thêm trong lúc TISA BOT đang trả lời không còn tự chạy thành lượt mới ngay sau khi bấm Dừng; dòng dưới tin đổi thành "Chưa làm tin này: lượt đã bị dừng", tin vẫn nằm trong khung chat để gửi lại.
+- **Lời dặn "xong thì làm tiếp" của lượt bị dừng và lịch tự chạy lại khi hết hạn mức của khung chat đó cũng được bỏ.** Việc chạy nền vẫn chạy và vẫn báo khi xong; việc của các lượt trước và vòng sửa GitHub giữ nguyên.
+
+## [0.638.0] - 2026-11-24
+### Thêm mới
+- **Nhờ TISA BOT gửi ảnh, file cho khách ngay từ chat.** Nói "gửi chị Lan bảng giá" là TISA BOT lấy ảnh hay file có sẵn trong brain (ví dụ trong `attachments/`) và gửi vào đúng cuộc chat của khách, qua đúng kênh, kèm lời nhắn nếu có. Ảnh đã gửi hiện trong hộp thư như khi bạn bấm nút +.
+- Chỉ gửi được file nằm trong brain đang dùng, không gửi thư mục ẩn. Messenger vẫn giữ luật 24 giờ như tin chữ: quá hạn thì TISA BOT báo rõ lý do, không gửi gì.
+
+## [0.637.1] - 2026-11-24
+### Sửa lỗi
+- **Thẻ việc nền trong khung chat hiện cảnh báo khi kết quả chưa được kiểm.** Trước đây trang Nhiệm vụ đã hiện nhãn vàng nhưng thẻ trong chat vẫn hiện "xong" màu xanh.
+
+## [0.637.0] - 2026-11-24
+### Thêm mới
+- **TISA BOT nghe được tin thoại khi đọc lịch sử Zalo cá nhân.** Việc chạy nền hay bộ não đọc `zalo_get_history` giờ thấy luôn nội dung mỗi tin thoại, nghe bằng cùng bộ nghe với Telegram. Mỗi tin chỉ nghe một lần, nên việc trực 5 phút không tốn thêm. Chưa có bộ nghe thì tin ghi rõ lý do để hỏi người gửi gõ chữ, không đoán.
+
+## [0.636.0] - 2026-11-24
+### Thêm mới
+- **Gói Store thêm được kênh hộp thư.** Gói khai `provides.channels: [channels/<tên>.py]` là có kênh mới ở trang Chatbot và Hội thoại, không phải sửa mã lõi. Kênh chỉ nạp khi gói đang bật và mã còn khớp lúc anh đồng ý cài; gói đổi mã thì phải đồng ý lại. Gói không bao giờ thay được kênh có sẵn, và một kênh lỗi chỉ mất riêng kênh đó.
+- **Màn cài gói nói rõ kênh được làm gì.** Trước khi đồng ý, anh thấy gói sẽ thêm kênh vào Hộp thư, nhận tin khách và trả lời dưới tên shop, mở webhook công khai và chạy mã trên máy chủ.
+
+## [0.635.1] - 2026-11-24
+### Sửa lỗi
+- **Lượt chạy nền trả kết quả trống không còn được báo hoàn thành.** Nếu kết quả trả về rỗng (ngoài trường hợp đánh dấu im lặng có chủ đích), việc sẽ được gửi lại để tự sửa tối đa một vòng rồi tạm dừng chờ bạn kiểm tra thay vì báo xong.
+- **Cảnh báo rõ khi kết quả chưa được kiểm chứng tự động.** Khi bộ kiểm tra gặp lỗi hoặc trả về dữ liệu không hợp lệ, thông báo kết quả và thẻ việc sẽ gắn biểu tượng cảnh báo cùng giải thích rõ để bạn tự rà lại.
+- **Vẫn kiểm tra tiêu chí cố định khi bỏ qua bước chuẩn bị.** Các việc có sẵn điều kiện hoàn thành cố định luôn được đối chiếu đủ thay vì bị bỏ qua.
+
+## [0.635.0] - 2026-11-24
+### Thêm mới
+- **Nút + trong ô trả lời của hộp thư: gửi ảnh và file cho khách.** Chọn một hay nhiều ảnh, file, xem trước ngay trên ô nhập, bấm Gửi là đi qua đúng kênh của khách (Messenger, Telegram, WhatsApp, Zalo cá nhân, Zalo OA, Lark, Slack, WeChat). Chữ đang gõ đi kèm làm chú thích của file đầu. Ảnh và file đã gửi hiện ngay trong khung chat. Bình luận Facebook nhận ảnh, bình luận Instagram chỉ nhận chữ nên không có nút +. Tối đa 25 MB mỗi file.
+### Cải thiện
+- **Chữ gợi ý trong ô trả lời ngắn lại** thành "Nhập trả lời, Enter để gửi", không còn bị cắt xuống dòng khi khung chat hẹp.
+- Thẻ bài viết của cuộc bình luận chỉ được lấy lại lúc mở cuộc chat, không lấy khi kéo xem tin cũ.
+
+## [0.634.1] - 2026-11-24
+### Sửa lỗi
+- **Bot Zalo cá nhân không còn im 10 phút sau một câu trả lời dài.** Đoạn sau của câu bot gửi từng bị ghi nhầm là chủ nhắn tay, nên bot nhường và bỏ tin khách. Bot chăm khách cũng tìm thấy tài liệu của Agent khi đường dẫn được lưu từ ổ đĩa (máy không đăng nhập).
+- **Thống kê Chatbot không còn tính tin TISA BOT tự gửi là "Trả lời tay".** Tin gửi qua công cụ Hộp thư hay công cụ Zalo được tính là A.I., và bot đang trực không còn tưởng chủ vừa nhắn mà nhường.
+- **Codex gọi được công cụ của TISA BOT trở lại.** Từ Codex 0.163, việc nền chạy Codex bị từ chối mọi công cụ hub; giờ đã thông. Việc nền Codex cũng chạy được khi tắt hub.
+- **Ghi chép từ claude.ai vào đúng brain đang dùng.** TISA BOT Gate không còn mở hội thoại ghi chép trong brain của một cuộc chat đã ghim từ lâu.
+
+## [0.634.0] - 2026-11-24
+### Cải thiện
+- **Antigravity hiện suy nghĩ trong lúc chờ.** Trước đây khung chat đứng im 12 đến 18 giây rồi câu trả lời mới đổ ra một lần. Giờ ý model đang cân nhắc hiện ngay từ khoảng giây thứ 4 đến 7, cập nhật vài giây một lần, gập gọn trong khối các bước.
+- **Mở và nối lại cuộc chat nhanh hơn khoảng 1 giây.** Antigravity chạy qua chế độ ACP của `agy`, các cuộc chat cũ vẫn nối tiếp được như trước.
+- Bản `agy` cũ chưa có ACP thì TISA BOT tự chạy cách cũ, không cần làm gì.
+
+## [0.633.3] - 2026-11-24
+### Sửa lỗi
+- **Ghi nhận chính xác model thực chạy và lý do dự phòng ở việc nền.** Khi một việc nền chuyển sang model dự phòng do hết lượt hoặc lỗi, bản ghi việc và dữ liệu trả về lưu đúng nhà cung cấp, mã model thực tế đã chạy, nhà cung cấp ban đầu và lý do chuyển dự phòng, đồng thời xóa các trường dự phòng cũ khi chạy lại thành công trực tiếp bằng model chính.
+
+## [0.633.2] - 2026-11-24
+### Sửa lỗi
+- **Việc nhóm không còn tự đóng xanh khi trưởng nhóm ghi lỗi thẻ giao việc.** Nếu kế hoạch làm việc có thẻ giao việc thiếu dấu đóng hoặc lỗi cú pháp, việc sẽ dừng báo lỗi rõ thay vì chốt hoàn thành giả khi chưa ai làm.
+
+## [0.633.1] - 2026-11-24
+### Sửa lỗi
+- **Bot Zalo không còn gửi nhầm file làm việc.** Ở mức Toàn quyền (kể cả chat riêng của chủ với bot), file ghi trong lượt như sổ nhật ký, file `.md`, script trong `/tmp` từng bị gửi đi như ảnh. Giờ bot chỉ gửi ảnh mà câu trả lời chèn bằng `![](...)`.
+- **Bot Zalo OA xem được ảnh khách gửi.** Ảnh Zalo trả về không có đuôi được lưu đúng `.jpg`/`.png`; ảnh chưa sẵn thì TISA BOT thử lại, vẫn rỗng thì bot nhờ khách gửi lại thay vì nói "chưa xem được".
+- **Bộ nhớ tự học không còn ghi đè file cũ và bớt báo mâu thuẫn giả.** Một ghi nhớ đã có không bao giờ bị thay bằng bản tóm tắt. Nhãn chung như "GROUP:" hay tiêu đề "Bài học tự học" không còn làm hai ghi nhớ không liên quan bị báo là mâu thuẫn.
+
+## [0.633.0] - 2026-11-24
+### Thêm mới
+- **Hội thoại bình luận Facebook và Instagram hiện bài viết gốc.** Ngay dưới đầu khung chat có thẻ bài: ảnh, mấy dòng đầu của bài và nút mở bài gốc, như Pancake. Bài chỉ có ảnh hoặc video thì lấy tiêu đề đính kèm; Page chưa được đọc bài thì vẫn có link tới đúng bình luận. Các cuộc bình luận cũ tự lấy thẻ bài lần đầu được mở.
+
+## [0.632.2] - 2026-11-24
+### Cải thiện
+- **Thẻ GitHub nói đúng bộ quyền mới của app TISA BOT.** App giờ xin đọc và ghi trên gần như mọi quyền của repository (trừ Administration), nên TISA BOT chạy lại được job CI. Ai cài app từ trước cần bấm chấp nhận quyền mới trong yêu cầu GitHub gửi.
+
+## [0.632.1] - 2026-11-24
+### Sửa lỗi
+- **Danh sách model ChatGPT lấy đúng tài khoản đang chạy.** Tắt tài khoản 1 (gói Free) và bật một tài khoản Plus, trang Models trước đây vẫn chỉ hiện 3 model của tài khoản đã tắt. Giờ bộ chọn hiện đủ model của tài khoản đang trả lời chat.
+- **Mở bộ chọn model là tải lại danh sách mới.** Trước đây đã có danh sách cũ là không hỏi lại, nên tải lại trang hay đăng xuất cũng không đổi gì.
+
+## [0.632.0] - 2026-11-24
+### Cải thiện
+- **Antigravity trả lời nhanh như Claude và ChatGPT từ lượt thứ hai.** Mỗi cuộc chat giữ một tiến trình Antigravity chạy sẵn và nối tiếp đúng mạch hội thoại, nên lượt sau không phải khởi động lại, không phải đọc lại toàn bộ luật và lịch sử: chữ đầu về sau khoảng 2 đến 3 giây thay vì 10 giây trở lên.
+- **Antigravity nhớ trọn cuộc chat dài,** kể cả file đã đọc và lệnh đã chạy ở các lượt trước, thay vì chỉ thấy 45.000 ký tự lịch sử gần nhất.
+- Trên Windows, câu hỏi dài không còn phải đi vòng qua file ngữ cảnh. Nếu Antigravity làm mất mạch, TISA BOT tự gửi lại đủ ngữ cảnh ngay trong lượt đó; đặt `TISA_AGY_RESUME=0` để quay về cách cũ.
+
+## [0.631.6] - 2026-11-24
+### Cải thiện
+- **Antigravity trả lời sớm hơn vài giây mỗi lượt.** Câu trả lời chốt ngay khi model nói xong, không còn đợi Antigravity tự tắt thêm 2 đến 3 giây; với model đã ghi sẵn mức nghĩ trong tên (như `-high`), TISA BOT không chèn thêm câu ép nghĩ, chữ đầu về nhanh gần gấp đôi.
+- **Khối tiến trình của Antigravity ghi rõ từng bước:** "Chạy lệnh: git status", "Đọc file: wiki/a.md", tên công cụ thật thay cho `call_mcp_tool`, và bước nào xong thì thôi quay.
+- **Chữ hiện dần ở Telegram và bot chuyên trách** khi dùng Antigravity hoặc Grok, thay vì đợi hết lượt mới hiện một lần.
+
+## [0.631.5] - 2026-11-24
+### Sửa lỗi
+- Hội thoại Claude ít bị mở luồng mới không cần thiết khi một lượt dùng nhiều công cụ, giúp giữ ngữ cảnh và tiến trình ấm.
+
+## [0.631.4] - 2026-11-23
+### Cải thiện
+- **TISA BOT khởi động lại nhanh hơn khoảng 13 giây.** Bản cài bằng Docker đã biên dịch sẵn mã, nên sau mỗi lần cập nhật không còn phải chờ lâu mới dùng được.
+- **Lượt chat ngay sau khi TISA BOT gom gọn một cuộc dài không còn phải chờ khởi động lại từ đầu.** TISA BOT mở sẵn phiên mới ngay khi biết lượt kế sẽ cần. Tắt bằng `TISA_WARM_NEW_THREAD=0`.
+- **Mở dashboard nhẹ hơn.** Mã của trang Cộng sự, trình sửa Skill và thẻ Messenger chỉ tải khi mở tới các trang đó, bớt khoảng 10% mã phải chạy lúc mở. Ba con số đếm ở màn chính cũng thôi tải trọn danh sách agent.
+- **TISA BOT ghi lại vì sao một lượt chat phải chờ lâu** (cuộc mới, vừa gom gọn, để yên quá lâu, đổi cấu hình), để lần sau sửa đúng chỗ chậm.
+
+## [0.631.3] - 2026-11-23
+### Cải thiện
+- **Ký số bộ cài Windows chạy thử được với chứng chỉ test của SignPath.** Bản ký thử nằm ở trang lượt chạy để tải về kiểm tra, còn bản phát hành vẫn giữ file chưa ký cho tới khi có chứng chỉ thật.
+
+## [0.631.2] - 2026-11-23
+### Sửa lỗi
+- **TISA BOT không còn tự cập nhật.** Trước đây sau khi sửa mã nguồn và merge, trợ lý tự chạy quy trình của nút Cập nhật nên máy lên bản mới mà không ai bấm. Giờ trợ lý chỉ báo đã có bản mới và nhắc bạn vào Cài đặt → Cập nhật để tự bấm nút.
+
+## [0.631.1] - 2026-11-23
+### Sửa lỗi
+- **Lưu được webhook Zalo OA.** Bấm Kiểm tra trên Zalo giờ nhận 200 dù TISA BOT chưa có OA secret key (tin chưa ký vẫn bị bỏ, không tới bot), nên hết cảnh kẹt hai đầu: Zalo chỉ hiện khoá sau khi lưu webhook, còn TISA BOT cần khoá mới tạo kênh.
+- **Form Zalo OA và Messenger cảnh báo địa chỉ .ts.net.** Địa chỉ Tailscale chỉ mở trong tailnet nên Zalo không gọi tới được (lỗi 408). Form nói rõ cần tên miền riêng hoặc Cloudflare Tunnel.
+- **Ảnh khách gửi qua Zalo OA không còn thành tệp 0 byte.** TISA BOT thử lại kiểu trình duyệt, thử ảnh thu nhỏ, và nếu vẫn không tải được thì giữ nguyên đường dẫn gốc của Zalo trong tin thay vì lưu một tệp rỗng.
+- **Link khách chia sẻ qua Zalo OA không còn bị mất.** Thẻ link được đọc cả khi Zalo không để địa chỉ ở trường `url`, kèm tiêu đề và mô tả.
+- **Store có bản mới thì chuông kêu thật.** Thông báo này trước bị bộ lọc mặc định "chỉ tin khẩn" xếp vào mục Đã lọc. Bấm vào thông báo giờ mở Store đúng nhóm "Có bản mới".
+
+## [0.631.0] - 2026-11-23
+### Thêm mới
+- **Thông báo tự học từ cách bạn dùng.** Mỗi thông báo trên điện thoại được ghi lại là bạn bấm mở hay gạt bỏ. Loại nào bạn bỏ qua 5 lần liền, hoặc mở dưới 20%, TISA Core tự thôi cho rung và báo một dòng trong chat của nó. Hoàn tác được ở Bộ lọc của chuông. Tin khẩn không bao giờ bị tắt kiểu này.
+- **Giới hạn số lần rung mỗi ngày**, mặc định 8, chỉnh trong Bộ lọc (5, 8, 12, 20 hoặc không giới hạn). Quá mức thì tin không khẩn chờ bản tin, tin khẩn vẫn rung.
+- **Bản tin gộp lúc 11:30 và 17:30.** Các tin đáng xem nhưng không gấp được gom thành một lần rung, ví dụ "5 tin đáng xem trong chuông: Kết quả việc 3, Gợi ý của trợ lý 2". Tắt được trong Bộ lọc.
+- **Bộ lọc của chuông có số liệu 7 ngày:** rung bao nhiêu lần, bạn mở bao nhiêu phần trăm, loại tin ít được mở nhất.
+### Cải thiện
+- **Thông báo hai dòng có ích hơn.** Dòng một là kết quả kèm con số, dòng hai là việc bạn cần làm, không có việc thì để trống. Không còn đoạn báo cáo bị cắt ngang ở dòng hai.
+- **Câu trả lời chat mang tên cuộc chat thay cho chữ "TISA"**, dòng hai là câu kết luận chứ không phải câu mở đầu. Mỗi cuộc chat chỉ rung một lần trong 10 phút, và có nhóm "Câu trả lời chat" riêng trong Bộ lọc để hạ mức hoặc tắt.
+- **Tin khẩn phải có lý do:** lỗi cần sửa, tiền, khách, câu hỏi chờ bạn, hoặc hạn chót. Không có lý do thì hạ xuống mức đáng chú ý. Việc nào khai khẩn quá nửa số lần chạy thì mất quyền khẩn.
+
+## [0.630.0] - 2026-11-23
+### Thêm mới
+- **Hẹn giờ đăng bài Fanpage ngay trong lịch của Facebook.** Bài chữ, bài một ảnh và album nhiều ảnh nhận thêm giờ hẹn. Bài nằm chờ trong lịch Meta Business Suite của Trang, không còn phải qua hàng đợi của công cụ khác. Giờ không ghi múi giờ được hiểu theo múi giờ của bạn, giờ quá gần (dưới 10 phút) bị chặn kèm lý do trước khi gửi.
+- **Công cụ `fb_page_scheduled` xem các bài đang chờ đăng.** Liệt kê bài đã hẹn theo thứ tự giờ đăng, để đối chiếu với Sheet hoặc lấy id bài cần huỷ, cần sửa chữ.
+
+## [0.629.2] - 2026-11-23
+### Sửa lỗi
+- **Nhóm ở quyền "cần duyệt" chạy được trên ChatGPT (Codex) dù máy có MCP riêng của Codex.** Trước đây chỉ cần `~/.codex/config.toml` có một MCP ngoài TISA BOT (ví dụ `node_repl`) là mọi bước Làm bị từ chối và bảo đổi sang Claude Code. Giờ TISA BOT tắt riêng các MCP đó cho đúng lượt chạy, file cấu hình của bạn giữ nguyên, giống cách workflow vẫn làm.
+- **Lượt chỉ chữ của nhóm trên Codex hết báo "code-mode host is disabled".** Codex bản mới vẫn đưa model công cụ chạy mã dù đã tắt phần host, model gọi rồi báo lên nhóm là chưa đọc được cấu hình. Giờ lượt chỉ chữ tắt hẳn code mode.
+
+## [0.629.1] - 2026-11-23
+### Sửa lỗi
+- **Chat bằng Grok Build hay Antigravity không còn bỏ sót MCP anh tự thêm vào hai CLI đó.** Các MCP khai trong `~/.grok/config.toml` hoặc `~/.gemini/config/mcp_config.json` (ví dụ Composio, Notion gắn thẳng vào CLI) vốn gọi được, nhưng ô tìm tool và danh sách kết nối của TISA BOT không nhắc tới, nên model trả lời là chưa có tool. Giờ cả hai đều nêu tên chúng và nói rõ là gọi thẳng, giống Codex và connector của tài khoản Claude.
+
+## [0.629.0] - 2026-11-23
+### Thêm mới
+- **Nhắn "chạy lại CI" là TISA BOT chạy lại các job đỏ của PR.** TISA BOT theo dõi kết quả như mọi lần. Token GitHub cần quyền Actions là Read and write.
+### Cải thiện
+- **Job CI đỏ mà GitHub không có log thì TISA BOT tự chạy lại một lần.** Repo private hết phút Actions hay chạm hạn mức chi tiêu hay gặp cảnh này. Lượt sửa ghi rõ vì sao không có log, model không còn đoán bừa lỗi trong code.
+
+## [0.628.10] - 2026-11-23
+### Sửa lỗi
+- **Chat bằng Codex không còn bỏ sót MCP anh tự thêm vào Codex.** Các MCP khai trong `~/.codex/config.toml` (ví dụ Composio, Notion gắn thẳng vào Codex) vốn gọi được, nhưng ô tìm tool và danh sách kết nối của TISA BOT không nhắc tới, nên model trả lời là chưa có tool. Giờ cả hai đều nêu tên chúng và chỉ cách gọi thẳng, giống connector của tài khoản Claude.
+
+## [0.628.9] - 2026-11-23
+### Sửa lỗi
+- **Dán ảnh vào khung chat lúc đang có lời nhắc không còn bị chữ đè lên ảnh.** Chữ gợi ý màu xám đi theo ô nhập khi dải file đính kèm hiện ra và đẩy ô xuống.
+
+## [0.628.8] - 2026-11-23
+### Sửa lỗi
+- **Đang đọc trên máy tính thì điện thoại không rung nữa.** Trước đây mỗi câu trả lời đều báo sang điện thoại, kể cả khi bạn đang xem đúng đoạn chat đó trên máy tính, nên vừa nói vừa chat là điện thoại báo liên tục. Giờ mỗi tab TISA BOT báo cho máy chủ biết bạn đang xem chat nào: còn đang xem ở bất kỳ máy nào thì câu trả lời trong chat đó không đẩy thông báo tới máy nào cả. Bạn rời màn hình (ẩn tab, sang ứng dụng khác, không chạm chuột hay bàn phím 2 phút) thì thông báo hoạt động lại như cũ. Kết quả việc nền, nhắc lịch và tin khẩn vẫn báo bình thường.
+
+## [0.628.7] - 2026-11-23
+### Sửa lỗi
+- **Tìm tool không còn bỏ sót app nằm sau Composio.** Composio chỉ hiện vài tool chung (tìm, chạy, nối tài khoản), còn hàng trăm tool của Gmail, Notion, Slack, GitHub... nằm ẩn phía sau. Trước đây hỏi "gmail" thì TISA BOT trả về Resend, hỏi "gửi tin slack" thì ra Zalo, rồi kết luận là chưa nối app. Giờ TISA BOT đọc danh sách app bạn đã nối trong Composio, nhắc tên app nào thì đưa cổng Composio lên đầu kèm hướng dẫn gọi hai bước, và hỏi theo việc ("đọc email mới nhất") cũng được gợi ý app đã nối.
+- **Connector gắn tài khoản Claude được tìm thấy theo việc, không chỉ theo tên.** "Đọc email mới nhất" giờ chỉ tới connector Gmail, "lịch hẹn tuần này" tới Google Calendar, và một connector Composio trên tài khoản Claude khớp khi bạn nhắc Notion, Slack, GitHub...
+
+## [0.628.6] - 2026-11-23
+### Sửa lỗi
+- **Nút tròn trên thanh Độ sâu suy nghĩ không còn lệch lên trên.** Nút nằm giữa thanh ở mọi cỡ, và thẳng hàng với các chấm mốc.
+
+## [0.628.5] - 2026-11-22
+### Cải thiện
+- **Thư mục đang ghim và repo GitHub lên khay phía trên khung chat**, giống app Claude. Khay có hàng riêng nên trên điện thoại ghim cả hai vẫn thấy đủ tên, không còn chỉ là icon.
+- Dưới khung chat giờ chỉ còn model, mức suy nghĩ và vòng hạn mức.
+
+## [0.628.4] - 2026-11-22
+### Cải thiện
+- **Điện thoại: model, mức suy nghĩ và vòng hạn mức tách lại thành 3 nút** như trên máy tính, chữ nhỏ hơn một chút để hiện trọn tên model. Bấm nút nào mở bảng của riêng nút đó.
+### Sửa lỗi
+- **Khung Effort hết lệch.** Chữ "Recommended" lên cùng hàng với mức đang chọn, không còn chừa một dòng trống dưới thanh trượt.
+- Danh sách model không còn lộ một dải chữ bị cắt phía trên ô tìm khi cuộn.
+
+## [0.628.3] - 2026-11-22
+### Bảo mật
+- **Mỗi lần kết nối, đổi tài khoản hay ngắt GitHub đều vào nhật ký bảo mật.** Ghi tài khoản TISA BOT đã làm, IP thật và thiết bị, rồi báo ngay cho chủ. TISA BOT tự gia hạn token thì không ghi.
+### Sửa lỗi
+- **Kiểm tra GitHub bị lỗi thì hiện "Không kiểm tra được", không còn báo nhầm "Chưa kết nối".** Áp dụng cho thẻ GitHub, khung chat, Team và ô sao lưu brain, kèm lý do và nút Thử lại.
+
+## [0.628.2] - 2026-11-22
+### Sửa lỗi
+- **Thông báo có link không còn tràn viền.** Thẻ ở chuông chỉ hiện chữ của link, không in nguyên địa chỉ dài, và chữ dài vẫn xuống dòng trong thẻ.
+### Cải thiện
+- **Khung chat trên điện thoại thành hai dòng.** Ô chữ nằm trọn dòng trên, nút cộng, ghi âm và gửi ở dòng dưới. Máy tính giữ một hàng. Áp cho chat chính, Nhóm và Hội thoại.
+
+## [0.628.1] - 2026-11-22
+### Bảo mật
+- **Mất mật khẩu không còn mở cửa cho người lạ tạo tài khoản.** Máy đã từng có chủ mà mật khẩu biến mất thì trang tạo tài khoản bị khoá khi mở từ xa, chỉ mở trên chính máy chạy TISA BOT, hoặc trong 24 giờ sau khi chạy `python tools/reset_auth.py`. Lần thử bị chặn có cảnh báo trong nhật ký bảo mật.
+- **Có `TISA_ADMIN_PASSWORD` thì tài khoản tự về lại ngay** khi mật khẩu bị mất, không phải đợi khởi động lại. Tắt đăng nhập có chủ ý thì vẫn giữ nguyên đến lần khởi động sau.
+- **Lưu cài đặt không còn xoá được mật khẩu của chủ,** trừ đúng nút tắt đăng nhập và công cụ đặt lại. Lần lưu nào định xoá sẽ bị chặn và có cảnh báo.
+- **Nhật ký bảo mật ghi IP thật của người truy cập** qua Cloudflare và proxy, không còn ghi IP của Cloudflare. Khoá đăng nhập sai nhiều lần cũng tính theo từng người thật, nên một người dò mật khẩu không khoá luôn cả chủ.
+- Test chạy trên máy đang dùng không còn đụng vào cài đặt, thư mục não hay mật khẩu thật.
+
+## [0.628.0] - 2026-11-22
+### Cải thiện
+- **Đọc lại hội thoại là biết ngay tin nào do AI, tin nào do người.** Dưới mỗi tin của agent có icon riêng của agent đó, tên agent và nhãn AI. Tin người nhắn có icon người kèm tên thật.
+- Áp cho mọi kênh trong Hộp thư: Zalo, Messenger, WhatsApp, Telegram. Tin cũ ghi chung chung là "Bot" nay hiện đúng tên agent của cuộc chat.
+
+## [0.627.0] - 2026-11-22
+### Thêm mới
+- **Tài khoản Claude phụ cũng dùng token dài hạn.** Nút **Thêm tài khoản** và **Đăng nhập lại** trên thẻ Claude Code nay lấy token 1 năm cho riêng tài khoản đó (link rồi dán mã, như tài khoản 1), nên tài khoản phụ không còn bị đăng xuất giữa chừng. Token lưu mã hoá trong thư mục của tài khoản, Gỡ tài khoản là xoá luôn. Mỗi lượt chạy trên tài khoản nào thì dùng đúng token của tài khoản đó.
+- **Dòng tài khoản hiện ngày hết hạn token,** và trước một tuần chuông nhắc mỗi ngày một lần, kèm tên tài khoản.
+### Cải thiện
+- **Số ngày còn lại của token làm tròn lên:** token vừa lấy hiện "còn 365 ngày" thay vì 364.
+
+## [0.626.0] - 2026-11-22
+### Thêm mới
+- **Claude Code kết nối bằng token dài hạn, chỉ một cổng.** Thẻ Claude Code ở trang Models nay chỉ còn nút **Kết nối Claude**: TISA BOT tự chạy `claude setup-token`, hiện link, bạn đăng nhập claude.ai và dán mã, xong là Claude Code chạy bằng token đó. Phiên đăng nhập kiểu cũ có thể hết hạn giữa chừng ("this login reached its time limit") và làm bot, việc nền dừng lại; token thì không bị đăng xuất giữa chừng. Có nút **Dán token** cho token tạo ở máy khác. Token được mã hoá khi lưu và không bao giờ gửi ra trình duyệt.
+- **Nhắc trước khi token hết hạn.** Anthropic cho mỗi token dùng 1 năm. Thẻ hiện ngày hết hạn và số ngày còn lại; trước khoảng một tuần, chuông thông báo nhắc mỗi ngày một lần, bấm **Lấy token mới** là xong.
+### Cải thiện
+- **Bỏ lựa chọn "Chạy bằng" trên thẻ Claude Code.** Muốn trả theo lượt dùng bằng API key thì dùng thẻ **Anthropic (API)** riêng. Máy đang đăng nhập kiểu cũ vẫn chạy bình thường và có nút **Chuyển sang token dài hạn**; nút **Ngắt** xoá luôn token.
+- **Mỗi tài khoản Claude phụ chạy đúng tài khoản của nó,** không mượn token của tài khoản 1.
+
+## [0.625.1] - 2026-11-22
+### Sửa lỗi
+- **Bot không còn gửi câu lỗi đăng nhập của model vào nhóm khách.** Khi Claude Code hết phiên, nó in câu "Failed to authenticate: this login reached its time limit..." như một câu trả lời, và bot gửi nguyên câu đó vào nhóm Telegram. Nay mọi câu báo mất đăng nhập (Claude Code, ChatGPT, Grok, Antigravity) đều bị chặn ở mọi kênh: khách không nhận gì, lượt đó tự chạy bằng model khác đã kết nối nếu có, còn chuông thông báo của chủ nói rõ cần vào trang Models đăng nhập lại.
+- **Model đăng nhập sau giờ thật sự được dùng làm dự phòng.** Trang Models xếp model kết nối sau (ví dụ Antigravity đăng nhập bằng lệnh `agy`) ở cuối thứ tự dùng, nhưng TISA BOT chỉ thử các model đã lưu trong thứ tự, nên khi Claude Code và ChatGPT cùng mất đăng nhập thì bot khách, việc nền và workflow không chuyển sang Antigravity. Nay TISA BOT thử đúng thứ tự trang Models đang hiện. Thành viên Team có model riêng không chạy được cũng lùi về model đang chạy được, không lùi về model chính đã mất đăng nhập.
+- **ChatGPT không còn tự mất đăng nhập.** Khi TISA BOT tự làm mới token ChatGPT (lúc bot trả lời, tạo ảnh, giọng nói, tải danh sách model), nó chỉ lưu mã mới vào cài đặt của TISA BOT. Lượt Codex kế tiếp thấy file đăng nhập của Codex khác đi, tưởng đó là mã mới hơn và chép mã cũ đã dùng đè lên mã mới, nên OpenAI báo "refresh token was already used" và ChatGPT bị đăng xuất. Nay TISA BOT so thời điểm cấp để biết bộ nào mới thật, ghi mã mới sang file của Codex ngay, và không để hai lượt cùng làm mới một mã một lúc.
+- **Kênh Telegram của chủ báo mất đăng nhập bằng câu dễ hiểu.** Thay cho câu tiếng Anh bảo gõ lệnh trong terminal, chủ đọc "model mất đăng nhập, vào trang Models đăng nhập lại", giống khung chat web.
+
+## [0.625.0] - 2026-11-22
+### Sửa lỗi
+- **Mic chép lời trên điện thoại ghi âm thật ngay từ lần bấm đầu.** TISA BOT nhớ máy đang có mô hình nghe (ChatGPT, Groq, OpenAI, Gemini), nên điện thoại ghi âm rồi để mô hình đó chép, có sóng âm thật, giống app ChatGPT.
+- **Sóng âm luôn chạy khi điện thoại đang nghe.** Kể cả lúc chỉ dùng bộ nhận giọng của trình duyệt. Sóng đứng yên nghĩa là máy không nghe được gì, và câu báo chỉ cách sửa.
+### Cải thiện
+- **Bấm dừng là có chữ gần như ngay.** Chữ do mô hình nghe chép đã có dấu câu, nên TISA BOT không còn chờ Claude Code hay Codex viết lại nữa, chỉ sửa nhanh khi có model trả lời trong khoảng một giây.
+- **Khoá Gemini cũng nghe được mic chép lời,** và bộ não Gemini nghe bằng chính model của nó.
+
+## [0.624.0] - 2026-11-22
+### Thêm mới
+- **TISA BOT chạy được code đọc dữ liệu (`tisa_code`).** Model viết một đoạn Python ngắn, gọi nối nhiều tool đọc (lật trang, tra từng đơn, ghép hai nguồn), tự tính rồi chỉ trả phần kết quả, nên dữ liệu thô không chiếm token trong khung chat.
+- **Chỉ đọc, chạy cách ly.** Đoạn code chạy trong tiến trình riêng, không có khoá, không đọc file, không ra mạng, và chỉ gọi được tool đọc rõ ràng qua đúng lớp kiểm quyền như bình thường.
+- **Có trần an toàn.** Tối đa 40 lần gọi, 120 giây mỗi lượt. Không chạy được thì model tự gọi tool như cũ. Tắt bằng `TISA_CODE_MODE=0`.
+
+## [0.623.0] - 2026-11-22
+### Thêm mới
+- **Chỉnh được số ảnh bot gửi mỗi câu trả lời.** Mặc định vẫn 4 ảnh. Máy nào cần nhiều hơn (cho khách xem phòng, xem mẫu) thì đặt biến `TISA_BOT_MAX_IMAGES`, tối đa 20, rồi khởi động lại TISA BOT.
+### Cải thiện
+- **Bot có thể nhường khi nhân viên trả lời từ app Zalo OA hoặc hộp thư Trang.** Mặc định vẫn không nhường. Ghi số phút vào ô "Nhường khi bạn nhắn tay" của bot thì khi nhân viên vừa trả lời khách ở đó, bot im trong cuộc chat ấy chừng ấy phút rồi tự trả lời lại. Tin chào mừng và tin tự trả lời của kênh không tính là nhân viên.
+### Sửa lỗi
+- **Bot Zalo cá nhân không còn nói "chưa có thông tin" sau khi bạn nhắn tay.** Lượt bot nhận lại cuộc chat có kèm một dòng ghi chú của TISA BOT, và dòng đó lọt vào câu tìm tài liệu nên bot tìm trượt. Giờ bot chỉ tìm theo đúng lời khách.
+- **Facebook Trang dùng đúng kết nối.** Có hai kết nối Facebook Trang thì trước đây chỉ kết nối đầu tiên được dùng, kể cả khi bạn đã tắt nó. Giờ kết nối đang tắt không bao giờ được dùng, và Trang của mọi kết nối đang bật đều thấy và đăng được. Meta Ads cũng bỏ qua kết nối đang tắt.
+- **Nội dung webhook dài tới 5.000 ký tự.** Trước đây phần sau ký tự thứ 2.000 bị cắt mà không báo. Ô nhập giờ dừng đúng ở 5.000.
+
+## [0.622.6] - 2026-11-22
+### Sửa lỗi
+- **CI không còn thỉnh thoảng treo 20 phút ở bài kiểm tra Webhook.** Hàm chờ Webhook rảnh việc có lúc rơi vào vòng lặp vô hạn trên Python 3.12 (bản mà CI và Docker đang dùng), nên một lượt kiểm tra đứng im tới khi bị dừng. Lỗi xảy ra khoảng 6 lần trong 830 lượt gần đây.
+- Phần chờ của mục Sự cố có cùng lỗi và được sửa cùng lúc. Người dùng không thấy gì khác trên màn hình.
+
+## [0.622.5] - 2026-11-22
+### Sửa lỗi
+- **Gọi tool kèm tên nguồn không còn tự nhảy sang tài khoản khác.** Khi gọi một tool có kèm nguồn đã tắt hoặc bị ẩn, TISA BOT sẽ báo lỗi kèm gợi ý tên đúng thay vì tự động chạy sang tài khoản khác trùng tên tool; gọi tên ngắn không kèm nguồn vẫn tự khớp như cũ.
+
+## [0.622.4] - 2026-11-22
+### Sửa lỗi
+- **Bước của Team và việc Kanban tự chạy lại khi máy mất mạng chốc lát.** Lỗi kiểu "can't assign requested address" hay lỗi tra tên miền (getaddrinfo) lúc đổi Wi-Fi, máy ngủ dậy, bật VPN giờ được coi là lỗi tạm thời, không còn chặn cả việc chờ bấm Thử lại.
+
+## [0.622.3] - 2026-11-22
+### Sửa lỗi
+- **Câu trả lời dài lại báo về điện thoại.** Từ bản 0.602.0, câu trả lời chạy lâu, việc chạy nền xong và việc của TISA BOT Gate không còn đẩy thông báo, dù đã bật "báo mỗi câu trả lời". Giờ điện thoại lại rung khi bạn không mở đúng cuộc chat đó. Chuông trong TISA BOT vẫn gọn như cũ.
+
+## [0.622.2] - 2026-11-22
+### Sửa lỗi
+- **Link cài Hostinger gọn hơn để hPanel không từ chối vì quá dài.** File `docker-compose.hostinger.yml` từng được rút xuống dưới trần 32.768 ký tự của hPanel, nhưng nếu hPanel đếm sau khi mã hoá nội dung thì file vẫn vượt trần (35.485), vì mỗi chữ tiếng Việt có dấu trong phần chú thích tốn sáu ký tự. Chú thích trong file nay viết ngắn, bằng tiếng Anh không dấu: file còn 23.917 ký tự, và khoảng 25.000 sau khi mã hoá. Mọi cài đặt giữ nguyên, phần giải thích chuyển sang `docs/dev/hostinger-compose.md`.
+
+## [0.622.1] - 2026-11-22
+### Cải thiện
+- **Khung chat nằm thấp xuống, sát đáy màn hình hơn.** Khoảng trống thừa dưới hàng chọn model đã được cắt bớt, ở trang chính, Trò chuyện, Coding và Cộng sự.
+
+## [0.622.0] - 2026-11-22
+### Thêm mới
+- **TISA BOT bấm nút và điền form được bằng cookie đã cất.** Trước đây trang Cookies chỉ cho TISA BOT đọc trang. Giờ TISA BOT nạp phiên đăng nhập vào trình duyệt (kết nối Playwright) rồi thao tác như bạn. Cần có kết nối Playwright ở trang Kết nối.
+- **Cảnh báo rủi ro khi thêm cookie.** Form thêm cookie nói rõ TISA BOT làm việc thật bằng tài khoản của bạn và rủi ro do bạn tự chịu, chi tiết nằm trong nút (i).
+- **Mỗi thẻ có công tắc "Cho bấm và điền form".** Cookie cất từ trước mặc định vẫn chỉ đọc, bạn tự bật khi muốn. Tắt hoặc xoá thì TISA BOT gỡ luôn phiên khỏi trình duyệt.
+### Bảo mật
+- **Chatbot trả lời khách không dùng được trình duyệt đã đăng nhập.** Từ lúc trình duyệt giữ một đăng nhập của bạn, chatbot khách mất kết nối trình duyệt đó.
+
+## [0.621.0] - 2026-11-22
+### Thêm mới
+- **Nút X rõ ràng để bỏ repository.** Viên repository dưới khung chat có nút X, bấm một lần là bỏ. Trong bảng chọn, mỗi repository đã chọn cũng có nút X riêng. Viên thư mục ghim bên cạnh và viên repository ở trang Nhóm có cùng nút này.
+- **Khó bấm nhầm hơn.** Dòng repository đã chọn không còn tự bỏ khi chạm vào, chỉ nút X mới bỏ. Repository chưa chọn có dấu cộng, chạm một lần là thêm.
+### Sửa lỗi
+- **Repository không còn "nhảy về" cái cũ.** Trước đây đổi sang repository khác mà cái cũ còn thay đổi chưa lưu thì cả lần đổi bị từ chối, cái mới chọn cũng mất theo. Giờ thêm và bỏ là hai việc riêng, cái mới luôn được giữ.
+- **Không còn kẹt khi repository có thay đổi chưa lưu.** TISA BOT hỏi ngay tại dòng đó: giữ lại, hay bỏ và xoá các thay đổi. Trước đây chỉ hiện một câu lỗi kèm đường dẫn máy chủ và không có cách nào bỏ.
+
+## [0.620.1] - 2026-11-21
+### Sửa lỗi
+- Khi chọn người để bot tự trả lời, form mở ngay danh sách nhắn riêng. Kết quả tìm người được lọc riêng với nhóm.
+
+## [0.620.0] - 2026-11-21
+### Thêm mới
+- **Chặn, Rời nhóm, Xoá ngay trong bảng Thông tin của cuộc chat.** Ba thao tác của menu "..." trên danh sách giờ có sẵn ở cuối bảng Thông tin, cùng chữ và cùng dòng nhỏ nói nó có làm trên Zalo hay Fanpage không.
+- **Rời nhóm Zalo thì xoá luôn cuộc chat khỏi TISA BOT.** Trước đây cuộc chat còn nằm lại ở bộ lọc Đã ẩn. Câu hỏi xác nhận nói rõ điều này trước khi làm.
+### Sửa lỗi
+- **Cuộc chat đã xoá không tự hiện lại.** Sau khi xoá, tin cũ của cuộc chat đó (Zalo đọc lại bộ đệm mỗi lần khởi động lại) dựng lại đúng cuộc chat vừa xoá. Giờ chỉ một tin gửi sau lúc xoá mới mở lại nó. Dòng vừa xoá cũng không còn nháy lại trên danh sách trong vài giây.
+- **Chặn hay bỏ chặn cuộc chat đang mở thì khung chat và bảng Thông tin đổi theo ngay.**
+
+## [0.619.2] - 2026-11-21
+### Sửa lỗi
+- **Việc nền không còn bị chặn mãi vì điều kiện máy không làm được.** Trước đây AI đặc tả có thể ghi vào điều kiện hoàn thành những bước như nghe kiểm giọng, duyệt, tải file 67 MB qua công cụ chỉ nhận 10 MB, hay bước của việc khác. Việc đã làm xong phần chính vẫn trượt nghiệm thu mỗi lần chạy. Nay AI đặc tả biết engine nền đang dùng làm được gì và tách các bước đó ra mục **Để lại cho bạn** trên thẻ việc, không tính vào nghiệm thu.
+- **Người nghiệm thu không đẩy việc về chạy lại vì phần chỉ người làm được.** Nếu mọi điều kiện còn thiếu đều cần người hoặc vượt giới hạn công cụ, và worker đã nói rõ lý do kèm đường dẫn file, việc được coi là xong và phần đó chuyển sang "Để lại cho bạn". Tin báo kết quả cũng ghi rõ các bước này và rung chuông để bạn không bỏ sót.
+
+## [0.619.1] - 2026-11-21
+### Sửa lỗi
+- **Vòng hạn mức gói hết kẹt đỏ sau khi đổi model.** Chọn model khác, hoặc chat xong một lượt bình thường, là vòng tròn đọc lại số ngay thay vì giữ màu đỏ cũ tới 1 tiếng.
+- **Một model chạm hạn mức riêng không còn làm đỏ cả gói.** Ví dụ Opus hay Fable bị chặn riêng thì vòng tròn vẫn theo số phiên 5 giờ và tuần, kèm một dòng nhắc tên model đó.
+
+## [0.619.0] - 2026-11-21
+### Cải thiện
+- **Khung chat gọn một hàng như Claude.** Trong khung chỉ còn nút +, ô chữ, ghi âm và gửi, chữ và các nút thẳng một hàng giữa.
+- **Model, mức suy nghĩ, vòng hạn mức chuyển xuống dưới khung, bên phải.** Thư mục đang ghim và repo GitHub nằm cùng hàng, bên trái.
+- **Ghim cả thư mục lẫn repo thì điện thoại chỉ hiện icon** cho khỏi chật; ghim một thứ thì vẫn hiện tên. Bấm vào vẫn mở bảng chọn như cũ.
+
+## [0.618.0] - 2026-11-21
+### Thêm mới
+- **Hội thoại Claude Code và Codex tự lưu vào TISA BOT.** Mỗi lượt xong, câu anh gõ và câu trả lời cuối hiện trong Lịch sử dưới tên "Từ Claude Code: ..." hay "Từ Codex: ...", và vào vòng tự học.
+- **Cài chỉ bằng một câu "ok".** Nối Claude Code hay Codex vào TISA BOT Gate là nó hỏi có bật TISA BOT Sync không; đồng ý là nó tự cài trên máy, không phải gõ lệnh hay chép token.
+- **Không tốn hạn mức, không lo mất.** TISA BOT không chạy model cho việc này, API key được che trước khi lưu, TISA BOT tắt thì lượt chờ gửi bù sau. Token của nó chỉ lưu được hội thoại, không làm được gì khác.
+
 ## [0.617.1] - 2026-11-20
 ### Sửa lỗi
 - **Thẻ cookie Facebook đọc được trang trở lại.** Khi mở trang bằng cookie trên trang Cookies, TISA BOT giờ gửi kèm các header điều hướng như trình duyệt thật (`Sec-Fetch-*`, `Accept`, `Upgrade-Insecure-Requests`). Trước đó Facebook trả lỗi 400 trước cả khi xét tới cookie, nên thẻ còn sống vẫn báo "lần gần nhất không tải được".

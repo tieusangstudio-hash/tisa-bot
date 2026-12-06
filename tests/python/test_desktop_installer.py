@@ -218,7 +218,7 @@ check(".dmg mounts with the TISA BOT icon (.VolumeIcon.icns + custom-icon flag)"
       ".VolumeIcon.icns" in build_dmg and "-a C" in build_dmg and "UDRW" in build_dmg)
 
 # ---- one-line installs, no SmartScreen / Gatekeeper block (0.439.1) ----
-REL = "https://github.com/blogminhquy/tisa-os/releases/download/desktop/"
+REL = "https://git.tisaos.com/dl/desktop/"
 GET_PS1 = PK / "windows" / "get-tisa.ps1"
 GET_SH = PK / "macos" / "get-tisa.sh"
 gps = GET_PS1.read_text(encoding="utf-8")
@@ -228,13 +228,14 @@ check("get-tisa.ps1 runs inside & { } so `irm | iex` leaves no settings in the p
       gps.split("# ===", 2)[-1].lstrip().split("\n", 1)[-1].lstrip().startswith("& {"))
 check("get-tisa.ps1 downloads the published setup and opens it",
       REL + "TISAOS-Setup.exe" in gps and "Start-Process -FilePath $out" in gps)
-check("get-tisa.sh downloads the published .dmg", REL + "TISAOS-macOS.dmg" in gsh)
+check("get-tisa.sh downloads the published .zip and unpacks it keeping permissions",
+      REL + "TISAOS-macOS.zip" in gsh and 'ditto -x -k' in gsh)
 check("get-tisa.sh gives the installer the keyboard back (stdin is the curl pipe)", "< /dev/tty" in gsh)
 check("get-tisa.sh only replaces the app bundle, never ~/TISAOS (the brain)",
       'rm -rf "${DEST}/TISA BOT.app"' in gsh and not any("rm -rf" in ln and "TISAOS" in ln and ".app" not in ln
                                                          for ln in gsh.splitlines()))
 check("get-tisa.sh is executable", os.access(GET_SH, os.X_OK))
-raw = "https://raw.githubusercontent.com/blogminhquy/tisa-os/main/"
+raw = "https://git.tisaos.com/tisa-os/raw/"
 for doc in ("QUICKSTART.md", "QUICKSTART.en.md"):
     d = (ROOT / doc).read_text(encoding="utf-8")
     check(f"{doc} gives the Windows one-liner", f"irm {raw}packaging/windows/get-tisa.ps1 | iex" in d)
@@ -255,14 +256,27 @@ if shutil.which("bash") and os.name != "nt":
               and (app / "Resources" / (info["CFBundleIconFile"] + ".icns")).exists())
         check("app executable is executable", os.access(app / "MacOS" / "tisa", os.X_OK))
     shutil.rmtree(ROOT / "dist", ignore_errors=True)
-for f in (LAUNCHER, BOOT_SH, BUILD_DMG, PK / "macos" / "get-tisa.sh", ROOT / "install.sh", ROOT / "bin" / "tisa-start.sh"):
+for f in (LAUNCHER, BOOT_SH, BUILD_DMG, PK / "macos" / "build-zip.sh", PK / "macos" / "get-tisa.sh", ROOT / "install.sh", ROOT / "bin" / "tisa-start.sh"):
     r = subprocess.run(["bash", "-n", str(f)], capture_output=True, text=True)
     check(f"bash -n {f.relative_to(ROOT)}", r.returncode == 0, r.stderr)
 check("in-repo TISA BOT.app now has the icon its Info.plist names",
       (ROOT / "TISA BOT.app" / "Contents" / "Resources" / "tisa.icns").exists())
 
+# ---- the macOS .zip builds anywhere (0.686.2): no Mac needed for a release ----
+if shutil.which("bash") and shutil.which("zip") and shutil.which("unzip") and os.name != "nt":
+    r = subprocess.run(["bash", str(PK / "macos" / "build-zip.sh")], capture_output=True, text=True)
+    zipped = ROOT / "dist" / "TISAOS-macOS.zip"
+    check("build-zip.sh builds dist/TISAOS-macOS.zip", r.returncode == 0 and zipped.is_file(), r.stderr[-400:])
+    if zipped.is_file():
+        listing = subprocess.run(["unzip", "-Z", "-l", str(zipped)], capture_output=True, text=True).stdout
+        check("the zipped launcher and bootstrap keep their execute bit",
+              any(ln.startswith("-rwx") and ln.endswith("Contents/MacOS/tisa") for ln in listing.splitlines())
+              and any(ln.startswith("-rwx") and ln.endswith("Contents/Resources/bootstrap.sh") for ln in listing.splitlines()),
+              listing[-400:])
+    shutil.rmtree(ROOT / "dist", ignore_errors=True)
+
 # ---- publishing and docs agree on the download links ----
-base = "https://github.com/blogminhquy/tisa-os/releases/download/desktop/"
+base = "https://git.tisaos.com/dl/desktop/"
 PUBLISH = PK / "publish-desktop.sh"
 publish = PUBLISH.read_text(encoding="utf-8")
 check("workflow publishes through packaging/publish-desktop.sh on the fixed 'desktop' release",
@@ -271,7 +285,7 @@ check("workflow publishes through packaging/publish-desktop.sh on the fixed 'des
 check("workflow publishes only from main", "github.ref == 'refs/heads/main'" in wf)
 check("the desktop release never becomes 'latest'", "--latest=false" in publish)
 check("the publish step knows whether the build was signed, and that 'Run workflow' forces a new .exe",
-      "SIGNED: ${{ secrets.WINDOWS_CERT_PFX_BASE64 != '' || vars.SIGNPATH_ORGANIZATION_ID != '' }}" in wf
+      "SIGNED: ${{ secrets.WINDOWS_CERT_PFX_BASE64 != '' || (vars.SIGNPATH_ORGANIZATION_ID != '' && !startsWith(vars.SIGNPATH_SIGNING_POLICY_SLUG, 'test')) }}" in wf
       and "FORCE: ${{ github.event_name == 'workflow_dispatch' }}" in wf)
 
 # ---- the unsigned .exe keeps its file hash until something inside it changes (2026-11-12) ----
@@ -395,6 +409,14 @@ check("the SignPath token is a secret, never a variable or a literal",
       "api-token: ${{ secrets.SIGNPATH_API_TOKEN }}" in sign_job)
 check("the signed file is checked before it is handed on",
       "Get-AuthenticodeSignature" in sign_job and 'if ($sig.Status -ne "Valid")' in sign_job)
+# SignPath's test-signing policy (2026-11-23): a self-signed certificate, so the check accepts it,
+# but it must never reach the release. The job keeps it under its own artifact name, reports
+# signed=false, and the publish fingerprint stays unsigned.
+check("CANARY: a test-signed .exe is kept on the run, never published",
+      "TEST_SIGNING: ${{ startsWith(vars.SIGNPATH_SIGNING_POLICY_SLUG, 'test') }}" in sign_job
+      and "signed: ${{ steps.plan.outputs.replace == 'true' && !startsWith(vars.SIGNPATH_SIGNING_POLICY_SLUG, 'test') }}" in sign_job
+      and "'TISAOS-Setup-testsigned' || 'TISAOS-Setup-signed'" in sign_job
+      and "name: TISAOS-Setup-testsigned" not in publish_job)
 check("CANARY: publish picks artifacts by name (signed and unsigned .exe share one file name)",
       "merge-multiple" not in publish_job and publish_job.count("actions/download-artifact@v4") == 3
       and "name: TISAOS-Setup-signed" in publish_job
@@ -443,7 +465,7 @@ check("the code signing policy carries the SignPath wording, the team roles and 
       and "Committers and reviewers" in policy and "Approvers" in policy and "## Privacy policy" in policy
       and "will not transfer any information to other networked systems unless specifically requested" in policy)
 check("the privacy policy says what TISA BOT fetches on its own, auto-updates included",
-      "pypi.org" in privacy and "raw.githubusercontent.com" in privacy and "TISA_CLAUDE_AUTO_UPDATE=0" in privacy
+      "pypi.org" in privacy and "git.tisaos.com" in privacy and "TISA_CLAUDE_AUTO_UPDATE=0" in privacy
       and "TISA_AGY_AUTO_UPDATE=0" in privacy)
 check("the privacy policy names switches that exist",
       '_ENV = "TISA_CLAUDE_AUTO_UPDATE"' in (ROOT / "server" / "claude_update.py").read_text(encoding="utf-8")
@@ -460,7 +482,7 @@ for f in (ROOT / "docs" / "code-signing-policy.md", ROOT / "PRIVACY.md"):
 for doc in ("QUICKSTART.md", "QUICKSTART.en.md"):
     s = (ROOT / doc).read_text(encoding="utf-8")
     check(f"{doc} links the Windows installer", base + "TISAOS-Setup.exe" in s)
-    check(f"{doc} links the macOS installer", base + "TISAOS-macOS.dmg" in s)
+    check(f"{doc} links the macOS installer", base + "TISAOS-macOS.zip" in s)
 
 # ---- repo rule: no long dashes ----
 for f in (ISS, BOOT_PS1, OPEN_VBS, LAUNCHER, BOOT_SH, BUILD_DMG, WF, PUBLISH, PK / "make_icons.py", PK / "check_brains.py"):

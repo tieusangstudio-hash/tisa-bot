@@ -4,9 +4,9 @@
   "updated": "2026-09-05",
   "store": {
     "name": "Kho cài đặt TISA BOT",
-    "url": "https://github.com/blogminhquy/tisa-store"
+    "url": "https://git.tisaos.com/tisa-store"
   },
-  "_doc": "ĐÃ ĐÔNG LẠI - kho thật chuyển sang repo riêng https://github.com/blogminhquy/tisa-store từ 0.55.30. Tệp này ở lại để bản TISA BOT 0.55.24-0.55.29 (vốn trỏ cứng vào đây) vẫn xem và cài được, nên mục bên dưới dùng địa chỉ TUYỆT ĐỐI trỏ sang kho mới. Không thêm gì vào đây nữa; thêm gói mới ở repo kho.",
+  "_doc": "ĐÃ ĐÔNG LẠI - kho thật chuyển sang repo riêng https://git.tisaos.com/tisa-store từ 0.55.30. Tệp này ở lại để bản TISA BOT 0.55.24-0.55.29 (vốn trỏ cứng vào đây) vẫn xem và cài được, nên mục bên dưới dùng địa chỉ TUYỆT ĐỐI trỏ sang kho mới. Không thêm gì vào đây nữa; thêm gói mới ở repo kho.",
   "packs": [
     {
       "id": "tisa.tinh-gia",
@@ -23,9 +23,9 @@
       "tier": "code",
       "verified": true,
       "updated": "2026-09-04",
-      "homepage": "https://github.com/blogminhquy/tisa-store",
+      "homepage": "https://git.tisaos.com/tisa-store",
       "download": {
-        "url": "https://raw.githubusercontent.com/blogminhquy/tisa-store/main/dist/tisa-tinh-gia-1.0.0.zip",
+        "url": "https://git.tisaos.com/tisa-store/raw/dist/tisa-tinh-gia-1.0.0.zip",
         "sha256": "2efc5b73e55c98573bae20d765a6cfeabe062646f6dcb9d890fd56bb557e1cdb",
         "size": 5289
       }

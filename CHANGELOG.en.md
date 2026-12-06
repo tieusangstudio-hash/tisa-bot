@@ -8,6 +8,1168 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.704.1] - 2026-12-06
+### Fixed
+- **An effort ChatGPT, Claude or another AI sets through TISA BOT Gate now really changes and stays.** The effort used to count for one message only, so the chat's Effort chip kept showing the old level, the next message went back to it, and the AI asking again saw the old level too. It is now pinned on that conversation, like the model: the chip shows the new level, later messages keep it, and you can change it back on the chip. The AI can send `default` to make the chat follow its settings again. Other chats and the shared settings do not change.
+
+## [0.704.0] - 2026-12-06
+### Improved
+- **Self-learning runs only while you chat.** No timer starts a batch 15 minutes after you leave any more. When you write again after a pause, TISA BOT learns the earlier conversation; chatting without a pause it learns every 2 hours; "remember this" is learned at once. With nobody writing, TISA BOT calls no model to learn, even running all night on a VPS. This holds for every model, not only Claude. The queue is saved to disk, so pressing Update loses nothing that was waiting.
+- **Customer chats with a chatbot are not learned.** Self-learning reads only your own messages; customers stay with the chatbot's customer profiles. **Learn now** never picks a customer's chat either.
+
+## [0.703.2] - 2026-12-06
+### Fixed
+- **Search boxes are no longer taken for a sign-in box.** Chrome, on phones above all, showed "Use saved password?" when you tapped a search box, and accepting it filled the TISA BOT password into API key and token boxes too. TISA BOT's sign-in boxes now sit in a form of their own and key or token boxes are masked text, so the browser offers the password only on the sign-in and change-password screens. Nothing looks different.
+
+## [0.703.1] - 2026-12-06
+### Improved
+- **The Claude plan warning is up to date.** A TISA BOT user has had their Claude account locked after leaving background work running on a VPS on the plan, so the Models page, the README and TISA BOT's own answers no longer say no case is known.
+- **It also says what to do.** If locked, appeal on claude.ai and tell the developer; asked about it, TISA BOT also suggests changing the main model for now. For worry-free background work, use an API key.
+
+## [0.703.0] - 2026-12-06
+### Improved
+- **The browser tab icon is now the TISA BOT star centred on a black disc.** It reads clearly at 16px on both light and dark tab strips. The in-app logo and the home-screen icon stay the same; an uploaded logo or the mascot picture as tab icon still takes over.
+
+## [0.702.0] - 2026-12-06
+### Added
+- **A Google Maps card on the Connections page**, running on Google's own MCP server (Maps Grounding Lite). TISA BOT can find shops, stores and competitors around an area with Maps links, work out routes and travel times, and check the weather and air quality.
+- Paste one Google Cloud API key; the project needs billing on and Maps Grounding Lite API enabled. Every Maps tool only reads, so it all works at Read only. On Connect and on Test the connection, TISA BOT looks up one real address, so a wrong key turns red at once instead of a false green.
+### Fixed
+- **Save and check after a key change no longer reports success with a wrong key** on cards that make a real test call (Google Maps, Google Ads, Analytics, Gmail, Botcake...). That step used to only ask for the tool list, which some servers give out for any key.
+- **The status light no longer turns green again** right after Test the connection reported a wrong key, and the 10-minute check keeps it red until the key is fixed.
+- Google key errors now say what is wrong (mistyped or deleted key, or a restricted key missing the API) instead of raw JSON.
+
+## [0.701.0] - 2026-12-06
+### Improved
+- Deleting a chat now deletes the files sent in it (pictures, PDFs, anything dropped or pasted into the chat box) from the server, instead of leaving them until the staging sweep 3 days later.
+- Files saved to the brain, files picked from the brain to send, project or team documents, and files another chat or unfinished background work (a Kanban task, a reminder, a loop) still names are kept. Archiving a chat still keeps everything.
+
+## [0.700.0] - 2026-12-06
+### Added
+- **Fit your picture when you upload an avatar.** After choosing a picture, a box lets you drag it and zoom in or out (slider, - and + buttons, mouse wheel, two fingers). What sits inside the circle becomes the avatar. For assistants, Teams and the mascot.
+- **Tap an avatar to see the whole picture.** In the assistant and Team settings, tapping an uploaded avatar opens the whole picture, uncropped, with zoom and download. TISA BOT keeps a large copy up to 2048px without the location it was taken. A picture uploaded before only has its small copy: upload it once more to see it whole.
+
+## [0.699.0] - 2026-12-05
+### Added
+- **Per-chat exceptions can name a group.** The search has two tabs, Person and Group. A group gets its own level like a person does, and a raised group is answered (still following when the bot speaks in groups).
+- **Raising a group asks its own question.** The form says every member, including people who join later, gets that level. Groups have no wait field.
+### Fixed
+- **Switching the bot off in a raised chat now holds.** The inbox switch used to fail because the exception let the bot back in.
+- **A Telegram group upgraded to a supergroup keeps the owner's choices.** Telegram changes the group's id on upgrade. A group with the bot switched off could come back on; now the switch and the group's exception follow the new id.
+
+## [0.698.1] - 2026-12-05
+### Fixed
+- **A task card in the chat keeps its tick.** Ticking it, leaving the chat and coming back used to show it undone, though the tick was saved. The card now reads the real state from Tasks, ticks made on the Tasks page included.
+- **The task name on the card is no longer blue like a plain link**, matching the row on the Tasks page.
+
+## [0.698.0] - 2026-12-05
+### Improved
+- **More room on the Browser page.** The page header at the top is gone and its height goes to the web page. On a phone the address bar is wider too, as the key button shows only while a web page is open.
+- **A blank tab opens on an address box in the middle.** Right after the browser starts, or after New tab, type an address or a search into the large box and press the arrow. Blank tabs are now called New tab instead of about:blank.
+
+## [0.697.2] - 2026-12-04
+### Fixed
+- **The browser closes with TISA BOT on Windows.** Before, when TISA BOT crashed or was ended from Task Manager, the Browser page's Chromium kept running with its sign-ins. It now sits in a Windows Job object and ends with TISA BOT.
+- **Another site's cookies are never cut.** Updating a sign-in close to 600 cookies now says so and suggests saving a new sign-in. The save on stop keeps the stored copy.
+
+## [0.697.1] - 2026-12-04
+### Improved
+- **Task and habit reminders carry a task card in the chat.** It looks like the row on the Tasks page: a round tick box, the name and a button that opens it in Tasks.
+- **Tick it done without leaving the chat.** A habit lights a flame, a task shows a green tick, and a second press undoes it. Appointments show a calendar icon and no tick box. Telegram and Zalo still get the short plain line.
+
+## [0.697.0] - 2026-12-04
+### Added
+- **Habit and task reminders have a "Mark done" button right in the chat.** One click ticks the item for today without opening the Tasks page.
+- **An "Open in Tasks" link** sits under each reminder and opens that exact item. Telegram and Zalo still get the short plain line.
+
+## [0.696.0] - 2026-12-04
+### Added
+- **A Browser page (Capabilities group).** A real Chromium runs on the TISA BOT machine and shows right in the dashboard. Type addresses, click, type Vietnamese, open up to 6 tabs, on a phone too. It stops by itself after 10 minutes with no viewer.
+- **Sign in, press Save sign-in, done.** The session goes straight to the Cookies page, no Cookie-Editor and no exporting. When TISA BOT runs on a VPS the site sees the IP TISA BOT will use, so it asks for verification less often.
+- **Sign in again in the Browser.** Every card on the Cookies page has this button for when a session expires. The Add cookies form also starts with an Open the Browser option.
+- **Downloads land in the brain.** Saved under attachments/browser by date. The Downloads panel deletes single files, cleans up by age (files in use are always kept) and can auto delete after 30 days.
+
+## [0.695.1] - 2026-12-04
+### Fixed
+- **A chat with a partner no longer shows change lines like "Created schedule · Undo".** The line sometimes showed schedules other work made during the chat (a POSCake payment reminder, for example), while that work already reports them where it runs. The changes themselves still happen as before (the schedule is still on the Tasks page); only the line is gone from partner chats. Chats with TISA BOT keep the line.
+
+## [0.695.0] - 2026-12-04
+### Added
+- **Hand one chat to another partner.** On the Conversations page, the "Ask the agent" panel has a Change button: pick another partner from the bot's brain to look after this customer. From the next message the bot answers as that partner, and its replies in the inbox carry that partner's name. The bot's other customers stay with the bot's own partner. "Back to the bot's partner" hands the chat back.
+
+## [0.694.0] - 2026-12-04
+### Added
+- **Bots reply after a random few seconds.** By default a bot waits 3-10 seconds while showing "typing", so it reads more like a person and looks less like a bot to the platform. Each bot can change this range under "Random reply time"; 0 to 0 answers at once.
+- **Take a chat while the bot waits and it stays quiet.** Switching the chat to "I reply", or a staff member answering during the wait, drops the bot's reply.
+### Improved
+- **Bot form: a "Partner" section replaces "Who the bot is".** The name box is gone; a new bot carries its partner's name (an existing bot keeps its name, and moving it to another partner keeps the old name as a call name, so tags with it still reach the bot). Pick the partner from a search list (typing without diacritics works); the chosen one shows as a card with its face. A bot cannot be created without a partner.
+- **A tidier "Answers on" block.** Each account is a chip with its logo, name and channel, with the account count and a Change button in the section header.
+
+## [0.693.1] - 2026-12-04
+### Fixed
+- **Refreshing an API map clears the "truncated" mark.** Once the description reads in full, the card no longer reports the map as cut from an earlier read.
+- **Deleting a custom API connection leaves no map behind.** Even when it is deleted while TISA BOT is still reading its description.
+- **Refused writes no longer count toward the 10-minute cap.** A limited loop whose writes are refused no longer gets your own scripts refused on the same connection.
+### Improved
+- **The card says when you set the key format yourself.** The connection menu shows "Key format: set by you" instead of nothing, and the (i) notes that a GraphQL API needs Full access even to read.
+
+## [0.693.0] - 2026-12-04
+### Added
+- **The custom API card learns every endpoint.** Paste the address and API key and TISA BOT finds the API's description (OpenAPI, Swagger, Postman) and keeps it as an API map, so the AI looks up the right endpoint before calling it. The connection's menu shows the endpoint count, where the key goes, and a refresh button.
+- **Code mode can write through a custom API.** On a Full-access connection, one script can create, change or delete through that API, with a cap on writes per run and per 10 minutes.
+
+## [0.692.0] - 2026-12-03
+### Improved
+- **Wiki questions cost far fewer tokens.** TISA BOT searches `wiki/` and `sources/` with the new `tisa_wiki` tool and reads only the passage or section it needs, instead of the whole index and then every page in full. Typing without accents still finds matches.
+- **It knows what was cut.** An answer over the ceiling always keeps the best match and names what was left out, with how to fetch it all.
+- **A compact wiki map.** Ask for the "wiki map" to see page counts, the most linked pages, orphan pages and broken links in about 1,500 characters. Turn it off with `TISA_WIKI_RECALL=0`.
+
+## [0.691.2] - 2026-12-03
+### Fixed
+- **A machine with only OpenRouter (or another model) connected, where Claude Code is installed but not signed in, now just works.** No more "No AI model connected", no "Claude Code lost its sign-in" every 10 minutes, and a chat channel never sends the "Not logged in · Please run /login" line to whoever wrote.
+- **The main model steps aside by itself.** While Claude Code is not signed in, the first card that can run is the main model, as the Models page shows. Once Claude Code signs in, it takes its place back.
+
+## [0.691.1] - 2026-12-03
+### Improved
+- **The ring around a partner's picture now shows chats only.** Spinning blue while it answers in chat, green once it answered and you have not read it, red when it needs your review. Background jobs light nothing, and the "Running" block lists only partners answering a chat.
+- **The partner card no longer says "Working",** since the blue ring already says it. Only "Needs you" stays, when there is something to look at.
+
+## [0.691.0] - 2026-12-03
+### Improved
+- **See at a glance which partner is working.** Each partner's picture has a coloured ring: spinning blue while working (answering in chat included), red when it needs your review, green when just finished. No hover needed.
+- **Running partners move to the top of the list,** in a "Running" block right under TISA Core. The orange "waiting" colour is gone.
+
+## [0.690.0] - 2026-12-03
+### Added
+- **Add an MCP by pasting its link and clicking Connect.** TISA BOT probes the server before saving: an open server just works, one that wants a sign-in opens the sign-in page right away, one that wants a key shows a single API key box. The name fills itself in, the rest sits under Advanced.
+- **Asking TISA BOT in chat to add an MCP returns the sign-in link.** Once signed in, the connection switches on and TISA BOT reports back in that same chat.
+- **A connection card that is red for want of a sign-in has a Sign in button on the card.**
+### Security
+- **Read-only asks only for read access.** A read-only OAuth connection no longer requests scopes such as trade, send or delete when the server offers a separate read scope.
+
+## [0.689.6] - 2026-12-03
+### Fixed
+- **A Zalo message sent by name no longer reaches someone with a similar name.** Asking TISA BOT to message "Quy" could reach "Quynh", whose name contains those letters. TISA BOT now runs tisa-zalo 1.15.0: a name search says whether each hit matched the whole name, whole words or only part of a word, and TISA BOT sends only when exactly one chat is safe; otherwise it asks you which one. Existing Zalo connections move to the new version on their own, no reinstall.
+
+## [0.689.5] - 2026-12-03
+### Fixed
+- **A Zalo group bot set to Every message answers photos sent with no words.** Before, a plain group photo was only remembered for that person's next message, in every mode, so the bot stayed silent when a customer sent only photos. Now several photos in a row from one person get one answer once they have stopped for 20 seconds; a message from them meanwhile is answered with the photo attached, never twice. Other modes are unchanged.
+
+## [0.689.4] - 2026-12-03
+### Fixed
+- **A full-access customer bot no longer forgets a staff message when a turn fails.** When the bot's previous turn sent nothing, the next one is shown again what the staff and the owner wrote in the private chat, so it does not contradict what the staff just told the customer.
+
+## [0.689.3] - 2026-12-03
+### Fixed
+- **Customer bots on Claude Code no longer answer like a coding assistant.** A bot's turn now runs in an empty folder of its own, loads none of the owner's CLAUDE.md or settings, and the customer's words always come labelled "[Customer message]". Before, a first message of just a sticker or a short word could get "what do you want me to do in E:\TISA-OS?".
+### Security
+- **An answer naming one of the server's folders never reaches a customer.** TISA BOT holds it back and tells the owner in the bell. A path on the customer's own computer (such as C:\Users) still goes out.
+
+## [0.689.2] - 2026-12-03
+### Improved
+- **A slimmer mode bar on the Chatbot page.** The "TISA BOT drafts" button is gone (on desktop and on the phone sheet), leaving "A.I. replies" and "I reply". The composer already has a button for TISA BOT to write a reply. A chat that is already in "TISA BOT drafts" mode still shows the button, so it can be switched to another mode.
+
+## [0.689.1] - 2026-12-03
+### Fixed
+- **A restricted background workflow step of an agent on Ollama now really runs on Ollama.** It used to run on Claude Code without a word, dropping the chosen Ollama model. The step now runs on Ollama (local or Ollama Cloud) with only the tools the step grants and no shell. If Ollama is not set up or cannot be reached, the step fails with a clear error instead of moving to Claude Code.
+
+## [0.689.0] - 2026-12-03
+### Added
+- **Sort chats into projects by asking.** Say "suggest projects for my unsorted chats" and TISA BOT lists which chat fits which project, as Sure or Maybe, with the words that matched. Say "put this chat in project X" and it does. TISA BOT only looks at the chats of the open brain and never creates a project. A chat already in another project moves only when you say so.
+- **Put chats in projects by themselves (optional).** The project menu of the chat list has a new switch, "Put chats in projects by themselves", off by default. When it is on, a chat in no project that clearly belongs to one goes into it, with a line "Added this chat to the project" and an Undo button. A chat that only may belong gets a suggestion line with an "Add to it" button. Each chat is told once.
+- A project note of kind "term" works as a keyword that tells the project's chats apart.
+
+## [0.688.0] - 2026-12-03
+### Added
+- **A bot's answer under a Facebook comment names the commenter.** The bot's public answer under a Page comment now tags the person who commented (blue name, they get a notification). Meta allows the tag only for an app with the Page Mentioning feature: on a Page where it is refused, or where the tag comes out as raw text, TISA BOT posts the answer again without the tag and stops tagging on that Page. Instagram is unchanged.
+
+## [0.687.0] - 2026-12-03
+### Added
+- **A bot out of model quota can answer on the next model.** Each bot's settings have a new switch, "Model out of quota: answer on the next model". When it is on and the bot's model runs out of quota (for example Antigravity's "quota reached"), the bot answers the customer on the next model of the Models page's order, keeping its Agent and access level. A turn that already used a tool is not run again, so nothing is done twice. The customer never sees the routing line. Off by default.
+
+## [0.686.22] - 2026-12-03
+### Improved
+- **Reminder results fold to a one-line strip.** A reminder or loop that ran fine folds to a strip like the background-job strip of the top bar: an icon, the schedule's name and the run time. A tap opens the result, with an icon button to the Recurring work page. Failed, blocked, asking or unverified cards stay open so they are read at once. The page button on job cards is now an icon, with fewer words.
+- **Plain reminders go to the bell.** A plain reminder (take medicine, go for a walk) now shows in the bell, the phone push and Telegram only, not in the chat. A job's result (a post, a report) still comes to the chat, where the assistant can read it on the next message.
+### Fixed
+- **Long schedules no longer lose their last steps.** A schedule's text used to be cut at 2,000 characters without a word, so a many-step job could skip its later steps. It is now kept whole up to 20,000 characters; anything longer is refused when it is created or edited, so it can be shortened or split.
+
+## [0.686.21] - 2026-12-03
+### Fixed
+- **Scheduled jobs write in their own brain.** A background job's file tools used to follow the brain of the most recent chat, so a job of brain A could write into brain B. Each job now stays in its own brain.
+- **A coding loop at Full access can write under TISA/.** It used to be held back like a lighter level.
+- **Long text inside a stored tool result can be read.** `tisa_query` no longer refuses a path that points at a long text or an object.
+- **The model-change notice carries the number to undo it,** and a skipped model is no longer counted as a failed run.
+- **Customer bots know the current time,** so they can tell whether a message came before or after an order. The stored conversation keeps the customer's own words.
+- **The phone keyboard no longer hides a reply draft in the Inbox.** While a draft is edited the extra buttons step aside and Send scrolls into view.
+- **The "remembered" note under an answer lists this chat's memories only,** not one another chat just saved.
+- **The Tasks page no longer throws after leaving it during an undo countdown.**
+- **Windows: TISA BOT finds a Claude Code installed from inside the Claude Desktop app,** and the missing-Claude message says how to reinstall it properly.
+
+## [0.686.20] - 2026-12-03
+### Fixed
+- **The Hostinger install link points at GitHub again.** Hostinger's "Compose from URL" field does not take the git.tisaos.com link, so the install docs (README, DEPLOY, QUICKSTART and their translations) now use the GitHub link: https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.hostinger.yml
+
+## [0.686.19] - 2026-12-03
+### Improved
+- **A Muse guide.** A new page explains the two ways to use Muse in TISA BOT: Meta's official API key through the OpenAI Compatible card (recommended), or a Muse account cookie through Muse Gateway (beta). The Muse card on the Models page links to it under the cookie box, in the warning when the gateway cannot be reached, and in the (i) button.
+- **Muse Gateway installs with one command.** TISA BOT builds the gateway from its open source code and hosts it on git.tisaos.com with checksums: on Windows `irm https://git.tisaos.com/dl/muse/latest/install.ps1 | iex`, on macOS and Linux `curl -fsSL https://git.tisaos.com/dl/muse/latest/install.sh | sh`. With TISA BOT in Docker on a VPS, add the `git.tisaos.com/muse-gateway` service to the compose file; the guide has the YAML.
+### Fixed
+- **On a Mac, TISA BOT reads Muse Gateway's admin key by itself** (it used to look in the wrong folder, so the key had to be typed).
+- **When the gateway moves to another port (`muse serve --port 8090`), TISA BOT follows it** without the address being typed again.
+
+## [0.686.18] - 2026-12-03
+### Fixed
+- **Every Claude run follows the account order of the Claude Code card.** Only the dashboard chat, Telegram and background work did before. Summaries, titles, bots with tools, the wiki lint, workflow steps and voice calls still ran on account 1, even with account 1 switched off.
+- **The usage ring is kept per account.** Moving to another account no longer shows the old account's percentages and plan name (a Max account in first place still read "Claude · Pro" at 71%).
+- **The Claude Code card names the claude.ai sign-in that runs, its e-mail and plan,** with a **Switch claude.ai account** button. "Get a new token" only replaced the backup token, while the old sign-in (possibly another account) kept running without the card saying so.
+- **Connect Claude: when step 2 cannot get the backup token, the card says step 1 signed in,** with a retry and Later. The card used to keep reading "Not signed in", so the whole sign-in looked failed. TISA BOT also waits longer (45 seconds) for Claude Code on a slow machine.
+
+## [0.686.17] - 2026-12-02
+### Fixed
+- **Older Docker installs get new versions through ghcr.io again.** In 0.686.16 the check on the ghcr.io copy tripped over a line break, so the copy was not pushed and machines still pulling from ghcr.io saw no new version. The next version is copied as usual.
+
+## [0.686.16] - 2026-12-02
+### Improved
+- **Docker installs from before 0.686.0 are told how to move their update source.** A machine still pulling from ghcr.io (which lives on GitHub) sees a notice on its version card: one command for a VPS, or the Docker Manager steps on Hostinger, to move to git.tisaos.com once and keep updating if GitHub has trouble. Data is kept.
+
+## [0.686.15] - 2026-12-02
+### Fixed
+- **An assistant's scheduled jobs show in its Jobs tab.** Reminders and loops that run as an assistant used to appear only on the Tasks page. They now have a "Scheduled jobs" source in that assistant's Jobs tab: running now, when they run next, how they repeat, and an Open button that leads to the Tasks page.
+### Improved
+- **Finished jobs fold away like the archive.** The Jobs tab opens on what is still going; Done folds into one line that opens on a click, and the choice is remembered.
+
+## [0.686.14] - 2026-12-02
+### Improved
+- **The backup copy keeps up with GitHub by itself.** When GitHub does not answer, installs still update and Zalo still installs from the Cloudflare copy, now copied from GitHub every 10 minutes instead of staying on an old copy.
+
+## [0.686.13] - 2026-12-02
+### Fixed
+- **Installing from the store no longer stops at the download step with a 404:** GitHub answers a stale saved token with 404 as if the file were missing. TISA BOT now asks once more without the token, since store files are public. The official store also has two homes (git.tisaos.com and GitHub): when one fails TISA BOT downloads from the other, still checking the published fingerprint.
+
+## [0.686.12] - 2026-12-02
+### Fixed
+- **Docker installs no longer stay on "the image is still being packaged" after a release:** versions released from different places had no image until someone built it by hand. GitHub now builds the image for each new version the registry lacks and publishes it to git.tisaos.com and the old registry on GitHub, with no stored secret.
+
+## [0.686.11] - 2026-12-02
+### Fixed
+- **Captioned images an agent sends over Zalo no longer go missing from the Chatbot inbox.** When an image send had failed or not yet echoed in the previous 15 minutes, the Zalo read loop took the account's next image for that image's echo and dropped it. The customer still got the message (for example a bill photo with the order details), but the inbox had no row for it. A captioned image is now always written to the inbox, and a failed image send no longer leaves a record behind.
+
+## [0.686.10] - 2026-12-02
+### Fixed
+- **Bots no longer slip Chinese gambling-app or porn-site names into an answer.** Models of the GPT-4o family and later now and then emit a junk Chinese token at random (for example the gambling app "彩神争霸电脑版"), mostly at the end of a very short answer. TISA BOT now removes these strings before an answer goes to any channel (Zalo, Telegram, Messenger, inbox, reminders, background results) and before it is stored. Ordinary Chinese text is kept. An answer made of nothing but junk counts as a failed turn, so the customer receives nothing.
+
+## [0.686.9] - 2026-12-02
+### Fixed
+- **Docker installs from before 0.686.0 can update again:** they kept saying "the Docker image is still being packaged", because they look for a new version in the old image registry on GitHub. Every release is now copied there too, so Update now works again.
+
+## [0.686.8] - 2026-12-02
+### Fixed
+- **The Anthropic API brain no longer stops mid-turn when calling tools:** with Claude Opus 5.5, Sonnet 5.5 and Fable, long turns failed with "Invalid signature in thinking block ... bound to a different conversation" after TISA BOT shortened old tool results. TISA BOT now asks Anthropic to skip the old thinking blocks that no longer match, or removes them and sends the round again, so the turn carries on to the end.
+- **Haiku 5.5 takes the thinking depth setting:** TISA BOT used to send it the older setting that model refuses.
+
+## [0.686.7] - 2026-12-02
+### Fixed
+- **Installing on Hostinger is no longer blocked at 32,768 characters:** the compose file for Docker Manager is a quarter smaller (shorter comments, same settings), so hPanel accepts it even after you add a domain in its editor. A project made from an older file: in Docker Manager, Compose, URL, paste the install link again and Deploy under the same project name; your data stays.
+
+## [0.686.6] - 2026-12-02
+### Fixed
+- **The caret no longer jumps around after an agent or skill chip:** after you pick an agent or skill in the message box and keep typing, the caret sits right after what you typed instead of almost one letter early, on phones and computers.
+
+## [0.686.5] - 2026-12-02
+### Improved
+- **Lighter releases on GitHub:** a new version no longer builds the Docker image and the installers on GitHub. They are built on the cloud machine and published at git.tisaos.com; GitHub only runs the tests and numbers the version.
+
+## [0.686.4] - 2026-12-01
+### Improved
+- **Docker updates are light again:** a new image reuses the layers of the previous one, so an update downloads only what changed (usually a few tens of MB) instead of almost 1 GB.
+
+## [0.686.3] - 2026-12-01
+### Fixed
+- **The A.I. reply button reads the whole chat.** When you or the bot wrote after the customer's last message, the draft continues from the newest message instead of answering an old customer message as if it had just arrived.
+- **Dropping a draft keeps its order.** The order you typed for the A.I. goes back into the composer (when it is empty), ready to adjust and ask again.
+- **The tool trail under answers is off by default.** Telegram, Zalo, Discord, Slack and your other chat channels no longer show the line naming the tools used under each message unless you turn it back on in the Channels page.
+
+## [0.686.2] - 2026-12-01
+### Fixed
+- **The desktop installer downloads work again.** The Windows (`TISAOS-Setup.exe`) and Mac files now live on Cloudflare at `git.tisaos.com/dl/desktop/`, no longer gone with GitHub. The installers fetch TISA BOT from `git.tisaos.com`.
+- **The Mac download is a `.zip`** instead of a `.dmg`: download it, open it and drag **TISA BOT** into **Applications**. The one-line Mac install reads the new file; old `.dmg` links lead to the `.zip`.
+
+## [0.686.1] - 2026-12-01
+### Improved
+- **Each new version is fully checked in the cloud session before it ships**, with no wait for GitHub, so releases come out faster. Tests that fail for a reason outside the code have their own list with the reason; a new failure still blocks the release.
+
+## [0.686.0] - 2026-12-01
+### Improved
+- **The official Docker image is now `git.tisaos.com/tisa-os:latest`**, stored on Cloudflare, replacing ghcr.io, which went with the GitHub account. Docker machines change the compose file's `image:` line once; after that the Update button works as before.
+- **Each new version downloads less:** the Python packages sit below Claude Code and Codex, so a new CLI version no longer re-downloads about 600 MB of packages.
+- **The Update button on Docker explains the wait better** when a version is out but its image is not built yet: images are built in batches, usually within the day.
+
+## [0.685.0] - 2026-12-01
+### Improved
+- **TISA BOT reads its code, updates, the add-on store and the Zalo package through one address of its own: git.tisaos.com.** Behind it sit GitHub, GitLab and a Cloudflare copy, so TISA BOT still updates and installs packs when one of them is down or locks the account.
+- **The Update button moves to the new code history by itself** when the machine has no code changes of its own. With local commits, TISA BOT stops, keeps them and explains how to move by hand.
+- **Guide, issue and install links** in the app and the docs point to git.tisaos.com.
+
+## [0.684.0] - 2026-12-01
+### Added
+- **The add-account form of a Store pack channel has an Open Connections button** beside the list of accounts already connected on the Connections page, like the personal Zalo card. A missing account is connected there once instead of pasting its key again.
+### Improved
+- **The Pancake page check is cleaner:** the page list looks like the other fields and lines up with them, and Check page picks the page by itself when it finds exactly one. On a phone the page name shows whole, with Check page above the list.
+- **The long how-to of Pancake, Zernio and WhatsApp personal** folds into an (i) beside the heading instead of sitting under the fields.
+### Fixed
+- **The Zernio, WhatsApp personal, Pancake and internal API forms no longer show a stray Telegram-style token box** ("123456789:AbC-xyz" with a Check button).
+
+## [0.683.1] - 2026-12-01
+### Fixed
+- **Auto work runs when the background engine is ChatGPT (Codex).** A goal used to stop at once with "native tools remain" and never called the model. TISA BOT now runs Codex text-only: shell, web and file tools off, no MCP, read-only sandbox. The job card's advice lists ChatGPT as a working choice too.
+### Security
+- **Text-only turns on Codex no longer keep a shell.** The group judge, reply policy and other turns that read a stranger's text only had MCP removed on Codex. They now share the tested text-only recipe of the group turn.
+
+## [0.683.0] - 2026-12-01
+### Added
+- **The Ask the agent panel has a + to attach pictures and files.** The agent opens them before it answers. Pasting a picture into the box works too, and a sent message keeps its files after a reload.
+- **The customer's phone and email sit on two lines of the Info panel.** The email is marked with @, and each line has a pencil to edit it in place. An email the customer leaves later no longer replaces their phone number.
+- **Stop the agent mid-answer.** While the agent answers, Send turns into a red Stop button. One press stops it, and the next question has the agent read the whole customer chat again.
+### Fixed
+- **The TISA Core card on the Partners page no longer runs over its time when the column is narrow.** The System badge shrinks, and steps aside when there is no room, so the time stays readable like on the other assistants.
+
+## [0.682.0] - 2026-12-01
+### Added
+- **A Page's bot can message a commenter privately**: once turned on in the Page card (only while comments are answered publicly by the bot), the bot may send the commenter one private Messenger or Instagram message, for example when they ask for a link or details. The private part never shows in public, Meta allows one per comment, and the message shows in the inbox as if the owner pressed "Message privately". Off by default.
+
+## [0.681.4] - 2026-12-01
+### Improved
+- **The agent's message cards send straight to the customer.** Edit the words in the card, then Send to customer, with no detour through the reply box. Once sent the card fades and shows Sent to the customer with the time.
+- **Message privately under a comment opens a private chat.** With no private chat yet, the pane still turns into the private chat with that person, says no private message was sent (by you or the A.I.) and has a box for the first one, apart from the comment's reply box. The arrow at the top returns to the comment.
+### Fixed
+- **Comment bots no longer say they messaged privately.** A bot cannot send a private message, so it is now told never to claim it sent anything on Messenger, only to invite the customer to message the Page.
+
+## [0.681.3] - 2026-11-30
+### Fixed
+- **The chat fold button beside an open file works again.** The outline strip on the right edge used to cover it, so hovering opened the outline and the click missed the button. The button now sits above the strip and hovering it no longer opens the outline.
+
+## [0.681.2] - 2026-11-30
+### Fixed
+- **The browser no longer fills in the chat search box.** Chrome could put a saved login name into the search box in the left column, which filtered the list and showed an excerpt on each row instead of the chat name. The box now starts empty and the list shows every chat name as usual.
+
+## [0.681.1] - 2026-11-30
+### Improved
+- **The "Ask the agent" panel shows the agent's own avatar.** Its head and each answer now carry the avatar of the agent behind the bot (the face picked or the picture uploaded on the Partners page), no longer the bot's icon.
+
+## [0.681.0] - 2026-11-30
+### Added
+- **Store packs can now add connections that sign in by QR code**, like personal Zalo. Before, only Zalo had this path, and a pack wanting the same had to patch TISA BOT itself and lost it on every update.
+- **A pack's QR screen shows its warnings before the code.** One short risk line, the full list behind the (i) button, and a tick that you read them before the QR button works. Closing the box midway stops the sign-in.
+- **Packs carry their own English text** for a connection's name, description, guide and warnings, so English users can read them.
+
+## [0.680.0] - 2026-11-30
+### Added
+- **Bots address a Vietnamese customer the right way from their profile picture.** The first time a bot answers a customer in a private chat on Zalo OA, Messenger, Instagram or personal Zalo, a brain that can see images looks at the profile picture once and keeps only gender, age group and form of address. The bot uses that guess when nothing surer is known and never mentions the picture to the customer. A logo, a landscape or a group keeps the neutral form of address. Switch it off with `TISA_AVATAR_HINT=0`.
+
+## [0.679.0] - 2026-11-30
+### Improved
+- **The inbox reloads only when something changes.** The Conversations page used to reload its list and the open chat every 5 seconds, changed or not. Now the server says the moment a chat changes (a customer message, a bot answer, a tag, a pin, a hide, a rename...) and the page reloads only then, on every channel: Zalo, Zalo OA, Messenger, Threads, Telegram, Slack, WhatsApp, WeChat, Lark and API. A safety refresh still runs once a minute, and while the connection is down the page polls every 5 seconds as before.
+
+## [0.678.0] - 2026-11-30
+### Improved
+- **An Auto job stuck on the background engine now says how to fix it.** Instead of "The background engine cannot run yet", the card says to switch to Claude Code or an API engine, with a **Change engine** button that opens the Models page and a **Retry** button that really runs the job again.
+- **A job stuck on something TISA BOT cannot clear closes by itself after 3 days**, with a notice in chat. The card says so in advance.
+- **"Assign a check" is now "Ask for a re-check"** and shows only on finished jobs, since a stuck job has nothing to check yet.
+
+## [0.677.5] - 2026-11-30
+### Improved
+- **The "Groups and people" list on the Channels tab shows up much faster.** Picking a nick or Page now loads only the 20 chats of the page in view and their total, instead of counting the whole inbox each time, and no longer sends the same request two or three times on open. On a 3,000-chat inbox the wait drops to about a quarter.
+
+## [0.677.4] - 2026-11-30
+### Fixed
+- **Jobs Claude or ChatGPT send through TISA BOT Gate now open a new chat.** The send tool used to require an existing chat, so the outside AI picked the newest one and the message landed in the chat you had open, unrelated or not. A new job now opens its own named chat; it goes into an existing chat only when that chat is the one meant.
+
+## [0.677.3] - 2026-11-30
+### Improved
+- **Assistant reactions look like Zalo's.** Instead of a long "emoji + name" chip under the bubble, a small pill sits on the bubble's edge with the emoji and how many reacted. Hover it (tap on a phone) for a plain card listing each assistant's emoji and name. Applies to both the Chat page and Teams.
+
+## [0.677.2] - 2026-11-30
+### Fixed
+- **The A.I. reply button is back in the "Message privately" composer of a comment thread.** The A.I. writes the private message to that commenter (from what you typed, or on its own with an empty box) and puts it in the box for you to check before sending; it is no longer written like a public answer under the post.
+
+## [0.677.1] - 2026-11-30
+### Improved
+- **The inbox uses less data while it stays open.** The 5-second refresh no longer downloads the channel list and the networks' logos again, since they only change when a pack is installed or removed. Opening the page or changing a filter still fetches them.
+
+## [0.677.0] - 2026-11-30
+### Added
+- **The inbox shows each marketplace's own logo and name.** Chats coming through a Store pack channel (Pancake, Zernio) now carry the Shopee, Lazada, LINE, Bluesky, Reddit... logo and a proper name such as "TikTok Shop", in the list and in the network filter. The pack declares the logos, filtered for safety; a network TISA BOT already draws keeps its own logo.
+
+## [0.676.0] - 2026-11-30
+### Added
+- **Talk to the agent right inside the chat.** The Conversations page's right panel gets an "Ask the agent" tab (and a quick button in the chat head): ask the agent behind the bot how to handle the customer, have it write a message, or teach the bot. The agent has already read the chat and the customer profile; the customer never sees this.
+- **One click puts the agent's message in the reply box**, and you still press Send. A lesson you teach is saved for every customer (the bot follows it from the next message, and it shows under the agent's Learned) or for this customer only (the bot uses it in that chat alone; see or remove it in the Info panel), with Undo.
+- Each customer has their own discussion, back when you reopen the customer, and the agent learns from these chats like from any private chat.
+### Fixed
+- **Comment threads are named after the customer**, as in Pancake, and every comment shows who wrote it. Each comment has Reply (answer right under that comment) and Message privately (opens the private chat with that person instead of writing into the comment thread).
+
+## [0.675.1] - 2026-11-30
+### Fixed
+- **Inbox channels installed from the Store work at once, no TISA BOT restart needed.** Before, the inbox dropped the customer messages of a channel just installed (Pancake, Zernio...) and a bot created on it was saved as a Telegram bot, until the next restart.
+
+## [0.675.0] - 2026-11-30
+### Improved
+- **Opening a .md, .html or .txt file shows a one-row toolbar.** Copy path, file location, open in a tab, download, rename and delete live in the ⋯ menu; Delete is last, in red, and asks again inside the menu. Rename edits the file name in place.
+- **No more Save button.** A small line under the file name shows Saved, Saving, or a red "Not saved, tap to retry", with the word count. TISA BOT still saves when you stop typing, on OK or X, when you leave the screen, and on Ctrl+S.
+- **Formatting uses dropdowns:** text and headings 1-3, list type, things to insert; Bold, Italic and Link stay on the bar on a computer. An editor in a narrow chat column no longer wraps its buttons onto two rows.
+### Added
+- **On a phone the format bar only shows while typing, right on the keyboard:** T (bold, italic, headings), lists, link, insert, mic and OK to save and hide the keyboard. The ⋯ button opens a sheet from the bottom. Selecting text shows a small bar right next to it: bold, italic, H1, H2, quote, bulleted list, numbered list.
+
+## [0.674.2] - 2026-11-30
+### Fixed
+- **Dark-theme popups are fully opaque.** The Chatbot channel picker, menus, drawers and bottom sheets no longer let the page behind them show through.
+
+## [0.674.1] - 2026-11-30
+### Fixed
+- **The custom colour dot (the rainbow) lines up with the other swatches.** In an assistant's avatar editor it sat about 10px below the black and white swatches, and the "Color code" row under it lost its layout and shrank. Both now keep their place whatever frame the editor sits in.
+
+## [0.674.0] - 2026-11-30
+### Added
+- **Team assistants put an emoji on your messages and their teammates' on their own**, the way a person presses on a message. The judge decides who reacts and with what, inside the speak/wait/silent check that already runs, so it costs no extra model call.
+- **At most 2 assistants react to one message**, set in the team's limits (0 turns it off). Each assistant's decision history shows which emoji it put.
+- **Only your reactions teach.** An emoji from an assistant never trains the judge, wakes nobody, and never shows as feedback in a teammate's next turn.
+
+## [0.673.0] - 2026-11-30
+### Added
+- **An assistant on the Partners page puts an emoji on your message on its own**, the way a person presses on a message, when the message calls for one (thanks, praise, good or bad news, a joke). It shows right under your message and stays after a reload.
+- **Only your reactions teach.** An emoji the assistant puts never feeds the assistant's or the judge's learning.
+
+## [0.672.0] - 2026-11-30
+### Added
+- **An assistant works on several projects.** Each assistant's History tab has the project bar of the Chat page: filter, create, pin, rename, reorder, move a chat into a project.
+- **A new chat lands in the picked project.** The assistant keeps its own role and voice and gets the project's instructions, documents, GitHub repos and learnt notes from the first message. The project chip shows above the chat; tapping it opens the Instructions and Documents panel.
+### Improved
+- **The count next to each project matches the list on screen.** The Chat page counts TISA BOT's own chats, an assistant's history counts that assistant's chats. Each place remembers its own pick.
+- **Easier to read.** The Chatbot channel picker shows the real Zalo logo, and each channel has its own title band set apart from its accounts. On a phone, an assistant's ≡ outline button sits on the row with its name instead of over the first message.
+
+## [0.671.6] - 2026-11-30
+### Fixed
+- **Installing TISA BOT on Windows no longer stops at step 4 with "Failed building wheel for cryptography".** The cryptography library now ships ready-made builds only for 64-bit Python, so a PC with a 32-bit or ARM Python always failed the library step, and running Setup again did the same. Setup now accepts only a 64-bit Python: a PC with another build gets its own Python 3.12 64-bit for TISA BOT (the old one stays), and a broken `.venv` from an earlier run is rebuilt. Installing libraries, updates included, also prefers ready-made builds.
+
+## [0.671.5] - 2026-11-30
+### Fixed
+- **ChatGPT background jobs can read and write files on a native VPS install (no Docker).** Ubuntu 24.04 blocks Codex's own sandbox just as Docker does, so every file command it ran failed. `install.sh` now tries that sandbox as the account that runs TISA BOT, and only when it fails writes `TISA_CODEX_SANDBOX=off` into `.env`, saying what that trades away. A value the owner already set is kept.
+### Improved
+- **The "Codex sandbox cannot start" note says how to fix it.** The old note only said "set the environment variable" and called every machine a container. The new one names the line to add to `.env`, says to restart TISA BOT, and what turning the sandbox off trades away. The docs also drop the wrong advice "outside Docker, keep auto".
+
+## [0.671.4] - 2026-11-30
+### Improved
+- **The header line keeps the latest notice until you see it.** A notice counts down only while you are looking: one that comes while you are on another tab waits and counts down once you are back. Opening the app pins the newest notice you have not seen until it is read or closed with the X. A notice you have seen (its full time on screen, the X, a press, or the open bell) never shows again.
+- **The History, Jobs and Settings tabs of the Partners page are icons on a computer too**, as on a phone. The chosen tab adds its name.
+- **The Jobs tab drops the "Assign a job" button.** Jobs are given in the chat.
+### Fixed
+- **The bell's filter menu is no longer cut off.** With a short list it scrolls to its last item, and it is as wide as the bell panel.
+- **The caret no longer looks stuck inside the agent or skill you just picked.** The command highlight in the chat box draws the same letters as the box on every system.
+
+## [0.671.3] - 2026-11-30
+### Fixed
+- **Windows machines can sign in to Claude Code again.** Connect Claude no longer answers "This machine cannot get the token automatically": on Windows it does the full claude.ai sign-in, extra accounts too. A backup token can still be added with **Paste a token**.
+- **An old Claude Code is updated at sign-in.** On a Claude Code older than 2.1.126 the card shows an amber line, and Connect Claude updates it before giving the link, even with the daily update off.
+- **The card no longer sticks at "Not signed in" because Claude Code is too old.** When the status cannot be read, the card says it could not check instead of calling the machine signed out.
+- **A way on when step 1 fails.** When the claude.ai sign-in does not go through, a **Use a token instead** button sits next to the reason, so Claude Code still runs.
+
+## [0.671.2] - 2026-11-30
+### Fixed
+- The inbox fills missing names in personal Zalo chats from the contact’s profile, even before they reply.
+
+## [0.671.1] - 2026-11-30
+### Improved
+- **Push notifications in the bell are one row:** a name, the state and an on/off switch. Send test and notifying every answer moved into "Filter settings", the "hide the text" option is gone, so the list has more room, above all on a phone.
+- The "Refresh / View changelog" row at the bottom of the bell is gone: refresh is an icon beside the close button, the changelog is at the end of the filter menu.
+
+## [0.671.0] - 2026-11-30
+### Improved
+- **The bell shows one list with a filter button.** The Mine, News and Filter tabs are gone. Notices are grouped by Today, Yesterday and Earlier; press "All" to see only Needs you, Job results, Reminders or News from TISA BOT, each with its unread count.
+- **One column per notice, text across the whole width,** easy to read on a phone. A notice's kind is a small coloured dot: red needs you, green results, blue reminders, purple news from TISA BOT. A notice that needs you has its main button on it, such as "Reply to the customer".
+- **The ⋯ button on each notice** holds the rest: mark as read, "Useful, keep telling me", "No need to tell me this kind" (TISA Core still learns from them), remove. Notices TISA Core kept quiet and the filter settings sit at the end of the filter menu. "Mark all read" reads the kind you are looking at.
+
+## [0.670.0] - 2026-11-29
+### Added
+- **A status line at the top.** The "running in the background" pill moved from above the message box into the empty middle of the top bar, across its whole width, on every page. Press it and the jobs drop down, one per line. A stuck job shows a yellow warning sign and a button to turn on self-driving right there.
+- **A new notice slides over that line for a few seconds,** text only, press to open. Only notices that need you slide down. A result of the chat you have open does not, it is already in the chat. Three or more at once become one line.
+- **Appointment countdown.** From its reminder until it starts, the line shows "K9 team call · 19:30 · in 12 min". A reminder from your own tasks opens that task.
+### Improved
+- **The bell is just an icon** at every screen size, leaving room for the status line. **"Mark all read" reads the open tab only** ("Read all mine" or "Read all news"), and says how many the other tab still has.
+
+## [0.669.0] - 2026-11-29
+### Added
+- **Know before a Facebook connection expires.** The Facebook Pages and Meta Ads connection cards now show the date their sign-in lasts until. Within 7 days the bell rings once and the card shows a Reconnect button, instead of the tools failing out of the blue.
+
+## [0.668.0] - 2026-11-29
+### Added
+- **The Muse card takes extra model names.** Muse Gateway can run models it does not list, such as `muse-wonder-1.0`. Open the Muse card's menu, pick Muse Gateway, type the model names (comma separated) and save: they show up in the model picker right away.
+
+## [0.667.0] - 2026-11-29
+### Improved
+- **Approve a web page read once for the whole job.** In a team that waits for the owner, once the owner approves reading a public web page, later steps of the same job that read that page again do not ask again. The approval card says "read only, approved for the whole job".
+- **Real actions are still approved one at a time.** Sending a message, posting, ordering, editing files or running commands still happens only once, in the step that was approved.
+
+## [0.666.1] - 2026-11-29
+### Improved
+- **ChatGPT waits longer for TISA BOT before giving up.** Each result check waits 45 seconds instead of 25, and ChatGPT is told to keep waiting for about 20 minutes instead of 10, so long tasks are dropped midway less often.
+
+## [0.666.0] - 2026-11-29
+### Added
+- **Each chat records the social network it came from.** A channel reaching several networks (Messenger answers Facebook and Instagram, a Store pack can bridge TikTok, LinkedIn...) now stores the right network on every chat. Older Messenger chats are filled in once on update.
+- **The right logo per network.** A chat shows the logo of its network (Instagram, TikTok, LinkedIn, X, YouTube), not only the channel's.
+- **Filter by network.** The inbox Filter menu gains a Network section with a count per network. It shows only once some chat has a network.
+
+## [0.665.2] - 2026-11-29
+### Fixed
+- **A Zalo bot that lost its sign-in now says "sign in again with the QR code".** The bot card used to show a cut-off error ending in "No", because the real reason came after a long config line and was dropped.
+
+## [0.665.1] - 2026-11-29
+### Fixed
+- **ChatGPT (Codex) sees all of TISA BOT's tools again on Windows.** The Windows install keeps Codex in its own folder, but TISA BOT wrote the connection settings elsewhere, so Codex and team jobs run on Codex had no tools.
+- **Tailscale remote access on macOS no longer says "not signed in" by mistake.** With TISA BOT running in the background, the Tailscale app now reports its real state.
+- **The Facebook Pages connection no longer breaks after a few hours.** When Facebook refuses a long-lived token, TISA BOT says why while you connect instead of quietly keeping a token that lasts 1-2 hours.
+
+## [0.665.0] - 2026-11-29
+### Improved
+- **ChatGPT picks up TISA BOT results that finished after it stopped waiting.** The next time ChatGPT (or any AI connected through TISA BOT Gate) calls any TISA BOT tool, the unread results come along with it, so the owner no longer has to type "check TISA BOT results".
+
+## [0.664.3] - 2026-11-29
+### Fixed
+- **Large brains sync to GitHub again instead of stopping after 30 seconds.** Git steps that walk the whole folder now get up to 15 minutes, so the first sync of a brain with many files finishes. If a step still runs out of time, the error says which one and what to do.
+- **Lighter backups.** Temporary folders (tmp, temp, node_modules, caches) and the `.claude/skills` copy that TISA BOT rebuilds from `skills/` are no longer pushed. An older skill that only lives in `.claude/skills` is still backed up.
+### Improved
+- **A backup that fails twice in a row rings the bell**, once a day, with the last error. The notice marks itself read once a sync succeeds.
+
+## [0.664.2] - 2026-11-29
+### Fixed
+- **Gated teams no longer ask you to approve files TISA BOT wrote itself.** TISA BOT's own brain commits (learning, GitHub sync) and the connection config it writes for Antigravity and Grok no longer count as a member changing a file that runs code. A change by anyone else is still stopped as before.
+- **"Needs you" no longer counts twice.** A team job waiting on you shows only under the member it is really waiting on, not once per member.
+### Improved
+- **A failed acceptance check says more.** The message lists the output files, up to three points that are still missing and the decision you need to make. After an automatic fix round already failed, it suggests sending it back with one line of instruction.
+
+## [0.664.1] - 2026-11-29
+### Fixed
+- **Assistants on Muse use the model they are set to.** Every turn used to be forced to `muse-1`, so an assistant set to `muse-wonder-1.0` could not call tools and team jobs failed with "skipped the required tool".
+- **Muse calls tools more reliably.** When Muse ends its reply with a bare JSON call instead of the agreed block, TISA BOT still reads it, as long as the tool is one it was offered.
+- **The Muse card's model list comes from the gateway**, so any model the gateway publishes can be picked on the Models page.
+
+## [0.664.0] - 2026-11-29
+### Added
+- **A chat opened from a Facebook ad shows the ad in the inbox.** The top of the chat has the picture and words of the ad the customer tapped, as Pancake does. Tap the card to open the post on Facebook, or the comment button to list the comments under that same post in the inbox. WhatsApp gets the card too.
+### Fixed
+- **The bot no longer asks which product a customer means when they came from an ad.** TISA BOT only knew the ad's name in Ads Manager (such as "New engagement ad"); it now reads the ad's post and gives it to every reply in that chat, the inbox's A.I. reply included.
+- **Notifications are no longer turned into tasks in the Mine tab.** Webhooks (a new POS order), customer bots (a new Messenger customer) and background jobs used to "notify" by adding items such as "Handle new order..." to the Mine tab. That tab now only takes tasks you assign in a chat yourself; news goes to the notification bell as usual.
+
+## [0.663.0] - 2026-11-29
+### Improved
+- **The thinking level now defaults to High.** A newly connected model card, the main chat, background work, TISA Core and assistants with no level of their own all think at High, so answers are better from the start.
+- **Old Off levels are raised to High once.** Off was mostly the old default, not your choice. For faster replies pick Off again on the Effort chip, and TISA BOT keeps that choice.
+
+## [0.662.0] - 2026-11-29
+### Added
+- **Pick a provider from a list on the Models page.** The OpenAI Compatible and Claude Compatible cards gain a picker: Kimi Code, GLM Coding Plan, MiniMax, Qwen, xAI, Mistral, Cerebras, NVIDIA, Hugging Face and a few more. Picking one fills the address, so only the API key is left to paste.
+- **A link to get the key sits right under the picker,** opening that provider's console.
+- **The Claude Compatible card suggests that provider's own model names** (Kimi Code, for example) when it lists none, instead of Claude names.
+- **Connecting Facebook now brings Instagram and post numbers too,** with no ticks. TISA BOT reads shares, comments and reactions of Page posts, and likes, comments, saves and shares of Instagram posts. If the Meta app lacks those permissions, click **Messenger only** while logging in.
+
+## [0.661.2] - 2026-11-29
+### Fixed
+- **The Muse card on the Models page is tidy again.** The account name and cookie boxes span the card, and Connect Muse sits on the right, level with the top of the cookie box, like the other model cards. On a phone the button drops below.
+
+## [0.661.1] - 2026-11-28
+### Improved
+- **History and Jobs tabs show a red dot.** History when another chat of the partner has unread replies, Jobs when a job needs you.
+### Fixed
+- **The card shown on hovering an avatar no longer has a stray number under its corner.** The unread count stays on the avatar in the strip.
+
+## [0.661.0] - 2026-11-28
+### Improved
+- **Connect Claude now does two steps in a row.** Step 1 is the full claude.ai sign-in, so the Gmail, Calendar, Drive... added on claude.ai work right away. Step 2 follows on its own to get the long-lived token as the backup; claude.ai is already signed in by then, so it is one click on Authorize.
+- **Skipping step 2 still gets a reminder.** The card shows an amber "No backup token yet" line with a button for the token, and the bell reminds once, so a sign-in running out never stops bots and background work.
+- Mac and Windows keep the old way: the token is the one way in.
+
+## [0.660.0] - 2026-11-28
+### Improved
+- **Per-chat exceptions can no longer be added by mistake.** Nobody is pre-picked any more: press Add a chat, type a name, tap the person. A saved exception is removed only with its X.
+- **Finding a person is easier on a phone.** The result list shows the name, the account and the last message time, in large, easy-to-tap rows.
+- **The Staff contact field is gone from the bot form.** Questions still waiting on the staff contact are deleted with it. When the bot meets a question only a person can answer, the owner's bell still opens the customer's chat as before.
+
+## [0.659.0] - 2026-11-28
+### Added
+- **Chatbots send product photos from the POS or another product tool.** When a customer asks for a picture, the bot looks the product up in a connected tool and sends the photo that tool returns. When no source has one, it says plainly it cannot send a picture right now, without promising one later. A bot sends only image links its own lookup tools or documents gave it, never a link any customer wrote.
+### Fixed
+- **Ticking "Read post insights" on the Meta card no longer ends in an unexplained error.** Facebook shows "Invalid Scopes: read_insights" when the Meta app has not added that permission. Its (i) now gives the exact steps to add it in the Meta app, and TISA BOT points to them under the login button.
+
+## [0.658.7] - 2026-11-28
+### Fixed
+- **End-to-end encrypted Zalo chats no longer show scrambled text.** Only the Zalo app on a device that joined the encryption can read them, so the inbox now says "End-to-end encrypted message: open the Zalo app to read it". The bot no longer answers them or reports a false "someone asked for A.I.". Messages stored earlier are relabelled when TISA BOT starts.
+
+## [0.658.6] - 2026-11-28
+### Improved
+- **The phone header keeps only the menu on the left and the bell on the right.** The "+" is gone; a new conversation is the "New conversation" button in the conversation drawer (Chat and Assistants pages).
+- **The Chat page bar drops its "Shrink" button back to the TISA BOT screen.** The contents button no longer touches the project folder chip.
+- **The Assistants right column fits one row on a phone.** History, Jobs and Settings have icons, a tab not chosen shows only its icon, and the X sits on the same row.
+### Fixed
+- **The Assistants page no longer sticks on "Loading the conversation…" with a send button that does nothing.** A partner list that takes over 16 seconds shows a message with Retry, and Retry asks for a fresh copy instead of waiting behind the stuck one.
+- **The Teams emoji card closes on a tap outside it.** Before, holding a message before the emoji showed left the card frozen on screen.
+- **The pin button in the actions card just says "Pin"** and no longer wraps.
+
+## [0.658.5] - 2026-11-28
+### Improved
+- **Every change is read by Claude before it ships.** A green CI used to be enough to merge; now a Claude review of bugs, security and the project rules must pass too, so fewer bugs reach your machine.
+
+## [0.658.4] - 2026-11-27
+### Fixed
+- **A tidier draft box in Conversations.** When you told TISA BOT how to answer, the draft box repeated your whole instruction in its title, which took almost half a phone screen. The title now only says TISA BOT followed your instruction; hover it to see the instruction.
+
+## [0.658.3] - 2026-11-27
+### Fixed
+- **The bot form shows every connected channel.** Picking channels when creating or editing a chatbot used to list only the open brain's channels, so a Page or bot connected in another brain could not be picked. Every brain now lists every channel; a channel another bot already answers still shows greyed out with that bot and its brain. Ticking another brain's channel into a bot moves the channel to the bot's brain, so that brain's inbox shows the chats the bot answers.
+
+## [0.658.2] - 2026-11-27
+### Fixed
+- **Every brain sees every connected Page.** The Facebook Messenger and Threads card on the Connections page used to list only the accounts of the open brain, so one brain showed some Pages and another brain showed others. Every brain now lists the same Pages, Threads accounts and saved apps. A newly connected Page is still saved under the open brain.
+
+## [0.658.1] - 2026-11-27
+### Fixed
+- **Antigravity no longer loses the question when the context is long.** An assistant with a large memory (tens of KB) on Antigravity used to reply "your request was cut off, please resend it" to a short question, because `agy` cuts the end of the first message, exactly where the question sits. A long first message now also carries the latest question at the top, so the model sees it and answers whatever gets cut.
+
+## [0.658.0] - 2026-11-27
+### Added
+- **Assistant memory is searched as needed.** An assistant with a large memory no longer loads the whole file on every turn. Always loaded: the opening text, the owner rules section, sections named as rules, and sections ending with "(always)", plus a map of what the memory holds. The rest and the attached documents are searched for each message (private chat on every engine, Telegram, CLI, workflow steps, team turns), and the assistant looks up more with the new `tisa_recall` tool. A 3 MB memory still costs about 1,500 characters of prompt and a search takes under 40 ms. A memory under 12,000 characters works exactly as before.
+- **Learning at write time.** Each new memory passage is read once in the background by a cheap model, which adds the questions it answers and other words for its subject, so a question in different words still finds it. Capped per day, switched off with `agent_recall.enrich: false`.
+- **The assistant's Learned tab** shows that its memory is searched as needed, and warns when the always-loaded rules have grown too long and should be merged.
+### Improved
+- **TISA BOT's memory index updates incrementally.** Adding or editing one memory reads only that file instead of rebuilding everything (5,000 memories: from 2.8 s to 0.3 s), and a query typed without diacritics now also matches the Vietnamese letter d with a stroke.
+
+## [0.657.0] - 2026-11-27
+### Added
+- **TISA BOT on Windows restarts itself when the server dies or hangs.** A background task checks TISA BOT every minute and restarts it after three missed answers in a row, so it is back within about 3 minutes.
+- **A deliberate stop is respected.** After `stop-tisa.bat` the watchdog waits until you start TISA BOT again, and it never interrupts an update.
+- **No command to run:** a machine with "Launch TISA BOT at startup" on gets the watchdog after updating, and turning it off removes the watchdog too. Remove it for good with `tisa-watchdog.bat uninstall`.
+
+## [0.656.0] - 2026-11-27
+### Added
+- **TISA BOT reads Facebook Page and post insights** (views, viewers, engagement, follows, clicks) through the Pages connected on the Facebook Messenger card, no separate connection needed. Tick "Read post insights" when connecting the Page.
+- **Supabase at Read only can run SELECT** when the connection is Supabase's official MCP server with `read_only=true`. Writes, several statements at once and functions with side effects stay blocked.
+### Security
+- **A custom MCP connection at Read only can no longer run data-changing tools with unusual names** such as `apply_migration`, `reset_branch`, `pause_project` (they used to be taken for reads).
+
+## [0.655.0] - 2026-11-27
+### Added
+- **Clicking "the bot needs a human" opens that customer's chat** on the Inbox page, so you no longer look for them while they wait.
+- **Every bot has a "Hard question in a private chat: stay quiet and tell me" tick**, Messenger and Zalo OA bots included. Before, only bots with groups could turn it on, and saving the form switched it off again.
+- **Bots wait for the customer to finish, then answer once** on every channel (Messenger, Zalo OA, Telegram, WhatsApp...), as personal Zalo already did. A customer tapping a few quick replies gets one combined answer. Set the seconds on the bot form, 5 by default.
+- **Turn off the "⚙ ... · 12s" tool line** under answers on Telegram, Zalo and all your chat channels, with one tick on the Channels page.
+
+## [0.654.0] - 2026-11-27
+### Added
+- **Rename a chat right in Chatbot.** A "Rename" item in the "..." menu and a pencil next to the name in the Info panel.
+- **Names sync both ways with Zalo.** Renaming a group in TISA BOT renames it on Zalo, renaming a customer sets your Zalo nickname for them. A group name or nickname changed on Zalo comes back to TISA BOT too.
+- **Telegram groups can be renamed from TISA BOT** when the bot is an admin. Other channels (Messenger, Zalo OA, Slack...) allow no rename through their API, so the name changes in TISA BOT only, and still follows when the channel reports a new one.
+### Improved
+- **"TISA BOT draft" and "Send" are icons only,** with their name on hover, for a tidier chat box.
+
+## [0.653.1] - 2026-11-27
+### Fixed
+- **Schedules made by background work no longer show up in an unrelated chat.** Before, when a background flow (for example a POSCake order flow) created a reminder while you were chatting about something else, that chat got "Created schedule · Undo" lines and later the "Reminder" cards too. Now the "Created schedule" line lists only what that chat itself made, and a background job's reminder reports to the inbox and TISA Core instead of whichever chat is open.
+- **A schedule that fired or was paused no longer shows as "Removed schedule".** Only a schedule the chat cancelled gets that line.
+
+## [0.653.0] - 2026-11-27
+### Added
+- **Pack channels show their own logo.** A pack declaring `logo_svg` gets its logo on the Chatbot and Conversations pages. The SVG is sanitized: shapes only, no scripts or outside links.
+- **Account form declared by the pack.** A pack declaring `TOKEN_FORM` (text, password, and select fields loaded from the pack) replaces the plain token box, with Generate and Copy for secrets. Secret fields never go into the webhook URL. The form appears when adding and when editing an account.
+- **Duplicate reply warning.** Messenger already answers Facebook and Instagram. When a pack channel reaches either network again, those options start unselected, picking one shows a clear warning, and saving needs a ticked acknowledgement. The server refuses it too without the acknowledgement. Existing accounts can still be re-saved, but repointing one to another account on a covered network needs the acknowledgement too.
+
+## [0.652.0] - 2026-11-27
+### Improved
+- **Add a Page without pasting the App secret again.** The Facebook Messenger card lists the apps your connected Pages already use. Click one, leave the App secret empty and Log in with Facebook to pick more Pages; TISA BOT reuses the saved App secret. The picker marks Pages already connected and only ticks the new ones, with a hint to click Edit previous settings when Facebook returns only the old Pages.
+
+## [0.651.1] - 2026-11-27
+### Fixed
+- **A partner's unread count matches its chat history.** Opening any one chat of a partner used to clear the count on its card while its other chats kept their red dots, and the Partners dot on the left menu pointed at nothing you could find. The card now counts exactly the chats that still show a dot, the partner on screen included.
+- **Workflows get an unread count too**, and the Partners or Workflows tab shows a red dot when something inside is unread.
+- **Partners with unread replies move to an "Unread" block** right under the pinned ones, never hidden in a folded group or on a later page. When the filter hides an unread row, the filter button shows a red dot.
+- The Partners dot on the left menu no longer lights up for chats of a deleted partner or of the old Coding page.
+
+## [0.651.0] - 2026-11-27
+### Added
+- **Each assistant remembers the thinking level you pick in its chat.** Changing the level in a chat with an assistant also applies to new chats with it and to its chats with no level of their own. A window where you picked a level of its own keeps it. The assistant's background work keeps the level in its settings.
+- **Back to the assistant's settings in one tap.** The "Follow the model and thinking level set on the assistant" row in the model list clears both pins at once.
+
+## [0.650.0] - 2026-11-27
+### Added
+- **A long chat resumed after more than an hour no longer re-reads its whole thread.** The Claude Code and ChatGPT prompt cache lives about an hour. Once it has gone cold and the old thread is at least twice the size of a fresh one seeded from the saved conversation, TISA BOT starts a fresh thread and says so in one line in the chat, saving most of the tokens that would have been written again. A chat kept warm by cache keep-warm keeps its thread.
+- **The Usage page has a "Where Claude tokens go" table.** Counted from every Claude Code request logged on the machine: how many times and how many tokens were lost to a cold cache and to a model switch mid-chat, and the share of tokens in requests with more than 200k of context. Suggestions warn when the cold cache takes 5% or more of input tokens.
+
+## [0.649.0] - 2026-11-27
+### Improved
+- **TISA BOT sees every skill.** The skill list in the prompt used to hold about 20 skills (a 44-skill brain hid 23). The prompt now names every skill, short and fixed, so the prompt cache keeps holding.
+- **Skills are picked by their whole description, no longer cut at 150 characters.** Each turn TISA BOT ranks every skill against what you typed and gives the model the few that fit, with their whole description. Measured on two test sets: the right skill 95-96% of the time, against 23-64% before.
+- **A skill description can be up to 1,024 characters** (the Agent Skills standard), so skills from Anthropic or other stores work as written. The "Description too long" warning on the Skills page only shows past 1,024.
+- **TISA BOT learns how you ask for a skill.** A request the suggestions missed, followed by that skill being used, finds it next time. The model can also search skills by the job through `tisa_use_skill(find=...)`, the tool search and `tisa_code`. Skill description trials (review of skill improvement proposals) now score with the new routing too.
+
+## [0.648.0] - 2026-11-27
+### Added
+- **Each assistant remembers the model you pick in its chat.** Changing the model in a chat with an assistant pins it for chatting with that assistant: new chats and old ones with it run that model. Its background work (reminders, loops, Kanban, team turns, workflows, bots) keeps the model in its settings. The model list has a "Follow the model set on the assistant" row to clear the pin.
+- **A new assistant gets a model that fits its work.** An assistant made in chat, installed from the Store, created on the Partners page or in a team chat and left on "Default" gets one from the first card of your usage order: a strong model for code, data and finance, a balanced one for marketing, sales and customer care, a light one for translation, notes and reminders. Claude picks between Opus, Sonnet and Haiku; ChatGPT, Antigravity and Grok Build pick from your account's own model list. The line under the answer names the model, and you can change it any time.
+
+## [0.647.0] - 2026-11-27
+### Added
+- **Google Workspace card through Google's own servers.** Gmail, Calendar, Drive, Docs, Sheets, Slides, Tasks, Chat and Contacts go through Google's official MCP servers (generally available on 2026-11-24, the same backend as the Google Workspace CLI), with one sign-in. You sign in inside the dashboard, so it works on a VPS too, without the screen the old card needed. Making the OAuth client takes about 3 minutes with Google's Personal mode page: it enables the APIs, with no consent screen or app verification to do.
+- **Google asks before sensitive actions.** Sending mail outside, sharing, moving to trash: Google stops and asks, TISA BOT shows you the question and Google's preview in the chat, and the action runs only if you agree. TISA BOT never answers for you.
+### Improved
+- **Tidier Connections page:** the "Google" group card that opened a service picker is gone. One Google Workspace card connects in one click; Sheets, Keep and the other Google services are cards of their own like any other.
+- The old Google Workspace card (community workspace-mcp), Google Tasks, and the single Gmail and Google Calendar cards are no longer offered for new connections. Connections already made keep running unchanged.
+### Security
+- **Gmail card: sending real mail now needs Full access.** Google added send, reply, forward, trash and spam tools to its Gmail server. Before this release a Gmail connection at Draft could send real mail, and one at Read-only could mark spam.
+
+## [0.646.1] - 2026-11-27
+### Fixed
+- **TISA BOT runs on Windows with Python 3.15 again.** Since 0.642.3, Windows machines on Python 3.15 died at startup, so the Update button rolled back to the old version. The patch that keeps the port open on Windows now takes Python 3.15's new argument, and on a Python it does not know yet it stands aside so the server still starts.
+- **Machines patched by hand update normally.** If the updater reports a conflict in `server/accept_guard.py`, drop the local change to that file and press Update again.
+### Improved
+- **A failed update says why.** When the new version does not start, the updater reads that start's own log before rolling back, keeps its last lines in update.log and shows the error line on the Update screen, instead of only "the new version failed".
+
+## [0.646.0] - 2026-11-27
+### Added
+- **Meta's Muse has its own card on the Models page.** Open "Connect another provider", pick Muse, name the account, paste its cookie, press Connect Muse. Muse joins the usage order like ChatGPT or Claude, drag it in as a fallback or pick it as the background model.
+- **Several Muse accounts on one card.** One row per account: switch off or on, paste a new cookie when the session ends, remove. Needs Muse Gateway running on your machine or in Docker next to TISA BOT.
+- **Muse can do background work.** Muse cannot call tools by itself, so TISA BOT teaches it to call them in text: read and write brain files and use your connections like every other brain. This is an unofficial route, and accounts used this way may be locked by Muse.
+
+## [0.645.4] - 2026-11-26
+### Fixed
+- **Connectors added on claude.ai (Gmail, Calendar, Drive...) work again while Claude Code runs on the long-lived token.** Claude Code gives a `claude setup-token` token model access only, never claude.ai connectors. Now, when the machine still has a full claude.ai sign-in, TISA BOT runs on it so every connector loads, and keeps the token as the backup: once the sign-in ends, that turn runs again on the token and bots and background work keep going. The Claude Code card on the Models page says whether claude.ai connectors are on or off, with a Turn on claude.ai connectors button for a one-time sign-in.
+- **The ChatGPT browser sign-in asks for the same access as Codex.** It used to leave out ChatGPT apps and connectors, so Codex could not see them. Anyone who signed in this way signs in once more to get them.
+
+## [0.645.3] - 2026-11-26
+### Fixed
+- **NotebookLM no longer signs out after a few hours.** The session you paste is now kept in the connection's own file, readable only by your account, so the cookies Google rotates are saved. Existing connections switch over on their next start, with no need to paste again.
+
+## [0.645.2] - 2026-11-26
+### Fixed
+- **No more console errors after leaving the Tasks page or when the Skills panel is missing.** The Tasks auto-refresh stops cleanly once its page is closed, and the Skills panel exits early when its container is absent.
+
+## [0.645.1] - 2026-11-26
+### Fixed
+- **Background jobs that need you now ask you instead of retrying in silence.** A workflow step that keeps failing its check, or a workflow waiting for your approval, becomes a question on the Tasks page and in the bell. Answer it and the job carries on.
+- **Reminders and loops made in an assistant's chat run on that assistant's own model and thinking level.** A loop's check still runs on the background model. Thanks to @tunganh0990 (#1847).
+- **ChatGPT knows its thinking levels right after TISA BOT restarts**, without waiting for the Models page.
+- **TISA BOT on Windows no longer burns CPU when its port keeps failing to accept connections.** After each failure it waits a moment before trying again.
+
+## [0.645.0] - 2026-11-26
+### Added
+- **Bots remember they are waiting for an answer.** When the bot or a staff member asks a customer something in a group and the answer comes an hour later (even a short one without a question mark), the bot still knows it is the answer and considers replying.
+- **Bots send several short messages on Messenger, Zalo OA and Telegram,** as they already did on personal Zalo. A reply under a post stays one reply.
+- **The gap between two owner bells is a setting** on the bot form (Auto-judge mode): blank means 10 minutes, 0 rings every time.
+### Fixed
+- **Owner bells are no longer lost.** If the customer sends more hard messages while waiting, TISA BOT rings once when the gap ends, with how many there were and the latest one, unless you already answered the customer.
+
+## [0.644.0] - 2026-11-26
+### Added
+- **A bot asks the staff contact, then tells the customer.** When a customer asks something only a person knows (a price, stock, a free slot, a delivery date), the bot sends the question with a short code to the staff contact and tells the customer it is checking.
+- **The staff answers, the customer hears back.** A reply to the bot's message, or a message with the code, is passed on by the bot to the right chat in its own voice and written to the inbox. A question unanswered for 24 hours expires.
+- **Pick the staff contact in the bot form.** One new field, picked from the personal Zalo or Telegram chats the bot serves. The bot needs Full power; with nobody picked the bot works exactly as before.
+
+## [0.643.0] - 2026-11-26
+### Added
+- **Pick the mic and speaker for calls.** In Settings, Voice, pick the mic and speaker right beside Test mic and Test speaker. If the picked device is unplugged, TISA BOT falls back to the system default. iPhone and Safari choose the speaker themselves, so only the mic list shows there.
+### Improved
+- **Messenger tells you when customers' messages do not arrive.** When the Page writes to several people and none of their messages reach TISA BOT, the bot card shows a warning: Meta may only be delivering messages from people with a role on the app, so request Advanced Access for pages_messaging. It clears itself once an ordinary customer's message arrives.
+
+## [0.642.5] - 2026-11-26
+### Fixed
+- **Bots remember the whole chat.** What staff write from the Zalo OA app, the Page inbox or the TISA BOT inbox now reaches the bot, even in a chat the staff opened. Before, the bot answered as if it knew nothing.
+- **Nothing is sent twice.** A photo, file or answer a tool already sent during the turn is not sent again at the end of it, on every channel.
+
+## [0.642.4] - 2026-11-26
+### Fixed
+- **The Assistants page toolbar on a phone is one row.** The "New conversation" button that duplicated the header + is gone, "Documents & Learned" is just the paperclip, and the right panel toggle no longer drops to its own line.
+- **The header + starts a new conversation with the chosen assistant** while the Assistants page is open.
+
+## [0.642.3] - 2026-11-26
+### Fixed
+- **TISA BOT on Windows no longer goes offline until restarted.** A connection dropped at the wrong moment, common right after the PC wakes up, used to make the server stop taking new connections while it kept running.
+- **Fewer freezes with Grok.** Checking the Grok version no longer stalls the whole app for a few seconds.
+- **The last 5 log files are kept** across restarts on Windows, so there is a trail when something goes wrong.
+
+## [0.642.2] - 2026-11-26
+### Fixed
+- **Each chat window keeps its own model and reasoning level.** Changing one no longer moves other windows, the Models page or the assistant's file. A chat with an assistant runs at that window's own level, else the assistant's setting.
+- **Picking a model in the composer no longer reorders the usage order.** The picked card used to jump to the top as the main model. The order now changes only on the Models page, and work only moves down to a fallback card when the one above is out of quota.
+- **Background work follows the usage order.** It starts on the background model as set; when that runs out it goes to the main model, then fallback 1, 2... The main model used to come last.
+- **When a card is out of quota, the card standing in runs at the level set for it** on the Models page, in chats, assistant chats, teams and chatbots.
+- **Assistants working on their own keep their reasoning level.** Team turns on ChatGPT, Grok Build and Antigravity ignored it, workflow steps on API models ran with reasoning off, and chatbots followed the model card's level instead of the assistant's.
+- **A Kanban job given to an assistant runs on that assistant's model and level**, no longer on the background model at "low".
+- **Older chats with an assistant follow the assistant's current model.** Each chat used to keep the model copied when it opened, so changing the assistant's model changed nothing. A model picked by hand in a window still stays.
+- **A ChatGPT turn no longer ends as an empty bubble with no reason.** When Codex stops midway or reports an error and then goes quiet, TISA BOT says so; an empty answer is asked once more, then the owner is told to try another model.
+- **Messenger docs:** describe the sign of a Meta app without Advanced Access (only Staff messages, customer names as numbers) and add an App Review template for `pages_messaging`.
+
+## [0.642.1] - 2026-11-26
+### Fixed
+- **Zalo OA chats in the Inbox show the customer's name, not a bare id.** One refused name lookup used to leave the name empty until a restart. TISA BOT now retries after 10 minutes, reads the name from the OA's message history when Zalo refuses the profile, and names older chats when the bot starts. A name the owner set is kept.
+- **Chats the Page or the OA opened first (auto replies, greetings, ad messages) show the customer's name, not a long number.** On Messenger and Zalo OA. Older chats shown as a number are named when the bot starts.
+
+## [0.642.0] - 2026-11-25
+### Added
+- **Open one Inbox conversation from a link.** A report with a `#ht=<conversation id>` link now takes you straight to that customer's chat.
+
+## [0.641.1] - 2026-11-24
+### Improved
+- **Several members at work now take one row.** Their pictures sit side by side with "3 members are working"; tap the up arrow to see each one.
+### Fixed
+- **No more empty band under the input on phones.** The Teams page and the other pages now fit the real screen height, like the main chat.
+
+## [0.641.0] - 2026-11-24
+### Added
+- **Pin messages to the top of a chat, like Zalo.** A pin bar above the chat shows the newest pin. "+N pinned" opens the whole list, and "..." offers "Move to top" and "Unpin". Tapping a pin goes to that message, even an old one not loaded yet.
+- **Chatbot page:** any message, the customer's or yours, can be pinned. On a computer, hover a message and press the pin beside its time. On a phone, hold the message. A pinned message in a Zalo group survives the trim of old group messages.
+- **Partners and Chat:** pinned answers (the pin under an answer) show in the same pin bar, which stays at the top while the chat scrolls.
+### Fixed
+- **The status line above a Chatbot page chat is no longer half hidden** when its sentence wraps to two lines.
+
+## [0.640.0] - 2026-11-24
+### Added
+- **Conversations get a quick row: All, Messages, Comments.** A Facebook Page no longer mixes comments with Messenger chats, and each choice shows how many chats it holds.
+- **A phone button keeps the customers who left a phone number.** It replaces "Has phone/email" in the Filter menu, and a saved old filter moves over by itself.
+
+## [0.639.1] - 2026-11-24
+### Fixed
+- **Photos and voice messages sent to Zalo Bot no longer turn into 0-byte files.** When Zalo's server does not have the file yet, TISA BOT waits a moment and asks again, still through the server's proxy as before. If it still fails, the bot says plainly it has not seen or heard it and asks the customer to resend, without guessing.
+- **Files and videos sent over Zalo that the Zalo server is still preparing get a few more seconds**, instead of being reported as an expired link.
+- **Videos without a duration in their header are sampled across the whole clip**, not reduced to one frame at the first second.
+
+## [0.639.0] - 2026-11-24
+### Added
+- **Pick the default brain for TISA BOT Gate.** The TISA BOT Gate card on the Connections page has a brain selector: when claude.ai or ChatGPT does not name a brain, it reads and writes this one, instead of whichever brain you touched last. Leave it on "Brain used last" and nothing changes.
+- **Outside AIs write to the right brain.** With several brains, ChatGPT and Claude ask you which one before writing, and every write result says which brain it went to.
+
+## [0.638.1] - 2026-11-24
+### Fixed
+- **Stop now stops for good.** Messages typed while TISA BOT was answering no longer start a new turn right after Stop; their line reads "Not run: the turn was stopped" and they stay in the chat to send again.
+- **The stopped turn's "when done, continue" instruction and the chat's quota auto re-run are dropped too.** Background work keeps running and still reports when it ends; jobs of earlier turns and GitHub fix rounds are left as they were.
+
+## [0.638.0] - 2026-11-24
+### Added
+- **Ask TISA BOT to send images and files to a customer from chat.** Say "send Lan the price list" and TISA BOT takes the image or file already in the brain (for example in `attachments/`) and sends it into that customer's chat, on its own channel, with a message if you want one. Sent images show in the inbox as with the + button.
+- Only files inside the brain in use can be sent, never hidden folders. Messenger keeps its 24-hour rule as for text: past it, TISA BOT says why and sends nothing.
+
+## [0.637.1] - 2026-11-24
+### Fixed
+- **A background job's card in the chat now warns when its result was not checked.** The Tasks page already showed the yellow label, but the card in the chat still showed a green "done".
+
+## [0.637.0] - 2026-11-24
+### Added
+- **TISA BOT hears voice messages when it reads personal Zalo history.** A background job or brain reading `zalo_get_history` now sees what each voice message said, heard by the same ears as Telegram. Each message is heard once, so a job checking every 5 minutes costs nothing extra. Without an ear the message says why, so the sender is asked to type instead of guessed at.
+
+## [0.636.0] - 2026-11-24
+### Added
+- **Store packs can add inbox channels.** A pack listing `provides.channels: [channels/<name>.py]` adds a channel to the Chatbot and Conversations pages without core edits. It loads only while the pack is enabled and its code still matches what the owner agreed to; changed code needs consent again. A pack can never replace a built-in channel, and a broken one only loses itself.
+- **The install screen says what a channel may do.** Before agreeing, the owner sees that the pack adds an inbox channel, receives customer messages and replies under the shop's name, opens a public webhook, and runs code on the server.
+
+## [0.635.1] - 2026-11-24
+### Fixed
+- **Empty background run outputs no longer count as done.** When a non-silent run returns blank output, the job gets one bounded retry and then blocks for review instead of reporting completion.
+- **Unverified acceptance results surface an explicit warning.** When the automatic checker fails or returns invalid output, the completion notice and task card switch to a warning and explain that the result was not verified.
+- **Preset completion criteria still run without preparation.** Jobs created with fixed acceptance criteria are checked against them even when the preparation step did not run.
+
+## [0.635.0] - 2026-11-24
+### Added
+- **A + button in the inbox reply box sends images and files to the customer.** Pick one or more, see them above the box, press Send and they go out on the customer's own channel (Messenger, Telegram, WhatsApp, personal Zalo, Zalo OA, Lark, Slack, WeChat). The typed words go as the caption of the first one. What was sent shows in the chat right away. A Facebook comment takes images; an Instagram comment takes text only, so it has no + button. Up to 25 MB per file.
+### Improved
+- **The reply box hint is shorter**, "Type a reply, Enter to send", so it no longer wraps in a narrow chat.
+- A comment thread's post card is only read again when the chat is opened, not while scrolling back through older messages.
+
+## [0.634.1] - 2026-11-24
+### Fixed
+- **Personal Zalo bots no longer go quiet for 10 minutes after a long answer.** Later parts of the bot's own message were filed as the owner typing, so the bot stepped aside and skipped customers. Customer bots also find an Agent's documents when the path was saved from the drive (computers without sign-in).
+- **Chatbot stats no longer count TISA BOT's own messages as manual replies.** Messages sent with the inbox tool or a Zalo tool count as A.I., and the bot on duty no longer steps aside for them.
+- **Codex can call TISA BOT tools again.** Since Codex 0.163, background jobs on Codex had every hub tool refused; that works now. Background Codex jobs also start when the hub is off.
+- **Notes from claude.ai land in the brain you are using.** TISA BOT Gate no longer opens its notes conversation in the brain of a chat pinned long ago.
+
+## [0.634.0] - 2026-11-24
+### Improved
+- **Antigravity shows its thinking while you wait.** The chat used to sit still for 12 to 18 seconds and then drop the whole answer at once. Now what the model is weighing appears from about second 4 to 7, updates every few seconds, and folds into the steps block.
+- **Chats start and resume about 1 second faster.** Antigravity now runs through `agy`'s ACP mode, and existing chats carry on as before.
+- An older `agy` without ACP keeps the previous way on its own, nothing to do.
+
+## [0.633.3] - 2026-11-24
+### Fixed
+- **Record actual model execution and fallback evidence for background jobs.** Background job records and card payloads now retain the actual provider, model, original provider, and fallback reason across execution, failure, and input-wait paths, and clear stale fallback fields on clean retries.
+
+## [0.633.2] - 2026-11-24
+### Fixed
+- **Team jobs no longer falsely mark as done when an assignment directive is malformed.** When a plan contains a broken or unclosed assignment block, the job stops with a clear error instead of finishing with zero work steps.
+
+## [0.633.1] - 2026-11-24
+### Fixed
+- **Zalo bots no longer send work files by mistake.** At Full access (the owner's own chat with the bot included), files written during the turn such as logs, `.md` files and scripts in `/tmp` went out as images. A bot now sends only the images its reply embeds with `![](...)`.
+- **Zalo OA bots can see the photos customers send.** A photo Zalo serves without an extension is saved as `.jpg`/`.png`; a photo not ready yet is fetched again, and if it stays empty the bot asks the customer to resend instead of saying it cannot see it.
+- **Self-learning no longer overwrites a memory and flags fewer false conflicts.** An existing memory is never replaced by a summary. Shared labels like "GROUP:" or the heading the core writes for learned lessons no longer mark two unrelated memories as conflicting.
+
+## [0.633.0] - 2026-11-24
+### Added
+- **Facebook and Instagram comment threads show their post.** A card under the chat head shows the post's picture, its first lines and a button that opens it, as Pancake does. A post with only a picture or video takes its attachment's title; when the Page may not read the post, the card still links to the comment. Older comment threads get their card the first time they are opened.
+
+## [0.632.2] - 2026-11-24
+### Improved
+- **The GitHub card now describes the TISA BOT app's new permissions.** The app asks for read and write on nearly every repository permission (not Administration), so TISA BOT can rerun a CI job. If you installed the app earlier, accept the new permissions in the request GitHub sends you.
+
+## [0.632.1] - 2026-11-24
+### Fixed
+- **The ChatGPT model list comes from the account in use.** With account 1 (a Free plan) switched off and a Plus account on, the Models page used to show only the 3 models of the switched-off account. The picker now shows every model of the account that answers your chats.
+- **Opening the model picker loads a fresh list.** It used to keep an old list once it had one, so reloading the page or signing out changed nothing.
+
+## [0.632.0] - 2026-11-24
+### Improved
+- **Antigravity answers as fast as Claude and ChatGPT from the second turn on.** Each chat keeps an Antigravity process running and resumes its own conversation, so later turns neither restart it nor reread all the rules and history: the first word arrives after about 2 to 3 seconds instead of 10 or more.
+- **Antigravity remembers the whole of a long chat,** files it read and commands it ran included, instead of only the last 45,000 characters of history.
+- On Windows a long question no longer detours through a context file. If Antigravity loses the thread, TISA BOT sends the full context again within the same turn; set `TISA_AGY_RESUME=0` to go back to the old way.
+
+## [0.631.6] - 2026-11-24
+### Improved
+- **Antigravity answers a few seconds sooner every turn.** The answer is final as soon as the model is done, without waiting 2 to 3 more seconds for Antigravity to shut down; a model with its depth in its name (such as `-high`) no longer gets TISA BOT's extra "think it through" line, so the first word comes nearly twice as fast.
+- **Antigravity's progress block says what each step does:** "Run command: git status", "Read file: wiki/a.md", the real tool name instead of `call_mcp_tool`, and a finished step stops spinning.
+- **Text streams in on Telegram and dedicated bots** with Antigravity or Grok, instead of appearing all at once at the end of the turn.
+
+## [0.631.5] - 2026-11-24
+### Fixed
+- Claude conversations no longer open new threads unnecessarily when a turn uses many tools, helping keep context and the process warm.
+
+## [0.631.4] - 2026-11-23
+### Improved
+- **TISA BOT restarts about 13 seconds faster.** The Docker image now ships its code precompiled, so an update no longer leaves you waiting before you can use it.
+- **The chat turn right after TISA BOT trims a long conversation no longer starts from cold.** TISA BOT opens the new session ahead of time as soon as it knows the next turn needs one. Switch it off with `TISA_WARM_NEW_THREAD=0`.
+- **The dashboard opens lighter.** The code for the Partners page, the Skill editor and the Messenger card loads only when you open those pages, about 10% less code to run at start. The three counters on the home screen also stop downloading the whole agent list.
+- **TISA BOT now records why a chat turn had to wait** (new chat, just trimmed, idle too long, settings changed), so the next fix lands on the real slow spot.
+
+## [0.631.3] - 2026-11-23
+### Improved
+- **Windows installer signing can be tried with SignPath's test certificate.** The test-signed file is kept on the workflow run for checking, and the release keeps the unsigned file until the production certificate arrives.
+
+## [0.631.2] - 2026-11-23
+### Fixed
+- **TISA BOT no longer updates itself.** After fixing its own code and merging, the assistant used to run the Update button's steps by itself, so the machine moved to the new version with nobody pressing anything. Now it only says a new version is out and points you to Settings → Updates to press the button yourself.
+
+## [0.631.1] - 2026-11-23
+### Fixed
+- **The Zalo OA webhook can be saved.** Zalo's Check button now gets 200 even before TISA BOT has the OA secret key (unsigned events are still dropped and reach no bot), which ends the deadlock: Zalo shows the key only after the webhook is saved, and TISA BOT needs the key to create the channel.
+- **The Zalo OA and Messenger forms warn about a .ts.net address.** A Tailscale address only opens inside the tailnet, so Zalo cannot reach it (HTTP 408). The form says to use your own domain or a Cloudflare Tunnel.
+- **Photos customers send on Zalo OA are no longer saved as 0-byte files.** TISA BOT retries like a browser, tries the thumbnail, and when it still cannot download, keeps Zalo's original address in the message instead of saving an empty file.
+- **Links customers share on Zalo OA are no longer lost.** A link card is read even when Zalo does not put the address under `url`, with its title and description.
+- **A Store update really rings the bell.** The default "urgent only" filter used to file this notice under Filtered. Pressing it now opens the Store on the "has an update" group.
+
+## [0.631.0] - 2026-11-23
+### Added
+- **Notifications learn from how you use them.** Every phone notification records whether you tapped or swiped it away. A kind you ignored 5 times in a row, or opened less than 20% of the time, stops buzzing, and TISA Core says so in one line in its chat. Undo it in the bell's filter. An urgent notice is never silenced this way.
+- **A daily limit on buzzes**, 8 by default, set in the filter (5, 8, 12, 20 or no limit). Past it, what is not urgent waits for the digest; urgent still buzzes.
+- **A digest at 11:30 and 17:30.** Notices worth a look but not urgent come as one buzz, for example "5 notices worth a look in the bell: Job results 3, Assistant suggestions 2". It can be turned off in the filter.
+- **The bell's filter shows the last 7 days:** how many buzzes, the share you opened, the kinds opened least.
+### Improved
+- **Two notification lines that say something.** The first is the result with its number, the second is what you should do, or nothing. No more report cut off mid-sentence on the second line.
+- **A chat answer is titled with its chat instead of "TISA"**, and its second line is the conclusion, not the opening. Each chat buzzes at most once in 10 minutes, and "Chat answers" has its own group in the filter to lower or turn off.
+- **Urgent needs a reason:** an error to fix, money, a customer, a question waiting for you, or a deadline. Without one it is lowered to important. A job that claims urgent on more than half its runs loses it.
+
+## [0.630.0] - 2026-11-23
+### Added
+- **Schedule Facebook Page posts into Facebook's own calendar.** Text posts, single photos and multi-photo albums take a scheduled time. The post waits in the Page's Meta Business Suite calendar instead of another tool's queue. A time with no timezone is read in yours, and a time too close (under 10 minutes) is refused with the reason before anything is sent.
+- **New `fb_page_scheduled` tool lists posts waiting to go out.** Scheduled posts in order of their time, to check against a sheet or to find the id of one to cancel or edit.
+
+## [0.629.2] - 2026-11-23
+### Fixed
+- **Teams that need approvals run on ChatGPT (Codex) even when Codex has MCP servers of its own.** One server outside TISA BOT in `~/.codex/config.toml` (such as `node_repl`) used to refuse every Work step and send the owner to Claude Code. TISA BOT now switches those servers off for that run only and leaves your config file as it is, as workflows already did.
+- **Text-only team turns on Codex no longer report "code-mode host is disabled".** Newer Codex still offered the model its run-code tool with only the host off, so the model called it and told the team it could not read the config. Text-only turns now switch code mode off entirely.
+
+## [0.629.1] - 2026-11-23
+### Fixed
+- **Grok Build and Antigravity chats no longer miss MCP servers you added straight to those CLIs.** Servers in `~/.grok/config.toml` or `~/.gemini/config/mcp_config.json` (Composio or Notion added to the CLI directly) could always be called, but TISA BOT' tool search and connection list never named them, so the model said there was no tool. Both now name them and say to call them directly, like Codex and the Claude account connectors.
+
+## [0.629.0] - 2026-11-23
+### Added
+- **Say "rerun the CI" and TISA BOT reruns the PR's red jobs.** TISA BOT follows the result as usual. The GitHub token needs Actions set to Read and write.
+### Improved
+- **A red CI job with no log on GitHub is rerun once on its own.** This is what a private repo out of Actions minutes or over its spending limit looks like. The fix round says why there is no log, so the model no longer guesses at a bug in the code.
+
+## [0.628.10] - 2026-11-23
+### Fixed
+- **Codex chats no longer miss MCP servers you added straight to Codex.** Servers in `~/.codex/config.toml` (Composio or Notion added to Codex directly) could always be called, but TISA BOT' tool search and connection list never named them, so the model said there was no tool. Both now name them and say how to call them directly, like the Claude account connectors.
+
+## [0.628.9] - 2026-11-23
+### Fixed
+- **Pasting an image while a suggestion is showing no longer overlaps the image.** The grey suggestion follows the box when the attachment strip appears and pushes it down.
+
+## [0.628.8] - 2026-11-23
+### Fixed
+- **The phone no longer buzzes while you read on the computer.** Every answer used to reach the phone even while that very chat was open on the computer, so talking and chatting made the phone ring non-stop. Each TISA BOT tab now tells the server which chat you are viewing: while you are viewing it on any device, an answer in that chat pushes to no device. Once you step away (tab hidden, another app, no mouse or keyboard for 2 minutes) notifications work as before. Background results, reminders and urgent notices still arrive as usual.
+
+## [0.628.7] - 2026-11-23
+### Fixed
+- **Tool search no longer misses apps behind Composio.** Composio shows only a few shared tools (search, run, connect an account) while hundreds of Gmail, Notion, Slack, GitHub... tools sit hidden behind them. Asking for "gmail" used to return Resend and "send a slack message" returned Zalo, so the model said the app was not connected. TISA BOT now reads the apps you connected in Composio, puts the Composio gateway first with a two-step guide when you name one, and suggests a connected app when you only describe the job ("read my latest email").
+- **Claude account connectors are found by the job, not only by name.** "Read my latest email" now points to the Gmail connector, "appointments this week" to Google Calendar, and a Composio connector on the Claude account matches when you mention Notion, Slack, GitHub...
+
+## [0.628.6] - 2026-11-23
+### Fixed
+- **The Effort slider thumb is no longer off-center.** It stays in the middle of the track at any height and lines up with the stop dots.
+
+## [0.628.5] - 2026-11-22
+### Improved
+- **The pinned folder and GitHub repos sit in a tray on top of the composer**, as in Claude's app. The tray has its own row, so a phone shows both names even when both are pinned.
+- Under the composer only the model, Effort and the plan usage ring remain.
+
+## [0.628.4] - 2026-11-22
+### Improved
+- **Phone: model, Effort and the plan ring are three buttons again**, as on a computer, in slightly smaller text so the whole model name fits. Each button opens its own sheet.
+### Fixed
+- **The Effort frame sits even.** "Recommended" moved up beside the chosen level, so no empty line is left under the slider.
+- The model list no longer shows a cut-off strip of text above the search box while scrolling.
+
+## [0.628.3] - 2026-11-22
+### Security
+- **Every GitHub connect, account switch and disconnect goes in the security log.** It names the TISA BOT account, the real IP and the device, and alerts the owner. A token renewal by TISA BOT is not logged.
+### Fixed
+- **A failed GitHub check now reads "Could not check" instead of a false "Not connected".** This covers the GitHub card, the chat box, Teams and the brain backup box, with the reason and a Retry button.
+
+## [0.628.2] - 2026-11-22
+### Fixed
+- **Notices with a link no longer run past the card.** A bell card shows the link's words, not the whole address, and a long word wraps inside the card.
+### Improved
+- **The phone chat box has two lines.** The text box takes the top line, with plus, mic and send on the line below. A computer keeps one row. Applies to the main chat, Teams and Conversations.
+
+## [0.628.1] - 2026-11-22
+### Security
+- **A lost password no longer lets a stranger create an account.** On a machine that had an owner, a missing password locks the account form for remote visitors. It opens only on the machine running TISA BOT, or for 24 hours after `python tools/reset_auth.py`. A blocked try shows up as an alert in the security log.
+- **With `TISA_ADMIN_PASSWORD` set, the account comes back at once** when the password goes missing, without a restart. Turning sign-in off on purpose still holds until the next start.
+- **Saving settings can no longer erase the owner's password,** except through the sign-in off switch and the reset tool. A save that tries is blocked and raises an alert.
+- **The security log records the visitor's real IP** behind Cloudflare and proxies, not Cloudflare's. The wrong-password lockout also counts per real visitor, so someone guessing passwords no longer locks the owner out too.
+- Tests run on a machine in use no longer touch its real settings, brain folders or password.
+
+## [0.628.0] - 2026-11-22
+### Improved
+- **Reading a chat back, you can tell the AI from people at a glance.** Each agent message shows that agent's own icon, its name and an AI tag. A person's message shows a person icon and their real name.
+- Works on every inbox channel: Zalo, Messenger, WhatsApp, Telegram. Older messages stored as a plain "Bot" now show the chat's agent name.
+
+## [0.627.0] - 2026-11-22
+### Added
+- **Extra Claude accounts use a long-lived token too.** **Add an account** and **Sign in again** on the Claude Code card now get a one-year token for that account alone (a link, then the code, as for account 1), so an extra account is no longer signed out midway. The token is kept encrypted in the account's folder and removing the account removes it. A turn on an account runs on that account's own token.
+- **An account's row shows when its token ends,** and a week before, the bell reminds you once a day, naming the account.
+### Improved
+- **A token's days left are rounded up:** a fresh token reads "365 days left", not 364.
+
+## [0.626.0] - 2026-11-22
+### Added
+- **Claude Code connects with a long-lived token, one way in.** The Claude Code card on the Models page now has a single **Connect Claude** button: TISA BOT runs `claude setup-token`, shows the link, you sign in to claude.ai and paste the code, and Claude Code runs on that token. The old sign-in could run out midway ("this login reached its time limit") and stop bots and background work; the token is never signed out midway. **Paste a token** takes one made on another machine. The token is stored encrypted and never sent to the browser.
+- **A reminder before the token ends.** Anthropic lets each token run for a year. The card shows the expiry date and the days left; about a week before, the bell reminds you once a day, and **Get a new token** is all it takes.
+### Improved
+- **The "Runs on" choice is gone from the Claude Code card.** To pay per use with an API key, use the separate **Anthropic (API)** card. A machine still on the old sign-in keeps working and gets a **Switch to a long-lived token** button; **Disconnect** also forgets the token.
+- **Each extra Claude account runs on its own account,** never on account 1's token.
+
+## [0.625.1] - 2026-11-22
+### Fixed
+- **Bots no longer post a model's sign-in error into a customer group.** When Claude Code's sign-in ran out it printed "Failed to authenticate: this login reached its time limit..." as an answer, and a bot sent it to a Telegram group as is. Every lost sign-in sentence (Claude Code, ChatGPT, Grok, Antigravity) is now stopped on every channel: the customer gets nothing, the turn runs on another connected model when there is one, and the owner's bell says to sign in again on the Models page.
+- **A model signed in later is really used as a fallback.** The Models page lists a model connected later (for example Antigravity signed in with `agy`) at the end of the usage order, but TISA BOT only tried the models saved in the order, so when Claude Code and ChatGPT both lost their sign-in, customer bots, background jobs and workflows never moved to Antigravity. TISA BOT now walks the order the Models page shows. A team member whose own model cannot run also falls back to a model that can, not to a signed-out main model.
+- **ChatGPT no longer signs itself out.** When TISA BOT refreshed the ChatGPT token itself (a bot reply, an image, a voice turn, the model list), it saved the new token in its own settings only. The next Codex turn saw Codex's login file differ, took it for the newer one and copied the spent token over the new one, so OpenAI answered "refresh token was already used" and ChatGPT was signed out. TISA BOT now compares when each pair was issued, writes the new pair to Codex's file at once, and never lets two refreshes of one token run together.
+- **The owner's Telegram says a lost sign-in in plain words.** Instead of the CLI's advice to run a terminal command, the owner reads that the model lost its sign-in and to sign in again on the Models page, as on the web chat.
+
+## [0.625.0] - 2026-11-22
+### Fixed
+- **Phone dictation records for real from the first press.** TISA BOT remembers that the machine has a model that listens (ChatGPT, Groq, OpenAI, Gemini), so the phone records and lets that model transcribe, with a real wave, like the ChatGPT app.
+- **The wave always moves while the phone listens.** Even on the browser's own recognizer. A wave that stays still means nothing is heard, and the note says how to fix it.
+### Improved
+- **Stop gives the text back almost at once.** Text a speech model heard is already punctuated, so TISA BOT no longer waits for Claude Code or Codex to rewrite it, and only polishes it when a model answers in about a second.
+- **A Gemini key now hears the dictation mic too,** and a Gemini main brain listens with its own model.
+
+## [0.624.0] - 2026-11-22
+### Added
+- **TISA BOT can run read-only scripts (`tisa_code`).** The model writes a short Python script that chains several read calls (paging, looking up each order, joining two sources), computes, and returns only the result, so raw data no longer costs tokens in the chat.
+- **Read only and isolated.** The script runs in its own process with no keys, no files and no network, and can call only plainly read-only tools through the usual permission checks.
+- **Safe caps.** At most 40 calls and 120 seconds per run. If it cannot run, the model calls the tools itself as before. Turn it off with `TISA_CODE_MODE=0`.
+
+## [0.623.0] - 2026-11-22
+### Added
+- **The number of images a bot sends per reply is adjustable.** The default stays at 4. A machine that needs more (showing a room or product samples) sets `TISA_BOT_MAX_IMAGES`, up to 20, then restarts TISA BOT.
+### Improved
+- **The bot can step aside when staff answer from the Zalo OA app or the Page inbox.** It still does not by default. With a number in the bot's "Step aside after you type" box, after a staff member answers a customer there the bot stays out of that chat for that many minutes and then answers again by itself. The channel's welcome message and automatic reply do not count as staff.
+### Fixed
+- **The personal Zalo bot no longer says "no information" after you typed by hand.** The turn that hands the chat back to the bot carries a note from TISA BOT, and that note leaked into the document search, so the search missed. The bot now searches with the customer's words only.
+- **Facebook Pages uses the right connection.** With two Facebook Pages connections only the first was ever used, even after you turned it off. A connection that is off is now never used, and the Pages of every connection that is on can be seen and posted to. Meta Ads also skips a connection that is off.
+- **Webhook instructions can be up to 5,000 characters.** Everything after character 2,000 used to be cut without a word. The box now stops at exactly 5,000.
+
+## [0.622.6] - 2026-11-22
+### Fixed
+- **CI no longer hangs for 20 minutes now and then in the Webhook test.** The wait for the Webhook worker to go idle could fall into an endless loop on Python 3.12 (the version CI and the Docker image use), so a test run stood still until it was stopped. It happened about 6 times in the last 830 runs.
+- The wait of the Incident desk had the same fault and is fixed with it. Nothing changes on screen.
+
+## [0.622.5] - 2026-11-22
+### Fixed
+- **Qualified tool calls no longer fall back to a different account.** Calling a tool with an explicit source prefix that is unavailable now returns an error with suggested names instead of silently running a same-named tool on another account; bare tool names without a prefix still auto-resolve as before.
+
+## [0.622.4] - 2026-11-22
+### Fixed
+- **Team steps and Kanban jobs retry on their own after a brief network drop.** Errors like "can't assign requested address" or a failed DNS lookup (getaddrinfo) after a Wi-Fi switch, waking from sleep or turning on a VPN now count as temporary, instead of blocking the whole job until someone presses Retry.
+
+## [0.622.3] - 2026-11-22
+### Fixed
+- **Long answers ring the phone again.** Since 0.602.0 a long answer, a finished background job and a TISA BOT Gate task sent no push, even with "notify every answer" on. The phone rings again when that chat is not on your screen. The bell in TISA BOT stays as tidy as before.
+
+## [0.622.2] - 2026-11-22
+### Fixed
+- **The Hostinger install link is smaller, so hPanel does not refuse it for its length.** `docker-compose.hostinger.yml` had been cut below hPanel's limit of 32,768 characters, but if hPanel counts the text after encoding it, the file was still over (35,485), because every accented Vietnamese letter in the comments costs six characters. The comments are now short, in English and ASCII only: the file is 23,917 characters, and about 25,000 once encoded. Every setting is unchanged, and the explanations moved to `docs/dev/hostinger-compose.md`.
+
+## [0.622.1] - 2026-11-22
+### Improved
+- **The chat box sits lower, closer to the bottom of the screen.** The extra empty space under the model row is trimmed on Home, Chat, Coding and Agents.
+
+## [0.622.0] - 2026-11-22
+### Added
+- **TISA BOT can click and fill forms with a stored cookie.** The Cookies page used to let TISA BOT read pages only. Now TISA BOT puts the sign-in into the browser (the Playwright connection) and works on the page like you would. The Playwright connection must be added on the Connections page.
+- **A risk warning when you add a cookie.** The add form says plainly that TISA BOT acts for real with your account and that the risk is yours, with the detail behind the (i) button.
+- **Each card has a "Let TISA BOT click and fill forms" switch.** Cookies stored earlier stay read-only until you turn it on. Switching it off or deleting the cookie also removes the session from the browser.
+### Security
+- **Customer chatbots cannot use the signed-in browser.** Once the browser holds one of your sign-ins, customer chatbots lose that browser connection.
+
+## [0.621.0] - 2026-11-22
+### Added
+- **A clear X to remove a repository.** The repository chip under the chat box has an X: one tap removes it. In the picker, every chosen repository has its own X too. The pinned folder chip next to it and the repository chip on the Teams page get the same X.
+- **Harder to tap the wrong thing.** A chosen repository no longer drops when its row is touched, only its X removes it. Any other repository shows a plus: one tap adds it.
+### Fixed
+- **A repository no longer "jumps back" to the old one.** Switching to another repository while the old one held unsaved changes used to be refused as a whole, so the new pick was lost too. Adding and removing are separate now, and the new pick always stays.
+- **No more dead end on a repository with unsaved changes.** TISA BOT asks right on that row: keep it, or remove it and delete the changes. Before, there was only an error with a server path and no way to remove it.
+
+## [0.620.1] - 2026-11-21
+### Fixed
+- The chatbot reply picker opens on direct messages when choosing who it should reply to. People and groups have separate search results.
+
+## [0.620.0] - 2026-11-21
+### Added
+- **Block, Leave group and Delete right in a chat's Info panel.** The three actions of the "..." menu in the list now sit at the foot of the Info panel, with the same words and the same small line saying whether it also happens on Zalo or the Page.
+- **Leaving a Zalo group also deletes its chat from TISA BOT.** It used to stay under the Hidden filter. The confirmation says so before anything happens.
+### Fixed
+- **A deleted chat no longer comes back by itself.** After a delete, the chat's old messages (Zalo re-reads its buffer after every restart) rebuilt the very chat just deleted. Now only a message sent after the delete opens it again. The deleted row no longer flickers back in the list for a few seconds either.
+- **Blocking or unblocking the open chat updates the chat header and the Info panel at once.**
+
+## [0.619.2] - 2026-11-21
+### Fixed
+- **Background jobs no longer stall on criteria a machine cannot meet.** The specifier could write done-criteria such as listening to voice lines, approving, uploading a 67 MB file through a 10 MB tool, or another job's step, so a job that had finished its real work failed the check on every run. The specifier now knows what the background engine can reach and moves those steps to a **Left for you** section on the job card, outside the acceptance check.
+- **The checker no longer sends a job back for steps only a person can do.** When every unmet criterion needs a person or is past a tool's limit, and the worker said why with the file path, the job counts as done and those steps move to "Left for you". The result message lists them too and rings so they are not missed.
+
+## [0.619.1] - 2026-11-21
+### Fixed
+- **The plan usage ring no longer stays red after switching models.** Picking another model, or finishing a normal turn, rereads the meters at once instead of keeping the old red for up to an hour.
+- **One model hitting its own limit no longer paints the whole plan red.** When only Opus or Fable is refused, the ring follows the 5-hour and weekly meters and a short line names that model.
+
+## [0.619.0] - 2026-11-21
+### Improved
+- **The chat box is one row, like Claude.** Inside it only +, the text box, the mic and send remain, all on one centre line.
+- **Model, Effort and the usage ring move under the box, on the right.** The pinned folder and the GitHub repos share that row, on the left.
+- **With both a folder and repos pinned, a phone shows them as icons** so nothing is cut; one pin alone keeps its name. A tap still opens the picker.
+
+## [0.618.0] - 2026-11-21
+### Added
+- **Claude Code and Codex sessions are saved into TISA BOT automatically.** Each finished turn, your prompt and the agent's final answer, appears in History as "From Claude Code: ..." or "From Codex: ...", and feeds self-learning.
+- **Setup is one "yes".** Connect Claude Code or Codex to TISA BOT Gate and it asks whether to turn on TISA BOT Sync; say yes and it installs itself on that machine, no command to type and no token to copy.
+- **No quota spent, nothing lost.** TISA BOT runs no model for it, API keys are masked before saving, and turns wait and resend when TISA BOT is off. Its token can only save chats, nothing else.
+
 ## [0.617.1] - 2026-11-20
 ### Fixed
 - **Facebook cookie cards load pages again.** When a page is opened with a card from the Cookies page, TISA BOT now sends the navigation headers a real browser sends (`Sec-Fetch-*`, `Accept`, `Upgrade-Insecure-Requests`). Before, Facebook answered 400 before it even read the cookies, so a live sign-in still showed "last load failed".

@@ -61,7 +61,7 @@ The table below lists the available providers. **Connected** providers sit in th
 
 | Provider (on-screen label) | Connection type | Notes |
 |---|---|---|
-| **Claude Code** | Claude Code sign-in, no key needed | Full MCP/skills/shell. Usually the default MAIN card |
+| **Claude Code** | Click **Connect Claude** to get a long-lived token for your Claude plan (lasts a year), no key needed | Full MCP/skills/shell. Usually the default MAIN card |
 | **OpenAI OAuth (ChatGPT)** | Device code (ChatGPT plan sign-in) | Runs through Codex, wires the Connections store through the hub and uses skills through the router |
 | **xAI Grok Build CLI** | Sign in **on the Models page itself** (device code), no key needed | Uses your existing **SuperGrok / X Premium+** plan. Runs through the `grok` binary. Full MCP/skills/shell, and can resume a conversation thread. It is the **only CLI card that can sign in while TISA BOT runs on a VPS**, see [B1a](#b1a-connecting-grok-build-cli-using-a-supergrok--x-premium-plan) |
 | **Google Antigravity CLI** | Type `agy` **once in a terminal**, no key needed | Google's designated replacement for Gemini CLI. Runs through the `agy` binary. Full MCP/skills/shell, and can pick **exactly the Antigravity IDE model lineup** (non-Google models included) |
@@ -83,16 +83,36 @@ Each provider card shows **● Connected** or **○ Not connected**, the number 
 
 This is the default engine. It can use every tool, skill and memory, plus run shell commands. It is not mandatory: if you have no Claude plan, skip this and go straight to section B (ChatGPT) or C (API keys), where TISA BOT has the same functionality minus shell commands.
 
-1. Open **Models** and find the **Claude Code** card (while it is not signed in, it sits behind the **＋ Connect another provider** button at the bottom of the page).
-2. If you are not signed in, the card reads **○ Not signed in** with two buttons: **Sign into Claude** and **↻ Re-check**. If the machine running TISA BOT has no `claude` command, the card reads **○ Claude Code not installed**, shows one install box (Docker build: update TISA BOT; manual install: one command to copy) and offers only **↻ Re-check**.
-3. Click **Sign into Claude**. TISA BOT shows "**1)** Open this link to sign into claude.ai" with the link.
-4. Open that link and sign into your claude.ai account.
-5. If the page shows **a code**, paste it into the "paste code (if any)" field and click **Send code**. Some flows need no code: TISA BOT waits and re-checks every 3 seconds, and the card updates once connected. After 5 minutes it reports a timeout and asks you to retry.
-6. When done, the card switches to **● Connected** with your email and plan.
+Since 28/11/2026 **Connect Claude** does **two steps in a row**:
 
-The **↻ Re-check** button only appears while signed out, for when you just signed in from a terminal and want TISA BOT to look again. Once connected, the card has just one **Disconnect** button.
+- **Step 1: the full claude.ai sign-in** (`claude auth login`). It carries the Gmail, Calendar, Drive... you added on claude.ai, and Claude Code runs on it.
+- **Step 2: a long-lived token as the backup** (`claude setup-token`). The sign-in can run out midway, saying it reached its time limit and cannot be renewed. TISA BOT then moves to the token by itself, so bots and background work do not stop.
 
-This works on a headless VPS too. If you prefer the command line, run `claude auth login --claudeai` in a terminal.
+One sign-in cannot give both: Anthropic gives a long-lived token chat access only, without the claude.ai connectors. By step 2 claude.ai is already signed in, so it is one click on **Authorize** and a pasted code. On a **Mac** (the sign-in lives in the Keychain, which TISA BOT cannot read) the token stays the one way in, as before. On **Windows** (since 30/11/2026) **Connect Claude** is step 1, the full claude.ai sign-in, with no step 2, because `setup-token` cannot run from the card there; a backup token is made with a command and pasted (see below).
+
+**An old Claude Code is updated at sign-in** (since 30/11/2026). Signing in on the card needs Claude Code **2.1.126** or newer (the first version whose sign-in takes a pasted code). On an older one the card shows an amber "Claude Code ... is too old" line, and **Connect Claude** runs `claude update` first (1 to 2 minutes) and then gives the link, even with the **Update Claude Code automatically every day** switch off. The update runs in the background and the card asks again every few seconds, so nothing times out midway. When it cannot update (Claude Code installed with Homebrew, npm without permission, a machine set to `TISA_CLAUDE_AUTO_UPDATE=0`), the claude.ai sign-in stops and the card gives the exact command to run; getting the long-lived token still goes on, since `setup-token` works on older versions.
+
+1. Open **Models** and find the **Claude Code** card (while it is not connected, it sits behind the **＋ Connect another provider** button at the bottom of the page).
+2. If it is not connected, the card reads **○ Not signed in** with an **Account name** box and the buttons **Connect Claude**, **Paste a token** and **↻ Check again**. If the machine running TISA BOT has no `claude` command, the card reads **○ Claude Code not installed**, shows one install box (Docker build: update TISA BOT; manual install: one command to copy) and offers only **↻ Check again**.
+3. Type a name in the **Account name** box (for example "Work Gmail") so it is never mixed up later, then click **Connect Claude**. The card shows "**Step 1 of 2: sign in to claude.ai**" with the link.
+4. Open that link and sign in to your claude.ai account.
+5. If the page shows **a code**, paste it into the "Paste the code here" box and click **Confirm code**. On a machine with a browser the page may show no code: just come back to TISA BOT and the card moves on by itself in a few seconds. If the code is refused, click **Get a new link** to start again.
+6. The card moves on to "**Step 2 of 2: backup token, lasts a year**" with a new link. Open it, click **Authorize** and paste the code as in step 5. To do it later, click **Later**.
+7. When done, TISA BOT saves the token (encrypted). The card switches to **● Connected**, with a **Token ••••** line showing the token's last four characters and a **claude.ai connectors are on** line.
+
+With **Later** on step 2 Claude Code still runs, but the card shows an amber **No backup token yet** line with a **Get the backup token** button, and 15 to 25 minutes later TISA BOT reminds you once in the bell. When step 1 fails (no link, the sign-in ended, a refused code), a **Use a token instead** button sits next to the reason: Claude Code then runs on the token, only without the claude.ai connectors. On a Mac steps 3 to 7 are only the token part: the card shows "**1)** Open this link and sign in to claude.ai to make the token:". On Windows there is only step 1, with no "Step 1 of 2" line.
+
+Once connected on a token, the card has **Get a new token**, **Paste a token** and **Disconnect**. **Disconnect** also makes TISA BOT forget the token. **↻ Check again** only appears while not connected, for when you just did something in a terminal and want TISA BOT to look again.
+
+**A token made elsewhere.** The small **Paste a token** button takes a token you made with `claude setup-token` on any machine (it starts with `sk-ant-oat01-`). Paste it into the box and click **Save token**. On **Windows** TISA BOT cannot get the token by itself: open PowerShell on that machine, run `claude setup-token`, click **Authorize** on the page that opens, copy the token it prints and click **Paste a token** on the card. (Before 30/11/2026 the Windows card still showed a Connect Claude button that ran `setup-token` and only answered "This machine cannot get the token automatically". That button is now the claude.ai sign-in.)
+
+**The token lasts one year.** Anthropic lets each token run for a year, and TISA BOT cannot change that. The card shows the expiry date and the days left, turns amber in the last two weeks, and from a week before TISA BOT puts one notice a day in the bell. Click **Get a new token** on the card and sign in to claude.ai once more for another year. The token still runs your Claude plan, so the note about background work on a plan still applies.
+
+**A machine still on the old sign-in.** A machine signed in before this change keeps working until that sign-in runs out. Its card shows **● Connected** with a **Switch to a long-lived token** button, which takes the same link and code steps above to get a one-year token.
+
+**To pay per use with an API key**, use the separate **Anthropic (API)** card (section C). The Claude Code card no longer has the **Runs on** choice (plan or API key). Only a machine that was already set to the API key on the Claude card still sees that old choice, so it can move back to the plan.
+
+This works on a headless VPS too. `claude auth login --claudeai` in a terminal still works as a fallback, but that is the old kind of sign-in, which can run out midway.
 
 ### B. Connecting ChatGPT with a subscription
 
@@ -283,7 +303,7 @@ Each card remembers its own model and Effort, so reordering never loses any card
 
 **How it ties to the chat composer.** The composer works as before: picking a model on the model chip under the chat pins it for that session and also changes the main model. Picking a model from **another provider** there moves that provider's card **to the top** as MAIN; the other cards keep their order and the old MAIN becomes Fallback 1. The composer's model list now **shows connected providers only**.
 
-**Plan provider cards** (Claude Code, ChatGPT, Grok Build, Antigravity) keep their sign-in controls inside the card: the **Runs on** choice (your signed-in plan or an Anthropic API key) and the **↻ Update Claude Code** button on the Claude card, **Re-check**, **Disconnect** and so on, as in sections A, B, B1a and B1b. Since 0.353.0 the ChatGPT, Grok Build and Claude Code cards accept several accounts (see section D1), while Antigravity stays at one account; API provider cards accept several keys (see section C).
+**Plan provider cards** (Claude Code, ChatGPT, Grok Build, Antigravity) keep their connection controls inside the card: the **Connect Claude**, **Get a new token**, **Paste a token** and **↻ Update Claude Code** buttons on the Claude card, **Re-check**, **Disconnect** and so on, as in sections A, B, B1a and B1b. Since 0.353.0 the ChatGPT, Grok Build and Claude Code cards accept several accounts (see section D1), while Antigravity stays at one account; API provider cards accept several keys (see section C).
 
 With no provider signed in yet, the block says "No provider is signed in yet. Press Connect another provider below."
 
@@ -298,15 +318,15 @@ The cards of three plan providers, **ChatGPT (Codex)**, **Grok Build** and **Cla
 **Adding an account.** When the card is signed in and sits in the Usage order, an **＋ Add an account** button appears under the sign-in controls:
 
 1. Press **＋ Add an account** and type a name for the account (for example "Pro plan 2" or "Max 200 plan").
-2. Read the gentle warning: "Several accounts on one plan carry a lock risk, though TISA BOT has no reported case. If it happens, please tell the developer through Issues on TISA BOT's GitHub."
+2. Read the gentle warning: "Several accounts on one plan carry a lock risk. A TISA BOT user was locked over background work. If it happens, appeal on claude.ai and tell the developer through Issues on TISA BOT's GitHub."
 3. Press **Get the sign-in link**, open the link on any device, and sign in with the account you want to add.
    - **ChatGPT** and **Grok Build**: the card shows a link plus a code. Once you sign in it finishes on its own: the page checks every 3 seconds, for up to 15 minutes.
-   - **Claude Code**: the card shows a link. After signing in, paste the code shown back into the box on the card and press **Confirm**.
+   - **Claude Code**: the card shows a link. After signing in, paste the code shown back into the box on the card and press **Confirm**. Since 22/11/2026 an extra account also gets a **long-lived token** like account 1 (TISA BOT runs `claude setup-token` for that account alone), so it is never signed out midway. The token is kept encrypted in the account's folder; removing the account removes the token. An extra account on the old sign-in keeps working until it runs out; **Sign in again** moves it to a token. On **Windows** (since 30/11/2026) an extra account does the full claude.ai sign-in into its own folder (`claude auth login`), since `setup-token` cannot run there.
 4. To stop a sign-in that has not finished, press **Cancel**.
 
 **The Accounts list.** With 2 or more accounts the card shows an **Accounts** block with an (i) button:
 
-- Each row is numbered 1, 2, 3... with its state: **Signed in**, **Not signed in**, **Off** or **Out of quota, back at HH:MM**.
+- Each row is numbered 1, 2, 3... with its state: **Signed in**, **Not signed in**, **Off** or **Out of quota, back at HH:MM**. A Claude account on a token also shows its expiry date and the days left; a week before, the bell reminds you once a day, naming the account.
 - The account carrying the work has a green **Chat uses this** or a purple **Background uses this** label.
 - Reorder with the up / down arrows, or drag the row.
 - The **⋯** button at the end of a row: **Turn off** / **Turn on**; accounts other than account 1 also get **Sign in again** and **Remove**. Removing deletes that account's sign-in folder on this machine. Account 1 cannot be removed here.
@@ -325,7 +345,7 @@ The cards of three plan providers, **ChatGPT (Codex)**, **Grok Build** and **Cla
 - Switching account mid-conversation starts a fresh CLI thread for that turn, and TISA BOT reloads the history.
 - Usage meters, image generation, voice and the ChatGPT paths that do not use the Codex CLI still use account 1.
 - Antigravity stays at one account (its token is in the OS keyring).
-- Claude Code on an Anthropic API key has no account list.
+- A machine that was already set to an Anthropic API key on the Claude Code card has no account list there. For several Anthropic keys, add them to the **Anthropic (API)** card (section C).
 - On macOS, a Claude account counts as signed in once TISA BOT saw the sign-in finish (the token lives in the Keychain).
 
 ### D2. Running out of quota during a chat turn (from 0.354.0)
@@ -387,6 +407,8 @@ Turn it up to make the model think harder before answering: more accurate, but s
 2. Slide to one of 6 steps: **Off**, **Light**, **Medium**, **High**, **Extra**, **Ultra**.
 
 Each card remembers its own level together with its model. MAIN's Effort is the level shown on the chat composer's Effort chip; changing either one changes the other. An assistant (agent) with its own level keeps it.
+
+**The default is High** (since 29/11/2026): a newly connected card, the main chat, background work, TISA Core and an assistant with no level of its own all run at High. The default used to be Off (Medium for assistants), so many people who never opened this chip got weak answers. That update raised every saved Off to High once; if you pick Off again afterwards, TISA BOT keeps it. A model without thinking levels still runs as Off.
 
 > **The global Reasoning box was removed in 0.351.0.** Before that the **◆ Reasoning** block had 4 buttons, Off, Low, Medium, High, applied to every engine at once. Now each provider has its own level, so moving MAIN to another provider no longer carries over a level that does not suit the new model.
 
@@ -491,10 +513,18 @@ Up to and including 0.42.1 there was a bug in exactly this place: only ChatGPT/C
 | **Get the sign-in link** | The add-account box | Get the link (ChatGPT, Grok with a code) to sign in the account being added; for Claude Code paste the code and press **Confirm** |
 | **Accounts** list | Plan provider card with 2 or more accounts | Used top to bottom; states **Signed in** / **Not signed in** / **Off** / **Out of quota, back at HH:MM**; **⋯** for Turn off / Turn on, Sign in again, Remove |
 | **＋ Connect another provider (N)** | Bottom of the page | Show the N providers not yet connected, to sign in / paste a key |
-| **○ Not signed in** | Claude Code card | Claude Code is not signed in on this machine |
+| **○ Not signed in** | Claude Code card | Claude Code is not connected on this machine |
 | **○ Claude Code not installed** | Claude Code card | The machine running TISA BOT has no `claude` command; follow the install box on the card |
-| **Sign into Claude** | Claude Code card | Start the link-based sign-in flow |
-| **↻ Re-check** | Claude Code card (only while signed out) | Re-query the sign-in state |
+| **Connect Claude** | Claude Code card (not connected) | Step 1 is the full claude.ai sign-in (it carries the claude.ai connectors), step 2 a long-lived token that lasts a year as the backup. Mac: only the token part. Windows: only step 1. A Claude Code older than 2.1.126 is updated first |
+| **Use a token instead** | Claude Code card, when step 1 fails | Skips the claude.ai sign-in and gets the long-lived token (it runs, only without the claude.ai connectors) |
+| **Get the backup token** / **Later** | Claude Code card (signed in, no token) | Gets the long-lived token as the sign-in's backup; Later skips it and the card shows an amber reminder line |
+| **Confirm code** | Claude Code card, after clicking Connect Claude | Sends the code the claude.ai page gave you |
+| **Paste a token** / **Save token** | Claude Code card | Paste a token made with `claude setup-token` elsewhere (it starts with `sk-ant-oat01-`) and save it |
+| **Token ••••** | Claude Code card (connected on a token) | Runs on the long-lived token, with its expiry date and the days left |
+| **Get a new token** | Claude Code card (connected on a token) | Sign in to claude.ai once more for a new token, good for another year |
+| **Switch to a long-lived token** | Claude Code card (machine still on the old sign-in) | Get a long-lived token in place of the old sign-in, which can run out midway |
+| **Disconnect** | Claude Code card | Disconnects, and TISA BOT forgets the token |
+| **↻ Check again** | Claude Code card (only while not connected) | Re-query the connection state |
 | **Sign into ChatGPT** | OpenAI OAuth card | Sign in with a device code |
 | **Through the browser** | OpenAI OAuth card | The fallback when the workspace blocks device codes |
 | **Connect** | API provider card not yet connected | Save the first key; the provider joins the end of the Usage order |

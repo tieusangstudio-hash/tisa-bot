@@ -209,6 +209,9 @@ line each, grouped by area.
 - `tool_result_view.py`: the older explicit `result_view` of `tisa_run_tool`.
 - `scout.py`: the `tisa_scout` tool, a read-only run on the background model that returns only
   its findings (the runner is `main._scout_run`).
+- `code_mode.py`: the `tisa_code` tool. Runs a short model-written Python script in an isolated
+  child process; its only reach is `call(tool, args)` on declared read-only connection tools
+  through the guarded routes, and only what it prints comes back.
 
 **Background work**: `tasks.py`, `task_store.py`, `self_improve.py`, `reminders.py`,
 `cron_util.py`, `inbox.py`, `webpush.py`, `background_status.py`, `tien_trinh_nen.py`,
@@ -487,7 +490,7 @@ Good first areas, roughly from smallest to largest:
    (`plugin.yaml` with `name_en`/`description_en`, `min_mode`, and `plugin.py` with
    `register(ctx)`). User guide: [docs/en/20-plugins.md](docs/en/20-plugins.md).
 4. **A skill.** System skills live in `.claude/skills/<slug>/SKILL.md` and are synced into every
-   brain by `system_sync.py`; keep `description` under 150 characters (the router truncates).
+   brain by `system_sync.py`; keep `description` under 1,024 characters (the Agent Skills standard; `skill_finder` ranks skills by their whole text).
    User guide: [docs/en/06-skills.md](docs/en/06-skills.md).
 
 ## Further reading

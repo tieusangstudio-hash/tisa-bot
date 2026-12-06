@@ -370,10 +370,14 @@
       var go = ev.target && ev.target.closest && ev.target.closest(".rsa-goto-ws");
       // Mở đúng tab Trợ lý (TISANav.go thì rơi vào tab đang nhớ dở, có thể là Quy trình).
       if (go) {
-        try {
-          if (window.TISAWorkspace && window.TISAWorkspace.openTab) window.TISAWorkspace.openTab("agent");
-          else window.TISANav.go("workspace");
-        } catch (e) {}
+        // 2026-11-23: workspace.js is a lazy file. Load its group, then open the tab.
+        var openTab = function () {
+          try {
+            if (window.TISAWorkspace && window.TISAWorkspace.openTab) window.TISAWorkspace.openTab("agent");
+            else window.TISANav.go("workspace");
+          } catch (e) {}
+        };
+        try { if (window.TISANapCham) window.TISANapCham.goi("congviec", openTab); else openTab(); } catch (e) {}
         return;
       }
       var btn = ev.target && ev.target.closest && ev.target.closest(".rsa-assign");

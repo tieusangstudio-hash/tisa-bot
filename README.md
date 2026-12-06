@@ -14,12 +14,12 @@ TISA BOT turns **Claude, ChatGPT, Gemini, Grok** and the models you choose into 
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/blogminhquy/tisa-os?color=f97316)](https://github.com/blogminhquy/tisa-os/commits/main)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)](requirements.txt)
-[![Docker](https://img.shields.io/badge/docker-ghcr.io-2496ed?logo=docker&logoColor=white)](https://github.com/blogminhquy/tisa-os/pkgs/container/tisa-os)
+[![Docker](https://img.shields.io/badge/docker-git.tisaos.com-2496ed?logo=docker&logoColor=white)](https://git.tisaos.com/)
 [![MCP](https://img.shields.io/badge/tools-Model%20Context%20Protocol-8b5cf6)](https://modelcontextprotocol.io)
 
 <!-- flags:start -->
 <p align="center">
-<b>🌐 Available in 12 languages</b><br><br>
+<b>🌐 Available in 13 languages</b><br><br>
 <img src="docs/assets/flags/gb.svg" width="30" alt="English" title="English">
 <a href="docs/i18n/vi/README.md"><img src="docs/assets/flags/vn.svg" width="30" alt="Tiếng Việt" title="Tiếng Việt"></a>
 <a href="docs/i18n/zh/README.md"><img src="docs/assets/flags/cn.svg" width="30" alt="简体中文" title="简体中文"></a>
@@ -32,12 +32,13 @@ TISA BOT turns **Claude, ChatGPT, Gemini, Grok** and the models you choose into 
 <a href="docs/i18n/de/README.md"><img src="docs/assets/flags/de.svg" width="30" alt="Deutsch" title="Deutsch"></a>
 <a href="docs/i18n/fr/README.md"><img src="docs/assets/flags/fr.svg" width="30" alt="Français" title="Français"></a>
 <a href="docs/i18n/id/README.md"><img src="docs/assets/flags/id.svg" width="30" alt="Bahasa Indonesia" title="Bahasa Indonesia"></a>
+<a href="docs/i18n/tr/README.md"><img src="docs/assets/flags/tr.svg" width="30" alt="Türkçe" title="Türkçe"></a>
 </p>
 <!-- flags:end -->
 
-🇬🇧 **English** · [🇻🇳 Tiếng Việt](docs/i18n/vi/README.md) · [🇨🇳 简体中文](docs/i18n/zh/README.md) · [🇪🇸 Español](docs/i18n/es/README.md) · [🇯🇵 日本語](docs/i18n/ja/README.md) · [🇮🇳 हिन्दी](docs/i18n/hi/README.md) · [🇧🇷 Português](docs/i18n/pt-BR/README.md) · [🇰🇷 한국어](docs/i18n/ko/README.md) · [🇷🇺 Русский](docs/i18n/ru/README.md) · [🇩🇪 Deutsch](docs/i18n/de/README.md) · [🇫🇷 Français](docs/i18n/fr/README.md) · [🇮🇩 Bahasa Indonesia](docs/i18n/id/README.md) · [🌍 Help translate](CONTRIBUTING.md#translations)
+🇬🇧 **English** · [🇻🇳 Tiếng Việt](docs/i18n/vi/README.md) · [🇨🇳 简体中文](docs/i18n/zh/README.md) · [🇪🇸 Español](docs/i18n/es/README.md) · [🇯🇵 日本語](docs/i18n/ja/README.md) · [🇮🇳 हिन्दी](docs/i18n/hi/README.md) · [🇧🇷 Português](docs/i18n/pt-BR/README.md) · [🇰🇷 한국어](docs/i18n/ko/README.md) · [🇷🇺 Русский](docs/i18n/ru/README.md) · [🇩🇪 Deutsch](docs/i18n/de/README.md) · [🇫🇷 Français](docs/i18n/fr/README.md) · [🇮🇩 Bahasa Indonesia](docs/i18n/id/README.md) · [🇹🇷 Türkçe](docs/i18n/tr/README.md) · [🌍 Help translate](CONTRIBUTING.md#translations)
 
-[Website](https://tisaos.com) · [Quick start](#-quick-start) · [Why TISA BOT](#-why-tisa) · [Brains](#-14-brains-one-toolkit) · [Features](#-features) · [Install](#-installation) · [Docs](docs/en/README.md) · [Support](#-support-tisa-os)
+[Website](https://tisaos.com) · [Quick start](#-quick-start) · [Why TISA BOT](#-why-tisa) · [Brains](#-15-brains-one-toolkit) · [Features](#-features) · [Install](#-installation) · [Docs](docs/en/README.md) · [Support](#-support-tisa-os)
 
 <br>
 
@@ -53,9 +54,9 @@ TISA BOT turns **Claude, ChatGPT, Gemini, Grok** and the models you choose into 
 
 | Machine | One command installs everything |
 |---|---|
-| **Linux / macOS** | `git clone https://github.com/blogminhquy/tisa-os.git tisa && cd tisa && chmod +x install.sh && ./install.sh` |
-| **Windows** | `git clone https://github.com/blogminhquy/tisa-os.git tisa; cd tisa; powershell -ExecutionPolicy Bypass -File install.ps1` |
-| **Docker** | `curl -fsSLO https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.yml && docker compose up -d` |
+| **Linux / macOS** | `git clone https://git.tisaos.com/tisa-os.git tisa && cd tisa && chmod +x install.sh && ./install.sh` |
+| **Windows** | `git clone https://git.tisaos.com/tisa-os.git tisa; cd tisa; powershell -ExecutionPolicy Bypass -File install.ps1` |
+| **Docker** | `curl -fsSLO https://git.tisaos.com/tisa-os/raw/docker-compose.yml && docker compose up -d` |
 
 Then open **http://localhost:7777**. The installer sets up Python, the four subscription CLI brains (`claude`, `codex`, `agy`, `grok`) and a `.env`, then starts the server. You sign in to each brain **on the Models page of the dashboard**, no more typing commands.
 
@@ -110,7 +111,7 @@ What that buys you:
 
 | | An ordinary chatbot | **TISA BOT** |
 |---|---|---|
-| **Brain** | Locked to one model, one stateless API call per message | **Swappable**: 14 providers, each with the full set of tools, MCP, skills and sessions, including models running on your own machine through Ollama |
+| **Brain** | Locked to one model, one stateless API call per message | **Swappable**: 15 providers, each with the full set of tools, MCP, skills and sessions, including models running on your own machine through Ollama |
 | **Memory** | Forgets after every session | **A living Second Brain** that remembers you and thickens with every conversation |
 | **Data** | Made up, or absent | **Real numbers** from the connections you wire in (sales, ads, calendar, email, messaging) |
 | **Work** | Answers, then waits | **Background loops, reminders and an AI-run task queue** that report back to you |
@@ -126,9 +127,9 @@ What that buys you:
 
 ---
 
-## 🧠 14 brains, one toolkit
+## 🧠 15 brains, one toolkit
 
-Pick the brain on the **Models** page and change it whenever you like. TISA BOT supports **14 providers** today.
+Pick the brain on the **Models** page and change it whenever you like. TISA BOT supports **15 providers** today.
 
 <p align="center">
 <img src="docs/assets/diagrams/swappable-brain.svg" width="100%" alt="Animated diagram: the TISA BOT core in the middle with its toolkit (MCP Hub, Skills, Second Brain, Tasks, Schedules, Plugins) around it, while the brains take turns plugging in and every tool stays lit">
@@ -144,11 +145,12 @@ Pick the brain on the **Models** page and change it whenever you like. TISA BOT 
 | **OpenAI API** · **Anthropic API** · **Google Gemini** · **Groq** · **DeepSeek** | API key | via TISA BOT tools |
 | **Ollama Cloud** · **Ollama on this machine** | API key, or free on your own hardware | via TISA BOT tools |
 | **Any OpenAI-compatible or Anthropic-compatible endpoint** | Whatever that endpoint or reseller needs | via TISA BOT tools |
+| **Muse** (Meta, through Muse Gateway) | Your Muse accounts, connected with a pasted cookie (unofficial) | via TISA BOT tools |
 
 Every brain can call your connected MCP servers, read and write the brain, run skills, queue Kanban work, and create agents, workflows, loops and reminders. The CLI engines additionally run **shell commands**, **fetch and search the web**, and **spawn parallel sub-agents**.
 
 > [!WARNING]
-> **A note before letting a subscription run background work.** Anthropic scopes Claude Pro/Ultra to **ordinary personal use** of Claude Code. Continuous background execution (loops, reminders, Kanban jobs, chatbots), running on a VPS, or several people sharing one account fall outside that scope, so there is a risk of the account **being locked**, although TISA BOT has no reported case so far. If it happens to you, please tell the developer through [Issues](https://github.com/blogminhquy/tisa-os/issues/new/choose). TISA BOT never reads your login token: it runs the real `claude` binary, but that does not make round-the-clock background use legitimate. To be safe, set Claude Code to run on an **API key** on the Models page, or point the **background-work model** at another provider. The same caution applies to the xAI plan. See `server/claude_auth.py`.
+> **A note before letting a subscription run background work.** Anthropic scopes Claude Pro/Ultra to **ordinary personal use** of Claude Code. Continuous background execution (loops, reminders, Kanban jobs, chatbots), running on a VPS, or several people sharing one account fall outside that scope, so there is a risk of the account **being locked**, and a TISA BOT user has been locked after leaving background work running on a VPS on the plan. If it happens to you, appeal from claude.ai while signed in to that account, and please tell the developer through [Issues](https://git.tisaos.com/tisa-os/issues/new). TISA BOT never reads your login token: it runs the real `claude` binary, but that does not make round-the-clock background use legitimate. To be safe, set Claude Code to run on an **API key** on the Models page, or point the **background-work model** at another provider. The same caution applies to the xAI plan. See `server/claude_auth.py`.
 
 ---
 
@@ -245,7 +247,16 @@ flowchart LR
 > [!IMPORTANT]
 > TISA BOT runs an AI brain with **full rights** on the machine. When it runs publicly (Docker, VPS, Hostinger), TISA BOT **forces login by itself**: opening the app shows a create-account or sign-in screen, and nobody can drive it without a password.
 
-> 💻 **On your own Windows or Mac computer?** Download the installer and open it like any app: [TISAOS-Setup.exe](https://github.com/blogminhquy/tisa-os/releases/download/desktop/TISAOS-Setup.exe) (Windows 10/11) or [TISAOS-macOS.dmg](https://github.com/blogminhquy/tisa-os/releases/download/desktop/TISAOS-macOS.dmg) (macOS 11+). It checks what is missing (Git, Python, Node, AI brains), installs it, and leaves a TISA BOT icon to click. Steps: [QUICKSTART.en.md](QUICKSTART.en.md).
+> 💻 **On your own Windows or Mac computer?** TISA BOT installs like any app: it checks what is missing (Git, Python, Node, AI brains), installs it, and leaves a TISA BOT icon to click.
+>
+> - **Windows 10/11:** download [TISAOS-Setup.exe](https://git.tisaos.com/dl/desktop/TISAOS-Setup.exe) and open it.
+> - **macOS 11+:** open **Terminal** (Launchpad, type Terminal), paste this line and press Enter. Installed this way, macOS shows no warning:
+>   ```
+>   curl -fsSL https://git.tisaos.com/tisa-os/raw/packaging/macos/get-tisa.sh | bash
+>   ```
+>   Prefer a file? [TISAOS-macOS.zip](https://git.tisaos.com/dl/desktop/TISAOS-macOS.zip) installs the same app. It is not signed with an Apple Developer ID yet, so macOS blocks the first open until you allow it under **System Settings → Privacy & Security → Open Anyway**.
+>
+> Steps: [QUICKSTART.en.md](QUICKSTART.en.md).
 
 <details open>
 <summary><b>Option 1: Hostinger Docker Manager (domain + HTTPS, one click)</b></summary>
@@ -283,7 +294,7 @@ Details and troubleshooting: [DEPLOY.en.md](DEPLOY.en.md).
 ```bash
 # Docker required (don't have it?  curl -fsSL https://get.docker.com | sh)
 mkdir tisa && cd tisa
-curl -fsSLO https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.yml
+curl -fsSLO https://git.tisaos.com/tisa-os/raw/docker-compose.yml
 
 docker compose run --rm tisa claude auth login --claudeai   # sign in to Claude once (optional)
 docker compose up -d                                          # pull the image and run
@@ -299,7 +310,7 @@ Remote access without a domain: `docker compose --profile tunnel up -d`, then `d
 <summary><b>Option 3: Linux or macOS, no Docker</b></summary>
 
 ```bash
-git clone https://github.com/blogminhquy/tisa-os.git tisa && cd tisa
+git clone https://git.tisaos.com/tisa-os.git tisa && cd tisa
 chmod +x install.sh && ./install.sh
 ```
 
@@ -313,7 +324,7 @@ The script installs Python, Node and the CLI brains, creates a venv, registers a
 <summary><b>Option 4: Windows (personal machine)</b></summary>
 
 ```powershell
-git clone https://github.com/blogminhquy/tisa-os.git tisa; cd tisa
+git clone https://git.tisaos.com/tisa-os.git tisa; cd tisa
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
@@ -477,7 +488,7 @@ Bug reports, ideas, translations and pull requests are all welcome, in English o
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the pieces fit together, and a map of the server modules |
 | [docs/dev/GLOSSARY.md](docs/dev/GLOSSARY.md) | The code base was written in Vietnamese: this decodes names like `nhac_hen` (reminder) |
 | [docs/dev/adding-a-language.md](docs/dev/adding-a-language.md) | Translating TISA BOT into your language, step by step |
-| [Issue templates](https://github.com/blogminhquy/tisa-os/issues/new/choose) | Bug report, feature request, translation offer |
+| [Issue templates](https://git.tisaos.com/tisa-os/issues/new) | Bug report, feature request, translation offer |
 
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems privately as described in [SECURITY.md](SECURITY.md).
 
@@ -511,6 +522,7 @@ Can't donate? Using TISA BOT, sending feedback or opening a pull request counts 
 
 <div align="center">
 <br>
+<a href="https://nguyenminhquy.com"><img src="docs/assets/author.webp" width="96" height="96" alt="Minh Quý"></a><br>
 <b><a href="https://tisaos.com">tisaos.com</a></b><br>
-Made with ☕ in Vietnam by <b><a href="https://minhquy.vn">Minh Quý</a></b>
+Made with ☕ in Vietnam by <b><a href="https://nguyenminhquy.com">Minh Quý</a></b>
 </div>

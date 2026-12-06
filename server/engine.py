@@ -1015,7 +1015,7 @@ def anthropic_headers(api_key: str, compat: bool = False) -> dict:
 # người dùng và chỉ hiện ra như một lỗi chung chung. `opus-5` và `sonnet-5` đã sót đúng như
 # vậy: khớp theo chuỗi con nên "claude-opus-5" không dính mục "opus-4-8" nào cả.
 _ADAPTIVE_THINKING = ("opus-5", "opus-4-8", "opus-4-7", "opus-4-6", "opus-4-5",
-                      "sonnet-5", "sonnet-4-6", "fable-5", "mythos-5")
+                      "sonnet-5", "sonnet-4-6", "fable-5", "mythos-5", "haiku-5")
 
 
 # Thang độ sâu suy nghĩ của TISA BOT, sáu nấc.
@@ -1041,7 +1041,7 @@ def api_effort(reasoning):
 
 # Model Anthropic nhận mức effort "xhigh" (mức này ra mắt cùng Opus 4.7; 4.6 trở về trước
 # không có). Gửi "xhigh" cho model không hiểu là 400, nên chia làm hai nhóm.
-_EFFORT_CO_XHIGH = ("opus-5", "opus-4-8", "opus-4-7", "sonnet-5", "fable-5", "mythos-5")
+_EFFORT_CO_XHIGH = ("opus-5", "opus-4-8", "opus-4-7", "sonnet-5", "fable-5", "mythos-5", "haiku-5")
 # Nhóm có "max" nhưng KHÔNG có "xhigh".
 _EFFORT_CO_MAX = ("opus-4-6", "sonnet-4-6")
 
@@ -1078,6 +1078,79 @@ def _anthropic_reasoning(model, reasoning):
     budget = {"low": 2000, "medium": 6000, "high": 12000,
               "xhigh": 20000, "ultra": 32000}.get(reasoning, 6000)
     return {"thinking": {"type": "enabled", "budget_tokens": budget}, "max_tokens": budget + 8000}
+
+
+# Preserved thinking (Claude Opus 5.5, Sonnet 5.5, Fable 5.1 and later, Mythos): a thinking block's signature is bound
+# to everything before it (system, tools, earlier messages). The tool loop trims old tool results in place once they
+# outgrow the budget (`_gon_ket_qua_cu`, `RepeatResults.after_trim`); that edit invalidates every later thinking block,
+# and the API answered the next round with 400 "The block is bound to a different conversation", so tools stopped
+# working a few rounds into a turn (reports of 2026-12-02). Two rails:
+#   - on Anthropic's own API with adaptive thinking, the request asks the API to drop such blocks instead of failing
+#     (beta `thinking-binding-controls-2026-08-01`, `block_binding.prefix_mismatch_behavior: "drop_block"`);
+#   - anywhere else (a gateway, an older model), a 400 about a bound or invalid thinking signature strips every thinking
+#     block from the history and sends the round again once, the API's documented recovery without the beta.
+THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01"
+# Models that think even when the request has no `thinking` field: leaving it out runs adaptive thinking.
+_THINKING_ALWAYS_ON = ("opus-5", "sonnet-5", "fable-5", "mythos-5", "haiku-5")
+# Providers whose endpoint refused `block_binding` or its beta in this process: later requests leave both out.
+_THINKING_BINDING_OFF: set = set()
+
+
+def _binding_refused(status, text) -> bool:
+    """A 400 about the drop_block request itself (an endpoint or account without the beta), not about the history."""
+    low = (text or "").lower()
+    return status == 400 and ("block_binding" in low or THINKING_BINDING_BETA in low) \
+        and "bound to a different conversation" not in low
+
+
+def _anthropic_thinking_binding(payload: dict, model, compat: bool) -> str:
+    """Ask the API to drop thinking blocks bound to an older history instead of failing the request.
+
+    Changes `payload["thinking"]` in place and returns the `anthropic-beta` value the request needs, or "" when the
+    request is left as it was: a gateway (it may not know the beta), extended thinking with `budget_tokens` (no model
+    takes `block_binding` with it), or a model that does not think unless asked and was not asked.
+    """
+    if compat:
+        return ""
+    thinking = payload.get("thinking")
+    if thinking is None and any(k in (model or "").lower() for k in _THINKING_ALWAYS_ON):
+        thinking = {"type": "adaptive"}   # what these models do anyway when the field is left out
+    if not isinstance(thinking, dict) or thinking.get("type") != "adaptive":
+        return ""
+    payload["thinking"] = {**thinking, "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
+    return THINKING_BINDING_BETA
+
+
+def _with_beta(headers: dict, beta: str) -> dict:
+    """`headers` plus one more `anthropic-beta` value, kept next to any already there (Fast mode)."""
+    if not beta:
+        return headers
+    current = headers.get("anthropic-beta")
+    return {**headers, "anthropic-beta": f"{current},{beta}" if current else beta}
+
+
+def _thinking_bound_elsewhere(status, text) -> bool:
+    """A 400 about a replayed thinking block: bound to a different conversation, or a signature that does not check."""
+    low = (text or "").lower()
+    return status == 400 and "thinking" in low and (
+        "bound to a different conversation" in low or "invalid `signature`" in low or "invalid signature" in low)
+
+
+def _strip_thinking(conv) -> int:
+    """Remove every thinking and redacted_thinking block from the assistant turns; text and tool_use blocks stay.
+
+    Returns how many were removed. A turn made only of thinking keeps its blocks: an empty assistant turn is a 400 too.
+    """
+    removed = 0
+    for m in conv:
+        content = m.get("content") if m.get("role") == "assistant" else None
+        if not isinstance(content, list):
+            continue
+        kept = [b for b in content if not (isinstance(b, dict) and b.get("type") in ("thinking", "redacted_thinking"))]
+        if kept and len(kept) != len(content):
+            removed += len(content) - len(kept)
+            m["content"] = kept
+    return removed
 
 
 def _openai_is_reasoning(model):
@@ -1338,6 +1411,35 @@ async def openai_compat_chat_with_mcp(api_key, model, messages, reasoning, mcp_t
     yield {"type": "meta", "model": model}
     async for ev in _cc_tool_loop(url, headers, model, messages,
                                   mcp_tools, mcp_route, {}, "OpenAI Compatible"):
+        yield ev
+
+
+def muse_chat_url() -> str:
+    """Chat address of the 'muse' provider: {gateway}/v1/chat/completions (muse.base: Models page, env, default)."""
+    import config as cfgmod
+    import muse
+    return muse.chat_url(cfgmod.read_settings().get("model", {}) or {})
+
+
+async def muse_stream(api_key, model, messages, reasoning="off"):
+    """Muse through Muse Gateway, no tools (owner 26/11/2026). The gateway has no reasoning setting, and it needs the
+    last message from the user (muse.gateway_messages folds trailing notes into one). The requested model is sent as
+    is, the gateway's default only when none was given (#1945)."""
+    import muse
+    async for ev in _openai_compat_stream(muse_chat_url(), "Muse", api_key or "none", muse.model_name(model),
+                                          muse.gateway_messages(messages), "off", False):
+        yield ev
+
+
+async def muse_chat_with_mcp(api_key, model, messages, reasoning, mcp_tools, mcp_route):
+    """Muse + the MCP tool loop. Muse cannot call tools natively, so every round goes through
+    `muse.ToolTextTransport` (tools written into the prompt, calls read back from the reply)."""
+    import muse
+    headers = {"Authorization": f"Bearer {api_key or 'none'}", "Content-Type": "application/json"}
+    use = muse.model_name(model)   # the agent's model, not always the default (#1945)
+    yield {"type": "meta", "model": use}
+    async for ev in _cc_tool_loop(muse_chat_url(), headers, use, messages, mcp_tools, mcp_route, {}, "Muse",
+                                  transport=muse.ToolTextTransport()):
         yield ev
 
 
@@ -1931,7 +2033,9 @@ def _note_question(messages) -> None:
             c = " ".join(str(b.get("text") or "") for b in c
                          if isinstance(b, dict) and b.get("type") in ("text", "input_text"))
         if isinstance(c, str) and c.strip():
-            section_select.QUESTION.set(c[-2000:])
+            # The turn's skill suggestions may open the message (skill_finder, 2026-11-27): the request is the rest.
+            import skill_finder
+            section_select.QUESTION.set(skill_finder.strip_suggestions(c)[-2000:])
         return
 
 
@@ -2371,7 +2475,7 @@ def _gon_ket_qua_cu(hoi_thoai, ngan_sach: int | None = None) -> int:
 
 
 async def _cc_tool_loop(url, headers, model, messages, mcp_tools, mcp_route, reasoning_extra, label,
-                        cache_system=False, thinking_fallback=None):
+                        cache_system=False, thinking_fallback=None, transport=None):
     """Vòng Chat Completions + tool (OpenAI/OpenRouter). Non-stream từng vòng; yield tool_call + text cuối.
     cache_system=True (OpenRouter + model Claude): đánh cache_control lên system - OpenAI/Gemini
     tự cache nên không cần.
@@ -2383,7 +2487,12 @@ async def _cc_tool_loop(url, headers, model, messages, mcp_tools, mcp_route, rea
       - a turn that must force a tool runs with thinking off from the start, because a forced
         tool_choice is also a 400 in thinking mode;
       - a 400 about thinking itself (TISA BOT history never stored `reasoning_content` for older
-        turns) drops to thinking off for the rest of the turn instead of failing it."""
+        turns) drops to thinking off for the rest of the turn instead of failing it.
+
+    transport (Muse, 26/11/2026): an httpx transport every round is sent through instead of the network. Muse Gateway
+    has no `tools` field, so `muse.ToolTextTransport` writes the tools into the prompt and reads the calls back out of
+    the reply; this loop sees an ordinary OpenAI endpoint. Such a round is never streamed (the calls are only known
+    once the whole reply is in)."""
     import mcp_client
     tools = _mcp_to_openai_tools(mcp_tools)
     msgs = _or_mark_system(messages) if cache_system else list(messages)
@@ -2474,7 +2583,7 @@ async def _cc_tool_loop(url, headers, model, messages, mcp_tools, mcp_route, rea
             )
         payload.update(reasoning_extra or {})
         async def _gui(payload=payload):
-            async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=15)) as client:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=15), transport=transport) as client:
                 r = await _observed_post(lambda: client.post(url, headers=headers, json=payload))
                 # Một số endpoint OpenAI-compatible chỉ nhận "required", không nhận named choice.
                 if (r.status_code in (400, 422) and requirement_pending
@@ -2484,7 +2593,7 @@ async def _cc_tool_loop(url, headers, model, messages, mcp_tools, mcp_route, rea
             return r
         # 0.438.5: vòng stream nhả chữ xem trước. Vòng đang ÉP gọi tool thì không: chữ ở vòng đó là
         # câu trả lời có thể bị loại (model lờ tool bắt buộc), không được hiện ra.
-        stream_vong = stream_vong_bat(label) and not requirement_pending
+        stream_vong = stream_vong_bat(label) and not requirement_pending and transport is None
         vong_hien = ""
         try:
             if stream_vong:
@@ -2675,7 +2784,9 @@ CAT_KET_QUA_CODING = 60_000
 CAT_RONG = frozenset({"tisa_read_file", "tisa_terminal", "tisa_process", "tisa_search_files",
                       "tisa_edit_file", "tisa_web_fetch", "tisa_web_search", "tisa_run_command",
                       # pages its own answer by whole records and honours `max_chars` (tool_result_tools)
-                      "tisa_query"})
+                      "tisa_query",
+                      # cuts its own answer to `max_chars` and says what it left out (wiki_recall)
+                      "tisa_wiki"})
 # Còn ngần này vòng thì nhắc model chốt việc, để lượt kết thúc bằng một bản tóm tắt chứ không bị
 # cắt ngang giữa chừng.
 NHAC_KHI_CON = 10
@@ -3167,11 +3278,14 @@ async def anthropic_chat_with_mcp(api_key, model, messages, reasoning, mcp_tools
             payload.update(fast_b)
             if sys_txt:
                 payload["system"] = [{"type": "text", "text": sys_txt, "cache_control": {"type": "ephemeral"}}]
+            hdr = {**headers, **fast_h}
+            if lprov not in _THINKING_BINDING_OFF:
+                hdr = _with_beta(hdr, _anthropic_thinking_binding(payload, model, compat))
             vong_hien = ""
             try:
                 if stream_vong_bat(lprov):
                     r = None
-                    async for _it in _vong_stream(client, url, {**headers, **fast_h}, payload, "anthropic"):
+                    async for _it in _vong_stream(client, url, hdr, payload, "anthropic"):
                         if _it["type"] != "delta":
                             r = _it["r"]
                             continue
@@ -3187,7 +3301,7 @@ async def anthropic_chat_with_mcp(api_key, model, messages, reasoning, mcp_tools
                         continue
                 else:
                     r = await _gui_vong(lambda: _observed_post(
-                        lambda: client.post(url, headers={**headers, **fast_h}, json=payload)),
+                        lambda: client.post(url, headers=hdr, json=payload)),
                                         label)
             except Exception as e:
                 yield ev_loi_exc(_c(f"{label} lỗi", f"{label} error"), e)
@@ -3198,6 +3312,14 @@ async def anthropic_chat_with_mcp(api_key, model, messages, reasoning, mcp_tools
                 continue
             if r.status_code == 200 and fast_b:
                 fast_mode.remember("anthropic-api", "on")
+            if lprov not in _THINKING_BINDING_OFF and _binding_refused(r.status_code, r.text) \
+                    and "block_binding" in json.dumps(payload.get("thinking") or {}):
+                _THINKING_BINDING_OFF.add(lprov)   # this endpoint does not take drop_block: send the round without it
+                print(f"[thinking] {label} refused block_binding, continuing without it: {(r.text or '')[:160]}",
+                      file=sys.stderr)
+                continue
+            if _thinking_bound_elsewhere(r.status_code, r.text) and _strip_thinking(conv):
+                continue   # a thinking block no longer matches the history before it: drop them all, send the round again
             if r.status_code == 400 and extras and "thinking" in (r.text or "").lower():
                 extras = {}   # thinking không tương thích payload/tool này → bỏ thinking, thử lại
                 continue

@@ -14,7 +14,7 @@ No analytics, no crash reports, no advertising identifiers, no tracking of any k
 
 To tell you that an update exists, TISA BOT reads public files over HTTPS. These requests carry no information about you or your data. As with any download, the server sees your IP address.
 
-- **GitHub** (`raw.githubusercontent.com`, `github.com`): the current version number, the changelog, community announcements and the catalog of the add-on store.
+- **TISA BOT's code address** (`git.tisaos.com`, which passes the request to GitHub, GitLab or Cloudflare R2, whichever answers): the current version number, the changelog, community announcements, the catalog of the add-on store and, when you press **Update**, the new release.
 - **PyPI** (`pypi.org`): the latest version number of the Claude Agent SDK.
 
 TISA BOT itself is updated only when you press **Update**. The AI command-line tools are different: once a day TISA BOT runs the vendor's own update command for Claude Code and Antigravity CLI, and takes a newer Claude Agent SDK from PyPI, so that new models and security fixes arrive. The Claude part has a switch on the Models page (or `TISA_CLAUDE_AUTO_UPDATE=0`); `TISA_AGY_AUTO_UPDATE=0` turns the Antigravity part off.
@@ -28,6 +28,7 @@ TISA BOT is a tool for talking to AI models and to the services you connect. Whe
 - **Web search and web pages** the AI opens at your request are fetched from the sites concerned.
 - **Voice** features send audio or text to the speech service you selected.
 - **GitHub backup**, when you turn it on, pushes your brain to the private repository you name.
+- **GitHub sign-in**, when you connect it, uses the TISA BOT GitHub App. The app can act only on the repositories you install it on. There it has read and write access to nearly every repository permission: code, pull requests, issues, Actions and workflows, checks, secrets, webhooks, deployments, Pages, packages and more. It has no Administration access, so it cannot delete a repository or change its settings, and it asks for nothing on your account or organization. The access token stays on your TISA BOT; it is not sent to the TISA BOT project. You can narrow the repositories or remove the app at any time on GitHub under Settings, Applications.
 
 Nothing in this list happens until you configure it.
 
@@ -41,4 +42,4 @@ If you run TISA BOT as a chatbot for your own customers (Telegram, Zalo, Messeng
 
 ## Questions
 
-Open an issue at <https://github.com/blogminhquy/tisa-os/issues>. For a security problem, follow [SECURITY.md](SECURITY.md).
+Open an issue at <https://git.tisaos.com/tisa-os/issues>. For a security problem, follow [SECURITY.md](SECURITY.md).

@@ -15,12 +15,12 @@ O TISA BOT transforma **Claude, ChatGPT, Gemini, Grok** e os modelos que você e
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](../../../LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/blogminhquy/tisa-os?color=f97316)](https://github.com/blogminhquy/tisa-os/commits/main)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)](../../../requirements.txt)
-[![Docker](https://img.shields.io/badge/docker-ghcr.io-2496ed?logo=docker&logoColor=white)](https://github.com/blogminhquy/tisa-os/pkgs/container/tisa-os)
+[![Docker](https://img.shields.io/badge/docker-git.tisaos.com-2496ed?logo=docker&logoColor=white)](https://git.tisaos.com/)
 [![MCP](https://img.shields.io/badge/tools-Model%20Context%20Protocol-8b5cf6)](https://modelcontextprotocol.io)
 
 <!-- flags:start -->
 <p align="center">
-<b>🌐 Disponível em 12 idiomas</b><br><br>
+<b>🌐 Disponível em 13 idiomas</b><br><br>
 <a href="../../../README.md"><img src="../../assets/flags/gb.svg" width="30" alt="English" title="English"></a>
 <a href="../vi/README.md"><img src="../../assets/flags/vn.svg" width="30" alt="Tiếng Việt" title="Tiếng Việt"></a>
 <a href="../zh/README.md"><img src="../../assets/flags/cn.svg" width="30" alt="简体中文" title="简体中文"></a>
@@ -33,10 +33,11 @@ O TISA BOT transforma **Claude, ChatGPT, Gemini, Grok** e os modelos que você e
 <a href="../de/README.md"><img src="../../assets/flags/de.svg" width="30" alt="Deutsch" title="Deutsch"></a>
 <a href="../fr/README.md"><img src="../../assets/flags/fr.svg" width="30" alt="Français" title="Français"></a>
 <a href="../id/README.md"><img src="../../assets/flags/id.svg" width="30" alt="Bahasa Indonesia" title="Bahasa Indonesia"></a>
+<a href="../tr/README.md"><img src="../../assets/flags/tr.svg" width="30" alt="Türkçe" title="Türkçe"></a>
 </p>
 <!-- flags:end -->
 
-[🇬🇧 English](../../../README.md) · [🇻🇳 Tiếng Việt](../vi/README.md) · [🇨🇳 简体中文](../zh/README.md) · [🇪🇸 Español](../es/README.md) · [🇯🇵 日本語](../ja/README.md) · [🇮🇳 हिन्दी](../hi/README.md) · 🇧🇷 **Português** · [🇰🇷 한국어](../ko/README.md) · [🇷🇺 Русский](../ru/README.md) · [🇩🇪 Deutsch](../de/README.md) · [🇫🇷 Français](../fr/README.md) · [🇮🇩 Bahasa Indonesia](../id/README.md) · [🌍 Ajude a traduzir](../../../CONTRIBUTING.md#translations)
+[🇬🇧 English](../../../README.md) · [🇻🇳 Tiếng Việt](../vi/README.md) · [🇨🇳 简体中文](../zh/README.md) · [🇪🇸 Español](../es/README.md) · [🇯🇵 日本語](../ja/README.md) · [🇮🇳 हिन्दी](../hi/README.md) · 🇧🇷 **Português** · [🇰🇷 한국어](../ko/README.md) · [🇷🇺 Русский](../ru/README.md) · [🇩🇪 Deutsch](../de/README.md) · [🇫🇷 Français](../fr/README.md) · [🇮🇩 Bahasa Indonesia](../id/README.md) · [🇹🇷 Türkçe](../tr/README.md) · [🌍 Ajude a traduzir](../../../CONTRIBUTING.md#translations)
 
 [Início rápido](#-início-rápido) · [Por que o TISA BOT](#-por-que-o-tisa) · [Cérebros](#-12-cérebros-um-só-kit-de-ferramentas) · [Recursos](#-recursos) · [Instalação](#-instalação) · [Documentação](../../../docs/en/README.md) · [Apoio](#-apoie-o-tisa-os)
 
@@ -56,9 +57,9 @@ O TISA BOT transforma **Claude, ChatGPT, Gemini, Grok** e os modelos que você e
 
 | Máquina | Um comando instala tudo |
 |---|---|
-| **Linux / macOS** | `git clone https://github.com/blogminhquy/tisa-os.git tisa && cd tisa && chmod +x install.sh && ./install.sh` |
-| **Windows** | `git clone https://github.com/blogminhquy/tisa-os.git tisa; cd tisa; powershell -ExecutionPolicy Bypass -File install.ps1` |
-| **Docker** | `curl -fsSLO https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.yml && docker compose up -d` |
+| **Linux / macOS** | `git clone https://git.tisaos.com/tisa-os.git tisa && cd tisa && chmod +x install.sh && ./install.sh` |
+| **Windows** | `git clone https://git.tisaos.com/tisa-os.git tisa; cd tisa; powershell -ExecutionPolicy Bypass -File install.ps1` |
+| **Docker** | `curl -fsSLO https://git.tisaos.com/tisa-os/raw/docker-compose.yml && docker compose up -d` |
 
 Depois abra **http://localhost:7777**. O instalador configura o Python, os quatro cérebros CLI por assinatura (`claude`, `codex`, `agy`, `grok`) e um `.env`, e então inicia o servidor. Você faz login em cada cérebro **na página Models (Modelos) do dashboard**, sem precisar digitar mais nenhum comando.
 
@@ -151,7 +152,7 @@ Escolha o cérebro na página **Models** e troque quando quiser. Hoje o TISA BOT
 Todo cérebro pode chamar os seus servidores MCP conectados, ler e escrever no Brain, executar skills, colocar trabalho no Kanban e criar agents, workflows, loops e lembretes. Os motores CLI, além disso, rodam **comandos de shell**, **buscam e pesquisam na web** e **disparam subagentes em paralelo**.
 
 > [!WARNING]
-> **Uma observação antes de deixar uma assinatura rodar trabalho em segundo plano.** A Anthropic limita o Claude Pro/Max ao **uso pessoal comum** do Claude Code. Execução contínua em segundo plano (loops, lembretes, jobs do Kanban, chatbots), rodar em uma VPS ou várias pessoas compartilhando uma mesma conta ficam fora desse escopo, então existe o risco de a conta **ser bloqueada**, embora o TISA BOT ainda não tenha nenhum caso registrado. Se acontecer com você, avise o desenvolvedor pelas [Issues](https://github.com/blogminhquy/tisa-os/issues/new/choose). O TISA BOT nunca lê o seu token de login: ele roda o binário real do `claude`, mas isso não torna legítimo o uso em segundo plano 24 horas por dia. Por segurança, configure o Claude Code para rodar com uma **API key** na página Models, ou aponte o **modelo de trabalho em segundo plano** para outro provedor. A mesma cautela vale para o plano da xAI. Veja `server/claude_auth.py`.
+> **Uma observação antes de deixar uma assinatura rodar trabalho em segundo plano.** A Anthropic limita o Claude Pro/Max ao **uso pessoal comum** do Claude Code. Execução contínua em segundo plano (loops, lembretes, jobs do Kanban, chatbots), rodar em uma VPS ou várias pessoas compartilhando uma mesma conta ficam fora desse escopo, então existe o risco de a conta **ser bloqueada**, embora o TISA BOT ainda não tenha nenhum caso registrado. Se acontecer com você, avise o desenvolvedor pelas [Issues](https://git.tisaos.com/tisa-os/issues/new). O TISA BOT nunca lê o seu token de login: ele roda o binário real do `claude`, mas isso não torna legítimo o uso em segundo plano 24 horas por dia. Por segurança, configure o Claude Code para rodar com uma **API key** na página Models, ou aponte o **modelo de trabalho em segundo plano** para outro provedor. A mesma cautela vale para o plano da xAI. Veja `server/claude_auth.py`.
 
 ---
 
@@ -282,7 +283,7 @@ Detalhes e solução de problemas: [DEPLOY.en.md](../../../DEPLOY.en.md).
 ```bash
 # Docker required (don't have it?  curl -fsSL https://get.docker.com | sh)
 mkdir tisa && cd tisa
-curl -fsSLO https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.yml
+curl -fsSLO https://git.tisaos.com/tisa-os/raw/docker-compose.yml
 
 docker compose run --rm tisa claude auth login --claudeai   # sign in to Claude once (optional)
 docker compose up -d                                          # pull the image and run
@@ -298,7 +299,7 @@ Acesso remoto sem domínio: `docker compose --profile tunnel up -d`, e então `d
 <summary><b>Opção 3: Linux ou macOS, sem Docker</b></summary>
 
 ```bash
-git clone https://github.com/blogminhquy/tisa-os.git tisa && cd tisa
+git clone https://git.tisaos.com/tisa-os.git tisa && cd tisa
 chmod +x install.sh && ./install.sh
 ```
 
@@ -312,7 +313,7 @@ O script instala Python, Node e os cérebros CLI, cria um venv, registra um serv
 <summary><b>Opção 4: Windows (máquina pessoal)</b></summary>
 
 ```powershell
-git clone https://github.com/blogminhquy/tisa-os.git tisa; cd tisa
+git clone https://git.tisaos.com/tisa-os.git tisa; cd tisa
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
@@ -475,7 +476,7 @@ Relatos de bugs, ideias, traduções e pull requests são todos bem-vindos, em i
 | [ARCHITECTURE.md](../../../ARCHITECTURE.md) | Como as peças se encaixam, e um mapa dos módulos do servidor |
 | [docs/dev/GLOSSARY.md](../../../docs/dev/GLOSSARY.md) | O código foi escrito em vietnamita: este glossário decifra nomes como `nhac_hen` (lembrete) |
 | [docs/dev/adding-a-language.md](../../../docs/dev/adding-a-language.md) | Como traduzir o TISA BOT para o seu idioma, passo a passo |
-| [Templates de issue](https://github.com/blogminhquy/tisa-os/issues/new/choose) | Relato de bug, pedido de recurso, oferta de tradução |
+| [Templates de issue](https://git.tisaos.com/tisa-os/issues/new) | Relato de bug, pedido de recurso, oferta de tradução |
 
 Siga o [Código de Conduta](../../../CODE_OF_CONDUCT.md) e reporte problemas de segurança de forma privada, como descrito no [SECURITY.md](../../../SECURITY.md).
 
@@ -509,6 +510,7 @@ Não pode doar? Usar o TISA BOT, mandar feedback ou abrir um pull request també
 
 <div align="center">
 <br>
+<a href="https://nguyenminhquy.com"><img src="../../assets/author.webp" width="96" height="96" alt="Minh Quý"></a><br>
 <b><a href="https://tisaos.com">tisaos.com</a></b><br>
-Feito com ☕ no Vietnã por <b><a href="https://minhquy.vn">Minh Quý</a></b>
+Feito com ☕ no Vietnã por <b><a href="https://nguyenminhquy.com">Minh Quý</a></b>
 </div>

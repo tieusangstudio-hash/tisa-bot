@@ -10,7 +10,7 @@
 #
 # CÀI (làm một lần cho cả VPS):
 #   docker network create tisa-web
-#   curl -fsSLO https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.proxy.yml
+#   curl -fsSLO https://git.tisaos.com/tisa-os/raw/docker-compose.proxy.yml
 #   docker compose -f docker-compose.proxy.yml -p tisa-proxy up -d
 #
 # SAU ĐÓ mỗi bản TISA BOT chạy ở THƯ MỤC RIÊNG với .env riêng (xem docker-compose.multi.yml):

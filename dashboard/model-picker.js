@@ -29,13 +29,21 @@
     return { supported: false, note: "fast.none" };
   }
   // FAST_NOTE_END
-  let state = { providers: [], main: { provider: "", model: "" }, reasoning: "off", fast: false, defaults: {} };
+  let state = { providers: [], main: { provider: "", model: "" }, reasoning: "high", fast: false, defaults: {} };
   let agentEff = null;   // { slug, level } while the chat in front is an assistant's (0.193.0)
   let sessionPin = null;   // {provider, model} phiên đang mở đã ghim; null = theo mặc định chung
   let pinBroken = false;   // phiên có ghim nhưng ghim HỎNG (provider mất key) - server đang chạy mặc định chung
   let pinLimited = 0;      // 0.285.0: the pinned plan is out of quota until this epoch; the chat runs on the main model
   let pinSid = null;       // phiên mà sessionPin đang nói về (chống vẽ nhầm khi đổi phiên nhanh)
+  // An assistant's chat (owner, 26/11/2026: "mỗi agent có ghim riêng khi chat"): where its model comes from. "window" =
+  // picked in this window, "agent_chat" = the assistant's chat pin (the last model picked in any chat with it),
+  // "agent" = the model in the assistant's settings, "" = the main model. Background work only ever uses "agent".
+  let pinSource = "";
   let pendingPin = null;   // model chọn khi CHƯA có phiên (chat trống) - áp ngay khi mint id
+  // Effort of the open chat window (owner, 25/11/2026: windows never change each other). null = it follows its setting
+  // (the assistant's own level in an assistant's chat, the card's effort otherwise).
+  let sessionEff = null;
+  let pendingEff = null;   // effort chosen before the chat has an id, applied when it gets one
   // Owner, 05/11/2026: where the chat in front REALLY runs (server `_route_view`): {provider, model, name, fallback,
   // reason, until, limited:{provider: epoch}, selected_*}. From /sessions/{id}/meta or /chat/route, then from the
   // "route" frame each turn sends. null = unknown, the chip shows the chosen model as before.
@@ -72,7 +80,7 @@
   const curSid = () => { try { return (window.TISASessions && window.TISASessions.current()) || null; } catch (e) { return null; } };
   const curBrain = () => { try { return (window.TISASessions && window.TISASessions.brain()) || ""; } catch (e) { return ""; } };
   // Model ĐANG HIỆU LỰC cho khung chat trước mặt: ghim của phiên thắng mặc định chung.
-  const effective = () => sessionPin || state.main;
+  const effective = () => sessionPin || pendingPin || state.main;
   // What the composer SHOWS (owner, 05/11/2026: "khung chat bị chuyển thì phải chuyển luôn model ở khung đang chat"): the
   // fallback card really answering, else the chosen model. Chip, picker tick, effort lock, Fast bolt, plan ring and
   // `/model` all follow it. The choice itself (`effective`) is kept, so the chat goes back to it once its quota returns.
@@ -80,7 +88,9 @@
   // The Effort the chip shows and the slider sets (owner, 05/11/2026: "Effort cũng theo model dự phòng luôn"): an
   // assistant's own level in its chat, the fallback card's own level while one answers, else the chosen card's.
   const onFallback = () => !!(route && route.fallback && route.reasoning);
-  const shownEffort = () => (agentEff ? agentEff.level : onFallback() ? route.reasoning : state.reasoning);
+  // 25/11/2026: a fallback card always shows its own setting; otherwise this window's effort, then its default.
+  const shownEffort = () => (onFallback() ? route.reasoning : sessionEff || pendingEff
+    || (agentEff ? agentEff.level : state.reasoning));
 
   async function saveModel(patch) {
     const fd = new FormData();
@@ -89,12 +99,11 @@
     try { await fetch("/settings", { method: "POST", body: fd }); } catch (e) {}
   }
 
-  async function saveAgentEffort(slug, level) {
+  async function pinEffort(sid, level) {
     const fd = new FormData();
-    fd.append("level", level);
-    fd.append("brain", curBrain() || "brain");
-    try { await fetch(`/agents/${encodeURIComponent(slug)}/reasoning`, { method: "POST", body: fd }); } catch (e) {}
-    try { window.dispatchEvent(new CustomEvent("tisa:agent-reasoning", { detail: { slug: slug, level: level } })); } catch (e) {}
+    fd.append("level", level || "");
+    fd.append("brain", curBrain());
+    try { await fetch(`/sessions/${encodeURIComponent(sid)}/reasoning`, { method: "POST", body: fd }); } catch (e) {}
   }
 
   async function pinToSession(sid, prov, model) {
@@ -119,7 +128,7 @@
       const m = s.model || {};
       state.providers = m.providers || [];
       state.main = m.main || { provider: "anthropic-cli", model: "" };
-      state.reasoning = m.reasoning || "off";
+      state.reasoning = m.reasoning || "high";
       state.fast = m.fast === true;
       state.defaults = (m.routing || {}).defaults || {};
     } catch (e) {}
@@ -131,11 +140,11 @@
     const sid = curSid();
     pinSid = sid;
     if (!sid) {
-      sessionPin = null; pinBroken = false; pinLimited = 0; pendingPin = null; agentEff = null;
+      sessionPin = null; pinBroken = false; pinLimited = 0; agentEff = null; pinSource = ""; sessionEff = null;
       await refreshRoute();
       return;
     }
-    pendingPin = null;
+    pendingPin = null; pendingEff = null;
     try {
       const r = await fetch(`/sessions/${encodeURIComponent(sid)}/meta`);
       const d = r.ok ? await r.json() : null;
@@ -146,10 +155,14 @@
       pinBroken = !!(d && d.pinned_provider && d.pin_ok === false);
       pinLimited = (d && d.pin_limited_until) || 0;
       // 0.193.0: in an assistant's chat the effort chip shows and sets that assistant's own level (default medium).
-      agentEff = d && d.agent_slug ? { slug: d.agent_slug, level: d.agent_reasoning || "medium" } : null;
+      // 27/11/2026: `pinned` = the level comes from the assistant's chat pin (the last level picked in a chat with it).
+      agentEff = d && d.agent_slug ? { slug: d.agent_slug, level: d.agent_reasoning || "medium",
+                                       pinned: !!d.agent_reasoning_pinned } : null;
+      pinSource = (d && d.pin_source) || "";
+      sessionEff = (d && d.pinned_reasoning) || null;
       sessionPin = (d && d.pinned_provider && !pinBroken)
         ? { provider: d.pinned_provider, model: d.pinned_model || "" } : null;
-    } catch (e) { if (pinSid === sid) { sessionPin = null; pinBroken = false; pinLimited = 0; agentEff = null; setRoute(null); } }
+    } catch (e) { if (pinSid === sid) { sessionPin = null; pinBroken = false; pinLimited = 0; agentEff = null; pinSource = ""; sessionEff = null; setRoute(null); } }
   }
 
   // FALLBACK_BEGIN
@@ -237,7 +250,9 @@
       mt.textContent = fb ? chipLabel({ provider: fb.provider, model: fb.model }, runP) : chipLabel(eff, p);
       mt.title = fb ? fallbackTitle(fb, state.providers.find((x) => x.id === fb.selected_provider), runP)
         : (p ? p.label + " · " + (eff.model || defText(eff.provider)) + "\n" : "") + (sessionPin
-        ? window.t(agentEff && agentEff.slug === "tisa-core" ? "mpick.core_pin_title" : "mpick.pin_title")
+        ? window.t(agentEff && agentEff.slug === "tisa-core" ? "mpick.core_pin_title"
+          : agentEff && pinSource === "agent_chat" ? "mpick.agent_chat_pin_title"
+            : agentEff && pinSource === "agent" ? "mpick.agent_model_title" : "mpick.pin_title")
         : pinBroken
           ? window.t(pinLimited ? "mpick.pin_limited_title" : "mpick.pin_broken_title")
           : window.t("mpick.follow_default"));
@@ -293,7 +308,7 @@
     const fi = $("effFast");
     if (fi) fi.hidden = !on;
     if (effSlider && effSlider.refreshFast) effSlider.refreshFast();
-    try { if (window.TISAPlanLimit) window.TISAPlanLimit.setProvider(eff.provider); } catch (e) {}
+    try { if (window.TISAPlanLimit) window.TISAPlanLimit.setProvider(eff.provider, eff.model); } catch (e) {}
   }
   // FAST_STATE_BEGIN
   // Tooltip line for the last Fast mode state a brain reported (server: fast_mode.states()).
@@ -343,9 +358,11 @@
     let html = await window.TISAModelList.render(o);
     if (luot !== luotVe || pop.hidden) return;
     // An assistant's chat with its own model: one row to go back to following the main chat's model (0.285.0).
-    if (agentEff && (sessionPin || pinBroken)) {
+    // 27/11/2026: in a partner's chat it also shows when only the thinking level is pinned, and it brings back both.
+    if (agentEff && (pinBroken || (agentEff.slug === "tisa-core" ? sessionPin
+      : (sessionPin && (pinSource === "window" || pinSource === "agent_chat")) || sessionEff || agentEff.pinned))) {
       html = '<button type="button" class="mb-follow">' + (typeof ic === "function" ? ic("rotate-cw") : "") + " " +
-        window.t("mpick.follow_main") + "</button>" + html;
+        window.t(agentEff.slug === "tisa-core" ? "mpick.follow_main" : "mpick.follow_agent") + "</button>" + html;
     }
     // Ô tìm đang được gõ thì giữ con trỏ ở đó sau khi vẽ lại. Mới MỞ bảng thì chỉ tự focus
     // trên máy có bàn phím thật: trên điện thoại focus là bật bàn phím ảo che nửa bảng, người
@@ -372,10 +389,15 @@
   function open() {
     const pop = $("mbPop");
     if (!pop) return;
-    if (sheetMode()) { sheetOpen(); return; }
+    if (sheetMode()) { sheetOpen("model"); return; }
     effClose(); closePlus(); closeLimit();
     dropKeyboard();
     pop.hidden = false; renderPop();
+    // 21/11/2026: the chip sits under the card on the right now, so the list opens over it (as Effort and usage do), kept
+    // inside the card, instead of at the card's left edge.
+    const btn = $("mbOpen"), card = pop.offsetParent;
+    const maxLeft = card ? Math.max(8, card.clientWidth - pop.offsetWidth - 8) : 8;
+    pop.style.left = (btn ? Math.min(btn.offsetLeft, maxLeft) : 8) + "px";
   }
   function close() {
     if (sheetIsOpen()) { sheetClose(); return; }
@@ -386,7 +408,6 @@
   // Where the slider's level goes: the assistant's own level, the fallback card's own effort while one answers (its card
   // on the Models page; the chosen card's stays as it was), else the chosen card's.
   async function saveEffort(v) {
-    if (agentEff) { agentEff.level = v; renderBar(); await saveAgentEffort(agentEff.slug, v); return; }
     if (onFallback()) {
       const pid = route.provider;
       route.reasoning = v; renderBar();
@@ -394,7 +415,10 @@
       await loadState(); renderBar();   // that card may be MAIN, whose effort is the chat's main level
       return;
     }
-    state.reasoning = v; renderBar(); await saveModel({ reasoning: v });
+    // 25/11/2026: this window only. The Models page, the assistant's file and every other chat stay as they are.
+    const sid = curSid();
+    if (sid) { sessionEff = v; pendingEff = null; renderBar(); await pinEffort(sid, v); }
+    else { pendingEff = v; renderBar(); }
   }
 
   // Effort chip (0.153.0): split from the model picker, opens a small popover with a slider.
@@ -425,7 +449,7 @@
   }
   function effOpen() {
     const pop = $("effPop"), btn = $("effBtn");
-    if (sheetMode()) { sheetOpen(); return; }
+    if (sheetMode()) { sheetOpen("eff"); return; }
     close(); closePlus(); closeLimit();
     if (!effMount()) return;
     // Keep the popover inside the card: on a narrow phone the chip sits far enough right that a
@@ -457,9 +481,14 @@
   const sheetIsOpen = () => { const s = $("cpSheet"); return !!(s && s.classList.contains("is-open")); };
   const SHEET_CHIPS = ["mbOpen", "effBtn", "limitBtn"];
   let sheetHome = null;   // where #cpSheet lives in the card, to put it back on close
-  function sheetOpen() {
+  // Owner, 22/11/2026: "ở điện thoại có đủ không gian để hiển thị ... thành 3 nút [như] trên máy tính": the three chips
+  // stand apart again, and each opens the sheet with ITS panel only ("model", "eff" or "limit").
+  const SHEET_TITLE = { model: "cps.model", eff: "eff.title", limit: "lim.title" };
+  let sheetPart = "";
+  function sheetOpen(part) {
     const s = $("cpSheet"), pop = $("mbPop"), card = $("cpSheetCard");
     if (!s || !pop || sheetIsOpen()) return;
+    part = SHEET_TITLE[part] ? part : "model";
     closePlus();
     dropKeyboard();
     // The sheet covers the whole screen, so it leaves the card for <body> while open: an ancestor that clips or
@@ -467,21 +496,27 @@
     sheetHome = { parent: s.parentNode, next: s.nextSibling };
     document.body.appendChild(s);
     s.classList.add("is-open");
+    s.dataset.part = part;
+    sheetPart = part;
+    const ttl = $("cpSheetTitle");
+    if (ttl) ttl.textContent = window.t(SHEET_TITLE[part]);
     if (card) {
       card.setAttribute("role", "dialog");
       card.setAttribute("aria-modal", "true");
       card.setAttribute("aria-labelledby", "cpSheetTitle");
       card.style.transform = "";
     }
-    pop.hidden = false;
-    // The list scrolls inside its panel: bring the model in use into view, it is rarely among the first rows.
-    renderPop().then(() => {
-      const cur = sheetIsOpen() && pop.querySelector(".mb-item.cur");
-      if (cur) pop.scrollTop = Math.max(0, cur.offsetTop - pop.offsetTop - (pop.clientHeight - cur.offsetHeight) / 2);
-    }).catch(() => {});
-    effMount();
-    try { if (window.TISAPlanLimit && window.TISAPlanLimit.showInSheet) window.TISAPlanLimit.showInSheet(); } catch (e) {}
-    SHEET_CHIPS.forEach((id) => { const b = $(id); if (b) b.setAttribute("aria-expanded", "true"); });
+    if (part === "model") {
+      pop.hidden = false;
+      // The list scrolls inside its panel: bring the model in use into view, it is rarely among the first rows.
+      renderPop().then(() => {
+        const cur = sheetIsOpen() && pop.querySelector(".mb-item.cur");
+        if (cur) pop.scrollTop = Math.max(0, cur.offsetTop - pop.offsetTop - (pop.clientHeight - cur.offsetHeight) / 2);
+      }).catch(() => {});
+    } else if (part === "eff") effMount();
+    else { try { if (window.TISAPlanLimit && window.TISAPlanLimit.showInSheet) window.TISAPlanLimit.showInSheet(); } catch (e) {} }
+    const chip = $(SHEET_CHIPS[["model", "eff", "limit"].indexOf(part)]);
+    if (chip) chip.setAttribute("aria-expanded", "true");
     const x = $("cpSheetClose");
     if (x && !camUng()) { try { x.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -499,6 +534,8 @@
       sheetHome.parent.insertBefore(s, next);
     }
     sheetHome = null;
+    sheetPart = "";
+    delete s.dataset.part;
     filter = "";
   }
   // A phone turned sideways past 860px, or a window dragged wider: the sheet goes away, the popovers take over.
@@ -540,10 +577,15 @@
   const ANCHORED_POPS = ["mbPop", "effPop", "limitPop", "plusMenu"];
   const POP_GAP = 6;     // between the popover and the row, as it was between the popover and the card
   const POP_MIN = 160;   // a few rows at least, even in a very short window
+  // 21/11/2026: the card is one row and the chips sit under it. The row itself has no box (display: contents), so the
+  // mic and send group (#cpRight) marks its top: the + menu still opens just above the card's last line. The model list,
+  // Effort and plan usage open right above THEIR chips under the card, over the card itself, as Claude's do (owner,
+  // 21/11/2026: "khi ấn vào model nó phải hiện model ở trên khung chọn model"); before, the whole card sat between them.
   function placePops() {
-    const card = $("hudVoice"), row = $("cpRow");
+    const card = $("hudVoice"), row = $("cpRight"), under = $("cpUnder");
     if (!card || !row || row.offsetParent !== card) return;
     card.style.setProperty("--cp-pop-bottom", Math.max(POP_GAP, card.clientHeight - row.offsetTop + POP_GAP) + "px");
+    const chips = under && under.offsetParent === card ? under : row;
     // The highest point a popover may reach: under the global header, and inside every box that clips its overflow
     // (the console view, a page body), or its top rows are cut off.
     let top = 0;
@@ -555,6 +597,9 @@
     }
     const room = Math.floor(row.getBoundingClientRect().top - POP_GAP - top - 8);
     card.style.setProperty("--cp-pop-room", Math.max(POP_MIN, room) + "px");
+    card.style.setProperty("--cp-chip-pop-bottom", (card.clientHeight - chips.offsetTop + POP_GAP) + "px");
+    const chipRoom = Math.floor(chips.getBoundingClientRect().top - POP_GAP - top - 8);
+    card.style.setProperty("--cp-chip-pop-room", Math.max(POP_MIN, chipRoom) + "px");
   }
   const anyPopOpen = () => ANCHORED_POPS.some((id) => { const p = $(id); return !!(p && !p.hidden); });
   function watchPops() {
@@ -580,12 +625,16 @@
   async function chonModel(prov, model) {
     // 0.285.0 (owner, 22/10/2026): in an assistant's chat (any partner, TISA Core) the choice pins THAT chat only. It
     // used to also rewrite the main chat's model. An assistant chat with no pin follows the main chat's model.
-    if (!agentEff) await saveModel({ main: { provider: prov, model: model } });
+    // 25/11/2026 (owner: "cài đặt ưu tiên của các kênh model không được tự ý đảo thứ tự", and windows never change each
+    // other): the pick pins THIS chat only. It no longer rewrites MAIN, which moved the picked card to the top of the
+    // Models page usage order and changed every chat that had no pin of its own.
     const sid = curSid();
     if (sid) {
       sessionPin = { provider: prov, model: model };
       pinBroken = false;   // ghim mới đè ghim hỏng cũ
       pinSid = sid;
+      // 26/11/2026: in an assistant's chat the server also keeps the pick as that assistant's chat pin.
+      if (agentEff && agentEff.slug !== "tisa-core") pinSource = "window";
       await pinToSession(sid, prov, model);
       coreChanged();
     } else {
@@ -595,8 +644,10 @@
       sessionPin = null;
     }
     await loadState(); await refreshRoute(); renderBar();   // the route too: picking a card lifts its out-of-quota mark
+    // ...and the usage ring's red mark with it (server: _clear_pin_limit), so the ring reads the meters again now.
+    try { if (window.TISAPlanLimit) window.TISAPlanLimit.refresh(); } catch (e) {}
     // The new model may lock or unlock the slider.
-    if (sheetIsOpen()) effMount();
+    if (sheetIsOpen() && sheetPart === "eff") effMount();
     else if (effIsOpen()) { effClose(); effOpen(); }
   }
 
@@ -627,9 +678,10 @@
 
   document.addEventListener("click", async (e) => {
     if (sheetMode() || sheetIsOpen()) {
-      // Phone: the three chips are one pill and one sheet. Only a tap on the dim part or on X closes it.
+      // Phone: each chip opens the sheet with its own panel. Only a tap on the dim part or on X closes it.
       const up = sheetIsOpen();
-      if (e.target.closest("#mbOpen, #effBtn, #limitBtn")) { up ? sheetClose() : sheetOpen(); return; }
+      const chip = e.target.closest("#mbOpen, #effBtn, #limitBtn");
+      if (chip) { up ? sheetClose() : sheetOpen(chip.id === "effBtn" ? "eff" : chip.id === "limitBtn" ? "limit" : "model"); return; }
       if (!up) return;
       if (e.target.closest("#cpSheetClose") || !e.target.closest("#cpSheetCard")) { sheetClose(); return; }
       if (!e.target.closest("#mbPop")) return;
@@ -650,8 +702,9 @@
       const sid = curSid();
       if (sid) await pinToSession(sid, "", "");
       coreChanged();
-      sessionPin = null; pinBroken = false; pinLimited = 0; pendingPin = null;
-      await loadState(); await refreshRoute(); renderBar(); close();
+      sessionPin = null; pinBroken = false; pinLimited = 0; pendingPin = null; pinSource = "";
+      // An assistant's chat goes back to the model in its settings, which the chat's meta names (26/11/2026).
+      await loadState(); await loadSessionPin(); renderBar(); close();
       return;
     }
     const item = e.target.closest(".mb-item");
@@ -671,7 +724,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (sheetIsOpen()) { sheetClose(); const m = $("mbOpen"); if (m) m.focus(); return; }
+    if (sheetIsOpen()) {
+      const m = $(SHEET_CHIPS[["model", "eff", "limit"].indexOf(sheetPart)] || "mbOpen");
+      sheetClose(); if (m) m.focus(); return;
+    }
     if (isOpen()) close();
     if (effIsOpen()) { effClose(); const b = $("effBtn"); if (b) b.focus(); }
   });
@@ -686,10 +742,13 @@
   // còn trống đi theo phiên vừa sinh, không bị phiên khác đổi mặc định chung đè mất.
   window.TISAModelBar = {
     claimPending: function (sid) {
-      if (!pendingPin || !sid) return;
-      sessionPin = pendingPin; pinSid = sid;
-      pinToSession(sid, pendingPin.provider, pendingPin.model);
-      pendingPin = null;
+      if (!sid || !(pendingPin || pendingEff)) return;
+      if (pendingPin) {
+        sessionPin = pendingPin; pinSid = sid;
+        pinToSession(sid, pendingPin.provider, pendingPin.model);
+        pendingPin = null;
+      }
+      if (pendingEff) { sessionEff = pendingEff; pinEffort(sid, pendingEff); pendingEff = null; }
       renderBar();
     },
     // Lệnh `/model` của khung chat (chat-lenh.js): mở bảng chọn, đổi theo tên, hoặc cho biết model hiện tại.
@@ -727,6 +786,7 @@
       // (server `_chat_provider_for_session`). Showing the main model as pinned here made an unpinned Core chat look
       // pinned, and then "change" when the main model changed (owner, 04/11/2026).
       if (agentEff && agentEff.slug === "tisa-core" && pinSid === sid) return;
+      if (pendingPin) return;   // claimPending pins the model picked before the first message
       sessionPin = { provider: state.main.provider, model: state.main.model };
       pinBroken = false; pinSid = sid;
       renderBar();

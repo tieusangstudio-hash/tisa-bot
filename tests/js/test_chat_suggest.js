@@ -443,7 +443,7 @@ const pause = () => new Promise((r) => setTimeout(r, WAIT * 4));   // longer tha
   check("no Tab chip on any screen: not made, not styled, no screen hands over its button row",
     !SRC.includes('textContent = "Tab"') && !/sug-tab/.test(SRC + cssTab) && !/chipHost/.test(SRC + app + teams));
   check("main chat: the buttons of the composer row are all still there",
-    ["plusBtn", "cpChips", "mbOpen"].every(id => html.includes('id="' + id + '"')) && html.includes('class="cp-gap"'));
+    ["plusBtn", "cpChips", "mbOpen", "cpRight", "cpUnder"].every(id => html.includes('id="' + id + '"')));
   // Owner, 2026-11-13, later: "ở phiên bản máy tính ... không có mũi tên >". The > is for every screen.
   const go = cssTab.slice(cssTab.indexOf("\n.sug-go { display: inline-flex;"));
   check("the > shows on a computer too (no media query hides it), with no border and no background, and takes a click",
@@ -498,6 +498,12 @@ const pause = () => new Promise((r) => setTimeout(r, WAIT * 4));   // longer tha
   check("the suggestion layer is placed against the input's own row, which is made a positioned box first",
     draw.includes('if (host.style && getComputedStyle(host).position === "static") host.style.position = "relative";')
     && draw.indexOf('host.style.position = "relative"') < draw.indexOf("ghost.style.top = (el.offsetTop + el.clientTop)"));
+
+  // Owner, 23/11/2026 (a pasted image over the grey suggestion): the attachment strip pushes the box down with no size
+  // change, so the observer must key on the box's place and also watch the card around it.
+  const follow = SRC.slice(SRC.indexOf("function follow("), SRC.indexOf("function drawGhost(") );
+  check("a box pushed down with the same size moves the suggestion too: the observer keys on its place and watches the card",
+    /offsetTop/.test(follow) && /offsetLeft/.test(follow) && /ro\.observe\(el\.parentNode\)/.test(follow));
 
   if (fails) { console.log("\n" + fails + " FAIL"); process.exit(1); }
   console.log("\nOK - chat_suggest: all pass");

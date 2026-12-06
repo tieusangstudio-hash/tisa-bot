@@ -7,8 +7,8 @@
 # CÁCH DÙNG - mỗi bản một THƯ MỤC RIÊNG:
 #
 #   mkdir -p ~/tisa-shop && cd ~/tisa-shop
-#   curl -fsSLO https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.yml
-#   curl -fsSLO https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.multi.yml
+#   curl -fsSLO https://git.tisaos.com/tisa-os/raw/docker-compose.yml
+#   curl -fsSLO https://git.tisaos.com/tisa-os/raw/docker-compose.multi.yml
 #   cat > .env <<'EOF'
 #   TISA_NAME=tisa-shop
 #   TISA_HOST_PORT=7777

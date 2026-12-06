@@ -18,8 +18,8 @@ keywords = ["tisa", "cli", "ai", "agent", "second-brain"]
 dependencies = ["httpx>=0.24"]
 
 [project.urls]
-Homepage = "https://github.com/blogminhquy/tisa-os"
-Documentation = "https://github.com/blogminhquy/tisa-os/blob/main/docs/dev/2026-08-cli-spec.md"
+Homepage = "https://git.tisaos.com/tisa-os"
+Documentation = "https://git.tisaos.com/tisa-os/blob/docs/dev/2026-08-cli-spec.md"
 
 [project.scripts]
 tisa = "tisa_cli.__main__:main"

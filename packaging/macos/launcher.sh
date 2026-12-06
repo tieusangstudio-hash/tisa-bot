@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# TISA BOT.app (the one inside TISAOS-macOS.dmg) - what a double-click runs.
+# TISA BOT.app (the one inside TISAOS-macOS.zip, or a .dmg built on a Mac) - what a double-click runs.
 #
 # First run (no TISA BOT in ~/TISAOS yet): opens Terminal on bootstrap.sh, which checks the Mac,
 # installs what is missing and starts TISA BOT. Terminal on purpose: the first install takes

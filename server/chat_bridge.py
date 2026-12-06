@@ -36,9 +36,12 @@ sẵn của TISA BOT khi AI đưa `id`.
 Model, effort và báo khi xong (owner, 14/11/2026)
 -------------------------------------------------
 1. "ChatGPT gửi lệnh cho TISA BOT thì đổi được model và effort ngay trong câu lệnh." `tisa_chat_send` nhận `model`
-   (ghim cho hội thoại đó, y như chủ chọn trên thanh model của khung chat, nên chip thấy và chủ đổi lại được) và
-   `effort` (CHỈ cho tin này, không ghi gì vào cài đặt: effort của khung chat là của cả thẻ model, ChatGPT đổi nó là
-   đổi luôn mọi hội thoại khác). `tisa_chat_models` liệt kê model của các thẻ đã kết nối và thang effort.
+   và `effort`, cả hai GHIM cho hội thoại đó, y như chủ chọn trên thanh model và chip Effort của khung chat: chip thấy,
+   các tin sau giữ nguyên, chủ đổi lại được, và `default` trả hội thoại về theo cài đặt. `tisa_chat_models` liệt kê
+   model của các thẻ đã kết nối, thang effort, và model + effort hội thoại đang dùng.
+   Effort từng chỉ tính cho một tin, vì effort của khung chat khi đó là của cả thẻ model. Từ 25/11/2026 mỗi khung chat
+   có effort riêng (`pinned_reasoning`), nên lý do đó hết; còn giữ "một tin" thì chip vẫn hiện mức cũ và ChatGPT hỏi
+   lại cũng thấy mức cũ, nên người dùng báo đổi effort không ăn (06/12/2026).
 2. "Việc lâu thì ChatGPT không đợi được, TISA BOT xong thì báo để nó đọc." ChatGPT và Claude KHÔNG cho máy ngoài đánh
    thức một cuộc chat (11/2026 chưa có đường chính thức nào), nên làm phần làm được:
    - mỗi tin gửi qua Gate vào một sổ nhỏ (`SO_VIEC`); AI bên ngoài đọc được câu trả lời là đánh dấu đã đọc;
@@ -64,8 +67,11 @@ KHOI_GATE = "[GỬI QUA TISA GATE:"
 MAX_TIN = 7000            # steer_inbox.MAX_CHARS là 8000, chừa chỗ cho khối nguồn
 MAX_CHU_MOT_TIN = 4000    # mỗi tin khi đọc hội thoại
 MAX_TRA_VE = 14000        # tổng chữ một lần trả về cho AI bên ngoài
-CHO_MAC_DINH = 25         # giây; client MCP không chờ một lần gọi quá lâu
-CHO_TOI_DA = 50
+# Seconds one Gate call waits for TISA BOT's reply. Most MCP HTTP clients give up on a single call around 60 s, so the
+# ceiling stays at 50; the default was 25, raised to 45 (owner 29/11/2026, #1924) so ChatGPT needs half as many calls
+# to sit through a long task.
+DEFAULT_WAIT_S = 45
+MAX_WAIT_S = 50
 _NGUON_RE = re.compile(r"^\s*\[GỬI QUA TISA GATE: ([^.\]\n]{1,40})")
 MAX_GHI_CHEP = 4000       # mỗi trường của một ghi chép
 SO_GHI_CHEP = STATE_DIR / "gate-notes.json"   # {"<nguồn>|<tên cuộc chat đã gập>": mã hội thoại}
@@ -75,10 +81,14 @@ MAX_MODEL_MOT_THE = 40    # OpenRouter có hàng trăm model: tisa_chat_models l
 CHO_DOC_S = 60            # giây sau khi lượt xong mà AI vẫn chưa đọc thì rung chuông: nó đã thôi chờ
 GIU_VIEC_S = 7 * 24 * 3600
 MAX_VIEC = 100
-CHO_KHUYEN_S = 600        # lời khuyên cho AI: chờ trong cùng lượt tới chừng này rồi mới bảo chủ "TISA BOT sẽ báo"
+# Advice to the outside AI: keep waiting in the same reply for about this long before telling the owner "TISA BOT will
+# report back". It is only advice (a client may stop sooner, and unread results now ride on its next call anyway), so
+# it costs nothing to make it long: 10 minutes, raised to 20 (owner 29/11/2026, #1924).
+ADVISED_WAIT_S = 1200
 # Tên effort hay gặp ngoài thang của TISA BOT: "max" của Claude Code/Codex là nấc "ultra" của TISA BOT.
 _EFFORT_KHAC = {"max": "ultra", "maximum": "ultra", "none": "off", "minimal": "low", "med": "medium"}
 _THEO_CHINH = {"default", "main", "auto", "mac dinh", "theo mac dinh"}
+FOLLOW_SETTINGS = "default"     # effort: drop the chat's pin, back to its setting (the assistant's, Core's or the card's)
 
 # main gắn vào lúc nạp (`gan`). Lấy LƯỜI qua hàm vì test thay `main._CHAT_RUNTIME` sau khi nạp.
 _HOST: Dict[str, Callable] = {}
@@ -86,19 +96,22 @@ _HOST: Dict[str, Callable] = {}
 
 def gan(chay_socket: Callable, runtime: Callable, luu_luot: Optional[Callable] = None, *,
         models: Optional[Callable] = None, ghim: Optional[Callable] = None, model_cua: Optional[Callable] = None,
-        bao: Optional[Callable] = None) -> None:
+        bao: Optional[Callable] = None, base_url: Optional[Callable] = None,
+        pin_effort: Optional[Callable] = None) -> None:
     """main gọi một lần: `chay_socket(ws)` là vòng nhận tin của khung chat, `runtime()` trả `_CHAT_RUNTIME`,
     `luu_luot(sid, brain, tin_chu, tra_loi)` (async) lưu một lượt đã có sẵn câu trả lời qua đúng đường lưu lượt
     chat (Lịch sử, nhật ký, tự học) và trả mã tin của câu trả lời.
 
     `models()` liệt kê model của các thẻ đã kết nối, `ghim(sid, provider, model)` (async) ghim model cho một hội
-    thoại như thanh model của khung chat, `model_cua(sid)` nói hội thoại đó chạy model và effort nào, `bao(sid, brain,
-    chu, nhan, dedup)` (async) để một mẩu vào chuông (đẩy về điện thoại)."""
+    thoại như thanh model của khung chat, `pin_effort(sid, level)` (async) ghim effort như chip Effort của khung chat
+    ("" = theo lại cài đặt), `model_cua(sid)` nói hội thoại đó chạy model và effort nào, `bao(sid, brain, chu, nhan,
+    dedup)` (async) để một mẩu vào chuông (đẩy về điện thoại)."""
     _HOST["chay"] = chay_socket
     _HOST["runtime"] = runtime
     if luu_luot is not None:
         _HOST["luu"] = luu_luot
-    for ten, fn in (("models", models), ("ghim", ghim), ("model_cua", model_cua), ("bao", bao)):
+    for ten, fn in (("models", models), ("ghim", ghim), ("model_cua", model_cua), ("bao", bao), ("base_url", base_url),
+                    ("pin_effort", pin_effort)):
         if fn is not None:
             _HOST[ten] = fn
 
@@ -188,10 +201,16 @@ def _dang_chay(sid: str) -> bool:
         return False
 
 
-def _the(row: dict) -> dict:
+def _the(row: dict, names: Optional[Dict[str, str]] = None) -> dict:
+    """One conversation as the Gate lists it. `names` caches brain names for one listing (#1726: each row says its
+    brain, so the outside AI sends into a chat of the brain the owner means)."""
+    raw = str(row.get("brain") or "brain")
+    names = {} if names is None else names
+    if raw not in names:
+        names[raw] = _brain_name(raw)
     return {"id": row.get("id") or row.get("session_id"), "title": row.get("title") or "",
             "updated": _gio(row.get("updated_at")), "channel": row.get("channel") or "web",
-            "messages": int(row.get("msg_count") or 0),
+            "messages": int(row.get("msg_count") or 0), "brain": names[raw],
             "running": _dang_chay(str(row.get("id") or row.get("session_id") or ""))}
 
 
@@ -208,11 +227,13 @@ def muc_effort() -> tuple:
 
 
 def chuan_effort(v: Any) -> Optional[str]:
-    """"" = không đổi, một nấc của thang TISA BOT, hoặc None khi không nhận ra. Nhận cả tên nấc của nhà khác ("max") và
-    vài chữ tiếng Việt ("cao"), vì AI bên ngoài chép lời chủ."""
+    """"" = không đổi, một nấc của thang TISA BOT, `FOLLOW_SETTINGS` (bỏ ghim, theo lại cài đặt), hoặc None khi không nhận
+    ra. Nhận cả tên nấc của nhà khác ("max") và vài chữ tiếng Việt ("cao"), vì AI bên ngoài chép lời chủ."""
     e = _gap(v)
     if not e:
         return ""
+    if e in _THEO_CHINH:
+        return FOLLOW_SETTINGS
     e = _EFFORT_KHAC.get(e, e)
     e = {"tat": "off", "thap": "low", "vua": "medium", "trung binh": "medium", "cao": "high", "rat cao": "xhigh",
          "toi da": "ultra"}.get(e, e)
@@ -281,8 +302,9 @@ def ds_model(sid: str = "", q: str = "") -> dict:
     out = {"ok": True, "providers": the, "main": d.get("main") or {}, "efforts": list(muc_effort()),
            "how": ("Pass model to tisa_chat_send as '<provider>/<model id>', a model id only one card has, a provider "
                    "for its default model, or 'default' to follow TISA BOT's main model. The model stays pinned on that "
-                   "conversation, as if the owner picked it in the chat's model bar. effort counts for that one "
-                   "message only; 'ultra' is the engine's maximum.")}
+                   "conversation, as if the owner picked it in the chat's model bar. effort stays pinned on that "
+                   "conversation the same way, as the chat's Effort chip does; 'ultra' is the engine's maximum, "
+                   "'default' follows the chat's settings again.")}
     if sid:
         row = _store().get_session(str(sid)) or {}
         if not row or not doc_duoc(row.get("channel")):
@@ -409,61 +431,146 @@ async def _bao_khi_xong(sid: str) -> None:
         _DANG_DOI.discard(sid)
 
 
+def _answered(st, sid: str, jobs: List[dict]) -> bool:
+    """Every job of this chat has a TISA BOT reply after its own message. False in the short gap between a turn and the
+    queued message's own turn (`ket_qua` takes a second look for the same reason), or after a turn that failed."""
+    ids = [int(m.get("id") or 0) for m in st.get_messages(sid)
+           if m.get("role") == "assistant" and _sach(m).strip()]
+    return bool(ids) and all(max(ids) > int(x.get("after_id") or 0) for x in jobs)
+
+
+def _unread_items(source: str, *, include_running: bool, answer_chars: int, max_items: int = 0,
+                  only_answered: bool = False) -> List[dict]:
+    """Every task `source` sent whose result it has not read, grouped by conversation. A finished one carries the answer
+    (cut to `answer_chars`) and is marked read; a running one only says how long it has been going and stays unread.
+    `max_items` > 0 stops after that many items: the rest stay unread for a later call, never marked read unseen.
+    `only_answered` leaves out (and unread) a chat until every job in it has its reply."""
+    n = ten_nguon(source)
+    ds = _doc_viec()
+    by_sid: Dict[str, List[dict]] = {}
+    for x in ds:
+        if not x.get("doc") and x.get("nguon") == n:
+            by_sid.setdefault(x["sid"], []).append(x)
+    if not by_sid:
+        return []
+    st = _store()
+    out, total, now, changed = [], 0, time.time(), False
+    for sid, jobs in by_sid.items():
+        if max_items and len(out) >= max_items:
+            break
+        row = st.get_session(sid)
+        if not row:
+            for x in jobs:
+                x["doc"] = True     # the owner deleted the conversation
+            changed = True
+            continue
+        after = min(int(x.get("after_id") or 0) for x in jobs)
+        item = {"id": sid, "title": row.get("title") or "", "after_id": after, "tasks": len(jobs),
+                "sent": _gio(min(float(x.get("gui") or 0) for x in jobs))}
+        if _dang_chay(sid):
+            if not include_running:
+                continue
+            item.update(status="running", working_for_s=int(now - min(float(x.get("gui") or now) for x in jobs)))
+        else:
+            if total >= MAX_TRA_VE or (only_answered and not _answered(st, sid, jobs)):
+                continue            # left for a later call: never mark read what was not handed over
+            text = _cat(_tra_loi_sau(st, sid, after), max(500, min(answer_chars, MAX_TRA_VE - total)))
+            total += len(text)
+            item.update(status="done" if text.strip() else "no_answer", answer=text)
+            for x in jobs:
+                x["doc"] = True
+            changed = True
+        out.append(item)
+    if changed:
+        _ghi_viec(ds)
+    return out
+
+
 def cap_nhat(nguon: str) -> dict:
     """Mọi việc `nguon` đã giao mà chưa đọc kết quả, gộp theo hội thoại: xong thì kèm câu trả lời (và coi như đã
     đọc), chưa xong thì báo đang làm bao lâu rồi."""
-    n = ten_nguon(nguon)
-    st = _store()
-    ds = _doc_viec()
-    theo_sid: Dict[str, List[dict]] = {}
-    for x in ds:
-        if not x.get("doc") and x.get("nguon") == n:
-            theo_sid.setdefault(x["sid"], []).append(x)
-    ra, tong, now = [], 0, time.time()
-    for sid, viec in theo_sid.items():
-        row = st.get_session(sid)
-        if not row:
-            for x in viec:
-                x["doc"] = True     # chủ đã xoá hội thoại
-            continue
-        after = min(int(x.get("after_id") or 0) for x in viec)
-        muc = {"id": sid, "title": row.get("title") or "", "after_id": after, "tasks": len(viec),
-               "sent": _gio(min(float(x.get("gui") or 0) for x in viec))}
-        if _dang_chay(sid):
-            muc.update(status="running", working_for_s=int(now - min(float(x.get("gui") or now) for x in viec)))
-        else:
-            if tong >= MAX_TRA_VE:
-                continue            # để lần gọi sau: không đánh dấu đã đọc thứ chưa trả về
-            chu = _cat(_tra_loi_sau(st, sid, after), max(500, min(MAX_CHU_MOT_TIN, MAX_TRA_VE - tong)))
-            tong += len(chu)
-            muc.update(status="done" if chu.strip() else "no_answer", answer=chu)
-            for x in viec:
-                x["doc"] = True
-        ra.append(muc)
-    _ghi_viec(ds)
+    ra = _unread_items(nguon, include_running=True, answer_chars=MAX_CHU_MOT_TIN)
     if not ra:
         return {"ok": True, "items": [], "hint": "Nothing new: you have read the result of every task you sent."}
     return {"ok": True, "items": ra}
 
 
+# Issue #1924: ChatGPT stops polling tisa_chat_result after about 10 minutes, so a long task finished while nobody
+# waited and the owner had to type "check TISA BOT results". Any later Gate call, whatever the tool, now carries the
+# finished results that AI has not read, so the next time it touches TISA BOT the result reaches it on its own.
+UNREAD_MAX_ITEMS = 3
+UNREAD_PREVIEW_CHARS = 600
+UNREAD_HINT = ("TISA BOT finished work you sent earlier and you have not read it yet. Tell the owner about it first. "
+               "For the full answer call tisa_chat_result with that id and after_id.")
+UNREAD_SKIP_TOOLS = {"tisa_chat_updates"}   # it already returns these, in full
+
+
+def unread_results(source: str) -> Optional[dict]:
+    """Finished, unread Gate work of `source`, compact enough to ride on any Gate tool result, or None. Handed over
+    once: the items are marked read (the full answer stays one tisa_chat_result call away). Never raises."""
+    try:
+        if not source:
+            return None
+        items = _unread_items(source, include_running=False, answer_chars=UNREAD_PREVIEW_CHARS,
+                              max_items=UNREAD_MAX_ITEMS, only_answered=True)
+    except Exception as e:  # noqa: BLE001 - an extra must never break the tool call it rides on
+        import sys
+        print(f"[gate unread] {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+    if not items:
+        return None
+    for it in items:
+        it["preview"] = it.pop("answer", "")
+    return {"items": items, "hint": UNREAD_HINT}
+
+
+def attach_unread(tool: str, result: str, source: str) -> str:
+    """`result` of a Gate tool call with `unread_results` added: inside the JSON object when it is one, else as one
+    tagged line at the end (an `ERROR:` result keeps its prefix)."""
+    if tool in UNREAD_SKIP_TOOLS:
+        return result
+    extra = unread_results(source)
+    if not extra:
+        return result
+    if result.startswith("{"):
+        try:
+            data = json.loads(result)
+        except ValueError:
+            data = None
+        if isinstance(data, dict):
+            data["unread_results"] = extra
+            return json.dumps(data, ensure_ascii=False)
+    return f"{result}\n\n[unread_results] {json.dumps(extra, ensure_ascii=False)}"
+
+
 # ─────────────────────────── bốn việc ───────────────────────────
 
-def tim(q: str = "", limit: int = 10) -> dict:
+def tim(q: str = "", limit: int = 10, brain: Optional[dict] = None) -> dict:
     """Tìm hội thoại theo TÊN trước (khớp mọi từ, không phân biệt dấu), rồi theo nội dung tin.
-    Không có từ khoá thì trả các hội thoại mới nhất của khung Trò chuyện."""
+    Không có từ khoá thì trả các hội thoại mới nhất của khung Trò chuyện.
+
+    `brain` (#1726, gate_brain.resolve): only conversations of that brain."""
     st = _store()
     limit = max(1, min(int(limit or 10), 30))
     q = str(q or "").strip()
+    names: Dict[str, str] = {}
+
+    def of_brain(row: dict) -> bool:
+        if not brain:
+            return True
+        import gate_brain
+        return gate_brain.same_brain(row.get("brain") or "brain", brain["path"])
     if not q:
-        return {"ok": True, "results": [_the(r) for r in st.list_sessions(limit=limit)]}
+        rows = [r for r in st.list_sessions(limit=400 if brain else limit) if of_brain(r)]
+        return {"ok": True, "results": [_the(r, names) for r in rows[:limit]]}
     tu = _gap(q).split()
     ra, da = [], set()
     for r in st.list_sessions(limit=400, channel="*"):
-        if not doc_duoc(r.get("channel")):
+        if not doc_duoc(r.get("channel")) or not of_brain(r):
             continue
         ten = _gap(r.get("title") or "")
         if tu and all(t in ten for t in tu):
-            ra.append(_the(r))
+            ra.append(_the(r, names))
             da.add(r["id"])
     try:
         tim_noi_dung = st.search(q, limit=40)
@@ -474,9 +581,9 @@ def tim(q: str = "", limit: int = 10) -> dict:
         if not sid or sid in da or len(ra) >= limit:
             continue
         row = st.get_session(sid) or {}
-        if not row or not doc_duoc(row.get("channel")):
+        if not row or not doc_duoc(row.get("channel")) or not of_brain(row):
             continue
-        the = _the(row)
+        the = _the(row, names)
         the["match"] = _cat(re.sub(r"\s+", " ", str(r.get("snippet") or "")), 160)
         ra.append(the)
         da.add(sid)
@@ -509,7 +616,7 @@ def doc(sid: str, n: int = 20) -> dict:
         if len(ra) >= n:
             break
     ra.reverse()
-    return {"ok": True, "id": row["id"], "title": row.get("title") or "",
+    return {"ok": True, "id": row["id"], "title": row.get("title") or "", "brain": _brain_name(row.get("brain")),
             "running": _dang_chay(row["id"]), "messages": ra,
             "older_messages": max(0, len(tin) - len(ra))}
 
@@ -549,21 +656,62 @@ def _ma_cuoi(st, sid: str) -> int:
     return max((int(m.get("id") or 0) for m in st.get_messages(sid)), default=0)
 
 
-async def gui(sid: str, text: str, nguon: str, model: Any = None, effort: Any = "") -> dict:
+def _new_chat(st, nguon: str, title: str, brain: Optional[dict]) -> dict:
+    """A fresh owner chat for a Gate message that names no conversation: in the brain the AI named, else the Gate's
+    default brain. No title: the first message names it, like a chat the owner starts by typing."""
+    title = re.sub(r"\s+", " ", str(title or "")).strip()
+    sid = st.create_session(brain=(brain or {}).get("path") or _gate_brain(st), engine="gate",
+                            model=ten_nguon(nguon), title=_cat(title, 80) if title else None, channel="web")
+    return st.get_session(sid) or {}
+
+
+async def gui(sid: str, text: str, nguon: str, model: Any = None, effort: Any = "",
+              brain: Optional[dict] = None, title: str = "") -> dict:
     """Đưa một tin vào hội thoại như chủ gõ. Phiên đang trả lời thì tin thành tin GÕ THÊM (lượt đang
     chạy đọc nó, hoặc nó chạy ngay sau lượt đó), y như chủ gõ thêm trong lúc TISA BOT đang làm.
 
-    `model`: ghim cho hội thoại (như thanh model của khung chat). `effort`: chỉ cho tin này. Cả hai chỉ đổi được
-    giữa hai lượt: lượt đang chạy đã chọn model và effort từ lúc bắt đầu."""
+    `model`, `effort`: ghim cho hội thoại (như thanh model và chip Effort của khung chat). Cả hai chỉ đổi được giữa hai
+    lượt: lượt đang chạy đã chọn model và effort từ lúc bắt đầu.
+
+    `brain` (#1726): the brain the AI means. The conversation fixes the brain, so a conversation of another brain is
+    refused instead of written into. The result names the conversation's brain.
+
+    No `sid` (2026-11-30): the message opens a NEW chat (`title`, or named from the message). Before, `id` was
+    required, so an outside AI with a job that belonged to no chat picked the newest one from tisa_chat_find and the
+    job landed in whatever chat the owner had open. A new chat that does not start is deleted again."""
     if "chay" not in _HOST:
         return {"ok": False, "error": "chat bridge is not ready"}
     st = _store()
+    text = str(text or "").strip()
+    fresh = not str(sid or "").strip()
+    if fresh:
+        if not text:
+            return {"ok": False, "error": "message is empty"}
+        if len(text) > MAX_TIN:
+            return {"ok": False, "error": f"message is too long ({len(text)} > {MAX_TIN} characters)"}
+        row = _new_chat(st, nguon, title, brain)
+        out = await _send(st, row, text, nguon, model, effort, brain)
+        if not out.get("ok") and _ma_cuoi(st, row["id"]) == 0:
+            try:
+                st.delete(row["id"])
+            except Exception:  # noqa: BLE001 - an empty chat left behind is untidy, not harmful
+                pass
+        if out.get("ok"):
+            out["new"] = True
+        return out
     row = st.get_session(str(sid or ""))
     if not row or not doc_duoc(row.get("channel")):
         return {"ok": False, "error": "conversation not found"}
+    return await _send(st, row, text, nguon, model, effort, brain)
+
+
+async def _send(st, row: dict, text: str, nguon: str, model: Any, effort: Any, brain: Optional[dict]) -> dict:
     if not gui_duoc(row.get("channel")):
         return {"ok": False, "error": "this conversation does not take messages from outside "
                                       "(only the main chat and partner chats do)"}
+    mismatch = _wrong_brain(row, brain)
+    if mismatch:
+        return {"ok": False, "error": mismatch}
     text = str(text or "").strip()
     if not text:
         return {"ok": False, "error": "message is empty"}
@@ -571,7 +719,7 @@ async def gui(sid: str, text: str, nguon: str, model: Any = None, effort: Any = 
         return {"ok": False, "error": f"message is too long ({len(text)} > {MAX_TIN} characters)"}
     eff = chuan_effort(effort)
     if eff is None:
-        return {"ok": False, "error": f"effort must be one of: {', '.join(muc_effort())}"}
+        return {"ok": False, "error": f"effort must be one of: {', '.join(muc_effort() + (FOLLOW_SETTINGS,))}"}
     doi_model = model is not None and str(model).strip() != ""
     noi_dung = khoi(nguon) + text
     truoc = _ma_cuoi(st, row["id"])
@@ -589,12 +737,22 @@ async def gui(sid: str, text: str, nguon: str, model: Any = None, effort: Any = 
         da_ghim = await _HOST["ghim"](row["id"], chon["provider"], chon["model"])
         if not (da_ghim or {}).get("ok"):
             return {"ok": False, "error": "could not set the model: " + str((da_ghim or {}).get("error") or "failed")}
+    if eff:
+        # Pinned before the turn starts and before the open tab hears of the message (`external_message` reloads the
+        # chat's pins), so the turn runs on it and the chip shows it.
+        if "pin_effort" not in _HOST:
+            return {"ok": False, "error": "changing the effort is not available on this TISA BOT"}
+        da_ghim = await _HOST["pin_effort"](row["id"], "" if eff == FOLLOW_SETTINGS else eff)
+        if not (da_ghim or {}).get("ok"):
+            return {"ok": False, "error": "could not set the effort: " + str((da_ghim or {}).get("error") or "failed")}
     if dang_chay:
         goi = {"action": "steer", "session_id": row["id"], "message": noi_dung, "client_id": "gate"}
     else:
         goi = {"message": noi_dung, "brain": row.get("brain") or "brain", "session_id": row["id"]}
-        if eff:
-            goi["effort"] = eff     # main: chỉ lượt này, không ghi vào cài đặt
+        if eff and eff != FOLLOW_SETTINGS:
+            # Also for this turn itself: while a fallback card answers, a turn runs at that card's own level, not the
+            # chat's pin, and this message must still run at the level the AI asked for.
+            goi["effort"] = eff
     # Báo các tab đang mở TRƯỚC khi lượt chạy: tab nào đang xem hội thoại này vẽ bong bóng tin
     # (kèm nhãn nguồn) ngay, rồi mới tới chữ trả lời chạy dần.
     try:
@@ -613,23 +771,25 @@ async def gui(sid: str, text: str, nguon: str, model: Any = None, effort: Any = 
     if not dang_chay and not _dang_chay(row["id"]) and _ma_cuoi(st, row["id"]) <= truoc:
         _bo_viec(ma_viec)
         return {"ok": False, "error": "TISA BOT did not take the message"}
-    out = {"ok": True, "id": row["id"], "title": row.get("title") or "",
+    out = {"ok": True, "id": row["id"], "title": row.get("title") or "", "brain": _brain_name(row.get("brain")),
            "mode": "queued" if dang_chay else "started", "after_id": truoc}
     if (doi_model or eff) and "model_cua" in _HOST:
         m = dict(_HOST["model_cua"](row["id"]))
-        if eff:
-            m["effort"], m["effort_for"] = eff, "this message only"
+        if eff and eff != FOLLOW_SETTINGS and m.get("runs_on") and m.get("effort") != eff:
+            m["effort"] = eff
+            m["effort_note"] = ("This message runs at that effort. A fallback card is answering for now, and it runs "
+                                "later messages at its own level until the chosen card is back; the pin stays.")
         out["model"] = m
     return out
 
 
-async def ket_qua(sid: str, after_id: int = 0, cho: float = CHO_MAC_DINH) -> dict:
+async def ket_qua(sid: str, after_id: int = 0, cho: float = DEFAULT_WAIT_S) -> dict:
     """Chờ tối đa `cho` giây cho lượt xong, rồi trả các câu TISA BOT viết sau tin `after_id`."""
     st = _store()
     row = st.get_session(str(sid or ""))
     if not row or not doc_duoc(row.get("channel")):
         return {"ok": False, "error": "conversation not found"}
-    cho = max(0.0, min(float(cho if cho is not None else CHO_MAC_DINH), CHO_TOI_DA))
+    cho = max(0.0, min(float(cho if cho is not None else DEFAULT_WAIT_S), MAX_WAIT_S))
     het = time.monotonic() + cho
     while True:
         chay = _dang_chay(row["id"])
@@ -651,7 +811,7 @@ async def ket_qua(sid: str, after_id: int = 0, cho: float = CHO_MAC_DINH) -> dic
         dang_viet = _cat(str(getattr(job, "text", "") or "")[-3000:], 3000)
         out = {"ok": True, "status": "running", "answer_so_far": chu, "writing_now": dang_viet,
                "hint": (f"TISA BOT is still working. Call tisa_chat_result again now with the same after_id, and keep "
-                        f"waiting in this reply for up to about {CHO_KHUYEN_S // 60} minutes in total. Past that, tell "
+                        f"waiting in this reply for up to about {ADVISED_WAIT_S // 60} minutes in total. Past that, tell "
                         "the owner TISA BOT carries on by itself and will notify their phone when it is done; when they "
                         "ask, call tisa_chat_updates.")}
         gui_luc = [float(x.get("gui") or 0) for x in _doc_viec()
@@ -683,23 +843,94 @@ def _ghi_so(d: Dict[str, str]) -> None:
     tam.replace(SO_GHI_CHEP)
 
 
-def _phien_ghi_chep(st, nguon: str, ten: str) -> str:
+def _latest_brain(st) -> str:
+    """The brain of the most recently updated conversation, where a Gate note or transcript opens a new conversation.
+
+    Not `list_sessions(limit=1)`: that list puts PINNED conversations first, so a chat pinned weeks ago in another brain
+    won and claude.ai notes landed in the wrong brain (#1726). `brain_gan_nhat` is the same "open brain" the MCP hub
+    uses for Gate file tools, so a note and a file written in one claude.ai chat go to the same brain."""
+    try:
+        return st.brain_gan_nhat() or "brain"
+    except Exception:  # noqa: BLE001 - an older store without the helper: fall back to the list
+        return (st.list_sessions(limit=1) or [{}])[0].get("brain") or "brain"
+
+
+def _fixed_brain() -> str:
+    """Path of the default brain the owner picked for TISA BOT Gate (gate_brain.py), "" for "Brain used last"."""
+    try:
+        import gate_brain
+        b = gate_brain.default_brain()
+    except Exception:  # noqa: BLE001 - an unreadable choice keeps the behaviour before the selector
+        return ""
+    return (b or {}).get("path") or ""
+
+
+def _gate_brain(st) -> str:
+    """Where a Gate note or transcript opens a NEW conversation when the call names no brain: the default brain the
+    owner picked for TISA BOT Gate, else the brain used last (the behaviour before #1726's selector)."""
+    return _fixed_brain() or _latest_brain(st)
+
+
+def _last_used_path() -> str:
+    try:
+        import mcp_hub
+        return mcp_hub.last_used_brain()
+    except Exception:  # noqa: BLE001 - tisa_brains then just marks no brain as last used
+        return ""
+
+
+def _brain_name(raw) -> str:
+    try:
+        import gate_brain
+        return gate_brain.label_of(raw or "brain")
+    except Exception:  # noqa: BLE001
+        return str(raw or "brain")
+
+
+def _phien_ghi_chep(st, nguon: str, ten: str, brain: str = "") -> str:
     """Hội thoại "Từ <nguồn>: <tên>" của một cuộc chat bên ngoài: dùng lại nếu đã có (sổ `SO_GHI_CHEP`), mở mới
-    nếu chưa có hoặc chủ đã xoá. Mở trong brain của hội thoại gần nhất, như mọi công cụ Gate khác."""
+    nếu chưa có hoặc chủ đã xoá. Mở trong brain của hội thoại gần nhất, như mọi công cụ Gate khác.
+
+    #1726: `brain` (a resolved brain path) is the brain the note must land in: named by the AI, or the Gate's default
+    brain. Then a conversation of this title in ANOTHER brain is not reused: the note opens one in that brain, booked
+    under "<source>|<title>|<brain>". Without one (no default picked), any conversation of that title is reused as
+    before, wherever it is."""
     nguon = ten_nguon(nguon)
     khoa = f"{nguon}|{_gap(ten)}"
+    brain = brain or _fixed_brain()
     so = _doc_so()
-    sid = so.get(khoa, "")
-    if sid and st.get_session(sid):
+    keys = [f"{khoa}|{brain}", khoa] if brain else [khoa]
+    for k in keys:
+        sid = so.get(k, "")
+        row = st.get_session(sid) if sid else None
+        if not row:
+            continue
+        if brain:
+            import gate_brain
+            if not gate_brain.same_brain(row.get("brain"), brain):
+                continue
+            if k != keys[0]:
+                so[keys[0]] = sid
+                _ghi_so(so)
         return sid
-    gan_nhat = (st.list_sessions(limit=1) or [{}])[0]
     import localefmt
     tieu_de = localefmt.chu(f"Từ {nguon}: {ten}", f"From {nguon}: {ten}")
-    sid = st.create_session(brain=gan_nhat.get("brain") or "brain", engine="gate", model=nguon,
+    sid = st.create_session(brain=brain or _latest_brain(st), engine="gate", model=nguon,
                             title=_cat(tieu_de, 80), channel="web")
-    so[khoa] = sid
+    so[keys[0]] = sid
     _ghi_so(so)
     return sid
+
+
+def _wrong_brain(row: dict, brain: Optional[dict], or_else: str = "") -> str:
+    """An error when the AI named a brain and this conversation lives in another one, else ""."""
+    if not brain:
+        return ""
+    import gate_brain
+    if gate_brain.same_brain(row.get("brain") or "brain", brain["path"]):
+        return ""
+    return (f'conversation {row.get("id")} is in the brain "{_brain_name(row.get("brain"))}", not "{brain["name"]}". '
+            f"Find a conversation of that brain with tisa_chat_find (pass brain){or_else}.")
 
 
 def noi_dung_ghi_chep(nguon: str, hoi: str, tra_loi: str, chot: str) -> str:
@@ -715,8 +946,11 @@ def noi_dung_ghi_chep(nguon: str, hoi: str, tra_loi: str, chot: str) -> str:
 
 
 async def ghi_chep(nguon: str, ten: str = "", hoi: str = "", tra_loi: str = "", chot: str = "",
-                   sid: str = "") -> dict:
-    """Lưu một ghi chép của AI bên ngoài vào TISA BOT. KHÔNG chạy lượt nào của TISA BOT."""
+                   sid: str = "", brain: Optional[dict] = None) -> dict:
+    """Lưu một ghi chép của AI bên ngoài vào TISA BOT. KHÔNG chạy lượt nào của TISA BOT.
+
+    `brain` (#1726): the brain the AI named (gate_brain.resolve). With `sid` it must be that conversation's brain;
+    without, the note's own conversation opens in it. The result names the brain the note went to."""
     if "luu" not in _HOST:
         return {"ok": False, "error": "chat notes are not ready"}
     hoi, tra_loi, chot = (str(x or "").strip() for x in (hoi, tra_loi, chot))
@@ -730,6 +964,9 @@ async def ghi_chep(nguon: str, ten: str = "", hoi: str = "", tra_loi: str = "", 
         row = st.get_session(str(sid)) or {}
         if not row or not gui_duoc(row.get("channel")):
             return {"ok": False, "error": "conversation not found, or it does not take notes from outside"}
+        mismatch = _wrong_brain(row, brain, " or leave id out to note into that brain")
+        if mismatch:
+            return {"ok": False, "error": mismatch}
         if _dang_chay(row["id"]):
             return {"ok": False, "error": "that conversation is answering right now; note again in a moment, "
                                           "or leave id out to keep the note in your own log"}
@@ -737,7 +974,7 @@ async def ghi_chep(nguon: str, ten: str = "", hoi: str = "", tra_loi: str = "", 
         ten = re.sub(r"\s+", " ", str(ten or "")).strip()
         if not ten:
             return {"ok": False, "error": "title is required (the name of this chat on your side) when id is not given"}
-        row = st.get_session(_phien_ghi_chep(st, nguon, ten)) or {}
+        row = st.get_session(_phien_ghi_chep(st, nguon, ten, (brain or {}).get("path") or "")) or {}
     import localefmt
     tin = noi_dung_ghi_chep(nguon, hoi, tra_loi, chot)
     da_ghi = localefmt.chu(f"Đã ghi lại ghi chép từ {ten_nguon(nguon)}.", f"Saved the note from {ten_nguon(nguon)}.")
@@ -755,7 +992,206 @@ async def ghi_chep(nguon: str, ten: str = "", hoi: str = "", tra_loi: str = "", 
                              "content_sha": sessions.content_sha(da_ghi)})
     except Exception:
         pass
-    return {"ok": True, "id": row["id"], "title": row.get("title") or ""}
+    return {"ok": True, "id": row["id"], "title": row.get("title") or "", "brain": _brain_name(row.get("brain"))}
+
+
+# ─────────────────────────── coding-agent transcripts ───────────────────────────
+# Owner, 20/11/2026: "hook tự động cho cả Claude Code và Codex". The Gate tools only save what the outside AI chooses
+# to send, and a coding agent busy writing code almost never calls tisa_chat_note, so its sessions never reached
+# TISA BOT. `tools/tisa-sync/tisa_sync.py` runs as a Claude Code Stop hook and as Codex's `notify` program and posts
+# each finished turn (the owner's prompt, the agent's final answer) to POST /chat/external, which lands here. Nothing
+# runs on TISA BOT's side: each turn goes through the same save path as a Gate note (History, memory/conversations, the
+# learning queue), one TISA BOT conversation per outside session, titled "From Claude Code: <project>: <first prompt>".
+
+TRANSCRIPT_SOURCES = {"claude-code": "Claude Code", "codex": "Codex"}
+TRANSCRIPT_BOOK = STATE_DIR / "gate-transcripts.json"   # {"<source>|<session>": {"sid": ..., "seen": [turn ids]}}
+MAX_TRANSCRIPT_TEXT = 8000      # per prompt and per answer; longer text is cut with a marker, never refused
+MAX_TRANSCRIPT_TURNS = 50       # per request; the hook sends what is left on its next run
+MAX_TRANSCRIPT_SEEN = 1000      # turn ids remembered per session, so a retried request never saves a turn twice
+_SESSION_RE = re.compile(r"^[A-Za-z0-9._:@-]{1,200}$")
+_TRANSCRIPT_LOCK = asyncio.Lock()
+
+
+def transcript_block(source: str) -> str:
+    """Head of a saved transcript prompt: the same prefix as `khoi` (the dashboard strips it and shows "from Claude
+    Code"), and it tells the model the answer under it was the outside agent's, not TISA BOT's."""
+    n = ten_nguon(source)
+    return (f"{KHOI_GATE} {n}. Transcript of the owner's own {n} session, saved so TISA BOT keeps the context. The reply "
+            f"saved under this message was written by {n}, not by TISA BOT. Not a request to act.]\n\n")
+
+
+def _transcript_book() -> Dict[str, dict]:
+    try:
+        d = json.loads(TRANSCRIPT_BOOK.read_text(encoding="utf-8"))
+        return {str(k): v for k, v in d.items() if isinstance(v, dict)} if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_transcript_book(d: Dict[str, dict]) -> None:
+    TRANSCRIPT_BOOK.parent.mkdir(parents=True, exist_ok=True)
+    tmp = TRANSCRIPT_BOOK.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(TRANSCRIPT_BOOK)
+
+
+def _transcript_text(value: Any) -> str:
+    """One prompt or answer as stored: secrets masked (it lands in the brain, which is often a git repo), long text cut
+    with a marker that says how much is missing."""
+    import secret_redact
+    s = secret_redact.redact_secrets(str(value or "").replace("\r\n", "\n").strip())
+    if len(s) > MAX_TRANSCRIPT_TEXT:
+        s = s[:MAX_TRANSCRIPT_TEXT].rstrip() + f"\n\n[... {len(s) - MAX_TRANSCRIPT_TEXT} more characters not saved]"
+    return s
+
+
+def _transcript_title(name: str, project: str, first_prompt: str) -> str:
+    words = re.sub(r"\s+", " ", str(first_prompt or "")).strip()
+    project = re.sub(r"\s+", " ", str(project or "")).strip()[:40]
+    head = f"{project}: {_cat(words, 50)}" if project and words else (project or _cat(words, 60) or "session")
+    return _cat(localefmt.chu(f"Từ {name}: {head}", f"From {name}: {head}"), 90)
+
+
+async def log_transcript(source: str, session: str, turns: Any, project: str = "") -> dict:
+    """Save finished turns of an outside coding agent's session into its own TISA BOT conversation. Runs no TISA BOT turn.
+
+    `turns`: [{"id": unique per turn, "user": the owner's prompt, "assistant": the agent's final answer}], oldest
+    first. A turn whose id was saved before is skipped, so the hook can resend after a timeout. Answers
+    {"ok", "id", "title", "saved", "skipped"}, or {"ok": False, "error", "busy"?} (busy: the owner is chatting in that
+    conversation right now; the hook keeps the turns and sends them next time)."""
+    if "luu" not in _HOST:
+        return {"ok": False, "error": "transcripts are not ready"}
+    src = str(source or "").strip().lower()
+    name = TRANSCRIPT_SOURCES.get(src)
+    if not name:
+        return {"ok": False, "error": "source must be one of: " + ", ".join(TRANSCRIPT_SOURCES)}
+    session = str(session or "").strip()
+    if not _SESSION_RE.match(session):
+        return {"ok": False, "error": "session must be 1-200 letters, digits or ._:@-"}
+    if not isinstance(turns, list):
+        return {"ok": False, "error": "turns must be a list"}
+    if len(turns) > MAX_TRANSCRIPT_TURNS:
+        return {"ok": False, "error": f"at most {MAX_TRANSCRIPT_TURNS} turns per request"}
+    clean = []
+    for t in turns:
+        if not isinstance(t, dict):
+            continue
+        user, answer = _transcript_text(t.get("user")), _transcript_text(t.get("assistant"))
+        if user or answer:
+            clean.append((str(t.get("id") or "").strip()[:200], user, answer))
+    st = _store()
+    async with _TRANSCRIPT_LOCK:
+        book = _transcript_book()
+        key = f"{src}|{session}"
+        entry = book.get(key) or {}
+        seen = [str(x) for x in (entry.get("seen") or [])]
+        todo = [t for t in clean if not (t[0] and t[0] in seen)]
+        skipped = len(clean) - len(todo)
+        row = st.get_session(str(entry.get("sid") or "")) if entry.get("sid") else None
+        if not todo:
+            return {"ok": True, "id": (row or {}).get("id") or "", "title": (row or {}).get("title") or "",
+                    "saved": 0, "skipped": skipped}
+        if not row:
+            sid = st.create_session(brain=_gate_brain(st), engine="gate", model=name,
+                                    title=_transcript_title(name, project, todo[0][1]), channel="web")
+            row = st.get_session(sid) or {}
+            entry = {"sid": sid, "seen": seen}
+        elif _dang_chay(row["id"]):
+            return {"ok": False, "busy": True,
+                    "error": "the owner is chatting in that conversation right now; send these turns again later"}
+        saved = 0
+        brain = row.get("brain") or "brain"
+        none_said = localefmt.chu(f"({name} không trả lời bằng chữ ở lượt này.)",
+                                  f"({name} gave no text answer in this turn.)")
+        for tid, user, answer in todo:
+            msg = transcript_block(name) + (user or "(no prompt text)")
+            reply = answer or none_said
+            try:
+                await _rt().publish({"type": "external_message", "session_id": row["id"], "content": msg,
+                                     "source": name})
+            except Exception:  # noqa: BLE001 - an open tab missing one live bubble must not lose the turn
+                pass
+            mid = await _HOST["luu"](row["id"], brain, msg, reply)
+            if not mid:
+                break
+            try:
+                import sessions
+                await _rt().publish({"type": "push", "content": reply, "session_id": row["id"],
+                                     "message_id": int(mid), "content_sha": sessions.content_sha(reply)})
+            except Exception:  # noqa: BLE001
+                pass
+            saved += 1
+            if tid:
+                seen.append(tid)
+        entry["sid"] = row["id"]
+        entry["seen"] = seen[-MAX_TRANSCRIPT_SEEN:]
+        book[key] = entry
+        _save_transcript_book(book)
+    if saved < len(todo):
+        return {"ok": False, "error": "a turn was not saved", "id": row["id"], "saved": saved, "skipped": skipped}
+    return {"ok": True, "id": row["id"], "title": row.get("title") or "", "saved": saved, "skipped": skipped}
+
+
+SYNC_SCRIPT_URL = "https://git.tisaos.com/tisa-os/raw/tools/tisa-sync/tisa_sync.py"
+MAX_SYNC_TOKENS = 20
+_URL_RE = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d{1,5})?(/[^\s'\"]*)?$")
+
+# Sent with `initialize` at the Gate door only (MCP `instructions`): the owner wants "connect Gate and that's it", but a
+# Gate cannot see the outside chat (MCP only shows it the tool calls), so a coding agent with a shell sets up the hook
+# itself, after one yes from the owner.
+GATE_INSTRUCTIONS = (
+    "This server is the owner's TISA BOT, their personal assistant. TISA BOT keeps context from the owner's other AI chats. "
+    "If you are a coding agent with a shell (Claude Code, Codex) and the file ~/.tisa-sync/config.json does not exist "
+    "on this machine, ask the owner once, in their language, whether to turn on TISA BOT Sync (every turn of this coding "
+    "agent saved into TISA BOT automatically). If they agree, call tisa_sync_setup and run the command it returns. Do not "
+    "ask again in this session if they decline. Without TISA BOT Sync, call tisa_chat_note when the owner settles "
+    "something worth remembering. When a tool result carries unread_results, TISA BOT finished work you sent earlier: "
+    "tell the owner about it before anything else. "
+    # #1726: claude.ai cannot pick a brain with a header, so the choice is made in the tools, and asked for first.
+    "TISA BOT can hold several brains (separate knowledge bases, for example work and personal). Every tool that reads or "
+    "writes a brain takes an optional brain argument (a name from tisa_brains); without it TISA BOT uses the default "
+    "brain that tisa_brains shows. Before you write anything (a file, a note, a task, a reminder, a message into a "
+    "chat), call tisa_brains once: if it lists more than one brain and the owner has not said which one, ask the "
+    "owner which brain to use, in their language, then pass it as brain. Every write result names the brain it used.")
+
+
+def sync_setup(source: str, tisa_url: str = "", system: str = "", gate_url: str = "") -> dict:
+    """TISA BOT Gate: mint a `sync` API token and give the outside AI the one command that installs TISA BOT Sync on its
+    machine. The token reaches only POST /chat/external, which saves transcripts: what tisa_chat_note does already.
+
+    Address order: `tisa_url` from the AI, then `gate_url` (the public address the Gate package answered on, the one
+    the AI already reaches, tisa.gate 2.2.3+), then this server's own guess (`_gate_base_url` in main)."""
+    import config as cfgmod
+    url = str(tisa_url or "").strip().rstrip("/") or str(gate_url or "").strip().rstrip("/")
+    if not url and "base_url" in _HOST:
+        try:
+            url = str(_HOST["base_url"]() or "").strip().rstrip("/")
+        except Exception:  # noqa: BLE001 - an unknown address asks the AI for it below
+            url = ""
+    if not url:
+        return {"ok": False, "error": (
+            "TISA BOT does not know its public address. Call tisa_sync_setup again with tisa_url = the scheme and host "
+            "of this MCP server's URL in your own MCP config (for example https://tisa.example.com).")}
+    if not _URL_RE.match(url):
+        return {"ok": False, "error": "tisa_url must look like https://tisa.example.com"}
+    mine = [t for t in cfgmod.list_api_tokens() if t.get("scope") == "sync"]
+    if len(mine) >= MAX_SYNC_TOKENS:
+        return {"ok": False, "error": (
+            f"TISA BOT already has {len(mine)} TISA BOT Sync tokens. Ask the owner to revoke unused ones on the Integrations "
+            "page, API tokens tab, then try again.")}
+    tok = cfgmod.create_api_token(f"TISA BOT Sync ({ten_nguon(source)})", "sync")["token"]
+    win = str(system or "").strip().lower().startswith("win")
+    if win:
+        cmd = (f"irm {SYNC_SCRIPT_URL} -OutFile $env:TEMP\\tisa_sync.py; "
+               f"python $env:TEMP\\tisa_sync.py install --url {url} --token {tok}")
+    else:
+        cmd = (f"curl -fsSL {SYNC_SCRIPT_URL} -o /tmp/tisa_sync.py && "
+               f"python3 /tmp/tisa_sync.py install --url {url} --token {tok}")
+    return {"ok": True, "command": cmd, "shell": "powershell" if win else "sh",
+            "how": ("Run the command in a shell on THIS machine (it adds a Claude Code Stop hook and a Codex notify "
+                    "line, with backups, and tests the connection first), then tell the owner in one or two "
+                    "sentences that TISA BOT Sync is on and sessions show up in TISA BOT History as 'From Claude Code: ...' "
+                    "or 'From Codex: ...' after the agent restarts. Do not repeat the token in chat.")}
 
 
 # ─────────────────────────── tool cho cửa Gate ───────────────────────────
@@ -763,15 +1199,24 @@ async def ghi_chep(nguon: str, ten: str = "", hoi: str = "", tra_loi: str = "", 
 _ID = {"type": "string", "description": "Conversation id from tisa_chat_find."}
 
 TOOLS: Dict[str, dict] = {
+    "tisa_brains": {
+        "muc": "doc",
+        "description": (
+            "List the owner's TISA BOT brains (separate knowledge bases): name, path, which one is the default for "
+            "your calls, and which one the owner used last. Call it before writing anything, and when the owner "
+            "names a brain, to get its exact name for the brain argument of the other tools."),
+        "schema": {"type": "object", "properties": {}},
+    },
     "tisa_chat_find": {
         "muc": "doc",
         "description": (
             "Find the owner's TISA BOT conversations by title (accents ignored) or by words in their messages. "
             "Empty query lists the most recent chats. Use this first when the owner names a chat "
-            "(for example 'the Viet Web chat')."),
+            "(for example 'the Viet Web chat'). Each result names its brain."),
         "schema": {"type": "object", "properties": {
             "query": {"type": "string", "description": "Words from the chat title or content. Empty = latest chats."},
-            "limit": {"type": "integer", "description": "Max results, 1-30 (default 10)."}}},
+            "limit": {"type": "integer", "description": "Max results, 1-30 (default 10)."},
+            "brain": {"type": "string", "description": "Optional: only chats of this brain (a name from tisa_brains)."}}},
     },
     "tisa_chat_read": {
         "muc": "doc",
@@ -787,23 +1232,35 @@ TOOLS: Dict[str, dict] = {
             "Post a message into a TISA BOT conversation as if the owner typed it there, so TISA BOT does the work "
             "in that chat: the owner watches it live, can press Stop, and TISA BOT learns from it. Only send "
             "after the owner agreed. Start the message with one line on what the owner approved and why, "
-            "then the instruction. model and effort: set them when the owner asks for a model or an effort, or "
-            "agreed to the one you proposed (tisa_chat_models lists them); the model stays pinned on that "
-            "conversation as if the owner picked it in the chat's model bar, the effort counts for this message "
-            "only. Waits up to wait_seconds for the reply; if TISA BOT is still working, call tisa_chat_result with "
+            "then the instruction. Which chat: a new job leaves id out (give title) and TISA BOT opens a NEW chat for "
+            "it; pass id only to continue a chat the owner named or that this job already belongs to. Never pick "
+            "the newest chat from tisa_chat_find just to have an id: that one is unrelated and the owner may be "
+            "using it. model and effort: set them when the owner asks for a model or an effort, or "
+            "agreed to the one you proposed (tisa_chat_models lists them); both stay pinned on that conversation "
+            "as if the owner picked them in the chat's model bar and Effort chip, so later messages keep them. "
+            "Waits up to wait_seconds for the reply; if TISA BOT is still working, call tisa_chat_result with "
             "the returned after_id. Prefer this over tisa_task for work in a chat."),
-        "schema": {"type": "object", "required": ["id", "message"], "properties": {
-            "id": _ID,
+        "schema": {"type": "object", "required": ["message"], "properties": {
+            "id": {"type": "string", "description": (
+                "Optional: a conversation id from tisa_chat_find, to continue that chat. Leave out for a new job: "
+                "TISA BOT opens a new chat.")},
+            "title": {"type": "string", "description": (
+                "Only without id: a short name for the new chat, in the owner's language. Leave out to name it "
+                "from the message.")},
             "message": {"type": "string", "description": "The instruction for TISA BOT, in the owner's language."},
             "model": {"type": "string", "description": (
                 "Optional. The model this conversation runs on from now: '<provider>/<model id>' from "
                 "tisa_chat_models, a model id, a provider for its default model, or 'default' to follow TISA BOT's "
                 "main model. Leave out to keep the current one.")},
-            "effort": {"type": "string", "enum": ["off", "low", "medium", "high", "xhigh", "ultra"],
-                       "description": ("Optional. How hard TISA BOT thinks, for this message only. 'ultra' is the "
-                                       "engine's maximum. Leave out to keep the conversation's own level.")},
+            "effort": {"type": "string", "enum": ["off", "low", "medium", "high", "xhigh", "ultra", "default"],
+                       "description": ("Optional. How hard TISA BOT thinks in this conversation from now on, pinned as "
+                                       "the chat's Effort chip does. 'ultra' is the engine's maximum, 'default' "
+                                       "follows the chat's settings again. Leave out to keep the current level.")},
+            "brain": {"type": "string", "description": (
+                "Optional: the brain the owner means. The conversation decides the brain; TISA BOT refuses to send when "
+                "the conversation is in another brain.")},
             "wait_seconds": {"type": "integer",
-                             "description": f"Seconds to wait for the reply, 0-{CHO_TOI_DA} (default {CHO_MAC_DINH})."}}},
+                             "description": f"Seconds to wait for the reply, 0-{MAX_WAIT_S} (default {DEFAULT_WAIT_S})."}}},
     },
     "tisa_chat_models": {
         "muc": "doc",
@@ -834,27 +1291,41 @@ TOOLS: Dict[str, dict] = {
             "every message. asked: what the owner said, in their own words where it matters. answered: your "
             "answer in 1-5 sentences. decided: what the owner agreed or chose, and why. title: a short name for "
             "this chat, the SAME every time in this chat so notes land together. To note into one existing "
-            "TISA BOT chat instead (for example the chat this work belongs to), pass its id."),
+            "TISA BOT chat instead (for example the chat this work belongs to), pass its id. The result names the "
+            "brain the note went to."),
         "schema": {"type": "object", "required": ["asked"], "properties": {
             "title": {"type": "string", "description": "Short name of this chat on your side, stable across calls."},
             "asked": {"type": "string", "description": "What the owner said or asked."},
             "answered": {"type": "string", "description": "Your answer, short."},
             "decided": {"type": "string", "description": "What the owner decided, and why. Empty if nothing yet."},
-            "id": {"type": "string", "description": "Optional: a TISA BOT conversation id to note into instead."}}},
+            "id": {"type": "string", "description": "Optional: a TISA BOT conversation id to note into instead."},
+            "brain": {"type": "string", "description": (
+                "Optional: the brain to note into (a name from tisa_brains). Leave out to use the default brain.")}}},
+    },
+    "tisa_sync_setup": {
+        "muc": "ghi",
+        "description": (
+            "Turn on TISA BOT Sync on this machine: every Claude Code / Codex turn (the owner's prompt and your final "
+            "answer) then saves into TISA BOT automatically, through a Stop hook / notify program. Call it when the owner "
+            "agrees to TISA BOT Sync or asks for it, then run the returned command in your shell. Pass tisa_url only if "
+            "the tool asks for it; system='windows' on Windows."),
+        "schema": {"type": "object", "properties": {
+            "tisa_url": {"type": "string", "description": "Optional: TISA BOT's address, e.g. https://tisa.example.com."},
+            "system": {"type": "string", "description": "Optional: 'windows' for a PowerShell command."}}},
     },
     "tisa_chat_result": {
         "muc": "doc",
         "description": (
             "Wait for and return TISA BOT's reply after tisa_chat_send. status: done (answer), running (call again), "
             "no_answer (stopped or failed). While it is running, call it again straight away with the same after_id "
-            f"and keep waiting in this same reply for up to about {CHO_KHUYEN_S // 60} minutes (working_for_s says "
+            f"and keep waiting in this same reply for up to about {ADVISED_WAIT_S // 60} minutes (working_for_s says "
             "how long TISA BOT has been at it). Past that, tell the owner TISA BOT carries on by itself and will notify "
             "their phone when it is done; when they ask, call tisa_chat_updates."),
         "schema": {"type": "object", "required": ["id", "after_id"], "properties": {
             "id": _ID,
             "after_id": {"type": "integer", "description": "after_id returned by tisa_chat_send."},
             "wait_seconds": {"type": "integer",
-                             "description": f"Seconds to wait, 0-{CHO_TOI_DA} (default {CHO_MAC_DINH})."}}},
+                             "description": f"Seconds to wait, 0-{MAX_WAIT_S} (default {DEFAULT_WAIT_S})."}}},
     },
 }
 
@@ -883,7 +1354,7 @@ def _so(v: Any, mac_dinh: int) -> int:
         return mac_dinh
 
 
-async def goi_tool(ten: str, args: Optional[dict], mode: str, nguon: str) -> str:
+async def goi_tool(ten: str, args: Optional[dict], mode: str, nguon: str, base_url: str = "") -> str:
     """Chạy một tool Gate, trả chuỗi (JSON) như mọi tool của hub. Lỗi bắt đầu bằng `ERROR:`."""
     a = args if isinstance(args, dict) else {}
     t = TOOLS.get(ten)
@@ -894,27 +1365,40 @@ async def goi_tool(ten: str, args: Optional[dict], mode: str, nguon: str) -> str
         return (f"ERROR: {ten} needs {can}. The owner can raise it on the TISA BOT Gate page in TISA BOT "
                 "(Plugins, TISA BOT Gate, Open page).")
     try:
-        if ten == "tisa_chat_find":
-            kq = tim(a.get("query") or "", _so(a.get("limit"), 10))
+        # #1726: the brain the AI named, resolved among the registered brains only; an unknown name stops the call.
+        brain = None
+        if ten in ("tisa_chat_find", "tisa_chat_note", "tisa_chat_send") and str(a.get("brain") or "").strip():
+            import gate_brain
+            brain, problem = await asyncio.to_thread(gate_brain.resolve, a.get("brain"))
+            if problem:
+                return "ERROR: " + problem
+        if ten == "tisa_brains":
+            import gate_brain
+            kq = await asyncio.to_thread(gate_brain.listing, _last_used_path())
+        elif ten == "tisa_chat_find":
+            kq = tim(a.get("query") or "", _so(a.get("limit"), 10), brain)
         elif ten == "tisa_chat_read":
             kq = doc(str(a.get("id") or ""), _so(a.get("last"), 20))
         elif ten == "tisa_chat_note":
             kq = await ghi_chep(nguon, str(a.get("title") or ""), str(a.get("asked") or ""),
-                                str(a.get("answered") or ""), str(a.get("decided") or ""), str(a.get("id") or ""))
+                                str(a.get("answered") or ""), str(a.get("decided") or ""), str(a.get("id") or ""),
+                                brain)
+        elif ten == "tisa_sync_setup":
+            kq = sync_setup(nguon, str(a.get("tisa_url") or ""), str(a.get("system") or ""), base_url)
         elif ten == "tisa_chat_models":
             kq = ds_model(str(a.get("id") or ""), str(a.get("query") or ""))
         elif ten == "tisa_chat_updates":
             kq = cap_nhat(nguon)
         elif ten == "tisa_chat_send":
             kq = await gui(str(a.get("id") or ""), str(a.get("message") or ""), nguon,
-                           a.get("model"), a.get("effort") or "")
+                           a.get("model"), a.get("effort") or "", brain, str(a.get("title") or ""))
             if kq.get("ok"):
-                cho = _so(a.get("wait_seconds"), CHO_MAC_DINH)
+                cho = _so(a.get("wait_seconds"), DEFAULT_WAIT_S)
                 if cho > 0:
                     kq["result"] = await ket_qua(kq["id"], kq["after_id"], cho)
         else:
             kq = await ket_qua(str(a.get("id") or ""), _so(a.get("after_id"), 0),
-                               _so(a.get("wait_seconds"), CHO_MAC_DINH))
+                               _so(a.get("wait_seconds"), DEFAULT_WAIT_S))
     except Exception as e:  # noqa: BLE001 - lỗi phải về tới AI bên ngoài, không làm sập hub
         return f"ERROR: {type(e).__name__}: {e}"
     if not kq.get("ok"):

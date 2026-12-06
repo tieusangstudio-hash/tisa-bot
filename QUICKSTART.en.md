@@ -1,6 +1,6 @@
 # TISA BOT - Quick start
 
-***English** · [Tiếng Việt](QUICKSTART.md) · [简体中文](docs/i18n/zh/QUICKSTART.md) · [Español](docs/i18n/es/QUICKSTART.md) · [日本語](docs/i18n/ja/QUICKSTART.md) · [हिन्दी](docs/i18n/hi/QUICKSTART.md) · [Português](docs/i18n/pt-BR/QUICKSTART.md) · [한국어](docs/i18n/ko/QUICKSTART.md) · [Русский](docs/i18n/ru/QUICKSTART.md) · [Deutsch](docs/i18n/de/QUICKSTART.md) · [Français](docs/i18n/fr/QUICKSTART.md) · [Bahasa Indonesia](docs/i18n/id/QUICKSTART.md)*
+***English** · [Tiếng Việt](QUICKSTART.md) · [简体中文](docs/i18n/zh/QUICKSTART.md) · [Español](docs/i18n/es/QUICKSTART.md) · [日本語](docs/i18n/ja/QUICKSTART.md) · [हिन्दी](docs/i18n/hi/QUICKSTART.md) · [Português](docs/i18n/pt-BR/QUICKSTART.md) · [한국어](docs/i18n/ko/QUICKSTART.md) · [Русский](docs/i18n/ru/QUICKSTART.md) · [Deutsch](docs/i18n/de/QUICKSTART.md) · [Français](docs/i18n/fr/QUICKSTART.md) · [Bahasa Indonesia](docs/i18n/id/QUICKSTART.md) · [Türkçe](docs/i18n/tr/QUICKSTART.md)*
 
 Get TISA BOT running in a few minutes. Full guides: [docs/en/](docs/en/README.md).
 
@@ -8,20 +8,21 @@ Get TISA BOT running in a few minutes. Full guides: [docs/en/](docs/en/README.md
 
 Install TISA BOT like any other app: download one file, open it, and you get a TISA BOT icon to click every day. The installer checks what the computer is missing (Git, Python, Node, the AI brains) and installs only that.
 
-- **Windows 10/11:** download [TISAOS-Setup.exe](https://github.com/blogminhquy/tisa-os/releases/download/desktop/TISAOS-Setup.exe), double-click it and press Next to the end. The install progress shows inside the Setup window itself, step by step (a few minutes), with no separate black window. When it is done there is a TISA BOT icon on the Desktop and in the Start menu.
-- **macOS 11 or newer:** download [TISAOS-macOS.dmg](https://github.com/blogminhquy/tisa-os/releases/download/desktop/TISAOS-macOS.dmg), open it, drag **TISA BOT** into **Applications**, then open it from Launchpad. The first time, Terminal opens to install (it may ask you to set a TISA BOT admin account and for your Mac password once).
+- **Windows 10/11:** download [TISAOS-Setup.exe](https://git.tisaos.com/dl/desktop/TISAOS-Setup.exe), double-click it and press Next to the end. The install progress shows inside the Setup window itself, step by step (a few minutes), with no separate black window. When it is done there is a TISA BOT icon on the Desktop and in the Start menu.
+- **macOS 11 or newer:** open **Terminal** (Launchpad, type Terminal), paste this line and press Enter. Installed this way, macOS shows no warning:
+  ```
+  curl -fsSL https://git.tisaos.com/tisa-os/raw/packaging/macos/get-tisa.sh | bash
+  ```
+  It downloads TISA BOT, copies **TISA BOT** into **Applications** and installs it right there in the Terminal window (it may ask you to set a TISA BOT admin account and for your Mac password once). After that, open TISA BOT from Launchpad.
+
+  Prefer a file? Download [TISAOS-macOS.zip](https://git.tisaos.com/dl/desktop/TISAOS-macOS.zip), open it, drag **TISA BOT** into **Applications**, then open it from Launchpad. It is not signed with an Apple Developer ID yet, so macOS blocks the first open: how to allow it is under "blocked" below.
 
 Clicking the icon opens TISA BOT in its own window (no address bar), TISA BOT starts with the computer, and the in-app **Update** button works as usual. Your data lives in the `TISAOS` folder in your user folder; uninstalling the app keeps that folder.
 
-**Install without the warning screen (recommended).** Both installers are not code-signed yet, so a browser download gets blocked the first time. Paste one line instead and you get the same installer with the TISA BOT logo, unblocked:
-- **Windows:** press Start, type `PowerShell`, open it, paste this line and press Enter:
-  ```
-  irm https://raw.githubusercontent.com/blogminhquy/tisa-os/main/packaging/windows/get-tisa.ps1 | iex
-  ```
-- **macOS:** open **Terminal** (Launchpad, type Terminal), paste this line and press Enter:
-  ```
-  curl -fsSL https://raw.githubusercontent.com/blogminhquy/tisa-os/main/packaging/macos/get-tisa.sh | bash
-  ```
+**Windows: install without the warning screen (recommended).** The Windows installer is not code-signed yet, so a browser download gets blocked the first time. Paste one line instead and you get the same installer with the TISA BOT logo, unblocked: press Start, type `PowerShell`, open it, paste this line and press Enter:
+```
+irm https://git.tisaos.com/tisa-os/raw/packaging/windows/get-tisa.ps1 | iex
+```
 
 What the installers change on your computer, who signs them and what TISA BOT sends where: [Code signing policy](docs/code-signing-policy.md) · [Privacy policy](PRIVACY.md).
 
@@ -30,7 +31,7 @@ If you already downloaded the file with the browser and it was blocked:
 - Windows shows "Windows protected your PC": click **More info**, then **Run anyway**.
 - Your antivirus deletes the file, or Windows blocks it with no **Run anyway** button (Smart App Control is on): install without the .exe. Install [Git](https://git-scm.com/download/win), open PowerShell, paste this line and press Enter. When it ends, TISA BOT opens at http://localhost:7777 and starts with the computer:
   ```
-  git clone https://github.com/blogminhquy/tisa-os.git "$env:USERPROFILE\TISAOS"; cd "$env:USERPROFILE\TISAOS"; powershell -ExecutionPolicy Bypass -File install.ps1
+  git clone https://git.tisaos.com/tisa-os.git "$env:USERPROFILE\TISAOS"; cd "$env:USERPROFILE\TISAOS"; powershell -ExecutionPolicy Bypass -File install.ps1
   ```
 - macOS says it cannot open the app: go to **System Settings → Privacy & Security**, scroll down, click **Open Anyway**, then open TISA BOT again.
 

@@ -17,7 +17,7 @@
 set -u
 
 TISA_HOME="${TISA_HOME:-$HOME/TISAOS}"
-REPO="${TISA_REPO:-https://github.com/blogminhquy/tisa-os.git}"
+REPO="${TISA_REPO:-https://git.tisaos.com/tisa-os.git}"
 BRANCH="${TISA_BRANCH:-main}"
 
 CYAN='\033[0;36m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; RED='\033[0;31m'; NC='\033[0m'

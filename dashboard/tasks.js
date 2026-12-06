@@ -104,7 +104,8 @@
           id: "k:" + c.id, src: "kanban", ref: c.id, title: c.title || c.intent || "", desc: c.intent || "",
           who: agentOf(c) === CORE ? whoOf("k:" + c.id, c.created_by) : agentOf(c), st: st, date: ts.date || (FIN[st] ? null : today), time: ts.time, rep: "",
           result: c.result || "", reason: c.block_reason || "", blockKind: c.block_kind || "", status: c.status,
-          needsApproval: !!c.needs_approval, took: Number(md.run_seconds || 0), at: when || c.created_at || 0, raw: c
+          needsApproval: !!c.needs_approval, unverified: (c.status === "done" || c.status === "review") && String(md.acceptance_check || "") === "unverified",
+          took: Number(md.run_seconds || 0), at: when || c.created_at || 0, raw: c
         };
         items.push(it);
         if (st === "done" || st === "cancel") log.push({ at: it.at, title: it.title, text: it.result, who: it.who, ok: st === "done", ref: it.id });
@@ -599,12 +600,13 @@
   }
 
   function schedulePoll() {
+    if (!S) return;
     clearTimeout(S.poll);
     var busy = S.ai && (S.ai.items.some(function (i) { return i.st === "run"; }) || S.ai.recurring.some(function (r) { return r.running; }));
     S.poll = setTimeout(async function () {
       if (!S || !document.body.contains(S.root)) return;
       if (document.hidden || S.sheet || S.layer || S.sel || (window.TISATaskStats && window.TISATaskStats.isEditing())) { schedulePoll(); return; }
-      await load(); render(); schedulePoll();
+      await load(); if (!S) return; render(); schedulePoll();
     }, busy ? 5000 : 30000);
   }
 
@@ -625,10 +627,18 @@
   }
   // Actions the server cannot take back wait 6 s so "Undo" can cancel them before the server is told.
   function later(id, msg, commit) {
-    S.hidden[id] = 1; applyHidden(); render();
+    var st = S;
+    st.hidden[id] = 1; applyHidden(); render();
     var done = false;
-    var timer = setTimeout(async function () { done = true; var r = await commit(); delete S.hidden[id]; if (r && r.ok === false) toast(r.error || tw("nv.err.generic")); await load(); render(); }, 6000);
-    toast(msg, function () { if (done) return; clearTimeout(timer); delete S.hidden[id]; load().then(render); });
+    // Issue 2061 (2026-12-02): leaving the page sets S to null; the commit still runs, but the page it belonged to is
+    // gone, so nothing more is drawn ("Cannot read properties of null (reading 'hidden')").
+    var timer = setTimeout(async function () {
+      done = true; var r = await commit(); delete st.hidden[id];
+      if (r && r.ok === false) toast(r.error || tw("nv.err.generic"));
+      if (S !== st) return;
+      await load(); if (S === st) render();
+    }, 6000);
+    toast(msg, function () { if (done) return; clearTimeout(timer); delete st.hidden[id]; if (S === st) load().then(function () { if (S === st) render(); }); });
   }
   async function act(promise, okMsg, undo) {
     // "Nhịp hôm nay": what the day looked like before, so the change can be celebrated (clean day, overdue cleared, milestone).
@@ -692,6 +702,7 @@
   }
   function chip(it) {
     if (it.over) return '<span class="nv-chip c-over">' + esc(tw("nv.st.over", { d: shortDate(it.date) })) + "</span>";
+    if (it.unverified && it.st === "done") return '<span class="nv-chip s-ask">' + esc(tw("nv.st.unverified")) + "</span>";
     var k = { run: "nv.st.run", ask: "nv.st.ask", calm: "nv.st.calm", queue: "nv.st.queue", cancel: "nv.st.cancel" }[it.st];
     return k ? '<span class="nv-chip s-' + it.st + '">' + esc(tw(k)) + "</span>" : "";
   }
@@ -834,6 +845,7 @@
       + '<span class="nv-tm">' + time + '</span><span class="nv-st">' + lead + "</span>"
       + '<span class="nv-body"><span class="nv-ti">' + esc(it.title) + "</span>" + meta(it)
       + (it.st === "ask" && it.reason ? '<span class="nv-note c-ask">' + esc(it.reason) + "</span>" : "")
+      + (it.unverified && it.st !== "calm" && !it.reason ? '<span class="nv-note c-ask">' + esc(tw("nv.acc.unverified")) + "</span>" : "")
       + (it.st === "calm" && it.reason ? '<span class="nv-note">' + esc(it.reason) + "</span>" : "") + "</span>"
       + (chips ? '<span class="nv-chipcol">' + chips + "</span>" : "") + "</button>"
       + (it.src === "mine" ? '<span class="nv-ra">' + (task ? triIcons(it) : hOver ? habitOverIcons(it) : "") + sb + "</span>"
@@ -1297,7 +1309,8 @@
     if (it.src === "mine") return mineDetail(it, phone);
     var isRep = !!it.sc;
     var r = isRep ? it : S.ai.recurring.find(function (x) { return x.id === it.id; });
-    var h = '<div class="nv-dhead">' + (isRep ? "" : chip(it)) + "<h3>" + esc(it.title) + "</h3>" + (it.desc && it.desc !== it.title ? '<div class="nv-desc">' + esc(it.desc) + "</div>" : "") + "</div>";
+    var dchip = isRep ? "" : chip(it) + (it.unverified && it.st !== "done" ? '<span class="nv-chip s-ask">' + esc(tw("nv.st.unverified")) + "</span>" : "");
+    var h = '<div class="nv-dhead">' + dchip + "<h3>" + esc(it.title) + "</h3>" + (it.desc && it.desc !== it.title ? '<div class="nv-desc">' + esc(it.desc) + "</div>" : "") + "</div>";
     var acts = "";
     if (isRep) {
       acts = it.running ? '<button type="button" class="nv-btn" data-act="rstop" data-id="' + esc(it.id) + '">' + ic("square") + esc(tw("nv.a.stop")) + "</button>"
@@ -1311,7 +1324,15 @@
     var prog = isRep ? (it.on ? tw("nv.rep.next", { t: it.next ? whenText(it.next) : "-" }) : tw("nv.rep.off"))
       : it.st === "done" ? (it.result || tw("nv.log.empty")) : it.st === "ask" ? (it.reason || tw("nv.st.ask")) : it.st === "calm" ? (it.reason || tw("nv.st.calm"))
       : it.st === "run" ? tw("nv.st.run") : it.st === "cancel" ? tw("nv.st.cancel") : it.st === "queue" ? tw("nv.prog.queue") : tw("nv.prog.sched");
-    h += '<div class="nv-sec2"><div class="nv-cap">' + esc(it.st === "done" ? tw("nv.cap.result") : it.blockKind === "acceptance_failed" && it.st === "ask" ? tw("nv.acc.cap") : tw("nv.cap.progress")) + '</div><div class="nv-res">' + esc(prog) + "</div>" + (acts ? '<div class="nv-acts">' + acts + "</div>" : "") + "</div>";
+    var warn = it.unverified ? '<div class="nv-note c-ask">' + esc(tw("nv.acc.unverified")) + "</div>" : "";
+    h += '<div class="nv-sec2"><div class="nv-cap">' + esc(it.st === "done" ? tw("nv.cap.result") : it.blockKind === "acceptance_failed" && it.st === "ask" ? tw("nv.acc.cap") : tw("nv.cap.progress")) + '</div>' + warn + '<div class="nv-res">' + esc(prog) + "</div>" + (acts ? '<div class="nv-acts">' + acts + "</div>" : "") + "</div>";
+    // 2026-11-21: steps only the owner can do (listen, approve, upload a file past a tool's cap), set aside by the
+    // specifier or the checker instead of failing the job over them.
+    var left = !isRep && it.src === "kanban" ? ((it.raw && it.raw.metadata) || {}).handoff : null;
+    if (left && left.length) {
+      h += '<div class="nv-sec2"><div class="nv-cap">' + esc(tw("nv.handoff.cap")) + '</div><ul class="nv-left">'
+        + left.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+    }
     if (!isRep && it.src === "kanban" && it.st === "ask" && it.blockKind === "needs_input") {
       h += '<form class="nv-sec2 nv-answer" data-answer="' + esc(it.id) + '"><label class="nv-cap" for="nvAns">' + esc(tw("nv.answer")) + '</label><textarea id="nvAns" class="nv-ta" required></textarea><div class="nv-acts"><button type="submit" class="nv-btn pri">' + esc(tw("nv.send")) + "</button></div></form>";
     }

@@ -18,7 +18,7 @@
 > Running all three at once is fine, they do not collide.
 
 TISA BOT connects a personal Zalo account through the MCP of
-[`tisa-zalo`](https://github.com/blogminhquy/tisa-zalo), TISA BOT's own Zalo CLI. There is a single
+[`tisa-zalo`](https://git.tisaos.com/tisa-zalo), TISA BOT's own Zalo CLI. There is a single
 MCP process: sign in by QR, read or search conversations and send messages through its tools.
 
 > `tisa-zalo` uses the unofficial Zalo API via `zca-js`. Zalo does not support this way
@@ -47,7 +47,7 @@ follows its official npm releases. Since 0.83.0 TISA BOT runs this build instead
 
 The **Guide on GitHub** button in the Zalo card always opens this documentation page:
 
-<https://github.com/blogminhquy/tisa-os/blob/main/docs/en/12-zalo-agent-mcp.md>
+<https://git.tisaos.com/tisa-os/blob/docs/en/12-zalo-agent-mcp.md>
 
 ## Importing old messages into the Inbox (since 0.174.0)
 
@@ -69,7 +69,7 @@ Right after you sign Zalo in to TISA BOT, the Inbox only holds messages from the
 | `zalo_list_join_requests` | Who is waiting to join a group that requires approval | Read |
 | `zalo_review_join_requests` | Approve or reject people waiting to join | Dangerous |
 | `zalo_list_threads` | List the chats currently in the buffer | Read |
-| `zalo_search_threads` | Find a group or person by name | Read |
+| `zalo_search_threads` | Find a group or person by name. Each hit says how it matched (`exact` the whole name, `words` whole words, `partial` only part of a word) and `best` is the one chat safe to message; with no `best` TISA BOT asks back (tisa-zalo 1.15.0 and later) | Read |
 | `zalo_get_labels` | The tags (labels) the owner set on chats in the Zalo app, for one chat or all (tisa-zalo 1.6.0 and later) | Read |
 | `zalo_view_media` | Download/open an image, audio or video on the server (the brain does not see it, see `zalo_read_images` below) | Read |
 | `zalo_mark_read` | Mark as handled up to a cursor | Write |
@@ -305,6 +305,6 @@ want to check messages, ask TISA BOT; MCP can use `zalo_get_messages` for buffer
 
 ## References
 
-- [The `tisa-zalo` repository](https://github.com/blogminhquy/tisa-zalo)
+- [The `tisa-zalo` repository](https://git.tisaos.com/tisa-zalo)
 - [zca-js](https://github.com/RFS-ADRENO/zca-js), the library that talks to Zalo underneath
 - [Connections and MCP permissions in TISA BOT](09-connections-and-business-data.md)

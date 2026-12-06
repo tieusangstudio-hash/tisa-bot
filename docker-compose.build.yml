@@ -9,7 +9,7 @@ services:
       context: .
       args:
         CLAUDE_CLI_VERSION: ${CLAUDE_CLI_VERSION:-latest}
-    image: ghcr.io/blogminhquy/tisa-os:latest
+    image: git.tisaos.com/tisa-os:latest
     container_name: ${TISA_NAME:-tisa}          # đổi trong .env khi chạy nhiều bản trên một máy
     restart: unless-stopped
     env_file:

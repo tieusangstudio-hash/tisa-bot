@@ -167,6 +167,8 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
         "sits behind `tisa_search_tools`: find it, then call it through `tisa_run_tool`; do not "
         "conclude it cannot be done. Once added, SAY CLEARLY that it is on the Connections page, whether "
         "it is on or off, and at which permission level.",
+        "- A TISA BOT tool that Codex refuses (\"requires approval\") is fixed in TISA BOT, not by you: never write a "
+        "`mcp_servers.tisa` entry into `~/.codex/config.toml`; one without `url` stops Codex from loading.",
     ]
     if source == "telegram":
         who = (meta.get("user_name") or "").strip() or "user"
@@ -781,6 +783,9 @@ def strip_control_blocks(text: str) -> str:
 
     TISA_ASK -> thay bằng câu hỏi + danh sách đánh số. Khối khác -> bỏ hẳn.
     Khối sai cú pháp cũng bị bỏ: một khối hỏng KHÔNG được phép nuốt mất câu trả lời.
+
+    Also removes glitch tokens (Chinese gambling and porn spam a model can emit at random, see glitch_tokens.py): every
+    answer passes here before it reaches a channel or the stored conversation, so this is the one gate that covers all.
     """
     def _sub(m):
         if m.group(1) == "ASK":
@@ -793,5 +798,6 @@ def strip_control_blocks(text: str) -> str:
             return ("\n\n" + t) if t else ""
         return ""
 
-    out = _CTRL_RE.sub(_sub, text or "")
+    import glitch_tokens
+    out = glitch_tokens.strip(_CTRL_RE.sub(_sub, text or ""))
     return re.sub(r"\n{3,}", "\n\n", out).strip()

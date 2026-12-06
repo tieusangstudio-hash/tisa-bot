@@ -1,7 +1,7 @@
 # ============================================================
 # TISA BOT - one-line install for Windows, no red SmartScreen screen
 #
-#   irm https://raw.githubusercontent.com/blogminhquy/tisa-os/main/packaging/windows/get-tisa.ps1 | iex
+#   irm https://git.tisaos.com/tisa-os/raw/packaging/windows/get-tisa.ps1 | iex
 #
 # Downloads the same TISAOS-Setup.exe the website links to and opens its wizard.
 # Why this avoids "Windows protected your PC": SmartScreen checks files the BROWSER saved
@@ -17,7 +17,7 @@
   $ErrorActionPreference = "Stop"
   $ProgressPreference = "SilentlyContinue"   # the PS 5.1 progress bar makes downloads 10x slower
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  $url = "https://github.com/blogminhquy/tisa-os/releases/download/desktop/TISAOS-Setup.exe"
+  $url = "https://git.tisaos.com/dl/desktop/TISAOS-Setup.exe"
   $out = Join-Path $env:TEMP "TISAOS-Setup.exe"
   Write-Host ""
   Write-Host "  TISA BOT: dang tai bo cai... (downloading the installer)" -ForegroundColor Cyan
