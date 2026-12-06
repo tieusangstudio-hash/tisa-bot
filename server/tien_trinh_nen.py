@@ -578,7 +578,14 @@ def la_phu_engine(tv: List[dict]) -> bool:
         return False
     pids = {m.get("pid") for m in song}
     goc = [m for m in song if m.get("ppid") not in pids]
-    return bool(goc) and all(_PHU_ENGINE.search(str(m.get("cmd") or "")) for m in goc)
+    return bool(goc) and all(_PHU_ENGINE.search(str(m.get("cmd") or "")) or _ENGINE_AM.search(str(m.get("cmd") or ""))
+                             for m in goc)
+
+
+# Gộp Javis 0.704.1 (06/12/2026): Javis giữ sẵn một engine "ấm" (claude_warm.prepare_new_thread, agy_warm) để lượt
+# chat mới khỏi chờ khởi động. Nó nằm chung nhóm tiến trình với lượt vừa xong nên trông như việc bị bỏ lại; đó là
+# engine chờ việc chứ không phải việc nền của người dùng, không nhận theo dõi.
+_ENGINE_AM = re.compile(r"(^|/)(claude|claude\.exe|claude\.cmd)\s.*--output-format\s+stream-json|(^|/)agy(\.exe)?\s+.*\bacp\b")
 
 
 def co_nhom_song(tag: str) -> bool:
