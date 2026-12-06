@@ -596,7 +596,7 @@ KIEU_COACH = ("chat", "luyen_sale", "tu_van", "phong_van", "bao_cao", "soat_tc",
               "tuan", "tom_tat_coach", "the_ai", "giai_phap", "trien_khai", "goi_y_bai", "goi_y_nc", "goi_y_tk", "goi_y_cau",
               "th_goi_y", "th_lam", "th_cong_su", "nd_ap", "nd_goi_y", "nd_ke_hoach",
               "lp_goi_y", "lp_ke_hoach", "lp_html", "lp_sua",
-              "qc_mau", "qc_soi", "qc_toi_uu", "cs_chang")  # V4.06: cs_chang = cộng sự từ chặng (tisa_coach_cs.py)  # V4.08: chặng 11, 12 (tisa_coach_qc.py)  # V4.06: bộ trang chặng 8 (tisa_coach_trang.py)
+              "qc_mau", "qc_soi", "qc_toi_uu", "cs_chang", "bc_trao_doi")  # V4.06: cs_chang = cộng sự từ chặng (tisa_coach_cs.py)  # V4.08: chặng 11, 12 (tisa_coach_qc.py)  # V4.06: bộ trang chặng 8 (tisa_coach_trang.py)
 CONG_SU_JSON = ('"cong_su": [{"ten": "tên cộng sự (ví dụ: Content Mộc An)", "vai_tro": "1 dòng", "viec": "việc giao hằng ngày, hằng tuần", '
                 '"huong_dan": "bản hướng dẫn đầy đủ cho cộng sự AI này: bối cảnh doanh nghiệp, khách hàng, giọng văn, quy trình, tiêu chuẩn đầu ra, '
                 'những điều không được làm (200 đến 400 chữ)"}]')
@@ -728,6 +728,25 @@ def dung_cau_coach(b: dict) -> tuple:
                  '"chi_so": ["4 đến 6 chỉ số theo dõi hằng tuần"], "cau_hoi_coach": ["3 đến 5 câu thầy nên đào sâu trong buổi coach"]}. '
                  "Tiền đang mất mỗi tháng phải tính từ số học viên đã ghi (doanh thu, số đơn, tỷ lệ chốt...), ghi rõ giả định; không đủ số thì ghi khoảng rộng và nói rõ là ước lượng. "
                  "tham_khao 3 đến 5 chỉ số (tỷ lệ chốt, chi phí mỗi đơn, tỷ lệ mua lại, giá trị đơn...), mức ngành là mức tham khảo phổ biến tại Việt Nam, không bịa nguồn.")
+    elif kieu == "bc_trao_doi":  # V4.11: học viên phản biện, bổ sung cho báo cáo chẩn đoán
+        p.append("BÁO CÁO CHẨN ĐOÁN AI ĐÃ LẬP (JSON):\n" + _cat(b.get("du_lieu"), 24000))
+        p.append("VIỆC: Học viên vừa đọc báo cáo chẩn đoán trên và đang trao đổi lại với bạn: phản biện chỗ đánh giá chưa đúng, "
+                 "bổ sung số liệu, sự thật về doanh nghiệp mà báo cáo thiếu hoặc hiểu sai. Bạn là cố vấn thật lòng, mục tiêu là nắm ĐÚNG thực tế "
+                 "doanh nghiệp để lời khuyên chính xác nhất:\n"
+                 "- Học viên đưa thông tin mới có căn cứ (số, sự việc cụ thể): ghi nhận, nói rõ điểm nào trong báo cáo thay đổi (điểm mảng nào lên hay xuống, "
+                 "tiền đang mất tính lại ra sao, việc nào đổi), tính lại bằng số của họ, ghi rõ phép tính.\n"
+                 "- Học viên phản biện mà chưa có căn cứ, hoặc thông tin mâu thuẫn với câu trả lời trước: không chiều theo ngay, hỏi lại MỘT câu để lấy số "
+                 "hoặc ví dụ thật; nếu báo cáo vẫn đúng thì giải thích nhẹ nhàng vì sao.\n"
+                 "- Thông tin còn mơ hồ: hỏi thêm đúng một câu quan trọng nhất, kèm ví dụ cách trả lời.\n"
+                 "- Mỗi lượt kết thúc bằng một lời khuyên hoặc việc nên làm, đã điều chỉnh theo thông tin mới.\n"
+                 "- Ngắn gọn, 80 đến 220 chữ, xưng em gọi anh/chị, không dùng bảng, không dùng dấu gạch ngang dài.\n"
+                 "TIN MỚI CỦA HỌC VIÊN: " + (cau or "(trống)") + "\n"
+                 'Trả lời DUY NHẤT một JSON: {"loi": "câu trả lời cho học viên", '
+                 '"ghi_nhan": ["sự thật mới về doanh nghiệp đã đủ rõ để ghi lại, mỗi ý 1 câu có số nếu có; [] nếu chưa có gì chắc chắn"], '
+                 '"cap_nhat": {"<mã câu chẩn đoán như b3>": "câu trả lời đầy đủ mới, gộp ý cũ và ý mới"}, '
+                 '"thay_doi": ["điểm trong báo cáo sẽ đổi khi lập lại, ví dụ: Bán hàng và chốt đơn 4 lên 6 vì đã có kịch bản chốt"], '
+                 '"nen_lap_lai": true nếu thông tin mới đủ làm báo cáo đổi đáng kể}. '
+                 "cap_nhat chỉ dùng mã câu có trong BỘ CÂU HỎI CHẨN ĐOÁN của hồ sơ, để {} nếu không cần sửa câu nào.")
     elif kieu == "chan_dung":
         dl = _cat(b.get("du_lieu"), 45000)
         p.append(("DỮ LIỆU THẬT TỪ THỊ TRƯỜNG (bình luận, đánh giá quét bằng Apify, mỗi dòng một ý kiến):\n" + dl) if dl else
@@ -2978,6 +2997,16 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 return loi("AI trả kết quả sai dạng. Bấm làm lại giúp em.", 502)
             d["ket_qua"] = chuan_ket_qua(kieu, j)
             d.pop("tra_loi", None)
+        elif kieu == "bc_trao_doi":  # V4.11
+            j = tach_json(tl)
+            if j is None:  # AI quên dạng JSON: vẫn hiện lời của nó
+                j = {"loi": tl}
+            cn = j.get("cap_nhat") if isinstance(j.get("cap_nhat"), dict) else {}
+            d["tra_loi"] = _cat(j.get("loi"), 3000) or "Em đã ghi lại. Anh/chị kể thêm giúp em nhé."
+            d["ghi_nhan"] = [_cat(x, 400) for x in (j.get("ghi_nhan") or []) if isinstance(x, str) and x.strip()][:6] if isinstance(j.get("ghi_nhan"), list) else []
+            d["cap_nhat"] = {k: _cat(v, 1500) for k, v in cn.items() if re.match(r"^[a-z]\d{1,2}$", str(k)) and str(v or "").strip()}
+            d["thay_doi"] = [_cat(x, 300) for x in (j.get("thay_doi") or []) if isinstance(x, str) and x.strip()][:6] if isinstance(j.get("thay_doi"), list) else []
+            d["nen_lap_lai"] = bool(j.get("nen_lap_lai"))
         elif kieu == "bao_cao":
             j = tach_json(tl)
             if j is None:

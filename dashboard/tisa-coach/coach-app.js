@@ -310,6 +310,9 @@
         "\nThiếu sót: " + (bc.thieu_sot || []).map(function (x) { return x.van_de; }).join("; ") +
         "\nHệ thống ưu tiên: " + (bc.he_thong || []).filter(function (x) { return x.uu_tien === 1; }).map(function (x) { return x.ten + " (chặng " + x.chang + ")"; }).join("; "));
     }
+    var td = X("bc_td") || {};
+    if ((td.bo_sung || []).length) out.push("THÔNG TIN HỌC VIÊN BỔ SUNG, ĐÍNH CHÍNH SAU KHI ĐỌC BÁO CÁO CHẨN ĐOÁN (đã xác nhận qua trao đổi, tin hơn suy đoán cũ):\n" + td.bo_sung.map(function (x) { return "- " + x; }).join("\n"));
+    if (kieu === "bao_cao" && (td.m || []).length) out.push("TRAO ĐỔI CỦA HỌC VIÊN VỀ BÁO CÁO LẦN TRƯỚC (đọc kỹ chỗ học viên phản biện, lập lại cho đúng thực tế):\n" + td.m.slice(-14).map(function (x) { return (x.r === "u" ? "Học viên: " : "Trợ lý: ") + String(x.x || "").slice(0, 700); }).join("\n"));
     var c4 = X("c4");
     if (c4 && kieu !== "chan_dung") out.push("CHÂN DUNG KHÁCH HÀNG (chặng 3, " + (c4.nguon === "that" ? "từ dữ liệu thật" : "giả định") + "): " + [(c4.nhan_vat || {}).ten, (c4.nhan_vat || {}).tuoi, (c4.nhan_vat || {}).nghe].filter(Boolean).join(", ") +
       "\nNỗi đau: " + (c4.noi_dau || []).map(function (x) { return x.y; }).join("; ") + "\nKhao khát: " + (c4.khao_khat || []).map(function (x) { return x.y; }).join("; ") + "\nLý do chần chừ: " + (c4.ly_do_chan_chu || []).join("; ") +
@@ -878,7 +881,7 @@
   function veBaoCaoC2(sua) {
     var bc = D.hs_main.bc, da = soCauDaTL();
     if (bc) return '<p class="goi-y">Lập lúc ' + esc(luc(D.hs_main.bc_luc)) + '. Sửa hoặc trả lời thêm câu hỏi xong có thể lập lại.</p><div class="hanh-dong" style="margin-bottom:12px"><a class="ca-btn chinh" href="/tisa-coach/bao-cao' + Q + '" target="_blank" rel="noopener">Mở bản đẹp, tải PDF</a>' +
-      (sua ? '<button class="ca-btn vien" data-lam="bao-cao">Lập lại báo cáo</button>' : "") + '<span id="bc-cho"></span></div><div class="bc-khung">' + BCV.ve(bc, ngCanh()) + "</div>";
+      (sua ? '<button class="ca-btn vien" data-lam="bao-cao">Lập lại báo cáo</button>' : "") + '<span id="bc-cho"></span></div><div class="bc-khung">' + BCV.ve(bc, ngCanh()) + "</div>" + veTraoDoiBC(sua);
     return '<p class="goi-y">Đã trả lời <b>' + da + "</b> câu. Trả lời xong (ít nhất 15 câu), bấm nút dưới: AI chấm 8 mảng, ước tính tiền đang mất, chỉ ra 3 việc làm ngay và các hệ thống cần làm theo từng chặng. Mất khoảng 1 đến 2 phút.</p>" +
       '<div class="hanh-dong"><button class="ca-btn chinh" data-lam="bao-cao"' + (sua ? "" : " disabled") + '>📊 Phân tích và lập báo cáo</button><span id="bc-cho"></span></div>';
   }
@@ -903,7 +906,7 @@
     h += '<div class="the"><h3>📊 Báo cáo chẩn đoán</h3>';
     if (bc) {
       h += '<p class="goi-y">Lập lúc ' + esc(luc(D.hs_main.bc_luc)) + '. Sửa câu trả lời xong có thể lập lại.</p><div class="hanh-dong" style="margin-bottom:12px"><a class="ca-btn chinh" href="/tisa-coach/bao-cao' + Q + '" target="_blank" rel="noopener">Mở bản đẹp, tải PDF</a>' +
-        (sua ? '<button class="ca-btn vien" data-lam="bao-cao">Lập lại báo cáo</button>' : "") + '<span id="bc-cho"></span></div><div class="bc-khung">' + BCV.ve(bc, ngCanh()) + "</div>";
+        (sua ? '<button class="ca-btn vien" data-lam="bao-cao">Lập lại báo cáo</button>' : "") + '<span id="bc-cho"></span></div><div class="bc-khung">' + BCV.ve(bc, ngCanh()) + "</div>" + veTraoDoiBC(sua);
     } else {
       h += '<p class="goi-y">Trả lời xong (ít nhất 15 câu), bấm nút dưới: AI phân tích chuyên sâu, chấm điểm 8 mảng, chỉ ra thiếu sót, cách tăng doanh thu, giảm chi phí và các hệ thống cần áp dụng. Mất khoảng 1 đến 2 phút.</p>' +
         '<div class="hanh-dong"><button class="ca-btn chinh" data-lam="bao-cao"' + (sua ? "" : " disabled") + '>📊 Phân tích và lập báo cáo</button><span id="bc-cho"></span></div>';
@@ -2998,7 +3001,7 @@
         ul(yeu.map(function (d) { return d.mang + ": " + d.diem + "/10"; })) + "</div><div><h5>⚡ Làm ngay tuần này</h5>" + ul((bc2.viec_tuan_nay || []).length ? bc2.viec_tuan_nay : (bc2.tang_doanh_thu || []).slice(0, 3)) + "</div></div>" +
         ((bc2.thieu_sot || []).some(function (x) { return x.mat_thang; }) ? '<div class="c2-ro">' + bc2.thieu_sot.filter(function (x) { return x.mat_thang; }).slice(0, 3).map(function (x) { return "<span>💸 " + esc(x.van_de) + ": <b>" + esc(x.mat_thang) + "</b>/tháng</span>"; }).join("") + "</div>" : "");
       h += '<h4>📄 Báo cáo chẩn đoán đầy đủ</h4><div class="hanh-dong" style="margin-bottom:10px"><a class="ca-btn chinh" href="/tisa-coach/bao-cao' + Q + '" target="_blank" rel="noopener">Mở bản đẹp, tải PDF</a>' +
-        (suaDuoc(2) ? '<button class="ca-btn vien" data-lam="bao-cao">Lập lại báo cáo</button>' : "") + '<span id="bc-cho"></span></div><div class="bc-khung">' + BCV.ve(bc2, ngCanh()) + "</div>";
+        (suaDuoc(2) ? '<button class="ca-btn vien" data-lam="bao-cao">Lập lại báo cáo</button>' : "") + '<span id="bc-cho"></span></div><div class="bc-khung">' + BCV.ve(bc2, ngCanh()) + "</div>" + veTraoDoiBC(suaDuoc(2));
     }
     if (gv.length) h += "<h4>🧩 Vấn đề đã gỡ</h4>" + gv.map(function (g) { var s = ((g.gp || {}).giai_phap || [])[g.chon]; return '<div class="kh-dr' + (g.ke_hoach ? " ok" : "") + '"><span>' + (g.ke_hoach ? "✓" : "○") + "</span>" + esc(g.van_de || "(chưa ghi)") + (s ? " → <b>" + esc(s.ten) + "</b>" : ' <span class="goi-y">chưa chọn giải pháp</span>') + "</div>"; }).join("");
     if (ds.length) h += "<h4>📌 Bài thầy giao</h4>" + ds.map(function (v) { var x = viecXong(v); return '<div class="kh-dr' + (x ? " ok" : "") + '"><span>' + (x ? "✓" : "○") + "</span>" + esc(v.v) + "</div>"; }).join("");
@@ -3496,6 +3499,53 @@
         setTimeout(function () { var k = document.querySelector(".bc-khung"); if (k) k.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
       }, function () { toast("Mất kết nối, chưa lập được báo cáo.", true); veBai(); });
   }
+  // V4.11: học viên trao đổi, phản biện, bổ sung cho báo cáo chẩn đoán. Lưu ở x.bc_td = {m:[{r,x,t,gn,cn,td}], bo_sung:[...]}.
+  var BCTD = { dang: false, nhap: "" };
+  function bcTdMoi() { // trao đổi có thông tin mới sau lần lập báo cáo gần nhất
+    var td = X("bc_td") || {}, mc = D.hs_main.bc_luc || "";
+    return (td.m || []).filter(function (x) { return x.r === "a" && String(x.t || "") > String(mc) && ((x.gn || []).length || (x.cn || []).length || x.ll); }).length;
+  }
+  function veTraoDoiBC(sua) {
+    if (!D.hs_main.bc) return "";
+    var td = X("bc_td") || {}, m = td.m || [], moi = bcTdMoi(), coSua = sua && !ADMIN;
+    var h = '<div class="bctd" id="bctd"><div class="bctd-dau"><h4>💬 Trao đổi với AI về báo cáo</h4><p class="goi-y">Chỗ nào AI đánh giá chưa đúng, hoặc còn thiếu số liệu thật, anh/chị nhắn ở đây. AI hỏi lại cho rõ, ghi nhận thông tin mới rồi điều chỉnh lời khuyên. Xong bấm <b>Cập nhật báo cáo</b> để chấm lại theo thực tế.</p></div>';
+    h += '<div class="bctd-ds" id="bctd-ds">' + (m.length ? m.map(function (x) {
+      var them = "";
+      if (x.r === "a" && ((x.gn || []).length || (x.cn || []).length || (x.td || []).length)) them = '<div class="bctd-gn">' +
+        ((x.gn || []).length ? "<b>📌 Đã ghi nhận</b><ul>" + x.gn.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "") +
+        ((x.cn || []).length ? '<div class="bctd-cn">✏️ Đã sửa câu trả lời: ' + x.cn.map(function (k) { return "<span>" + esc(String(k).toUpperCase()) + "</span>"; }).join("") + "</div>" : "") +
+        ((x.td || []).length ? "<b>🔄 Báo cáo sẽ đổi</b><ul>" + x.td.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+      return '<div class="tl-tn ' + (x.r === "u" ? "u" : "a") + '">' + (x.r === "u" ? esc(x.x).replace(/\n/g, "<br>") : md(x.x)) + them + "<small>" + esc((x.r === "u" ? "" : "AI · ") + luc(x.t)) + "</small></div>";
+    }).join("") : '<div class="tl-trong">' + (ADMIN ? "Học viên chưa trao đổi về báo cáo." : "Ví dụ: \"Tỷ lệ chốt thật của em là 40% chứ không phải 70%, vì khách hỏi giá rồi im nhiều\", hoặc \"Mảng chăm sóc khách em có làm, mỗi tuần gọi lại khách cũ 2 lần\".") + "</div>") +
+      (BCTD.dang ? '<div class="tl-tn a cho">AI đang đọc và trả lời…</div>' : "") + "</div>";
+    if ((td.bo_sung || []).length) h += '<details class="bctd-bs"><summary>📒 Thông tin đã bổ sung (' + td.bo_sung.length + ")</summary><ul>" + td.bo_sung.map(function (g, i) { return "<li>" + esc(g) + (coSua ? ' <button class="ai-nho" data-bctd-xoa="' + i + '" title="Bỏ ý này">×</button>' : "") + "</li>"; }).join("") + "</ul></details>";
+    if (coSua) h += '<div class="bctd-o"><textarea id="bctd-o" rows="2" placeholder="Nhắn cho AI: chỗ nào chưa đúng, số liệu thật là bao nhiêu… (Enter để gửi, Shift+Enter xuống dòng)"' + (BCTD.dang ? " disabled" : "") + ">" + esc(BCTD.nhap) + '</textarea><button class="ca-btn chinh" data-lam="bctd-gui"' + (BCTD.dang ? " disabled" : "") + ">Gửi</button></div>" +
+      (moi ? '<div class="bctd-lai"><span>Có ' + moi + " lượt trao đổi mang thông tin mới chưa đưa vào báo cáo.</span><button class=\"ca-btn vien\" data-lam=\"bao-cao\">🔄 Cập nhật báo cáo theo trao đổi</button></div>" : "");
+    return h + "</div>";
+  }
+  function bcTdVe() { var el = $("bctd"); if (!el) return; var tam = document.createElement("div"); tam.innerHTML = veTraoDoiBC(suaDuoc(2)); el.replaceWith(tam.firstChild); var ds = $("bctd-ds"); if (ds) ds.scrollTop = ds.scrollHeight; }
+  function bcTdGui() {
+    var o = $("bctd-o"), cau = ((o && o.value) || "").trim(), bc = D.hs_main.bc;
+    if (!cau || BCTD.dang || !bc) { if (o) o.focus(); return; }
+    var td = JSON.parse(JSON.stringify(X("bc_td") || {})); td.m = td.m || [];
+    var ls = td.m.slice(-12).map(function (x) { return { r: x.r, x: x.x }; });
+    td.m.push({ r: "u", x: cau.slice(0, 3000), t: bayGio() }); datX("bc_td", td);
+    BCTD.dang = true; BCTD.nhap = ""; bcTdVe();
+    fetch("/tisa-coach/api/hoi", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kieu: "bc_trao_doi", ho_so: hoSo("bc_trao_doi"), chang: 2, du_lieu: JSON.stringify(bc), cau_hoi: cau, lich_su: ls }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        BCTD.dang = false;
+        if (!j.ok) { toast(j.error || "AI chưa trả lời được, gửi lại giúp em.", true); var t0 = JSON.parse(JSON.stringify(X("bc_td") || {})); if ((t0.m || []).length && t0.m[t0.m.length - 1].r === "u") { BCTD.nhap = t0.m.pop().x; datX("bc_td", t0); } bcTdVe(); return; }
+        var t = JSON.parse(JSON.stringify(X("bc_td") || {})); t.m = t.m || []; t.bo_sung = t.bo_sung || [];
+        var cn = [];
+        Object.keys(j.cap_nhat || {}).forEach(function (k) { if (DL.CAU_HOI.some(function (q) { return q.id === k; })) { datF("cd." + k, j.cap_nhat[k]); cn.push(k); } });
+        (j.ghi_nhan || []).forEach(function (g) { if (t.bo_sung.indexOf(g) < 0) t.bo_sung.push(g); });
+        t.bo_sung = t.bo_sung.slice(-40);
+        t.m.push({ r: "a", x: j.tra_loi || "", t: bayGio(), gn: j.ghi_nhan || [], cn: cn, td: j.thay_doi || [], ll: !!j.nen_lap_lai });
+        t.m = t.m.slice(-60); datX("bc_td", t); bcTdVe();
+        setTimeout(function () { var o2 = $("bctd-o"); if (o2) o2.focus(); }, 30);
+      }, function () { BCTD.dang = false; BCTD.nhap = cau; var t1 = JSON.parse(JSON.stringify(X("bc_td") || {})); if ((t1.m || []).length && t1.m[t1.m.length - 1].r === "u") { t1.m.pop(); datX("bc_td", t1); } toast("Mất kết nối, chưa gửi được.", true); bcTdVe(); });
+  }
   function nop() {
     var n = CHON;
     if (LT2) { dat("hs_main", "nop|" + n, bayGio()); toast("Đã đánh dấu xong chặng " + SO(n) + "."); veTatCa(); return; }
@@ -3660,6 +3710,7 @@
     var bai = $("ca-bai");
     bai.addEventListener("input", function (e) {
       var t = e.target;
+      if (t.id === "bctd-o") { BCTD.nhap = t.value; return; }
       if (t.dataset.thv) { thGo(t); return; }
       if (t.dataset.f) { datF(t.dataset.f, t.value); if (/^th\.mm\./.test(t.dataset.f)) capNhatTTTH(t.dataset.f.slice(6)); if (/^cd\./.test(t.dataset.f)) { veThanhSo(); } if (/^c5\.(pt0|view_don|view_video|so_kenh|cpa)$/.test(t.dataset.f)) { if (t.type === "range") { var nb = document.querySelector('[data-f="c5.pt0"][type="number"]'); if (nb) nb.value = t.value; } else if (t.dataset.f === "c5.pt0") { var rg = document.querySelector('[data-f="c5.pt0"][type="range"]'); if (rg) rg.value = t.value; } veKetQuaPheu(); } if (t.dataset.f === "tc.cam_ket") return; }
       if (t.dataset.tv) { tvGo(t); return; }
@@ -3673,7 +3724,8 @@
     bai.addEventListener("dragover", function (e) { var z = e.target.closest && e.target.closest("[data-sp-tha]"); if (z) { e.preventDefault(); z.classList.add("keo"); } });
     bai.addEventListener("dragleave", function (e) { var z = e.target.closest && e.target.closest("[data-sp-tha]"); if (z) z.classList.remove("keo"); });
     bai.addEventListener("drop", function (e) { var z = e.target.closest && e.target.closest("[data-sp-tha]"); if (!z) return; e.preventDefault(); z.classList.remove("keo"); if (z.dataset.spTha === "anh") docAnhSp(e.dataTransfer.files); else if (z.dataset.spTha === "spt") themAnhForm(e.dataTransfer.files); else docTepSp(e.dataTransfer.files); });
-    bai.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && /^spt-/.test(e.target.id || "")) { e.preventDefault(); themSpTay(); } });
+    bai.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && /^spt-/.test(e.target.id || "")) { e.preventDefault(); themSpTay(); }
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.id === "bctd-o") { e.preventDefault(); bcTdGui(); } });
     bai.addEventListener("toggle", function (e) { if (e.target.id === "tc-ct-mo") CT_MO = e.target.open; }, true);
     bai.addEventListener("change", function (e) { var t = e.target; if (t.dataset.crmAp) { datF("c_crm.ap", t.checked ? "1" : ""); veBai(); return; } if (t.dataset.kn) { datF("cd.moi_kn", t.checked ? "1" : ""); veBai(); toast(t.checked ? "Đã bật chế độ mới khởi nghiệp. Câu cần số liệu được bỏ qua." : "Đã tắt chế độ mới khởi nghiệp."); return; } if (t.id === "sp-file") { docTepSp(t.files); return; } if (t.id === "sp-anh") { docAnhSp(t.files); return; } if (t.id === "spt-anh") { themAnhForm(t.files); return; } if (t.dataset.thAnh) { thThemAnh(t.dataset.thAnh, t.files); return; } if (t.dataset.spaThem != null) { themAnhDong(+t.dataset.spaThem, t.files); return; } if (t.dataset.tepDung != null) { var m5 = JSON.parse(JSON.stringify(X("c4") || {})), ti = +t.dataset.tepDung; if ((m5.tep || [])[ti]) { if (t.checked) delete m5.tep[ti].bo; else m5.tep[ti].bo = true; dongBoC4(m5); datX("c4", m5); } veBai(); return; } if (t.dataset.uuChon) { var cs = [].slice.call(document.querySelectorAll("[data-uu-chon]")).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.uuChon; }); datF("c4.chon", cs.join(",")); var m4 = JSON.parse(JSON.stringify(X("c4") || {})); dongBoC4(m4); datX("c4", m4); veBai(); return; } if (t.dataset.bnTick) { BN.tick[t.dataset.bnTick] = t.checked; t.closest(".bn-o").classList.toggle("chon", t.checked); return; } if (t.dataset.gyChon) { GOI_Y_CHON[t.dataset.gyChon] = t.checked; t.closest(".kh-gy-o").classList.toggle("chon", t.checked); return; } if (t.dataset.gyLoai != null) { khungGo(t); return; } if (t.dataset.ncNt) { var nt0 = F("c4.nc.nt").split(",").filter(Boolean).filter(function (x) { return x !== t.dataset.ncNt; }); if (t.checked) nt0.push(t.dataset.ncNt); datF("c4.nc.nt", nt0.join(",")); veBai(); return; } if (t.dataset.gx) { datF("gx." + t.dataset.gx, t.checked ? "1" : ""); veBai(); return; } if (t.tagName === "SELECT" && t.dataset.f) datF(t.dataset.f, t.value); if (t.dataset.bd === "kieu") { luuBang("bd"); veKetQuaTC(); } });
     bai.addEventListener("focusout", function () { setTimeout(veNeuRanh, 50); });
@@ -3691,6 +3743,8 @@
       if (lam === "bat-dau") { dat("hs_main", "nop|1", bayGio()); chonChang(2); toast("Bắt đầu thôi! Chặng 2: chẩn đoán doanh nghiệp."); return; }
       if (lam === "phong-van") { PV = true; veTroLy(); gui("", "phong_van"); return; }
       if (lam === "bao-cao") { lapBaoCao(); return; }
+      if (lam === "bctd-gui") { bcTdGui(); return; }
+      if (b.dataset.bctdXoa != null) { var tx = JSON.parse(JSON.stringify(X("bc_td") || {})); (tx.bo_sung || []).splice(+b.dataset.bctdXoa, 1); datX("bc_td", tx); bcTdVe(); return; }
       if (lam === "nop") { nop(); return; }
       if (lam === "bo-xong") { dat("hs_main", "nop|" + CHON, null); veTatCa(); return; }
       if (lam === "doi-lt") { doiLoTrinh(b.dataset.lt); return; }

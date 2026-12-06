@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.62] - 2026-12-05
+### Thêm mới
+- **Bộ TISA V4.11: Coach 1:1 chặng 2, trao đổi với AI về báo cáo chẩn đoán.** Ngay dưới báo cáo có khung nhắn tin: học viên phản biện chỗ AI đánh giá chưa đúng, bổ sung số liệu thật. AI hỏi lại khi chưa có căn cứ, ghi nhận thông tin mới, tự sửa câu trả lời chẩn đoán liên quan, nói rõ điểm nào trong báo cáo sẽ đổi và đưa lời khuyên theo thực tế. Nút **Cập nhật báo cáo theo trao đổi** lập lại báo cáo có đọc cả cuộc trao đổi. Thông tin đã bổ sung được các chặng sau dùng tiếp. Thầy xem được toàn bộ cuộc trao đổi.
+
+## [0.631.61] - 2026-12-05
+### Thêm mới
+- **Bộ TISA V4.10: Thiết lập lại từng cộng sự sau khi đã tạo công ty.** Trong Cài đặt đội, mỗi cộng sự có nút **Thiết lập** mở bảng giống bước "Kiến thức mang theo" lúc nhân bản: chọn lại ghi nhớ (tick là có, bỏ tick là quên), kể cả điều lúc nhân bản chưa chọn (AI gắn nhãn "Chung" hay "Riêng cty cũ"); lời dặn giữ nguyên hoặc để AI viết lại bản chung cho công ty này; mang thêm tài liệu đính kèm và kỹ năng của bản gốc; đổi tên công ty cũ sang mới. Lưu một lần, có Hoàn tác. Nút "Mở trình sửa cộng sự" vẫn có để sửa tay.
+
 ## [0.631.60] - 2026-12-04
 ### Sửa lỗi
 - **Bộ TISA V4.09: nút "Mở cộng sự" trong Coach 1:1 mở được cộng sự.** Trước đây cộng sự mở ở trang Cộng sự nằm phía sau khung Coach nên học viên tưởng nút không chạy. Giờ khung Coach tự đóng rồi mở đúng cộng sự vừa tạo; cộng sự mới chưa có trong danh sách thì trang Cộng sự tự tải lại danh sách.
