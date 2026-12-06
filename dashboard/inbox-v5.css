@@ -448,7 +448,6 @@
 .ib-pk-glogo svg { width: 18px; height: 18px; }
 .ib-pk-gname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--text); font-weight: 700; }
-.ib-pk-gn { flex: none; color: var(--text3); font-weight: 600; }
 .ib-ct { min-height: 34px; }
 .ib-ct + .ib-ct { margin-top: 2px; }
 .ib-at { flex: none; width: 17px; text-align: center; font-weight: 700; font-size: 16px; line-height: 1; color: var(--text2); }
@@ -478,7 +477,6 @@
 .ht-info.ag-on, .ib-v5 .ht-info.ag-on { width: 420px; display: flex; flex-direction: column; overflow: hidden; }
 .ht-info.ag-on[hidden] { display: none; }
 .ag-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.ag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--hairline); }
 .ag-ava { width: 38px; height: 38px; border-radius: 11px; flex: none; display: inline-flex; align-items: center; justify-content: center;
   background: var(--ib-ai); color: #fff; }
 .ag-ava svg { width: 21px; height: 21px; }
@@ -488,7 +486,6 @@
 .ag-ava.is-face .agent-avatar svg { width: 100%; height: 100%; }
 .ag-ava.sm.is-face .aa-eyes { animation: none; }
 .ag-tt { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.ag-head .info-i { flex: none; }
 .ag-tt b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ag-tt small { color: var(--text3); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ag-ws { flex: none; width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
@@ -535,9 +532,6 @@
 .ag-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ib-ai); opacity: 0.35; animation: ag-blink 1s infinite; }
 .ag-dots i:nth-child(2) { animation-delay: 0.15s; }
 .ag-dots i:nth-child(3) { animation-delay: 0.3s; }
-@keyframes ag-blink { 50% { opacity: 1; } }
-.ag-card { border: 1px solid var(--border); border-radius: 12px; background: var(--bg2); padding: 10px; display: flex; flex-direction: column;
-  gap: 8px; box-shadow: var(--shadow-1); }
 .ag-card-h { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 16px; }
 .ag-card-h svg { width: 16px; height: 16px; }
 .ag-reply { border-color: color-mix(in srgb, var(--ib-ai) 40%, transparent); }

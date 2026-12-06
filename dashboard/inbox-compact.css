@@ -436,8 +436,6 @@ button.ib-post-go { border: 0; background: none; border-radius: 10px; cursor: po
 .ib-v5 .ib-cin .ib-icon-btn svg { width: 18px; height: 18px; }
 .ib-v5 .ib-cin .ib-plus { order: -1; width: 38px; padding: 0; justify-content: center; color: var(--text2); border: 1px solid transparent; background: none; }
 .ib-v5 .ib-cin .ib-plus:hover { color: var(--text); border-color: var(--border); }
-.ib-v5 .ht-msg.nguoi .ht-file { color: #fff; border-color: rgba(255, 255, 255, .55); }
-.ib-v5 .ht-msg.nguoi .ht-file-ico, .ib-v5 .ht-msg.nguoi .ht-file-dl, .ib-v5 .ht-msg.nguoi .ht-file-meta { color: rgba(255, 255, 255, .85); }
 .ib-v5 .ib-cin .ib-plus svg { width: 20px; height: 20px; }
 .ib-files { display: flex; gap: 8px; padding: 8px 8px 0; overflow-x: auto; }
 .ib-file { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 56px; max-width: 220px;
