@@ -244,3 +244,4 @@ server/coach/
 
 # Nhiều máy (tisa_nhieu_may.py): danh tính máy với Trạm, khóa máy đã mã hóa, sổ vai. Riêng từng máy, không bao giờ lên repo.
 server/nhieu-may/
+server/push_policy.json
