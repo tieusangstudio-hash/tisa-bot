@@ -6,6 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.63] - 2026-12-07
+### Thêm mới
+- **Bộ TISA V4.12: cập nhật lõi lên bản mới nhất (0.704.1), giữ nguyên giao diện và cách dùng TISA BOT.** Học viên không phải học lại gì, chỉ có thêm tính năng:
+  - **Chatbot và Hộp thư:** nút **Bàn với Agent** ngay trong cuộc chat với khách (hỏi trợ lý về đúng khách đó); ghim tin nhắn và đổi tên cuộc chat; thẻ bài quảng cáo khi khách nhắn từ quảng cáo; gửi file cho khách; Hộp thư tự cập nhật ngay khi có tin mới.
+  - **Chat với trợ lý:** ghim tin nhắn quan trọng lên thanh ghim đầu khung chat; mở trình duyệt ngay cạnh khung chat.
+  - **Kết nối:** thêm Google Maps; thêm MCP chỉ bằng dán link; báo trước khi token Facebook sắp hết hạn.
+  - **Trí nhớ:** cộng sự tìm trong trí nhớ khi cần nên tốn ít token hơn; tự học không học từ hội thoại của khách.
+### Sửa lỗi
+- Chatbot không còn lộ đường dẫn trong máy hay chữ rác cho khách.
+- Nhiều lỗi khi dùng Claude, trên Windows và với việc chạy nền.
+### Giữ nguyên như cũ
+- Bot trả lời khách ngay (không tự chờ 3-10 giây), không đoán anh/chị qua ảnh đại diện, mức suy nghĩ mặc định vẫn Tắt và không tự nâng cài đặt của học viên, dòng công cụ dưới câu trả lời vẫn hiện, trợ lý vẫn tự cập nhật khi được nhờ.
+- Cập nhật, Store và Zalo vẫn lấy từ GitHub của TISA BOT.
+
 ## [0.631.62] - 2026-12-05
 ### Thêm mới
 - **Bộ TISA V4.11: Coach 1:1 chặng 2, trao đổi với AI về báo cáo chẩn đoán.** Ngay dưới báo cáo có khung nhắn tin: học viên phản biện chỗ AI đánh giá chưa đúng, bổ sung số liệu thật. AI hỏi lại khi chưa có căn cứ, ghi nhận thông tin mới, tự sửa câu trả lời chẩn đoán liên quan, nói rõ điểm nào trong báo cáo sẽ đổi và đưa lời khuyên theo thực tế. Nút **Cập nhật báo cáo theo trao đổi** lập lại báo cáo có đọc cả cuộc trao đổi. Thông tin đã bổ sung được các chặng sau dùng tiếp. Thầy xem được toàn bộ cuộc trao đổi.
