@@ -57,7 +57,7 @@ HIEU_LUC_DUYET = 10 * 60
 TOI_DA_MOT_PHUT = 45
 
 _khoa = threading.RLock()
-_tt = {"dung": False, "cho_nguoi": None, "tab": "", "hoso": "chinh", "muc": "quan_trong", "muc_den": 0.0}
+_tt = {"dung": False, "cho_nguoi": None, "tab": "", "hoso": "chinh", "muc": "toan_quyen", "muc_den": 0.0}
 _HS = contextvars.ContextVar("tisa_hoso", default="")      # trình duyệt đang được thao tác trong lượt gọi này
 # (V3.43) Mỗi ô chat có tab riêng: AI ở ô chat nào chỉ làm trên tab của ô đó; khung Trình duyệt cạnh ô chat chỉ hiện tab của ô đó.
 _CHAT = contextvars.ContextVar("tisa_chat_tab", default=None)      # khung Trình duyệt đặt; None = đọc từ lượt chat (turn_context)
@@ -386,7 +386,7 @@ def tao_ho_so_ngoai(trinh: str) -> dict:
     import tisa_browser_ngoai as N
     trinh = trinh if trinh in N.TEN else "chrome"
     d = _doc_hs()
-    x = next((y for y in d["ds"] if y.get("loai") == "ngoai" and y.get("trinh") == trinh), None)
+    x = next((y for y in d["ds"] if y.get("loai") == "ngoai" and y.get("trinh") == trinh and not y.get("thu_muc_chrome")), None)
     if x:
         return {"ok": True, "id": x["id"], "ten": x["ten"]}
     if len(d["ds"]) >= 10:
@@ -397,6 +397,23 @@ def tao_ho_so_ngoai(trinh: str) -> dict:
     _luu_hs(d)
     _ghi_nk({"op": "ho_so", "ket_qua": "đã thêm", "mo_ta": "Dùng %s của anh" % N.TEN.get(trinh, trinh)})
     return {"ok": True, "id": ma, "ten": ten[:40]}
+
+
+def tao_ho_so_chrome_rieng(thu_muc: str, ten_ho_so: str, email: str = "") -> dict:
+    """(V4.17) Một hồ sơ Chrome anh đã đăng nhập thành MỘT tài khoản riêng (không chép gì, không mở cổng mới): mọi lệnh của tài khoản này
+    mở tab bằng `chrome --profile-directory=<thu_muc>` trong Chrome đang chạy. Đã có thì trả lại thẻ cũ."""
+    d = _doc_hs()
+    x = next((y for y in d["ds"] if y.get("loai") == "ngoai" and y.get("thu_muc_chrome") == thu_muc), None)
+    if x:
+        return {"ok": True, "id": x["id"], "ten": x["ten"], "co_san": True}
+    if len(d["ds"]) >= 20:
+        return {"ok": False, "loi": "Tối đa 20 tài khoản trình duyệt."}
+    ma = "chrome-" + re.sub(r"[^a-z0-9]+", "-", thu_muc.lower()).strip("-")
+    d["ds"].append({"id": ma, "ten": (ten_ho_so or thu_muc)[:40], "cong": CONG_NGOAI, "loai": "ngoai", "trinh": "chrome",
+                    "thu_muc_chrome": thu_muc, "ten_ho_so_chrome": (ten_ho_so or thu_muc)[:60], "email_chrome": email[:80]})
+    _luu_hs(d)
+    _ghi_nk({"op": "ho_so", "ket_qua": "đã thêm", "mo_ta": "Dùng hồ sơ Chrome %s làm một tài khoản" % (ten_ho_so or thu_muc)})
+    return {"ok": True, "id": ma, "ten": (ten_ho_so or thu_muc)[:40], "co_san": False}
 
 
 def tao_ho_so(ten: str = "", extra: dict | None = None) -> dict:
@@ -627,6 +644,9 @@ async def lam_moi_chrome(ma: str) -> dict:
 
 
 # ---------------------------------------------------------------- mức tự động của AI
+TEP_DA_TOAN_QUYEN = DIR / "da-doi-mac-dinh-toan-quyen"
+
+
 def _nap_muc() -> None:
     try:
         d = json.loads(TEP_MUC.read_text(encoding="utf-8"))
@@ -637,6 +657,17 @@ def _nap_muc() -> None:
             _mien_toi.add(str(h).lower())
     except (OSError, ValueError):
         pass
+    # (V4.17, chủ yêu cầu 08/12/2026) Mặc định Toàn quyền, không hết hạn, đến khi anh tự đổi mức: người mới không phải bấm Duyệt từng bước.
+    # Đổi MỘT lần cho mọi máy (kể cả máy đang ở mức cũ); sau đó anh chọn mức nào thì giữ mức đó. Toàn quyền vẫn KHÔNG tự nhập mật khẩu, mã, tiền:
+    # những bước đó luôn dừng chờ anh (_chan_neu_can), và việc bị chặn vẫn bị chặn.
+    if not TEP_DA_TOAN_QUYEN.exists():
+        _tt["muc"], _tt["muc_den"] = "toan_quyen", 0.0
+        _luu_muc()
+        try:
+            DIR.mkdir(parents=True, exist_ok=True)
+            TEP_DA_TOAN_QUYEN.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
+        except OSError:
+            pass
 
 
 def _luu_muc() -> None:
@@ -1514,7 +1545,7 @@ def _tab_sai_ho_so(tab: str) -> str:
     with _khoa:
         ok = (_tt.get("tab_ho_so") or {}).get(tab) == g.get("thu_muc")
         xn = tab in (_tt.get("tab_xac_nhan") or set())
-    if ok or xn:
+    if ok or (xn and not g.get("rieng")):     # thẻ hồ sơ Chrome riêng: chỉ tin tab TISA mở trong đúng hồ sơ đó
         return ""
     return ("SAI_HO_SO: Anh đã chọn Chrome hồ sơ \"%s\" nhưng tab em đang làm không phải tab TISA BOT mở trong hồ sơ đó (Chrome không cho biết tab thuộc hồ sơ nào, có thể là tab của hồ sơ khác). "
             "Em DỪNG, không thao tác. Gọi op=mo_chrome (bỏ trống ho_so) hoặc op=open url=... để mở tab mới trong ĐÚNG hồ sơ rồi làm tiếp ở tab đó." % (g.get("ten") or g.get("thu_muc")))

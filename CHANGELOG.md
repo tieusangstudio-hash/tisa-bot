@@ -6,6 +6,22 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.68] - 2026-12-08
+### Thêm mới
+- **Bộ TISA V4.17: Hội nhóm Facebook tự động hơn.**
+  - **Khách tiềm năng hiểu theo ý, không đợi khớp đúng chữ:** AI đọc cả bài đăng và bình luận trong nhóm, người hỏi "còn không", "ib giá", "đang kiếm…" đều được nhận ra. Người tìm được có sẵn tin nhắn AI soạn đúng điều họ hỏi; có nút **AI soạn tin cho người này** và **AI soạn tin cho người chưa có tin**.
+  - **Tìm nhóm thông minh:** từ khoá ra ít nhóm thì AI tự đề xuất từ khoá gần nghĩa và tìm thêm.
+  - **Tự trả lời câu hỏi khi xin vào nhóm** (bật sẵn, tắt được ở Cài đặt): AI điền câu hỏi tham gia rồi gửi, không bịa số điện thoại hay email.
+  - **Bình luận:** nút **Chọn tất cả bài** (tối đa 60 bài một lần), **AI tự trả lời bình luận phù hợp** và **nhắn tin riêng cho người quan tâm**, vẫn theo giới hạn mỗi ngày ở Cài đặt.
+  - **Dùng thẳng hồ sơ Chrome đã đăng nhập:** mỗi hồ sơ Chrome chọn thành một thẻ tài khoản riêng, có nút **Xoá** tài khoản.
+### Sửa lỗi
+- Quét khách chỉ đọc được 3 bài mỗi nhóm khi tab chạy nền: giờ cuộn và chờ tải đủ bài.
+- Nút **Mở để đăng nhập** ở Cài đặt không mở trình duyệt.
+- Danh sách chọn nhóm không còn nhảy lên đầu mỗi lần tick.
+- Thông báo lỗi bị trống (hộp đỏ không chữ) giờ ghi rõ nguyên nhân.
+### Cải thiện
+- Điều khiển trình duyệt mặc định **Toàn quyền** để người mới không phải cài đặt; các bước liên quan mật khẩu, tiền vẫn luôn dừng chờ anh.
+
 ## [0.631.67] - 2026-12-08
 ### Sửa lỗi
 - **Bộ TISA V4.16: Cập nhật không còn bị kẹt vì tệp có sẵn trên máy.** Trước đây nếu máy đã có sẵn một tệp mà bản mới cũng thêm vào (ví dụ `docs/assets/author.webp`), nút **Cập nhật ngay** báo lỗi "tệp chưa được theo dõi sẽ bị ghi đè" và máy đứng yên ở bản cũ.

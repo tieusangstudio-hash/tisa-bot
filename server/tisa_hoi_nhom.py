@@ -48,7 +48,8 @@ def la_video(ten) -> bool:
     return Path(str(ten)).suffix.lower() in DUOI_VIDEO
 MIEN_FB = ["facebook.com"]          # chỉ duyệt theo đợt các bước trên những tên miền này
 CAI_DAT_GOC = {"tai_khoan": "", "xoay_tk": [], "toi_da_ngay": 20, "toi_da_luot": 10, "nghi_tu": 3, "nghi_den": 6, "cach_ngay": 2,
-               "toi_da_xin_ngay": 10, "toi_da_nhan_ngay": 15, "toi_da_tra_loi_ngay": 30, "nghi_nhan_tu": 2, "nghi_nhan_den": 5}
+               "toi_da_xin_ngay": 10, "toi_da_nhan_ngay": 15, "toi_da_tra_loi_ngay": 30, "nghi_nhan_tu": 2, "nghi_nhan_den": 5,
+               "tu_tra_loi": "co", "thong_tin_tra_loi": ""}
 TT_TEN = {"da_tra_loi": "Đã trả lời", "cho": "Chờ", "dang": "Đang đăng", "da_dang": "Đã lên", "cho_duyet": "Chờ quản trị viên duyệt", "thu_ok": "Thử xong (chưa bấm Đăng)",
           "chua_tham_gia": "Chưa tham gia nhóm", "khong_xem": "Không xem được nhóm", "bi_chan": "Facebook chặn/hạn chế", "loi": "Lỗi", "bo_qua": "Bỏ qua",
           "can_anh": "Cần anh xử lý", "dung": "Đã dừng giữa chừng",
@@ -726,6 +727,10 @@ def luu_cai_dat(yc: dict, brain="brain") -> dict:
             c["nghi_den"] = c["nghi_tu"]
         if c["nghi_nhan_den"] < c["nghi_nhan_tu"]:
             c["nghi_nhan_den"] = c["nghi_nhan_tu"]
+        if "tu_tra_loi" in yc:
+            c["tu_tra_loi"] = "khong" if str(yc.get("tu_tra_loi")) == "khong" else "co"
+        if "thong_tin_tra_loi" in yc:
+            c["thong_tin_tra_loi"] = str(yc.get("thong_tin_tra_loi") or "").strip()[:1500]
         if "tai_khoan" in yc:
             c["tai_khoan"] = str(yc.get("tai_khoan") or "")[:40]
         if "xoay_tk" in yc:
@@ -773,10 +778,12 @@ def _tk_dung(tk: str = "", brain="brain") -> str:
 def ds_tai_khoan(brain="brain") -> dict:
     B = _B()
     mac = _tk_dung("", brain)
+    ghim = _ghim_chrome()
     ds = []
     for x in B.ds_ho_so():
         y = B._dong_hs(x)
-        ds.append({"id": x["id"], "ten": x.get("ten", ""), "ngoai": x.get("loai") == "ngoai", "nhap_tu": y.get("nhap_tu", ""), "dang_chay": bool(y.get("dang_chay")),
+        ds.append({"id": x["id"], "ten": x.get("ten", ""), "ngoai": x.get("loai") == "ngoai", "ho_so_chrome": (x.get("ten_ho_so_chrome") or ((ghim.get("ten") or ghim.get("thu_muc") or "") if not ghim.get("rieng") else "")) if x.get("loai") == "ngoai" else "",
+                   "chrome_rieng": bool(x.get("thu_muc_chrome")), "nhap_tu": y.get("nhap_tu", ""), "dang_chay": bool(y.get("dang_chay")),
                    "mac_dinh": x["id"] == mac, "fb": _fb_dn.get(x["id"], "")})
     return {"ok": True, "ds": ds, "mac_dinh": mac}
 
@@ -798,6 +805,66 @@ async def kiem_fb(tk: str) -> dict:
     return {"ok": True, "fb": _fb_dn[tk], "dang_chay": bool(ds) or B._cong_mo(B._cong(tk))}
 
 
+def _ghim_chrome() -> dict:
+    try:
+        import tisa_chong_chen as CC
+        return CC.doc_da_chon() or {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+async def dung_ho_so_chrome(thu_muc: str, brain="brain") -> dict:
+    """Dùng LUÔN một hồ sơ Chrome anh đã đăng nhập sẵn (không chép, không tạo trình duyệt mới): hồ sơ đó thành MỘT thẻ tài khoản riêng trong menu
+    (nhiều hồ sơ = nhiều tài khoản, xoay tua được), đặt làm mặc định và mở tab Facebook trong đúng hồ sơ. Chrome hỏi "Cho phép gỡ lỗi từ xa" thì anh bấm Cho phép."""
+    import tisa_chong_chen as CC
+    B = _B()
+    if _viec["loai"]:
+        raise ValueError("Đang có việc chạy, chờ xong hoặc bấm Dừng.")
+    h = next((x for x in CC.liet_ke_ho_so() if x["thu_muc"] == thu_muc), None)
+    if not h:
+        raise ValueError("Không thấy hồ sơ Chrome này trên máy.")
+    x = B.tao_ho_so_chrome_rieng(h["thu_muc"], h.get("ten") or h["thu_muc"], h.get("email", ""))
+    if not x.get("ok"):
+        raise ValueError(x.get("loi") or "Không thêm được hồ sơ này.")
+    with _khoa:
+        d = _doc_json(brain)
+        d["cai_dat"]["tai_khoan"] = x["id"]
+        _ghi_json(d, brain)
+    _fb_dn.pop(x["id"], None)
+    tok = B._HS.set(x["id"])
+    try:
+        kq = await asyncio.wait_for(B.mo_trinh_duyet("https://www.facebook.com/", x["id"]), 90)
+    except asyncio.TimeoutError:
+        kq = {"ok": False, "loi": "Chrome chưa trả lời sau 90 giây. Nếu Chrome hỏi \"Cho phép gỡ lỗi từ xa\" anh bấm Cho phép rồi bấm Mở để đăng nhập."}
+    except Exception as e:  # noqa: BLE001
+        kq = {"ok": False, "loi": str(e)[:200]}
+    finally:
+        B._HS.reset(tok)
+    return {"ok": True, "id": x["id"], "co_san": bool(x.get("co_san")), "mo_duoc": bool(kq.get("ok")), "tin": str(kq.get("loi") or "")[:300], "ten": x["ten"]}
+
+
+async def xoa_tai_khoan(tk: str, brain="brain") -> dict:
+    """Xoá một tài khoản (trình duyệt) khỏi menu. Trình duyệt riêng của TISA: xoá luôn bản đăng nhập TISA đã chép (không đụng Chrome gốc của anh).
+    "Chrome của anh": chỉ bỏ khỏi danh sách, dữ liệu Chrome giữ nguyên."""
+    B = _B()
+    if tk not in {x["id"] for x in B.ds_ho_so()}:
+        raise ValueError("Không còn trình duyệt này.")
+    if _viec["loai"]:
+        raise ValueError("Đang có việc chạy, chờ xong hoặc bấm Dừng rồi mới xoá.")
+    r = await B.xoa_ho_so(tk)
+    if not r.get("ok"):
+        raise ValueError(r.get("loi") or "Không xoá được.")
+    with _khoa:
+        d = _doc_json(brain)
+        c = d["cai_dat"]
+        if c.get("tai_khoan") == tk:
+            c["tai_khoan"] = ""
+        c["xoay_tk"] = [x for x in (c.get("xoay_tk") or []) if x != tk]
+        _ghi_json(d, brain)
+    _fb_dn.pop(tk, None)
+    return {"ok": True}
+
+
 async def mo_tai_khoan(tk: str) -> dict:
     """Mở facebook.com trong trình duyệt này để anh tự đăng nhập (mật khẩu, mã xác thực do anh gõ)."""
     B = _B()
@@ -805,12 +872,18 @@ async def mo_tai_khoan(tk: str) -> dict:
         raise ValueError("Không còn trình duyệt này.")
     if _viec["loai"]:
         raise ValueError("Đang có việc chạy, chờ xong hoặc bấm Dừng.")
+    # Gọi thẳng hàm mở cửa sổ của ĐÚNG trình duyệt này (chưa chạy thì bật lên, chạy rồi thì đưa lên trước và mở tab Facebook).
+    # Trước đây đi qua lệnh "open" chung: lệnh đó có thể rơi vào tab đang làm của trình duyệt khác nên anh bấm mà không thấy gì mở.
     tok = B._HS.set(tk)
     try:
-        r = await B.thuc_hien("open", {"url": "https://www.facebook.com/"})
+        r = await asyncio.wait_for(B.mo_trinh_duyet("https://www.facebook.com/", tk), 60)
+    except asyncio.TimeoutError:
+        raise ValueError("Trình duyệt không mở được sau 1 phút. Anh bấm Mở để đăng nhập lại.")
     finally:
         B._HS.reset(tok)
-    return {"ok": True, "kq": str(r)[:300]}
+    if not r.get("ok"):
+        raise ValueError(r.get("loi") or "Không mở được trình duyệt này.")
+    return {"ok": True, "da_mo": bool(r.get("da_mo"))}
 
 
 async def _lam(op: str, a: dict) -> str:
@@ -908,6 +981,26 @@ async def _js_that(code: str, timeout: float):
     t = await B._trang_hien_tai()
     async with B._Phien(t["webSocketDebuggerUrl"]) as p:
         return await p.js(code, timeout=timeout)
+
+
+async def _cuon(ti_le: float, cho_tu: float, cho_den: float) -> None:
+    """Cuộn rồi CHỜ trang tải thêm bài NGAY TRONG một kết nối có giả lập tiêu điểm. Tab TISA thường nằm sau tab anh đang xem: Chrome coi tab đó là ẩn,
+    Facebook không tải thêm bài khi cuộn (mỗi nhóm chỉ đọc được 3 bài đầu). Giả lập tiêu điểm chỉ có hiệu lực khi còn kết nối, nên giữ kết nối suốt lúc chờ."""
+    _dau_vet("cuon")
+
+    async def lam():
+        B = _B()
+        t = await B._trang_hien_tai()
+        async with B._Phien(t["webSocketDebuggerUrl"]) as p:
+            if ti_le:
+                await p.js("window.scrollBy(0, Math.round(window.innerHeight * %s)); true" % float(ti_le))
+            het = time.time() + random.uniform(cho_tu, cho_den)
+            while time.time() < het and not _viec["dung"]:
+                await asyncio.sleep(0.3)
+    try:
+        await asyncio.wait_for(lam(), cho_den + 90)
+    except asyncio.TimeoutError:
+        raise _Loi("Trình duyệt không trả lời (cuộn trang) sau %d giây." % int(cho_den + 90))
 
 
 def _dau_vet(viec: str) -> None:
@@ -1487,8 +1580,7 @@ async def _lay_nhom(brain="brain") -> None:
             im = im + 1 if len(gom) == truoc else 0
             if im >= 3:
                 break
-            await _js("window.scrollBy(0, Math.round(window.innerHeight * 0.9)); true")
-            await asyncio.sleep(random.uniform(1.6, 2.6))
+            await _cuon(0.9, 1.6, 2.6)
         with _khoa:
             ds = _doc_nhom(brain)
             co = {x["link_nhom"]: x for x in ds}
@@ -1727,33 +1819,79 @@ _JS_TIM_NHOM = r"""(() => { %s const out = {};
   return out; })()""" % _JS_BO
 
 
-async def _tim_nhom(tu_khoa: str, so: int, brain="brain", danh_muc_ten: str = "") -> None:
+async def _ai_tu_khoa_khac(tu_khoa: str, da_thu: list) -> list:
+    """Từ khoá anh gõ ra ít nhóm (gõ sai, quá hẹp, chữ lạ): AI đề xuất 3 đến 4 từ khoá người Việt hay đặt tên nhóm Facebook."""
+    if not D.get("ask"):
+        return []
+    he = "Bạn giúp tìm hội nhóm Facebook ở Việt Nam. Trả lời DUY NHẤT JSON."
+    cau = ("Người dùng tìm nhóm Facebook bằng từ khoá \"%s\" nhưng ra rất ít nhóm. Các từ khoá đã thử: %s. "
+           "Đề xuất 4 từ khoá KHÁC, ngắn (2 đến 5 chữ), đúng cách người Việt đặt tên nhóm Facebook cùng chủ đề (sửa chính tả, viết đầy đủ tên thương hiệu, "
+           "dùng chữ hay gặp như 'mua bán', 'hội', 'cộng đồng', 'chợ', 'cho thuê', tên khu vực nếu có). Không lặp từ khoá đã thử. "
+           'JSON: {"tu_khoa": ["...", "...", "...", "..."]}' % (tu_khoa, ", ".join(da_thu)))
+    try:
+        kq = await D["ask"](he, cau)
+        m = re.search(r"\{.*\}", kq or "", re.S)
+        ds = json.loads(m.group(0)).get("tu_khoa") if m else []
+    except Exception as e:  # noqa: BLE001
+        print("[tisa_hoi_nhom tu_khoa_khac] %s" % e)
+        return []
+    cu = {_bo_dau(x).strip() for x in da_thu}
+    ra = []
+    for x in ds or []:
+        x = re.sub(r"\s+", " ", str(x)).strip()[:60]
+        if x and _bo_dau(x) not in cu and x not in ra:
+            ra.append(x)
+    return ra[:4]
+
+
+async def _tim_mot_tu_khoa(tu_khoa: str, so: int, gom: dict) -> str:
+    """Tìm nhóm bằng một từ khoá, gom vào `gom` (mã nhóm -> thông tin, kèm từ khoá tìm ra). Trả "" hoặc chữ lỗi đăng nhập."""
     import urllib.parse
+    await _lam("open", {"url": "https://www.facebook.com/search/groups/?q=" + urllib.parse.quote(tu_khoa)})
+    await _cuon(0, 3.5, 5)
+    tt = await _js(_JS_TRANG)
+    if tt.get("dang_nhap"):
+        return "Tìm nhóm: Facebook đòi đăng nhập, anh đăng nhập trong trình duyệt TISA rồi tìm lại."
+    im = 0
+    for _v in range(15):
+        if _viec["dung"]:
+            break
+        moi = await _js(_JS_TIM_NHOM) or {}
+        truoc = len(gom)
+        for k, v in moi.items():
+            gom.setdefault(k, dict(v, tu_khoa=tu_khoa))
+        _viec["buoc"] = "\"%s\": đã thấy %d nhóm" % (tu_khoa, len(gom))
+        if len(gom) >= so:
+            break
+        im = im + 1 if len(gom) == truoc else 0
+        if im >= 3:
+            break
+        await _cuon(0.9, 1.8, 3.0)
+    return ""
+
+
+async def _tim_nhom(tu_khoa: str, so: int, brain="brain", danh_muc_ten: str = "") -> None:
     B = _B()
     try:
         B._HS.set(_tk_dung(_viec.get("tk", ""), brain))
-        await _lam("open", {"url": "https://www.facebook.com/search/groups/?q=" + urllib.parse.quote(tu_khoa)})
-        await asyncio.sleep(4)
-        tt = await _js(_JS_TRANG)
-        if tt.get("dang_nhap"):
-            _viec["kq_lay_nhom"] = "Tìm nhóm: Facebook đòi đăng nhập, anh đăng nhập trong trình duyệt TISA rồi tìm lại."
+        gom, da_thu, ai_them = {}, [tu_khoa], []
+        loi = await _tim_mot_tu_khoa(tu_khoa, so, gom)
+        if loi:
+            _viec["kq_lay_nhom"] = loi
             return
-        gom, im = {}, 0
-        for _v in range(15):
-            if _viec["dung"]:
-                break
-            moi = await _js(_JS_TIM_NHOM) or {}
-            truoc = len(gom)
-            for k, v in moi.items():
-                gom.setdefault(k, v)
-            _viec["buoc"] = "Đã thấy %d nhóm" % len(gom)
-            if len(gom) >= so:
-                break
-            im = im + 1 if len(gom) == truoc else 0
-            if im >= 3:
-                break
-            await _js("window.scrollBy(0, Math.round(window.innerHeight * 0.9)); true")
-            await asyncio.sleep(random.uniform(1.8, 3.0))
+        # Ra ít nhóm: AI đề xuất từ khoá tương tự rồi tự tìm tiếp, không bắt anh gõ đúng từng chữ.
+        it = min(8, max(3, so // 3))
+        if len(gom) < it and not _viec["dung"]:
+            _viec["buoc"] = "Từ khoá ra ít nhóm, AI đang nghĩ từ khoá tương tự"
+            for tk2 in await _ai_tu_khoa_khac(tu_khoa, da_thu):
+                if _viec["dung"] or len(gom) >= so:
+                    break
+                da_thu.append(tk2)
+                ai_them.append(tk2)
+                await asyncio.sleep(random.uniform(4, 8))
+                loi = await _tim_mot_tu_khoa(tk2, so, gom)
+                if loi:
+                    break
         with _khoa:
             d = _doc_json(brain)
             so_co = {x["link_nhom"]: x for x in _doc_nhom(brain)}
@@ -1771,20 +1909,21 @@ async def _tim_nhom(tu_khoa: str, so: int, brain="brain", danh_muc_ten: str = ""
                     if ds_so is None:
                         ds_so = _doc_nhom(brain)
                     tv = (re.search(r"([\d.,]+\s*[KkMmN]?)\s*(thành viên|members)", v.get("meta", "")) or [None, ""])[1]
-                    ds_so.append({kk: "" for kk in COT_NHOM} | {"link_nhom": l, "ten_nhom": v["ten"], "chu_de": tu_khoa, "da_tham_gia": "co", "thanh_vien": tv,
+                    ds_so.append({kk: "" for kk in COT_NHOM} | {"link_nhom": l, "ten_nhom": v["ten"], "chu_de": v.get("tu_khoa") or tu_khoa, "da_tham_gia": "co", "thanh_vien": tv,
                                                                "cap_nhat": _hom_nay(), "ghi_chu": "tìm bằng menu Hội nhóm"})
                     so_co[l] = ds_so[-1]
                     vao_so += 1
                 if l in cu:
-                    cu[l].update(meta=v["meta"] or cu[l].get("meta", ""), tu_khoa=tu_khoa)
+                    cu[l].update(meta=v["meta"] or cu[l].get("meta", ""), tu_khoa=v.get("tu_khoa") or tu_khoa)
                     continue
                 tt2 = "da_vao" if v.get("da_vao") else ("trong_so" if l in so_co else "moi")
-                d["nhom_tim"].append({"link": l, "ten": v["ten"], "meta": v["meta"], "tu_khoa": tu_khoa, "tt": tt2, "luc": time.strftime("%Y-%m-%d %H:%M")})
+                d["nhom_tim"].append({"link": l, "ten": v["ten"], "meta": v["meta"], "tu_khoa": v.get("tu_khoa") or tu_khoa, "tt": tt2, "luc": time.strftime("%Y-%m-%d %H:%M")})
                 them += 1
             if ds_so is not None:
                 _ghi_nhom(ds_so, brain)
             _ghi_json(d, brain)
         _viec["kq_lay_nhom"] = ("Tìm \"%s\": thấy %d nhóm, %d nhóm mới vào danh sách tìm được." % (tu_khoa, len(gom), them) +
+                                 (" Từ khoá anh gõ ra ít nhóm nên AI tìm thêm bằng: %s." % ", ".join("\"%s\"" % x for x in ai_them) if ai_them else "") +
                                  (" %d nhóm anh đã ở trong được đưa vào sổ nhóm." % vao_so if vao_so else "") +
                                  (" Tất cả xếp vào danh mục \"%s\"." % dm if dm else ""))
     except (_Dung, _Loi) as e:
@@ -1853,6 +1992,8 @@ def _uoc_con(c: dict) -> int:
 
 
 def _xong_viec():
+    if _viec.get("noi_tiep"):       # đang chạy chuỗi việc tự động (đọc bình luận -> trả lời -> nhắn khách): bước con xong chưa phải xong cả việc
+        return
     for x in _viec.get("hang") or []:
         if x.get("tt") == "dang":
             x["tt"] = "dung" if _viec.get("dung") else "xong"
@@ -1893,6 +2034,122 @@ def sua_nhom_tim(link: str, tt: str, brain="brain") -> dict:
 _JS_NUT_THAM_GIA = r"""[...document.querySelectorAll('[role=button],[aria-label]')].find(e => /^(tham gia nhom|join group)$/.test(bo(e.getAttribute('aria-label') || e.innerText).trim()))"""
 
 
+_JS_HOP_HOI = r"""(() => { %s
+  const coO = d => d.querySelector('textarea, input[type=text], [role=textbox][contenteditable=true], input[type=radio], [role=radio], input[type=checkbox], [role=checkbox]');
+  const dlg = [...document.querySelectorAll('[role=dialog]')].reverse().find(coO);
+  if (!dlg) return null;
+  const hien = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return (r.width > 2 && r.height > 2 && s.visibility !== 'hidden') || e.type === 'radio' || e.type === 'checkbox'; };
+  const nhan = e => { const a = (e.getAttribute('aria-label') || e.getAttribute('placeholder') || '').trim(); if (a && !/^(viet cau tra loi|write an answer|nhap cau tra loi)/.test(bo(a))) return a;
+    let n = e; for (let k = 0; k < 7 && n; k++) { n = n.parentElement; if (!n || n === dlg) break; const t = (n.innerText || '').trim(); if (t.length > 3) return t.slice(0, 300); } return a; };
+  const nhanChon = e => { const id = e.id && dlg.querySelector('label[for="' + e.id + '"]'); if (id) return id.innerText.trim();
+    const l = e.closest('label'); if (l) return l.innerText.trim(); return (e.getAttribute('aria-label') || (e.parentElement && e.parentElement.innerText) || '').trim(); };
+  window.__tisaHoi = []; const ds = []; const nhomChon = new Map();
+  for (const e of dlg.querySelectorAll('textarea, input[type=text], [role=textbox][contenteditable=true]')) { if (!hien(e)) continue;
+    window.__tisaHoi.push(e); ds.push({i: window.__tisaHoi.length - 1, loai: 'chu', hoi: nhan(e)}); }
+  for (const e of dlg.querySelectorAll('input[type=radio], [role=radio]')) {
+    const g = e.name || (e.closest('[role=radiogroup]') || (e.parentElement && e.parentElement.parentElement && e.parentElement.parentElement.parentElement) || e);
+    if (!nhomChon.has(g)) { window.__tisaHoi.push([]); const q = {i: window.__tisaHoi.length - 1, loai: 'chon', hoi: nhan(e.closest('[role=radiogroup]') || e), lua_chon: []}; nhomChon.set(g, q); ds.push(q); }
+    const q = nhomChon.get(g); window.__tisaHoi[q.i].push(e); q.lua_chon.push(nhanChon(e).slice(0, 120)); }
+  for (const e of dlg.querySelectorAll('input[type=checkbox], [role=checkbox]')) {
+    window.__tisaHoi.push(e); ds.push({i: window.__tisaHoi.length - 1, loai: 'tick', hoi: nhanChon(e).slice(0, 300) || nhan(e), da: !!(e.checked || e.getAttribute('aria-checked') === 'true')}); }
+  return {ds: ds, chu: (dlg.innerText || '').slice(0, 3500)}; })()"""
+
+_JS_NUT_GUI_HOI = r"""(() => { const coO = d => d.querySelector('textarea, input[type=text], [role=textbox], input[type=radio], [role=radio], input[type=checkbox], [role=checkbox]');
+  const dlg = [...document.querySelectorAll('[role=dialog]')].reverse().find(coO); if (!dlg) return null;
+  return [...dlg.querySelectorAll('[role=button], button')].reverse().find(e => /^(gui|submit|gui cau tra loi|submit answers|tham gia nhom|join group|xong|done)$/.test(bo(e.getAttribute('aria-label') || e.innerText).trim())
+    && e.getAttribute('aria-disabled') !== 'true') || null; })()"""
+
+
+async def _ai_tra_loi_nhom(hop: dict, ten_nhom: str, brain="brain") -> list:
+    """AI soạn câu trả lời cho câu hỏi tham gia nhóm từ THÔNG TIN anh ghi ở Cài đặt (và bài trong kho để biết anh làm nghề gì). Không bịa số điện thoại, email, tên.
+    Trả [{"i", "chu"|"chon"|"tick"}]."""
+    d = _doc_json(brain)
+    tt = d["cai_dat"].get("thong_tin_tra_loi") or ""
+    nen = (d["bai"][-1]["noi_dung"] if d["bai"] else "")[:800]
+    ds = hop.get("ds") or []
+    if D.get("ask"):
+        he = ("Bạn điền câu hỏi tham gia hội nhóm Facebook thay cho chủ tài khoản (người Việt). Trả lời ngắn, tự nhiên, lịch sự, đúng ý câu hỏi. "
+              "CHỈ dùng thông tin trong mục THÔNG TIN CHỦ và NGHỀ CỦA CHỦ. Không bịa số điện thoại, email, tên thật, địa chỉ, con số. Câu hỏi đòi số điện thoại/email/link mà THÔNG TIN CHỦ không có thì trả lời "
+              "\"Mình xin phép gửi qua tin nhắn khi admin cần\". Ô đồng ý nội quy, cam kết không spam thì tick. Câu chọn một đáp án thì chọn đáp án đúng nhất với chủ, không có đáp án hợp thì chọn đáp án trung tính nhất.")
+        cau = ("NHÓM: %s\nTHÔNG TIN CHỦ: %s\nNGHỀ CỦA CHỦ (theo bài đang đăng): %s\n\nTOÀN BỘ CHỮ TRONG HỘP CÂU HỎI:\n%s\n\nCÁC Ô CẦN ĐIỀN:\n%s\n\n"
+               "Trả lời DUY NHẤT JSON: {\"tra_loi\": [{\"i\": 0, \"chu\": \"câu trả lời\"}, {\"i\": 1, \"chon\": 0}, {\"i\": 2, \"tick\": true}]} (chon là số thứ tự đáp án, tính từ 0)."
+               % (ten_nhom, tt or "(chưa ghi)", nen or "(chưa có)", str(hop.get("chu") or "")[:3000],
+                  json.dumps(ds, ensure_ascii=False)[:3000]))
+        try:
+            kq = await D["ask"](he, cau)
+            m = re.search(r"\{.*\}", kq or "", re.S)
+            r = [x for x in (json.loads(m.group(0)).get("tra_loi") or []) if isinstance(x, dict)] if m else []
+            if r:
+                return r
+        except Exception as e:  # noqa: BLE001
+            print("[tisa_hoi_nhom ai_tra_loi] %s" % e)
+    # Không có AI: điền câu chung chung đúng sự thật, tick đồng ý nội quy, câu chọn thì chỉ chọn đáp án đồng ý/có.
+    chung = (tt[:300] if tt else "Mình tham gia để học hỏi, trao đổi kinh nghiệm và cập nhật thông tin. Mình cam kết tuân thủ nội quy nhóm.")
+    ra = []
+    for q in ds:
+        if q["loai"] == "chu":
+            ra.append({"i": q["i"], "chu": chung})
+        elif q["loai"] == "tick":
+            ra.append({"i": q["i"], "tick": True})
+        else:
+            j = next((k for k, t in enumerate(q.get("lua_chon") or []) if re.search(r"dong y|co\b|yes|agree|chap nhan", _bo_dau(t))), None)
+            if j is not None:
+                ra.append({"i": q["i"], "chon": j})
+    return ra
+
+
+async def _tra_loi_hop_hoi(ten_nhom: str, brain="brain") -> tuple:
+    """Hộp câu hỏi tham gia đang mở: đọc câu hỏi, AI soạn trả lời, điền từng ô như người thật, bấm Gửi. Trả (tt, ghi_chú)."""
+    hop = await _js(_JS_HOP_HOI % _JS_BO)
+    if not hop or not hop.get("ds"):
+        return "can_tra_loi", "Thấy hộp câu hỏi nhưng không đọc được ô trả lời."
+    _viec["buoc"] = "AI soạn câu trả lời câu hỏi tham gia"
+    tl = await _ai_tra_loi_nhom(hop, ten_nhom, brain)
+    theo = {q["i"]: q for q in hop["ds"]}
+    da_dien = 0
+    for r in tl:
+        try:
+            q = theo.get(int(r.get("i", -1)))
+        except (TypeError, ValueError):
+            continue
+        if not q:
+            continue
+        if q["loai"] == "chu" and str(r.get("chu") or "").strip():
+            _viec["buoc"] = "Điền câu trả lời %d/%d" % (da_dien + 1, len(hop["ds"]))
+            if await _danh_dau("window.__tisaHoi[%d]" % q["i"]):
+                await _lam("click", {"id": 1})
+                await asyncio.sleep(random.uniform(0.6, 1.2))
+                await _danh_dau("window.__tisaHoi[%d]" % q["i"])
+                await _lam("type", {"id": 1, "text": str(r["chu"]).strip()[:500]})
+                da_dien += 1
+        elif q["loai"] == "tick" and r.get("tick") and not q.get("da"):
+            if await _danh_dau("window.__tisaHoi[%d]" % q["i"]):
+                await _lam("click", {"id": 1})
+                da_dien += 1
+        elif q["loai"] == "chon":
+            try:
+                j = int(r.get("chon"))
+            except (TypeError, ValueError):
+                continue
+            if 0 <= j < len(q.get("lua_chon") or []) and await _danh_dau("window.__tisaHoi[%d][%d]" % (q["i"], j)):
+                await _lam("click", {"id": 1})
+                da_dien += 1
+        await asyncio.sleep(random.uniform(1.0, 2.2))
+    if not da_dien:
+        return "can_tra_loi", "AI chưa điền được câu trả lời nào."
+    _viec["buoc"] = "Gửi câu trả lời"
+    await asyncio.sleep(random.uniform(1.5, 3))
+    if not await _danh_dau(_js_voi_bo(_JS_NUT_GUI_HOI)):
+        return "can_tra_loi", "Đã điền %d ô nhưng không thấy nút Gửi." % da_dien
+    await _lam("click", {"id": 1})
+    await asyncio.sleep(random.uniform(3, 5))
+    con = await _js(_js_voi_bo("""[...document.querySelectorAll('[role=dialog]')].some(d => /bat buoc|required|vui long tra loi|please answer/.test(bo(d.innerText)) && d.querySelector('textarea, input, [role=textbox], [role=radio], [role=checkbox]'))"""))
+    if con:
+        await _lam("press", {"key": "Escape"})
+        return "can_tra_loi", "Đã điền nhưng nhóm còn câu bắt buộc chưa nhận, anh xem lại nhóm này."
+    return "da_xin", "AI đã tự trả lời %d câu hỏi tham gia và gửi yêu cầu." % da_dien
+
+
 async def _xin_vao(links: list, brain="brain") -> None:
     B = _B()
     d0 = _doc_json(brain)
@@ -1929,8 +2186,10 @@ async def _xin_vao(links: list, brain="brain") -> None:
                         || /tra loi cau hoi|answer questions|cau hoi tham gia|membership questions/.test(bo(d.innerText)))"""))
                     t = await _js(_JS_TRANG)
                     chu = await _js(_js_voi_bo("bo(document.body.innerText.slice(0, 20000))"))
-                    if hoi:
-                        tt, ghi = "can_tra_loi", "Nhóm hỏi câu hỏi tham gia: anh mở nhóm trả lời đúng sự thật rồi gửi."
+                    if hoi and d["cai_dat"].get("tu_tra_loi", "co") != "khong":
+                        tt, ghi = await _tra_loi_hop_hoi(x.get("ten", l), brain)
+                    elif hoi:
+                        tt, ghi = "can_tra_loi", "Nhóm hỏi câu hỏi tham gia (đang tắt tự trả lời ở Cài đặt): anh mở nhóm trả lời rồi gửi."
                         await _lam("press", {"key": "Escape"})
                     elif t.get("chan"):
                         tt, ghi = "bi_chan", "Facebook báo chặn hoặc hạn chế khi xin vào nhóm."
@@ -2021,9 +2280,18 @@ _JS_BAI = r"""(() => { %s const out = [];
     const href = tac.getAttribute('href') || ''; const uid = (href.match(/\/user\/(\d+)/) || [])[1];
     let ho_so = uid ? 'https://www.facebook.com/profile.php?id=' + uid : (href.match(/^https:\/\/www\.facebook\.com\/(?!groups)([^/?#]+)/) || [])[0] || '';
     const bl = a.querySelector('a[href*="/posts/"], a[href*="/permalink/"]');
-    const msg = a.querySelector('[data-ad-preview="message"], [data-ad-comet-preview="message"]');
+    const msg = a.querySelector('[data-ad-rendering-role="story_message"], [data-ad-preview="message"], [data-ad-comet-preview="message"]');
     const chu = (msg ? msg.innerText : a.innerText).trim().replace(/\n{3,}/g, '\n\n').slice(0, 900);
-    out.push({ten: tac.innerText.trim().slice(0, 80), ho_so: ho_so, link_bai: bl ? bl.href.split('?')[0] : '', chu: chu}); }
+    const lb = bl ? bl.href.split('?')[0] : '';
+    out.push({ten: tac.innerText.trim().slice(0, 80), ho_so: ho_so, link_bai: lb, chu: chu, nguon: 'bai'});
+    // Bình luận đang hiện dưới bài (người hỏi giá, hỏi còn không, nói đang cần): cũng là khách tiềm năng.
+    for (const c of a.querySelectorAll('[role=article]')) {
+      const ct = c.querySelector('a[href*="facebook.com/"][role=link] span, a[href^="/"][role=link] span'); const ca = ct && ct.closest('a');
+      const cchu = [...c.querySelectorAll('div[dir=auto]')].map(e => e.innerText.trim()).filter(Boolean).join(' ').slice(0, 500);
+      if (!ca || !cchu) continue;
+      const ch = ca.getAttribute('href') || ''; const cid = (ch.match(/\/user\/(\d+)/) || ch.match(/[?&]id=(\d+)/) || [])[1];
+      const chs = cid ? 'https://www.facebook.com/profile.php?id=' + cid : ((new URL(ch, location.origin)).href.match(/^https:\/\/www\.facebook\.com\/(?!groups)([^/?#]+)/) || [])[0] || '';
+      out.push({ten: ct.innerText.trim().slice(0, 80), ho_so: chs, link_bai: lb, chu: cchu, nguon: 'binh_luan', duoi_bai: chu.slice(0, 160)}); } }
   return out; })()""" % _JS_BO
 
 
@@ -2033,8 +2301,10 @@ async def _ai_cham(ds: list, muc_tieu: str, nen: str) -> list:
     he = ("Bạn lọc khách tiềm năng từ bài đăng hội nhóm Facebook cho một chủ doanh nghiệp Việt Nam. Chỉ dựa trên nội dung bài, không đoán thông tin cá nhân. "
           "Tin nhắn mời phải lịch sự, ngắn (2 đến 3 câu), nhắc đúng điều họ đăng, không hứa điều chủ chưa nói, không dùng dấu gạch ngang dài, không chèn link.")
     cau = ("CHỦ CẦN: " + (muc_tieu or "tìm khách có nhu cầu với sản phẩm dưới đây") + "\nSẢN PHẨM/DỊCH VỤ CỦA CHỦ: " + (nen or "(chưa có)")[:1500] +
-           "\n\nCÁC BÀI (i | người đăng | nội dung):\n" + "\n".join("%d | %s | %s" % (i, x["ten"], x["chu"][:500].replace("\n", " ")) for i, x in enumerate(ds)) +
-           "\n\nVới mỗi bài, phân loại: khach (người đang cần mua, thuê, tìm dịch vụ đúng thứ chủ có), moi_gioi (môi giới, người bán cùng ngành, có thể hợp tác giới thiệu khách), "
+           "\n\nCÁC BÀI VÀ BÌNH LUẬN (i | người viết | nội dung):\n" + "\n".join("%d | %s | %s" % (i, x["ten"], (("[BÌNH LUẬN dưới bài: " + x.get("duoi_bai", "")[:120].replace("\n", " ") + "] ") if x.get("nguon") == "binh_luan" else "") + x["chu"][:500].replace("\n", " ")) for i, x in enumerate(ds)) +
+           "\n\nHiểu theo Ý, không cần đúng chữ: người viết 'kiếm', 'có ai biết chỗ nào', 'xin giá', 'ib', 'còn không ạ', 'quan tâm' đều có thể là khách. "
+           "BÌNH LUẬN hỏi giá, hỏi còn không, xin thông tin dưới bài bán/cho thuê của người khác là khách đang có nhu cầu đúng ngành chủ.\n"
+           "Với mỗi bài hoặc bình luận, phân loại: khach (người đang cần mua, thuê, tìm dịch vụ đúng thứ chủ có), moi_gioi (môi giới, người bán cùng ngành, có thể hợp tác giới thiệu khách), "
            "khac (không liên quan). Chấm diem 0 đến 100 mức đáng nhắn. Trả lời DUY NHẤT JSON: "
            '{"kq": [{"i": 0, "loai": "khach", "diem": 80, "ly_do": "1 câu", "tin_nhan": "tin nhắn mời"}]} chỉ gồm bài loai khach hoặc moi_gioi.')
     kq = await D["ask"](he, cau)
@@ -2043,6 +2313,54 @@ async def _ai_cham(ds: list, muc_tieu: str, nen: str) -> list:
         return [x for x in (json.loads(m.group(0)).get("kq") or []) if isinstance(x, dict)] if m else []
     except ValueError:
         return []
+
+
+async def _ai_soan_tin(ids: list, muc_tieu: str = "", brain="brain") -> int:
+    """AI soạn tin nhắn mời cho các khách (theo id) đang chưa có tin. Người đăng nhiều/môi giới: tin mời hợp tác; khách: tin mời đúng nhu cầu họ đăng."""
+    if not D.get("ask"):
+        raise ValueError("Máy này chưa có AI để soạn tin, anh tự viết tin rồi bấm Duyệt và gửi.")
+    d = _doc_json(brain)
+    ds = [x for x in d["khach"] if x["id"] in set(ids) and not str(x.get("tin_nhan") or "").strip()][:40]
+    if not ds:
+        return 0
+    nen = (d["bai"][-1]["noi_dung"] if d["bai"] else "")[:1500]
+    he = ("Bạn soạn tin nhắn Messenger đầu tiên gửi người lạ trong hội nhóm Facebook, cho một chủ doanh nghiệp Việt Nam. Tin lịch sự, ngắn 2 đến 3 câu, xưng mình/anh chị, "
+          "nhắc đúng điều họ đã đăng, nói ngắn mình có gì phù hợp, kết bằng một câu hỏi mở. Không hứa điều chủ chưa nói, không bịa giá, không chèn link, không dùng dấu gạch ngang dài.")
+    cau = ("CHỦ CẦN: %s\nSẢN PHẨM/DỊCH VỤ CỦA CHỦ: %s\n\nNGƯỜI CẦN NHẮN (i | loại | tên | nhóm | bài họ đăng):\n%s\n\n"
+           "loại khach = người đang cần mua/thuê: mời đúng nhu cầu. loại moi_gioi hoặc dang_nhieu = môi giới/người bán cùng ngành: mời kết nối, hợp tác giới thiệu khách cho nhau.\n"
+           'Trả lời DUY NHẤT JSON: {"tin": [{"i": 0, "tin_nhan": "..."}]}'
+           % (muc_tieu or "tìm khách cho sản phẩm dưới đây", nen or "(chưa có)",
+              "\n".join("%d | %s | %s | %s | %s" % (i, x.get("loai", ""), x.get("ten", ""), x.get("nhom", ""), str(x.get("chu", ""))[:400].replace("\n", " ")) for i, x in enumerate(ds))))
+    kq = await D["ask"](he, cau)
+    m = re.search(r"\{.*\}", kq or "", re.S)
+    try:
+        tl = [r for r in (json.loads(m.group(0)).get("tin") or []) if isinstance(r, dict)] if m else []
+    except ValueError:
+        tl = []
+    tin = {}
+    for r in tl:
+        try:
+            j = int(r.get("i", -1))
+        except (TypeError, ValueError):
+            continue
+        if 0 <= j < len(ds) and str(r.get("tin_nhan") or "").strip():
+            tin[ds[j]["id"]] = str(r["tin_nhan"]).strip()[:800]
+    with _khoa:
+        d = _doc_json(brain)
+        for x in d["khach"]:
+            if x["id"] in tin and not str(x.get("tin_nhan") or "").strip():
+                x["tin_nhan"] = tin[x["id"]]
+        _ghi_json(d, brain)
+    return len(tin)
+
+
+def _khoa_kh(x: dict) -> str:
+    """Khoá chống trùng một khách: bài đăng theo link bài; bình luận theo link bài + người + chữ (một bài có nhiều bình luận)."""
+    if x.get("khoa"):
+        return x["khoa"]
+    if x.get("nguon") == "binh_luan":
+        return "%s#bl#%s#%s" % (x.get("link_bai", ""), x.get("ho_so") or x.get("ten", ""), str(x.get("chu", ""))[:60])
+    return x.get("link_bai") or (x.get("ho_so", "") + str(x.get("chu", ""))[:60])
 
 
 def _da_nhan(brain="brain") -> set:
@@ -2068,17 +2386,17 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
             _hang_toi(k, len(links), ten_nhom)
             _viec["buoc"] = "Đọc bài mới trong nhóm"
             await _lam("open", {"url": l + "?sorting_setting=CHRONOLOGICAL"})
-            await asyncio.sleep(random.uniform(3, 5))
+            await _cuon(0, 3, 5)
             t = await _js(_JS_TRANG)
             if t.get("dang_nhap") or t.get("chan") or t.get("captcha"):
                 dung_vi = "Quét dừng ở nhóm %s: Facebook đòi đăng nhập, xác minh hoặc báo chặn. " % ten_nhom
                 break
             bai, thay, im = [], set(), 0
-            for _v in range(18):
+            for _v in range(40):
                 if _viec["dung"]:
                     break
                 for x in await _js(_JS_BAI) or []:
-                    khoa = x["link_bai"] or (x["ten"] + x["chu"][:80])
+                    khoa = _khoa_kh(x) if (x.get("nguon") == "binh_luan" or x["link_bai"]) else (x["ten"] + x["chu"][:80])
                     if khoa not in thay and x["chu"]:
                         thay.add(khoa)
                         bai.append(dict(x, nhom=ten_nhom, link_nhom=l))
@@ -2086,8 +2404,7 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
                 if len(bai) >= so_bai:
                     break
                 n0 = len(bai)
-                await _js("window.scrollBy(0, Math.round(window.innerHeight * 0.85)); true")
-                await asyncio.sleep(random.uniform(1.8, 3.2))
+                await _cuon(0.85, 1.8, 3.2)
                 im = im + 1 if len(bai) == n0 else 0
                 if im >= 3:
                     break
@@ -2097,10 +2414,15 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
         # người đăng nhiều (đếm trên mọi bài đã đọc)
         dem = {}
         for x in gom:
-            if x["ho_so"]:
+            if x["ho_so"] and x.get("nguon", "bai") == "bai":
                 dem[x["ho_so"]] = dem.get(x["ho_so"], 0) + 1
-        loc = [x for x in gom if not tu or any(t in _bo_dau(x["chu"]) for t in tu)]
-        _viec["buoc"] = "AI đọc %d bài khớp từ khoá" % len(loc)
+        khop = [x for x in gom if not tu or any(t in _bo_dau(x["chu"]) for t in tu)]
+        if D.get("ask"):
+            # Có AI: AI đọc MỌI bài đã đọc (bài khớp từ khoá xếp trước), vì người cần mua ít khi viết đúng từ khoá anh nghĩ ra.
+            loc = (khop + [x for x in gom if x not in khop])[:150]
+        else:
+            loc = khop
+        _viec["buoc"] = "AI đọc %d bài để lọc khách" % len(loc)
         d = _doc_json(brain)
         nen = (d["bai"][-1]["noi_dung"] if d["bai"] else "")
         cham = {}
@@ -2108,7 +2430,7 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
             if _viec["dung"]:
                 break
             try:
-                for r in await _ai_cham(loc[i:i + 30], muc_tieu, nen):
+                for r in await _ai_cham(loc[i:i + 30], (muc_tieu or "") + ((" (ý anh gõ: %s. Đây chỉ là ý, hiểu theo nghĩa, không cần bài có đúng chữ)" % tu_khoa) if tu_khoa else ""), nen):
                     j = int(r.get("i", -1))
                     if 0 <= j < 30 and i + j < len(loc):
                         cham[i + j] = r
@@ -2117,33 +2439,47 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
         da = _da_nhan(brain)
         with _khoa:
             d = _doc_json(brain)
-            co = {(x.get("link_bai") or x["ho_so"] + x["chu"][:60]) for x in d["khach"]}
+            co = {_khoa_kh(x) for x in d["khach"]}
             them = 0
+            moi_them = []
             for j, x in enumerate(loc):
                 r = cham.get(j)
                 if D.get("ask") and (not r or int(r.get("diem") or 0) < 40):
                     continue
-                khoa = x["link_bai"] or x["ho_so"] + x["chu"][:60]
+                khoa = _khoa_kh(x)
                 if khoa in co:
                     continue
                 co.add(khoa)
-                d["khach"].append({"id": uuid.uuid4().hex[:8], "ten": x["ten"], "ho_so": x["ho_so"], "nhom": x["nhom"], "link_nhom": x["link_nhom"],
+                d["khach"].append({"id": uuid.uuid4().hex[:8], "khoa": khoa, "nguon": x.get("nguon", "bai"), "ten": x["ten"], "ho_so": x["ho_so"], "nhom": x["nhom"], "link_nhom": x["link_nhom"],
                                    "link_bai": x["link_bai"], "chu": x["chu"][:600], "loai": (r or {}).get("loai", "khach"), "diem": int((r or {}).get("diem") or 50),
                                    "ly_do": str((r or {}).get("ly_do") or "Khớp từ khoá")[:200], "so_bai": dem.get(x["ho_so"], 1),
                                    "tin_nhan": str((r or {}).get("tin_nhan") or "")[:800], "tt": "trung" if x["ho_so"].rstrip("/") in da else "moi",
                                    "luc": time.strftime("%Y-%m-%d %H:%M")})
+                moi_them.append(d["khach"][-1]["id"])
                 them += 1
             # người đăng nhiều mà chưa có trong danh sách: thêm dạng môi giới để anh cân nhắc mời hợp tác
             for hs, n in dem.items():
                 if n < 2 or any(x["ho_so"] == hs for x in d["khach"]):
                     continue
-                x = next(y for y in gom if y["ho_so"] == hs)
+                x = next(y for y in gom if y["ho_so"] == hs and y.get("nguon", "bai") == "bai")
                 d["khach"].append({"id": uuid.uuid4().hex[:8], "ten": x["ten"], "ho_so": hs, "nhom": x["nhom"], "link_nhom": x["link_nhom"], "link_bai": x["link_bai"],
                                    "chu": x["chu"][:600], "loai": "dang_nhieu", "diem": min(90, 40 + n * 10), "ly_do": "Đăng %d bài trong các bài vừa đọc" % n, "so_bai": n,
                                    "tin_nhan": "", "tt": "trung" if hs.rstrip("/") in da else "moi", "luc": time.strftime("%Y-%m-%d %H:%M")})
+                moi_them.append(d["khach"][-1]["id"])
                 them += 1
             _ghi_json(d, brain)
-        _viec["kq_lay_nhom"] = dung_vi + "Quét %d nhóm: đọc %d bài, %d bài khớp từ khoá, thêm %d người vào Khách tiềm năng." % (len(links), len(gom), len(loc), them)
+        # Ai chưa có tin nhắn (người đăng nhiều, AI chấm mà quên soạn): soạn luôn để anh chỉ việc xem và bấm Duyệt gửi.
+        if moi_them and D.get("ask") and not _viec["dung"]:
+            _viec["buoc"] = "AI soạn tin nhắn cho khách mới"
+            try:
+                await _ai_soan_tin(moi_them, muc_tieu, brain)
+            except Exception as e:  # noqa: BLE001
+                print("[tisa_hoi_nhom soan_tin] %s" % e)
+        _viec["kq_lay_nhom"] = dung_vi + "Quét %d nhóm: đọc %d bài và bình luận, %d cái có chữ giống từ khoá, AI hiểu ý và đọc %d cái, thêm %d người vào Khách tiềm năng (đã soạn sẵn tin nhắn, anh xem rồi bấm Duyệt và gửi)." % (
+            len(links), len(gom), len(khop), len(loc) if D.get("ask") else 0, them)
+        if gom and not them:
+            _viec["kq_lay_nhom"] += (" Trong các bài vừa đọc chưa thấy ai đang cần mua: nhóm này chủ yếu là bài đăng bán/cho thuê. Anh thử quét nhóm khác, hoặc ghi rõ ô \"Anh đang tìm khách thế nào\"."
+                                     if D.get("ask") else " Không bài nào có từ khoá anh nhập, anh thử từ khoá khác (ví dụ: cần thuê, tìm, ai có).")
     except (_Dung, _Loi) as e:
         _viec["kq_lay_nhom"] = "Quét chưa xong: %s" % e
     except Exception as e:  # noqa: BLE001
@@ -2386,7 +2722,9 @@ async def _ai_tra_loi(bai: str, ds: list) -> list:
           "Chỉ dùng thông tin có trong bài: giá, diện tích, địa chỉ, ưu đãi; không bịa thêm. Khách hỏi giá hoặc chi tiết thì trả lời đúng theo bài và mời nhắn tin để tư vấn. "
           "Bình luận rác, quảng cáo của người khác, hoặc không cần trả lời thì để nen_tra_loi=false. Không dùng dấu gạch ngang dài.")
     cau = ("BÀI ĐĂNG:\n" + bai[:3000] + "\n\nBÌNH LUẬN:\n" + "\n".join("%d. %s: %s" % (i, x["ten"], x["chu"][:400].replace("\n", " ")) for i, x in enumerate(ds)) +
-           '\n\nTrả lời DUY NHẤT một JSON: {"kq": [{"i": số, "nen_tra_loi": true/false, "tra_loi": "câu trả lời", "ly_do": "ngắn"}]}')
+           '\n\nThêm: la_khach=true nếu người bình luận có nhu cầu thật (hỏi giá, hỏi còn không, xin thông tin, nói đang cần, "ib", "quan tâm"); khi đó soạn tin_nhan là tin Messenger '
+           'riêng 2 đến 3 câu: chào, nhắc họ vừa hỏi dưới bài, đưa thông tin chính đúng theo bài, mời trao đổi thêm.'
+           '\n\nTrả lời DUY NHẤT một JSON: {"kq": [{"i": số, "nen_tra_loi": true/false, "tra_loi": "câu trả lời", "ly_do": "ngắn", "la_khach": true/false, "tin_nhan": "tin nhắn riêng hoặc rỗng"}]}')
     try:
         kq = await D["ask"](he, cau)
         m = re.search(r"\{.*\}", kq or "", re.S)
@@ -2469,8 +2807,7 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
                 await _lam("open", {"url": lb})
                 await asyncio.sleep(random.uniform(3, 5))
                 for _i in range(3):
-                    await _js("window.scrollBy(0, Math.round(window.innerHeight * 0.8)); true")
-                    await asyncio.sleep(random.uniform(1.2, 2.2))
+                    await _cuon(0.8, 1.2, 2.2)
                 r = await _js(_JS_BINH_LUAN) or {}
                 ds = [x for x in r.get("ds") or [] if not x.get("da_tl")]
                 doc += len(r.get("ds") or [])
@@ -2486,12 +2823,22 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
                 kq = {int(y.get("i", -1)): y for y in await _ai_tra_loi(nen, moi) if str(y.get("i", "")).lstrip("-").isdigit()}
                 with _khoa:
                     d = _doc_json(brain)
+                    da_kh = {_khoa_kh(k) for k in d["khach"]}
                     for i, x in enumerate(moi):
                         y = kq.get(i) or {}
+                        if y.get("la_khach") and x.get("ho_so") and str(y.get("tin_nhan") or "").strip():
+                            kk = {"nguon": "binh_luan", "link_bai": lb, "ho_so": x.get("ho_so", ""), "ten": x["ten"], "chu": x["chu"]}
+                            if _khoa_kh(kk) not in da_kh:
+                                d["khach"].append({"id": uuid.uuid4().hex[:8], "khoa": _khoa_kh(kk), "nguon": "binh_luan", "ten": x["ten"], "ho_so": x["ho_so"], "nhom": ten_nhom,
+                                                   "link_nhom": l, "link_bai": lb, "chu": x["chu"][:600], "loai": "khach", "diem": 80, "ly_do": "Bình luận dưới bài của anh: " + str(y.get("ly_do") or "")[:150],
+                                                   "so_bai": 1, "tin_nhan": str(y["tin_nhan"]).strip()[:800], "tt": "trung" if x["ho_so"].rstrip("/") in _da_nhan(brain) else "moi",
+                                                   "luc": time.strftime("%Y-%m-%d %H:%M")})
+                                _viec.setdefault("kh_moi", []).append(d["khach"][-1]["id"])
                         d["binh_luan"].append({"id": uuid.uuid4().hex[:8], "khoa": lb + x["ten"] + x["chu"][:60], "link_bai": lb, "nhom": ten_nhom, "link_nhom": l,
                                                "ten": x["ten"], "ho_so": x.get("ho_so", ""), "chu": x["chu"], "tra_loi": str(y.get("tra_loi") or "")[:800],
                                                "ly_do": str(y.get("ly_do") or "")[:200], "tt": "moi" if y.get("nen_tra_loi", True) else "bo",
                                                "luc": time.strftime("%Y-%m-%d %H:%M")})
+                        _viec.setdefault("bl_moi", []).append(d["binh_luan"][-1]["id"])
                         them += 1
                     d["binh_luan"] = d["binh_luan"][-1500:]
                     _ghi_json(d, brain)
@@ -2508,18 +2855,68 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
         _xong_viec()
 
 
+async def _bl_tu_dong(nhom: list, brain="brain", bai: list = None, nhan_khach: bool = True) -> None:
+    """Tự động hoá trọn: đọc bình luận -> AI trả lời luôn các bình luận nên trả lời -> nhắn tin riêng cho người bình luận có nhu cầu.
+    Vẫn giữ nhịp an toàn và giới hạn mỗi ngày ở Cài đặt; Facebook báo chặn thì dừng như mọi việc khác."""
+    _viec.update(noi_tiep=True, bl_moi=[], kh_moi=[])
+    kq = []
+    try:
+        await _quet_bl(nhom, brain, bai)
+        kq.append(_viec.get("kq_lay_nhom", ""))
+        d = _doc_json(brain)
+        con = int(d["cai_dat"]["toi_da_tra_loi_ngay"]) - _dem_bl_hom_nay(d)
+        ids = []
+        with _khoa:
+            d = _doc_json(brain)
+            for x in d["binh_luan"]:
+                if x["id"] in set(_viec.get("bl_moi") or []) and x["tt"] == "moi" and len(str(x.get("tra_loi") or "").strip()) >= 2 and len(ids) < max(0, con):
+                    x["tt"] = "duyet"
+                    ids.append(x["id"])
+            _ghi_json(d, brain)
+        if ids and not _viec["dung"] and time.time() >= float(d.get("khoa_den") or 0):
+            _viec.update(loai="tra_loi", duyet_dot="tra-loi-tu-dong", kq_lay_nhom="")
+            await _tra_loi_bl(ids, brain)
+            kq.append(_viec.get("kq_lay_nhom", "") or "AI đã trả lời %d bình luận." % len(ids))
+        if nhan_khach and not _viec["dung"]:
+            with _khoa:
+                d = _doc_json(brain)
+                con2 = int(d["cai_dat"]["toi_da_nhan_ngay"]) - _dem_hom_nay(d, "nhan")
+                kid = []
+                for x in d["khach"]:
+                    if x["id"] in set(_viec.get("kh_moi") or []) and x["tt"] == "moi" and x.get("ho_so") and len(str(x.get("tin_nhan") or "")) >= 10 and len(kid) < max(0, con2):
+                        x["tt"] = "duyet"
+                        kid.append(x["id"])
+                _ghi_json(d, brain)
+            if kid and time.time() >= float(d.get("khoa_den") or 0):
+                _viec.update(loai="nhan_tin", duyet_dot="nhan-tin-tu-dong", kq_lay_nhom="")
+                await _nhan_tin(kid, brain)
+                kq.append(_viec.get("kq_lay_nhom", "") or "Đã nhắn %d khách." % len(kid))
+    except Exception as e:  # noqa: BLE001
+        kq.append("Tự động dừng: %s" % str(e)[:160])
+    finally:
+        _viec["noi_tiep"] = False
+        _viec["kq_lay_nhom"] = " ".join(x for x in kq if x).strip()
+        _viec["loai"] = _viec.get("loai") or "quet_bl"
+        _xong_viec()
+
+
 def bat_quet_bl(yc: dict, brain="brain") -> dict:
+    tu_dong = bool(yc.get("tu_dong"))
     if yc.get("bai"):
         chon = set(str(x) for x in yc["bai"])
-        bai = [x for x in bai_da_dang_that(brain) if x["link_bai"] in chon][:15]
+        bai = [x for x in bai_da_dang_that(brain) if x["link_bai"] in chon][:60]
         if not bai:
             raise ValueError("Chọn bài đã đăng cần đọc bình luận.")
+        if tu_dong:
+            return _bat("quet_bl", _bl_tu_dong([], brain, bai, yc.get("nhan_khach", True) is not False), duyet="bl-tu-dong")
         return _bat("quet_bl", _quet_bl([], brain, bai))
     so = {x["link_nhom"] for x in _doc_nhom(brain)}
     chon = [_chuan_link(x) for x in (yc.get("nhom") or [])]
     nhom = _bai_da_dang(brain, max(1, min(30, int(yc.get("so_ngay") or 7))), [l for l in chon if l in so] or None)
     if not nhom:
         raise ValueError("Chưa có nhóm nào anh đăng bài thật trong mấy ngày qua. Chọn nhóm cần đọc bình luận.")
+    if tu_dong:
+        return _bat("quet_bl", _bl_tu_dong(nhom, brain, None, yc.get("nhan_khach", True) is not False), duyet="bl-tu-dong")
     return _bat("quet_bl", _quet_bl(nhom, brain))
 
 
@@ -2566,8 +2963,7 @@ async def _tra_loi_bl(ids: list, brain="brain") -> None:
                         if await _danh_dau(_js_tim_bl(x["ten"], x["chu"])):
                             thay = True
                             break
-                        await _js("window.scrollBy(0, Math.round(window.innerHeight * 0.8)); true")
-                        await asyncio.sleep(random.uniform(1.2, 2.0))
+                        await _cuon(0.8, 1.2, 2.0)
                     if not thay:
                         tt, ghi = "loi", "Không tìm thấy bình luận này (có thể đã bị xoá hoặc ẩn)."
                     else:
@@ -2867,7 +3263,7 @@ def gan(app, **deps) -> None:
     @app.get("/tisa-hoi-nhom/api/tai-khoan/chrome")
     async def _tkch():
         try:
-            return {"ok": True, "ds": _B().nguon_chrome()}
+            return {"ok": True, "ds": _B().nguon_chrome(), "da_them": {x["thu_muc_chrome"]: x["id"] for x in _B().ds_ho_so() if x.get("thu_muc_chrome")}}
         except Exception as e:  # noqa: BLE001
             return _loi(e, 500)
 
@@ -2893,6 +3289,20 @@ def gan(app, **deps) -> None:
     async def _tkk(request: Request):
         try:
             return await kiem_fb(str((await request.json()).get("id") or ""))
+        except ValueError as e:
+            return _loi(e)
+
+    @app.post("/tisa-hoi-nhom/api/tai-khoan/dung-chrome")
+    async def _tkdc(request: Request):
+        try:
+            return await dung_ho_so_chrome(str((await request.json()).get("thu_muc") or ""))
+        except ValueError as e:
+            return _loi(e)
+
+    @app.post("/tisa-hoi-nhom/api/tai-khoan/xoa")
+    async def _tkxoa(request: Request):
+        try:
+            return await xoa_tai_khoan(str((await request.json()).get("id") or ""))
         except ValueError as e:
             return _loi(e)
 
@@ -2961,6 +3371,17 @@ def gan(app, **deps) -> None:
             return bat_quet(await request.json())
         except ValueError as e:
             return _loi(e)
+
+    @app.post("/tisa-hoi-nhom/api/khach/ai-soan")
+    async def _khsoan(request: Request):
+        y = await request.json()
+        try:
+            n = await _ai_soan_tin([str(i) for i in (y.get("ids") or [])][:40], str(y.get("muc_tieu") or "")[:300])
+            return {"ok": True, "so": n}
+        except ValueError as e:
+            return _loi(e)
+        except Exception as e:  # noqa: BLE001
+            return _loi("AI chưa soạn được: %s" % str(e)[:160], 500)
 
     @app.post("/tisa-hoi-nhom/api/khach/sua")
     async def _ks(request: Request):

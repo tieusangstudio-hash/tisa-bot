@@ -180,6 +180,8 @@ table.kb td { vertical-align: middle; } table.kb td.nho { white-space: nowrap; }
 table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
 .lc-kq { display: flex; height: 8px; border-radius: 9px; overflow: hidden; background: var(--nen2); width: 160px; margin-bottom: 3px; }
 .lc-kq i.xanh { background: var(--xanh); } .lc-kq i.vang { background: var(--vang); } .lc-kq i.do { background: var(--do); }
+.tk-chrome-ds{margin-top:12px;padding:14px;border:2px solid var(--chinh);border-radius:14px;background:var(--nen2)}
+.tk-xoa{margin-left:auto;color:var(--do,#d33)!important}
 </style>
 </head>
 <body>
@@ -222,7 +224,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     var xd = xoayDs();
     return '<select ' + attr + '>' + (coMacDinh ? '<option value="">Tài khoản mặc định của menu (' + esc(tenTk(st.tkMac)) + ")</option>" : "") +
       (coMacDinh && xd.length >= 2 ? '<option value="xoay"' + (val === "xoay" ? " selected" : "") + ">🔄 Xoay tua " + xd.length + " tài khoản: " + esc(xd.map(function (x) { return x.ten; }).join(" → ")) + "</option>" : "") + st.tk.map(function (x) {
-      return '<option value="' + esc(x.id) + '"' + (x.id === val ? " selected" : "") + ">" + esc(x.ten) + (x.ngoai ? " (Chrome thật của anh)" : "") + (x.fb === "co" ? " · đã đăng nhập FB" : x.fb === "khong" ? " · chưa đăng nhập FB" : "") + "</option>";
+      return '<option value="' + esc(x.id) + '"' + (x.id === val ? " selected" : "") + ">" + esc(x.ten) + (x.ngoai ? " (Chrome thật" + (x.ho_so_chrome ? ", hồ sơ " + x.ho_so_chrome : "") + ")" : "") + (x.fb === "co" ? " · đã đăng nhập FB" : x.fb === "khong" ? " · chưa đăng nhập FB" : "") + "</option>";
     }).join("") + "</select>";
   }
   function veTk() {
@@ -231,7 +233,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       (x ? (x.fb === "co" ? '<span class="nhan xanh">Đã đăng nhập Facebook</span>' : x.fb === "khong" ? '<span class="nhan do">Chưa đăng nhập Facebook</span>' : '<span class="nhan">Chưa kiểm</span>') : "") +
       '<button class="nut nho" data-tk-kiem="' + esc(st.tkMac) + '">Kiểm tra</button><button class="nut nho" data-tk-mo="' + esc(st.tkMac) + '">Mở để đăng nhập</button>' +
       '<a href="#" class="nho" data-tab-cd>Thêm hoặc quản lý tài khoản</a></div>' +
-      (x && x.ngoai ? '<div class="nho" style="color:var(--vang);margin-top:4px">Chrome thật của anh hay hỏi "Cho phép gỡ lỗi từ xa". Nên tạo tài khoản riêng của TISA ở Cài đặt.</div>' : "") + "</div>" : "";
+      (x && x.ngoai ? '<div class="nho" style="color:var(--vang);margin-top:4px">Chrome thật: khi Chrome hỏi "Cho phép gỡ lỗi từ xa" anh bấm Cho phép. Đổi hồ sơ Chrome ở Cài đặt, mục Dùng hồ sơ Chrome đã đăng nhập sẵn.</div>' : "") + "</div>" : "";
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   (function () {
@@ -244,10 +246,19 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
   function api(url, body) {
     var o = { method: body === undefined ? "GET" : "POST", credentials: "same-origin" };
     if (body !== undefined) { o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
-    return fetch("/tisa-hoi-nhom/api/" + url, o).then(function (r) { return r.json().catch(function () { return { ok: false, error: "Máy chủ trả lỗi " + r.status }; }); });
+    return fetch("/tisa-hoi-nhom/api/" + url, o).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        j = j || {};
+        if (!r.ok || j.ok === false) {
+          j.ok = false;
+          if (!j.error) j.error = r.status === 404 ? "Tính năng này cần khởi động lại TISA BOT mới chạy (máy chủ chưa nạp bản mới)." : (typeof j.detail === "string" ? j.detail : "Máy chủ trả lỗi " + r.status + ", anh thử lại.");
+        }
+        return j;
+      });
+    });
   }
   function toast(m, loi) {
-    var t = document.createElement("div"); t.className = "toast" + (loi ? " loi" : ""); t.textContent = m; document.body.appendChild(t);
+    var t = document.createElement("div"); t.className = "toast" + (loi ? " loi" : ""); t.textContent = m || (loi ? "Có lỗi, anh thử lại." : "Xong."); document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, loi ? 6000 : 3200);
   }
   function ttNhan(tt) {
@@ -365,7 +376,12 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     }).join("");
     veViec(); veTk();
     var f = { dot: veDot, lich: veLich, nhom: veNhom, tim: veTim, bai: veBai, khach: veKhach, bl: veBl, nk: veNk, cd: veCd }[st.tab];
-    document.getElementById("noi").innerHTML = f();
+    // Giữ vị trí cuộn của các khung danh sách (chọn nhóm, chọn bài…): tick một ô không bị giật về đầu danh sách.
+    var noi = document.getElementById("noi"), CUON = ".chon-nhom, .td-ds, .bt-ds, .bl-ds, [data-giu-cuon]", cuonCu = {}, wy = window.scrollY;
+    noi.querySelectorAll(CUON).forEach(function (e, i) { cuonCu[(e.dataset.giuCuon || e.className) + "#" + i] = e.scrollTop; });
+    noi.innerHTML = f();
+    noi.querySelectorAll(CUON).forEach(function (e, i) { var k = (e.dataset.giuCuon || e.className) + "#" + i; if (cuonCu[k]) e.scrollTop = cuonCu[k]; });
+    if (Math.abs(window.scrollY - wy) > 2) window.scrollTo(0, wy);
     if (st.tab === "lich") tomLich();
   }
   // ---- Đợt đăng
@@ -903,7 +919,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       '<div class="hang"><span class="nho"><b>Vào được thì xếp vào danh mục</b></span>' + xinDmSel +
       '<button class="nut cam" data-xin' + (!dem || dem > con || v.loai ? " disabled" : "") + ">Xin vào " + dem + " nhóm</button></div>" +
       (dem > con ? '<div class="nho" style="color:var(--do);width:100%">Hôm nay chỉ còn xin được ' + con + " nhóm.</div>" : "") + "</div>" +
-      '<p class="mo nho" style="margin:8px 0">Nhóm có câu hỏi tham gia: TISA không tự trả lời, sẽ báo để anh tự trả lời đúng sự thật. Nghỉ 1 đến 2,5 phút giữa hai nhóm. Điểm tổng hợp tính từ số thành viên và số bài mỗi ngày (nhóm đông mà nhiều bài là nhóm sống, đăng dễ có khách).</p>';
+      '<p class="mo nho" style="margin:8px 0">Nhóm có câu hỏi tham gia: AI tự đọc câu hỏi, trả lời theo thông tin anh ghi ở Cài đặt rồi gửi luôn. Nghỉ 1 đến 2,5 phút giữa hai nhóm. Điểm tổng hợp tính từ số thành viên và số bài mỗi ngày (nhóm đông mà nhiều bài là nhóm sống, đăng dễ có khách).</p>';
     if (!d.nhom_tim.length) return h + '<p class="mo">Chưa tìm nhóm nào.</p></div>';
     if (!ds.length) return h + '<p class="mo">Không có nhóm nào khớp bộ lọc.</p></div>';
     h += '<table class="tl-bang"><tr><th></th><th>#</th><th>Nhóm</th><th>Thành viên</th><th>Tương tác</th><th>Điểm</th><th>Tình trạng</th><th>Danh mục</th><th></th></tr>' + ds.slice(0, st.tlSo || 100).map(function (x, i) {
@@ -942,7 +958,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       }).join("") : '<div style="padding:10px" class="mo">Sổ nhóm đang trống. Dán link nhóm ở dưới hoặc sang thẻ Nhóm.</div>') + "</div>" +
       '<div class="hang" style="margin-top:6px"><input type="text" data-q-link placeholder="Hoặc dán link nhóm Facebook (nhiều link cách nhau dấu cách)" style="flex:1;min-width:220px"><button class="nut" data-q-them>Thêm và chọn</button></div>' +
       '<div class="buoc-l"><span class="so-buoc">2</span>Tìm ai</div>' +
-      '<div class="l2"><div><label class="mo nho">Từ khoá trong bài (cách nhau dấu phẩy, bỏ trống là đọc mọi bài)</label><input type="text" data-q="tu_khoa" value="' + esc(st.qTu === undefined ? "cần thuê, tìm văn phòng, cần tìm, ai có" : st.qTu) + '" style="width:100%"></div>' +
+      '<div class="l2"><div><label class="mo nho">Ý khách hay viết (AI hiểu theo ý, không cần bài có đúng chữ; đọc cả bài và bình luận)</label><input type="text" data-q="tu_khoa" value="' + esc(st.qTu === undefined ? "cần thuê, tìm văn phòng, cần tìm, ai có" : st.qTu) + '" style="width:100%"></div>' +
       '<div><label class="mo nho">Anh đang tìm khách thế nào (AI chấm theo câu này)</label><input type="text" data-q="muc_tieu" value="' + esc(st.qMuc || "") + '" style="width:100%" placeholder="vd: khách cần thuê văn phòng 50 đến 150m2 ở Tân Bình"></div></div>' +
       '<div class="buoc-l"><span class="so-buoc">3</span>Quét</div>' +
       '<div class="hang"><label class="mo nho">Số bài đọc mỗi nhóm <input type="number" data-q="so_bai" value="' + (st.qSo || 30) + '" style="width:70px"></label>' +
@@ -996,6 +1012,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       '<div class="hang thanh-loat"><span class="mo nho">Đang xem ' + ds.length + " người</span>" +
       (choChon.length ? '<label class="hang nho"><input type="checkbox" data-chon-khach-het' + (choChon.every(function (r) { return st.chonKhach[r.x.id]; }) ? " checked" : "") + "> Chọn " + choChon.length + " người chưa nhắn đang hiện</label>" : "") +
       '<span style="flex:1"></span>' + (demK ? '<button class="nut nho" data-khach-bo-loat>Bỏ ' + demK + " người</button>" : "") +
+      ((st.d.khach || []).some(function (k) { return k.tt === "moi" && !String(k.tin_nhan || "").trim(); }) ? '<button class="nut" data-ai-soan-het>✨ AI soạn tin cho người chưa có tin</button>' : "") +
       '<button class="nut cam" data-gui-tin' + (!demK || demK > con || v.loai ? " disabled" : "") + ">Duyệt và gửi " + demK + " tin</button></div>" +
       (demK > con ? '<div class="nho" style="color:var(--do)">Hôm nay chỉ còn nhắn được ' + con + " người.</div>" : "");
     h += hien.length ? hien.map(function (r, i) {
@@ -1004,13 +1021,14 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       return '<div class="kh-the' + (st.chonKhach[x.id] ? " on" : "") + (r.n.hen ? " hen" : "") + '"><div class="hang" style="justify-content:space-between;align-items:flex-start"><div class="hang">' +
         (r.n.moi ? '<input type="checkbox" data-chon-khach="' + x.id + '"' + (st.chonKhach[x.id] ? " checked" : "") + ">" : "") + '<span class="bc-stt">' + (i + 1) + ".</span>" +
         (x.ho_so ? '<a href="' + esc(x.ho_so) + '" target="_blank" rel="noopener"><b>' + esc(x.ten) + "</b></a>" : "<b>" + esc(x.ten) + "</b>") +
-        ' <span class="nhan ' + loai[0] + '">' + esc(loai[1]) + '</span> <span class="nhan diem' + (x.diem >= 70 ? " cao" : "") + '">' + x.diem + " điểm</span>" + (x.so_bai > 1 ? ' <span class="mo nho">' + x.so_bai + " bài</span>" : "") +
+        ' <span class="nhan ' + loai[0] + '">' + esc(loai[1]) + '</span>' + (x.nguon === "binh_luan" ? ' <span class="nhan vang">Bình luận</span>' : "") + ' <span class="nhan diem' + (x.diem >= 70 ? " cao" : "") + '">' + x.diem + " điểm</span>" + (x.so_bai > 1 ? ' <span class="mo nho">' + x.so_bai + " bài</span>" : "") +
         (x.tt !== "moi" ? " " + ttNhan(x.tt) : "") + (gd ? ' <span class="nhan ' + (gd === "chot" ? "xanh" : gd === "khong_hop" ? "" : "vang") + '">' + esc(gdTen[gd] || gd) + "</span>" : "") +
         (x.hen ? ' <span class="nhan' + (r.n.hen ? " do" : "") + '">Hẹn ' + esc(x.hen.slice(8, 10) + "/" + x.hen.slice(5, 7)) + "</span>" : "") + "</div>" +
         (x.tt === "moi" ? '<button class="nut nho" data-khach-bo="' + x.id + '">Bỏ</button>' : x.tt === "bo" ? '<button class="nut nho" data-khach-lai="' + x.id + '">Lấy lại</button>' : "") + "</div>" +
         '<div class="mo nho" style="margin:4px 0">' + esc(x.nhom) + (x.link_bai ? ' · <a href="' + esc(x.link_bai) + '" target="_blank" rel="noopener">xem bài ↗</a>' : "") + " · quét " + esc(x.luc || "") + " · " + esc(x.ly_do) + (x.ghi_chu ? " · " + esc(x.ghi_chu) : "") + "</div>" +
         '<details class="kh-bai"><summary>' + esc(String(x.chu || "").replace(/\s+/g, " ").slice(0, 150)) + (String(x.chu || "").length > 150 ? "…" : "") + "</summary><div>" + esc(x.chu) + "</div></details>" +
-        (r.n.moi ? '<textarea rows="3" data-tin="' + x.id + '" style="margin-top:8px" placeholder="Tin nhắn mời (anh tự viết nếu AI chưa soạn)">' + esc(x.tin_nhan) + "</textarea>"
+        (r.n.moi ? '<textarea rows="3" data-tin="' + x.id + '" style="margin-top:8px" placeholder="Tin nhắn mời (anh tự viết, hoặc bấm AI soạn tin)">' + esc(x.tin_nhan) + "</textarea>" +
+          (!String(x.tin_nhan || "").trim() ? '<button class="nut nho" style="margin-top:6px" data-ai-soan="' + x.id + '">✨ AI soạn tin cho người này</button>' : "")
           : (x.tin_nhan ? '<div class="mo nho" style="margin-top:6px">Tin đã soạn/gửi: ' + esc(x.tin_nhan) + "</div>" : "")) +
         (r.n.gui ? '<div class="kh-cs"><label class="nho">Chăm sóc ' + oChon('data-k-gd="' + x.id + '"', gd, Object.keys(gdTen).map(function (k) { return [k, gdTen[k]]; })) + "</label>" +
           '<label class="nho">Hẹn ngày <input type="date" data-k-hen="' + x.id + '" value="' + esc(x.hen || "") + '"></label>' +
@@ -1035,13 +1053,17 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     bt.forEach(function (x) { if (!(x.dot in idd)) { idd[x.dot] = theoDot.length; theoDot.push({ x: x, ds: [] }); } theoDot[idd[x.dot]].ds.push(x); });
     var tenN = function (l) { var n = d.nhom.filter(function (y) { return y.link_nhom === l; })[0]; return n ? n.ten_nhom || l : l; };
     var chuaDoc = bt.filter(function (x) { return !x.doc_luc; }).length;
-    var h = '<div class="the"><h2>Đọc bình luận trên bài anh đã đăng</h2><p class="mo nho">Danh sách lấy từ các đợt đăng THẬT ở thẻ Đợt đăng: mở thẳng đúng bài đã đăng, đọc bình luận chưa trả lời, AI soạn trả lời dựa đúng nội dung bài đó. Chỉ đọc. Anh sửa và duyệt thì TISA mới gửi.</p>' +
+    var h = '<div class="the"><h2>Đọc bình luận trên bài anh đã đăng</h2><p class="mo nho">Danh sách lấy từ các đợt đăng THẬT ở thẻ Đợt đăng: mở thẳng đúng bài đã đăng, đọc bình luận chưa trả lời, AI soạn trả lời dựa đúng nội dung bài đó. Bật "AI tự trả lời" thì TISA trả lời luôn và nhắn riêng người có nhu cầu; tắt thì anh duyệt từng câu.</p>' +
       ((d.danh_muc || []).length && (d.bai_that || []).length ? '<div class="hang" style="margin-bottom:6px"><span class="mo nho">Danh mục:</span>' + [["", "Tất cả"]].concat(d.danh_muc.map(function (t) { return [t, t]; })).map(function (o) {
         return '<button class="nut nho' + ((st.btDm || "") === o[0] ? " chinh" : "") + '" data-bt-dm="' + esc(o[0]) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" : "") +
       (bt.length ? '<div class="hang thanh-loat"><span class="mo nho">' + bt.length + " bài đã đăng thật, " + chuaDoc + " bài chưa đọc bình luận</span>" +
+        '<button class="nut nho" data-bt-chon-het>Chọn tất cả ' + Math.min(bt.length, 60) + " bài</button>" +
         (chuaDoc ? '<button class="nut nho" data-bt-chon-chua>Chọn bài chưa đọc</button>' : "") + (chonBt.length ? '<button class="nut nho" data-bt-bo-chon>Bỏ chọn</button>' : "") + '<span style="flex:1"></span>' +
-        '<button class="nut chinh" data-bl-quet-bai' + (v.loai || !chonBt.length || chonBt.length > 15 ? " disabled" : "") + ">Đọc bình luận " + chonBt.length + " bài đã chọn</button></div>" +
-        (chonBt.length > 15 ? '<div class="nho" style="color:var(--do)">Mỗi lần đọc tối đa 15 bài.</div>' : "") +
+        '<button class="nut chinh" data-bl-quet-bai' + (v.loai || !chonBt.length || chonBt.length > 60 ? " disabled" : "") + ">" + (st.blTuDong !== false ? "Đọc và AI tự trả lời " : "Đọc bình luận ") + chonBt.length + " bài đã chọn</button></div>" +
+        '<div class="hang nho" style="margin:4px 0 8px;gap:16px"><label class="hang"><input type="checkbox" data-bl-tu-dong' + (st.blTuDong !== false ? " checked" : "") + '> <b>🤖 AI tự trả lời bình luận phù hợp</b> (không cần bấm duyệt từng câu)</label>' +
+        '<label class="hang"><input type="checkbox" data-bl-nhan-khach' + (st.blNhanKhach !== false ? " checked" : "") + (st.blTuDong === false ? " disabled" : "") + '> Nhắn tin riêng cho người hỏi giá, hỏi còn không</label>' +
+        '<span class="mo">Vẫn giữ giới hạn mỗi ngày và nhịp nghỉ ở Cài đặt.</span></div>' +
+        (chonBt.length > 60 ? '<div class="nho" style="color:var(--do)">Mỗi lần đọc tối đa 60 bài.</div>' : "") +
         '<div class="bt-ds">' + theoDot.map(function (g) {
           return '<div class="bl-dau" style="margin-top:8px"><div><span class="bc-stt">Đợt #' + (g.x.stt || "") + "</span> <b>" + esc(g.x.ten_bai) + '</b> <span class="mo nho">· ' + g.ds.length + " nhóm</span></div></div>" +
             g.ds.map(function (x) {
@@ -1182,6 +1204,10 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       o("toi_da_nhan_ngay", "Tối đa tin nhắn mỗi ngày", "nên 15 trở xuống, tin đầu từ người lạ dễ bị coi là rác") +
       o("nghi_nhan_tu", "Nghỉ giữa hai tin, từ (phút)", "") + o("nghi_nhan_den", "đến (phút)", "") +
       o("toi_da_tra_loi_ngay", "Tối đa trả lời bình luận mỗi ngày", "nên 30 trở xuống") +
+      '<label class="nho" style="display:block;margin-top:12px"><b>Câu hỏi tham gia nhóm</b></label><select data-cd-k="tu_tra_loi" style="width:100%;margin:6px 0">' +
+      '<option value="co"' + ((st.d.cai_dat.tu_tra_loi || "co") !== "khong" ? " selected" : "") + '>AI tự trả lời và gửi luôn</option><option value="khong"' + (st.d.cai_dat.tu_tra_loi === "khong" ? " selected" : "") + ">Không tự trả lời, để em báo anh</option></select>" +
+      '<textarea data-cd-k="thong_tin_tra_loi" rows="4" style="width:100%" placeholder="Thông tin để AI trả lời, ví dụ: Tôi là Sang, làm môi giới văn phòng cho thuê Tân Bình, tham gia để tìm khách và kết nối. SĐT 09xx (ghi nếu muốn AI điền khi nhóm hỏi).">' + esc(st.d.cai_dat.thong_tin_tra_loi || "") + "</textarea>" +
+      '<div class="mo nho">AI chỉ dùng thông tin này và bài trong kho, không bịa số điện thoại, email. Ô đồng ý nội quy thì AI tick.</div>' +
       "</div></div>" + '<div class="the hang" style="margin-top:14px"><button class="nut chinh" data-luu-cd>Lưu cài đặt</button><span class="mo nho">Lưu cả hai khung nhịp ở trên.</span>' + (st.d.khoa_den * 1000 > Date.now() ? '<button class="nut do" data-mo-khoa>Mở khoá đăng ngay</button>' : "") + "</div>";
   }
   function veQlTk() {
@@ -1195,30 +1221,32 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
         return '<div class="tk-the' + (x.mac_dinh ? " mac" : "") + (thu >= 0 ? " xoay" : "") + '">' +
           '<div class="tk-dong"><div class="tk-av" style="background:' + MAU[i % MAU.length] + '">' + esc((x.ten || "?").trim().charAt(0).toUpperCase()) + "</div>" +
           '<div style="flex:1;min-width:0"><input type="text" class="tk-ten" value="' + esc(x.ten) + '" data-tk-ten="' + esc(x.id) + '" title="Bấm để đổi tên gợi nhớ">' +
-          '<div class="mo nho">' + (x.ngoai ? "Chrome thật của anh" : x.nhap_tu ? "TISA, lấy đăng nhập từ " + esc(x.nhap_tu) : "Trình duyệt riêng của TISA") + (x.dang_chay ? ' · <span style="color:var(--xanh)">● đang mở</span>' : "") + "</div></div>" +
+          '<div class="mo nho">' + (x.ngoai ? (x.chrome_rieng ? "Hồ sơ Chrome thật của anh" : "Chrome thật của anh" + (x.ho_so_chrome ? ', hồ sơ <b>' + esc(x.ho_so_chrome) + "</b>" : "")) : x.nhap_tu ? "TISA, lấy đăng nhập từ " + esc(x.nhap_tu) : "Trình duyệt riêng của TISA") + (x.dang_chay ? ' · <span style="color:var(--xanh)">● đang mở</span>' : "") + "</div></div>" +
           (thu >= 0 ? '<span class="tk-so" title="Thứ tự xoay tua">' + (thu + 1) + "</span>" : "") + "</div>" +
           '<div class="hang" style="margin:10px 0 6px">' + (x.fb === "co" ? '<span class="nhan xanh">✓ Đã đăng nhập Facebook</span>' : x.fb === "khong" ? '<span class="nhan do">✕ Chưa đăng nhập</span>' : '<span class="nhan">Chưa kiểm tra</span>') +
           (x.mac_dinh ? '<span class="nhan lam">★ Mặc định</span>' : "") + (bk ? '<span class="nhan do">Nghỉ tới ' + new Date(bk * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + "</span>" : "") + "</div>" +
           '<div class="nho mo">Hôm nay đã đăng <b style="color:var(--chu)">' + n + " / " + c.toi_da_ngay + "</b> nhóm</div>" +
           '<div class="tk-thanh"><i style="width:' + pt + "%;background:" + (pt >= 100 ? "var(--do)" : "var(--xanh)") + '"></i></div>' +
           '<div class="hang"><button class="nut nho" data-tk-kiem="' + esc(x.id) + '">Kiểm tra</button><button class="nut nho" data-tk-mo="' + esc(x.id) + '">Mở để đăng nhập</button>' +
-          (bk ? '<button class="nut nho do" data-tk-mo-khoa="' + esc(x.id) + '">Mở khoá</button>' : "") + "</div>" +
+          (bk ? '<button class="nut nho do" data-tk-mo-khoa="' + esc(x.id) + '">Mở khoá</button>' : "") +
+          (st.tk.length > 1 ? '<button class="nut nho tk-xoa" data-tk-xoa="' + esc(x.id) + '" title="Xoá tài khoản này khỏi menu">Xoá</button>' : "") + "</div>" +
           '<div class="tk-chan"><label><input type="radio" name="tkmac" data-tk-chon-mac="' + esc(x.id) + '"' + (x.mac_dinh ? " checked" : "") + "> Mặc định</label>" +
           '<label><input type="checkbox" data-tk-xoay="' + esc(x.id) + '"' + (thu >= 0 ? " checked" : "") + "> Dùng xoay tua</label></div>" +
-          (x.ngoai ? '<div class="nho" style="color:var(--vang);margin-top:6px">Chrome thật hay hỏi "Cho phép gỡ lỗi từ xa", nên dùng trình duyệt riêng của TISA.</div>' : "") + "</div>";
+          (x.ngoai ? '<div class="nho" style="color:var(--vang);margin-top:6px">Chrome thật: khi Chrome hỏi "Cho phép gỡ lỗi từ xa" anh bấm Cho phép.</div>' : "") + "</div>";
       }).join("") +
       '<div class="tk-the tk-them"><div class="tk-dong"><div class="tk-av" style="background:var(--nen2);color:var(--chinh)">+</div><b>Thêm tài khoản Facebook</b></div>' +
       '<input type="text" data-tk-moi placeholder="Tên gợi nhớ, vd: FB Sang 2" style="width:100%;margin:10px 0 8px"><div class="hang"><button class="nut chinh" data-tk-tao>Tạo trình duyệt mới</button></div>' +
       '<div class="mo nho" style="margin:6px 0 10px">Tạo xong bấm "Mở để đăng nhập" rồi anh tự đăng nhập Facebook trong cửa sổ đó.</div>' +
-      '<button class="nut" data-tk-chrome style="width:100%">Lấy đăng nhập từ hồ sơ Chrome có sẵn</button><div class="mo nho" style="margin-top:6px">Chỉ chép phần đăng nhập (cookie), không chép mật khẩu. Nên đóng Chrome trước.</div></div>' +
+      '<button class="nut" data-tk-chrome style="width:100%">Dùng hồ sơ Chrome đã đăng nhập sẵn</button><div class="mo nho" style="margin-top:6px">Chọn một hồ sơ Chrome anh đang đăng nhập Facebook, TISA thao tác luôn trong hồ sơ đó, không phải đăng nhập lại.</div></div>' +
       "</div>";
     if (st.chrome) {
-      h += '<div class="chon-nhom" style="margin-top:8px">' + (st.chrome.length ? st.chrome.map(function (n) {
+      h += '<div id="ds-chrome" class="tk-chrome-ds"><div class="hang" style="justify-content:space-between;margin-bottom:6px"><div><b>Chọn hồ sơ Chrome để TISA dùng luôn</b><div class="mo nho">Bấm "Dùng hồ sơ này": hồ sơ đó thành một thẻ tài khoản ở trên (đặt làm mặc định, tick xoay tua được), TISA mở Facebook ngay trong hồ sơ đó. Lần đầu Chrome hỏi "Cho phép gỡ lỗi từ xa", anh bấm Cho phép.</div></div><button class="nut nho" data-tk-chrome-dong>Đóng</button></div>' +
+        '<div class="chon-nhom">' + (st.chrome.length ? st.chrome.map(function (n) {
         return n.ho_so.map(function (p) {
           return '<label style="cursor:default"><div style="flex:1"><b>' + esc(p.ten) + "</b> " + (p.email ? '<span class="mo nho">' + esc(p.email) + "</span>" : "") + '<div class="mo nho">' + esc(n.ten) + " · " + esc(p.thu_muc) +
-            (n.dang_mo ? " · đang mở" : "") + "</div></div>" + '<button class="nut nho" data-tk-nhap="' + esc(n.ma) + "|" + esc(p.thu_muc) + "|" + esc(p.ten) + '">Tạo tài khoản từ hồ sơ này</button></label>';
+            (n.dang_mo ? " · đang mở" : "") + "</div></div>" + (n.ma === "chrome" ? ((st.chromeDaThem || {})[p.thu_muc] ? '<span class="nhan xanh" style="flex-shrink:0">Đã có thẻ tài khoản</span>' : '<button class="nut nho chinh" style="flex-shrink:0" data-tk-dung-chrome="' + esc(p.thu_muc) + '|' + esc(p.ten) + '">Dùng hồ sơ này</button>') : "") + '</label>';
         }).join("");
-      }).join("") : '<div style="padding:10px" class="mo">Không thấy hồ sơ Chrome nào trên máy.</div>') + "</div>";
+      }).join("") : '<div style="padding:10px" class="mo">Không thấy hồ sơ Chrome nào trên máy (máy chưa cài Google Chrome, hoặc TISA chưa được quyền đọc thư mục Chrome).</div>') + "</div></div>";
     }
     // Khối xoay tua
     h += '<div class="tk-xoay-khoi"><div class="hang" style="justify-content:space-between"><h3 style="margin:0">🔄 Đăng xoay tua nhiều tài khoản</h3>' +
@@ -1274,11 +1302,27 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     if (ds.tkKiem) { t.disabled = true; t.textContent = "Đang kiểm…"; api("tai-khoan/kiem", { id: ds.tkKiem }).then(function (r) {
       if (!r.ok) return toast(r.error, true), nap();
       toast(r.fb === "co" ? "Tài khoản này đã đăng nhập Facebook." : r.dang_chay ? "Chưa đăng nhập Facebook. Bấm Mở để đăng nhập." : "Trình duyệt này chưa mở. Bấm Mở để đăng nhập.", r.fb !== "co"); nap(); }); return; }
-    if (ds.tkMo) { t.disabled = true; api("tai-khoan/mo", { id: ds.tkMo }).then(function (r) { if (!r.ok) return toast(r.error, true), nap();
-      toast("Đã mở Facebook trong trình duyệt này. Anh tự đăng nhập (mật khẩu, mã xác thực), xong bấm Kiểm tra."); nap(); }); return; }
+    if (ds.tkXoa) { var tx = st.tk.filter(function (y) { return y.id === ds.tkXoa; })[0] || {};
+      if (!xacNhan(t, tx.ngoai ? "Bỏ \"" + tx.ten + "\" khỏi danh sách tài khoản?\nChrome của anh và dữ liệu trong đó giữ nguyên." :
+          "Xoá tài khoản \"" + tx.ten + "\"?\nTISA đóng trình duyệt này và xoá phần đăng nhập TISA đã lưu cho nó (phải đăng nhập lại nếu tạo lại). Hồ sơ Chrome gốc của anh không bị đụng tới.",
+          { tieu_de: "Xoá tài khoản Facebook", nut: "Xoá", nguy: true })) return;
+      t.disabled = true; t.textContent = "Đang xoá…"; api("tai-khoan/xoa", { id: ds.tkXoa }).then(function (r) { if (!r.ok) return toast(r.error, true), nap();
+        toast("Đã xoá \"" + tx.ten + "\"."); nap(); }).catch(function () { toast("Không gọi được máy chủ TISA.", true); nap(); }); return; }
+    if (ds.tkMo) { t.disabled = true; t.textContent = "Đang mở…"; api("tai-khoan/mo", { id: ds.tkMo }).then(function (r) { if (!r.ok) return toast(r.error, true), nap();
+      toast("Đã mở cửa sổ " + tenTk(ds.tkMo) + " với trang Facebook (xem thanh Dock nếu cửa sổ nằm sau). Anh tự đăng nhập, xong bấm Kiểm tra."); nap(); })
+      .catch(function () { toast("Không gọi được máy chủ TISA.", true); nap(); }); return; }
     if (ds.tkTao !== undefined) { var tn = document.querySelector("[data-tk-moi]").value.trim(); if (!tn) return toast("Đặt tên gợi nhớ cho tài khoản trước.", true);
       api("tai-khoan/tao", { ten: tn }).then(function (r) { if (!r.ok) return toast(r.error, true); toast("Đã tạo \"" + r.ten + "\". Bấm Mở để đăng nhập Facebook."); nap(); }); return; }
-    if (ds.tkChrome !== undefined) { api("tai-khoan/chrome").then(function (r) { if (!r.ok) return toast(r.error, true); st.chrome = []; r.ds.forEach(function (n) { st.chrome.push(n); }); ve(); }); return; }
+    if (ds.tkDungChrome) { var dc0 = ds.tkDungChrome.split("|"); t.disabled = true; t.textContent = "Đang mở Chrome…";
+      toast("Đang mở Facebook trong hồ sơ " + dc0[1] + ". Nếu Chrome hỏi \"Cho phép gỡ lỗi từ xa\" anh bấm Cho phép.");
+      api("tai-khoan/dung-chrome", { thu_muc: dc0[0] }).then(function (r) { if (!r.ok) { toast(r.error, true); return ve(); }
+        (st.chromeDaThem = st.chromeDaThem || {})[dc0[0]] = r.id; toast(r.mo_duoc ? "Đã thêm thẻ tài khoản \"" + r.ten + "\" (hồ sơ Chrome) và đặt làm mặc định. Facebook đã mở trong hồ sơ đó." : "Đã thêm thẻ \"" + r.ten + "\", nhưng chưa mở được: " + r.tin, !r.mo_duoc); nap(); })
+        .catch(function () { toast("Không gọi được máy chủ TISA.", true); ve(); }); return; }
+    if (ds.tkChromeDong !== undefined) { st.chrome = null; ve(); return; }
+    if (ds.tkChrome !== undefined) { t.disabled = true; t.textContent = "Đang tìm hồ sơ Chrome…";
+      api("tai-khoan/chrome").then(function (r) { if (!r.ok) { toast(r.error || "Không đọc được hồ sơ Chrome.", true); return ve(); } st.chrome = []; st.chromeDaThem = r.da_them || {}; (r.ds || []).forEach(function (n) { st.chrome.push(n); }); ve();
+        var dc = document.getElementById("ds-chrome"); if (dc) dc.scrollIntoView({ behavior: "smooth", block: "center" }); })
+        .catch(function () { toast("Không gọi được máy chủ TISA.", true); ve(); }); return; }
     if (ds.tkNhap) { var pp = ds.tkNhap.split("|"); if (!xacNhan(t, "Tạo tài khoản TISA mới từ hồ sơ Chrome \"" + pp[2] + "\"?\nTISA chép phần đăng nhập (cookie), không chép mật khẩu đã lưu.", { tieu_de: "Thêm tài khoản Facebook", nut: "Tạo tài khoản" })) return;
       t.disabled = true; api("tai-khoan/tao", { nguon: pp[0], thu_muc: pp[1], ten: pp[2] }).then(function (r) { if (!r.ok) return toast(r.error, true), nap();
         toast("Đã tạo \"" + r.ten + "\" (" + (r.so_cookie || 0) + " cookie)." + ((r.canh_bao || []).length ? " " + r.canh_bao.join(" ") : ""), (r.canh_bao || []).length > 0); st.chrome = null; nap(); }); return; }
@@ -1361,12 +1405,15 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       st.d.nhom.forEach(function (x) { if (st.chonQuet[x.link_nhom] && !dmKhop(x, st.dmQuet)) delete st.chonQuet[x.link_nhom]; });
       if (typeof luuQ === "function") luuQ(); ve(); return;
     }
-    if (ds.btChonChua !== undefined) { st.chonBaiThat = {}; (st.d.bai_that || []).filter(function (x) { return !x.doc_luc && btKhop(x); }).slice(0, 15).forEach(function (x) { st.chonBaiThat[x.link_bai] = true; }); ve(); return; }
+    if (ds.btChonHet !== undefined) { st.chonBaiThat = {}; (st.d.bai_that || []).filter(btKhop).slice(0, 60).forEach(function (x) { st.chonBaiThat[x.link_bai] = true; }); ve(); return; }
+    if (ds.btChonChua !== undefined) { st.chonBaiThat = {}; (st.d.bai_that || []).filter(function (x) { return !x.doc_luc && btKhop(x); }).slice(0, 60).forEach(function (x) { st.chonBaiThat[x.link_bai] = true; }); ve(); return; }
     if (ds.btBoChon !== undefined) { st.chonBaiThat = {}; ve(); return; }
     if (ds.btDm !== undefined) { st.btDm = ds.btDm; ve(); return; }
     if (ds.blQuetBai !== undefined) {
       var bs = Object.keys(st.chonBaiThat).filter(function (k) { return st.chonBaiThat[k]; });
-      api("binh-luan/quet", { bai: bs }).then(function (r) { if (!r.ok) return toast(r.error, true); st.chonBaiThat = {}; toast("Đang đọc bình luận " + bs.length + " bài…"); nap(); }); return;
+      var td = st.blTuDong !== false;
+      api("binh-luan/quet", { bai: bs, tu_dong: td, nhan_khach: td && st.blNhanKhach !== false }).then(function (r) { if (!r.ok) return toast(r.error, true); st.chonBaiThat = {};
+        toast(td ? "Đang đọc bình luận " + bs.length + " bài, AI tự trả lời và nhắn khách…" : "Đang đọc bình luận " + bs.length + " bài…"); nap(); }); return;
     }
     if (ds.dmThem !== undefined) {
       var tenDm = (document.querySelector("[data-dm-moi]") || {}).value || "";
@@ -1510,9 +1557,18 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       api("binh-luan/sua", { ids: idl, tt: "bo" }).then(function (r) { if (!r.ok) return toast(r.error, true); st.chonBl = {}; nap(); }); return;
     }
     if (ds.khachBo || ds.khachLai) { api("khach/sua", { id: ds.khachBo || ds.khachLai, tt: ds.khachBo ? "bo" : "moi" }).then(nap); return; }
+    if (ds.aiSoan || ds.aiSoanHet !== undefined) {
+      var idsS = ds.aiSoan ? [ds.aiSoan] : (st.d.khach || []).filter(function (k) { return k.tt === "moi" && !String(k.tin_nhan || "").trim(); }).map(function (k) { return k.id; });
+      t.disabled = true; t.textContent = "AI đang soạn…";
+      api("khach/ai-soan", { ids: idsS, muc_tieu: st.qMuc || "" }).then(function (r) {
+        if (!r.ok) { toast(r.error, true); return nap(); } toast(r.so ? "AI đã soạn " + r.so + " tin. Anh xem, sửa nếu cần rồi bấm Duyệt và gửi." : "AI chưa soạn được tin nào, anh thử lại.", !r.so); nap(); })
+        .catch(function () { toast("Không gọi được máy chủ TISA.", true); nap(); }); return;
+    }
     if (ds.guiTin !== undefined) {
       var ids = Object.keys(st.chonKhach).filter(function (k) { return st.chonKhach[k]; }), tin = {};
       ids.forEach(function (id) { var e = document.querySelector('[data-tin="' + id + '"]'); if (e) tin[id] = e.value; });
+      var trong = ids.filter(function (id) { return !String(tin[id] || "").trim(); });
+      if (trong.length) return toast(trong.length + " người chưa có tin nhắn. Bấm \"AI soạn tin\" hoặc tự viết trước khi gửi.", true);
       if (!xacNhan(t, "TISA gửi đúng nội dung tin đang hiện ở từng người.", { tieu_de: "Duyệt gửi " + ids.length + " tin nhắn", nut: "Duyệt và gửi", cam: true, dong: [["Tài khoản", tenTk(st.tkMac)], ["Nhịp", "nghỉ " + st.d.cai_dat.nghi_nhan_tu + " đến " + st.d.cai_dat.nghi_nhan_den + " phút giữa hai người"]] })) return;
       api("nhan-tin", { ids: ids, tin: tin }).then(function (r) { if (!r.ok) return toast(r.error, true); st.chonKhach = {}; toast("Bắt đầu gửi tin."); nap(); }); return;
     }
@@ -1551,6 +1607,8 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     if (ds.chonKhachHet !== undefined) { document.querySelectorAll("[data-chon-khach]").forEach(function (o) { if (t.checked) st.chonKhach[o.dataset.chonKhach] = true; else delete st.chonKhach[o.dataset.chonKhach]; }); ve(); return; }
     if (ds.nklTim !== undefined) { st.nkl.tim = t.value; ve(); return; }
     if (ds.nklBuoc !== undefined) { st.nkl.dangBuoc = t.checked; ve(); return; }
+    if (ds.blTuDong !== undefined) { st.blTuDong = t.checked; ve(); return; }
+    if (ds.blNhanKhach !== undefined) { st.blNhanKhach = t.checked; ve(); return; }
     if (ds.chonBaiThat !== undefined) { st.chonBaiThat[ds.chonBaiThat] = t.checked; ve(); return; }
     if (ds.chonBlHet !== undefined) { document.querySelectorAll("[data-chon-bl]").forEach(function (o) { if (t.checked) st.chonBl[o.dataset.chonBl] = true; else delete st.chonBl[o.dataset.chonBl]; }); ve(); return; }
     if (ds.blChonBai !== undefined) { st.d.binh_luan.forEach(function (x) { if ((x.link_bai || x.nhom) === ds.blChonBai && x.tt === "moi") { if (t.checked) st.chonBl[x.id] = true; else delete st.chonBl[x.id]; } }); ve(); return; }

@@ -223,6 +223,18 @@ def lenh_mo_chrome(ho_so_thu_muc: str, url: str = "", cua_so_moi: bool = True) -
 
 # ---------------------------------------------------------------- hồ sơ Chrome anh ĐÃ CHỌN (ghim): TISA BOT chỉ dùng đúng hồ sơ này
 def doc_da_chon() -> dict | None:
+    # (V4.17) Tài khoản đang thao tác là MỘT hồ sơ Chrome cụ thể (thẻ "hồ sơ Chrome" ở menu Hội nhóm): dùng đúng hồ sơ của thẻ đó,
+    # để nhiều hồ sơ Chrome là nhiều tài khoản riêng (xoay tua được). Thẻ "Chrome của anh" chung thì vẫn dùng hồ sơ ghim như cũ.
+    try:
+        import sys as _sys
+        B = _sys.modules.get("tisa_browser")
+        if B is not None:
+            h = B._hs()
+            x = next((y for y in B._doc_hs()["ds"] if y["id"] == h), None)
+            if x and x.get("loai") == "ngoai" and x.get("thu_muc_chrome"):
+                return {"thu_muc": x["thu_muc_chrome"], "ten": x.get("ten_ho_so_chrome") or x["thu_muc_chrome"], "email": x.get("email_chrome", ""), "rieng": True}
+    except Exception:  # noqa: BLE001
+        pass
     try:
         d = json.loads(TEP_GHIM.read_text(encoding="utf-8"))
         return d if d.get("thu_muc") else None
