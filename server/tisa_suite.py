@@ -84,6 +84,74 @@ def _kill_old(name):
         pass
 
 
+# V4.13: một bộ Đội Quân AI (thư mục DATA: bảng, cơ sở dữ liệu, cầu nối) chỉ được MỘT TISA BOT chạy.
+# 06/12 đến 08/12/2026: bản thử chạy cùng máy dùng chung ~/.doi-quan-ai và cổng 7788 với máy chủ; hai bên giành nhau
+# (bảng báo "cổng đã có người dùng" hàng nghìn lần, cầu nối của bên này gặp bảng của bên kia nên bị 401), Giao dự án
+# và chat cộng sự treo. Khoá tệp giữ suốt đời tiến trình: bên đến sau không bật bảng, chờ bên kia tắt rồi mới nhận.
+_khoa = {"f": None}
+
+
+def _giu_khoa():
+    if os.name == "nt":
+        return True
+    import fcntl
+    DATA.mkdir(parents=True, exist_ok=True)
+    f = open(DATA / "suite.lock", "a+")
+    try:
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        try:
+            f.seek(0)
+            ai = f.read().strip()
+        except OSError:
+            ai = ""
+        f.close()
+        return ai or "?"
+    f.seek(0)
+    f.truncate()
+    f.write("pid %s, %s, cổng %s\n" % (os.getpid(), ROOT, os.getenv("TISA_PORT") or os.getenv("PORT") or "7777"))
+    f.flush()
+    _khoa["f"] = f
+    return True
+
+
+def _don_mo_coi():
+    """Bảng, cầu nối của lần chạy trước còn sống mà tệp pid đã bị ghi đè (bật lại nhiều lần): tìm theo đúng đường dẫn
+    mã của TISA BOT này rồi dừng, để bảng mới mở được cổng và cầu nối cũ không chạy song song."""
+    if os.name == "nt":
+        return
+    try:
+        out = subprocess.run(["ps", "-axo", "pid=,command="], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return
+    # cầu nối chạy lâu là "bang.py cau-noi"; các lệnh bang.py ngắn khác (đồng bộ chat gọi) không đụng tới
+    dau = (str(SUITE / "board" / "board-server.mjs"), str(SUITE / "bridge" / "bang.py") + " cau-noi")
+    cua_minh = {p.pid for p in _procs.values()}
+    for dong in out.splitlines():
+        dong = dong.strip()
+        pid, _, lenh = dong.partition(" ")
+        if not pid.isdigit() or int(pid) in cua_minh or int(pid) == os.getpid():
+            continue
+        if any(d in lenh for d in dau):
+            try:
+                os.kill(int(pid), 15)
+                _log("Dừng tiến trình cũ còn sót: %s %s" % (pid, lenh[:160]))
+            except OSError:
+                pass
+
+
+def _ai_giu_cong():
+    try:
+        out = subprocess.run(["lsof", "-nP", "-iTCP:%s" % BOARD_PORT, "-sTCP:LISTEN", "-Fpc"], capture_output=True, text=True, timeout=10).stdout
+        pid = next((l[1:] for l in out.splitlines() if l.startswith("p")), "")
+        if not pid:
+            return ""
+        lenh = subprocess.run(["ps", "-o", "command=", "-p", pid], capture_output=True, text=True, timeout=10).stdout.strip()
+        return "pid %s: %s" % (pid, lenh[:200])
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def _supervise(name, cmd, env):
     """Chạy cmd, chết thì bật lại (chờ tăng dần, tối đa 60 giây)."""
     wait = 2
@@ -104,6 +172,11 @@ def _supervise(name, cmd, env):
         if _stop.is_set():
             return
         wait = 2 if time.time() - started > 120 else min(wait * 2, 60)
+        if name == "board" and time.time() - started < 10:
+            giu = _ai_giu_cong()
+            if giu:
+                _log("Cổng %s của bảng đang bị chiếm (%s)" % (BOARD_PORT, giu))
+                _don_mo_coi()
         _log("%s dừng, bật lại sau %ss" % (name, wait))
         _stop.wait(wait)
 
@@ -123,6 +196,19 @@ def _wait_http(url, seconds):
 
 def _run():
     DATA.mkdir(parents=True, exist_ok=True)
+    da_bao = False
+    while not _stop.is_set():
+        kq = _giu_khoa()
+        if kq is True:
+            break
+        if not da_bao:
+            _log("Đội Quân AI ở %s đang do TISA BOT khác chạy (%s). TISA BOT này (%s) chưa bật bảng để khỏi giành nhau; "
+                 "bên kia tắt thì tự nhận lại. Muốn chạy song song thì đặt DOI_QUAN_HOME và TISA_BOARD_PORT riêng." % (DATA, kq, ROOT))
+            da_bao = True
+        _stop.wait(30)
+    if _stop.is_set():
+        return
+    _don_mo_coi()
     env = dict(os.environ, DOI_QUAN_HOME=str(DATA), TISA_BOARD_PORT=str(BOARD_PORT), TISA_BOT_ROOT=str(ROOT),
                PYTHONIOENCODING="utf-8")
     port = os.getenv("TISA_PORT") or os.getenv("PORT") or "7777"

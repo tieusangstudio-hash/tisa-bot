@@ -22825,6 +22825,18 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
             except Exception:
                 pass
             return
+        if running and not voice_live.is_followup_ack(req):
+            # V4.13: câu đầy đủ của việc vừa giao nửa câu (xem voice_live.is_extended_request): dừng việc nửa câu, chạy bản đầy đủ.
+            _bay_gio = asyncio.get_running_loop().time()
+            for _j in list(jobs.values()):
+                _t = _j.get("task")
+                if _j.get("huy") or _t is None or _t.done() or _bay_gio - float(_j.get("started") or 0) > voice_live.MO_RONG_S:
+                    continue
+                if voice_live.is_extended_request(str(_j.get("request") or ""), req):
+                    _j["huy"] = True
+                    _t.cancel()
+                    print(f"[voice live] câu đầy đủ của việc vừa giao, dừng bản nửa câu: {str(_j.get('request') or '')[:60]!r} -> {req[:80]!r}", file=sys.stderr)
+            running = [j["request"] for j in jobs.values() if not j.get("huy")]
         if running and (voice_live.is_followup_ack(req) or any(voice_live.is_same_request(p, req) for p in running)):
             # Chỉ là xác nhận trong lúc chờ, hay model bắn lặp chính yêu cầu đang chạy: kết quả việc đang
             # chạy sẽ tới, không chạy bộ não lần nữa.

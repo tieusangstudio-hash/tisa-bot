@@ -665,6 +665,62 @@ def _cat_thung_rac(p: Path, rel: str) -> None:
         pass
 
 
+# Sổ lịch nhắc (TISA/reminders.json) là tệp hai máy cùng ghi liên tục: máy giữ lịch đánh dấu đã chạy,
+# máy có người chat tạo lịch mới. Nếu chọn nguyên một bản như tệp thường thì lịch vừa tạo ở máy kia
+# bị cất vào _xung-dot và không bao giờ chạy (07/12: hai lịch gửi ảnh của Trợ lý Khôi mất như vậy).
+# Nên với tệp này GỘP theo mã lịch: có ở một bên thì giữ, có ở cả hai thì giữ bản đi xa hơn.
+def _la_so_lich(rel: str) -> bool:
+    return rel.replace("\\", "/").endswith("/TISA/reminders.json")
+
+
+def _gop_so_lich(cua_may: bytes, cua_tram: bytes) -> bytes:
+    """Gộp hai bản reminders.json theo id. Đọc hỏng một bên thì trả bản trạm (như trước)."""
+    try:
+        a = json.loads(cua_may.decode("utf-8"))
+        b = json.loads(cua_tram.decode("utf-8"))
+        la = a.get("reminders") if isinstance(a, dict) else None
+        lb = b.get("reminders") if isinstance(b, dict) else None
+        if not isinstance(la, list) or not isinstance(lb, list):
+            return cua_tram
+    except (ValueError, UnicodeDecodeError, AttributeError):
+        return cua_tram
+    con_song = ("pending", "paused")
+
+    def hon(x: dict, y: dict) -> dict:
+        # Đã đóng (done/cancelled/failed) thắng còn chờ: máy kia đã chạy/hủy rồi thì không chạy lại.
+        dx, dy = x.get("status") not in con_song, y.get("status") not in con_song
+        if dx != dy:
+            return x if dx else y
+        def f(r, k):
+            try:
+                return float(r.get(k) or 0)
+            except (TypeError, ValueError):
+                return 0.0
+        kx = (f(x, "fired_at"), f(x, "due_at"))
+        ky = (f(y, "fired_at"), f(y, "due_at"))
+        return y if ky > kx else x
+
+    theo_id, thu_tu = {}, []
+    for r in lb + la:
+        if not isinstance(r, dict):
+            continue
+        rid = str(r.get("id") or "")
+        if not rid:
+            continue
+        if rid in theo_id:
+            theo_id[rid] = hon(theo_id[rid], r)
+        else:
+            theo_id[rid] = r
+            thu_tu.append(rid)
+    ra = dict(b)
+    ra["reminders"] = [theo_id[i] for i in thu_tu]
+    try:
+        ra["updated"] = max(float(a.get("updated") or 0), float(b.get("updated") or 0))
+    except (TypeError, ValueError):
+        pass
+    return json.dumps(ra, ensure_ascii=False, indent=2).encode("utf-8")
+
+
 def _cat_xung_dot(p: Path, rel: str) -> str:
     phan = rel.split("/", 1)
     dich = BRAINS_DIR / phan[0] / "_xung-dot" / (phan[1] if len(phan) > 1 else phan[0])
@@ -735,7 +791,9 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
             if L == r["bam"]:
                 goc[remote] = r["bam"]; so["giong"] += 1
                 continue
+            gop = False
             if co and not moi_ghep and (B == "" or L != B):
+                gop = _la_so_lich(remote)
                 try:
                     duong = _cat_xung_dot(p, local_rel); so["xung_dot"] += 1
                     nhat_ky("xung_dot", tep=remote, cat_o=duong)
@@ -743,16 +801,34 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
                     so["loi"] += 1
                     nhat_ky("loi_cat_xung_dot", tep=remote, loi=str(e)[:150])
                     continue
-            can_tai.append((r, remote, local_rel, p))
-        for (r, remote, local_rel, p), kq in _song_song(lambda t: giai_ma(khoa, _tai_noi_dung(t[0]["bam"]), b"tep"), can_tai):
+            # Sổ lịch không xung đột lúc quét: nhớ dấu lúc quét, lúc ghi mà máy đã đổi (vừa tạo lịch) thì vẫn gộp.
+            dau_quet = L if (co and _la_so_lich(remote)) else None
+            can_tai.append((r, remote, local_rel, p, (gop, dau_quet)))
+        for (r, remote, local_rel, p, (gop, dau_quet)), kq in _song_song(lambda t: giai_ma(khoa, _tai_noi_dung(t[0]["bam"]), b"tep"), can_tai):
             try:
                 if isinstance(kq, Exception):
                     raise kq
                 if dau_tep(khoa, kq) != r["bam"]:
                     raise ValueError("dấu tệp không khớp")
-                _ghi_tep_nao(p, tra_ve(remote, kq))
+                du_lieu = tra_ve(remote, kq)
+                if gop or dau_quet is not None:
+                    # Đọc bản của máy NGAY lúc ghi (không dùng bản lúc quét) để lịch vừa tạo cũng được gộp.
+                    try:
+                        hien = p.read_bytes()
+                        if not gop and dau_tep(khoa, chuan_hoa(local_rel, hien)) != dau_quet:
+                            gop = True
+                        if gop:
+                            du_lieu = _gop_so_lich(hien, du_lieu)
+                            nhat_ky("gop_so_lich", tep=remote)
+                    except OSError:
+                        pass
+                _ghi_tep_nao(p, du_lieu)
                 stt = p.stat()
-                chi_muc[local_rel] = [stt.st_size, stt.st_mtime_ns, r["bam"]]
+                if gop:
+                    # Bản gộp khác bản trạm: bỏ khỏi chỉ mục để vòng ĐẨY tự tính dấu mới và gửi bản gộp lên.
+                    chi_muc.pop(local_rel, None)
+                else:
+                    chi_muc[local_rel] = [stt.st_size, stt.st_mtime_ns, r["bam"]]
                 dia_theo_local[remote] = (local_rel, (p, stt.st_size, stt.st_mtime_ns))
                 goc[remote] = r["bam"]; so["keo"] += 1
             except Exception as e:  # noqa: BLE001 - một tệp lỗi không dừng cả vòng

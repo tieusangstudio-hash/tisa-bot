@@ -975,7 +975,32 @@ def is_same_request(previous: str, followup: str) -> bool:
     """Lần giao việc lặp lại (một phần) chính yêu cầu đang chạy: model hay bắn handoff đôi cho cùng
     một câu. Câu dài hơn yêu cầu cũ (thêm ý mới) KHÔNG tính là lặp."""
     new, old = _norm_words(followup), _norm_words(previous)
-    return bool(new) and bool(old) and f" {new} " in f" {old} "
+    if not new or not old:
+        return False
+    if f" {new} " in f" {old} ":
+        return True
+    # V4.13: bản nghe lại cùng câu hơi khác chữ (nhận dạng giọng nói đổi vài từ): gần như toàn bộ từ của câu mới đã có
+    # trong câu đang chạy và câu mới không dài hơn đáng kể thì vẫn là lặp.
+    nw, ow = new.split(), set(old.split())
+    return len(nw) >= 4 and len(nw) <= len(old.split()) * 1.15 and sum(1 for w in nw if w in ow) >= 0.85 * len(nw)
+
+
+# V4.13 (chủ 08/12/2026: "giao việc nói chuyện với ChatGPT live chậm hơn, nhận 2 việc"): model Live giao việc khi người
+# dùng mới nói nửa câu rồi giao lại CẢ CÂU ngay sau đó. Câu sau dài hơn nên is_same_request không coi là lặp, việc chạy
+# song song: 2 đến 3 lượt bộ não cùng làm một yêu cầu (chậm, trả lời lặp). Câu mới CHỨA trọn câu đang chạy và tới trong
+# vòng MO_RONG_S giây kể từ lúc việc kia bắt đầu thì là bản đầy đủ của cùng yêu cầu: dừng việc nửa câu, chạy bản đầy đủ.
+MO_RONG_S = 30.0
+
+
+def is_extended_request(previous: str, followup: str) -> bool:
+    new, old = _norm_words(followup), _norm_words(previous)
+    if not new or not old or new == old or len(old.split()) < 3:
+        return False
+    if f" {old} " in f" {new} ":
+        return True
+    ow = old.split()
+    nw = set(new.split())
+    return len(ow) >= 4 and sum(1 for w in ow if w in nw) >= 0.85 * len(ow) and len(new.split()) > len(ow)
 
 
 def parallel_request(running: List[str], followup: str) -> str:

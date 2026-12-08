@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.64] - 2026-12-08
+### Sửa lỗi
+- **Bộ TISA V4.13: TISA BOT mượt lại sau khi cập nhật V4.12.**
+  - **Giao dự án, nhắn tin với cộng sự không còn bị treo.** Khi trên cùng máy có hai TISA BOT (ví dụ bản chính và bản chạy thử), cả hai cùng bật bảng Đội Quân AI, giành nhau một cổng và đăng nhập của nhau, nên giao việc lúc được lúc không. Giờ mỗi máy chỉ một TISA BOT chạy bảng Đội Quân, bản còn lại tự chờ, và các tiến trình mồ côi được dọn khi khởi động.
+  - **Giao việc bằng ChatGPT Live không còn nhận thành 2-3 việc.** Nói nửa câu rồi nói tiếp câu đầy đủ thì TISA BOT dừng bản nửa câu và chỉ làm bản đầy đủ; câu nói lại gần giống y hệt cũng không tạo việc mới.
+  - **Lịch hẹn của cộng sự không còn bị mất hay gửi nhầm.** Hai máy cùng sửa sổ lịch thì TISA BOT gộp lại theo từng lịch, không bỏ mất lịch vừa tạo ở máy kia. Cộng sự đặt lịch mới mà còn lịch cũ gần giờ đó chưa chạy thì được nhắc hủy lịch cũ hoặc hỏi chủ, tránh việc đổi ảnh rồi mà nhóm vẫn nhận ảnh cũ.
+
 ## [0.631.63] - 2026-12-07
 ### Thêm mới
 - **Bộ TISA V4.12: cập nhật lõi lên bản mới nhất (0.704.1), giữ nguyên giao diện và cách dùng TISA BOT.** Học viên không phải học lại gì, chỉ có thêm tính năng:

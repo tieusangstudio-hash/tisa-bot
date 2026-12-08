@@ -624,6 +624,39 @@ class RemindersFeature:
         self._register(brain)
         return rem
 
+    def _lich_gan(self, brain: str, rem: dict, cua_so: float = 1800.0) -> list:
+        """Lịch CÒN CHỜ khác của cùng người tạo (cùng cộng sự, hoặc cùng chat) hẹn trong ±30 phút quanh lịch
+        vừa tạo. Cộng sự đặt lại kế hoạch mà quên hủy lịch cũ thì cả hai cùng chạy (07/12: Trợ lý Khôi đặt
+        lịch gửi 3 ảnh mới nhưng 3 lịch gửi banner cũ vẫn chạy). Trả về để chỗ gọi nhắc model hủy/hỏi chủ."""
+        if rem.get("cron") or rem.get("repeat_min"):
+            return []
+        ag, chat = rem.get("agent") or "", rem.get("chat_id") or ""
+        if not ag and not chat:
+            return []
+        try:
+            moc = float(rem.get("due_at") or 0)
+        except (TypeError, ValueError):
+            return []
+        ra = []
+        tz = VN_TZ()
+        for r in self._load(brain).get("reminders", []):
+            if r.get("id") == rem.get("id") or r.get("status") != "pending" or r.get("cron"):
+                continue
+            if ag:
+                if (r.get("agent") or "") != ag:
+                    continue
+            elif (r.get("chat_id") or "") != chat or r.get("agent"):
+                continue
+            try:
+                d = float(r.get("due_at") or 0)
+            except (TypeError, ValueError):
+                continue
+            if abs(d - moc) <= cua_so:
+                ra.append((d, {"id": r.get("id"), "label": (r.get("label") or r.get("text") or "")[:80],
+                               "due_human": _fmt_vn(d, tz)}))
+        ra.sort(key=lambda x: x[0])
+        return [x[1] for x in ra[:10]]
+
     def _view(self, r: dict, tz=None) -> dict:
         """`tz`: the timezone, looked up once by a caller that renders a whole list (see `_fmt_vn`)."""
         cron = r.get("cron", "") or ""
@@ -1587,6 +1620,7 @@ class RemindersFeature:
                         agent=str(p.get("agent") or ""),
                         workflow=str(p.get("workflow") or ""),
                     )
+                    lich_gan = self._lich_gan(brain, rem)
             except NotifyNotReady as e:
                 # can_force: chỗ gọi (dashboard/chat) hỏi lại người dùng rồi tạo tiếp với
                 # allow_no_channel=true. KHÔNG tự bỏ qua hộ - thiếu kênh là điều người dùng cần biết.
@@ -1605,7 +1639,8 @@ class RemindersFeature:
                     "next_runs": next_runs(rem["cron"]) if rem["cron"] else [],
                     # Kèm lời đọc để chỗ gọi (chat) nhắc lại lịch bằng tiếng Việt, khỏi bắt user
                     # tự dịch "0 7 * * *".
-                    "cron_human": cron_util.describe_cron(rem["cron"]) if rem["cron"] else ""}
+                    "cron_human": cron_util.describe_cron(rem["cron"]) if rem["cron"] else "",
+                    "lich_gan": lich_gan}
 
         @router.get("/reminders/scripts")
         def reminders_scripts(brain: str = Query("brain")):

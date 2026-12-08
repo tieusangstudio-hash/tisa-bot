@@ -399,6 +399,14 @@ async def _post_reminder(payload: dict, brain_name: str = "") -> str:
     if data.get("call"):
         ra += (" Tới giờ TISA BOT sẽ GỌI ĐẾN trên trang TISA BOT đang mở: bấm Nghe là vào cuộc gọi và TISA BOT đọc"
                " kết quả; không mở TISA BOT thì kết quả vẫn tới như tin nhắn thường.")
+    gan = [x for x in (data.get("lich_gan") or []) if isinstance(x, dict)]
+    if gan:
+        # Đặt lại kế hoạch mà quên hủy lịch cũ thì cả hai cùng chạy (07/12: banner cũ vẫn gửi đè ảnh mới).
+        ds = "; ".join(f"[{x.get('id')}] {x.get('label')} lúc {x.get('due_human')}" for x in gan)
+        ra += (f"\nLƯU Ý: còn {len(gan)} lịch CHƯA CHẠY của cùng người giao gần giờ này: {ds}. "
+               "Nếu lịch vừa tạo THAY cho lịch cũ (chủ đổi ý, đổi nội dung/ảnh) thì PHẢI hủy lịch cũ bằng "
+               "tisa_schedule op=cancel rồi mới báo xong; không chắc thì hỏi chủ giữ hay hủy. "
+               "Khi báo lại cho chủ, nói rõ đã hủy hoặc còn giữ những lịch nào.")
     return ra
 
 
