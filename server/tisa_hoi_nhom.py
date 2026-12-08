@@ -1003,6 +1003,53 @@ async def _cuon(ti_le: float, cho_tu: float, cho_den: float) -> None:
         raise _Loi("Trình duyệt không trả lời (cuộn trang) sau %d giây." % int(cho_den + 90))
 
 
+_JS_DEM_BAI = r"""(() => ({n: [...document.querySelectorAll('[role=article]')].filter(a => !a.parentElement.closest('[role=article]')).length,
+  an: document.visibilityState, tieu_de: (document.title || '').slice(0, 80), url: location.href.slice(0, 120)}))()"""
+
+
+async def _cho_bai(giay: float = 15.0) -> dict:
+    """(V4.19) Làm NGẦM, không đưa tab lên trước: chờ trang Facebook hiện bài trong tab TISA đang nằm sau trang anh đang xem.
+    Giữ MỘT kết nối có giả lập tiêu điểm suốt lúc chờ (Chrome coi tab là đang hiện), báo cho trang biết nó đang hiện;
+    nửa thời gian mà vẫn chưa có bài thì tải lại trang NGAY TRONG kết nối đó để trang dựng lại như tab đang xem. Trả về {n, an, tieu_de, url, tai_lai}."""
+    _dau_vet("cho_bai")
+    bao_hien = "document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('pageshow')); true"
+
+    async def lam():
+        B = _B()
+        t = await B._trang_hien_tai()
+        async with B._Phien(t["webSocketDebuggerUrl"]) as p:
+            try:
+                await p.js(bao_hien)
+            except Exception:  # noqa: BLE001
+                pass
+            bd, kq, tai_lai = time.time(), {}, False
+            while not _viec["dung"]:
+                try:
+                    kq = await p.js(_JS_DEM_BAI) or {}
+                except Exception:  # noqa: BLE001  (trang đang tải lại)
+                    kq = {}
+                if kq.get("n"):
+                    break
+                if not tai_lai and time.time() - bd >= giay / 2:
+                    tai_lai = True
+                    _viec["buoc"] = "Trang chưa hiện bài, tải lại ngầm"
+                    try:
+                        await p.gui("Page.reload", {}, 15)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    bd = time.time()
+                elif tai_lai and time.time() - bd >= giay:
+                    break
+                await asyncio.sleep(1.0)
+            if kq.get("n"):
+                await asyncio.sleep(1.5)          # cho bài đầu vẽ xong chữ
+            kq["tai_lai"] = tai_lai
+            return kq
+    try:
+        return await asyncio.wait_for(lam(), giay * 2 + 60)
+    except Exception:  # noqa: BLE001  (chỉ là bước chờ: lỗi thì bỏ qua, đọc bài như cũ)
+        return {}
+
 def _dau_vet(viec: str) -> None:
     """Ghi bước trình duyệt gần nhất ra tệp nhỏ để biết đợt kẹt ở đâu (chỉ ghi chữ bước, không ghi nội dung trang)."""
     try:
@@ -2413,7 +2460,7 @@ async def _loc_va_luu(bai: list, gom: list, tu: list, tu_khoa: str, muc_tieu: st
                 continue
             co.add(khoa)
             d["khach"].append({"id": uuid.uuid4().hex[:8], "khoa": khoa, "nguon": x.get("nguon", "bai"), "ten": x["ten"], "ho_so": x["ho_so"], "nhom": x["nhom"], "link_nhom": x["link_nhom"],
-                               "link_bai": x["link_bai"], "chu": x["chu"][:600], "loai": (r or {}).get("loai", "khach"), "diem": int((r or {}).get("diem") or 50),
+                               "link_bai": x["link_bai"], "chu": x["chu"][:600], "duoi_bai": str(x.get("duoi_bai") or "")[:300], "loai": (r or {}).get("loai", "khach"), "diem": int((r or {}).get("diem") or 50),
                                "ly_do": str((r or {}).get("ly_do") or "Khớp từ khoá")[:200], "so_bai": dem.get(x["ho_so"], 1),
                                "tin_nhan": str((r or {}).get("tin_nhan") or "")[:800], "tt": "trung" if x["ho_so"].rstrip("/") in da else "moi",
                                "luc": time.strftime("%Y-%m-%d %H:%M")})
@@ -2455,6 +2502,10 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
             if t.get("dang_nhap") or t.get("chan") or t.get("captcha"):
                 dung_vi = "Quét dừng ở nhóm %s: Facebook đòi đăng nhập, xác minh hoặc báo chặn. " % ten_nhom
                 break
+            # (V4.19) Tab TISA nằm sau trang anh đang xem: Facebook có khi không vẽ bài nào cho tab chưa từng hiện. Chờ bài hiện NGẦM
+            # (không đưa tab lên trước, anh cứ làm việc khác).
+            _viec["buoc"] = "Chờ nhóm hiện bài"
+            chan_doan = await _cho_bai(16)
             bai, thay, im = [], set(), 0
             for _v in range(40):
                 if _viec["dung"]:
@@ -2490,7 +2541,9 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
                         print("[tisa_hoi_nhom soan_tin] %s" % e)
                 _hang_kq("xong", "đọc %d bài và bình luận, thêm %d khách" % (len(bai), len(moi_nhom)))
             elif not bai:
-                _hang_kq("loi", "không đọc được bài nào (nhóm chưa tham gia, nhóm riêng tư hoặc trang chưa tải)")
+                _hang_kq("loi", ("không đọc được bài nào: trang không hiện bài (%s, trang \"%s\"). Anh mở nhóm này xem đã tham gia chưa, hoặc nhóm ẩn bài với thành viên mới."
+                                 % ({"hidden": "tab đang ẩn", "visible": "tab đang hiện"}.get(chan_doan.get("an"), "chưa đọc được trạng thái tab"), chan_doan.get("tieu_de") or chan_doan.get("url") or "?"))
+                         if not chan_doan.get("n") else "trang có %d bài nhưng không đọc được người đăng (Facebook đổi giao diện?)" % chan_doan["n"])
             if k < len(links) - 1 and not _viec["dung"]:
                 await asyncio.sleep(random.uniform(20, 45))
         _viec["kq_lay_nhom"] = dung_vi + "Quét %d nhóm: đọc %d bài và bình luận, %d cái có chữ giống từ khoá, AI hiểu ý và đọc %d cái, thêm %d người vào Khách tiềm năng (đã soạn sẵn tin nhắn, anh xem rồi bấm Duyệt và gửi)." % (
@@ -2810,7 +2863,8 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
             if ds_bai is None:
                 _viec["buoc"] = "Mở bài của anh trong nhóm"
                 await _lam("open", {"url": l.rstrip("/") + "/my_posted_content/"})
-                await asyncio.sleep(random.uniform(4, 6))
+                await _cuon(0, 1.5, 2.5)
+                await _cho_bai(16)
                 t = await _js(_JS_TRANG)
                 if t.get("dang_nhap") or t.get("chan") or t.get("captcha"):
                     _viec["kq_lay_nhom"] = "Dừng ở nhóm %s: Facebook đòi đăng nhập, xác minh hoặc báo chặn. " % ten_nhom
@@ -2823,7 +2877,7 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
                     break
                 _viec["buoc"] = "Đọc bình luận"
                 await _lam("open", {"url": lb})
-                await asyncio.sleep(random.uniform(3, 5))
+                await _cho_bai(16)
                 for _i in range(3):
                     await _cuon(0.8, 1.2, 2.2)
                 r = await _js(_JS_BINH_LUAN) or {}

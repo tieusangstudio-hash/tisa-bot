@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.70] - 2026-12-09
+### Sửa lỗi
+- **Bộ TISA V4.19: Quét khách và đọc bình luận chạy ngầm, anh làm trang khác vẫn quét được.** Trước đây tab TISA mới mở nằm sau trang anh đang xem thì Facebook không hiện bài, nhóm báo "không đọc được bài nào".
+  - TISA giữ tab ở trạng thái "đang xem" trong lúc chờ, báo cho trang biết nó đang hiện; chưa có bài thì tự tải lại trang ngầm. Không đưa tab lên trước, không giành màn hình.
+  - Nhóm vẫn không đọc được thì ghi rõ lý do (tab ẩn hay hiện, trang đang hiện là gì).
+### Cải thiện
+- **Thẻ khách tiềm năng hiện rõ họ viết gì:** khung **💬 Bình luận của …** (nguyên văn, kèm bình luận nằm dưới bài nào) hoặc **📝 Bài … đăng**, và dòng **🎯 Vì sao là khách** do AI ghi.
+
 ## [0.631.69] - 2026-12-09
 ### Cải thiện
 - **Bộ TISA V4.18: Quét khách tiềm năng lưu khách ngay sau từng nhóm.** Trước đây phải quét xong hết các nhóm mới thấy khách, bị ngắt giữa chừng (bấm Dừng, cập nhật, khởi động lại) là mất hết.

@@ -124,6 +124,11 @@ th { font-size: 12.5px; color: var(--mo); font-weight: 700; }
 .thanh-loat { position: sticky; top: 0; z-index: 3; padding: 8px 10px; margin: 0 -6px 6px; border-radius: 12px; background: var(--the); box-shadow: 0 6px 14px -10px rgba(23, 47, 114, .35); }
 .kh-the, .bl-dong { padding: 12px 14px; border: 1px solid var(--vien); border-radius: 14px; margin-top: 8px; }
 .kh-the.on, .bl-dong.on { border-color: var(--nhan); background: color-mix(in srgb, var(--nhan) 5%, transparent); } .kh-the.hen { border-left: 4px solid var(--do); }
+.kh-nd { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--nen2); border-left: 3px solid var(--nhan); }
+.kh-nd-t { font-size: 12px; font-weight: 700; color: var(--mo); margin-bottom: 4px; }
+.kh-nd-chu { white-space: pre-wrap; font-size: 14px; line-height: 1.45; }
+.kh-nd-duoi { font-size: 12px; color: var(--mo); margin-top: 6px; }
+.kh-nd-ly { font-size: 13px; margin-top: 6px; }
 .kh-bai summary { cursor: pointer; color: var(--mo); font-size: 13px; } .kh-bai div { white-space: pre-wrap; font-size: 13px; background: var(--nen2); padding: 8px; border-radius: 10px; margin-top: 4px; max-height: 220px; overflow: auto; }
 .kh-cs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--vien); }
 .nhan.diem.cao { background: rgba(255, 107, 53, .14); color: var(--nhan); }
@@ -307,6 +312,16 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       if (VIEC_TOT.indexOf(x.tt) >= 0) o.tot++; else if (VIEC_XAU.indexOf(x.tt) >= 0) o.xau++; else o.khac++;
     });
     return o;
+  }
+  function theNoiDung(x) {
+    // Họ đã viết gì (bình luận hoặc bài đăng) và vì sao AI coi là khách: hiện rõ, không phải bấm mở.
+    var chu = String(x.chu || "").trim(), dai = chu.length > 400, bl = x.nguon === "binh_luan";
+    var tieu = bl ? "💬 Bình luận của " + esc(x.ten || "họ") : x.loai === "dang_nhieu" ? "📝 Bài " + esc(x.ten || "họ") + " đăng" + (x.so_bai > 1 ? " (" + x.so_bai + " bài trong nhóm, đây là một bài)" : "") : "📝 Bài " + esc(x.ten || "họ") + " đăng";
+    return '<div class="kh-nd"><div class="kh-nd-t">' + tieu + "</div>" +
+      '<div class="kh-nd-chu">' + esc(dai ? chu.slice(0, 400) + "…" : chu || "(không đọc được nội dung)") + "</div>" +
+      (dai ? '<details class="kh-bai"><summary>Xem đủ</summary><div>' + esc(chu) + "</div></details>" : "") +
+      (bl && x.duoi_bai ? '<div class="kh-nd-duoi">dưới bài: “' + esc(String(x.duoi_bai).replace(/\s+/g, " ").slice(0, 200)) + "”</div>" : "") +
+      (x.ly_do ? '<div class="kh-nd-ly"><b>🎯 Vì sao là khách:</b> ' + esc(x.ly_do) + "</div>" : "") + "</div>";
   }
   function dongHang(h, conChay) {
     if (!h.length) return "";
@@ -1025,8 +1040,8 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
         (x.tt !== "moi" ? " " + ttNhan(x.tt) : "") + (gd ? ' <span class="nhan ' + (gd === "chot" ? "xanh" : gd === "khong_hop" ? "" : "vang") + '">' + esc(gdTen[gd] || gd) + "</span>" : "") +
         (x.hen ? ' <span class="nhan' + (r.n.hen ? " do" : "") + '">Hẹn ' + esc(x.hen.slice(8, 10) + "/" + x.hen.slice(5, 7)) + "</span>" : "") + "</div>" +
         (x.tt === "moi" ? '<button class="nut nho" data-khach-bo="' + x.id + '">Bỏ</button>' : x.tt === "bo" ? '<button class="nut nho" data-khach-lai="' + x.id + '">Lấy lại</button>' : "") + "</div>" +
-        '<div class="mo nho" style="margin:4px 0">' + esc(x.nhom) + (x.link_bai ? ' · <a href="' + esc(x.link_bai) + '" target="_blank" rel="noopener">xem bài ↗</a>' : "") + " · quét " + esc(x.luc || "") + " · " + esc(x.ly_do) + (x.ghi_chu ? " · " + esc(x.ghi_chu) : "") + "</div>" +
-        '<details class="kh-bai"><summary>' + esc(String(x.chu || "").replace(/\s+/g, " ").slice(0, 150)) + (String(x.chu || "").length > 150 ? "…" : "") + "</summary><div>" + esc(x.chu) + "</div></details>" +
+        '<div class="mo nho" style="margin:4px 0">' + esc(x.nhom) + (x.link_bai ? ' · <a href="' + esc(x.link_bai) + '" target="_blank" rel="noopener">xem bài ↗</a>' : "") + " · quét " + esc(x.luc || "") + (x.ghi_chu ? " · " + esc(x.ghi_chu) : "") + "</div>" +
+        theNoiDung(x) +
         (r.n.moi ? '<textarea rows="3" data-tin="' + x.id + '" style="margin-top:8px" placeholder="Tin nhắn mời (anh tự viết, hoặc bấm AI soạn tin)">' + esc(x.tin_nhan) + "</textarea>" +
           (!String(x.tin_nhan || "").trim() ? '<button class="nut nho" style="margin-top:6px" data-ai-soan="' + x.id + '">✨ AI soạn tin cho người này</button>' : "")
           : (x.tin_nhan ? '<div class="mo nho" style="margin-top:6px">Tin đã soạn/gửi: ' + esc(x.tin_nhan) + "</div>" : "")) +
