@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.69] - 2026-12-09
+### Cải thiện
+- **Bộ TISA V4.18: Quét khách tiềm năng lưu khách ngay sau từng nhóm.** Trước đây phải quét xong hết các nhóm mới thấy khách, bị ngắt giữa chừng (bấm Dừng, cập nhật, khởi động lại) là mất hết.
+  - Quét xong nhóm nào, AI lọc bài và bình luận của nhóm đó, thêm khách vào danh sách kèm tin nhắn soạn sẵn ngay.
+  - Ô **Kết quả tới giờ** đếm số khách mới; mỗi dòng trong danh sách việc ghi nhóm đó thêm được bao nhiêu khách.
+  - Nhóm không đọc được bài nào thì ghi rõ lý do (chưa tham gia, nhóm riêng tư hoặc trang chưa tải).
+
 ## [0.631.68] - 2026-12-08
 ### Thêm mới
 - **Bộ TISA V4.17: Hội nhóm Facebook tự động hơn.**

@@ -2371,6 +2371,68 @@ def _da_nhan(brain="brain") -> set:
         return {str(r.get("link_ca_nhan") or "").strip().rstrip("/") for r in csv.DictReader(fh)}
 
 
+async def _loc_va_luu(bai: list, gom: list, tu: list, tu_khoa: str, muc_tieu: str, brain="brain"):
+    """Một nhóm vừa đọc xong: AI chấm bài và bình luận, thêm người cần mua (và người đăng nhiều) vào Khách tiềm năng, lưu ngay.
+    Trả về (số cái khớp từ khoá, số cái AI đọc, danh sách id khách mới)."""
+    khop = [x for x in bai if not tu or any(t in _bo_dau(x["chu"]) for t in tu)]
+    loc = (khop + [x for x in bai if x not in khop])[:120] if D.get("ask") else khop
+    nen = ""
+    try:
+        d0 = _doc_json(brain)
+        nen = d0["bai"][-1]["noi_dung"] if d0["bai"] else ""
+    except Exception:  # noqa: BLE001
+        pass
+    cham = {}
+    if D.get("ask"):
+        y = (muc_tieu or "") + ((" (ý anh gõ: %s. Đây chỉ là ý, hiểu theo nghĩa, không cần bài có đúng chữ)" % tu_khoa) if tu_khoa else "")
+        for i in range(0, len(loc), 30):
+            if _viec["dung"]:
+                break
+            try:
+                for r in await _ai_cham(loc[i:i + 30], y, nen):
+                    j = int(r.get("i", -1))
+                    if 0 <= j < 30 and i + j < len(loc):
+                        cham[i + j] = r
+            except Exception as e:  # noqa: BLE001
+                print("[tisa_hoi_nhom ai_cham] %s" % e)
+    dem = {}
+    for x in gom:
+        if x["ho_so"] and x.get("nguon", "bai") == "bai":
+            dem[x["ho_so"]] = dem.get(x["ho_so"], 0) + 1
+    da = _da_nhan(brain)
+    moi = []
+    with _khoa:
+        d = _doc_json(brain)
+        co = {x.get("khoa") or _khoa_kh(x) for x in d["khach"]}
+        for j, x in enumerate(loc):
+            r = cham.get(j)
+            if D.get("ask") and (not r or int(r.get("diem") or 0) < 40):
+                continue
+            khoa = _khoa_kh(x)
+            if khoa in co:
+                continue
+            co.add(khoa)
+            d["khach"].append({"id": uuid.uuid4().hex[:8], "khoa": khoa, "nguon": x.get("nguon", "bai"), "ten": x["ten"], "ho_so": x["ho_so"], "nhom": x["nhom"], "link_nhom": x["link_nhom"],
+                               "link_bai": x["link_bai"], "chu": x["chu"][:600], "loai": (r or {}).get("loai", "khach"), "diem": int((r or {}).get("diem") or 50),
+                               "ly_do": str((r or {}).get("ly_do") or "Khớp từ khoá")[:200], "so_bai": dem.get(x["ho_so"], 1),
+                               "tin_nhan": str((r or {}).get("tin_nhan") or "")[:800], "tt": "trung" if x["ho_so"].rstrip("/") in da else "moi",
+                               "luc": time.strftime("%Y-%m-%d %H:%M")})
+            moi.append(d["khach"][-1]["id"])
+        # người đăng nhiều (đếm trên mọi bài đã đọc tới giờ) mà chưa có trong danh sách: thêm dạng môi giới để anh cân nhắc mời hợp tác
+        for hs, n in dem.items():
+            if n < 2 or any(x["ho_so"] == hs for x in d["khach"]):
+                continue
+            x = next(y for y in gom if y["ho_so"] == hs and y.get("nguon", "bai") == "bai")
+            d["khach"].append({"id": uuid.uuid4().hex[:8], "ten": x["ten"], "ho_so": hs, "nhom": x["nhom"], "link_nhom": x["link_nhom"], "link_bai": x["link_bai"],
+                               "chu": x["chu"][:600], "loai": "dang_nhieu", "diem": min(90, 40 + n * 10), "ly_do": "Đăng %d bài trong các bài vừa đọc" % n, "so_bai": n,
+                               "tin_nhan": "", "tt": "trung" if hs.rstrip("/") in da else "moi", "luc": time.strftime("%Y-%m-%d %H:%M")})
+            moi.append(d["khach"][-1]["id"])
+        if moi:
+            _ghi_json(d, brain)
+    return len(khop), len(loc) if D.get("ask") else 0, moi
+
+
+
 async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, brain="brain") -> None:
     B = _B()
     try:
@@ -2378,6 +2440,8 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
         ds_nhom = _doc_nhom(brain)
         tu = [_bo_dau(x).strip() for x in re.split(r"[,;\n]", tu_khoa or "") if x.strip()]
         gom, dung_vi = [], ""
+        tong_khop = tong_doc = them = 0
+        _viec["kh_them"] = 0
         for k, l in enumerate(links):
             if _viec["dung"]:
                 break
@@ -2408,75 +2472,29 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
                 im = im + 1 if len(bai) == n0 else 0
                 if im >= 3:
                     break
-            gom += bai[:so_bai]
-            if k < len(links) - 1:
+            bai = bai[:so_bai]
+            gom += bai
+            # (V4.18) Lọc và LƯU NGAY sau từng nhóm: anh thấy khách hiện dần trong lúc quét, bấm Dừng giữa chừng cũng không mất.
+            if bai and not _viec["dung"]:
+                _viec["buoc"] = "AI đọc %d bài và bình luận để tìm khách" % len(bai)
+                n_khop, n_doc, moi_nhom = await _loc_va_luu(bai, gom, tu, tu_khoa, muc_tieu, brain)
+                tong_khop += n_khop
+                tong_doc += n_doc
+                them += len(moi_nhom)
+                _viec["kh_them"] = them
+                if moi_nhom and D.get("ask") and not _viec["dung"]:
+                    _viec["buoc"] = "AI soạn tin nhắn cho %d khách mới" % len(moi_nhom)
+                    try:
+                        await _ai_soan_tin(moi_nhom, muc_tieu, brain)
+                    except Exception as e:  # noqa: BLE001
+                        print("[tisa_hoi_nhom soan_tin] %s" % e)
+                _hang_kq("xong", "đọc %d bài và bình luận, thêm %d khách" % (len(bai), len(moi_nhom)))
+            elif not bai:
+                _hang_kq("loi", "không đọc được bài nào (nhóm chưa tham gia, nhóm riêng tư hoặc trang chưa tải)")
+            if k < len(links) - 1 and not _viec["dung"]:
                 await asyncio.sleep(random.uniform(20, 45))
-        # người đăng nhiều (đếm trên mọi bài đã đọc)
-        dem = {}
-        for x in gom:
-            if x["ho_so"] and x.get("nguon", "bai") == "bai":
-                dem[x["ho_so"]] = dem.get(x["ho_so"], 0) + 1
-        khop = [x for x in gom if not tu or any(t in _bo_dau(x["chu"]) for t in tu)]
-        if D.get("ask"):
-            # Có AI: AI đọc MỌI bài đã đọc (bài khớp từ khoá xếp trước), vì người cần mua ít khi viết đúng từ khoá anh nghĩ ra.
-            loc = (khop + [x for x in gom if x not in khop])[:150]
-        else:
-            loc = khop
-        _viec["buoc"] = "AI đọc %d bài để lọc khách" % len(loc)
-        d = _doc_json(brain)
-        nen = (d["bai"][-1]["noi_dung"] if d["bai"] else "")
-        cham = {}
-        for i in range(0, len(loc), 30):
-            if _viec["dung"]:
-                break
-            try:
-                for r in await _ai_cham(loc[i:i + 30], (muc_tieu or "") + ((" (ý anh gõ: %s. Đây chỉ là ý, hiểu theo nghĩa, không cần bài có đúng chữ)" % tu_khoa) if tu_khoa else ""), nen):
-                    j = int(r.get("i", -1))
-                    if 0 <= j < 30 and i + j < len(loc):
-                        cham[i + j] = r
-            except Exception as e:  # noqa: BLE001
-                print("[tisa_hoi_nhom ai_cham] %s" % e)
-        da = _da_nhan(brain)
-        with _khoa:
-            d = _doc_json(brain)
-            co = {_khoa_kh(x) for x in d["khach"]}
-            them = 0
-            moi_them = []
-            for j, x in enumerate(loc):
-                r = cham.get(j)
-                if D.get("ask") and (not r or int(r.get("diem") or 0) < 40):
-                    continue
-                khoa = _khoa_kh(x)
-                if khoa in co:
-                    continue
-                co.add(khoa)
-                d["khach"].append({"id": uuid.uuid4().hex[:8], "khoa": khoa, "nguon": x.get("nguon", "bai"), "ten": x["ten"], "ho_so": x["ho_so"], "nhom": x["nhom"], "link_nhom": x["link_nhom"],
-                                   "link_bai": x["link_bai"], "chu": x["chu"][:600], "loai": (r or {}).get("loai", "khach"), "diem": int((r or {}).get("diem") or 50),
-                                   "ly_do": str((r or {}).get("ly_do") or "Khớp từ khoá")[:200], "so_bai": dem.get(x["ho_so"], 1),
-                                   "tin_nhan": str((r or {}).get("tin_nhan") or "")[:800], "tt": "trung" if x["ho_so"].rstrip("/") in da else "moi",
-                                   "luc": time.strftime("%Y-%m-%d %H:%M")})
-                moi_them.append(d["khach"][-1]["id"])
-                them += 1
-            # người đăng nhiều mà chưa có trong danh sách: thêm dạng môi giới để anh cân nhắc mời hợp tác
-            for hs, n in dem.items():
-                if n < 2 or any(x["ho_so"] == hs for x in d["khach"]):
-                    continue
-                x = next(y for y in gom if y["ho_so"] == hs and y.get("nguon", "bai") == "bai")
-                d["khach"].append({"id": uuid.uuid4().hex[:8], "ten": x["ten"], "ho_so": hs, "nhom": x["nhom"], "link_nhom": x["link_nhom"], "link_bai": x["link_bai"],
-                                   "chu": x["chu"][:600], "loai": "dang_nhieu", "diem": min(90, 40 + n * 10), "ly_do": "Đăng %d bài trong các bài vừa đọc" % n, "so_bai": n,
-                                   "tin_nhan": "", "tt": "trung" if hs.rstrip("/") in da else "moi", "luc": time.strftime("%Y-%m-%d %H:%M")})
-                moi_them.append(d["khach"][-1]["id"])
-                them += 1
-            _ghi_json(d, brain)
-        # Ai chưa có tin nhắn (người đăng nhiều, AI chấm mà quên soạn): soạn luôn để anh chỉ việc xem và bấm Duyệt gửi.
-        if moi_them and D.get("ask") and not _viec["dung"]:
-            _viec["buoc"] = "AI soạn tin nhắn cho khách mới"
-            try:
-                await _ai_soan_tin(moi_them, muc_tieu, brain)
-            except Exception as e:  # noqa: BLE001
-                print("[tisa_hoi_nhom soan_tin] %s" % e)
         _viec["kq_lay_nhom"] = dung_vi + "Quét %d nhóm: đọc %d bài và bình luận, %d cái có chữ giống từ khoá, AI hiểu ý và đọc %d cái, thêm %d người vào Khách tiềm năng (đã soạn sẵn tin nhắn, anh xem rồi bấm Duyệt và gửi)." % (
-            len(links), len(gom), len(khop), len(loc) if D.get("ask") else 0, them)
+            len(links), len(gom), tong_khop, tong_doc, them)
         if gom and not them:
             _viec["kq_lay_nhom"] += (" Trong các bài vừa đọc chưa thấy ai đang cần mua: nhóm này chủ yếu là bài đăng bán/cho thuê. Anh thử quét nhóm khác, hoặc ghi rõ ô \"Anh đang tìm khách thế nào\"."
                                      if D.get("ask") else " Không bài nào có từ khoá anh nhập, anh thử từ khoá khác (ví dụ: cần thuê, tìm, ai có).")
@@ -3088,7 +3106,7 @@ def trang_thai_viec() -> dict:
             "bat_dau": _viec.get("bat_dau", 0) if _viec["loai"] else 0, "hang": [{k: v for k, v in x.items() if k != "bd"} | ({"da": int(time.time() - x["bd"])} if x.get("tt") == "dang" and x.get("bd") else {})
                                                                           for x in (_viec.get("hang") or [])] if _viec["loai"] else [],
             "uoc_con": _uoc_con(_doc_json()["cai_dat"]) if _viec["loai"] and _viec.get("hang") else 0,
-            "viec_cuoi": _viec.get("viec_cuoi") or {}}
+            "viec_cuoi": _viec.get("viec_cuoi") or {}, "kh_them": _viec.get("kh_them", 0) if _viec["loai"] == "quet" else 0}
 
 
 # ---------------------------------------------------------------- đường dẫn web

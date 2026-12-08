@@ -320,7 +320,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
         return '<div class="td-dong ' + cls + '"><span class="td-stt">' + (i + 1) + '</span><span class="td-ic">' + ic + '</span><span class="td-ten">' +
           (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.ten) + "</a>" : esc(x.ten)) + "</span>" +
           '<span class="td-kq">' + esc(nhan) + "</span>" +
-          (x.ghi && cls !== "tot" ? '<span class="td-ghi">' + esc(x.ghi) + "</span>" : "") + "</div>";
+          (x.ghi && (cls !== "tot" || /khách/.test(x.ghi)) ? '<span class="td-ghi">' + esc(x.ghi) + "</span>" : "") + "</div>";
       }).join("") + "</div>" : "");
   }
   function veViec() {
@@ -343,7 +343,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
         (n ? '<div><span>Đã xong</span><b>' + dm.xong + " / " + n + "</b><small>còn " + (dm.cho + (dangI >= 0 ? 1 : 0)) + " " + don + " chưa làm</small></div>" +
           '<div><span>Còn khoảng</span><b>' + tgVN(v.uoc_con) + "</b><small>" + (dm.xong ? "tính theo tốc độ thật " + tgVN(dm.giay / dm.xong) + "/" + don : "ước tính, sẽ chính xác dần") + "</small></div>" +
           '<div><span>Dự kiến xong lúc</span><b>' + gioVN(Date.now() + (v.uoc_con || 0) * 1000) + "</b><small>cộng cả thời gian nghỉ</small></div>" +
-          '<div><span>Kết quả tới giờ</span><b><span style="color:var(--xanh)">' + dm.tot + " được</span>" + (dm.xau ? ' · <span style="color:var(--do)">' + dm.xau + " lỗi</span>" : "") + (dm.khac ? ' · <span style="color:var(--vang)">' + dm.khac + " cần xem</span>" : "") + "</b><small>&nbsp;</small></div>"
+          '<div><span>Kết quả tới giờ</span><b><span style="color:var(--xanh)">' + (v.loai === "quet" ? (v.kh_them || 0) + " khách mới" : dm.tot + " được") + "</span>" + (dm.xau ? ' · <span style="color:var(--do)">' + dm.xau + " lỗi</span>" : "") + (dm.khac ? ' · <span style="color:var(--vang)">' + dm.khac + " cần xem</span>" : "") + "</b><small>&nbsp;</small></div>"
           : '<div><span>Tiến độ</span><b>' + esc(v.tien_do || "Đang chạy") + "</b><small>việc này không chia lượt</small></div>") +
         "</div>" +
         (nhipViec(v.loai) ? '<div class="td-nhip">🕒 ' + esc(nhipViec(v.loai)) + "</div>" : "") +
@@ -1668,7 +1668,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       if (!r.ok || !st.d) return;
       var cu = st.d.viec || {}, moi = r.viec;
       st.d.viec = moi;
-      if (cu.loai !== moi.loai || cu.nhom !== moi.nhom || (cu.loai && !moi.loai)) { nap(); } else { veViec(); }
+      if (cu.loai !== moi.loai || cu.nhom !== moi.nhom || (cu.loai && !moi.loai) || (moi.kh_them || 0) !== (cu.kh_them || 0)) { nap(); } else { veViec(); }
     });
   }, 3000);
 })();
