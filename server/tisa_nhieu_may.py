@@ -673,6 +673,122 @@ def _la_so_lich(rel: str) -> bool:
     return rel.replace("\\", "/").endswith("/TISA/reminders.json")
 
 
+def _la_so_hoi_nhom(rel: str) -> bool:
+    return rel.replace("\\", "/").endswith("/hoi-nhom-facebook/hoi-nhom.json")
+
+
+def _ham_gop(rel: str):
+    """Tệp được gộp nội dung khi hai máy cùng sửa (thay vì cất một bản vào _xung-dot)."""
+    if _la_so_lich(rel):
+        return _gop_so_lich
+    if _la_so_hoi_nhom(rel):
+        return _gop_hoi_nhom
+    return None
+
+
+def _gop_hoi_nhom(cua_may: bytes, cua_tram: bytes) -> bytes:
+    """Gộp hai bản sổ menu Hội nhóm (hoi-nhom.json): danh mục, bài, đợt, lịch, nhóm tìm được, khách, bình luận, nhật ký gộp theo khoá;
+    dấu xoá (da_xoa) bên mới hơn thắng nên mục anh đã xoá không sống lại. Đọc hỏng một bên thì trả bản trạm (như trước)."""
+    try:
+        a = json.loads(cua_may.decode("utf-8"))
+        b = json.loads(cua_tram.decode("utf-8"))
+        if not isinstance(a, dict) or not isinstance(b, dict):
+            return cua_tram
+    except (ValueError, UnicodeDecodeError):
+        return cua_tram
+    xoa: dict = {}
+    for src in (b.get("da_xoa") or {}, a.get("da_xoa") or {}):
+        for k, v in src.items():
+            try:
+                v = float(v)
+            except (TypeError, ValueError):
+                continue
+            if k not in xoa or abs(v) > abs(xoa[k]):
+                xoa[k] = v
+    han = time.time() - 90 * 86400
+    xoa = {k: v for k, v in xoa.items() if abs(v) > han}
+    da_xoa = lambda k: xoa.get(k, 0) > 0
+    doi = dict(b.get("doi_ten_dm") or {}, **(a.get("doi_ten_dm") or {}))
+
+    def ten_dm(t):
+        for _ in range(10):
+            if t in doi and doi[t] != t:
+                t = doi[t]
+            else:
+                break
+        return t
+
+    def gop_ds(k, khoa, hon=None, gioi_han=None):
+        theo, thu_tu = {}, []
+        for r in list(b.get(k) or []) + list(a.get(k) or []):
+            if not isinstance(r, dict):
+                continue
+            kk = khoa(r)
+            if not kk:
+                continue
+            if kk in theo:
+                theo[kk] = hon(theo[kk], r) if hon else r     # mặc định bản máy này (đứng sau) thắng
+            else:
+                theo[kk] = r
+                thu_tu.append(kk)
+        out = [theo[x] for x in thu_tu]
+        return out[-gioi_han:] if gioi_han else out
+
+    def moi_hon(f):
+        return lambda x, y: y if str(f(y) or "") >= str(f(x) or "") else x
+
+    def dot_hon(x, y):
+        def diem(r):
+            kq = r.get("kq") or {}
+            return (sum(1 for v in kq.values() if isinstance(v, dict) and v.get("tt") not in ("cho", "dang")), str(r.get("duyet_luc") or ""))
+        return y if diem(y) >= diem(x) else x
+
+    ra = dict(b)
+    ra.update({k: v for k, v in a.items() if k not in ("bai", "dot", "lich", "nhom_tim", "khach", "binh_luan", "nhat_ky", "danh_muc", "nhom_them", "bl_doc", "khoa_tk", "khoa_den", "da_xoa", "doi_ten_dm")})
+    ra["bai"] = [x for x in gop_ds("bai", lambda r: r.get("id"), moi_hon(lambda r: r.get("sua") or r.get("tao"))) if not da_xoa("bai:" + str(x.get("id")))]
+    ra["lich"] = [x for x in gop_ds("lich", lambda r: r.get("id"), moi_hon(lambda r: (r.get("sua") or r.get("tao") or "") + "|%05d" % len(r.get("da_chay") or {})))
+                  if not da_xoa("lich:" + str(x.get("id")))]
+    ra["dot"] = gop_ds("dot", lambda r: r.get("id"), dot_hon, 200)
+    ra["nhom_tim"] = gop_ds("nhom_tim", lambda r: r.get("link"), moi_hon(lambda r: r.get("luc")), 500)
+    ra["khach"] = gop_ds("khach", lambda r: r.get("id"), None, 1500)
+    ra["binh_luan"] = gop_ds("binh_luan", lambda r: r.get("id"), None, 1500)
+    nk = gop_ds("nhat_ky", lambda r: "|".join(str(r.get(x) or "") for x in ("luc", "dot", "link", "tt", "loai")))
+    nk.sort(key=lambda r: str(r.get("luc") or ""))
+    ra["nhat_ky"] = nk[-3000:]
+    dm = []
+    for t in list(a.get("danh_muc") or []) + list(b.get("danh_muc") or []):
+        t = ten_dm(t)
+        if isinstance(t, str) and t and t not in dm and not da_xoa("dm:" + t):
+            dm.append(t)
+    ra["danh_muc"] = dm[:50]
+    nt = {}
+    for src in (b.get("nhom_them") or {}, a.get("nhom_them") or {}):
+        for l, v in src.items():
+            if isinstance(v, dict):
+                nt[l] = dict(nt.get(l) or {}, **v)
+    for v in nt.values():
+        if v.get("danh_muc"):
+            v["danh_muc"] = ten_dm(v["danh_muc"])
+            if v["danh_muc"] not in dm:
+                v.pop("danh_muc", None)
+    for r in ra["bai"] + ra["lich"]:
+        if r.get("danh_muc"):
+            r["danh_muc"] = ten_dm(r["danh_muc"]) if ten_dm(r["danh_muc"]) in dm else ""
+    ra["nhom_them"] = nt
+    for k in ("bl_doc", "khoa_tk"):
+        g = dict(b.get(k) or {})
+        for kk, v in (a.get(k) or {}).items():
+            g[kk] = max(v, g[kk]) if kk in g and type(v) == type(g[kk]) else v
+        ra[k] = g
+    try:
+        ra["khoa_den"] = max(float(a.get("khoa_den") or 0), float(b.get("khoa_den") or 0))
+    except (TypeError, ValueError):
+        pass
+    ra["da_xoa"] = xoa
+    ra["doi_ten_dm"] = doi
+    return json.dumps(ra, ensure_ascii=False, indent=1).encode("utf-8")
+
+
 def _gop_so_lich(cua_may: bytes, cua_tram: bytes) -> bytes:
     """Gộp hai bản reminders.json theo id. Đọc hỏng một bên thì trả bản trạm (như trước)."""
     try:
@@ -793,7 +909,7 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
                 continue
             gop = False
             if co and not moi_ghep and (B == "" or L != B):
-                gop = _la_so_lich(remote)
+                gop = _ham_gop(remote) is not None
                 try:
                     duong = _cat_xung_dot(p, local_rel); so["xung_dot"] += 1
                     nhat_ky("xung_dot", tep=remote, cat_o=duong)
@@ -802,7 +918,7 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
                     nhat_ky("loi_cat_xung_dot", tep=remote, loi=str(e)[:150])
                     continue
             # Sổ lịch không xung đột lúc quét: nhớ dấu lúc quét, lúc ghi mà máy đã đổi (vừa tạo lịch) thì vẫn gộp.
-            dau_quet = L if (co and _la_so_lich(remote)) else None
+            dau_quet = L if (co and _ham_gop(remote) is not None) else None
             can_tai.append((r, remote, local_rel, p, (gop, dau_quet)))
         for (r, remote, local_rel, p, (gop, dau_quet)), kq in _song_song(lambda t: giai_ma(khoa, _tai_noi_dung(t[0]["bam"]), b"tep"), can_tai):
             try:
@@ -818,8 +934,8 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
                         if not gop and dau_tep(khoa, chuan_hoa(local_rel, hien)) != dau_quet:
                             gop = True
                         if gop:
-                            du_lieu = _gop_so_lich(hien, du_lieu)
-                            nhat_ky("gop_so_lich", tep=remote)
+                            du_lieu = _ham_gop(remote)(hien, du_lieu)
+                            nhat_ky("gop_so_lich" if _la_so_lich(remote) else "gop_so_hoi_nhom", tep=remote)
                     except OSError:
                         pass
                 _ghi_tep_nao(p, du_lieu)

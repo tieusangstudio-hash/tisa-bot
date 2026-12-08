@@ -6,6 +6,18 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.65] - 2026-12-08
+### Thêm mới
+- **Bộ TISA V4.14: menu mới Hội nhóm Facebook (biểu tượng hồng tím trong nhóm ghim bên trái).** Đăng bài lên các hội nhóm anh chị đã tham gia bằng trình duyệt TISA, nhịp như người thật, có duyệt trước khi đăng.
+  - **Tìm nhóm:** gõ từ khoá để tìm nhóm, lọc và xếp theo số thành viên, số bài mỗi ngày, điểm tương tác từ cao xuống thấp; chọn nhóm tốt rồi bấm Xin vào nhóm, nhóm được xếp luôn vào danh mục phù hợp.
+  - **Nhóm và danh mục:** lấy danh sách nhóm đã tham gia, chia nhóm theo danh mục (ví dụ Máy ảnh, Văn phòng cho thuê) để đăng đúng chỗ.
+  - **Kho bài:** bài viết chia theo danh mục, có ảnh, xem bài nào đã đăng bao nhiêu nhóm; AI viết lại mỗi nhóm một bản khác nhau để không trùng lặp.
+  - **Đợt đăng và Lịch tự đăng:** chọn bài, chọn danh mục nhóm, duyệt rồi chạy; hoặc đặt lịch theo giờ và thứ trong tuần, máy tự xoay nhóm, xem rõ lịch nào đăng danh mục nào, bài gì, lần chạy kế tiếp và kết quả từng lần.
+  - **Nhiều tài khoản Facebook, xoay tua:** mỗi tài khoản một trình duyệt TISA riêng; chọn một tài khoản hoặc xoay tua (lần 1 tài khoản 1, lần 2 tài khoản 2...) để đăng được nhiều nhóm hơn mỗi ngày mà ít bị khoá; tài khoản nào bị Facebook chặn thì tự nghỉ 24 giờ, các tài khoản khác vẫn chạy.
+  - **Khách tiềm năng và Bình luận:** quét bình luận hỏi mua trong nhóm, AI chấm điểm khách; nhắn tin và trả lời bình luận chỉ gửi khi anh chị duyệt.
+  - **Báo cáo tiến độ rõ ràng:** khi đang xin vào nhóm, đăng bài hay nhắn tin, trang hiện đang làm gì ở nhóm nào, đã xong mấy nhóm, còn khoảng bao lâu, dự kiến xong lúc mấy giờ, kết quả từng nhóm; xong thì có báo cáo tổng.
+  - **Hai máy dùng chung:** sổ Hội nhóm được gộp khi hai máy cùng sửa, không còn mất danh mục, bài hay lịch vừa tạo.
+
 ## [0.631.64] - 2026-12-08
 ### Sửa lỗi
 - **Bộ TISA V4.13: TISA BOT mượt lại sau khi cập nhật V4.12.**

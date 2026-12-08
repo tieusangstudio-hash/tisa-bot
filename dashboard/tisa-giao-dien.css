@@ -585,3 +585,12 @@ html:root .rail .tkg-dau .rail-item[data-dem]::after { content: ""; margin-left:
 html:root .rail .tkg-dau .rail-item[data-dem]::before { content: attr(data-dem); position: absolute; top: -8px; right: -2px; z-index: 2; box-sizing: border-box; min-width: 22px; height: 22px; padding: 0 6px;
   border-radius: 999px; background: #ff6b35; color: #fff; font: 800 12px/22px var(--font-ui); text-align: center; box-shadow: 0 0 0 2px #1b2d78; }
 html:root .rail.collapsed .tkg-dau .rail-item[data-dem]::before { top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px; line-height: 18px; }
+
+/* ---------- Hội nhóm Facebook: tông hồng tím cho nổi, khác Dựng video (cam hồng) và Coach (xanh ngọc) ---------- */
+html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"] { position: relative; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"] .rail-ico {
+  background: linear-gradient(135deg, #f43fbd 0%, #8b2cf5 100%) !important; color: #fff !important;
+  box-shadow: 0 6px 14px -6px rgba(217, 70, 239, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"] .rail-phu { color: #f5a8f0; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"].active .rail-phu { color: #b0179e; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"]::after { content: none; display: none; }

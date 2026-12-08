@@ -39189,6 +39189,14 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_quang_cao] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Bộ TISA: Hội nhóm Facebook ở /tisa-hoi-nhom/ (server/tisa_hoi_nhom.py): sổ nhóm, kho bài, đăng theo đợt trên trình duyệt TISA ----
+try:
+    import tisa_hoi_nhom
+    tisa_hoi_nhom.gan(app, brain_root=_brain_root, ask=_qc_ask)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_hoi_nhom] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 # ---- Bộ TISA: Hồ sơ của anh ở /tisa-ho-so/ (server/tisa_ho_so.py, V3.03): tên, xưng hô, nguyên tắc cho mọi ô chat và cuộc gọi ----
 try:
     import tisa_ho_so

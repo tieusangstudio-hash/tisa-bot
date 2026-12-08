@@ -68,6 +68,8 @@
     "tisa-ho-so": nen("M12 3.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z") + tron(12, 7.6, 4) + net("M4.5 20.5a7.5 7.5 0 0 1 15 0") + net("M16 13.2l1.1 1.1 2.1-2.3"),
     // Coach 1:1 (V3.85): sơ đồ tư duy, gốc là mục tiêu, ba nhánh con.
     "tisa-coach": tronNen(12, 12, 3.2) + tron(12, 12, 3.2) + tron(4.5, 5.5, 2) + tron(19.5, 5.5, 2) + tron(19.5, 18.5, 2) + net("M9.4 10.2 6.1 6.9M14.6 10.2l3.3-3.3M14.6 13.8l3.3 3.3M8.8 12H3.5"),
+    // Hội nhóm Facebook: ba người, người giữa nổi bật.
+    "tisa-hoi-nhom": nen("M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z") + net("M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4a4.5 4.5 0 0 1 4.5 4.5V20M16 4.3a3.5 3.5 0 0 1 0 6.4M21.5 20v-1.5a4.5 4.5 0 0 0-3.5-4.4"),
     "tisa-quang-cao": nen("M4 14V9l11-5v16L4 15z") + net("M4 9v6l11 5V4zM15 9.5a3 3 0 0 1 0 5M7 15.5l1.4 4.5h2.6l-1-4") + net("M18.5 7.5l2-1.2M18.5 16.5l2 1.2"),
     "tisa-web": tron(12, 12, 9) + net("M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18") + nen("M12 3a9 9 0 0 1 0 18z"),
     "tisa-kho-tu-lieu": oNen(3, 7, 14, 13, 2) + o(3, 7, 14, 13, 2) + net("M7 4h12a2 2 0 0 1 2 2v10") + net("M3 17l4-4 3 3 2.5-2 4.5 4") + tron(8, 11, 1.4),
@@ -100,10 +102,10 @@
     "nap-kien-thuc": "dq-nap-kien-thuc", "kho": "dq-kho" };
   // Trang riêng của TISA mở trong cùng khung (không phải trang của bảng).
   var TRANG_RIENG = [["dq-nhan-vien", "tisa-tai-khoan", "Tài khoản nhân viên", "/tisa-nv/"], ["dq-web", "tisa-web", "Quản lý web", "/tisa-web/"],
-    ["dq-chuyen-may", "tisa-chuyen-may", "Chuyển máy chủ", "/tisa-chuyen-may/"], ["dq-nhieu-may", "tisa-nhieu-may", "Nhiều máy", "/tisa-nhieu-may/"], ["dq-quang-cao", "tisa-quang-cao", "Quảng Cáo", "/tisa-quang-cao/"], ["dq-coach", "tisa-coach", "Coach 1:1", "/tisa-coach/"],
+    ["dq-chuyen-may", "tisa-chuyen-may", "Chuyển máy chủ", "/tisa-chuyen-may/"], ["dq-nhieu-may", "tisa-nhieu-may", "Nhiều máy", "/tisa-nhieu-may/"], ["dq-quang-cao", "tisa-quang-cao", "Quảng Cáo", "/tisa-quang-cao/"], ["dq-hoi-nhom", "tisa-hoi-nhom", "Hội nhóm", "/tisa-hoi-nhom/"], ["dq-coach", "tisa-coach", "Coach 1:1", "/tisa-coach/"],
     ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"]];
   // Dòng chữ nhỏ dưới 3 cấp giao việc và Chatbot ở khối trên cùng thanh menu.
-  window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-coach": "Học theo sơ đồ mục tiêu" };
+  window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-hoi-nhom": "Đăng bài hội nhóm Facebook", "dq-coach": "Học theo sơ đồ mục tiêu" };
   window.TISA_DQ_TRANG = {};
   DQ.forEach(function (x) { window.TISA_DQ_TRANG[x[0]] = x[3]; });
   window.TISA_RAIL_THEM = function (ic) {
