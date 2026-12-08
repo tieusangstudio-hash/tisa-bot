@@ -388,6 +388,60 @@ def _clean_tracked_tree():
     return status.returncode == 0 and not (status.stdout or "").strip()
 
 
+def _cat_tep_chan_ban_moi():
+    """Cất các tệp đang nằm sẵn trên máy mà bản phát hành sắp thêm vào (git chưa quản lý chúng).
+
+    Git từ chối hòa trộn khi một tệp chưa theo dõi sẽ bị ghi đè (vd tệp chép tay vào máy trước khi
+    bản phát hành có nó). Tìm theo danh sách tệp MỚI của FETCH_HEAD chứ không đọc câu lỗi của git
+    (câu lỗi đổi theo ngôn ngữ máy). Tệp được CHUYỂN sang thư mục cất, không xoá.
+    Trả về [(đường dẫn trong repo, nơi cất)] để trả lại nếu hòa trộn hỏng."""
+    added = run(["git", "diff", "--name-only", "-z", "--no-renames", "--diff-filter=A",
+                 "HEAD", "FETCH_HEAD"])
+    if added.returncode != 0:
+        return []
+    root = ROOT.resolve()
+    chan = []
+    for rel in (added.stdout or "").split("\0"):
+        if not rel:
+            continue
+        p = ROOT / rel
+        try:
+            cha = p.parent.resolve()
+            if not (p.is_file() or p.is_symlink()) or (cha != root and root not in cha.parents):
+                continue
+        except OSError:
+            continue
+        chan.append(rel)
+    if not chan:
+        return []
+    import shutil
+    noi_cat = us.STATE_DIR / "cat-khi-cap-nhat" / time.strftime("%Y%m%d-%H%M%S")
+    da_cat = []
+    for rel in chan:
+        dich = noi_cat / rel
+        try:
+            dich.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(ROOT / rel), str(dich))
+            da_cat.append((rel, dich))
+            log(f"Cất tệp chặn bản mới: {rel} -> {dich}")
+        except Exception as e:
+            log(f"Không cất được {rel}: {e}")
+    return da_cat
+
+
+def _tra_lai_tep_da_cat(da_cat):
+    """Hòa trộn không thành thì đưa các tệp đã cất về chỗ cũ (nếu chỗ đó còn trống)."""
+    import shutil
+    for rel, dich in da_cat:
+        goc = ROOT / rel
+        try:
+            if not goc.exists() and not goc.is_symlink():
+                goc.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(dich), str(goc))
+        except Exception as e:
+            log(f"Không trả lại được {rel} (vẫn ở {dich}): {e}")
+
+
 def merge_release():
     """Fetch and merge the release while preserving local commits.
 
@@ -418,6 +472,7 @@ def merge_release():
                      "This install comes from a different source, so its history does not share a root with the release; "
                      "nothing was changed. Move it to the release repository, then update again.")
         return subprocess.CompletedProcess(["git", "merge-base"], 1, "", error), True
+    da_cat = _cat_tep_chan_ban_moi()
     merged = run(["git", "merge", "--no-edit", "FETCH_HEAD"])
     if merged.returncode == 0:
         if _clean_tracked_tree():
@@ -428,9 +483,14 @@ def merge_release():
     in_merge = run(["git", "rev-parse", "--verify", "-q", "MERGE_HEAD"]).returncode == 0
     if in_merge:
         aborted = run(["git", "merge", "--abort"])
-        return merged, (aborted.returncode == 0 and _head_hien_tai() == before
-                        and _clean_tracked_tree())
-    return merged, _head_hien_tai() == before and _clean_tracked_tree()
+        safe = aborted.returncode == 0 and _head_hien_tai() == before and _clean_tracked_tree()
+        if safe:
+            _tra_lai_tep_da_cat(da_cat)
+        return merged, safe
+    safe = _head_hien_tai() == before and _clean_tracked_tree()
+    if safe:
+        _tra_lai_tep_da_cat(da_cat)
+    return merged, safe
 
 
 def chan_doan_pull(pull_out: str) -> str:

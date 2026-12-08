@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.67] - 2026-12-08
+### Sửa lỗi
+- **Bộ TISA V4.16: Cập nhật không còn bị kẹt vì tệp có sẵn trên máy.** Trước đây nếu máy đã có sẵn một tệp mà bản mới cũng thêm vào (ví dụ `docs/assets/author.webp`), nút **Cập nhật ngay** báo lỗi "tệp chưa được theo dõi sẽ bị ghi đè" và máy đứng yên ở bản cũ.
+  - Giờ trình cập nhật tự **cất các tệp đó sang thư mục `server/cat-khi-cap-nhat/<ngày-giờ>/`** (không xoá) rồi cập nhật tiếp, nhật ký `update.log` ghi rõ tệp nào được cất ở đâu.
+  - Nếu lần cập nhật hỏng vì lý do khác, các tệp được trả về đúng chỗ cũ.
+  - Máy đang kẹt ở bản cũ cần cất tệp bằng tay một lần (hoặc nhờ AI trong ô chat), từ V4.16 trở đi máy tự xử lý.
+
 ## [0.631.66] - 2026-12-08
 ### Thêm mới
 - **Bộ TISA V4.15: Hội nhóm Facebook đăng được video kèm ảnh.**
