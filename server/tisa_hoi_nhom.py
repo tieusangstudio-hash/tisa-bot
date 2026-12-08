@@ -40,6 +40,12 @@ _khoa = threading.RLock()
 COT_NHOM = ["link_nhom", "ten_nhom", "thanh_vien", "chu_de", "da_tham_gia", "cho_phep_dang", "can_duyet_bai", "ghi_chu", "cap_nhat"]
 COT_NK = ["gio", "nhom", "link_nhom", "trang_thai", "link_bai", "ghi_chu"]
 DUOI_ANH = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
+DUOI_VIDEO = {".mp4", ".mov", ".m4v", ".webm", ".avi", ".mkv", ".3gp"}
+VIDEO_TOI_DA = 2 * 1024 * 1024 * 1024      # Facebook nhận video lớn hơn, nhưng tải qua trình duyệt lâu và dễ đứt; 2GB là vừa
+
+
+def la_video(ten) -> bool:
+    return Path(str(ten)).suffix.lower() in DUOI_VIDEO
 MIEN_FB = ["facebook.com"]          # chỉ duyệt theo đợt các bước trên những tên miền này
 CAI_DAT_GOC = {"tai_khoan": "", "xoay_tk": [], "toi_da_ngay": 20, "toi_da_luot": 10, "nghi_tu": 3, "nghi_den": 6, "cach_ngay": 2,
                "toi_da_xin_ngay": 10, "toi_da_nhan_ngay": 15, "toi_da_tra_loi_ngay": 30, "nghi_nhan_tu": 2, "nghi_nhan_den": 5}
@@ -351,12 +357,19 @@ def _anh_cua_bai(b: dict, brain="brain") -> list:
             p = Path(D["brain_root"](brain)) / tm
         if p.is_dir():
             for f in sorted(p.iterdir()):
-                if f.is_file() and f.suffix.lower() in DUOI_ANH and f.name not in thay:
+                if f.is_file() and f.suffix.lower() in (DUOI_ANH | DUOI_VIDEO) and f.name not in thay:
                     out.append((f.name, f))
                     thay.add(f.name)
     tt = [str(x) for x in (b.get("thu_tu_anh") or [])]
-    out.sort(key=lambda x: tt.index(x[0]) if x[0] in tt else len(tt))
+    # chưa xếp tay thì video đứng trước ảnh (1 video rồi nhiều ảnh phía sau, như bài Facebook thường thấy)
+    out.sort(key=lambda x: (tt.index(x[0]) if x[0] in tt else len(tt), 0 if x[0] in tt or la_video(x[0]) else 1))
     return out[:15]
+
+
+def _thieu_tep(b: dict, brain="brain") -> list:
+    """Tên ảnh/video anh đã tải lên cho bài nhưng tệp không có trên máy này (ví dụ video trên 90MB không đồng bộ sang máy kia)."""
+    goc = _thu_muc(brain) / "bai" / b["id"]
+    return [t for t in (b.get("anh") or []) if not (goc / t).is_file()]
 
 
 def thu_tu_anh(bid: str, ds: list, brain="brain") -> dict:
@@ -372,7 +385,9 @@ def thu_tu_anh(bid: str, ds: list, brain="brain") -> dict:
 
 
 def _bai_ra(b: dict, brain="brain") -> dict:
-    return dict(b, ds_anh=[t for t, _f in _anh_cua_bai(b, brain)])
+    ds = _anh_cua_bai(b, brain)
+    return dict(b, ds_anh=[t for t, _f in ds], ds_video=[t for t, _f in ds if la_video(t)],
+                co_mb={t: round(f.stat().st_size / 1048576, 1) for t, f in ds if la_video(t)}, thieu_tep=_thieu_tep(b, brain))
 
 
 def luu_bai(yc: dict, brain="brain") -> dict:
@@ -425,26 +440,63 @@ def xoa_bai(bid: str, brain="brain") -> dict:
     return {"ok": True}
 
 
-def them_anh(bid: str, ten: str, du_lieu: bytes, brain="brain") -> dict:
+def them_anh(bid: str, ten: str, du_lieu, brain="brain") -> dict:
+    """Thêm một ảnh hoặc video vào bài. du_lieu là bytes hoặc tệp đang mở (video lớn được chép thẳng ra ổ, không đọc hết vào bộ nhớ)."""
     duoi = Path(ten).suffix.lower()
-    if duoi not in DUOI_ANH:
-        raise ValueError("Chỉ nhận ảnh jpg, png, webp, heic, gif.")
-    if len(du_lieu) > 25 * 1024 * 1024:
+    vd = duoi in DUOI_VIDEO
+    if duoi not in DUOI_ANH and not vd:
+        raise ValueError("Chỉ nhận ảnh (jpg, png, webp, heic, gif) hoặc video (mp4, mov, m4v, webm).")
+    if isinstance(du_lieu, (bytes, bytearray)):
+        co = len(du_lieu)
+    else:
+        du_lieu.seek(0, 2)
+        co = du_lieu.tell()
+        du_lieu.seek(0)
+    if not co:
+        raise ValueError("Tệp rỗng.")
+    if not vd and co > 25 * 1024 * 1024:
         raise ValueError("Ảnh quá 25MB.")
+    if vd and co > VIDEO_TOI_DA:
+        raise ValueError("Video quá 2GB. Anh nén nhỏ lại (xuất 1080p) rồi tải lên.")
     with _khoa:
         d = _doc_json(brain)
         b = next((x for x in d["bai"] if x["id"] == bid), None)
         if b is None:
             raise ValueError("Không còn bài này.")
         if len(b.get("anh") or []) >= 15:
-            raise ValueError("Mỗi bài tối đa 15 ảnh.")
+            raise ValueError("Mỗi bài tối đa 15 ảnh và video.")
+        if vd and sum(1 for x in b.get("anh") or [] if la_video(x)) >= 3:
+            raise ValueError("Mỗi bài tối đa 3 video.")
         goc = _thu_muc(brain) / "bai" / bid
         goc.mkdir(parents=True, exist_ok=True)
         ten_moi = "%02d-%s%s" % (len(b.get("anh") or []) + 1, uuid.uuid4().hex[:6], duoi)
-        (goc / ten_moi).write_bytes(du_lieu)
+    tam = goc / (ten_moi + ".dang-tai")
+    try:
+        if isinstance(du_lieu, (bytes, bytearray)):
+            tam.write_bytes(du_lieu)
+        else:
+            import shutil
+            with open(tam, "wb") as g:
+                shutil.copyfileobj(du_lieu, g, 4 * 1024 * 1024)
+        tam.replace(goc / ten_moi)
+    finally:
+        if tam.exists():
+            tam.unlink()
+    with _khoa:
+        d = _doc_json(brain)
+        b = next((x for x in d["bai"] if x["id"] == bid), None)
+        if b is None:
+            (goc / ten_moi).unlink(missing_ok=True)
+            raise ValueError("Không còn bài này.")
+        cu = [t for t, _f in _anh_cua_bai(b, brain)]
         b.setdefault("anh", []).append(ten_moi)
+        if vd:      # video mới đứng sau các video đã có, trước mọi ảnh
+            k = sum(1 for t in cu if la_video(t))
+            b["thu_tu_anh"] = cu[:k] + [ten_moi] + cu[k:]
+        elif b.get("thu_tu_anh"):
+            b["thu_tu_anh"] = cu + [ten_moi]
         _ghi_json(d, brain)
-    return {"ok": True, "ten": ten_moi}
+    return {"ok": True, "ten": ten_moi, "video": vd}
 
 
 def bo_anh(bid: str, ten: str, brain="brain") -> dict:
@@ -918,10 +970,12 @@ _TIM_NUT_ANH = r"""(() => { const d = %s; if (!d) return null; return [...d.quer
 _TIM_NUT_DANG = r"""(() => { const d = %s; if (!d) return null; return [...d.querySelectorAll('[role=button],[aria-label]')].find(e =>
   /^(dang|post)$/.test(bo(e.getAttribute('aria-label') || e.innerText).trim()) && e.getAttribute('aria-disabled') !== 'true'); })()""" % _HOP
 _DEM_ANH = r"""(() => { const d = %s; if (!d) return {anh: 0, tai: 0};
-  const thay = d.querySelectorAll('img[src^="blob:"], img[src*="scontent"], [style*="blob:"]').length;
+  const vd = d.querySelectorAll('video').length;
+  const thay = d.querySelectorAll('img[src^="blob:"], img[src*="scontent"], [style*="blob:"]').length + vd;
+  let pt = ''; for (const e of d.querySelectorAll('div,span')) { if (e.children.length) continue; const m = (e.innerText || '').trim().match(/^(\d{1,3})\s?%%$/); if (m && +m[1] < 100) { pt = m[1] + '%%'; break; } }
   let them = 0;  /* nhiều ảnh thì Facebook chỉ hiện vài ô, ô cuối ghi "+10": cộng phần ẩn đó */
   for (const e of d.querySelectorAll('div,span')) { if (e.children.length) continue; const m = (e.innerText || '').trim().match(/^\+\s?(\d{1,3})$/); if (m) them = Math.max(them, +m[1]); }
-  return {anh: thay + them, thay: thay, them: them, tai: d.querySelectorAll('[role=progressbar]').length}; })()""" % _HOP
+  return {anh: thay + them, thay: thay, them: them, video: vd, pt: pt, tai: d.querySelectorAll('[role=progressbar]').length}; })()""" % _HOP
 
 
 def _js_voi_bo(bieu: str) -> str:
@@ -1038,6 +1092,12 @@ async def _cho(bieu: str, giay: float) -> bool:
     return False
 
 
+def _cho_video(anh: list) -> int:
+    """Số giây tối đa chờ Facebook tải video lên: 3 giây mỗi MB, ít nhất 3 phút, nhiều nhất 30 phút. Không có video thì 0."""
+    mb = sum(f.stat().st_size for f in anh if la_video(f.name) and f.is_file()) / 1048576
+    return 0 if not mb else int(min(1800, max(180, mb * 3)))
+
+
 async def _dang_mot_nhom(link: str, noi_dung: str, anh: list, thu: bool) -> tuple:
     """Đăng một nhóm. Trả (trạng thái, ghi chú, ảnh chụp)."""
     _viec["buoc"] = "Mở nhóm"
@@ -1078,8 +1138,10 @@ async def _dang_mot_nhom(link: str, noi_dung: str, anh: list, thu: bool) -> tupl
     if not khop:
         if True:
             return "loi", "Chữ gõ vào khung soạn không khớp bài (giống %d%%), TISA không bấm Đăng." % int(tl * 100), await _chup("hoi-nhom-chu-sai")
+    so_vd = sum(1 for f in anh if la_video(f.name))
+    ten_tep = ("%d video, %d ảnh" % (so_vd, len(anh) - so_vd)) if so_vd else ("%d ảnh" % len(anh))
     if anh:
-        _viec["buoc"] = "Thêm %d ảnh" % len(anh)
+        _viec["buoc"] = "Thêm " + ten_tep
         if not await _danh_dau(_TIM_FILE):
             if await _danh_dau(_TIM_NUT_ANH):
                 await _lam("click", {"id": 1})
@@ -1090,20 +1152,25 @@ async def _dang_mot_nhom(link: str, noi_dung: str, anh: list, thu: bool) -> tupl
             if not await _danh_dau(_TIM_FILE):
                 return "loi", "Mất ô thêm ảnh ở ảnh %d." % (k + 1), ""
             await _lam("upload", {"id": 1, "path": str(f)})
-            _viec["buoc"] = "Thêm ảnh %d/%d" % (k + 1, len(anh))
-            await asyncio.sleep(random.uniform(1.2, 2.2))
-        _viec["buoc"] = "Chờ ảnh tải xong"
-        t0, ok = time.time(), False
-        while time.time() - t0 < 120:
+            _viec["buoc"] = "Thêm %s %d/%d" % ("video" if la_video(f.name) else "ảnh", k + 1, len(anh))
+            await asyncio.sleep(random.uniform(4.0, 6.0) if la_video(f.name) else random.uniform(1.2, 2.2))
+        han = 120 + _cho_video(anh)
+        t0, ok, yen = time.time(), False, 0
+        while time.time() - t0 < han:
             if _viec["dung"]:
                 raise _Dung("Anh đã bấm Dừng.")
             dem = await _js(_js_voi_bo(_DEM_ANH))
-            if int(dem.get("anh") or 0) >= len(anh) and not int(dem.get("tai") or 0):
+            _viec["buoc"] = ("Chờ Facebook tải video lên" + (" (%s)" % dem["pt"] if dem.get("pt") else "") + ", đã chờ %d giây" % (time.time() - t0)) if so_vd else "Chờ ảnh tải xong"
+            dang_tai = int(dem.get("tai") or 0) or dem.get("pt")
+            # video: Facebook có khi không hiện khung xem trước như ảnh, nên chỉ cần đủ ô ảnh và hết thanh tải, giữ yên 3 lần liền
+            du = int(dem.get("anh") or 0) >= len(anh) - (so_vd if so_vd and int(dem.get("video") or 0) == 0 else 0)
+            yen = yen + 1 if du and not dang_tai else 0
+            if yen >= (3 if so_vd else 1):
                 ok = True
                 break
-            await asyncio.sleep(2)
+            await asyncio.sleep(3 if so_vd else 2)
         if not ok:
-            return "loi", "Ảnh chưa tải xong sau 2 phút (thấy %s/%d ảnh)." % (dem.get("anh"), len(anh)), await _chup("hoi-nhom-anh-chua-xong")
+            return "loi", ("Video/ảnh chưa tải xong sau %d phút (thấy %s/%d tệp)." % (han // 60, dem.get("anh"), len(anh))), await _chup("hoi-nhom-anh-chua-xong")
     await asyncio.sleep(random.uniform(1.5, 3.0))
     if not await _danh_dau(_TIM_NUT_DANG):
         return "loi", "Nút Đăng chưa bấm được (còn mờ).", await _chup("hoi-nhom-nut-dang")
@@ -1114,14 +1181,14 @@ async def _dang_mot_nhom(link: str, noi_dung: str, anh: list, thu: bool) -> tupl
         await asyncio.sleep(1.5)
         if await _danh_dau(r"""[...document.querySelectorAll('[role=dialog] [role=button],[role=dialog] [aria-label]')].find(e => /^(bo|discard|roi khoi trang|leave)$/.test(bo(e.getAttribute('aria-label') || e.innerText).trim()))"""):
             await _lam("click", {"id": 1})
-        return "thu_ok", "Đã soạn đủ chữ và %d ảnh, chưa bấm Đăng (chạy thử)." % len(anh), anh_chup
+        return "thu_ok", "Đã soạn đủ chữ và %s, chưa bấm Đăng (chạy thử)." % ten_tep, anh_chup
     _viec["buoc"] = "Bấm Đăng"
     await _lam("click", {"id": 1})
-    if not await _cho("!(%s)" % _HOP, 40):
+    if not await _cho("!(%s)" % _HOP, 40 + (180 if so_vd else 0)):
         tt = await _js(_JS_TRANG)
         if tt.get("chan"):
             return "bi_chan", "Facebook báo chặn hoặc hạn chế khi bấm Đăng.", await _chup("hoi-nhom-chan")
-        return "loi", "Bấm Đăng nhưng hộp soạn chưa đóng sau 40 giây.", await _chup("hoi-nhom-chua-dong")
+        return "loi", "Bấm Đăng nhưng hộp soạn chưa đóng sau %d giây." % (40 + (180 if so_vd else 0)), await _chup("hoi-nhom-chua-dong")
     await asyncio.sleep(3)
     tt = await _js(_JS_TRANG)
     anh_chup = await _chup("hoi-nhom-%s" % time.strftime("%H%M%S"))
@@ -1196,6 +1263,11 @@ async def _chay_dot(did: str, brain="brain") -> None:
         if not dot or not b:
             return
         anh = [f for _t, f in _anh_cua_bai(b, brain)]
+        thieu = _thieu_tep(b, brain)
+        if thieu:
+            _viec["kq_lay_nhom"] = ("Chưa chạy: bài \"%s\" có %d ảnh/video chưa có trên máy này (%s). Video trên 90MB không đồng bộ giữa hai máy: "
+                                    "anh chạy đợt này trên máy đã tải video lên, hoặc tải lại video ở máy này." % (b.get("ten", ""), len(thieu), ", ".join(thieu[:3])))
+            return
         ban = [b["noi_dung"]] + [x for x in (b.get("bien_the") or []) if x.strip()]
         rieng = dict(dot.get("ban_rieng") or {})
         if dot.get("ai_rieng"):
@@ -1246,7 +1318,7 @@ async def _chay_dot(did: str, brain="brain") -> None:
             _hang_toi(con.index(link) if link in con else 0, len(con), _viec["nhom"], link)
             noi_dung = rieng.get(link) or ban[k % len(ban)]
             try:
-                tt, ghi, anh_chup = await asyncio.wait_for(_dang_mot_nhom(link, noi_dung, anh, bool(dot.get("thu"))), 600)
+                tt, ghi, anh_chup = await asyncio.wait_for(_dang_mot_nhom(link, noi_dung, anh, bool(dot.get("thu"))), 600 + _cho_video(anh) * 2)
             except asyncio.TimeoutError:
                 tt, ghi, anh_chup = "loi", "Quá 10 phút ở bước \"%s\", TISA bỏ qua nhóm này." % _viec.get("buoc", ""), await _chup("hoi-nhom-qua-gio")
             except _Dung as e:
@@ -2694,7 +2766,7 @@ def gan(app, **deps) -> None:
         f = form.get("tep")
         if f is None or not hasattr(f, "read"):
             return _loi("Thiếu tệp ảnh.")
-        return await _goi(them_anh, str(form.get("id") or ""), f.filename or "anh.jpg", await f.read())
+        return await _goi(them_anh, str(form.get("id") or ""), f.filename or "anh.jpg", f.file)
 
     @app.post("/tisa-hoi-nhom/api/bai/bo-anh")
     async def _bba(request: Request):

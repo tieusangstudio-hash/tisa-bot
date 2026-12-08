@@ -64,6 +64,9 @@ th { font-size: 12.5px; color: var(--mo); font-weight: 700; }
 .cb { padding: 11px 14px; border-radius: 12px; background: var(--nen2); margin: 0 0 12px; } .cb.vang { background: rgba(183, 121, 31, .12); } .cb.do { background: rgba(217, 45, 32, .1); }
 .chay { border: 2px solid var(--nhan); }
 .anh { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .anh div { position: relative; }
+.anh video { width: 152px; height: 86px; object-fit: cover; border-radius: 10px; border: 2px solid var(--fb); display: block; background: #000; }
+.o-anh .vd-nhan { position: absolute; left: 30px; top: 5px; pointer-events: none; background: rgba(0,0,0,.7); color: #fff; border-radius: 6px; font-size: 11px; padding: 1px 6px; z-index: 1; }
+.tai-len { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: var(--nen2); font-size: 13px; } .tai-len .td-thanh { margin: 6px 0 0; }
 .anh img { width: 86px; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid var(--vien); display: block; }
 .anh button { position: absolute; top: 3px; right: 3px; border: 0; border-radius: 999px; width: 22px; height: 22px; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
 .tk-bar { padding: 10px 14px; margin-bottom: 12px; } .tk-bar select { max-width: 360px; }
@@ -264,6 +267,8 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       st.d = d; ve();
     });
   }
+  function demMedia(b) { var v = (b.ds_video || []).length, a = (b.ds_anh || []).length - v; return (v ? v + " video" + (a ? ", " : "") : "") + (a || !v ? a + " ảnh" : ""); }
+  function laVideo(t) { return /\.(mp4|mov|m4v|webm|avi|mkv|3gp)$/i.test(t || ""); }
   function tgVN(g) { g = Math.max(0, Math.round(g || 0)); if (g < 60) return g + " giây"; var p = Math.round(g / 60); if (p < 60) return p + " phút"; return Math.floor(p / 60) + " giờ" + (p % 60 ? " " + (p % 60) + " phút" : ""); }
   function gioVN(ms) { var t = new Date(ms); return ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2); }
   var VIEC_TOT = ["da_dang", "cho_duyet", "thu_ok", "da_vao", "da_xin", "da_gui", "da_tra_loi", "xong", "trong_so"],
@@ -335,7 +340,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
         '<div class="nho mo" style="margin-top:6px">Trong lúc chạy, đừng thao tác trên trình duyệt TISA và đừng giao cộng sự Hải dùng trình duyệt cùng lúc.</div></div>';
     } else {
       var vc = v.viec_cuoi || {};
-      if (vc.loai && vc.xong && vc.xong !== st.anCuoi && Date.now() / 1000 - vc.xong < 6 * 3600) {
+      if (vc.loai && vc.xong && vc.xong !== st.anCuoi && ((vc.hang || []).length || vc.kq) && Date.now() / 1000 - vc.xong < 6 * 3600) {
         var hc = vc.hang || [], dc = demHang(hc), donc = VIEC_DON[vc.loai] || "việc";
         h = '<div class="cb td' + (dc.xau ? " vang" : "") + '"><div class="td-dau"><b class="td-tieu">' + (vc.dung ? "⏹ Đã dừng: " : "✅ Đã xong: ") + esc((TEN_VIEC[vc.loai] || "việc").replace(/^Đang /, "")) + "</b>" +
           '<span class="mo nho">lúc ' + gioVN(vc.xong * 1000) + (vc.bat_dau ? ", chạy " + tgVN(vc.xong - vc.bat_dau) : "") + '</span><span class="td-gian"></span><button class="nut nho" data-viec-an>Đóng báo cáo</button></div>' +
@@ -385,7 +390,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     h += '<div class="the"><h2>Tạo đợt đăng mới</h2>' +
       '<div class="buoc-l" style="border:0;margin-top:4px;padding-top:0"><span class="so-buoc">1</span>Bài và tài khoản</div>' +
       '<div class="hang" style="margin-bottom:6px"><label>Bài: <select data-bai-dot>' + d.bai.map(function (x) { return '<option value="' + x.id + '"' + (x.id === baiId ? " selected" : "") + ">" + esc(x.ten) + "</option>"; }).join("") + "</select></label>" +
-      '<a href="#" class="nho" data-sua-bai-nhanh="' + baiId + '">Sửa bài này</a><span class="mo nho">' + (b.ds_anh || []).length + " ảnh · " + (1 + (b.bien_the || []).length) + " bản chữ</span></div>" +
+      '<a href="#" class="nho" data-sua-bai-nhanh="' + baiId + '">Sửa bài này</a><span class="mo nho">' + demMedia(b) + " · " + (1 + (b.bien_the || []).length) + " bản chữ</span></div>" +
       '<div class="hang"><label>Đăng bằng: ' + chonTk("data-tk-dot", st.tkDot, true) + "</label>" + (xoayDs().length < 2 ? '<a href="#" class="nho" data-tab-cd>Bật xoay tua nhiều tài khoản</a>' : "") + "</div>" +
       (st.tkDot === "xoay" ? '<div class="cb nho" style="margin-top:8px">🔄 <b>Xoay tua:</b> nhóm 1 đăng bằng ' + esc(xoayDs()[0] ? xoayDs()[(st.d.xoay_tro || 0) % xoayDs().length].ten : "") + ", nhóm kế tiếp đổi sang tài khoản sau, cứ thế lần lượt. Tài khoản nào chưa ở trong nhóm thì TISA tự thử tài khoản khác; tài khoản bị Facebook chặn thì nghỉ riêng 24 giờ, các tài khoản còn lại đăng tiếp. Mỗi tài khoản tối đa " + c.toi_da_ngay + " nhóm/ngày.</div>" : "") +
       '<label class="hang" style="margin-top:8px"><input type="checkbox" data-ai-rieng' + (st.aiRieng ? " checked" : "") + '> <b>AI viết mỗi nhóm một bản khác nhau</b> <span class="mo nho">(hợp với tên nhóm, giữ đúng giá và thông tin; chống Facebook coi là bài trùng). Anh xem và sửa từng bản trước khi bấm Duyệt.</span></label>' +
@@ -591,11 +596,11 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     var nhomDm = st.dmBai ? [[st.dmBai, ds]] : dm.concat([""]).map(function (t) { return [t, ds.filter(function (x) { return t ? x.danh_muc === t : !x.danh_muc || dm.indexOf(x.danh_muc) < 0; })]; }).filter(function (g) { return g[1].length; });
     h += '<table class="kb"><tr><th>Ảnh</th><th>Bài</th><th>Danh mục</th><th>Nội dung</th><th>Đã đăng</th><th>Cập nhật</th><th></th></tr>' + nhomDm.map(function (g) {
       return (dm.length && !st.dmBai ? '<tr class="dm-dau"><td colspan="7">📁 ' + esc(g[0] === "_chua" || !g[0] ? "Chưa phân loại" : g[0]) + ' <span class="mo nho">· ' + g[1].length + " bài</span></td></tr>" : "") + g[1].map(function (x) {
-        var a = (x.ds_anh || [])[0], t = tk[x.id] || {};
-        return '<tr' + (st.bai && st.bai.id === x.id ? ' class="kb-dang"' : "") + "><td>" + (a ? '<img class="kb-anh" loading="lazy" src="/tisa-hoi-nhom/api/anh?bai=' + x.id + "&ten=" + encodeURIComponent(a) + '" alt="">' : '<div class="kb-anh kb-trong">📝</div>') + "</td>" +
+        var a = (x.ds_anh || []).filter(function (y) { return !laVideo(y); })[0], t = tk[x.id] || {}, coVd = (x.ds_video || []).length;
+        return '<tr' + (st.bai && st.bai.id === x.id ? ' class="kb-dang"' : "") + "><td>" + (a ? '<img class="kb-anh" loading="lazy" src="/tisa-hoi-nhom/api/anh?bai=' + x.id + "&ten=" + encodeURIComponent(a) + '" alt="">' : '<div class="kb-anh kb-trong">' + (coVd ? "🎬" : "📝") + "</div>") + "</td>" +
           '<td class="kb-ten"><b>' + esc(x.ten) + '</b><div class="mo nho kb-tom">' + esc(String(x.noi_dung || "").replace(/\s+/g, " ").slice(0, 150)) + "</div></td>" +
           "<td>" + (dm.length ? dmChon('data-bai-dm="' + x.id + '"', x.danh_muc || "") : '<span class="mo nho">-</span>') + "</td>" +
-          '<td class="nho">🖼 ' + (x.ds_anh || []).length + " ảnh<br>✍️ " + (1 + (x.bien_the || []).length) + " bản chữ</td>" +
+          '<td class="nho">' + (coVd ? "🎬 " + coVd + " video<br>" : "") + "🖼 " + ((x.ds_anh || []).length - coVd) + " ảnh<br>✍️ " + (1 + (x.bien_the || []).length) + " bản chữ</td>" +
           '<td class="nho">' + (t.nhom ? '<span class="nhan xanh">' + t.nhom + " nhóm</span>" : '<span class="nhan">Chưa đăng</span>') + (t.dot ? '<div class="mo">' + t.dot + " đợt" + (t.loi ? ' · <span style="color:var(--do)">' + t.loi + " lỗi</span>" : "") + "</div>" : "") +
           (t.cuoi ? '<div class="mo">lần cuối ' + esc(String(t.cuoi).slice(8, 10) + "/" + String(t.cuoi).slice(5, 7) + " " + String(t.cuoi).slice(11, 16)) + "</div>" : "") + "</td>" +
           '<td class="nho mo">' + esc(String(x.sua || x.tao || "").slice(8, 10) + "/" + String(x.sua || x.tao || "").slice(5, 7) + " " + String(x.sua || x.tao || "").slice(11, 16)) + "</td>" +
@@ -622,14 +627,19 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       '<div class="hang" style="margin:14px 0 8px"><b>Các bản khác</b><span class="mo nho">mỗi nhóm lần lượt nhận một bản để Facebook không coi là bài trùng</span>' +
       '<button class="nut" data-ai' + (st.dangAi ? " disabled" : "") + ">" + (st.dangAi ? "AI đang viết…" : "✨ AI viết 3 bản") + "</button></div>" +
       (b.bien_the || []).map(function (x, i) { return '<div style="margin-bottom:8px"><div class="hang"><span class="mo nho">Bản ' + (i + 2) + '</span><button class="nut do nho" data-bo-ban="' + i + '">Bỏ bản này</button></div><textarea rows="6" data-ban="' + i + '">' + esc(x) + "</textarea></div>"; }).join("") +
-      '<div class="buoc-l"><span class="so-buoc">▣</span>Ảnh của bài (' + dsAnh.length + '/15) <span class="mo nho" style="font-weight:400">đăng theo đúng thứ tự 1, 2, 3…; ảnh 1 hiện to nhất. Bấm ◀ ▶ để đổi chỗ.</span></div>' +
+      '<div class="buoc-l"><span class="so-buoc">▣</span>Ảnh và video của bài (' + dsAnh.length + '/15) <span class="mo nho" style="font-weight:400">đăng theo đúng thứ tự 1, 2, 3…; video tự đứng đầu, ảnh xếp phía sau. Bấm ◀ ▶ để đổi chỗ.</span></div>' +
+      ((goc.thieu_tep || []).length ? '<div class="cb vang">Có ' + goc.thieu_tep.length + " ảnh/video chưa có trên máy này (video trên 90MB không đồng bộ giữa hai máy). Đợt dùng bài này sẽ không chạy ở máy này: anh chạy ở máy đã tải video lên, hoặc bỏ tệp đó và tải lại ở đây.</div>" : "") +
       '<div class="anh">' + dsAnh.map(function (t, i) {
         var tai = (goc.anh || []).indexOf(t) >= 0;
-        return '<div class="o-anh"><span class="so-anh">' + (i + 1) + '</span><img src="/tisa-hoi-nhom/api/anh?bai=' + b.id + "&ten=" + encodeURIComponent(t) + '" alt="">' + (tai ? '<button class="x" title="Bỏ ảnh" data-bo-anh="' + esc(t) + '">×</button>' : "") +
+        var url = "/tisa-hoi-nhom/api/anh?bai=" + b.id + "&ten=" + encodeURIComponent(t), vd = laVideo(t), mb = (goc.co_mb || {})[t];
+        return '<div class="o-anh"><span class="so-anh">' + (i + 1) + "</span>" + (vd ? '<video src="' + url + '#t=0.5" muted preload="metadata" controls playsinline></video><span class="vd-nhan">🎬 Video' + (mb ? " · " + mb + " MB" : "") + "</span>" : '<img src="' + url + '" alt="">') + (tai ? '<button class="x" title="Bỏ tệp này" data-bo-anh="' + esc(t) + '">×</button>' : "") +
           '<div class="doi-cho"><button data-anh-dich="' + i + '|-1"' + (i === 0 ? " disabled" : "") + ' title="Lên trước">◀</button><button data-anh-dich="' + i + '|1"' + (i === dsAnh.length - 1 ? " disabled" : "") + ' title="Ra sau">▶</button></div></div>';
       }).join("") + "</div>" +
-      '<div class="hang"><label class="nut cam">+ Thêm ảnh<input type="file" accept="image/*" multiple data-tai-anh hidden></label><span class="mo nho">Chọn nhiều ảnh một lần được; ảnh thêm vào nằm cuối, theo thứ tự anh chọn.</span></div>' +
-      '<label class="mo nho" style="display:block;margin-top:10px">Hoặc lấy ảnh trong một thư mục trên máy (tuỳ chọn, đường dẫn đầy đủ hoặc tính từ bộ não)</label><input type="text" data-b="thu_muc_anh" value="' + esc(b.thu_muc_anh || "") + '" style="width:100%" placeholder="/Users/.../anh/bo-dep-moi">' +
+      '<div id="tai-len"></div>' +
+      '<div class="hang"><label class="nut cam">🎬 Thêm video<input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/*" data-tai-anh hidden></label>' +
+      '<label class="nut cam">🖼 Thêm ảnh<input type="file" accept="image/*" multiple data-tai-anh hidden></label>' +
+      '<span class="mo nho">Thường dùng: 1 video rồi nhiều ảnh phía sau. Video mp4 hoặc mov, tối đa 3 video và 2GB mỗi video (nên xuất 1080p cho nhẹ). Ảnh chọn nhiều cái một lần được, nằm sau video theo thứ tự anh chọn.</span></div>' +
+      '<label class="mo nho" style="display:block;margin-top:10px">Hoặc lấy ảnh, video trong một thư mục trên máy (tuỳ chọn, đường dẫn đầy đủ hoặc tính từ bộ não)</label><input type="text" data-b="thu_muc_anh" value="' + esc(b.thu_muc_anh || "") + '" style="width:100%" placeholder="/Users/.../anh/bo-dep-moi">' +
       '<div class="hang" style="margin-top:12px"><button class="nut chinh" data-luu-bai>Lưu bài</button><button class="nut" data-dong-bai>Đóng</button></div></div>';
   }
   function docBai() {
@@ -738,7 +748,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     var c = d.cai_dat, buoc = function (n, t) { return '<div class="buoc-l"><span class="so-buoc">' + n + "</span>" + t + "</div>"; };
     var baiHtml = d.bai.length ? '<div class="chon-nhom" style="max-height:200px">' + d.bai.map(function (b) {
         return '<label><input type="checkbox" data-l-bai="' + b.id + '"' + ((L.bai_ids || []).indexOf(b.id) >= 0 ? " checked" : "") + "> " + (b.danh_muc ? '<span class="nhan lam">📁 ' + esc(b.danh_muc) + "</span> " : "") + "<b>" + esc(b.ten) + '</b> <span class="mo nho">' +
-          esc(String(b.noi_dung || "").replace(/\s+/g, " ").slice(0, 90)) + ((b.ds_anh || []).length ? " · " + b.ds_anh.length + " ảnh" : "") + '</span> <a href="#" class="nho" data-lich-sua-bai="' + b.id + '">Sửa bài</a></label>';
+          esc(String(b.noi_dung || "").replace(/\s+/g, " ").slice(0, 90)) + ((b.ds_anh || []).length ? " · " + demMedia(b) : "") + '</span> <a href="#" class="nho" data-lich-sua-bai="' + b.id + '">Sửa bài</a></label>';
       }).join("") + '</div><div class="mo nho" style="margin-top:4px">Chọn nhiều bài thì mỗi lần chạy lấy bài kế tiếp. <a href="#" data-lich-viet-mo>+ Viết thêm bài</a></div>'
       : '<div class="cb" style="margin:0">Thư viện bài còn trống. Anh viết nội dung bài ngay đây, bấm Lưu bài là bài được chọn cho lịch. Ảnh thêm sau ở thẻ Kho bài.</div>';
     var vietHtml = (!d.bai.length || st.lichViet) ? '<textarea data-l-viet rows="6" style="width:100%;margin-top:8px" placeholder="Nội dung bài đăng (dòng đầu làm tên bài)">' + esc(st.lichVietNd || "") + "</textarea>" +
@@ -1385,7 +1395,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       if (!dot) return;
       var bai = st.d.bai.filter(function (x) { return x.id === dot.bai_id; })[0] || {};
       var soRieng = Object.keys(dot.ban_rieng || {}).length;
-      var dongDot = [["Bài", bai.ten || dot.ten_bai], ["Ảnh", (bai.ds_anh || []).length + " ảnh, đăng theo thứ tự đã xếp"], ["Số nhóm", dot.nhom.length + " nhóm"],
+      var dongDot = [["Bài", bai.ten || dot.ten_bai], ["Ảnh, video", demMedia(bai) + ", đăng theo thứ tự đã xếp" + ((bai.ds_video || []).length ? ". Có video nên mỗi nhóm lâu hơn (chờ Facebook tải video xong mới bấm Đăng)" : "")], ["Số nhóm", dot.nhom.length + " nhóm"],
         ["Tài khoản", tenTk(dot.tk) || tenTk(st.tkMac)], ["Bản chữ", dot.ai_rieng ? "mỗi nhóm một bản (" + soRieng + " bản đã viết)" : (1 + (bai.bien_the || []).length) + " bản xoay vòng"],
         ["Nhịp", "nghỉ " + st.d.cai_dat.nghi_tu + " đến " + st.d.cai_dat.nghi_den + " phút giữa hai nhóm"]];
       var luuY = dot.ai_rieng && soRieng < dot.nhom.length ? (st.dangAiBan === dot.id ? "AI đang viết bản riêng. " : "") + "Nhóm chưa có bản riêng sẽ được AI viết lúc chạy, anh sẽ không xem trước được bản đó." : "";
@@ -1398,7 +1408,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       if (!g) return;
       var bai2 = st.d.bai.filter(function (x) { return x.id === g.bai_id; })[0] || {};
       if (!xacNhan(t, "TISA sẽ TỰ BẤM ĐĂNG ở từng nhóm dưới đây, dùng đúng chữ và ảnh vừa chạy thử. Đăng xong mỗi nhóm có nút Xem bài để anh bấm vào kiểm tra.",
-        { tieu_de: "Đăng bài thật", nut: "Đăng thật", cam: true, dong: [["Bài", bai2.ten || g.ten_bai], ["Ảnh", (bai2.ds_anh || []).length + " ảnh"], ["Số nhóm", g.nhom.length + " nhóm"],
+        { tieu_de: "Đăng bài thật", nut: "Đăng thật", cam: true, dong: [["Bài", bai2.ten || g.ten_bai], ["Ảnh, video", demMedia(bai2)], ["Số nhóm", g.nhom.length + " nhóm"],
           ["Tài khoản", tenTk(g.tk) || tenTk(st.tkMac)], ["Nhịp", "nghỉ " + st.d.cai_dat.nghi_tu + " đến " + st.d.cai_dat.nghi_den + " phút giữa hai nhóm"]] })) return;
       api("dot/dang-that", { id: ds.dangThat }).then(function (r) { if (!r.ok) return toast(r.error, true); toast("Bắt đầu đăng thật " + r.so + " nhóm."); nap(); }); return;
     }
@@ -1558,15 +1568,34 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     if (ds.chonSo !== undefined) { st.chonSo[ds.chonSo] = t.checked; ve(); return; }
     if (ds.chonSoHet !== undefined) { st.d.nhom.forEach(function (x) { if (dmKhop(x, st.dmNhom)) { if (t.checked) st.chonSo[x.link_nhom] = true; else delete st.chonSo[x.link_nhom]; } }); ve(); return; }
     if (ds.taiAnh !== undefined) {
-      var files = Array.prototype.slice.call(t.files || []); docBai();
-      var chuoi = st.bai.id ? Promise.resolve() : api("bai/luu", st.bai).then(function (r) { if (!r.ok) { toast(r.error === "Nội dung bài quá ngắn." ? "Viết nội dung bài trước rồi mới thêm ảnh." : r.error, true); throw new Error("x"); } st.bai = r.bai; });
-      files.forEach(function (f) {
-        chuoi = chuoi.then(function () {
+      var files = Array.prototype.slice.call(t.files || []); docBai(); t.value = "";
+      var lon = files.filter(function (f) { return laVideo(f.name) && f.size > 2 * 1024 * 1024 * 1024; });
+      if (lon.length) { toast("Video " + lon[0].name + " lớn hơn 2GB. Anh nén nhỏ lại (xuất 1080p) rồi tải lên.", true); return; }
+      var tong = files.reduce(function (s2, f) { return s2 + f.size; }, 0), daXong = 0, soLoi = 0;
+      var hien = function (f, i, pt) {
+        var e = document.getElementById("tai-len"); if (!e) return;
+        var tat = (daXong + pt * f.size) / Math.max(1, tong) * 100;
+        e.innerHTML = '<div class="tai-len">⏫ Đang tải ' + (files.length > 1 ? "tệp " + (i + 1) + "/" + files.length + ": " : "") + "<b>" + esc(f.name) + "</b> (" + (f.size / 1048576).toFixed(1) + " MB) · " + Math.round(pt * 100) + "%" +
+          (laVideo(f.name) && f.size > 90 * 1048576 ? '<div class="mo nho">Video trên 90MB chỉ nằm ở máy này, máy kia (nhiều máy) không tự có.</div>' : "") +
+          '<div class="td-thanh"><i style="width:' + tat.toFixed(1) + '%"></i></div><div class="mo nho">Đừng đóng trang cho tới khi tải xong.</div></div>';
+      };
+      var guiTep = function (f, i) {
+        return new Promise(function (ok) {
           var fd = new FormData(); fd.append("id", st.bai.id); fd.append("tep", f);
-          return fetch("/tisa-hoi-nhom/api/bai/anh", { method: "POST", credentials: "same-origin", body: fd }).then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) toast(r.error, true); });
+          var x = new XMLHttpRequest(); x.open("POST", "/tisa-hoi-nhom/api/bai/anh"); x.withCredentials = true;
+          x.upload.onprogress = function (ev) { if (ev.lengthComputable) hien(f, i, ev.loaded / ev.total); };
+          x.onload = function () { var r = {}; try { r = JSON.parse(x.responseText); } catch (e2) { r = { ok: false, error: "Máy chủ trả lỗi " + x.status }; } if (!r.ok) { soLoi++; toast(f.name + ": " + r.error, true); } daXong += f.size; ok(); };
+          x.onerror = function () { soLoi++; toast(f.name + ": mất kết nối khi tải lên.", true); daXong += f.size; ok(); };
+          hien(f, i, 0); x.send(fd);
         });
-      });
-      chuoi.then(nap).then(function () { var g2 = st.d.bai.filter(function (x) { return x.id === st.bai.id; })[0] || {}; st.bai.anh = g2.anh; ve(); toast("Đã thêm " + files.length + " ảnh."); }).catch(function () {});
+      };
+      var chuoi = st.bai.id ? Promise.resolve() : api("bai/luu", st.bai).then(function (r) { if (!r.ok) { toast(r.error === "Nội dung bài quá ngắn." ? "Viết nội dung bài trước rồi mới thêm ảnh, video." : r.error, true); throw new Error("x"); } st.bai = r.bai; });
+      files.forEach(function (f, i) { chuoi = chuoi.then(function () { return guiTep(f, i); }); });
+      chuoi.then(nap).then(function () {
+        var g2 = st.d.bai.filter(function (x) { return x.id === st.bai.id; })[0] || {}; st.bai.anh = g2.anh; ve();
+        var v = files.filter(function (f) { return laVideo(f.name); }).length, n = files.length - soLoi;
+        if (n > 0) toast("Đã thêm " + (v ? v + " video" + (files.length - v ? ", " : "") : "") + (files.length - v ? files.length - v + " ảnh" : "") + (soLoi ? " (" + soLoi + " tệp lỗi)" : "") + ".");
+      }).catch(function () {});
     }
   });
   document.addEventListener("input", function (e) {

@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.66] - 2026-12-08
+### Thêm mới
+- **Bộ TISA V4.15: Hội nhóm Facebook đăng được video kèm ảnh.**
+  - **Kho bài:** khi sửa bài có thêm nút **🎬 Thêm video** bên cạnh **🖼 Thêm ảnh**. Video tự đứng đầu, ảnh xếp phía sau (kiểu 1 video và nhiều ảnh), bấm ◀ ▶ để đổi thứ tự. Video xem trước được ngay trong khung.
+  - **Tải lên có thanh phần trăm** cho từng tệp, video lớn không làm treo máy. Mỗi bài tối đa 3 video (mỗi video tối đa 2GB, nên xuất 1080p cho nhẹ), cả ảnh lẫn video tối đa 15 tệp.
+  - **Lúc đăng:** gắn video trước rồi tới ảnh, chờ Facebook tải video xong mới bấm Đăng; khung tiến độ hiện phần trăm Facebook đang tải. Chạy thử gắn đủ video và ảnh nhưng không bấm Đăng.
+  - **Hai máy:** video trên 90MB không đồng bộ sang máy kia; khi đó bài báo rõ "chưa có trên máy này" và đợt không chạy ở máy đó, không đăng thiếu video.
+
 ## [0.631.65] - 2026-12-08
 ### Thêm mới
 - **Bộ TISA V4.14: menu mới Hội nhóm Facebook (biểu tượng hồng tím trong nhóm ghim bên trái).** Đăng bài lên các hội nhóm anh chị đã tham gia bằng trình duyệt TISA, nhịp như người thật, có duyệt trước khi đăng.
