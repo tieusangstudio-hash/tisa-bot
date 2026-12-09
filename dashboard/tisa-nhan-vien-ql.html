@@ -103,6 +103,13 @@ input:focus { border-color: var(--nhan); }
 .mau button { text-align: left; padding: 10px 12px; border: 1px solid var(--vien); border-radius: 12px; background: var(--the); cursor: pointer; }
 .mau button b { display: block; font-size: 13.5px; }
 .mau button span { display: block; color: var(--mo); font-size: 12px; line-height: 1.4; margin-top: 2px; }
+.mau.kieu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mau.kieu button { padding: 14px 16px; }
+.mau.kieu button b { font-size: 15px; }
+#khuHd .hd-dong { border: 1px solid var(--vien); border-radius: 12px; background: var(--the); margin-bottom: 8px; }
+#khuHd .pq-phu { margin: 0 0 10px 44px; background: var(--the); }
+.bn-goi-y.canh { color: #c2410c; background: color-mix(in srgb, #f97316 9%, transparent); border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; }
+:root.toi .bn-goi-y.canh { color: #fdba74; }
 .mau button.dang { border-color: var(--nhan); background: color-mix(in srgb, var(--nhan) 10%, var(--the)); }
 .mq { display: flex; flex-direction: column; }
 .mq-dong { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 2px; border-top: 1px solid var(--vien); }
@@ -211,7 +218,7 @@ input:focus { border-color: var(--nhan); }
 <body>
 <div class="wrap">
   <div class="dau">
-    <div><h1>Tài khoản nhân viên</h1><p class="sub">Bàn giao từng phần TISA BOT cho nhân sự: mỗi menu chọn Ẩn, Xem, Dùng hay Cài đặt. Tài khoản, mật khẩu, khoá API, cập nhật và cho AI chạy lệnh trên máy luôn chỉ admin làm được.</p></div>
+    <div><h1>Tài khoản nhân viên</h1><p class="sub">Hai kiểu tài khoản: <b>Hỏi đáp</b> chỉ hỏi bộ não ở trang riêng; <b>Nâng cao</b> vào thẳng TISA BOT dùng như admin các mục anh bật. Tài khoản, mật khẩu, khoá API, cập nhật và xoá bộ não luôn chỉ admin làm được.</p></div>
     <button class="nut" id="them">+ Thêm nhân viên</button>
   </div>
   <div class="link"><span>Nhân viên đăng nhập tại</span><code id="duongDan"></code><button class="nut phu" id="chepLink">Chép đường dẫn</button><button class="nut" id="lamLinkCd" hidden>Tạo link cố định theo tên miền</button><p class="ghi" id="ghiLink" hidden></p></div>
@@ -236,25 +243,46 @@ input:focus { border-color: var(--nhan); }
       </div>
     </section>
     <section class="khu">
-      <div class="khu-t">Mẫu quyền nhanh</div>
-      <div class="mau" id="fMau">
-        <button type="button" data-mau="hoi"><b>Nhân viên hỏi đáp</b><span>Chỉ Hỏi nhanh với bộ não. Các mục khác ẩn.</span></button>
-        <button type="button" data-mau="van_hanh"><b>Nhân viên vận hành</b><span>Hỏi nhanh, trả lời khách, làm việc được giao, xem dự án, đọc tài liệu. Lưu cần duyệt.</span></button>
-        <button type="button" data-mau="quan_ly"><b>Quản lý điều hành</b><span>Hỏi chuyên gia, giao dự án, cài đặt Chatbot, Việc, Bộ não. Vẫn không có quyền admin.</span></button>
+      <div class="khu-t">Kiểu tài khoản</div>
+      <div class="mau kieu" id="fKieu">
+        <button type="button" data-kieu="hoi_dap"><b>💬 Hỏi đáp</b><span>Chỉ hỏi đáp với bộ não ở trang riêng của nhân viên. AI chỉ đọc bộ não để trả lời, không làm gì trên máy.</span></button>
+        <button type="button" data-kieu="nang_cao"><b>⚡ Nâng cao</b><span>Vào thẳng TISA BOT, dùng y như admin các mục anh bật bên dưới: khung chat chính, chuyển công ty, giao việc từng cộng sự, trình duyệt AI.</span></button>
       </div>
-      <p class="bn-goi-y">Bấm mẫu rồi chỉnh từng dòng bên dưới nếu cần.</p>
     </section>
-    <section class="khu khu-pq">
-      <div class="khu-t">Quyền theo từng mục trên cột menu <span class="goi-y pq-ghi">đúng thứ tự cột menu bên trái của TISA BOT</span></div>
+    <section class="khu" id="khuHd">
+      <div class="khu-t">Cài đặt hỏi đáp</div>
+      <div class="pq-dong hd-dong" style="--g1:#ff6b35;--g2:#ffb347"><span class="pq-ic" data-ic="tisa-hoi-nhanh"></span><span class="pq-ten"><b>Hỏi nhanh</b><span class="pq-mo">Hỏi bộ não, hỏi gì cũng được</span></span><div class="muc4" id="fHn"><button type="button" data-v="0">Tắt</button><button type="button" data-v="1">Bật</button></div></div>
+      <div class="pq-dong hd-dong" style="--g1:#0ea5e9;--g2:#38bdf8"><span class="pq-ic" data-ic="tisa-chuyen-gia"></span><span class="pq-ten"><b>Hỏi chuyên gia</b><span class="pq-mo">Hỏi đúng chuyên môn của các cộng sự được chọn</span></span><div class="muc4" id="fCgBat"><button type="button" data-v="0">Tắt</button><button type="button" data-v="1">Bật</button></div></div>
+      <div class="pq-phu" id="phuCg">
+        <div class="pq-phu-t">Chuyên gia được hỏi <span class="dem" id="demCg"></span><span class="khu-nut"><button type="button" class="lk" data-tat="fCg">Chọn tất cả</button><button type="button" class="lk" data-bo="fCg">Bỏ chọn</button></span></div>
+        <div class="vien-ds" id="fCg"></div>
+      </div>
+      <div class="pq-phu" id="phuHoi">
+        <div class="luoi2">
+          <label class="o">Câu hỏi mỗi ngày (0 là không giới hạn)<input type="number" id="fGioi" min="0" max="10000"></label>
+          <label class="o">Mô hình AI (nhân viên không đổi được)<select id="fMoHinh" title="Mô hình nhỏ tiết kiệm token."></select></label>
+        </div>
+      </div>
+      <div class="pq-phu" id="phuBn">
+        <div class="bn-hang"><span>Bộ não được đọc</span><div class="muc4" id="fBnDoc"><button type="button" data-v="all">Toàn bộ</button><button type="button" data-v="chon">Chỉ thư mục chọn</button></div></div>
+        <div class="vien-ds" id="fThuMuc" hidden></div>
+        <div class="bn-hang" style="margin-top:12px"><span>Lưu vào bộ não</span><div class="muc4" id="fLuu"><button type="button" data-v="khong">Không cho</button><button type="button" data-v="duyet">Cần admin duyệt</button><button type="button" data-v="co">Được lưu</button></div></div>
+        <p class="bn-goi-y" id="fLuuGoiY"></p>
+      </div>
+      <p class="bn-goi-y">Nhân viên đăng nhập là vào trang Hỏi đáp riêng, không thấy giao diện TISA BOT. Lịch sử hỏi lưu lại, xem ở nút Xem câu hỏi của từng người.</p>
+    </section>
+    <section class="khu khu-pq" id="khuNc">
+      <div class="khu-t">Mục được dùng trên cột menu <span class="goi-y pq-ghi">đúng thứ tự cột menu bên trái của TISA BOT</span><span class="khu-nut"><button type="button" class="lk" id="ncBatHet">Bật tất cả</button><button type="button" class="lk" id="ncTatHet">Tắt tất cả</button></span></div>
+      <p class="bn-goi-y canh">Nâng cao là dùng như admin: AI ở khung chat chính chạy được lệnh trên máy, đọc và sửa tệp, mở trình duyệt bằng các tài khoản đã đăng nhập, giao việc cho cộng sự. Chỉ cấp cho người anh tin. Nhân viên vẫn không vào được tài khoản, mật khẩu, khoá API, cập nhật, xoá bộ não và trang này.</p>
       <div class="pq">
         <div class="pq-bang" id="fMenu"></div>
         <aside class="pq-xem">
           <div class="pq-xem-t">Nhân viên sẽ thấy <span class="dem" id="demXem"></span></div>
           <div class="xem-rail" id="xemRail"></div>
-          <p class="bn-goi-y">Bấm một mục trong hình để tới dòng cài của mục đó.</p>
+          <p class="bn-goi-y">Bấm một mục trong hình để tới dòng của mục đó.</p>
         </aside>
       </div>
-      <p class="bn-goi-y">Ẩn: không thấy mục đó. Xem: chỉ đọc. Dùng: làm việc hằng ngày. Cài đặt: đổi cấu hình phần đó. Máy chủ chặn đúng theo mức này, không chỉ ẩn nút. Mục có ổ khoá 🔒 chỉ admin dùng.</p>
+      <p class="bn-goi-y">Bật: nhân viên thấy và dùng mục đó y như admin. Tắt: không thấy, máy chủ cũng chặn. Coach 1:1 mặc định tắt. Mục có ổ khoá 🔒 chỉ admin dùng.</p>
     </section>
     <section class="khu">
       <div class="khu-t">Thời gian dùng</div>
@@ -264,34 +292,6 @@ input:focus { border-color: var(--nhan); }
         <div class="o"><span>Tạm khoá</span><span class="cong-tac"><label class="ct"><input type="checkbox" id="fKhoa"><i></i>Khoá</label></span></div>
       </div>
     </section>
-    <div hidden id="khoPhu">
-      <div class="pq-phu" id="phuCg">
-        <div class="pq-phu-t">Chuyên gia được hỏi <span class="dem" id="demCg"></span><span class="khu-nut"><button type="button" class="lk" data-tat="fCg">Chọn tất cả</button><button type="button" class="lk" data-bo="fCg">Bỏ chọn</button></span></div>
-        <div class="vien-ds" id="fCg"></div>
-      </div>
-      <div class="pq-phu" id="phuHoi">
-        <div class="pq-phu-t">Dùng chung cho Hỏi nhanh và Hỏi chuyên gia</div>
-        <div class="luoi2">
-          <label class="o">Câu hỏi mỗi ngày (0 là không giới hạn)<input type="number" id="fGioi" min="0" max="10000"></label>
-          <label class="o">Mô hình AI (nhân viên không đổi được)<select id="fMoHinh" title="Mô hình nhỏ tiết kiệm token."></select></label>
-        </div>
-        <p class="bn-goi-y">AI của nhân viên chỉ đọc bộ não để trả lời, không chạy lệnh trên máy. Lịch sử hỏi lưu lại, xem ở nút Lịch sử của từng người.</p>
-      </div>
-      <div class="pq-phu" id="phuDuAn">
-        <p class="bn-goi-y canh">Cộng sự Đội Quân làm thật trên máy theo dự án nhân viên giao (như anh tự giao). Nhật ký ghi lại ai giao việc gì. Mở thư mục, nối thư mục, tạo phòng ban, tạo kỹ năng vẫn chỉ admin.</p>
-      </div>
-      <div class="pq-phu" id="phuCb">
-        <div class="pq-phu-t">Chatbot được giao <span class="dem" id="demCb"></span></div>
-        <div class="vien-ds" id="fCb"></div>
-        <p class="bn-goi-y">Nhân viên chỉ thấy các Chatbot này và hội thoại của chúng. Bot được phép chạy lệnh trên máy thì nhân viên không nhờ trả lời, không bấm thử được.</p>
-      </div>
-      <div class="pq-phu" id="phuBn">
-        <div class="bn-hang"><span>Được đọc</span><div class="muc4" id="fBnDoc"><button type="button" data-v="all">Toàn bộ</button><button type="button" data-v="chon">Chỉ thư mục chọn</button></div></div>
-        <div class="vien-ds" id="fThuMuc" hidden></div>
-        <div class="bn-hang" style="margin-top:12px"><span>Lưu vào bộ não</span><div class="muc4" id="fLuu"><button type="button" data-v="khong">Không cho</button><button type="button" data-v="duyet">Cần admin duyệt</button><button type="button" data-v="co">Được lưu</button></div></div>
-        <p class="bn-goi-y" id="fLuuGoiY"></p>
-      </div>
-    </div>
   </div>
   <footer class="h2-chan">
     <button type="button" class="nut nguy nhe" id="xoa">Xoá tài khoản</button>
@@ -501,7 +501,9 @@ input:focus { border-color: var(--nhan); }
     $("bang").innerHTML = '<table><thead><tr><th>Nhân viên</th><th>Được dùng</th><th>Mô hình</th><th>Hôm nay</th><th></th></tr></thead><tbody>' +
       DATA.ds.map(function (n) {
         var q = n.quyen || {}, ten4 = DATA.ten_muc || [];
-        var quyen = (DATA.menu || []).filter(function (m) { return q[m.id] > 0; }).map(function (m) { return '<span class="tag"><b>' + esc(m.ten) + '</b>: ' + esc(ten4[q[m.id]]) + '</span>'; }).join("") +
+        var tong = 0; (DATA.thanh_ben || []).forEach(function (g) { g.muc.forEach(function (x) { if (!x.nc_khoa && (n.nc_tat || []).indexOf(x.trang) < 0) tong++; }); });
+        var quyen = (n.kieu === "nang_cao" ? '<span class="tag"><b>⚡ Nâng cao</b>: ' + tong + ' mục như admin</span>' + ((n.nc_tat || []).indexOf("dq-coach") < 0 ? '<span class="tag">Coach 1:1</span>' : "")
+                     : '<span class="tag"><b>💬 Hỏi đáp</b></span>' + (n.hoi_nhanh ? '<span class="tag">Hỏi nhanh</span>' : "")) +
           (n.luu_bo_nao === "co" ? '<span class="tag">Lưu bộ não</span>' : n.luu_bo_nao === "duyet" ? '<span class="tag">Lưu cần duyệt</span>' : "") +
           (n.gio ? '<span class="tag">Giờ ' + esc(n.gio) + '</span>' : "") + (n.het_han ? '<span class="tag">Hạn ' + esc(n.het_han) + '</span>' : "") +
           ((n.chuyen_gia || []).length ? '<span class="tag">Chuyên gia: ' + esc(n.chuyen_gia.map(tenCg).join(", ")) + '</span>' : "") +
@@ -509,8 +511,9 @@ input:focus { border-color: var(--nhan); }
         var pct = n.gioi_han ? Math.min(100, Math.round(100 * n.da_dung / n.gioi_han)) : 0;
         return '<tr><td><b>' + esc(n.ten) + '</b><br><span class="sub">' + esc(n.user) + '</span>' + (n.khoa ? '<br><span class="khoa">Đang khoá</span>' : "") + '</td>' +
           '<td>' + (quyen || '<span class="sub">Chưa cấp quyền</span>') + '</td>' +
+          (n.kieu === "nang_cao" ? '<td><span class="sub">Như admin</span></td><td><span class="sub">Xem ở Nhật ký</span></td>' :
           '<td>' + (n.mo_hinh ? esc(tenMoHinh(n.mo_hinh)) : '<span class="sub">Theo cộng sự</span>') + '</td>' +
-          '<td>' + n.da_dung + (n.gioi_han ? " / " + n.gioi_han : "") + ' câu' + (n.gioi_han ? '<div class="thanh"><i style="width:' + pct + '%"></i></div>' : "") + '</td>' +
+          '<td>' + n.da_dung + (n.gioi_han ? " / " + n.gioi_han : "") + ' câu' + (n.gioi_han ? '<div class="thanh"><i style="width:' + pct + '%"></i></div>' : "") + '</td>') +
           '<td class="hang" style="justify-content:flex-end"><button class="nut phu" data-ls="' + esc(n.id) + '">Xem câu hỏi</button><button class="nut phu" data-sua="' + esc(n.id) + '">Sửa</button></td></tr>';
       }).join("") + '</tbody></table>';
   }
@@ -526,94 +529,72 @@ input:focus { border-color: var(--nhan); }
     $("fCg").innerHTML = DATA.chuyen_gia.map(function (c) {
       return '<label class="vien" title="' + esc(c.vai) + '"><input type="checkbox" value="' + esc(c.slug) + '"' + (n && (n.chuyen_gia || []).indexOf(c.slug) >= 0 ? " checked" : "") + '>' + esc(c.ten) + '</label>';
     }).join("") || '<span class="trong-nho">Chưa có cộng sự nào.</span>';
-    $("fCb").innerHTML = DATA.chatbot.map(function (c) {
-      return '<label class="vien"><input type="checkbox" value="' + esc(c.id) + '"' + (n && (n.chatbot || []).indexOf(c.id) >= 0 ? " checked" : "") + '>' + esc(c.ten) + '</label>';
-    }).join("") || '<span class="trong-nho">Chưa có Chatbot nào. Tạo Chatbot trong mục Chatbot rồi quay lại cấp quyền.</span>';
-    var q = (n && n.quyen) || {};
-    MAU_DANG = n ? (n.goi_y || "") : "van_hanh";
-    QUYEN = {}; (DATA.menu || []).forEach(function (m) { QUYEN[m.id] = q[m.id] || 0; });
-    QUYEN.hoi_nhanh = n && n.hoi_nhanh ? 2 : 0; QUYEN.chuyen_gia = n && (n.chuyen_gia || []).length ? 2 : 0;
-    veBang();
-    LUU = n ? (n.luu_bo_nao || "khong") : "duyet";
+    KIEU = n ? (n.kieu || "hoi_dap") : "hoi_dap";
+    HN = n ? !!n.hoi_nhanh : true;
+    CG = n ? !!(n.chuyen_gia || []).length : false;
+    NC_TAT = n && Array.isArray(n.nc_tat) ? n.nc_tat.slice() : ["dq-coach"];
+    LUU = n ? (n.luu_bo_nao || "khong") : "khong";
     THU_MUC = n ? (n.bo_nao_thu_muc || []).slice() : [];
     BN_DOC = THU_MUC.length ? "chon" : "all";
     var gio = String((n && n.gio) || "").split("-");
     $("fGioTu").value = gio[0] || ""; $("fGioDen").value = gio[1] || "";
     $("fHan").value = (n && n.het_han) || "";
-    if (!n) apMau("van_hanh"); else vePhanQuyen();
-    demChon();
+    veBang(); vePhanQuyen(); demChon();
     $("xoa").style.visibility = n ? "visible" : "hidden";
     $("fLoi").textContent = "";
     $("hop").showModal();
   }
-  var QUYEN = {}, LUU = "khong", THU_MUC = [], BN_DOC = "all", MAU_DANG = "";
-  var MAU = {
-    hoi: { q: { hoi_nhanh: 2 }, luu: "khong" },
-    van_hanh: { q: { hoi_nhanh: 2, du_an: 1, chatbot: 2, viec: 2, ket_qua: 1, bo_nao: 1, quang_cao: 1, coach: 1, doi_ngu: 1, web: 1 }, luu: "duyet" },
-    quan_ly: { q: { hoi_nhanh: 2, chuyen_gia: 2, du_an: 2, chatbot: 3, viec: 3, ket_qua: 1, bo_nao: 3, quang_cao: 3, coach: 3, doi_ngu: 1, nang_luc: 1, web: 3, chia_se: 3 }, luu: "co" }
-  };
+  /* ---- V4.22: hai kiểu tài khoản. Hỏi đáp: trang /nv/. Nâng cao: giao diện chính như admin, bật/tắt từng mục cột menu ---- */
+  var KIEU = "hoi_dap", HN = true, CG = false, NC_TAT = ["dq-coach"], LUU = "khong", THU_MUC = [], BN_DOC = "all";
   var GOI_Y_LUU = {
-    khong: "Nhân viên chỉ dùng, không ghi gì vào bộ não, để bộ não không bị nhiễu.",
+    khong: "Nhân viên chỉ hỏi, không ghi gì vào bộ não, để bộ não không bị nhiễu.",
     duyet: "Nhân viên bấm «Đề xuất lưu» ở câu trả lời; bạn duyệt ở tab Chờ duyệt mới vào bộ não (thư mục Nhân viên/<tên>).",
-    co: "Nhân viên được lưu thẳng và sửa tài liệu ở các thư mục được đọc (nếu menu Bộ não từ mức Dùng)."
+    co: "Nhân viên được lưu thẳng câu trả lời vào bộ não (thư mục Nhân viên/<tên>)."
   };
-  function apMau(k) {
-    var m = MAU[k]; if (!m) return;
-    MAU_DANG = k;
-    (DATA.menu || []).forEach(function (x) { QUYEN[x.id] = Math.min(x.toi_da, m.q[x.id] || 0); });
-    LUU = m.luu;
-    if (QUYEN.chuyen_gia && !$("fCg").querySelector("input:checked")) chonHet("fCg", true);
-    vePhanQuyen();
-  }
-  /* ---- V4.21: bảng quyền xếp đúng cột menu trái (DATA.thanh_ben), hình xem trước menu của nhân viên ---- */
   var MAU_MUC = { chat: ["#ff6b35", "#ffb347"], workspace: ["#0ea5e9", "#38bdf8"], "dq-du-an": ["#8b5cf6", "#d946ef"], conversations: ["#10b981", "#34d399"],
     "dq-quang-cao": ["#6366f1", "#8b5cf6"], "dq-hoi-nhom": ["#d946ef", "#ec4899"], "dq-coach": ["#14b8a6", "#22c55e"] };
   var MAU_NHOM = { "Đội Quân AI": ["#ff6b35", "#ff3d7f"], "Bộ não": ["#8b5cf6", "#d946ef"], "Năng lực": ["#f59e0b", "#facc15"], "Việc": ["#10b981", "#34d399"],
     "Kết nối": ["#0ea5e9", "#6366f1"], "Hệ thống": ["#64748b", "#94a3b8"] };
-  var PHU_SAU = { workspace: ["phuCg", "phuHoi"], "dq-du-an": ["phuDuAn"], conversations: ["phuCb"], files: ["phuBn"] };
+  var MO_TA = { chat: "Khung chat chính của TISA BOT (AI làm việc thật trên máy)", workspace: "Chọn từng cộng sự để hỏi và giao việc",
+    "dq-du-an": "Giao dự án cho cả đội, xem tiến độ", "dq-coach": "Mặc định tắt với nhân viên", browser: "AI điều khiển trình duyệt bằng các tài khoản đã đăng nhập",
+    terminal: "Chạy lệnh trực tiếp trên máy", files: "Đọc, sửa, tải lên tài liệu trong bộ não" };
   function icon(ten) {
     var d = (window.TISA_ICONS || {})[ten];
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (d || '<circle cx="12" cy="12" r="4"/>') + '</svg>';
   }
-  function lyDo(k) { k = String(k || ""); return /^Chỉ admin: /.test(k) ? k.replace(/^Chỉ admin: /, "").replace(/^./, function (c) { return c.toUpperCase(); }) : k === "Chỉ admin" || !k ? "Phần của admin" : k; }
-  function menuCua(id) { return (DATA.menu || []).filter(function (m) { return m.id === id; })[0]; }
-  function cacMuc(m) { if (m.cac_muc) return m.cac_muc; var a = []; for (var i = 0; i <= m.toi_da; i++) a.push(i); return a; }
+  function lyDo(k) { k = String(k || ""); return /^Chỉ admin: /.test(k) ? k.replace(/^Chỉ admin: /, "").replace(/^./, function (c) { return c.toUpperCase(); }) : "Phần của admin"; }
   function mauCua(g, x) { return MAU_MUC[x.trang] || MAU_NHOM[g.nhom] || ["#5b7cff", "#8ea2ff"]; }
+  function batDuoc(x) { return !x.nc_khoa; }
+  function dangBat(x) { return batDuoc(x) && NC_TAT.indexOf(x.trang) < 0; }
   function veBang() {
-    var kho = $("khoPhu");
-    Array.prototype.forEach.call(document.querySelectorAll(".pq-phu"), function (p) { kho.appendChild(p); });   // giữ ô đã chọn trước khi vẽ lại
-    var ten4 = DATA.ten_muc || ["Ẩn", "Xem", "Dùng", "Cài đặt"], h = "";
+    var h = "";
     (DATA.thanh_ben || []).forEach(function (g) {
       if (g.nhom) { var mg = MAU_NHOM[g.nhom] || ["#5b7cff", "#8ea2ff"]; h += '<div class="pq-nhom' + (g.con ? " con" : "") + '" style="--g1:' + mg[0] + ';--g2:' + mg[1] + '">' + (g.icon ? '<i>' + icon(g.icon) + '</i>' : "") + esc(g.nhom) + '</div>'; }
       g.muc.forEach(function (x) {
-        var c = mauCua(g, x), m = x.menu ? menuCua(x.menu) : null;
-        h += '<div class="pq-dong' + (m ? "" : " khoa") + (g.con ? " con" : "") + '" data-trang="' + esc(x.trang) + '"' + (m ? ' data-menu="' + esc(m.id) + '"' : "") + ' style="--g1:' + c[0] + ';--g2:' + c[1] + '">' +
-          '<span class="pq-ic">' + icon(x.icon) + '</span><span class="pq-ten"><b>' + esc(x.ten) + '</b><span class="pq-mo">' + (m ? "" : esc(lyDo(x.khoa))) + '</span></span>' +
-          (m ? '<div class="muc4">' + cacMuc(m).map(function (i) { return '<button type="button" data-m="' + i + '">' + esc(ten4[i]) + '</button>'; }).join("") + '</div>' : '<span class="pq-khoa">' + (/^Chưa/.test(x.khoa || "") ? "Sắp có" : "🔒 Chỉ admin") + '</span>') + '</div>';
+        var c = mauCua(g, x), ok = batDuoc(x);
+        h += '<div class="pq-dong' + (ok ? "" : " khoa") + (g.con ? " con" : "") + '" data-trang="' + esc(x.trang) + '"' + (ok ? ' data-bat="1"' : "") + ' style="--g1:' + c[0] + ';--g2:' + c[1] + '">' +
+          '<span class="pq-ic">' + icon(x.icon) + '</span><span class="pq-ten"><b>' + esc(x.ten) + '</b><span class="pq-mo">' + esc(ok ? (MO_TA[x.trang] || "") : lyDo(x.nc_khoa)) + '</span></span>' +
+          (ok ? '<div class="muc4"><button type="button" data-v="0">Tắt</button><button type="button" data-v="1">Bật</button></div>' : '<span class="pq-khoa">🔒 Chỉ admin</span>') + '</div>';
       });
     });
     $("fMenu").innerHTML = h;
-    Object.keys(PHU_SAU).forEach(function (t) {
-      var dong = $("fMenu").querySelector('.pq-dong[data-trang="' + t + '"]');
-      if (dong) PHU_SAU[t].slice().reverse().forEach(function (id) { dong.insertAdjacentElement("afterend", $(id)); });
-    });
+    Array.prototype.forEach.call(document.querySelectorAll("#khuHd [data-ic]"), function (e) { e.innerHTML = icon(e.dataset.ic); });
   }
   function veXem() {
-    var ten4 = DATA.ten_muc || ["Ẩn", "Xem", "Dùng", "Cài đặt"], h = "", so = 0, tong = 0;
+    var h = "", so = 0, tong = 0;
     (DATA.thanh_ben || []).forEach(function (g) {
-      var hien = g.muc.filter(function (x) { tong++; return x.menu && (QUYEN[x.menu] || 0) > 0; });
+      var hien = g.muc.filter(function (x) { if (batDuoc(x)) tong++; return dangBat(x); });
       if (!hien.length) return;
       if (g.nhom) { var mg = MAU_NHOM[g.nhom] || ["#5b7cff", "#8ea2ff"]; h += '<div class="xr-nhom' + (g.con ? " con" : "") + '" style="--g1:' + mg[0] + ';--g2:' + mg[1] + '">' + (g.icon ? '<i>' + icon(g.icon) + '</i>' : "") + esc(g.nhom) + '</div>'; }
       hien.forEach(function (x) {
         so++;
-        var c = mauCua(g, x), v = QUYEN[x.menu] || 0, ghim = !g.nhom;
-        h += '<button type="button" class="xr-muc' + (ghim ? " ghim" : "") + (g.con ? " con" : "") + '" data-den="' + esc(x.trang) + '" style="--g1:' + c[0] + ';--g2:' + c[1] + '"><span class="xr-ic">' + icon(x.icon) + '</span><span class="xr-ten">' + esc(x.ten) + '</span>' +
-          '<em class="xr-muc-' + v + '">' + esc(ten4[v]) + '</em></button>';
+        var c = mauCua(g, x), ghim = !g.nhom;
+        h += '<button type="button" class="xr-muc' + (ghim ? " ghim" : "") + (g.con ? " con" : "") + '" data-den="' + esc(x.trang) + '" style="--g1:' + c[0] + ';--g2:' + c[1] + '"><span class="xr-ic">' + icon(x.icon) + '</span><span class="xr-ten">' + esc(x.ten) + '</span></button>';
       });
     });
     var ten = $("fTen").value.trim() || $("fUser").value.trim() || "Nhân viên";
     $("xemRail").innerHTML = '<div class="xr-dau"><img src="/brand-logo" alt=""><b>TISA BOT</b></div><div class="xr-nv">' + esc(ten) + '</div>' +
-      (h || '<div class="xr-trong">Chưa thấy mục nào. Nhân viên chỉ đăng nhập được, không làm được gì.</div>');
+      (h || '<div class="xr-trong">Chưa bật mục nào.</div>');
     $("demXem").textContent = so + "/" + tong + " mục";
   }
   $("xemRail").onclick = function (e) {
@@ -623,23 +604,23 @@ input:focus { border-color: var(--nhan); }
   };
   $("fTen").addEventListener("input", veXem); $("fUser").addEventListener("input", veXem);
   function chonHet(id, on) { Array.prototype.forEach.call($(id).querySelectorAll("input"), function (x) { x.checked = on; }); demChon(); }
+  function nut2(id, v) { Array.prototype.forEach.call($(id).querySelectorAll("button[data-v]"), function (b) { b.classList.toggle("dang", b.dataset.v === v); }); }
   function vePhanQuyen() {
-    Array.prototype.forEach.call($("fMau").querySelectorAll("button"), function (b) { b.classList.toggle("dang", b.dataset.mau === MAU_DANG); });
-    Array.prototype.forEach.call($("fMenu").querySelectorAll(".pq-dong[data-menu]"), function (d) {
-      var m = menuCua(d.dataset.menu), v = QUYEN[m.id] || 0;
-      d.classList.toggle("tat", !v);
-      d.querySelector(".pq-mo").textContent = (m.muc || [])[v] || "";
-      Array.prototype.forEach.call(d.querySelectorAll("button[data-m]"), function (b) { b.classList.toggle("dang", Number(b.dataset.m) === v); });
+    Array.prototype.forEach.call($("fKieu").querySelectorAll("button"), function (b) { b.classList.toggle("dang", b.dataset.kieu === KIEU); });
+    $("khuHd").hidden = KIEU !== "hoi_dap";
+    $("khuNc").hidden = KIEU !== "nang_cao";
+    nut2("fHn", HN ? "1" : "0"); nut2("fCgBat", CG ? "1" : "0");
+    $("phuCg").hidden = !CG;
+    $("phuHoi").hidden = !HN && !CG;
+    Array.prototype.forEach.call($("fMenu").querySelectorAll(".pq-dong[data-bat]"), function (d) {
+      var on = NC_TAT.indexOf(d.dataset.trang) < 0;
+      d.classList.toggle("tat", !on);
+      Array.prototype.forEach.call(d.querySelectorAll("button[data-v]"), function (b) { b.classList.toggle("dang", b.dataset.v === (on ? "1" : "0")); });
     });
-    $("phuCg").hidden = (QUYEN.chuyen_gia || 0) < 2;
-    $("phuHoi").hidden = (QUYEN.hoi_nhanh || 0) < 2 && (QUYEN.chuyen_gia || 0) < 2;
-    $("phuDuAn").hidden = (QUYEN.du_an || 0) < 2;
-    $("phuCb").hidden = (QUYEN.chatbot || 0) < 1;
-    $("phuBn").hidden = (QUYEN.bo_nao || 0) < 1;
     veXem();
-    Array.prototype.forEach.call($("fLuu").querySelectorAll("button"), function (b) { b.classList.toggle("dang", b.dataset.v === LUU); });
+    nut2("fLuu", LUU);
     $("fLuuGoiY").textContent = GOI_Y_LUU[LUU] || "";
-    Array.prototype.forEach.call($("fBnDoc").querySelectorAll("button"), function (b) { b.classList.toggle("dang", b.dataset.v === BN_DOC); });
+    nut2("fBnDoc", BN_DOC);
     $("fThuMuc").hidden = BN_DOC !== "chon";
     var ds = (DATA.thu_muc || []).slice();
     THU_MUC.forEach(function (t) { if (ds.indexOf(t) < 0) ds.push(t); });
@@ -647,21 +628,34 @@ input:focus { border-color: var(--nhan); }
       return '<label class="vien"' + (t.indexOf("/") > 0 ? ' style="font-weight:500"' : "") + '><input type="checkbox" value="' + esc(t) + '"' + (THU_MUC.indexOf(t) >= 0 ? " checked" : "") + '>' + esc(t) + '</label>';
     }).join("") : '<span class="trong-nho">Bộ não chưa có thư mục nào.</span>';
   }
-  $("fMau").onclick = function (e) { var b = e.target.closest("[data-mau]"); if (b) apMau(b.dataset.mau); };
-  $("fMenu").onclick = function (e) {
-    var b = e.target.closest(".pq-dong[data-menu] button[data-m]"); if (!b) return;
-    var id = b.closest(".pq-dong").dataset.menu;
-    QUYEN[id] = Number(b.dataset.m); MAU_DANG = "";
-    if (id === "chuyen_gia" && QUYEN[id] && !$("fCg").querySelector("input:checked")) chonHet("fCg", true);   // bật chuyên gia: chọn sẵn tất cả
+  $("fKieu").onclick = function (e) { var b = e.target.closest("[data-kieu]"); if (b) { KIEU = b.dataset.kieu; vePhanQuyen(); } };
+  $("fHn").onclick = function (e) { var b = e.target.closest("button[data-v]"); if (b) { HN = b.dataset.v === "1"; vePhanQuyen(); } };
+  $("fCgBat").onclick = function (e) {
+    var b = e.target.closest("button[data-v]"); if (!b) return;
+    CG = b.dataset.v === "1";
+    if (CG && !$("fCg").querySelector("input:checked")) chonHet("fCg", true);   // bật chuyên gia: chọn sẵn tất cả
     vePhanQuyen();
   };
-  $("fLuu").onclick = function (e) { var b = e.target.closest("button[data-v]"); if (b) { LUU = b.dataset.v; MAU_DANG = ""; vePhanQuyen(); } };
+  $("fMenu").onclick = function (e) {
+    var b = e.target.closest(".pq-dong[data-bat] button[data-v]"); if (!b) return;
+    var t = b.closest(".pq-dong").dataset.trang;
+    NC_TAT = NC_TAT.filter(function (x) { return x !== t; });
+    if (b.dataset.v === "0") NC_TAT.push(t);
+    vePhanQuyen();
+  };
+  function tatCaNc(on) {
+    NC_TAT = [];
+    if (!on) (DATA.thanh_ben || []).forEach(function (g) { g.muc.forEach(function (x) { if (batDuoc(x)) NC_TAT.push(x.trang); }); });
+    else if (NC_TAT.indexOf("dq-coach") < 0) NC_TAT.push("dq-coach");     // Coach vẫn để anh tự bật riêng
+    vePhanQuyen();
+  }
+  $("ncBatHet").onclick = function () { tatCaNc(true); };
+  $("ncTatHet").onclick = function () { tatCaNc(false); };
+  $("fLuu").onclick = function (e) { var b = e.target.closest("button[data-v]"); if (b) { LUU = b.dataset.v; vePhanQuyen(); } };
   $("fBnDoc").onclick = function (e) { var b = e.target.closest("button[data-v]"); if (b) { BN_DOC = b.dataset.v; vePhanQuyen(); } };
   $("fThuMuc").onchange = function () { THU_MUC = daChon("fThuMuc"); };
   function demChon() {
-    var a = $("fCg").querySelectorAll("input:checked").length, b = $("fCb").querySelectorAll("input:checked").length;
-    $("demCg").textContent = a + "/" + $("fCg").querySelectorAll("input").length;
-    $("demCb").textContent = $("fCb").querySelectorAll("input").length ? b + "/" + $("fCb").querySelectorAll("input").length : "";
+    $("demCg").textContent = $("fCg").querySelectorAll("input:checked").length + "/" + $("fCg").querySelectorAll("input").length;
   }
   $("form").addEventListener("change", demChon);
   $("form").addEventListener("click", function (e) {
@@ -679,15 +673,18 @@ input:focus { border-color: var(--nhan); }
   function daChon(id) { return Array.prototype.map.call($(id).querySelectorAll("input:checked"), function (x) { return x.value; }); }
   $("luu").onclick = async function () {
     $("fLoi").textContent = "";
-    if ((QUYEN.chuyen_gia || 0) >= 2 && !daChon("fCg").length) { $("fLoi").textContent = "Hỏi chuyên gia đang bật: chọn ít nhất một chuyên gia, hoặc chọn Ẩn."; return; }
-    if (BN_DOC === "chon" && !daChon("fThuMuc").length) { $("fLoi").textContent = "Chọn ít nhất một thư mục bộ não, hoặc chọn Toàn bộ."; return; }
+    var hd = KIEU === "hoi_dap";
+    if (hd && !HN && !CG) { $("fLoi").textContent = "Kiểu Hỏi đáp: bật Hỏi nhanh hoặc Hỏi chuyên gia."; return; }
+    if (hd && CG && !daChon("fCg").length) { $("fLoi").textContent = "Hỏi chuyên gia đang bật: chọn ít nhất một chuyên gia, hoặc tắt."; return; }
+    if (hd && BN_DOC === "chon" && !daChon("fThuMuc").length) { $("fLoi").textContent = "Chọn ít nhất một thư mục bộ não, hoặc chọn Toàn bộ."; return; }
     if (($("fGioTu").value && !$("fGioDen").value) || (!$("fGioTu").value && $("fGioDen").value)) { $("fLoi").textContent = "Giờ làm việc cần cả giờ bắt đầu và giờ kết thúc."; return; }
     this.disabled = true;
     try {
       await goi("/tisa-nv/api/luu", { id: dangSua ? dangSua.id : "", ten: $("fTen").value, user: $("fUser").value, mat_khau: $("fMk").value,
-        gioi_han: Number($("fGioi").value || 0), hoi_nhanh: (QUYEN.hoi_nhanh || 0) >= 2, khoa: $("fKhoa").checked, mo_hinh: $("fMoHinh").value,
-        chuyen_gia: (QUYEN.chuyen_gia || 0) >= 2 ? daChon("fCg") : [], chatbot: daChon("fCb"), quyen: QUYEN, luu_bo_nao: LUU, goi_y: MAU_DANG,
-        bo_nao_thu_muc: BN_DOC === "chon" ? daChon("fThuMuc") : [],
+        kieu: KIEU, nc_tat: NC_TAT,
+        gioi_han: Number($("fGioi").value || 0), hoi_nhanh: hd && HN, khoa: $("fKhoa").checked, mo_hinh: $("fMoHinh").value,
+        chuyen_gia: hd && CG ? daChon("fCg") : [], chatbot: [], quyen: {}, luu_bo_nao: hd ? LUU : "khong", goi_y: "",
+        bo_nao_thu_muc: hd && BN_DOC === "chon" ? daChon("fThuMuc") : [],
         gio: ($("fGioTu").value && $("fGioDen").value) ? $("fGioTu").value + "-" + $("fGioDen").value : "", het_han: $("fHan").value });
       $("hop").close(); await nap();
     } catch (e) { $("fLoi").textContent = e.message; }

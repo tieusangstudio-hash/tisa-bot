@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.73] - 2026-12-09
+### Thêm mới
+- **Bộ TISA V4.22: Tài khoản nhân viên có hai kiểu.** Bấm **+ Thêm nhân viên** rồi chọn một trong hai thẻ:
+  - **💬 Hỏi đáp**: nhân viên chỉ dùng trang hỏi đáp riêng, không thấy giao diện TISA BOT. Bật Hỏi nhanh, Hỏi chuyên gia, chọn chuyên gia, giới hạn câu mỗi ngày, mô hình AI, thư mục bộ não được đọc. AI chỉ đọc bộ não để trả lời.
+  - **⚡ Nâng cao**: đăng nhập là vào thẳng giao diện chính, dùng y như admin: khung chat chính, chuyển công ty, bấm từng cộng sự để hỏi và giao việc, Giao dự án, Trình duyệt AI. Admin bật/tắt từng mục theo đúng thứ tự cột menu, có hình xem trước. Mục tắt thì nhân viên không thấy và máy chủ chặn luôn.
+  - **Coach 1:1 mặc định tắt** với nhân viên, admin bật mới có.
+### Bảo mật
+- Nhân viên Nâng cao vẫn không vào được tài khoản, mật khẩu, khoá API, cập nhật, sao lưu, xoá bộ não và trang Tài khoản nhân viên; chỉ xem, không đổi được Cài đặt, Models, Kết nối. Lần bị chặn ghi vào Nhật ký.
+- Tài khoản nhân viên tạo từ bản trước tự về kiểu **Hỏi đáp**; admin mở từng người và chọn Nâng cao nếu muốn.
+
 ## [0.631.72] - 2026-12-09
 ### Thêm mới
 - **Bộ TISA V4.21: Trao quyền nhân viên theo đúng cột menu bên trái.** Trang **Tài khoản nhân viên** giờ là một bảng xếp đúng thứ tự menu (Hỏi nhanh, Hỏi chuyên gia, Giao dự án, Đội Quân AI, Chatbot, Quảng Cáo, Bộ não, Năng lực, Việc, Kết nối, Hệ thống), mỗi dòng chọn Ẩn, Xem, Dùng hoặc Cài đặt.

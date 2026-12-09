@@ -533,6 +533,8 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
 
   async function vao() {
     TOI = await goi("/nv/api/toi");
+    // V4.22: tài khoản Nâng cao vào thẳng giao diện chính như admin
+    if (TOI.nang_cao && !NHUNG) { location.replace("/"); return; }
     $("dn").classList.add("an"); $("app").classList.remove("an");
     var ten = TOI.ten || TOI.user || "";
     $("toiLa").textContent = ten; $("chuCai").textContent = (ten.trim()[0] || "?").toUpperCase();

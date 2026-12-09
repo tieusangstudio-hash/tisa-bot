@@ -142,7 +142,8 @@
   ];
   // V4.21: nhân viên không mở khung chat của chủ (AI chính chạy được lệnh trên máy, máy chủ cũng chặn). Hỏi nhanh và
   // Hỏi chuyên gia của nhân viên mở trang hỏi đáp /nv/ ngay trong khung giao diện chính (AI chỉ đọc bộ não).
-  if (window.TISA_NV) RAIL_ITEMS.forEach(i => {
+  // V4.22: tài khoản Nâng cao dùng đúng khung chat chính như admin.
+  if (window.TISA_NV && !window.TISA_NV.nang_cao) RAIL_ITEMS.forEach(i => {
     if (i.id !== "chat" && i.id !== "workspace") return;
     const url = "/nv/?nhung=" + (i.id === "chat" ? "chat" : "cg");
     i.launch = function mo() { if (window.TISADoiQuan) window.TISADoiQuan.moTrang(url, i.id); else setTimeout(mo, 120); };

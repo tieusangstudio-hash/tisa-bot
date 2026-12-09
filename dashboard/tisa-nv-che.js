@@ -8,7 +8,8 @@
   "use strict";
   var NV = window.TISA_NV;
   if (!NV) return;
-  document.documentElement.classList.add("tisa-nv");
+  // V4.22: tài khoản Nâng cao dùng giao diện như admin, không mang các luật giấu của tài khoản hạn chế (lớp tisa-nv).
+  document.documentElement.classList.add(NV.nang_cao ? "tisa-nv-nc" : "tisa-nv");
   // Nhóm Hệ thống mở bằng nút dưới đáy thanh bên: chỉ hiện nút khi admin cấp một trang trong nhóm đó (Link chia sẻ).
   if ((NV.trang || []).indexOf("share") >= 0) document.documentElement.classList.add("tnv-he-thong");
 

@@ -184,6 +184,7 @@ def chatbot_co():
 def _cong_khai(nv):
     return {k: nv.get(k) for k in ("id", "ten", "user", "khoa", "hoi_nhanh", "chuyen_gia", "chatbot", "gioi_han", "tao_luc", "mo_hinh",
                                    "luu_bo_nao", "gio", "het_han", "bo_nao_thu_muc", "goi_y")} | \
+        {"kieu": _pq().kieu_cua(nv), "nc_tat": nv.get("nc_tat") if isinstance(nv.get("nc_tat"), list) else list(_pq().NC_TAT_MAC_DINH)} | \
         {"da_dung": _da_dung(nv.get("id")), "quyen": _pq().quyen_cua(nv)}
 
 
@@ -424,7 +425,8 @@ def gan(app):
                 "chatbot": [cb[i] for i in (nv.get("chatbot") or []) if i in cb],
                 "gioi_han": gioi, "da_dung": _da_dung(nv["id"]), "ten_app": _ten_app(),
                 "mo_hinh": str(nv.get("mo_hinh") or "").rpartition("|")[2],
-                "mo_tisa": bool(_pq().trang_cua(nv)), "luu_bo_nao": nv.get("luu_bo_nao") or "khong"}
+                "mo_tisa": bool(_pq().trang_cua(nv)), "nang_cao": _pq().kieu_cua(nv) == "nang_cao",
+                "luu_bo_nao": nv.get("luu_bo_nao") or "khong"}
         # Phiên đăng nhập từ bản trước có cookie chỉ ở /nv: cấp lại cho cả trang để nút "Mở TISA BOT" dùng được.
         r = JSONResponse(out)
         r.set_cookie(COOKIE, request.cookies.get(COOKIE, ""), max_age=PHIEN_NGAY * 86400, httponly=True, samesite="lax", path="/",

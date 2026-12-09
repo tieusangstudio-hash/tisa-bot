@@ -130,10 +130,40 @@ THANH_BEN = [
 ]
 
 
+# V4.22 (chủ 09/12/2026): hai kiểu tài khoản nhân viên.
+#   "hoi_dap":  chỉ trang Hỏi đáp /nv/ (AI chỉ đọc bộ não), không vào giao diện chính.
+#   "nang_cao": vào thẳng giao diện chính, dùng y như admin các mục admin bật trên cột menu (khung chat chính, chuyển
+#               công ty, giao việc cộng sự, trình duyệt AI...). Mục dưới đây KHÔNG bao giờ bật được, và máy chủ vẫn chặn
+#               tài khoản, mật khẩu, khoá API, cập nhật/khôi phục, xoá bộ não, tài khoản nhân viên (NC_CHAN).
+KIEU = ("hoi_dap", "nang_cao")
+NC_KHOA = {
+    "models": _AD + ": gói AI, khoá API", "settings": _AD + ": khoá API, cài đặt máy", "mcp": _AD + ": khoá API",
+    "logins": _AD + ": phiên đăng nhập", "packs": _AD + ": cài thêm vào máy", "channels": _AD + ": kênh của admin",
+    "webhooks": _AD + ": khoá bí mật", "account": _AD + ": mật khẩu", "dq-nhan-vien": _AD + ": phân quyền",
+    "dq-chuyen-may": _AD, "dq-nhieu-may": _AD,
+}
+NC_TAT_MAC_DINH = ["dq-coach"]          # Coach 1:1 mặc định tắt với nhân viên, admin bật mới có
+
+
+def nc_bat_duoc():
+    return [t for g in THANH_BEN for t, *_ in g["muc"] if t not in NC_KHOA]
+
+
 def thanh_ben():
     return [{"nhom": g["nhom"], "con": bool(g.get("con")), "icon": g.get("icon", ""),
-             "muc": [{"trang": t, "ten": ten, "icon": ic, "menu": m, "khoa": ly} for t, ten, ic, m, ly in g["muc"]]}
+             "muc": [{"trang": t, "ten": ten, "icon": ic, "menu": m, "khoa": ly, "nc_khoa": NC_KHOA.get(t, "")}
+                     for t, ten, ic, m, ly in g["muc"]]}
             for g in THANH_BEN]
+
+
+def kieu_cua(nv):
+    return "nang_cao" if nv.get("kieu") == "nang_cao" else "hoi_dap"
+
+
+def nc_trang(nv):
+    tat = nv.get("nc_tat")
+    tat = set(NC_TAT_MAC_DINH if not isinstance(tat, list) else tat)
+    return [t for t in nc_bat_duoc() if t not in tat]
 LUU = ("khong", "duyet", "co")
 
 # (menu, phương thức, đường dạng regex khớp trọn, mức cần)
@@ -244,8 +274,10 @@ def quyen_cua(nv):
 
 
 def trang_cua(nv):
-    q = quyen_cua(nv)
-    return [t for m in MENU if q[m["id"]] >= XEM for t in m["trang"]]
+    """Trang trên cột menu nhân viên thấy. Kiểu Hỏi đáp: không có (chỉ dùng trang /nv/)."""
+    if kieu_cua(nv) == "nang_cao":
+        return nc_trang(nv)
+    return []
 
 
 def lam_sach(d, cu=None):
@@ -265,7 +297,11 @@ def lam_sach(d, cu=None):
         x = str(x).strip().strip("/").replace("\\", "/")
         if x and ".." not in x.split("/") and x not in thu_muc:
             thu_muc.append(x[:200])
-    return {"quyen": quyen, "luu_bo_nao": luu if luu in LUU else "khong", "gio": gio, "het_han": han,
+    kieu = str(d.get("kieu") or "hoi_dap")
+    duoc = set(nc_bat_duoc())
+    nc_tat = [t for t in (d.get("nc_tat") if isinstance(d.get("nc_tat"), list) else NC_TAT_MAC_DINH) if t in duoc]
+    return {"kieu": kieu if kieu in KIEU else "hoi_dap", "nc_tat": nc_tat,
+            "quyen": quyen, "luu_bo_nao": luu if luu in LUU else "khong", "gio": gio, "het_han": han,
             "bo_nao_thu_muc": thu_muc[:50], "goi_y": str(d.get("goi_y") or "")[:40]}
 
 
@@ -695,7 +731,8 @@ def thong_tin_giao_dien(nv):
     q = quyen_cua(nv)
     return {"id": nv.get("id"), "ten": nv.get("ten") or nv.get("user"), "quyen": q, "trang": trang_cua(nv),
             "hoi_dap": bool(nv.get("hoi_nhanh") or nv.get("chuyen_gia")), "luu_bo_nao": nv.get("luu_bo_nao") or "khong",
-            "ten_muc": TEN_MUC, "coach": q.get("coach", 0) >= XEM and _coach_bat()}
+            "ten_muc": TEN_MUC, "nang_cao": kieu_cua(nv) == "nang_cao",
+            "coach": ("dq-coach" in trang_cua(nv)) and _coach_bat()}
 
 
 def _ban(ten):
@@ -708,7 +745,8 @@ def _ban(ten):
 
 # Đặt lớp trên <html> NGAY khi trang bắt đầu dựng (trước CSS và JS của trang), để phần bị giấu không kịp hiện:
 # tisa-nv, nv-<menu>-xem|dung|cai theo mức, nv-bo_nao-ghi|xoa khi được lưu vào bộ não, tnv-he-thong khi có Link chia sẻ.
-_LOP_JS = ('(function(N){var c=document.documentElement.classList,t=["xem","dung","cai"],q=N.quyen||{};c.add("tisa-nv");'
+_LOP_JS = ('(function(N){var c=document.documentElement.classList,t=["xem","dung","cai"],q=N.quyen||{};'
+           'if(N.nang_cao){c.add("tisa-nv-nc");return;}c.add("tisa-nv");'
            'for(var m in q){for(var i=0;i<q[m]&&i<3;i++)c.add("nv-"+m+"-"+t[i]);}'
            'if(N.luu_bo_nao==="co"){if(q.bo_nao>=2)c.add("nv-bo_nao-ghi");if(q.bo_nao>=3)c.add("nv-bo_nao-xoa");}'
            'if((N.trang||[]).indexOf("share")>=0)c.add("tnv-he-thong");})(window.TISA_NV);')
@@ -746,9 +784,91 @@ def _chen_khung(html, nv):
     return html[:i] + chen + html[i:]
 
 
+# ---------------------------------------------------------------- kiểu Nâng cao
+
+# Không bao giờ cho nhân viên Nâng cao, mọi phương thức: tài khoản, mật khẩu, quyền nhân viên, khoá API, sao lưu,
+# cập nhật/khôi phục, chuyển máy, tạo/xoá/nhập/xuất bộ não.
+NC_CHAN = re.compile(
+    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
+    r"|oauth|provider|brains/(delete|new|import|export|default)|chatbots/verify-token|chatbots/[^/]+/delete)(/.*)?\Z")
+# Xem được (giao diện cần) nhưng không đổi được: cài đặt máy, gói AI, kết nối khoá API, cookies, cài thêm, kênh admin.
+NC_CHAN_GHI = re.compile(
+    r"/(settings|models|claude|runtime|connect|hub|logins|mcp|packs|webhooks|channels/accounts)(/.*)?\Z")
+# Mục admin TẮT trên cột menu thì máy chủ chặn luôn đường của mục đó: (trang, phương thức | None = mọi, đường).
+_NC_DUONG = [
+    ("conversations", None, r"/(conversations|chatbots)(/.*)?"),
+    ("dq-quang-cao", None, r"/tisa-quang-cao(/.*)?"),
+    ("dq-hoi-nhom", None, r"/tisa-hoi-nhom(/.*)?"),
+    ("dq-web", None, r"/tisa-web(/.*)?"),
+    ("terminal", None, r"/terminal(/.*)?"),
+    ("browser", "POST|PUT|PATCH|DELETE", r"/trinh-duyet/.*"),
+    ("teams", "POST|PUT|PATCH|DELETE", r"/teams/.*"),
+    ("files", "POST|PUT|PATCH|DELETE", r"/files/.*"),
+    ("share", "POST|PUT|PATCH|DELETE", r"/share/.*"),
+    ("tasks", "POST|PUT|PATCH|DELETE", r"/(kanban|my-tasks|reminders)(/.*)?"),
+    ("skills", "POST|PUT|PATCH|DELETE", r"/skills(/.*)?"),
+    ("plugins", "POST|PUT|PATCH|DELETE", r"/plugins(/.*)?"),
+]
+NC_DUONG = [(t, set(pt.split("|")) if pt else None, re.compile(d + r"\Z")) for t, pt, d in _NC_DUONG]
+# Không ghi nhật ký: giao diện tự gửi liên tục.
+_NC_KHONG_GHI = re.compile(r"/(client-errors|push/presence|batch|tisa-doi-quan/tieu-de|doiquanagent/api/.*)\Z")
+
+
+def xet_nang_cao(nv, method, path):
+    """None = cho qua; còn lại là câu báo lý do bị chặn."""
+    if NC_CHAN.match(path):
+        return "Phần này chỉ admin dùng được (tài khoản, mật khẩu, khoá API, cập nhật, bộ não)."
+    if method != "GET" and NC_CHAN_GHI.match(path):
+        return "Chỉ admin đổi được cài đặt, gói AI và kết nối."
+    trang = set(nc_trang(nv))
+    if _coach_xet(path) and "dq-coach" not in trang:
+        return "Admin chưa bật Coach 1:1 cho bạn."
+    if path.startswith("/doiquanagent") and not trang & {"dq-du-an", "dq-ket-qua", "dq-doi-ngu"}:
+        return "Admin chưa bật Đội Quân AI cho bạn."
+    for t, pts, d in NC_DUONG:
+        if t not in trang and (pts is None or method in pts) and d.match(path):
+            return "Admin chưa bật mục này cho bạn."
+    return None
+
+
+def ws_duoc(ws, loai):
+    """WebSocket của nhân viên Nâng cao: loai "chat" (khung chat chính, gọi thoại) hoặc "terminal"."""
+    try:
+        nv = nvm._nv_cua(ws)
+        if not nv or kieu_cua(nv) != "nang_cao" or not con_hieu_luc(nv)[0]:
+            return False
+        trang = set(nc_trang(nv))
+        ok = bool(trang & {"chat", "workspace"}) if loai == "chat" else loai in trang
+        if ok:
+            ghi_nhat_ky(nv, "Mở khung chat chính" if loai == "chat" else "Mở Terminal", "", kq="ok")
+        return ok
+    except Exception:  # noqa: BLE001
+        return False
+
+
 # ---------------------------------------------------------------- gắn vào app
 
 def gan(app):
+
+    async def _nang_cao(request, call_next, nv, method, path):
+        if path == "/":
+            resp = await call_next(request)
+            if resp.status_code != 200 or "html" not in resp.headers.get("content-type", ""):
+                return resp
+            body = await _doc_than(resp)
+            return _tra_lai(resp, _chen_trang(body.decode("utf-8", "replace"), nv).encode("utf-8"))
+        if method == "POST" and GHI_GIA.match(path) and path != "/notifications/read":
+            return JSONResponse({"ok": True})      # sở thích giao diện của admin: nhân viên không ghi đè
+        ly_do = xet_nang_cao(nv, method, path)
+        if ly_do:
+            if method != "GET":
+                ghi_nhat_ky(nv, _ten_viec(method, path), ly_do, kq="chan")
+            return JSONResponse({"ok": False, "error": ly_do, "nv_chan": True}, status_code=403)
+        request.scope["tisa_nv"] = nv["id"]
+        resp = await call_next(request)
+        if method != "GET" and not _NC_KHONG_GHI.match(path):
+            ghi_nhat_ky(nv, _ten_viec(method, path), "", kq="ok" if resp.status_code < 400 else "loi %d" % resp.status_code)
+        return resp
 
     @app.middleware("http")
     async def _tisa_phan_quyen_mw(request: Request, call_next):
@@ -781,6 +901,12 @@ def gan(app):
                                  "setup_locked": False, "totp_enabled": False, "totp_broken": False,
                                  "totp_recovery_left": None, "totp_suggested": False,
                                  "username": nv.get("ten") or nv.get("user"), "nhan_vien": True})
+        if kieu_cua(nv) == "nang_cao":
+            return await _nang_cao(request, call_next, nv, method, path)
+        if path != "/":
+            # Kiểu Hỏi đáp chỉ dùng trang /nv/ (đi riêng ở trên), không gọi gì của giao diện chính.
+            return JSONResponse({"ok": False, "error": "Tài khoản của bạn chỉ dùng trang Hỏi đáp.", "nv_chan": True},
+                                status_code=403)
         if path == "/":
             if not trang_cua(nv):
                 return Response(status_code=302, headers={"location": "/nv/"})

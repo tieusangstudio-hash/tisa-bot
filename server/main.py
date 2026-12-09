@@ -22462,6 +22462,15 @@ def _voice_quota_frame(prov) -> dict:
     return {"type": "error", "code": "quota", "message": localefmt.chu(vi, en)}
 
 
+def _nv_ws_duoc(ws, loai: str) -> bool:
+    """Bộ TISA V4.22: nhân viên kiểu Nâng cao (server/tisa_phan_quyen.py) mở được khung chat chính / Terminal khi admin bật."""
+    try:
+        import tisa_phan_quyen
+        return tisa_phan_quyen.ws_duoc(ws, loai)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 @app.websocket("/ws/voice-live")
 async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str = Query("brain"),
                         lang: str = Query("vi-VN")):
@@ -22474,7 +22483,8 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
     When the call ends (the browser sends "stop" on every hang-up, silence and path change, so it is not a cancel), a
     handoff the main brain is still working on keeps running and posts its answer to the chat (issue 1315).
     """
-    if cfgmod.gate_active() and not cfgmod.valid_session(ws.cookies.get("tisa_session", "")):
+    if cfgmod.gate_active() and not cfgmod.valid_session(ws.cookies.get("tisa_session", "")) \
+            and not _nv_ws_duoc(ws, "chat"):
         await ws.close(code=1008)
         return
     await ws.accept()
@@ -23667,7 +23677,8 @@ def _bao_lan_nhanh_bo_qua(vconf) -> bool:
 # ============================================
 @app.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket):
-    if cfgmod.gate_active() and not cfgmod.valid_session(ws.cookies.get("tisa_session", "")):
+    if cfgmod.gate_active() and not cfgmod.valid_session(ws.cookies.get("tisa_session", "")) \
+            and not _nv_ws_duoc(ws, "chat"):
         await ws.close(code=1008)
         return
     await ws.accept()
@@ -26817,7 +26828,8 @@ async def terminal_close(session: str = Form(...)):
 @app.websocket("/ws/terminal")
 async def terminal_ws(ws: WebSocket, session: str = Query(""), brain: str = Query("brain"),
                       cols: int = Query(80), rows: int = Query(24)):
-    if cfgmod.gate_active() and not cfgmod.valid_session(ws.cookies.get("tisa_session", "")):
+    if cfgmod.gate_active() and not cfgmod.valid_session(ws.cookies.get("tisa_session", "")) \
+            and not _nv_ws_duoc(ws, "terminal"):
         await ws.close(code=1008)
         return
     await ws.accept()
