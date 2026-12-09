@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.82] - 2026-12-09
+### Cải thiện
+- **Bộ TISA V4.31: Tạm gỡ phần nâng cấp của bản 4.30 để hoàn thiện thêm.** TISA BOT chạy như bản 4.29, không mất dữ liệu hay cài đặt nào.
+
 ## [0.631.81] - 2026-12-09
 ### Cải thiện
 - **Bộ TISA V4.30: Nâng cấp giúp hệ thống nhanh hơn.**

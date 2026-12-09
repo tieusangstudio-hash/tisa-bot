@@ -364,11 +364,7 @@ if (os.getenv("TISA_DEV_CORS", "") or "").strip().lower() in ("1", "true", "yes"
 # The probe stays public as an exact path; the static mount keeps its prefix WITH the slash.
 _AUTH_PUBLIC_PREFIX = ("/static/", "/s/", "/hooks/", "/nv/", "/tisa-web/thu/", "/tisa-web/trang/", "/tisa-web/crm-form/", "/tisa-nhieu-may/nhan/",
                        # Coach 1:1 (V3.85): mọi đường tự kiểm quyền trong tisa_coach.py (chủ máy, tài khoản phụ, mã thiết bị của học viên).
-                       "/tisa-coach/",
-                       # Kích hoạt học viên (V4.30): máy học viên gọi máy chủ cấp mã, mỗi đường tự giới hạn số lần thử.
-                       "/tisa-kich-hoat/hub/",
-                       # Nhân viên bán hàng vào bằng link riêng (mã trong link), tự kiểm trong tisa_kich_hoat.py.
-                       "/tisa-kich-hoat/ban/")
+                       "/tisa-coach/")
 # /brand-logo: hiện trên màn đăng nhập (trước session). /tls-check: Caddy gọi (không đăng nhập được).
 _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/login", "/auth/setup", "/auth/quen/trang-thai", "/auth/quen/gui", "/auth/quen/doi",
                       # /robots.txt (2026-11-09): crawlers must read it with no session, see bot_shield.py.
@@ -39292,13 +39288,6 @@ try:
     tisa_phan_quyen.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_phan_quyen] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
-
-# ---- Bộ TISA: kích hoạt học viên (server/tisa_kich_hoat.py, V4.30). Gắn SAU phân quyền để cổng này chạy ngoài cùng. ----
-try:
-    import tisa_kich_hoat
-    tisa_kich_hoat.gan(app, chu=_coach_chu, dang_nhap=_coach_chu, ask=_qc_ask, xem_anh=_coach_xem_anh)
-except Exception as e:      # noqa: BLE001
-    print(f"[tisa_kich_hoat] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: mở tệp kết quả bằng ứng dụng trên chính máy chủ (server/tisa_mo_tep.py) ----
