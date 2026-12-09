@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.79] - 2026-12-09
+### Sửa lỗi
+- **Bộ TISA V4.28: Nút Cập nhật không còn hỏng trên máy học viên.** Trước đây nhiều máy bấm Cập nhật bị lỗi và phải nhờ AI cập nhật giúp. Đã sửa 5 nguyên nhân:
+  - Máy chưa khai tên người dùng git (hay gặp trên Windows) khiến git báo "Please tell me who you are": nay TISA tự dùng tên tạm, không đổi cài đặt của máy.
+  - Code sửa riêng trên máy đụng đúng chỗ bản mới sửa: nay chỗ đụng nhau lấy theo bản mới, phần sửa riêng khác vẫn giữ, bản cũ đầy đủ cất vào một nhánh git sao lưu.
+  - Tệp khoá git còn sót lại (báo "index.lock: File exists"): nay tự gỡ.
+  - Máy không đứng trên nhánh nào (detached HEAD): nay tự tạo nhánh rồi cập nhật tiếp.
+  - Cập nhật đã xong nhưng vẫn báo đỏ chỉ vì sửa riêng chưa áp lại được: nay báo thành công, kèm dòng nói bản sao sửa riêng nằm ở đâu.
+- **Nút Cập nhật luôn dùng cách cập nhật mới nhất.** TISA lấy cách cập nhật của bản mới trên GitHub ra chạy, nên các lần sửa sau có tác dụng ngay ở lần bấm kế tiếp. Bản lấy về hỏng thì tự dùng lại bản trên máy.
+
 ## [0.631.78] - 2026-12-09
 ### Thêm mới
 - **Bộ TISA V4.27: Hội nhóm Facebook xoá được nhóm không hợp.** Ở thẻ Nhóm & danh mục, bấm Xoá ở một nhóm hoặc tick nhiều nhóm rồi bấm "Xoá N nhóm đã chọn". Nhóm đã xoá chuyển xuống mục "Nhóm đã loại": TISA không chọn để đăng (đợt đăng, lịch, gợi ý), "Lấy nhóm đã tham gia" và "Tìm nhóm" cũng không thêm lại. Lỡ tay thì bấm Khôi phục, nhóm về đủ như cũ. TISA không rời nhóm trên Facebook.

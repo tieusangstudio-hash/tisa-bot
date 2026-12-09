@@ -59,8 +59,37 @@ def log(msg):
         pass
 
 
+# Ghi chú gửi lên màn hình cập nhật khi updater TỰ XỬ LÝ được một chuyện (cất sửa riêng, chọn bản phát hành
+# khi xung đột...). Lượt cập nhật vẫn là THÀNH CÔNG; ghi chú chỉ để người dùng biết bản sao nằm ở đâu.
+GHI_CHU = []
+
+_DANH_TINH = None
+
+
+def _danh_tinh_git():
+    """`git stash` và `git merge` (khi máy có commit riêng) phải ghi commit, nên cần tên + email.
+    Máy học viên thường chưa khai (nhất là Windows: git không tự đoán được email vì tên máy không có
+    tên miền) → git báo "Please tell me who you are" và cả lượt cập nhật hỏng. Chỉ thêm tên dự phòng
+    khi máy CHƯA có, không ghi đè cấu hình của người dùng, không lưu vào cấu hình."""
+    global _DANH_TINH
+    if _DANH_TINH is None:
+        _DANH_TINH = []
+        for k, v in (("user.name", "TISA BOT"), ("user.email", "tisa-bot@localhost")):
+            try:
+                r = subprocess.run(["git", "config", k], cwd=str(ROOT), capture_output=True, text=True,
+                                   creationflags=_CAM)
+                co = r.returncode == 0 and (r.stdout or "").strip()
+            except Exception:
+                co = False
+            if not co:
+                _DANH_TINH += ["-c", f"{k}={v}"]
+    return _DANH_TINH
+
+
 def run(cmd):
     log("$ " + " ".join(cmd))
+    if cmd and cmd[0] == "git":
+        cmd = ["git"] + _danh_tinh_git() + list(cmd[1:])
     r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
                        creationflags=_CAM)
     if r.returncode != 0:
@@ -328,6 +357,47 @@ def _start_nohup(port=""):
         env={**os.environ, "TISA_STATE_DIR": os.getenv("TISA_STATE_DIR", str(us.STATE_DIR))})
 
 
+def _go_khoa_git(cho_s=20):
+    """Tệp .git/index.lock sót lại (git bị tắt ngang, máy sập, Claude chạy git dở) làm mọi lệnh git sau
+    đó báo "index.lock: File exists" và nút Cập nhật hỏng mãi. Lúc này TISA BOT đã dừng nên không còn ai
+    dùng git của thư mục này: chờ một chút cho lệnh git đang chạy (nếu có) xong, rồi gỡ khoá."""
+    gd = run(["git", "rev-parse", "--git-dir"])
+    if gd.returncode != 0:
+        return
+    khoa = Path((gd.stdout or "").strip())
+    if not khoa.is_absolute():
+        khoa = ROOT / khoa
+    khoa = khoa / "index.lock"
+    het = time.time() + cho_s
+    while khoa.exists() and time.time() < het:
+        time.sleep(1)
+    if khoa.exists():
+        try:
+            khoa.unlink()
+            log(f"Gỡ khoá git sót lại: {khoa}")
+        except OSError as e:
+            log(f"Không gỡ được khoá git {khoa}: {e}")
+
+
+def _noi_cat():
+    d = us.STATE_DIR / "cat-khi-cap-nhat" / time.strftime("%Y%m%d-%H%M%S")
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _luu_ban_va(stash_oid):
+    """Lưu sửa đổi riêng thành tệp .patch dễ tìm (ngoài bản trong git stash)."""
+    try:
+        d = run(["git", "diff", "--binary", stash_oid + "^1", stash_oid])
+        if d.returncode == 0 and (d.stdout or "").strip():
+            f = _noi_cat() / "sua-rieng.patch"
+            f.write_text(d.stdout, encoding="utf-8")
+            return str(f)
+    except Exception as e:
+        log(f"Không lưu được bản vá sửa riêng: {e}")
+    return ""
+
+
 def git_dirty():
     r = run(["git", "status", "--porcelain", "--untracked-files=no"])
     return bool((r.stdout or "").strip())
@@ -361,6 +431,12 @@ def restore_local_changes(stash_oid):
     """Apply our exact backup. On conflict, clean the index but keep the backup."""
     restored = run(["git", "stash", "apply", "--index", stash_oid])
     if restored.returncode == 0:
+        return True, ""
+    # --index hỏng (vd "Index was not unstashed") nhưng áp riêng phần tệp có thể vẫn được.
+    run(["git", "reset", "--hard", "HEAD"])
+    lan2 = run(["git", "stash", "apply", stash_oid])
+    if lan2.returncode == 0 and not run(["git", "diff", "--name-only", "--diff-filter=U"]).stdout.strip():
+        run(["git", "reset", "-q"])
         return True, ""
     cleaned = run(["git", "reset", "--hard", "HEAD"])
     detail = (restored.stderr or restored.stdout
@@ -456,9 +532,14 @@ def merge_release():
         return subprocess.CompletedProcess(["git", "fetch"], 1, "", error), True
     current_branch = run(["git", "symbolic-ref", "-q", "--short", "HEAD"])
     if current_branch.returncode != 0:
-        error = _chu("detached HEAD: hãy chọn một nhánh trước khi cập nhật.",
-                     "detached HEAD: check out a branch before updating.")
-        return subprocess.CompletedProcess(["git", "merge"], 1, "", error), True
+        # Đang ở "detached HEAD" (vd Claude checkout một commit cũ để xem): đặt nhánh mới ngay tại đây
+        # rồi cập nhật tiếp, không bỏ mất gì.
+        ten = "tisa-" + time.strftime("%Y%m%d-%H%M%S")
+        if run(["git", "checkout", "-q", "-b", ten]).returncode != 0:
+            error = _chu("detached HEAD: hãy chọn một nhánh trước khi cập nhật.",
+                         "detached HEAD: check out a branch before updating.")
+            return subprocess.CompletedProcess(["git", "merge"], 1, "", error), True
+        log(f"Máy đang ở detached HEAD, đã tạo nhánh {ten} để cập nhật.")
     if not _clean_tracked_tree():
         error = _chu("Cây git chưa sạch sau khi cất sửa đổi; dừng cập nhật để giữ dữ liệu.",
                      "The git tree is not clean after stashing changes; update stopped to keep your data.")
@@ -485,12 +566,48 @@ def merge_release():
         aborted = run(["git", "merge", "--abort"])
         safe = aborted.returncode == 0 and _head_hien_tai() == before and _clean_tracked_tree()
         if safe:
+            lai = _hoa_tron_uu_tien_ban_moi(before, merged)
+            if lai is not None:
+                return lai, True
             _tra_lai_tep_da_cat(da_cat)
         return merged, safe
     safe = _head_hien_tai() == before and _clean_tracked_tree()
     if safe:
         _tra_lai_tep_da_cat(da_cat)
     return merged, safe
+
+
+def _hoa_tron_uu_tien_ban_moi(before, merged):
+    """Máy có commit riêng (thường do AI sửa code ngay trên máy) đụng đúng chỗ bản phát hành sửa.
+    Trước đây updater dừng và bảo người dùng gộp tay bằng git - học viên không làm được, phải nhờ AI.
+    Nay: cất toàn bộ commit riêng vào một nhánh sao lưu, rồi hòa trộn với ưu tiên BẢN PHÁT HÀNH ở các
+    chỗ xung đột (phần sửa riêng không đụng nhau vẫn giữ). Vẫn hỏng thì đưa máy về đúng bản phát hành;
+    commit riêng còn nguyên trong nhánh sao lưu. Trả CompletedProcess thành công, hoặc None nếu không làm được."""
+    files = list(dict.fromkeys(re.findall(r"Merge conflict in (\S+)", "\n".join(
+        x for x in (merged.stdout, merged.stderr) if x), re.IGNORECASE)))
+    sao_luu = "tisa-sua-rieng-" + time.strftime("%Y%m%d-%H%M%S")
+    if run(["git", "branch", sao_luu, before]).returncode != 0:
+        return None
+    log(f"Xung đột với commit riêng; đã sao lưu commit riêng vào nhánh {sao_luu}.")
+    lan2 = run(["git", "merge", "--no-edit", "-X", "theirs", "FETCH_HEAD"])
+    if lan2.returncode == 0 and _clean_tracked_tree():
+        GHI_CHU.append(_chu(
+            "Máy có code sửa riêng đụng bản mới" + (" (" + ", ".join(files[:5]) + ")" if files else "")
+            + f": chỗ đụng nhau đã lấy theo bản mới, phần sửa riêng còn lại giữ nguyên. Bản cũ đầy đủ ở nhánh git {sao_luu}.",
+            "This machine had its own code changes that clashed with the release"
+            + (" (" + ", ".join(files[:5]) + ")" if files else "")
+            + f": the clashing parts now follow the release, other own changes are kept. The full old copy is on git branch {sao_luu}."))
+        return lan2
+    if run(["git", "rev-parse", "--verify", "-q", "MERGE_HEAD"]).returncode == 0:
+        run(["git", "merge", "--abort"])
+    rs = run(["git", "reset", "--hard", "FETCH_HEAD"])
+    if rs.returncode == 0 and _clean_tracked_tree():
+        GHI_CHU.append(_chu(
+            f"Code sửa riêng trên máy không gộp được với bản mới nên máy đã về đúng bản mới. Code sửa riêng cũ còn nguyên ở nhánh git {sao_luu}.",
+            f"This machine's own code changes could not be merged with the release, so it now runs the release as is. The old changes are kept on git branch {sao_luu}."))
+        return subprocess.CompletedProcess(["git", "reset"], 0, rs.stdout, "")
+    run(["git", "reset", "--hard", before])
+    return None
 
 
 def chan_doan_pull(pull_out: str) -> str:
@@ -789,6 +906,50 @@ def _launch_systemd_worker(a):
     return False
 
 
+def _chay_updater_ban_moi():
+    """Chạy updater của BẢN PHÁT HÀNH thay cho bản đang có trên máy.
+
+    Updater chạy từ mã nguồn CŨ của máy, nên mỗi lần sửa lỗi cập nhật thì máy nào đang kẹt vẫn kẹt
+    (phải cập nhật được một lần mới nhận bản sửa). Lấy updater.py của bản phát hành ra một tệp tạm cạnh
+    tệp này rồi chạy nó: bản sửa cách cập nhật có tác dụng ngay ở lần bấm kế tiếp.
+    Trả mã thoát của bản mới, hoặc None để chạy tiếp bằng bản đang có (lấy không được, giống hệt,
+    hay bản mới không khởi động nổi)."""
+    try:
+        remote, branch = release_source()
+        if run(["git", "fetch", remote, branch]).returncode != 0:
+            return None
+        moi = run(["git", "show", "FETCH_HEAD:server/updater.py"])
+        if moi.returncode != 0 or "def main" not in (moi.stdout or ""):
+            return None
+        cu = Path(__file__).read_text(encoding="utf-8")
+        if moi.stdout.replace("\r\n", "\n") == cu.replace("\r\n", "\n"):
+            return None
+        tam = Path(__file__).with_name(".updater-ban-moi.py")
+        tam.write_text(moi.stdout, encoding="utf-8")
+    except Exception as e:
+        log(f"Không lấy được updater bản mới, dùng bản đang có: {e}")
+        return None
+    us.write_state({"phase": "preparing", "result": None, "error": None})
+    log("Dùng updater của bản phát hành mới.")
+    try:
+        r = subprocess.run([sys.executable, str(tam), *sys.argv[1:], "--tu-ban-moi"], cwd=str(ROOT),
+                           creationflags=_CAM)
+        rc = r.returncode
+    except Exception as e:
+        log(f"Updater bản mới không chạy được: {e}")
+        rc = None
+    finally:
+        try:
+            tam.unlink()
+        except OSError:
+            pass
+    # Bản mới chạy thật thì luôn kết thúc ở done/error; còn "preparing" nghĩa là nó hỏng ngay từ lúc nạp.
+    if rc is None or (us.read_state() or {}).get("phase") == "preparing":
+        log("Updater bản mới không khởi động được, dùng bản đang có.")
+        return None
+    return rc
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--old-sha", default="")
@@ -802,6 +963,8 @@ def main():
     ap.add_argument("--restart-by-signal", action="store_true",
                     help="Worker under the user's systemd: restart the service by signal, not systemctl")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--tu-ban-moi", action="store_true",
+                    help="Đang chạy bản updater lấy từ bản phát hành (không tự làm mới thêm lần nữa)")
     a = ap.parse_args()
 
     if a.dry_run:
@@ -817,6 +980,11 @@ def main():
     if mode == "systemd" and a.restart_by_signal:
         mode = "systemd-signal"
 
+    if not a.tu_ban_moi:
+        rc_moi = _chay_updater_ban_moi()
+        if rc_moi is not None:
+            return rc_moi
+
     target = a.target or None
     us.write_state({"phase": "preparing", "started_at": _now(), "finished_at": None,
                     "result": None, "error": None, "cause": None, "old_sha": a.old_sha,
@@ -829,6 +997,7 @@ def main():
     time.sleep(2)
 
     us.write_state({"phase": "pulling"})
+    _go_khoa_git()
     stash_oid, stash_error = stash_local_changes()
     if stash_error:
         log(stash_error)
@@ -901,11 +1070,16 @@ def main():
         if stash_restored:
             log("Đã áp lại sửa đổi cục bộ; giữ bản sao tới khi bản mới chạy ổn.")
         else:
-            stash_note = _chu(f"Sửa đổi cục bộ chưa khôi phục được trên bản mới; bản sao "
-                              f"{stash_oid[:12]} vẫn trong git stash: {restore_error}",
-                              f"Local changes could not be restored on the new version; the copy "
-                              f"{stash_oid[:12]} is still in git stash: {restore_error}")
-            log(stash_note)
+            # Bản mới đã vào; chỉ phần sửa riêng (chưa commit) đụng đúng chỗ bản mới sửa nên không áp lại.
+            # Đây KHÔNG phải lỗi cập nhật: báo thành công, nói rõ bản sao sửa riêng nằm đâu.
+            va = _luu_ban_va(stash_oid)
+            log(f"Sửa đổi cục bộ không áp lại được trên bản mới ({restore_error}); giữ ở git stash {stash_oid[:12]}"
+                + (f" và {va}" if va else ""))
+            GHI_CHU.append(_chu(
+                "Code sửa riêng trên máy đụng đúng chỗ bản mới sửa nên chưa áp lại; máy đang chạy bản mới. Bản sao sửa riêng: "
+                + (va + " (và " if va else "(") + f"git stash {stash_oid[:12]}).",
+                "This machine's own code edits clash with the release, so they were not reapplied; the new version is running. Copy of the edits: "
+                + (va + " (and " if va else "(") + f"git stash {stash_oid[:12]})."))
 
     us.write_state({"phase": "installing"})
     log("Cài thư viện…")
@@ -932,10 +1106,9 @@ def main():
                 stash_note = _chu(f"Bản sao sửa đổi {stash_oid[:12]} vẫn trong git stash.",
                                   f"The copy of your changes {stash_oid[:12]} is still in git stash.")
         if stash_note:
-            us.write_state({"phase": "done", "result": "error", "error": stash_note,
-                            "finished_at": _now()})
-            return 1
-        us.write_state({"phase": "done", "result": "success", "finished_at": _now()})
+            GHI_CHU.append(stash_note)
+        us.write_state({"phase": "done", "result": "success", "finished_at": _now(),
+                        "note": " ".join(GHI_CHU) or None})
         return 0
     if outcome == "version_mismatch":
         if stash_oid and stash_restored:
