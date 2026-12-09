@@ -138,7 +138,7 @@
     { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: [ "skills", "plugins", "terminal", "teams", "browser"] },
     { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["tasks", "webhooks"] },
     { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-web", "mcp", "packs", "channels", "logins"] },
-    { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "share", "account", "dq-nhan-vien", "dq-chuyen-may"], foot: true },
+    { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "share", "account", "dq-nhan-vien", "dq-chuyen-may", "dq-kich-hoat"], foot: true },
   ];
   // V4.21: nhân viên không mở khung chat của chủ (AI chính chạy được lệnh trên máy, máy chủ cũng chặn). Hỏi nhanh và
   // Hỏi chuyên gia của nhân viên mở trang hỏi đáp /nv/ ngay trong khung giao diện chính (AI chỉ đọc bộ não).
@@ -177,7 +177,8 @@
     const groups = RAIL_GROUPS.map(g => {
       const items = (g.ids || [])
         // Coach 1:1 (V3.85) chỉ hiện khi máy đã nhập mã kích hoạt trong Cài đặt (tisa-coach-cai-dat.js đặt cờ).
-        .map(id => { seen.add(id); return RAIL_AN.has(id) || (id === "dq-coach" && !window.TISA_COACH_ON) ? null : RAIL_BY_ID[id]; })
+        // Kích hoạt (V4.30) chỉ hiện trên máy chủ cấp mã (tisa-icons.js đặt cờ TISA_KH_CHU), máy học viên không thấy.
+        .map(id => { seen.add(id); return RAIL_AN.has(id) || (id === "dq-coach" && !window.TISA_COACH_ON) || (id === "dq-kich-hoat" && !window.TISA_KH_CHU) ? null : RAIL_BY_ID[id]; })
         .filter(Boolean);
       return { id: g.id || "", label: g.label, icon: g.icon || "", foot: !!g.foot, ghim: !!g.ghim, items };
     }).filter(g => g.items.length);

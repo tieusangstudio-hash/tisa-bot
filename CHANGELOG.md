@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.81] - 2026-12-09
+### Cải thiện
+- **Bộ TISA V4.30: Nâng cấp giúp hệ thống nhanh hơn.**
+
 ## [0.631.80] - 2026-12-09
 ### Thêm mới
 - **Bộ TISA V4.29: Lịch sử chat riêng cho từng nhân viên.** Nhân viên tài khoản Nâng cao chỉ thấy các cuộc trò chuyện của chính mình, ở khung chat chính và ở từng cộng sự. Họ không thấy tin admin nhắn và không thấy tin của nhân viên khác. Lịch sử của admin cũng không lẫn tin của nhân viên.
