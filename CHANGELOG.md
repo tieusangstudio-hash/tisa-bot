@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.78] - 2026-12-09
+### Thêm mới
+- **Bộ TISA V4.27: Hội nhóm Facebook xoá được nhóm không hợp.** Ở thẻ Nhóm & danh mục, bấm Xoá ở một nhóm hoặc tick nhiều nhóm rồi bấm "Xoá N nhóm đã chọn". Nhóm đã xoá chuyển xuống mục "Nhóm đã loại": TISA không chọn để đăng (đợt đăng, lịch, gợi ý), "Lấy nhóm đã tham gia" và "Tìm nhóm" cũng không thêm lại. Lỡ tay thì bấm Khôi phục, nhóm về đủ như cũ. TISA không rời nhóm trên Facebook.
+### Sửa lỗi
+- **Quét khách tiềm năng chỉ báo lỗi khi lỗi thật.** Nhóm chưa có bài mới ghi "Xong, không có khách"; nhóm chưa tham gia ghi "Bỏ qua"; hồ sơ Chrome chưa đăng nhập Facebook thì dừng quét và nhắc bấm "Mở để đăng nhập". Khi Facebook thật sự không tải bài, TISA thử tải lại, mở lại nhóm và chụp ảnh tab để xem nguyên nhân. Đọc bình luận cũng chờ bài tải xong mới đọc.
+- **Coach 1:1 giữ khung trao đổi báo cáo chẩn đoán (V4.11) khi ghép lại giao diện.** Đưa phần này vào tệp nguồn để lần cập nhật sau không bị mất.
+
 ## [0.631.77] - 2026-12-09
 ### Sửa lỗi
 - **Bộ TISA V4.26: Sơ đồ Coach 1:1 không còn mất chữ khi gõ.** Trước đây gõ vào sơ đồ (nhất là gõ tiếng Việt có dấu, mạng chậm hoặc học viên vào từ xa) có thể bị mất chữ cuối, chữ nhảy, hoặc mất luôn nhánh vừa tạo. Nguyên nhân là phần tự lưu hiểu nhầm bản lưu của chính mình còn đang gửi là "người kia vừa xoá nhánh". Nay chỉ gộp khi thầy hoặc học viên bên kia sửa thật, chữ vừa gõ luôn được giữ đủ, cả ở chế độ Sơ đồ và Outline.

@@ -84,6 +84,7 @@ def _doc_json(brain="brain") -> dict:
     d.setdefault("nhom_tim", [])
     d.setdefault("khach", [])
     d.setdefault("binh_luan", [])
+    d.setdefault("nhom_loai", {})   # nhóm anh đã xoá vì không hợp: link -> {ten, luc}; Lấy nhóm / Tìm nhóm không tự thêm lại, không chọn để đăng
     d.setdefault("danh_muc", [])   # tên danh mục nhóm theo công việc (vd "Máy ảnh Fuji"); nhóm nào thuộc mục nào ghi ở nhom_them[link]["danh_muc"]
     return d
 
@@ -213,6 +214,7 @@ def ds_nhom(brain="brain") -> list:
         ds = _doc_nhom(brain)
         d = _doc_json(brain)
     them = d["nhom_them"]
+    ds = [r for r in ds if r["link_nhom"] not in d["nhom_loai"]]
     for r in ds:
         x = them.get(r["link_nhom"]) or {}
         r["lan_cuoi"] = x.get("lan_cuoi", "")
@@ -321,6 +323,11 @@ def them_nhieu_nhom(van_ban: str, chu_de: str = "", brain="brain", danh_muc_ten:
         ds = _doc_nhom(brain)
         co = {x["link_nhom"] for x in ds}
         moi = [l for l in links if l not in co]
+        d0 = _doc_json(brain)
+        if any(l in d0["nhom_loai"] for l in links):   # anh tự dán link lại = muốn dùng lại nhóm đó
+            for l in links:
+                d0["nhom_loai"].pop(l, None)
+            _ghi_json(d0, brain)
         for l in moi:
             ds.append({k: "" for k in COT_NHOM} | {"link_nhom": l, "chu_de": str(chu_de or "")[:80], "cap_nhat": _hom_nay(), "ghi_chu": "anh thêm tay"})
         _ghi_nhom(ds, brain)
@@ -333,12 +340,49 @@ def them_nhieu_nhom(van_ban: str, chu_de: str = "", brain="brain", danh_muc_ten:
     return {"ok": True, "them": len(moi), "trung": len(links) - len(moi)}
 
 
-def xoa_nhom(link: str, brain="brain") -> dict:
-    link = _chuan_link(link)
+def xoa_nhom(link, brain="brain") -> dict:
+    """Xoá một hoặc nhiều nhóm khỏi sổ và ghi vào danh sách "đã loại" để Lấy nhóm đã tham gia / Tìm nhóm không thêm lại,
+    đợt đăng và lịch không chọn tới. Không rời nhóm trên Facebook."""
+    links = [_chuan_link(l) for l in (link if isinstance(link, list) else [link])][:500]
+    links = [l for l in links if l]
+    if not links:
+        raise ValueError("Chưa chọn nhóm nào để xoá.")
     with _khoa:
-        ds = [x for x in _doc_nhom(brain) if x["link_nhom"] != link]
+        ds = _doc_nhom(brain)
+        d = _doc_json(brain)
+        ten = {x["link_nhom"]: x.get("ten_nhom", "") for x in ds}
+        dong = {x["link_nhom"]: x for x in ds}
+        for x in d["nhom_tim"]:
+            ten.setdefault(x["link"], x.get("ten", ""))
+            if x["link"] in links:
+                x["tt"] = "bo"
+        for l in links:
+            cu = d["nhom_loai"].get(l) or {}
+            d["nhom_loai"][l] = {"ten": ten.get(l, "") or cu.get("ten", ""), "luc": time.strftime("%Y-%m-%d %H:%M"),
+                                 "dong": dong.get(l) or cu.get("dong") or {}}   # giữ nguyên dòng sổ để khôi phục đủ
+        _ghi_nhom([x for x in ds if x["link_nhom"] not in links], brain)
+        _ghi_json(d, brain)
+    return {"ok": True, "xoa": len(links)}
+
+
+def khoi_phuc_nhom(links, brain="brain") -> dict:
+    """Đưa nhóm đã loại về lại sổ nhóm."""
+    links = [_chuan_link(l) for l in (links if isinstance(links, list) else [links])][:500]
+    with _khoa:
+        d = _doc_json(brain)
+        ds = _doc_nhom(brain)
+        co = {x["link_nhom"] for x in ds}
+        n = 0
+        for l in links:
+            x = d["nhom_loai"].pop(l, None)
+            if x is None:
+                continue
+            n += 1
+            if l not in co:
+                ds.append({k: "" for k in COT_NHOM} | {"ten_nhom": x.get("ten", ""), "ghi_chu": "khôi phục từ nhóm đã loại"} | (x.get("dong") or {}) | {"link_nhom": l, "cap_nhat": _hom_nay()})
         _ghi_nhom(ds, brain)
-    return {"ok": True}
+        _ghi_json(d, brain)
+    return {"ok": True, "khoi_phuc": n}
 
 
 # ---------------------------------------------------------------- bài
@@ -645,7 +689,7 @@ def _tao_dot(yc: dict, brain="brain") -> dict:
         b = next((x for x in d["bai"] if x["id"] == yc.get("bai_id")), None)
         if not b:
             raise ValueError("Chọn bài trước.")
-        ds = {x["link_nhom"] for x in _doc_nhom(brain)}
+        ds = {x["link_nhom"] for x in _doc_nhom(brain)} - set(d["nhom_loai"])
         nhom = []
         for l in yc.get("nhom") or []:
             l = _chuan_link(l)
@@ -1003,8 +1047,16 @@ async def _cuon(ti_le: float, cho_tu: float, cho_den: float) -> None:
         raise _Loi("Trình duyệt không trả lời (cuộn trang) sau %d giây." % int(cho_den + 90))
 
 
-_JS_DEM_BAI = r"""(() => ({n: [...document.querySelectorAll('[role=article]')].filter(a => !a.parentElement.closest('[role=article]')).length,
-  an: document.visibilityState, tieu_de: (document.title || '').slice(0, 80), url: location.href.slice(0, 120)}))()"""
+_JS_DEM_BAI = r"""(() => { const arts = [...document.querySelectorAll('[role=article]')].filter(a => !a.parentElement.closest('[role=article]'));
+  const that = arts.filter(a => a.querySelector('h2 a[href], h3 a[href], h4 a[href], strong a[href]'));
+  const cho = arts.filter(a => a.querySelector('[role=progressbar], [aria-busy=true], [data-visualcompletion=loading-state]') || !(a.innerText || '').trim());
+  const bo = x => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim();
+  const nut = [...document.querySelectorAll('[role=button], a[role=link], button')].map(e => bo(e.getAttribute('aria-label') || e.innerText));
+  // Chưa đăng nhập: không có cookie c_user VÀ trang hiện chỗ đăng nhập (cả hai cùng đúng mới tính, tránh báo nhầm).
+  const chua_dn = !/(^|;\s*)c_user=/.test(document.cookie) && (!!document.querySelector('a[href*="/login"], form[action*="login"], input[name=email], input[name=pass]') || nut.some(t => /^(dang nhap|log in)$/.test(t)));
+  const tham_gia = nut.some(t => /^(tham gia nhom|join group)$/.test(t));
+  return {n: that.length, n_khung: arts.length, n_cho: cho.length, chua_dn: chua_dn, tham_gia: tham_gia, an: document.visibilityState, tieu_de: (document.title || '').slice(0, 80),
+          url: location.href.slice(0, 120), mau: arts[0] ? (arts[0].innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80) : ''}; })()"""
 
 
 async def _cho_bai(giay: float = 15.0) -> dict:
@@ -1028,8 +1080,10 @@ async def _cho_bai(giay: float = 15.0) -> dict:
                     kq = await p.js(_JS_DEM_BAI) or {}
                 except Exception:  # noqa: BLE001  (trang đang tải lại)
                     kq = {}
-                if kq.get("n"):
+                if kq.get("n") or kq.get("chua_dn"):
                     break
+                if not kq.get("n_khung") and not kq.get("n_cho") and kq.get("tham_gia") and time.time() - bd >= 4:
+                    break                         # chưa tham gia nhóm riêng tư: không có bài để chờ
                 if not tai_lai and time.time() - bd >= giay / 2:
                     tai_lai = True
                     _viec["buoc"] = "Trang chưa hiện bài, tải lại ngầm"
@@ -1631,9 +1685,13 @@ async def _lay_nhom(brain="brain") -> None:
         with _khoa:
             ds = _doc_nhom(brain)
             co = {x["link_nhom"]: x for x in ds}
-            them = 0
+            loai = _doc_json(brain)["nhom_loai"]
+            them = bo_loai = 0
             for k, ten in gom.items():
                 l = "https://www.facebook.com/groups/%s/" % k
+                if l in loai:
+                    bo_loai += 1
+                    continue
                 if l in co:
                     co[l]["da_tham_gia"] = "co"
                     if ten and not co[l].get("ten_nhom"):
@@ -1649,7 +1707,8 @@ async def _lay_nhom(brain="brain") -> None:
                     if x["link_nhom"] not in thay and x.get("da_tham_gia") == "co":
                         x["da_tham_gia"] = "khong_thay"
             _ghi_nhom(ds, brain)
-        _viec["kq"] = "Đọc được %d nhóm đã tham gia, thêm mới %d nhóm vào sổ." % (len(gom), them)
+        _viec["kq"] = "Đọc được %d nhóm đã tham gia, thêm mới %d nhóm vào sổ." % (len(gom), them) + (
+            " Bỏ qua %d nhóm anh đã xoá (nằm ở mục Nhóm đã loại)." % bo_loai if bo_loai else "")
     except (_Dung, _Loi) as e:
         _viec["kq"] = "Chưa lấy xong: %s" % e
     except Exception as e:  # noqa: BLE001
@@ -1703,7 +1762,7 @@ def _chon_nhom_xoay(d: dict, ds: list, loc: str, n: int, chon=None, danh_muc: st
     out = []
     for r in ds:
         x = them.get(r["link_nhom"]) or {}
-        if not _dang_duoc(r, x):
+        if not _dang_duoc(r, x) or r["link_nhom"] in d["nhom_loai"]:
             continue
         if chon and r["link_nhom"] not in chon:
             continue
@@ -1948,6 +2007,8 @@ async def _tim_nhom(tu_khoa: str, so: int, brain="brain", danh_muc_ten: str = ""
             ds_so = None
             for k, v in list(gom.items())[:so]:
                 l = "https://www.facebook.com/groups/%s/" % k
+                if l in d["nhom_loai"]:
+                    continue   # nhóm anh đã xoá vì không hợp: không đưa lại
                 if dm:
                     # Xếp luôn vào danh mục: nhóm nào vào sổ (đã tham gia, xin vào được) là nằm sẵn đúng danh mục.
                     d["nhom_them"].setdefault(l, {})["danh_muc"] = dm
@@ -2012,7 +2073,7 @@ def _hang_kq(tt: str, ghi: str = "") -> None:
     h = _viec.get("hang") or []
     i = _viec.get("hang_i", -1)
     if 0 <= i < len(h):
-        h[i].update(tt=tt, ghi=str(ghi or "")[:200], giay=round(time.time() - h[i].get("bd", time.time())))
+        h[i].update(tt=tt, ghi=str(ghi or "")[:320], giay=round(time.time() - h[i].get("bd", time.time())))
 
 
 def _uoc_con(c: dict) -> int:
@@ -2506,7 +2567,12 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
             # (không đưa tab lên trước, anh cứ làm việc khác).
             _viec["buoc"] = "Chờ nhóm hiện bài"
             chan_doan = await _cho_bai(16)
-            bai, thay, im = [], set(), 0
+            if chan_doan.get("chua_dn"):
+                _hang_kq("loi", "tài khoản đang dùng chưa đăng nhập Facebook")
+                dung_vi = ("Quét dừng: hồ sơ Chrome của tài khoản đang dùng CHƯA ĐĂNG NHẬP Facebook (Facebook chỉ hiện khung trống). "
+                           "Anh bấm \"Mở để đăng nhập\", đăng nhập Facebook trong cửa sổ đó, rồi quét lại. ")
+                break
+            bai, thay, im, cho_lai = [], set(), 0, False
             for _v in range(40):
                 if _viec["dung"]:
                     break
@@ -2521,6 +2587,13 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
                 n0 = len(bai)
                 await _cuon(0.85, 1.8, 3.2)
                 im = im + 1 if len(bai) == n0 else 0
+                if im >= 3 and not bai and not cho_lai and not _viec["dung"]:
+                    # Chưa đọc được bài nào: chờ thêm một lượt (có tải lại ngầm) rồi đọc tiếp, Facebook có khi vẽ bài chậm ở tab nằm sau.
+                    cho_lai, im = True, 0
+                    _viec["buoc"] = "Nhóm vẽ bài chậm, mở lại nhóm (không xếp theo bài mới) và chờ thêm"
+                    await _lam("open", {"url": l})
+                    chan_doan = await _cho_bai(20)
+                    continue
                 if im >= 3:
                     break
             bai = bai[:so_bai]
@@ -2540,10 +2613,18 @@ async def _quet_khach(links: list, tu_khoa: str, muc_tieu: str, so_bai: int, bra
                     except Exception as e:  # noqa: BLE001
                         print("[tisa_hoi_nhom soan_tin] %s" % e)
                 _hang_kq("xong", "đọc %d bài và bình luận, thêm %d khách" % (len(bai), len(moi_nhom)))
-            elif not bai:
-                _hang_kq("loi", ("không đọc được bài nào: trang không hiện bài (%s, trang \"%s\"). Anh mở nhóm này xem đã tham gia chưa, hoặc nhóm ẩn bài với thành viên mới."
-                                 % ({"hidden": "tab đang ẩn", "visible": "tab đang hiện"}.get(chan_doan.get("an"), "chưa đọc được trạng thái tab"), chan_doan.get("tieu_de") or chan_doan.get("url") or "?"))
-                         if not chan_doan.get("n") else "trang có %d bài nhưng không đọc được người đăng (Facebook đổi giao diện?)" % chan_doan["n"])
+            elif not bai and not _viec["dung"]:
+                # (V4.20) Chỉ báo LỖI khi lỗi thật; nhóm không có bài hay chưa tham gia thì ghi đúng như vậy.
+                cd = chan_doan
+                if cd.get("tham_gia") and not cd.get("n_khung"):
+                    _hang_kq("bo_qua", "chưa tham gia nhóm này nên Facebook ẩn bài; anh xin vào nhóm (thẻ Tìm nhóm) rồi quét sau")
+                elif not cd.get("n_khung") and not cd.get("n_cho") and cd:
+                    _hang_kq("xong", "nhóm chưa có bài mới nào để đọc, không có khách")
+                else:
+                    anh = await _chup("quet-loi")
+                    _hang_kq("loi", "Facebook không tải xong bài (%d khung bài vẫn đang tải sau khi chờ và mở lại nhóm; %s). Anh mở nhóm này trong Chrome xem có hiện bài không%s"
+                             % (cd.get("n_khung", 0), {"hidden": "tab ẩn", "visible": "tab đang hiện"}.get(cd.get("an"), "?"),
+                                ("; ảnh chụp: " + anh) if anh else ""))
             if k < len(links) - 1 and not _viec["dung"]:
                 await asyncio.sleep(random.uniform(20, 45))
         _viec["kq_lay_nhom"] = dung_vi + "Quét %d nhóm: đọc %d bài và bình luận, %d cái có chữ giống từ khoá, AI hiểu ý và đọc %d cái, thêm %d người vào Khách tiềm năng (đã soạn sẵn tin nhắn, anh xem rồi bấm Duyệt và gửi)." % (
@@ -3147,7 +3228,8 @@ def tong_quan(brain="brain") -> dict:
             "hom_nay": _da_dang_hom_nay(d), "khoa_den": d.get("khoa_den") or 0,
             "khoa_tk": {k: v for k, v in (d.get("khoa_tk") or {}).items() if float(v or 0) > time.time()}, "xoay_tro": int(d.get("xoay_tro") or 0),
             "tk_hom_nay": _dem_tk_hom_nay(d), "bai_tk": _thong_ke_bai(d), "viec": trang_thai_viec(), "trinh_duyet": trinh_duyet(),
-            "nhat_ky": list(reversed(d["nhat_ky"][-800:])), "tt_ten": TT_TEN, "danh_muc": d["danh_muc"], "giai_doan": GIAI_DOAN, "bai_that": bai_da_dang_that(brain, d),
+            "nhat_ky": list(reversed(d["nhat_ky"][-800:])), "tt_ten": TT_TEN, "danh_muc": d["danh_muc"],
+            "nhom_loai": [{"ten": v.get("ten", ""), "luc": v.get("luc", ""), "link": k} for k, v in sorted(d["nhom_loai"].items(), key=lambda kv: kv[1].get("luc", ""), reverse=True)], "giai_doan": GIAI_DOAN, "bai_that": bai_da_dang_that(brain, d),
             "lich": d["lich"], "nhom_tim": [dict(x, danh_muc=(d["nhom_them"].get(x["link"]) or {}).get("danh_muc", "")) for x in reversed(d["nhom_tim"][-300:])], "khach": list(reversed(d["khach"][-500:])),
             "xin_hom_nay": _dem_hom_nay(d, "xin"), "nhan_hom_nay": _dem_hom_nay(d, "nhan"),
             "binh_luan": list(reversed(d["binh_luan"][-400:])), "tl_hom_nay": _dem_bl_hom_nay(d), "nhom_da_dang": _bai_da_dang(brain, 7)}
@@ -3207,7 +3289,13 @@ def gan(app, **deps) -> None:
 
     @app.post("/tisa-hoi-nhom/api/nhom/xoa")
     async def _nx(request: Request):
-        return await _goi(xoa_nhom, (await request.json()).get("link_nhom", ""))
+        y = await request.json()
+        return await _goi(xoa_nhom, y.get("links") or y.get("link_nhom", ""))
+
+    @app.post("/tisa-hoi-nhom/api/nhom/khoi-phuc")
+    async def _nkp(request: Request):
+        y = await request.json()
+        return await _goi(khoi_phuc_nhom, y.get("links") or y.get("link_nhom", ""))
 
     @app.post("/tisa-hoi-nhom/api/nhom/lay-da-tham-gia")
     async def _lay():

@@ -601,11 +601,17 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     };
     h += '<div class="the"><h2>Sổ nhóm (' + d.nhom.length + ")</h2>" + (dm.length ? dmChips("data-dm-nhom", st.dmNhom || "", true) : "") +
       (chon.length ? '<div class="cb hang" style="margin:8px 0">Đã chọn <b>' + chon.length + " nhóm</b> · Chuyển vào " + dmChon("data-dm-loat", "", "Chưa phân loại (bỏ danh mục)") +
-        '<button class="nut chinh nho" data-dm-chuyen>Chuyển</button><button class="nut nho" data-bo-chon-so>Bỏ chọn</button></div>' : "") +
+        '<button class="nut chinh nho" data-dm-chuyen>Chuyển</button><button class="nut nho" data-bo-chon-so>Bỏ chọn</button><button class="nut do nho" data-xoa-nhom-loat>Xoá ' + chon.length + " nhóm đã chọn</button></div>" : "") +
       '<table><tr><th><input type="checkbox" data-chon-so-het title="Chọn tất cả nhóm đang xem"></th><th>Nhóm</th><th>Tình trạng</th><th style="width:190px">Danh mục</th><th class="an-hep">Chủ đề</th><th class="an-hep">Đã đăng</th><th></th></tr>' +
       nhomTheo.map(function (g) {
         return (dm.length ? '<tr class="dm-dau"><td colspan="7">' + esc(g.t === "_chua" ? "Chưa phân loại" : g.t) + ' <span class="mo nho">' + g.ds.length + " nhóm</span></td></tr>" : "") + g.ds.map(hang).join("");
       }).join("") + "</table>" + (ds.length ? "" : '<p class="mo">Danh mục này chưa có nhóm.</p>') + "</div>";
+    var loai = d.nhom_loai || [];
+    if (loai.length) h += '<div class="the"><h2>Nhóm đã loại (' + loai.length + ')</h2><p class="mo nho" style="margin:0 0 10px">Nhóm anh đã xoá vì không hợp. TISA không chọn để đăng, và "Lấy nhóm đã tham gia" hay "Tìm nhóm" cũng không thêm lại. Anh vẫn là thành viên trên Facebook, muốn rời hẳn thì mở nhóm bấm Rời nhóm.</p>' +
+      '<table><tr><th>Nhóm</th><th class="an-hep">Xoá lúc</th><th></th></tr>' + loai.map(function (x) {
+        return '<tr><td><a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.ten || x.link) + '</a></td><td class="an-hep mo nho">' + esc(x.luc || "") + "</td>" +
+          '<td><button class="nut nho" data-khoi-phuc-nhom="' + esc(x.link) + '">Khôi phục</button></td></tr>';
+      }).join("") + "</table></div>";
     return h;
   }
   // ---- Bài
@@ -1482,7 +1488,18 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       }); return;
     }
     if (ds.boQua) { api("nhom/luu", { link_nhom: ds.boQua, bo_qua: ds.gt === "1" }).then(nap); return; }
-    if (ds.xoaNhom) { if (!xacNhan(t, "Xoá nhóm này khỏi sổ nhóm? Cộng sự Hải dùng chung sổ này.", { tieu_de: "Xoá nhóm", nut: "Xoá", nguy: true })) return; api("nhom/xoa", { link_nhom: ds.xoaNhom }).then(nap); return; }
+    if (ds.xoaNhom) {
+      var nx = (st.d.nhom.filter(function (y) { return y.link_nhom === ds.xoaNhom; })[0] || {}).ten_nhom || ds.xoaNhom;
+      if (!xacNhan(t, "Xoá nhóm \u201c" + nx + "\u201d khỏi sổ? TISA sẽ không chọn nhóm này để đăng nữa, và Lấy nhóm đã tham gia cũng không thêm lại.", { tieu_de: "Xoá nhóm", nut: "Xoá nhóm", nguy: true, luu_y: "Không rời nhóm trên Facebook. Lỡ tay thì khôi phục ở mục Nhóm đã loại cuối trang." })) return;
+      api("nhom/xoa", { link_nhom: ds.xoaNhom }).then(function (r) { delete st.chonSo[ds.xoaNhom]; if (r && r.ok) toast("Đã xoá nhóm, chuyển vào Nhóm đã loại."); else if (r) toast(r.error, true); nap(); }); return;
+    }
+    if (ds.xoaNhomLoat !== undefined) {
+      var lx = Object.keys(st.chonSo).filter(function (k) { return st.chonSo[k]; });
+      if (!lx.length) return;
+      if (!xacNhan(t, "Xoá " + lx.length + " nhóm đã chọn khỏi sổ? TISA sẽ không chọn các nhóm này để đăng nữa, và Lấy nhóm đã tham gia cũng không thêm lại.", { tieu_de: "Xoá " + lx.length + " nhóm", nut: "Xoá " + lx.length + " nhóm", nguy: true, luu_y: "Không rời nhóm trên Facebook. Lỡ tay thì khôi phục ở mục Nhóm đã loại cuối trang." })) return;
+      api("nhom/xoa", { links: lx }).then(function (r) { if (r && r.ok) { st.chonSo = {}; toast("Đã xoá " + r.xoa + " nhóm, chuyển vào Nhóm đã loại."); } else if (r) toast(r.error, true); nap(); }); return;
+    }
+    if (ds.khoiPhucNhom) { api("nhom/khoi-phuc", { links: [ds.khoiPhucNhom] }).then(function (r) { if (r && r.ok) toast("Đã đưa nhóm về lại sổ nhóm."); else if (r) toast(r.error, true); nap(); }); return; }
     if (ds.baiMoi !== undefined) { st.bai = { ten: "", noi_dung: "", thu_muc_anh: "", bien_the: [], danh_muc: st.dmBai && st.dmBai !== "_chua" ? st.dmBai : "" }; ve(); var so3 = document.getElementById("soan"); if (so3) so3.scrollIntoView({ behavior: "smooth" }); return; }
     if (ds.dmBai !== undefined) { st.dmBai = ds.dmBai; ve(); return; }
     if (ds.baiDang) { var bd = st.d.bai.filter(function (x) { return x.id === ds.baiDang; })[0]; st.tab = "dot"; st.baiDot = ds.baiDang; if (bd && bd.danh_muc) { st.dmDot = bd.danh_muc; st.chonNhom = {}; } ve(); window.scrollTo(0, 0); return; }
