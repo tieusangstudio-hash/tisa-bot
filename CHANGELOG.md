@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.75] - 2026-12-09
+### Sửa lỗi
+- **Bộ TISA V4.24: Nạp kiến thức không còn báo "chưa có tệp" sau một lần gửi lỗi.** Trước đây tệp bị xoá khỏi khung ngay khi tải lên xong, nên nếu bước lưu việc gặp lỗi (mạng chập chờn) thì bấm gửi lại sẽ báo chưa có tệp. Giờ tệp đã tải lên được giữ lại và hiện dòng "tệp đã tải lên, chờ gửi lại": bấm gửi lại là dùng luôn, không phải chọn và tải lại. Báo lỗi lưu việc ghi rõ lý do.
+
 ## [0.631.74] - 2026-12-09
 ### Thêm mới
 - **Bộ TISA V4.23: Nút "Máy làm" gửi được tệp, ảnh sang máy khác.** Chọn máy khác làm việc rồi đính kèm tệp hay dán ảnh như thường: tệp đi thẳng sang máy đó qua đường hầm riêng có ký (không qua Drive), máy kia đọc tệp và làm y như khi kéo tệp vào khung chat của chính nó. Mỗi tệp tối đa 95MB, tối đa 10 tệp mỗi lần.

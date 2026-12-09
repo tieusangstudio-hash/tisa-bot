@@ -2380,7 +2380,7 @@ button.kh-med{cursor:zoom-in}
     if(code==='invalid_argument'||code==='not_granted'){S.canWrite=false;rerender();toast('Anh đang ở quyền xem, chưa sửa được dữ liệu.');}
     else if(code==='quota_exceeded'){toast('Bộ nhớ trang đã đầy. Xóa bớt việc cũ rồi thử lại.');}
     else if(code==='revoked'){S.canWrite=false;rerender();}
-    else{toast('Chưa lưu được. Kiểm tra mạng rồi thử lại.');}
+    else{var why=String(err&&err.message||'').replace(/\s+/g,' ').trim().slice(0,120);toast('Chưa lưu được'+(why?' ('+why+')':'')+'. Kiểm tra mạng rồi thử lại.');}
   }
 
   /* ---------- Icon set (nét mảnh, theo màu chữ) ---------- */
@@ -6010,14 +6010,22 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
         if(tg.closest('#kt-model,#kt-effort')){if(ev==='change'){KT_AUTO=false;}soon();return;}
         if(tg.closest('#kt-useadv')){KT_AUTO=true;soon();return;}
         if(tg.closest('[data-att-drop="kt"],#kt-links,#kt-text,#kt-focus'))soon();},true);});}
-    function init(){var el=$('#kt-att');if(el){el.innerHTML=Media.bar('kt',{noHint:true});fillIcons(el);}ktBuildPick();}
+    /* V4.23: tệp đã tải lên mà bước lưu việc lỗi thì GIỮ LẠI ở đây. Trước đây Media.send xoá tệp khỏi khung ngay khi tải xong,
+       nên bước lưu việc lỗi một lần là bấm lại báo "chưa có tệp" (học viên báo 09/12/2026). Gửi lại dùng luôn, không tải lại. */
+    var DA_TAI=[];
+    function paintDaTai(){var el=$('#kt-da-tai');if(!el){var a=$('#kt-att');if(!a)return;el=document.createElement('div');el.id='kt-da-tai';el.className='sub';el.style.margin='6px 0 0';a.parentNode.insertBefore(el,a.nextSibling);}
+      if(!DA_TAI.length){el.hidden=true;el.innerHTML='';return;}el.hidden=false;
+      el.innerHTML='<b>'+DA_TAI.length+' tệp đã tải lên, chờ gửi lại:</b> '+esc(DA_TAI.slice(0,6).map(function(f){return String(f.name||'tệp').split('/').pop();}).join(', '))+(DA_TAI.length>6?' …':'')+
+        ' <button type="button" class="linkbtn" id="kt-da-tai-bo">Bỏ các tệp này</button>';}
+    document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#kt-da-tai-bo')){DA_TAI=[];paintDaTai();}});
+    function init(){var el=$('#kt-att');if(el){el.innerHTML=Media.bar('kt',{noHint:true});fillIcons(el);}ktBuildPick();paintDaTai();}
     function short(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t;}
     async function send(){var L=links(),txt=String(($('#kt-text')||{}).value||'').trim(),fc=String(($('#kt-focus')||{}).value||'').trim(),n=Media.count('kt');
-      if(!n&&!L.length&&txt.length<20){toast('Anh thêm tệp, dán link hoặc viết nội dung (ít nhất một câu) trước nhé.');return;}
+      if(!n&&!DA_TAI.length&&!L.length&&txt.length<20){toast('Anh thêm tệp, dán link hoặc viết nội dung (ít nhất một câu) trước nhé.');return;}
       if(!writable()){toast('Cần quyền sửa bảng để gửi.');return;}
       if(Kit.engine()!=='tisa'){toast('Nạp kiến thức chạy bằng TISA BOT trên máy anh. Vào Cài đặt, mục Bộ máy AI để nối TISA BOT.');return;}
       var b=$('#kt-send'),lb=b.innerHTML,files=[];b.disabled=true;
-      try{if(n)files=await Media.send('kt',function(p){b.textContent='Đang tải lên '+p+'%';});}
+      try{if(n){var moi=await Media.send('kt',function(p){b.textContent='Đang tải lên '+p+'%';});DA_TAI=DA_TAI.concat(moi||[]);paintDaTai();}files=DA_TAI.slice();}
       catch(e){b.disabled=false;b.innerHTML=lb;fillIcons(b);toast(e&&e.code==='too_large'?'Có tệp lớn quá 200MB. Anh bỏ tệp đó và dán link Google Drive hoặc YouTube.':'Chưa tải lên được ('+(e&&e.message||'lỗi mạng')+'). Tệp vẫn giữ, anh bấm lại.');return;}
       var parts=[];if(files.length)parts.push(files.length+' tệp');if(L.length)parts.push(L.length+' link');if(txt)parts.push('văn bản');
       var first=(files[0]&&String(files[0].name).split('/').pop())||L[0]||txt;
@@ -6026,7 +6034,8 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
         '\n\nMức phân tích '+OWNER_CALL+' chọn: '+ktPick().text+'. Làm bóc tách đúng mô hình và mức nỗ lực này.\n\nCách làm: theo mục "Nạp kiến thức" trong skill dq-nhan-viec-tu-bang.';
       var ok=await queueClaude(task,files,{kind:'nap-kien-thuc',title:'Nạp kiến thức: '+short(first,60)+' ('+parts.join(', ')+')',ktLinks:L,ktFocus:fc.slice(0,300),ktModel:ktPick().model,ktEffort:ktPick().effort});
       b.disabled=false;b.innerHTML=lb;fillIcons(b);
-      if(ok){['#kt-links','#kt-text','#kt-focus'].forEach(function(id){var x=$(id);if(x)x.value='';});toast('Đã gửi. AI đang xem, nghe, đọc rồi nạp vào bộ não, tiến độ hiện ngay bên dưới.');render();}}
+      if(ok){DA_TAI=[];paintDaTai();['#kt-links','#kt-text','#kt-focus'].forEach(function(id){var x=$(id);if(x)x.value='';});toast('Đã gửi. AI đang xem, nghe, đọc rồi nạp vào bộ não, tiến độ hiện ngay bên dưới.');render();}
+      else if(files.length){paintDaTai();}}
     function render(){var el=$('#kt-list');if(!el)return;var L=allResults().filter(function(r){return r&&r.kind==='nap-kien-thuc'||r&&r.kind==='chung-cat-dem';}).slice(0,30);
       var c=$('#cnt-kt'),run=L.filter(function(r){var s=resStatus(r)[0];return s==='wait'||s==='run'||s==='that';}).length;if(c)c.textContent=run?String(run):'';
       if(!L.length){el.innerHTML='<div class="empty"><strong>Chưa gửi gì cho AI học</strong>Gửi video, ghi âm, tài liệu hay link YouTube ở khung trên. Mỗi đêm lúc 0h, '+esc(TAM_SHORT)+' cũng tự chưng cất kiến thức mới trong ngày và hiện ở đây.</div>';return;}
