@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.74] - 2026-12-09
+### Thêm mới
+- **Bộ TISA V4.23: Nút "Máy làm" gửi được tệp, ảnh sang máy khác.** Chọn máy khác làm việc rồi đính kèm tệp hay dán ảnh như thường: tệp đi thẳng sang máy đó qua đường hầm riêng có ký (không qua Drive), máy kia đọc tệp và làm y như khi kéo tệp vào khung chat của chính nó. Mỗi tệp tối đa 95MB, tối đa 10 tệp mỗi lần.
+- Tệp máy kia làm ra hiện thành link mở được ngay (ảnh có hình xem trước) và nút **Tải về** máy đang dùng.
+### Sửa lỗi
+- Việc giao cho máy khác đôi khi báo **"Engine không trả về nội dung nào"**: máy nhận việc giờ tự bỏ mạch AI cũ và chạy lại một lần; vẫn trống thì báo rõ nguyên nhân thường gặp thay vì một câu lỗi trống.
+- Tệp còn đang tải lên thì đợi xong rồi mới gửi sang máy kia; gửi lỗi thì tệp được trả lại ô chat.
+### Lưu ý
+- Cả hai máy cần bản V4.23 thì mới gửi tệp qua lại được. Máy còn bản cũ sẽ báo cần cập nhật.
+
 ## [0.631.73] - 2026-12-09
 ### Thêm mới
 - **Bộ TISA V4.22: Tài khoản nhân viên có hai kiểu.** Bấm **+ Thêm nhân viên** rồi chọn một trong hai thẻ:

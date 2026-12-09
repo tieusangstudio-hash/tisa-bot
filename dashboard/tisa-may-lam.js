@@ -15,6 +15,7 @@
   var DA_TAI = {};         // phiên -> đã lấy danh sách việc của phiên đó chưa
   var TAM = "";            // phiên tạm khi giao việc lúc khung chat còn trống (chưa có mã phiên)
   var PH_GOC = null;       // chữ gợi ý gốc của ô chat
+  var _choTep = 0;         // đang đợi tệp tải lên xong để gửi sang máy khác
   var LS_CHON = "tisa.mayLam.chon", LS_BIDANH = "tisa.mayLam.biDanh";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -79,7 +80,8 @@
     ".tml-dau .dang{background:rgba(242,106,33,.12);color:#c2410c}.tml-dau .xong{background:rgba(34,197,94,.14);color:#15803d}.tml-dau .loi{background:rgba(220,38,38,.12);color:#b91c1c}",
     ".tml-quay{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tmlQuay .8s linear infinite;vertical-align:-1px}@keyframes tmlQuay{to{transform:rotate(360deg)}}",
     ".tml-tiendo{color:var(--text3,#64748b);font-size:13.5px}.tml-chan{margin-top:10px;padding-top:8px;border-top:1px dashed var(--border,rgba(23,47,114,.15));font-size:12.5px;color:var(--text3,#64748b)}",
-    ".tml-chan a{color:#F26A21;font-weight:650}.tml-tep code{font-size:12px}",
+    ".tml-chan a{color:#F26A21;font-weight:650}.tml-tep code{font-size:12px}.tml-tep .tml-anh{max-width:220px;max-height:160px;border-radius:8px;margin:6px 0 2px;display:block}",
+    ".tml-kem{margin-top:6px;font-size:12.5px;opacity:.85}",
     ".tml-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:2147483001;background:#1f2937;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;max-width:min(520px,calc(100vw - 32px));box-shadow:0 10px 30px rgba(0,0,0,.25)}"
   ].join("");
   function css() {
@@ -252,23 +254,40 @@
     var m = mayChon(), bc = boiCanh(), inp = oChat();
     if (!m || !inp || bc.loai === "workflow") return false;
     var msg = (inp.value || "").trim();
-    if (!msg || msg.charAt(0) === "/") return false;               // lệnh "/" là tính năng của trang này: chạy trên máy này
+    var A = W.TISAAttach, dinh = [];
+    try { dinh = (A && A.list && A.list()) || []; } catch (e) {}
+    if (!msg && !dinh.length) return false;
+    if (msg.charAt(0) === "/") return false;                       // lệnh "/" là tính năng của trang này: chạy trên máy này
     if (!m.dang_bat) { toast("Máy " + m.ten + " đang tắt. Bật máy đó lên, hoặc bấm nút Máy làm để chọn máy khác."); return true; }
-    var dinh = [];
-    try { dinh = (W.TISAAttach && W.TISAAttach.list && W.TISAAttach.list()) || []; } catch (e) {}
-    if (dinh.length) { toast("Tệp đính kèm chỉ có trên máy này nên chưa gửi sang máy " + m.ten + " được. Bỏ tệp, hoặc chọn Máy này làm."); return true; }
+    // V4.23 (chủ 09/12): tệp, ảnh đính kèm đi kèm việc sang máy kia (máy chủ gửi thẳng qua đường hầm của máy đó), không chặn nữa.
+    if (dinh.some(function (a) { return a.uploading; })) {          // tệp còn đang tải lên máy này: đợi xong rồi gửi
+      if (!_choTep) {
+        toast("Đợi tệp tải lên xong rồi gửi sang máy " + m.ten + "...");
+        var dem = 0;
+        _choTep = setInterval(function () {
+          var ds = []; try { ds = A.list() || []; } catch (e) {}
+          if (!ds.some(function (a) { return a.uploading; }) || ++dem > 600) { clearInterval(_choTep); _choTep = 0; guiXa(); }
+        }, 300);
+      }
+      return true;
+    }
+    if (dinh.some(function (a) { return a.loi || !a.path; })) { toast("Có tệp tải lên bị lỗi. Bấm thử lại trên tệp đó hoặc bỏ tệp rồi gửi."); return true; }
+    var tep = dinh.map(function (a) { return a.path; }), tenTep = dinh.map(function (a) { return a.name; });
     var phien = phienGui();
     inp.value = ""; inp.style.height = "auto";
     try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    try { for (var j = dinh.length - 1; j >= 0; j--) A.removeAt(j); } catch (e) {}
     var tam = { id: "tam" + Date.now(), may_id: m.id, ten_may: m.ten, agent: bc.slug || "", ten_cong_su: bc.ten || "", loi_nhan: msg, phien: phien,
-      luc: Date.now() / 1000, trang_thai: "dang_lam", tien_do: "Đang gửi sang máy " + m.ten + "..." };
+      dinh_kem: tenTep, luc: Date.now() / 1000, trang_thai: "dang_lam",
+      tien_do: tep.length ? "Đang gửi việc và " + tep.length + " tệp sang máy " + m.ten + "..." : "Đang gửi sang máy " + m.ten + "..." };
     THE[tam.id] = tam; veThe(tam, true);
     var brain = ""; try { brain = W.TISASessions.brain() || ""; } catch (e) {}
-    api("/tisa-nhieu-may/api/giao", { may_id: m.id, loi_nhan: msg, agent: bc.slug || "", brain: brain, phien: phien, ten_cong_su: bc.ten || "" }).then(function (d) {
+    api("/tisa-nhieu-may/api/giao", { may_id: m.id, loi_nhan: msg, agent: bc.slug || "", brain: brain, phien: phien, ten_cong_su: bc.ten || "", tep: tep }).then(function (d) {
       boThe(tam.id); delete THE[tam.id];
       if (!d || !d.ok) {
         tam.trang_thai = "loi"; tam.loi = (d && d.loi) || "Không gửi được"; tam.id = "loi" + Date.now(); THE[tam.id] = tam; veThe(tam, true);
         if (!inp.value) { inp.value = msg; try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} }
+        try { dinh.forEach(function (a) { A.addBrainFile({ name: a.name, kind: a.kind, path: a.path }); }); } catch (e) {}   // trả tệp lại ô chat để gửi lại
         return;
       }
       THE[d.viec.id] = d.viec; veThe(d.viec, true); hoiTienDo();
@@ -300,7 +319,13 @@
     if (tt === "xong") {
       var md = r.tra_loi || "(Máy kia làm xong nhưng không gửi lời nào về.)";
       try { h += W.mdToHtml ? W.mdToHtml(md) : "<div style='white-space:pre-wrap'>" + esc(md) + "</div>"; } catch (e) { h += "<div style='white-space:pre-wrap'>" + esc(md) + "</div>"; }
-      if ((r.tep || []).length) h += "<div class='tml-chan tml-tep'>Tệp nằm trên máy " + ten + ":<br>" + r.tep.map(function (t) { return "<code>" + esc(t) + "</code>"; }).join("<br>") + "</div>";
+      if ((r.tep || []).length) h += "<div class='tml-chan tml-tep'>Tệp máy " + ten + " làm ra (bấm để mở, tải về máy này):<br>" + r.tep.map(function (t, i) {
+        var p = String((t && t.path) || t || ""), tenTep = p.split(/[\\/]/).pop() || ("tệp " + (i + 1));
+        var u = "/tisa-nhieu-may/api/giao/" + encodeURIComponent(r.id) + "/tep/" + i;
+        var anh = /\.(png|jpe?g|gif|webp)$/i.test(tenTep);
+        return (anh ? "<a href='" + u + "' target='_blank' rel='noopener'><img class='tml-anh' src='" + u + "' alt='" + esc(tenTep) + "' loading='lazy'></a><br>" : "") +
+          "<a href='" + u + "' target='_blank' rel='noopener'>" + esc(tenTep) + "</a> · <a href='" + u + "?dl=1'>Tải về</a>";
+      }).join("<br>") + "</div>";
     } else if (tt === "loi") {
       h += "<div style='white-space:pre-wrap'>" + esc(r.loi || "Lỗi không rõ") + "</div>";
     } else {
@@ -320,7 +345,8 @@
     var gan = k.scrollHeight - k.scrollTop - k.clientHeight < 160;
     if (!tin) {
       tin = D.createElement("div"); tin.className = "msg msg-user tml-tin"; tin.setAttribute("data-tml", r.id);
-      tin.innerHTML = "<div class='msg-via tml-via'>" + IC_GIAO + "Giao cho máy " + esc(r.ten_may) + (r.ten_cong_su ? " · " + esc(r.ten_cong_su) : "") + "</div><div class='bubble' style='white-space:pre-wrap'>" + esc(r.loi_nhan) + "</div>";
+      tin.innerHTML = "<div class='msg-via tml-via'>" + IC_GIAO + "Giao cho máy " + esc(r.ten_may) + (r.ten_cong_su ? " · " + esc(r.ten_cong_su) : "") + "</div><div class='bubble' style='white-space:pre-wrap'>" + esc(r.loi_nhan) +
+        ((r.dinh_kem || []).length ? "<div class='tml-kem'>📎 " + r.dinh_kem.map(esc).join(", ") + "</div>" : "") + "</div>";
       k.appendChild(tin);
     }
     if (!kq) { kq = D.createElement("div"); kq.className = "msg msg-tisa tml-kq"; kq.setAttribute("data-tml", r.id); kq.innerHTML = "<div class='bubble'></div>"; k.appendChild(kq); }

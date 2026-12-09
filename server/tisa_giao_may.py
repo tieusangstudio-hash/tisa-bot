@@ -12,7 +12,9 @@ Cách làm:
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
+import os
 import hmac
 import json
 import re
@@ -33,6 +35,11 @@ NHAN = NM.NM / "nhan-ve.json"        # việc máy này nhận từ máy khác (
 LECH_GIO = 300
 GIU_TOI_DA = 200
 TIEN_DO_TOI_DA = 40
+# Tệp đính kèm gửi kèm việc (V4.23): đi thẳng qua đường hầm của máy kia, không qua Drive hay Trạm.
+# Đường hầm Cloudflare nhận tối đa 100MB mỗi lần gửi, nên mỗi tệp tối đa 95MB.
+TEP_TOI_DA = 95 * 1024 * 1024
+TEP_TONG_TOI_DA = 300 * 1024 * 1024
+TEP_SO_TOI_DA = 10
 
 _dung_roi = {}                       # số dùng một lần đã gặp -> lúc gặp
 _nhan = {}                           # id -> việc đang/đã làm cho máy khác
@@ -121,6 +128,103 @@ def _goi_may(may: dict, method: str, duong: str, body=None, cho=30) -> dict:
         raise ValueError("Không gọi được máy %s: %s" % (may.get("ten") or "", getattr(e, "reason", e)))
 
 
+def _goi_may_tho(may: dict, method: str, duong: str, than: bytes = b"", cho=60):
+    """Như _goi_may nhưng gửi/nhận BYTE thô (tệp). Trả (bytes, content-type, tên tệp)."""
+    from urllib.parse import quote
+    dia_chi = (may.get("dia_chi") or "").rstrip("/")
+    if not dia_chi:
+        raise ValueError("Máy %s chưa có địa chỉ (đường hầm chưa bật). Chờ 1 phút rồi thử lại." % (may.get("ten") or ""))
+    h = {"User-Agent": "tisa-bot-may", "X-Tisa-May": ky(method, duong, than)}
+    if method == "POST":
+        h["Content-Type"] = "application/octet-stream"
+    req = urllib.request.Request(dia_chi + quote(duong, safe="/"), data=than if method == "POST" else None, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=cho) as r:
+            ten = ""
+            cd = r.headers.get("content-disposition") or ""
+            m = re.search(r"filename\*=UTF-8''([^;]+)", cd)
+            if m:
+                from urllib.parse import unquote
+                ten = unquote(m.group(1))
+            return r.read(), r.headers.get("content-type") or "application/octet-stream", ten
+    except urllib.error.HTTPError as e:
+        try:
+            d = json.loads(e.read().decode() or "{}")
+        except ValueError:
+            d = {}
+        if not d.get("loi") and e.code in (401, 404, 405):
+            raise ValueError("Máy %s chưa có bản TISA BOT mới nên chưa nhận tệp từ máy khác được. Cập nhật TISA BOT trên máy đó rồi thử lại."
+                             % (may.get("ten") or ""))
+        if e.code == 413:
+            raise ValueError("Tệp quá lớn để gửi qua đường hầm (tối đa 95MB mỗi tệp).")
+        raise ValueError(d.get("loi") or "Máy %s trả lỗi %s" % (may.get("ten") or "", e.code))
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise ValueError("Không gọi được máy %s: %s" % (may.get("ten") or "", getattr(e, "reason", e)))
+
+
+def _ten_b64(ten: str) -> str:
+    return base64.urlsafe_b64encode((ten or "tep").encode("utf-8")).decode().rstrip("=")
+
+
+def _tu_b64(s: str) -> str:
+    try:
+        return base64.urlsafe_b64decode((s or "") + "=" * (-len(s or "") % 4)).decode("utf-8")
+    except Exception:  # noqa: BLE001
+        return "tep"
+
+
+def _tep_hop_le(duong: str) -> str:
+    """Đường tệp đính kèm trên MÁY NÀY mà trang gửi lên: chỉ nhận tệp trong chỗ tải lên tạm (.staging) hay trong kho bộ não.
+    Trả đường tuyệt đối, sai thì ValueError. Không cho gửi tệp bất kỳ trên máy sang máy khác."""
+    import main as M
+    from pathlib import Path
+    p = Path(str(duong or "")).expanduser()
+    try:
+        p = p.resolve(strict=True)
+    except (OSError, RuntimeError):
+        raise ValueError("Không thấy tệp %s trên máy này (có thể đã bị dọn). Đính kèm lại rồi gửi." % Path(str(duong)).name)
+    goc = [Path(M.STAGING).resolve(), NM.BRAINS_DIR.resolve()]
+    try:
+        goc.append(Path(M._brain_root("")).resolve())
+    except Exception:  # noqa: BLE001
+        pass
+    if not p.is_file() or not any(p == g or g in p.parents for g in goc):
+        raise ValueError("Tệp %s không nằm trong chỗ tải lên của TISA BOT nên không gửi đi được." % p.name)
+    return str(p)
+
+
+def _gui_tep(may: dict, ds: list) -> list:
+    """Máy A: gửi từng tệp đính kèm sang máy B. Trả danh sách {"path" (đường trên máy B), "name"}."""
+    ds = [x for x in (ds or []) if str(x or "").strip()][:TEP_SO_TOI_DA + 1]
+    if len(ds) > TEP_SO_TOI_DA:
+        raise ValueError("Mỗi lần gửi sang máy khác tối đa %d tệp." % TEP_SO_TOI_DA)
+    duong = [_tep_hop_le(x) for x in ds]
+    tong = 0
+    for d in duong:
+        n = os.path.getsize(d)
+        if n > TEP_TOI_DA:
+            raise ValueError("Tệp %s nặng %.0fMB, quá 95MB nên không gửi qua đường hầm được. Chọn Máy này làm, hoặc chép tệp lên Drive rồi gửi link."
+                             % (os.path.basename(d), n / 1048576))
+        tong += n
+    if tong > TEP_TONG_TOI_DA:
+        raise ValueError("Tổng các tệp quá 300MB. Gửi bớt tệp.")
+    ra = []
+    for d in duong:
+        with open(d, "rb") as f:
+            than = f.read()
+        ten = os.path.basename(d)
+        cho = 60 + len(than) // (256 * 1024)          # đường chậm cỡ 256KB/giây vẫn kịp
+        r, _ct, _ten = _goi_may_tho(may, "POST", "/tisa-nhieu-may/nhan/tep/" + _ten_b64(ten), than, cho=cho)
+        try:
+            j = json.loads(r.decode() or "{}")
+        except ValueError:
+            j = {}
+        if not j.get("ok") or not j.get("path"):
+            raise ValueError(j.get("loi") or "Máy %s không nhận tệp %s." % (may.get("ten") or "", ten))
+        ra.append({"path": j["path"], "name": j.get("name") or ten, "kind": j.get("kind") or "file"})
+    return ra
+
+
 # ================================================================ danh sách máy cho nút "Máy làm"
 def may_lam() -> dict:
     c = NM.cau_hinh()
@@ -164,9 +268,10 @@ def _brain_tuong_doi(brain: str) -> str:
         return ""
 
 
-def giao(may_id: str, loi_nhan: str, agent: str = "", brain: str = "", phien: str = "", ten_cong_su: str = "") -> dict:
+def giao(may_id: str, loi_nhan: str, agent: str = "", brain: str = "", phien: str = "", ten_cong_su: str = "", tep=None) -> dict:
     loi_nhan = (loi_nhan or "").strip()
-    if not loi_nhan:
+    tep = [str(x) for x in (tep or []) if str(x or "").strip()]
+    if not loi_nhan and not tep:
         raise ValueError("Chưa có nội dung việc.")
     if len(loi_nhan) > 60000:
         raise ValueError("Nội dung quá dài để gửi sang máy khác.")
@@ -182,11 +287,13 @@ def giao(may_id: str, loi_nhan: str, agent: str = "", brain: str = "", phien: st
     vid = secrets.token_hex(8)
     phien = re.sub(r"[^A-Za-z0-9_-]", "", phien or "")[:40] or ("moi-" + vid)
     agent = re.sub(r"[^A-Za-z0-9_.-]", "", agent or "")[:80]
+    da_gui = _gui_tep(may, tep) if tep else []
     body = {"id": vid, "loi_nhan": loi_nhan, "agent": agent, "brain": _brain_tuong_doi(brain), "phien": "may-" + phien,
-            "tu_may": NM.ten_may()}
+            "tu_may": NM.ten_may(), "tep": [x["path"] for x in da_gui]}
     _goi_may(may, "POST", "/tisa-nhieu-may/nhan/viec", body, cho=40)
     r = {"id": vid, "may_id": may_id, "ten_may": may.get("ten") or may_id, "agent": agent, "ten_cong_su": (ten_cong_su or "")[:80],
-         "loi_nhan": loi_nhan[:4000], "phien": phien, "luc": time.time(), "trang_thai": "dang_lam", "tien_do": "Đã gửi, máy kia đang nhận việc"}
+         "loi_nhan": loi_nhan[:4000], "phien": phien, "luc": time.time(), "trang_thai": "dang_lam", "tien_do": "Đã gửi, máy kia đang nhận việc",
+         "dinh_kem": [x["name"] for x in da_gui]}
     with _khoa():
         ds = _doc_giao()
         ds.append(r)
@@ -237,6 +344,23 @@ def xem_giao(vid: str) -> dict:
     return r
 
 
+def tai_tep_kq(vid: str, i: int):
+    """Máy A: lấy tệp kết quả thứ i mà máy B làm ra cho việc vid. Trả (bytes, content-type, tên)."""
+    r = next((x for x in _doc_giao() if x.get("id") == vid), None)
+    if not r:
+        raise KeyError(vid)
+    may = _may_trong_so(r["may_id"])
+    if not may:
+        raise ValueError("Không thấy máy %s trong sổ máy." % r.get("ten_may"))
+    if not may.get("dang_bat"):
+        raise ValueError("Máy %s đang tắt nên chưa lấy tệp về được." % r.get("ten_may"))
+    than, ct, ten = _goi_may_tho(may, "GET", "/tisa-nhieu-may/nhan/viec/%s/tep/%d" % (vid, int(i)), cho=180)
+    if not ten:
+        x = (r.get("tep") or [None] * (i + 1))[i] if i < len(r.get("tep") or []) else None
+        ten = os.path.basename(str((x.get("path") if isinstance(x, dict) else x) or "tep"))
+    return than, ct, ten
+
+
 def danh_sach_giao(phien: str = "", so: int = 20) -> list:
     ds = _doc_giao()
     if phien:
@@ -258,6 +382,25 @@ def _xem_nhan(vid: str):
     return next((x for x in (NM._doc(NHAN, []) or []) if isinstance(x, dict) and x.get("id") == vid), None)
 
 
+def _rong(p: dict) -> bool:
+    t = str((p or {}).get("text") or "").strip()
+    return (not t and not (p or {}).get("files")) or (not (p or {}).get("ok") and "không trả về nội dung" in t)
+
+
+def _bo_mach(M, phien: str, ag) -> None:
+    """Quên mạch engine (session id gốc của Claude Code, Codex...) của cuộc trò chuyện này để lượt sau mồi lại từ lịch sử."""
+    try:
+        key = M._cli_sess_key(phien) + (("@" + ag["slug"]) if ag else "")
+        sess = M._tg_session(key)
+        for k in list(sess.keys()):
+            if k in ("cli", "engine", "codex", "eng") or k.endswith("_engine"):
+                e = sess.get(k)
+                if hasattr(e, "session_id"):
+                    e.session_id = None
+    except Exception:  # noqa: BLE001 - không quên được thì chạy lại như thường
+        pass
+
+
 async def _chay(v: dict, brain: str, ag) -> None:
     import main as M        # lõi TISA BOT (uvicorn chạy main:app): dùng đúng đường của /chat
 
@@ -267,8 +410,21 @@ async def _chay(v: dict, brain: str, ag) -> None:
             v["tien_do"] = s[:300]
 
     try:
-        out, _key = await M._cli_turn(v["loi_nhan"], brain, v["phien"], "may:" + (v.get("tu_may") or "")[:40], progress=tien_do, agent=ag)
+        host = "may:" + (v.get("tu_may") or "")[:40]
+        out, _key = await M._cli_turn(v["loi_nhan"], brain, v["phien"], host, progress=tien_do, agent=ag)
         p = M._cli_payload(out, _key)
+        if _rong(p):
+            # V4.23 (chủ 09/12: "engine không trả về nội dung nào"): lượt trống thường do mạch Claude cũ của cuộc trò chuyện
+            # này không nối lại được sau khi máy khởi động lại (không báo resume_failed). Bỏ mạch cũ, chạy lại đúng một lần
+            # với ngữ cảnh mồi từ lịch sử đã lưu, thay vì trả về máy giao việc một câu lỗi trống.
+            v["tien_do"] = "Lượt đầu không có trả lời, đang chạy lại một lần..."
+            NM.nhat_ky("nhan_viec_chay_lai", id=v.get("id"), ly_do=str(p.get("text") or "")[:160])
+            _bo_mach(M, v["phien"], ag)
+            out, _key = await M._cli_turn(v["loi_nhan"], brain, v["phien"], host, progress=tien_do, agent=ag)
+            p = M._cli_payload(out, _key)
+        if _rong(p):
+            p = {"ok": False, "text": "Máy này chạy việc 2 lần nhưng AI không trả lời chữ nào. Thường do engine trên máy này chưa đăng nhập, hết hạn mức, "
+                                      "hoặc model đã chọn cho cộng sự không chạy được. Mở TISA BOT trên máy này, hỏi thử một câu ở Hỏi nhanh để xem lỗi cụ thể."}
         v.update({"trang_thai": "xong" if p.get("ok") else "loi", "tra_loi": p.get("text") or "", "tep": p.get("files") or [],
                   "loi": "" if p.get("ok") else (p.get("text") or "Lỗi không rõ")[:500], "tien_do": "Xong"})
     except Exception as e:  # noqa: BLE001 - lỗi phải về tới máy giao việc
@@ -277,6 +433,65 @@ async def _chay(v: dict, brain: str, ag) -> None:
     v.pop("loi_nhan", None)
     _ghi_nhan(v)
     NM.nhat_ky("nhan_viec_xong", tu=v.get("tu_may"), id=v.get("id"), trang_thai=v.get("trang_thai"))
+
+
+def nhan_tep(ten: str, than: bytes) -> dict:
+    """Máy B: cất một tệp máy A gửi kèm việc vào chỗ tải lên tạm (.staging), y như tệp kéo vào khung chat của máy này."""
+    import main as M
+    if len(than) > TEP_TOI_DA:
+        raise ValueError("Tệp quá 95MB.")
+    os.makedirs(M.STAGING, exist_ok=True)
+    ten = M._sanitize_filename(ten or "tep")
+    if not os.path.splitext(ten)[1]:
+        ten += ".bin"
+    dich = M._unique_path(str(M.STAGING), ten)
+    with open(dich, "wb") as f:
+        f.write(than)
+    kind = "image" if os.path.splitext(dich)[1].lower() in M.IMG_EXTS else "file"
+    NM.nhat_ky("nhan_tep", ten=os.path.basename(dich), co=len(than))
+    return {"ok": True, "path": dich, "name": os.path.basename(dich), "kind": kind}
+
+
+def _kem_tep(loi_nhan: str, tep: list, brain: str) -> str:
+    """Ghép tệp đính kèm (đã nằm trong .staging của máy này) vào lời nhắn đúng như khung chat làm (app.js tinDocFile)."""
+    import main as M
+    from pathlib import Path
+    goc = Path(M.STAGING).resolve()
+    ds = []
+    for x in (tep or [])[:TEP_SO_TOI_DA]:
+        try:
+            p = Path(str(x)).resolve(strict=True)
+        except (OSError, RuntimeError):
+            continue
+        if p.is_file() and p.parent == goc:
+            ds.append(str(p))
+    if not ds:
+        return loi_nhan
+    try:
+        root = M._brain_root(brain)
+        src = M._resolve_subfolder(root, r"^(\d+\s*[-_.]\s*)?sources$", "Sources")
+        att = M._resolve_subfolder(root, r"^(\d+\s*[-_.]\s*)?attachments$", "Attachments")
+    except Exception:  # noqa: BLE001
+        src = att = ""
+    dong = "\n".join("- " + x for x in ds)
+    ctx = ("[File đính kèm để ĐỌC (đường dẫn):\n" + dong + "\n"
+           "Mặc định: chỉ đọc file rồi trả lời, KHÔNG tự lưu đi đâu.\n"
+           "CHỈ khi user yêu cầu rõ (vd \"lưu vào source\", \"ingest\", \"ghi vào second brain\") thì mới: "
+           "chuyển thành .md (ảnh thì đọc hiểu + mô tả) lưu vào Sources=\"%s\" (ảnh gốc chuyển vào Attachments=\"%s\"), kèm frontmatter source.]" % (src, att))
+    return ctx + "\n\n" + (loi_nhan or "Hãy đọc (các) file trên và phản hồi / tóm tắt nội dung chính.")
+
+
+def _duong_tep_kq(v: dict, i: int) -> str:
+    """Máy B: đường tệp kết quả thứ i của một việc (chỉ tệp nằm trong danh sách kết quả của chính việc đó)."""
+    ds = (v or {}).get("tep") or []
+    if i < 0 or i >= len(ds):
+        raise KeyError(i)
+    x = ds[i]
+    p = x.get("path") if isinstance(x, dict) else x
+    p = os.path.expanduser(str(p or ""))
+    if not os.path.isfile(p):
+        raise FileNotFoundError(p)
+    return p
 
 
 def nhan(d: dict, tu_may_id: str) -> dict:
@@ -300,8 +515,9 @@ def nhan(d: dict, tu_may_id: str) -> dict:
     ag, loi = M._cli_agent(brain, phien, agent)
     if loi:
         raise ValueError("Máy này không có cộng sự đó (%s). Chờ đồng bộ bộ não vài phút rồi thử lại." % agent)
+    loi_nhan = _kem_tep(str(d.get("loi_nhan") or ""), d.get("tep") or [], brain)
     v = {"id": vid, "tu_may": str(d.get("tu_may") or "")[:60], "tu_may_id": tu_may_id, "agent": agent, "phien": phien,
-         "loi_nhan": str(d.get("loi_nhan") or ""), "luc": time.time(), "trang_thai": "dang_lam", "tien_do": "Đang bắt đầu"}
+         "loi_nhan": loi_nhan, "luc": time.time(), "trang_thai": "dang_lam", "tien_do": "Đang bắt đầu"}
     _nhan[vid] = v
     for k in [k for k, x in _nhan.items() if x.get("trang_thai") != "dang_lam" and time.time() - (x.get("xong_luc") or 0) > 3600]:
         _nhan.pop(k, None)
@@ -346,8 +562,9 @@ def gan(app) -> None:
         except Exception:  # noqa: BLE001
             b = {}
         try:
+            tep = b.get("tep") if isinstance(b.get("tep"), list) else []
             r = await asyncio.to_thread(giao, str(b.get("may_id") or ""), str(b.get("loi_nhan") or ""), str(b.get("agent") or ""),
-                                        str(b.get("brain") or ""), str(b.get("phien") or ""), str(b.get("ten_cong_su") or ""))
+                                        str(b.get("brain") or ""), str(b.get("phien") or ""), str(b.get("ten_cong_su") or ""), tep)
             return {"ok": True, "viec": r}
         except ValueError as e:
             return _loi(e)
@@ -362,6 +579,52 @@ def gan(app) -> None:
             return {"ok": True, "viec": await asyncio.to_thread(xem_giao, vid)}
         except KeyError:
             return _loi("Không có việc này.", 404)
+
+    def _tra_tep(than: bytes, ct: str, ten: str, tai: bool):
+        from fastapi.responses import Response
+        from urllib.parse import quote
+        h = {"Content-Disposition": "%s; filename*=UTF-8''%s" % ("attachment" if tai else "inline", quote(ten or "tep")),
+             "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"}
+        if not tai and not (ct.startswith("image/") or ct.startswith("video/") or ct.startswith("audio/") or ct == "application/pdf"):
+            h["Content-Disposition"] = "attachment; filename*=UTF-8''%s" % quote(ten or "tep")
+        return Response(content=than, media_type=ct, headers=h)
+
+    @app.get("/tisa-nhieu-may/api/giao/{vid}/tep/{i}")
+    async def _tai_tep_kq(vid: str, i: int, dl: int = 0):
+        try:
+            than, ct, ten = await asyncio.to_thread(tai_tep_kq, vid, i)
+        except KeyError:
+            return _loi("Không có việc này.", 404)
+        except ValueError as e:
+            return _loi(e, 502)
+        return _tra_tep(than, ct, ten, bool(dl))
+
+    @app.post("/tisa-nhieu-may/nhan/tep/{ten}")
+    async def _nhan_tep(ten: str, req: Request):
+        tu, than = await _xac_thuc(req)
+        if not tu:
+            return _loi("Không xác thực được máy gửi.", 401)
+        try:
+            return await asyncio.to_thread(nhan_tep, _tu_b64(ten), than)
+        except ValueError as e:
+            return _loi(e, 413)
+
+    @app.get("/tisa-nhieu-may/nhan/viec/{vid}/tep/{i}")
+    async def _nhan_tep_kq(vid: str, i: int, req: Request):
+        tu, _ = await _xac_thuc(req)
+        if not tu:
+            return _loi("Không xác thực được máy gửi.", 401)
+        v = _xem_nhan(vid)
+        if not v or v.get("tu_may_id") not in (tu, None, ""):
+            return _loi("Máy này không có việc đó.", 404)
+        try:
+            p = _duong_tep_kq(v, i)
+        except (KeyError, FileNotFoundError):
+            return _loi("Tệp không còn trên máy này.", 404)
+        import mimetypes
+        with open(p, "rb") as f:
+            than = f.read()
+        return _tra_tep(than, mimetypes.guess_type(p)[0] or "application/octet-stream", os.path.basename(p), True)
 
     @app.post("/tisa-nhieu-may/nhan/viec")
     async def _nhan_viec(req: Request):
