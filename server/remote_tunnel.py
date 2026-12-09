@@ -543,6 +543,9 @@ class TunnelManager:
         hosts = [h for h, _ in self.ingress]
         mismatch = [s for _, s in self.ingress if s and not service_points_here(s)]
         url = self.url or (("https://" + hosts[0]) if hosts else "")
+        # V4.20: tên miền TISA BOT tự tạo qua API Cloudflare, có ngay trước khi cloudflared báo cấu hình.
+        if not url and sec.get("mode") == "token" and sec.get("hostname"):
+            url = "https://" + str(sec.get("hostname")).strip()
         return {
             "enabled": bool(sec.get("enabled")),
             "mode": sec.get("mode") if sec.get("mode") in MODES else "quick",
@@ -619,6 +622,9 @@ class TunnelManager:
         env.pop("TUNNEL_TOKEN", None)
         if self.mode == "token":
             env["TUNNEL_TOKEN"] = str(sec.get("token") or "")
+            # V4.20: tunnel TISA BOT tạo bằng đăng nhập Cloudflare (cert.pem) do máy quản cấu hình: chỉ đường bằng --url.
+            if sec.get("chay_url"):
+                return [binary, "tunnel", "--no-autoupdate", "run", "--url", local_target()], env
             return [binary, "tunnel", "--no-autoupdate", "run"], env
         return [binary, "tunnel", "--no-autoupdate", "--url", local_target()], env
 

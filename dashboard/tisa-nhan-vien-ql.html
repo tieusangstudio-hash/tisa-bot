@@ -24,6 +24,17 @@ h1 { margin: 0; font-size: 26px; }
 .nut:disabled { opacity: .5; cursor: not-allowed; }
 .link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--nhan) 9%, var(--the)); border: 1px solid color-mix(in srgb, var(--nhan) 30%, var(--vien)); }
 .link code { padding: 3px 8px; border-radius: 7px; background: var(--the); font-size: 13.5px; }
+.link .ghi { flex-basis: 100%; margin: 0; font-size: 12.5px; color: var(--mo); line-height: 1.5; }
+.link .ghi.canh { color: #c2410c; }
+:root.toi .link .ghi.canh { color: #fdba74; }
+.cf-buoc { padding: 12px 14px; border-radius: 12px; background: var(--nen2); font-size: 13.5px; line-height: 1.55; }
+.cf-buoc ol { margin: 6px 0 0; padding-left: 20px; }
+.cf-buoc code, #hopCf code { font-size: 12.5px; padding: 1px 6px; border-radius: 6px; background: var(--the); }
+.cf-buoc a { color: var(--nhan); font-weight: 700; }
+.cf-o { display: flex; flex-direction: column; gap: 6px; }
+.ghi-cf { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: color-mix(in srgb, #dc2626 10%, var(--the)); color: #b91c1c; }
+.ghi-cf.tot { background: color-mix(in srgb, #16a34a 12%, var(--the)); color: #15803d; }
+:root.toi .ghi-cf { color: #fca5a5; } :root.toi .ghi-cf.tot { color: #86efac; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--mo); padding: 8px 10px; }
 td { padding: 11px 10px; border-top: 1px solid var(--vien); vertical-align: top; }
@@ -145,7 +156,7 @@ input:focus { border-color: var(--nhan); }
     <div><h1>Tài khoản nhân viên</h1><p class="sub">Bàn giao từng phần TISA BOT cho nhân sự: mỗi menu chọn Ẩn, Xem, Dùng hay Cài đặt. Tài khoản, mật khẩu, khoá API, cập nhật và cho AI chạy lệnh trên máy luôn chỉ admin làm được.</p></div>
     <button class="nut" id="them">+ Thêm nhân viên</button>
   </div>
-  <div class="link"><span>Nhân viên đăng nhập tại</span><code id="duongDan"></code><button class="nut phu" id="chepLink">Chép đường dẫn</button></div>
+  <div class="link"><span>Nhân viên đăng nhập tại</span><code id="duongDan"></code><button class="nut phu" id="chepLink">Chép đường dẫn</button><button class="nut" id="lamLinkCd" hidden>Tạo link cố định theo tên miền</button><p class="ghi" id="ghiLink" hidden></p></div>
   <div class="tabs"><button class="dang" data-tab="ds">Nhân viên</button><button data-tab="duyet">Chờ duyệt <span class="dem" id="demDuyet"></span></button><button data-tab="nk">Nhật ký</button></div>
   <div class="the" data-khung="ds"><div id="bang"></div></div>
   <div class="the" data-khung="duyet" hidden><p class="sub" style="margin:0 0 12px">Câu trả lời nhân viên muốn đưa vào bộ não. Sửa lại nếu cần rồi duyệt, hoặc bỏ đi. Chưa duyệt thì bộ não không đổi.</p><div id="dsDuyet"></div></div>
@@ -224,6 +235,34 @@ input:focus { border-color: var(--nhan); }
   </footer>
 </form></dialog>
 
+<dialog id="hopCf"><div class="hop">
+  <h2>Link cố định theo tên miền của anh</h2>
+  <p class="sub" style="margin:0">TISA BOT tự tạo đường hầm Cloudflare và tên miền con (vd <b>nhanvien.tenmien.com</b>) trỏ về máy này. Link không đổi khi khởi động lại, gửi nhân viên một lần là xong. Tên miền phải đang quản lý trên Cloudflare.</p>
+  <div class="cf-buoc" id="cfKhuDn">
+    <b>Bước 1. Đăng nhập Cloudflare</b> <span class="sub">(không cần tạo khoá API)</span>
+    <p style="margin:6px 0 10px" id="cfDnChu">Bấm nút dưới, trang Cloudflare mở ra: đăng nhập, <b>chọn tên miền</b> của anh rồi bấm <b>Authorize</b>. Xong quay lại đây, TISA BOT tự nhận.</p>
+    <button class="nut" type="button" id="cfDn">Đăng nhập Cloudflare</button>
+    <a class="nut phu" id="cfDnLink" href="#" target="_blank" rel="noopener" hidden style="text-decoration:none;margin-left:6px">Mở lại trang đăng nhập ↗</a>
+  </div>
+  <div id="cfBuoc3" hidden>
+    <b>Bước 2. Đặt tên miền con</b>
+    <div class="hang" style="margin-top:8px;gap:8px;align-items:center;flex-wrap:nowrap"><input type="text" id="cfNhan" value="nhanvien" style="max-width:180px"><span>.</span><input type="text" id="cfTenMien" placeholder="tenmien.com"><select id="cfZone" hidden></select></div>
+    <p class="sub" style="margin:8px 0 0">Nhân viên sẽ vào: <code id="cfXem"></code></p>
+    <label class="sub" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="cfGhiDe"> Ghi đè nếu tên này đang dùng cho việc khác (chỉ tick khi chắc chắn)</label>
+  </div>
+  <details id="cfKhuKhoa"><summary class="sub" style="cursor:pointer">Không đăng nhập được? Dùng khoá API Cloudflare</summary>
+    <div class="cf-buoc" style="margin-top:8px">
+      <ol>
+        <li>Mở <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">trang API Tokens của Cloudflare ↗</a>, bấm <b>Create Token</b> → <b>Create Custom Token</b>.</li>
+        <li>Mục <b>Permissions</b> thêm đủ 3 dòng: <code>Account · Cloudflare Tunnel · Edit</code> <code>Zone · DNS · Edit</code> <code>Zone · Zone · Read</code></li>
+        <li>Mục <b>Zone Resources</b>: Include · Specific zone · chọn tên miền. Bấm <b>Continue to summary</b> → <b>Create Token</b>.</li>
+      </ol>
+    </div>
+    <div class="hang" style="gap:8px;margin-top:8px;flex-wrap:nowrap"><input type="password" id="cfKhoa" autocomplete="off" placeholder="Dán khoá API Cloudflare"><button class="nut phu" id="cfKiem" type="button" style="white-space:nowrap">Kiểm tra khoá</button></div>
+  </details>
+  <p class="ghi-cf" id="cfBao" hidden></p>
+  <div class="hang" style="justify-content:flex-end;gap:8px"><button class="nut phu" type="button" id="cfDong">Đóng</button><button class="nut" type="button" id="cfTao" disabled>Tạo link cố định</button></div>
+</div></dialog>
 <dialog id="hopLs"><div class="hop">
   <div class="hang" style="justify-content:space-between"><h2 id="lsTieuDe">Câu hỏi đã hỏi</h2><button type="button" class="nut phu" id="dongLs">Đóng</button></div>
   <div class="ls" id="ls"></div>
@@ -246,8 +285,119 @@ input:focus { border-color: var(--nhan); }
     theo();
     if (cha) new MutationObserver(theo).observe(cha, { attributes: true, attributeFilter: ["data-theme"] });
   })();
-  $("duongDan").textContent = location.origin + "/nv/";
-  $("chepLink").onclick = function () { navigator.clipboard.writeText(location.origin + "/nv/"); this.textContent = "Đã chép"; };
+  // Link gửi nhân viên phải là địa chỉ truy cập từ xa (Cloudflare hay tên miền riêng): link 127.0.0.1/IP nội bộ
+  // chỉ mở được trên chính máy này hoặc cùng wifi, nhân viên ở nhà bấm vào không vào được.
+  var LINK_NV = location.origin + "/nv/";
+  function hienLink(goc, ghi, canh) {
+    LINK_NV = goc.replace(/\/+$/, "") + "/nv/";
+    $("duongDan").textContent = LINK_NV;
+    var g = $("ghiLink"); g.textContent = ghi || ""; g.hidden = !ghi; g.classList.toggle("canh", !!canh);
+  }
+  $("chepLink").onclick = function () { navigator.clipboard.writeText(LINK_NV); this.textContent = "Đã chép"; };
+  (async function () {
+    var h = location.hostname;
+    var noiBo = h === "localhost" || h === "[::1]" || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /\.local$/.test(h);
+    if (!noiBo) { hienLink(location.origin, ""); return; }
+    var ghiTat = "Link này chỉ mở được trên chính máy này. Muốn nhân viên ở nhà vào được, bấm «Tạo link cố định theo tên miền».";
+    try {
+      var r = await fetch("/remote-access/status", { cache: "no-store" });
+      var s = await r.json();
+      $("lamLinkCd").hidden = false;
+      if (s && s.url && s.mode === "token") {
+        $("lamLinkCd").textContent = "Đổi tên miền";
+        hienLink(s.url, s.state === "running" ? "Đây là link cố định theo tên miền, nhân viên mở được ở bất cứ đâu, khởi động lại không đổi."
+          : "Link cố định theo tên miền. Đường hầm đang nối, nếu nhân viên chưa vào được thì đợi 1-2 phút.", s.state !== "running");
+      } else if (s && s.url && s.state === "running") {
+        hienLink(s.url, s.mode === "quick"
+          ? "Đây là link tạm của Cloudflare, ĐỔI mỗi khi TISA BOT khởi động lại. Bấm «Tạo link cố định theo tên miền» để có link đẹp theo tên miền của anh, không bao giờ đổi."
+          : "Đây là link truy cập từ xa, nhân viên mở được ở bất cứ đâu.", s.mode === "quick");
+      } else if (s && s.enabled) {
+        hienLink(location.origin, "Truy cập từ xa đang khởi động, chưa có link. Đợi chút rồi tải lại trang này.", true);
+      } else {
+        hienLink(location.origin, ghiTat, true);
+      }
+    } catch (e) { hienLink(location.origin, ghiTat, true); }
+  })();
+
+  // V4.20: tự tạo link cố định. Cách chính: đăng nhập Cloudflare (cloudflared cert.pem), không phải dán khoá.
+  // Cách phụ: khoá API (không lưu). POST /remote-access/cf/*.
+  (function () {
+    var hop = $("hopCf"), cach = "", hen = null;
+    function bao(chu, tot) { var b = $("cfBao"); b.textContent = chu || ""; b.hidden = !chu; b.classList.toggle("tot", !!tot); }
+    function tenMien() {
+      if (cach === "khoa") { var z = $("cfZone"); return z.options[z.selectedIndex] ? z.options[z.selectedIndex].textContent : ""; }
+      return $("cfTenMien").value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    }
+    function xem() { var t = tenMien(); $("cfXem").textContent = t ? "https://" + ($("cfNhan").value.trim().toLowerCase() || "…") + "." + t + "/nv/" : ""; }
+    async function goiCf(url, body) {
+      var r = await fetch(url, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      var j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || j.ok === false) throw new Error(j.error || ("Lỗi " + r.status));
+      return j;
+    }
+    function moBuoc2(c, ten) {
+      cach = c; $("cfBuoc3").hidden = false; $("cfTao").disabled = false;
+      $("cfTenMien").hidden = c === "khoa"; $("cfZone").hidden = c !== "khoa";
+      if (ten && c === "cert") $("cfTenMien").value = ten;
+      xem();
+    }
+    function daCoCert(j) {
+      clearInterval(hen); hen = null;
+      $("cfDn").hidden = true; $("cfDnLink").hidden = true;
+      $("cfDnChu").innerHTML = "✓ Máy này đã đăng nhập Cloudflare" + (j.ten_mien ? " cho tên miền <b>" + j.ten_mien.replace(/[<>&]/g, "") + "</b>" : "") + ". Không cần làm gì thêm ở bước này.";
+      moBuoc2("cert", j.ten_mien);
+      if (!j.ten_mien) bao("Gõ tên miền anh đã chọn lúc đăng nhập Cloudflare (vd hocvientisa.com) vào ô bên cạnh tên miền con.", false);
+    }
+    $("lamLinkCd").onclick = async function () {
+      bao(""); hop.showModal();
+      try { var j = await goiCf("/remote-access/cf/trang-thai"); if (j.co_cert) daCoCert(j); } catch (e) {}
+    };
+    $("cfDong").onclick = function () { $("cfKhoa").value = ""; clearInterval(hen); hen = null; hop.close(); };
+    $("cfNhan").oninput = xem; $("cfZone").onchange = xem; $("cfTenMien").oninput = xem;
+    $("cfDn").onclick = async function () {
+      var nut = this, cua = window.open("about:blank", "_blank");
+      nut.disabled = true; nut.textContent = "Đang mở trang Cloudflare…"; bao("");
+      try {
+        var j = await goiCf("/remote-access/cf/dang-nhap", {});
+        if (j.co_san || j.co_cert) { if (cua) cua.close(); return daCoCert(j); }
+        if (cua) cua.location = j.url; else window.open(j.url, "_blank");
+        $("cfDnLink").href = j.url; $("cfDnLink").hidden = false;
+        nut.textContent = "Đang chờ anh bấm Authorize…";
+        bao("Trên trang Cloudflare: chọn tên miền → bấm Authorize. TISA BOT tự nhận, không cần bấm gì ở đây.", true);
+        clearInterval(hen);
+        hen = setInterval(async function () {
+          try { var t = await goiCf("/remote-access/cf/trang-thai"); if (t.co_cert) { bao(""); daCoCert(t); } } catch (e) {}
+        }, 2500);
+        return;
+      } catch (e) { if (cua) cua.close(); bao(e.message); }
+      nut.disabled = false; nut.textContent = "Đăng nhập Cloudflare";
+    };
+    $("cfKiem").onclick = async function () {
+      var nut = this; nut.disabled = true; nut.textContent = "Đang kiểm tra…"; bao("");
+      try {
+        var j = await goiCf("/remote-access/cf/ten-mien", { api_token: $("cfKhoa").value });
+        $("cfZone").innerHTML = j.ten_mien.map(function (z) { return '<option value="' + z.id + '">' + z.ten.replace(/[<>&"]/g, "") + "</option>"; }).join("");
+        moBuoc2("khoa");
+        bao("Khoá dùng được. Thấy " + j.ten_mien.length + " tên miền.", true);
+      } catch (e) { bao(e.message); }
+      nut.disabled = false; nut.textContent = "Kiểm tra khoá";
+    };
+    $("cfTao").onclick = async function () {
+      var nut = this; nut.disabled = true; nut.textContent = "Đang tạo… (khoảng 10-30 giây)"; bao("");
+      try {
+        var j = cach === "khoa"
+          ? await goiCf("/remote-access/cf/cai-dat", { api_token: $("cfKhoa").value, zone_id: $("cfZone").value, nhan: $("cfNhan").value, ghi_de: $("cfGhiDe").checked })
+          : await goiCf("/remote-access/cf/cai-dat-cert", { nhan: $("cfNhan").value, ten_mien: tenMien(), ghi_de: $("cfGhiDe").checked });
+        $("cfKhoa").value = "";
+        hienLink(j.url, "Đã tạo link cố định. Đường hầm đang nối, 1-2 phút nữa nhân viên mở được. Khởi động lại TISA BOT link vẫn giữ nguyên.");
+        $("lamLinkCd").textContent = "Đổi tên miền";
+        bao("Xong! Link nhân viên: " + j.url + "/nv/", true);
+        nut.textContent = "Đã tạo";
+        return;
+      } catch (e) { bao(e.message); }
+      nut.disabled = false; nut.textContent = "Tạo link cố định";
+    };
+  })();
 
   async function goi(url, body) {
     var r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });

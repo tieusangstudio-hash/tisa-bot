@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 import config as cfgmod
 import localefmt
 import remote_tunnel
+import tisa_cf_ten_mien
 
 
 @dataclass
@@ -72,6 +73,9 @@ def _make_router() -> APIRouter:
                 return _err("Dán token của tunnel Cloudflare trước.", "Paste your Cloudflare tunnel token first.", 400)
             if tok:
                 patch["token"] = tok
+                # Token dán tay: tên miền tự tạo trước đó (nếu có) không còn đúng nữa.
+                patch["hostname"] = ""
+                patch["chay_url"] = False
         cfgmod.update_settings({remote_tunnel.SETTINGS_KEY: patch})
         # start() stops the running tunnel first and waits for it, so keep it off the event loop.
         await asyncio.to_thread(remote_tunnel.MANAGER.start)
@@ -83,6 +87,90 @@ def _make_router() -> APIRouter:
         cfgmod.update_settings({remote_tunnel.SETTINGS_KEY: {"enabled": False}})
         await asyncio.to_thread(remote_tunnel.MANAGER.stop)
         return {"ok": True, **(await asyncio.to_thread(remote_tunnel.MANAGER.status))}
+
+    # V4.20: link cố định theo tên miền riêng, TISA BOT tự tạo tunnel + DNS bằng API Cloudflare (tisa_cf_ten_mien.py).
+    async def _than_cf(request: Request):
+        if (loi := _DEPS.browser_session_error(request)) is not None:
+            return None, loi
+        if not cfgmod.auth_enabled():
+            return None, _err("Đặt mật khẩu đăng nhập trước (Cài đặt, mục Tài khoản), rồi mới mở TISA BOT ra Internet.",
+                              "Set a login password first.", 409, need_password=True)
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        return (body if isinstance(body, dict) else {}), None
+
+    @router.post("/remote-access/cf/ten-mien")
+    async def cf_ten_mien(request: Request):
+        body, loi = await _than_cf(request)
+        if loi is not None:
+            return loi
+        try:
+            ds = await tisa_cf_ten_mien.ds_ten_mien(str(body.get("api_token") or ""))
+        except tisa_cf_ten_mien.LoiCF as e:
+            return _err(str(e), str(e), 400)
+        return {"ok": True, "ten_mien": [{"id": z["id"], "ten": z["ten"], "trang_thai": z["trang_thai"]} for z in ds]}
+
+    @router.post("/remote-access/cf/cai-dat")
+    async def cf_cai_dat(request: Request):
+        body, loi = await _than_cf(request)
+        if loi is not None:
+            return loi
+        try:
+            kq = await tisa_cf_ten_mien.cai_dat(str(body.get("api_token") or ""), str(body.get("zone_id") or ""),
+                                                str(body.get("nhan") or ""), remote_tunnel.local_target(),
+                                                bool(body.get("ghi_de")))
+        except tisa_cf_ten_mien.LoiCF as e:
+            return _err(str(e), str(e), 400)
+        # Khoá API không lưu; chỉ lưu token chạy tunnel (mã hoá) và tên miền để hiện link ngay.
+        cfgmod.update_settings({remote_tunnel.SETTINGS_KEY: {"enabled": True, "mode": "token", "token": kq["token"],
+                                                             "hostname": kq["hostname"], "chay_url": False}})
+        await asyncio.to_thread(remote_tunnel.MANAGER.start)
+        st = await asyncio.to_thread(remote_tunnel.MANAGER.status)
+        url = "https://" + kq["hostname"]
+        return {"ok": True, **st, "url": url, "hostname": kq["hostname"], "tunnel_moi": kq["tunnel_moi"], "dns": kq["dns"]}
+
+    # V4.20: không dán khoá. Chủ bấm «Đăng nhập Cloudflare», chọn tên miền, Authorize; cloudflared lo phần còn lại.
+    @router.post("/remote-access/cf/dang-nhap")
+    async def cf_dang_nhap(request: Request):
+        _, loi = await _than_cf(request)
+        if loi is not None:
+            return loi
+        try:
+            binary = remote_tunnel.find_binary() or await asyncio.to_thread(remote_tunnel.install_binary)
+            kq = await asyncio.to_thread(tisa_cf_ten_mien.bat_dau_dang_nhap, binary)
+        except tisa_cf_ten_mien.LoiCF as e:
+            return _err(str(e), str(e), 400)
+        except RuntimeError as e:
+            return _err("Chưa tải được cloudflared: %s" % e, str(e), 500)
+        if kq.get("co_san"):
+            kq.update(await tisa_cf_ten_mien.thong_tin_dang_nhap())
+        return {"ok": True, **kq}
+
+    @router.get("/remote-access/cf/trang-thai")
+    async def cf_trang_thai():
+        return {"ok": True, **(await tisa_cf_ten_mien.thong_tin_dang_nhap())}
+
+    @router.post("/remote-access/cf/cai-dat-cert")
+    async def cf_cai_dat_cert(request: Request):
+        body, loi = await _than_cf(request)
+        if loi is not None:
+            return loi
+        try:
+            binary = remote_tunnel.find_binary() or await asyncio.to_thread(remote_tunnel.install_binary)
+            kq = await asyncio.to_thread(tisa_cf_ten_mien.cai_dat_bang_cert, binary, str(body.get("nhan") or ""),
+                                         str(body.get("ten_mien") or ""), bool(body.get("ghi_de")))
+        except tisa_cf_ten_mien.LoiCF as e:
+            return _err(str(e), str(e), 400)
+        except RuntimeError as e:
+            return _err("Chưa tải được cloudflared: %s" % e, str(e), 500)
+        cfgmod.update_settings({remote_tunnel.SETTINGS_KEY: {"enabled": True, "mode": "token", "token": kq["token"],
+                                                             "hostname": kq["hostname"], "chay_url": True}})
+        await asyncio.to_thread(remote_tunnel.MANAGER.start)
+        st = await asyncio.to_thread(remote_tunnel.MANAGER.status)
+        return {"ok": True, **st, "url": "https://" + kq["hostname"], "hostname": kq["hostname"],
+                "tunnel_moi": kq["tunnel_moi"]}
 
     return router
 

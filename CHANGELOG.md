@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.71] - 2026-12-09
+### Thêm mới
+- **Bộ TISA V4.20: Link đăng nhập nhân viên cố định theo tên miền riêng** (ví dụ `https://nhanvien.tenmien.com/nv/`), nhân viên ở nhà, khác wifi vẫn vào được, link không đổi mỗi lần khởi động lại.
+  - Trang **Tài khoản nhân viên** có nút **Tạo link cố định theo tên miền**: bấm **Đăng nhập Cloudflare**, chọn tên miền, bấm Authorize, gõ tên miền con rồi bấm **Tạo link cố định**. TISA BOT tự tạo đường hầm, bản ghi DNS và bật truy cập từ xa, không phải dán khoá.
+  - Không đăng nhập được thì vẫn dùng được khoá API Cloudflare (mục gập "Dùng khoá API"). Khoá chỉ dùng một lần, không lưu.
+  - Tên miền con đã có bản ghi khác thì TISA BOT báo, chỉ ghi đè khi anh tick ô **Ghi đè**. Bấm lại lần nữa thì dùng lại đường hầm cũ.
+### Cải thiện
+- **Link nhân viên hiện đúng địa chỉ vào từ xa** thay vì 127.0.0.1: đang dùng link tạm (trycloudflare) thì ghi rõ link sẽ đổi khi khởi động lại.
+
 ## [0.631.70] - 2026-12-09
 ### Sửa lỗi
 - **Bộ TISA V4.19: Quét khách và đọc bình luận chạy ngầm, anh làm trang khác vẫn quét được.** Trước đây tab TISA mới mở nằm sau trang anh đang xem thì Facebook không hiện bài, nhóm báo "không đọc được bài nào".
