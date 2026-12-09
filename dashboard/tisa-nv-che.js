@@ -48,18 +48,25 @@
     goc("/nv/api/dang-xuat", { method: "POST", credentials: "same-origin" }).finally(function () { location.href = "/nv/"; });
   }
 
+  // V4.21: dải tên nhân viên nằm ở chân thanh menu (trên nút Hệ thống) để không đè ô nhập của khung hỏi đáp.
+  // Chưa có thanh menu (trang lạ) thì nổi ở giữa đáy như cũ.
+  var lanCho = 0;
   function dai() {
     if (document.getElementById("tisaNvDai")) return;
+    var chan = document.querySelector(".rail .tisa-chan");
+    if (!chan && lanCho++ < 40) { setTimeout(dai, 150); return; }
     var d = document.createElement("div");
     d.id = "tisaNvDai";
-    d.className = "tnv-dai";
+    d.className = "tnv-dai" + (chan ? " trong-rail" : "");
     var ten = document.createElement("span");
     ten.className = "tnv-ten";
-    ten.textContent = "Tài khoản nhân viên: " + (NV.ten || "");
+    ten.textContent = (chan ? "" : "Tài khoản nhân viên: ") + (NV.ten || "");
+    ten.title = "Tài khoản nhân viên: " + (NV.ten || "");
     d.appendChild(ten);
     var phai = document.createElement("span");
     phai.className = "tnv-nut";
-    if (NV.hoi_dap) {
+    var coHoi = (NV.trang || []).some(function (t) { return t === "chat" || t === "workspace"; });
+    if (NV.hoi_dap && !coHoi) {
       var h = document.createElement("a");
       h.href = "/nv/";
       h.textContent = "Hỏi đáp";
@@ -71,7 +78,7 @@
     x.onclick = dangXuat;
     phai.appendChild(x);
     d.appendChild(phai);
-    document.body.appendChild(d);
+    if (chan) chan.insertBefore(d, chan.firstChild); else document.body.appendChild(d);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dai);

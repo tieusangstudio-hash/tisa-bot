@@ -140,6 +140,13 @@
     { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-web", "mcp", "packs", "channels", "logins"] },
     { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "share", "account", "dq-nhan-vien", "dq-chuyen-may"], foot: true },
   ];
+  // V4.21: nhân viên không mở khung chat của chủ (AI chính chạy được lệnh trên máy, máy chủ cũng chặn). Hỏi nhanh và
+  // Hỏi chuyên gia của nhân viên mở trang hỏi đáp /nv/ ngay trong khung giao diện chính (AI chỉ đọc bộ não).
+  if (window.TISA_NV) RAIL_ITEMS.forEach(i => {
+    if (i.id !== "chat" && i.id !== "workspace") return;
+    const url = "/nv/?nhung=" + (i.id === "chat" ? "chat" : "cg");
+    i.launch = function mo() { if (window.TISADoiQuan) window.TISADoiQuan.moTrang(url, i.id); else setTimeout(mo, 120); };
+  });
   const RAIL_BY_ID = Object.fromEntries(RAIL_ITEMS.map(i => [i.id, i]));
   // Rows that stand ALONE at the very top of the rail, outside every group: no header, never folded, always on screen.
   // 2026-11-05 (owner): "phần trò chuyện tách luôn ra làm mục đầu tiên". Not a group, so voice commands that open a
@@ -450,6 +457,8 @@
       if (window.TISANvChe) window.TISANvChe.bao("Bạn chưa được cấp quyền mở trang này.");
       return;
     }
+    // Nhân viên: mục mở trong khung (Hỏi nhanh, Hỏi chuyên gia, Giao dự án, Quảng Cáo...) thì mở khung, kể cả lúc vừa vào.
+    if (window.TISA_NV && RAIL_BY_ID[id] && RAIL_BY_ID[id].launch) { RAIL_BY_ID[id].launch(); return; }
     const store = Alpine.store("nav");
     const oldTab = { pet: "pet", usage: "usage", logs: "updates" }[id];
     let tab = oldTab || (id === "settings" ? arguments[2] || "general" : null);

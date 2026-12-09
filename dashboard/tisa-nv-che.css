@@ -6,6 +6,16 @@ html.tisa-nv .hud-left, html.tisa-nv .hud-right, html.tisa-nv .vault-expand, htm
   background: var(--panel, #fff); color: var(--text, #222); border: 1px solid var(--line, rgba(0,0,0,.12));
   box-shadow: 0 6px 24px rgba(0,0,0,.14); font-size: 13px; max-width: calc(100vw - 24px);
 }
+.tnv-dai.trong-rail {
+  position: static; transform: none; z-index: auto; margin: 0 4px 8px; padding: 6px 6px 6px 10px; border-radius: 12px; gap: 8px;
+  justify-content: space-between; background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .16); box-shadow: none; font-size: 12.5px;
+}
+.tnv-dai.trong-rail .tnv-ten { font-weight: 700; opacity: 1; min-width: 0; }
+.tnv-dai.trong-rail .tnv-ten::before { content: "👤 "; }
+.tnv-dai.trong-rail .tnv-nut button { padding: 4px 10px; border-color: rgba(255, 255, 255, .28); }
+.tnv-dai.trong-rail .tnv-nut button:hover { background: rgba(255, 255, 255, .14); }
+.rail.collapsed .tnv-dai.trong-rail { flex-direction: column; padding: 6px 4px; }
+.rail.collapsed .tnv-dai.trong-rail .tnv-ten { display: none; }
 .tnv-ten { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
 .tnv-nut { display: flex; gap: 6px; flex: none; }
 .tnv-nut a, .tnv-nut button {

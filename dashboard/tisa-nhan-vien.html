@@ -144,6 +144,25 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
   .tin { padding: 14px; }
   .go { padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
+/* V4.21: mở trong giao diện chính của nhân viên (?nhung=chat|cg): cột cuộc hỏi sáng như khung chat của TISA BOT, bỏ logo,
+   bỏ Đăng xuất và nút Mở TISA BOT (dải trên cùng của giao diện chính đã có). */
+.nhung .thuong-hieu, .nhung #thoat, .nhung .menu-nho .ke, .nhung #tong { display: none !important; }
+.nhung .app { grid-template-columns: 250px minmax(0, 1fr); }
+.nhung .cot { background: var(--the); color: var(--chu); border-right: 1px solid var(--vien); }
+.nhung .cuoc-moi { margin-top: 14px; background: var(--nhan); color: #fff; box-shadow: none; }
+.nhung .ngay, .nhung .cuoc-trong, .nhung .meta, .nhung .toi-t small, .nhung .dau-luu small { color: var(--mo); }
+.nhung .cuoc:hover { background: var(--nen2); }
+.nhung .cuoc.on { background: color-mix(in srgb, var(--nhan) 10%, var(--the)); }
+.nhung .mo-cuoc { color: var(--chu); }
+.nhung .nho, .nhung .dau-luu button { background: var(--nen2); color: var(--mo); }
+.nhung .nho:hover, .nhung .dau-luu button:hover { background: var(--vien); color: var(--chu); }
+.nhung .cuoc input { border-color: var(--vien); background: var(--nen); color: var(--chu); }
+.nhung .loc button { border-color: var(--vien); background: var(--nen2); color: var(--mo); }
+.nhung .loc button.on { background: var(--nhan); border-color: var(--nhan); color: #fff; }
+.nhung .dau-luu { background: var(--nen2); }
+.nhung .toi { border-top-color: var(--vien); }
+.nhung .ba-cham { background: var(--nen2); color: var(--mo); }
+.nhung .hoi-voi button:disabled { cursor: default; opacity: 1; }
 </style>
 </head>
 <body>
@@ -201,6 +220,9 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  // V4.21: mở trong giao diện chính (mục Hỏi nhanh / Hỏi chuyên gia của nhân viên): ?nhung=chat | ?nhung=cg.
+  var NHUNG = (location.search.match(/[?&]nhung=(chat|cg)\b/) || [])[1] || "";
+  if (NHUNG) document.documentElement.classList.add("nhung");
   var TOI = null, CUOC = [], dang = { loai: "hoi", slug: "", cuoc: "" }, LOC = null, XEM_LUU = false, SO_LUU = 0;
   var IC = {
     set: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -266,6 +288,15 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
   }
   var tongDaLuu = "light"; try { tongDaLuu = localStorage.getItem("tisa-nv-tong") || "light"; } catch (e) {}
   datTong(tongDaLuu);
+  // Mở trong giao diện chính: theo tông của TISA BOT (sáng là data-theme="light", tối là không có thuộc tính).
+  if (NHUNG) (function () {
+    var cha = null;
+    try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
+    if (!cha) return;
+    function theo() { document.documentElement.setAttribute("data-theme", cha.getAttribute("data-theme") === "light" ? "light" : "dark"); }
+    theo();
+    new MutationObserver(theo).observe(cha, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
 
   fetch("/tisa-giao-dien.json").then(function (r) { return r.json(); }).then(function (j) {
     if (j && j.ten) { $("dnTen").textContent = j.ten; $("tenApp").textContent = j.ten; document.title = j.ten.replace(/\s*\n\s*/g, " ") + " · Nhân viên"; }
@@ -307,12 +338,12 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
   }
   function veChonAi() {
     var h = "";
-    if (TOI.hoi_nhanh) h += '<button data-loai="hoi" data-slug=""' + (dang.loai === "hoi" && !dang.slug ? ' class="on"' : "") + '>' + avCua("", "hoi") + '<span class="chu"><b>Hỏi nhanh</b><small>Hỏi gì cũng được</small></span></button>';
-    if (TOI.chuyen_gia.length) {
+    if (TOI.hoi_nhanh && NHUNG !== "cg") h += '<button data-loai="hoi" data-slug=""' + (dang.loai === "hoi" && !dang.slug ? ' class="on"' : "") + '>' + avCua("", "hoi") + '<span class="chu"><b>Hỏi nhanh</b><small>Hỏi gì cũng được</small></span></button>';
+    if (TOI.chuyen_gia.length && NHUNG !== "chat") {
       h += '<div class="tieu">Chuyên gia</div>';
       TOI.chuyen_gia.forEach(function (c) { h += '<button data-loai="hoi" data-slug="' + esc(c.slug) + '"' + (dang.slug === c.slug && dang.loai === "hoi" ? ' class="on"' : "") + '>' + avCua(c.slug, "hoi") + '<span class="chu"><b>' + esc(c.ten) + '</b><small>' + esc(c.vai || "") + '</small></span></button>'; });
     }
-    if (TOI.chatbot.length) {
+    if (TOI.chatbot.length && !NHUNG) {
       h += '<div class="tieu">Chatbot (chỉ xem)</div>';
       TOI.chatbot.forEach(function (c) { h += '<button data-loai="cb" data-slug="' + esc(c.id) + '"' + (dang.loai === "cb" && dang.slug === c.id ? ' class="on"' : "") + '>' + avCua(c.id, "cb") + '<span class="chu"><b>' + esc(c.ten) + '</b><small>Xem hội thoại khách</small></span></button>'; });
     }
@@ -333,10 +364,11 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
     if (t >= n - 7 * 864e5) return "7 ngày qua";
     return "Cũ hơn";
   }
+  function hopNhung(c) { var k = c.chuyen_gia || ""; return NHUNG === "chat" ? !k : NHUNG === "cg" ? !!k : true; }
   async function napCuoc() {
     try {
       var j = await goi("/nv/api/cuoc?tat_ca=1" + (XEM_LUU ? "&luu_tru=1" : ""));
-      CUOC = j.cuoc || []; SO_LUU = j.so_luu_tru || 0;
+      CUOC = (j.cuoc || []).filter(hopNhung); SO_LUU = j.so_luu_tru || 0;
     } catch (e) { CUOC = []; }
     $("demLuu").textContent = SO_LUU; $("demLuu").classList.toggle("an", !SO_LUU);
     $("soLuu").textContent = SO_LUU ? SO_LUU + " cuộc" : "";
@@ -438,7 +470,8 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
     $("goForm").classList.toggle("an", dang.loai === "cb");
   }
   function batDauMoi() {
-    if (dang.loai === "cb") { dang.loai = "hoi"; dang.slug = TOI.hoi_nhanh ? "" : ((TOI.chuyen_gia[0] || {}).slug || ""); }
+    if (dang.loai === "cb") { dang.loai = "hoi"; dang.slug = TOI.hoi_nhanh && NHUNG !== "cg" ? "" : ((TOI.chuyen_gia[0] || {}).slug || ""); }
+    else if (NHUNG === "cg" && !dang.slug) dang.slug = (TOI.chuyen_gia[0] || {}).slug || "";
     dang.cuoc = cuocMoi(); datTieuDe(); chao(); veCuoc(); $("go").focus();
   }
   $("cuocMoi").onclick = function () { document.body.classList.remove("mo-menu"); batDauMoi(); };
@@ -505,7 +538,15 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
     $("toiLa").textContent = ten; $("chuCai").textContent = (ten.trim()[0] || "?").toUpperCase();
     $("moHinh").textContent = TOI.mo_hinh ? "Mô hình: " + TOI.mo_hinh : ""; $("moHinh").classList.toggle("an", !TOI.mo_hinh);
     veLuot();
-    $("moTisa").classList.toggle("an", !TOI.mo_tisa);
+    $("moTisa").classList.toggle("an", !TOI.mo_tisa || !!NHUNG);
+    if (NHUNG) {
+      var co = NHUNG === "chat" ? TOI.hoi_nhanh : TOI.chuyen_gia.length;
+      if (!co) { $("goForm").classList.add("an"); $("cuocMoi").classList.add("an"); $("tin").innerHTML = '<div class="chao">Bạn chưa được cấp ' + (NHUNG === "chat" ? "Hỏi nhanh" : "chuyên gia nào") + '. Hỏi quản lý của bạn.</div>'; return; }
+      // Hỏi nhanh: không có gì để chọn thì nút "Hỏi với" chỉ là nhãn
+      if (NHUNG === "chat") { var hv = $("hoiVoi"); hv.disabled = true; if (hv.lastChild && hv.lastChild.nodeType === 3) hv.lastChild.textContent = ""; }
+      dang = { loai: "hoi", slug: NHUNG === "chat" ? "" : TOI.chuyen_gia[0].slug, cuoc: cuocMoi() };
+      datTieuDe(); chao(); await napCuoc(); return;
+    }
     if (!TOI.hoi_nhanh && !TOI.chuyen_gia.length) {
       // Không được hỏi đáp mà được vào TISA BOT: vào thẳng giao diện được cấp.
       if (TOI.mo_tisa) { location.href = "/"; return; }

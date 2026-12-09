@@ -76,7 +76,8 @@
   function trongKhac() { try { var l = khac.contentWindow.location; return l.origin === location.origin ? l.pathname + l.search + l.hash : ""; } catch (e) { return ""; } }
   function luuTrong() { if (!dangMo || !khac || khac.hidden) return; var u = trongKhac(); if (u) try { sessionStorage.setItem(KHOA_TRANG, JSON.stringify({ muc: mucTrang, url: u })); } catch (e) {} }
   window.addEventListener("pagehide", luuTrong);
-  var mucTrang = "";
+  var mucTrang = "", activeLucMo = null;
+  function ghiActive() { try { activeLucMo = String(nav().active || ""); } catch (e) { activeLucMo = null; } }
   function moTrang(url, muc) {
     dung();
     if (!khac.getAttribute("src")) { // lần mở đầu của tab: trang trước khi tải lại đang ở đâu thì vào đúng chỗ đó
@@ -92,6 +93,7 @@
     document.body.classList.remove("nav-open");
     var nen = document.getElementById("navBackdrop"); if (nen) nen.hidden = true;
     datMuc(muc);
+    ghiActive();               // sau datMuc: mục vừa tô (vd Hỏi nhanh của nhân viên) không làm khung tự đóng
     var h = muc ? "#p=" + muc : "";
     if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
   }
@@ -99,6 +101,7 @@
   function dong() {
     if (!dangMo) return;
     dangMo = false;
+    activeLucMo = null;
     khung.hidden = true;
     document.body.classList.remove("tisa-dq-mo");
     if (mucTrang && location.hash === "#p=" + mucTrang) history.replaceState(null, "", location.pathname + location.search);
@@ -164,7 +167,9 @@
     if (!(window.Alpine && Alpine.effect && nav())) { setTimeout(theoDoi, 200); return; }
     Alpine.effect(function () {
       var a = String(nav().active || "");
-      if (dangMo && a.indexOf("dq-") !== 0) dong();
+      // V4.21: chỉ đóng khi trang của TISA BOT ĐỔI sau lúc mở khung. Nhân viên vào thẳng Hỏi nhanh (mở khung trước khi
+      // bộ theo dõi này dựng xong) thì lần chạy đầu không được đóng khung vừa mở.
+      if (dangMo && a.indexOf("dq-") !== 0 && a !== activeLucMo) dong();
     });
   })();
 

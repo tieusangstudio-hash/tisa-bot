@@ -605,7 +605,7 @@ def gan(app):
             chinh = {}
         return {"ok": True, "ds": [_cong_khai(x) for x in _ds()], "chuyen_gia": chuyen_gia_co(), "chatbot": chatbot_co(),
                 "nha_chinh": chinh.get("provider") or "", "mo_hinh_chinh": chinh.get("model") or "",
-                "gioi_han_mac_dinh": GIOI_HAN_MAC_DINH, "menu": _pq().MENU, "ten_muc": _pq().TEN_MUC,
+                "gioi_han_mac_dinh": GIOI_HAN_MAC_DINH, "menu": _pq().MENU, "ten_muc": _pq().TEN_MUC, "thanh_ben": _pq().thanh_ben(),
                 "thu_muc": thu_muc_bo_nao(), "cho_duyet": len([x for x in _doc(TEP_DE_XUAT, []) if x.get("tt") == "cho"])}
 
     @app.post("/tisa-nv/api/luu")

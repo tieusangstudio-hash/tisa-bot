@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.72] - 2026-12-09
+### Thêm mới
+- **Bộ TISA V4.21: Trao quyền nhân viên theo đúng cột menu bên trái.** Trang **Tài khoản nhân viên** giờ là một bảng xếp đúng thứ tự menu (Hỏi nhanh, Hỏi chuyên gia, Giao dự án, Đội Quân AI, Chatbot, Quảng Cáo, Bộ não, Năng lực, Việc, Kết nối, Hệ thống), mỗi dòng chọn Ẩn, Xem, Dùng hoặc Cài đặt.
+  - Bên phải có **hình xem trước cột menu của nhân viên**: thấy ngay nhân viên sẽ thấy mục nào, ở mức nào. Bấm vào một mục trong hình để nhảy tới dòng đó.
+  - Phần cài thêm nằm ngay dưới dòng của nó: chọn chuyên gia và giới hạn câu hỏi dưới Hỏi chuyên gia, chọn thư mục bộ não dưới Tệp tin. Mục chỉ admin có khoá 🔒.
+- **Nhân viên dùng lại được Hỏi nhanh, Hỏi chuyên gia và Giao dự án** ngay trong giao diện chính, giống bên chủ.
+  - Hỏi nhanh và Hỏi chuyên gia: AI chỉ đọc bộ não để trả lời, không chạy lệnh trên máy.
+  - Giao dự án 3 mức: Xem (xem dự án, tiến độ), Dùng (giao dự án mới, nhắn trao đổi, gửi tệp), Cài đặt (thêm duyệt, góp ý sửa, đánh dấu xong). Nhân viên không sửa hay xoá được dự án đã có, không đổi cài đặt đội.
+### Cải thiện
+- Tên nhân viên và nút Đăng xuất nằm ở chân cột menu, không còn che ô nhập câu hỏi.
+
 ## [0.631.71] - 2026-12-09
 ### Thêm mới
 - **Bộ TISA V4.20: Link đăng nhập nhân viên cố định theo tên miền riêng** (ví dụ `https://nhanvien.tenmien.com/nv/`), nhân viên ở nhà, khác wifi vẫn vào được, link không đổi mỗi lần khởi động lại.

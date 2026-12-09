@@ -14,9 +14,12 @@
   // css: luôn giấu; chu: giấu nút/đường link có đúng chữ này (trang tự dựng lại nên dò lại mỗi khi trang đổi)
   var css = [], chu = [];
   if (p.indexOf("/doiquanagent") === 0) {
-    // Bảng Đội Quân: nhân viên chỉ xem. Cài đặt đội, nối công cụ, duyệt, tạo phòng ban là của admin.
-    css.push('a[href^="#cai-dat"]', 'a[href="#doi-ngu/ket-noi"]', ".nut-duyet");
-    chu.push(/^Tạo phòng ban mới$/, /^Đổi tên, bật tắt/, /^Duyệt$/, /^Giao việc/, /^Giao lại/);
+    // Bảng Đội Quân. Cài đặt đội, nối công cụ, tạo phòng ban luôn của admin. V4.21: Giao dự án mức Dùng được giao việc mới,
+    // mức Cài đặt được duyệt, giao lại.
+    css.push('a[href^="#cai-dat"]', 'a[href="#doi-ngu/ket-noi"]');
+    chu.push(/^Tạo phòng ban mới$/, /^Đổi tên, bật tắt/);
+    if (!co("du_an", "dung")) chu.push(/^Giao việc/);
+    if (!co("du_an", "cai")) { css.push(".nut-duyet"); chu.push(/^Duyệt$/, /^Giao lại/); }
   } else if (p.indexOf("/tisa-quang-cao") === 0) {
     // Kết nối tài khoản (mã API) và Hỏi AI / Nhờ AI làm (giao cho cộng sự Đội Quân) chỉ admin.
     css.push('[data-tab="tk"]', "#hoiGui", "#hoiTuDo", "[data-gy-lam]", "[data-gy]", "[data-pa-lam]", "[data-pa-ai]", "#tvNen");

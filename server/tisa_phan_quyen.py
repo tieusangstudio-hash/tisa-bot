@@ -34,6 +34,15 @@ TEN_MUC = ["Ẩn", "Xem", "Dùng", "Cài đặt"]
 
 # Các menu cấp được ở đợt này. `trang`: id trang trên thanh bên hiện ra khi mức >= Xem. `toi_da`: mức cao nhất có nghĩa.
 MENU = [
+    # V4.21 (chủ 09/12/2026): ba mục đầu thanh bên. Hỏi nhanh / Hỏi chuyên gia chỉ Ẩn hoặc Dùng (`cac_muc`), lưu ở
+    # nv["hoi_nhanh"] / nv["chuyen_gia"] (danh sách chuyên gia) như trang Hỏi đáp /nv/ vẫn dùng; quyen_cua tự suy ra.
+    {"id": "hoi_nhanh", "ten": "Hỏi nhanh", "trang": ["chat"], "toi_da": DUNG, "cac_muc": [AN, DUNG],
+     "muc": ["Không thấy", "", "Hỏi bộ não ngay trong TISA BOT (AI chỉ đọc, không chạy lệnh trên máy)"]},
+    {"id": "chuyen_gia", "ten": "Hỏi chuyên gia", "trang": ["workspace"], "toi_da": DUNG, "cac_muc": [AN, DUNG],
+     "muc": ["Không thấy", "", "Hỏi các chuyên gia được chọn bên dưới"]},
+    {"id": "du_an", "ten": "Giao dự án", "trang": ["dq-du-an"], "toi_da": CAI,
+     "muc": ["Không thấy", "Xem dự án, tiến độ, kết quả của đội", "Thêm: giao dự án mới, nhắn trao đổi, gửi tệp cho cộng sự",
+             "Thêm: duyệt kết quả, góp ý sửa, đánh dấu xong"]},
     {"id": "chatbot", "ten": "Chatbot và Hộp thư", "trang": ["conversations"], "toi_da": CAI,
      "muc": ["Không thấy", "Đọc tin khách, nhật ký bot", "Thêm: trả lời khách, ghi chú, nhờ bot soạn",
              "Thêm: sửa cấu hình bot được giao, nhãn, tin mẫu"]},
@@ -63,6 +72,68 @@ MENU = [
              "Thêm: (như Xem)", "Thêm: tạo, đổi tên, thu hồi link tài liệu trong vùng được cấp"]},
 ]
 MENU_ID = {m["id"]: m for m in MENU}
+
+# Cột menu bên trái đúng thứ tự giao diện chính (console.js RAIL_GROUPS, tisa-doi-quan.js), cho trang Tài khoản nhân viên
+# vẽ bảng phân quyền và hình xem trước. Mỗi mục: (id trang, tên, icon, menu quyền | None, lý do khi không cấp được).
+_AD = "Chỉ admin"
+THANH_BEN = [
+    {"nhom": "", "muc": [
+        ("chat", "Hỏi nhanh", "tisa-hoi-nhanh", "hoi_nhanh", ""),
+        ("workspace", "Hỏi chuyên gia", "tisa-chuyen-gia", "chuyen_gia", ""),
+        ("dq-du-an", "Giao dự án", "tisa-du-an", "du_an", ""),
+    ]},
+    {"nhom": "Đội Quân AI", "con": True, "muc": [
+        ("dq-ket-qua", "Kết quả", "tisa-ket-qua", "ket_qua", ""),
+        ("dq-doi-ngu", "Đội ngũ", "tisa-team", "doi_ngu", ""),
+    ]},
+    {"nhom": "", "muc": [
+        ("conversations", "Chatbot", "tisa-truc-khach", "chatbot", ""),
+        ("dq-quang-cao", "Quảng Cáo", "tisa-quang-cao", "quang_cao", ""),
+        ("dq-hoi-nhom", "Hội nhóm", "tisa-hoi-nhom", None, "Chưa cấp được ở bản này"),
+        ("dq-coach", "Coach 1:1", "tisa-coach", "coach", ""),
+    ]},
+    {"nhom": "Bộ não", "icon": "tisa-nao", "muc": [
+        ("home", "Mạng nơ-ron", "tisa-do-thi", None, _AD + ": thấy toàn bộ bộ não"),
+        ("dq-ho-so", "Hồ sơ của anh", "tisa-ho-so", None, _AD),
+        ("files", "Tệp tin", "tisa-tep", "bo_nao", ""),
+        ("learn", "Tự học", "tisa-tu-hoc", None, _AD + ": đổi cách AI làm việc"),
+        ("dq-nap-kien-thuc", "Nạp kiến thức", "tisa-nap", None, _AD + ": ghi thẳng vào bộ não"),
+        ("dq-kho", "Kho tư liệu", "tisa-kho-tu-lieu", None, "Chưa cấp được ở bản này"),
+    ]},
+    {"nhom": "Năng lực", "icon": "tisa-nang-luc", "muc": [
+        ("skills", "Kỹ năng", "tisa-ky-nang", "nang_luc", ""),
+        ("plugins", "Công cụ", "tisa-cong-cu", "nang_luc", ""),
+        ("terminal", "Terminal", "tisa-terminal", None, _AD + ": chạy lệnh trên máy"),
+        ("teams", "Team", "tisa-team", None, _AD),
+        ("browser", "Trình duyệt", "tisa-web", None, _AD + ": AI điều khiển trình duyệt"),
+    ]},
+    {"nhom": "Việc", "icon": "tisa-viec", "muc": [
+        ("tasks", "Nhiệm vụ", "tisa-danh-sach", "viec", ""),
+        ("webhooks", "Tích hợp", "tisa-webhook", None, _AD + ": khoá bí mật"),
+    ]},
+    {"nhom": "Kết nối", "icon": "tisa-ket-noi", "muc": [
+        ("dq-web", "Quản lý web", "tisa-web", "web", ""),
+        ("mcp", "Kết nối", "tisa-cam", None, _AD + ": khoá API"),
+        ("packs", "TISA Store", "tisa-kho", None, _AD + ": cài thêm vào máy"),
+        ("channels", "Kênh Admin", "tisa-kenh", None, _AD),
+        ("logins", "Cookies", "tisa-cookie", None, _AD + ": phiên đăng nhập"),
+    ]},
+    {"nhom": "Hệ thống", "icon": "tisa-he-thong", "muc": [
+        ("models", "Models", "tisa-model", None, _AD + ": gói AI"),
+        ("settings", "Cài đặt", "tisa-cai-dat", None, _AD),
+        ("share", "Link chia sẻ", "tisa-chia-se", "chia_se", ""),
+        ("account", "Tài khoản", "tisa-tai-khoan", None, _AD + ": mật khẩu"),
+        ("dq-nhan-vien", "Tài khoản nhân viên", "tisa-tai-khoan", None, _AD + ": phân quyền"),
+        ("dq-chuyen-may", "Chuyển máy chủ", "tisa-chuyen-may", None, _AD),
+        ("dq-nhieu-may", "Nhiều máy", "tisa-nhieu-may", None, _AD),
+    ]},
+]
+
+
+def thanh_ben():
+    return [{"nhom": g["nhom"], "con": bool(g.get("con")), "icon": g.get("icon", ""),
+             "muc": [{"trang": t, "ten": ten, "icon": ic, "menu": m, "khoa": ly} for t, ten, ic, m, ly in g["muc"]]}
+            for g in THANH_BEN]
 LUU = ("khong", "duyet", "co")
 
 # (menu, phương thức, đường dạng regex khớp trọn, mức cần)
@@ -87,6 +158,13 @@ _Q = [
     ("viec", "POST", r"/reminders/(cancel|pause|skip|stop)", CAI),
     # Kết quả Đội Quân (bảng Đội Quân là ứng dụng riêng sau /doiquanagent: chỉ cho đọc)
     ("ket_qua", "GET", r"/doiquanagent(/.*)?", XEM),
+    # Giao dự án (V4.21): cũng là bảng Đội Quân. Dùng = tạo dự án MỚI, nhắn trao đổi, gửi tệp (xet() kiểm thêm: không ghi đè
+    # dự án có sẵn, không gửi lệnh mở/nối thư mục, tạo phòng ban, kỹ năng). Cài đặt = sửa dự án (duyệt, góp ý, xong).
+    ("du_an", "GET", r"/doiquanagent(/.*)?", XEM),
+    ("du_an", "POST", r"/tisa-doi-quan/tieu-de", XEM),   # rút gọn tên việc để hiện trên bảng (chỉ đọc, có bộ nhớ đệm)
+    ("du_an", "POST", r"/doiquanagent/api/(db/messages|assets)", DUNG),
+    ("du_an", "PUT", r"/doiquanagent/api/db/results/job-[a-z0-9]{4,20}", DUNG),
+    ("du_an", "PATCH", r"/doiquanagent/api/db/(results|messages)/[\w-]{1,60}", CAI),
     # Bộ não
     ("bo_nao", "GET", r"/files/(list|read|raw|download|search|resolve|zip|tree-prefs|md-hong|mdindex)", XEM),
     ("bo_nao", "POST", r"/files/(write|upload|mkdir|rename|taskadd|taskcheck|tree-prefs)", DUNG),
@@ -147,15 +225,22 @@ _khoa = threading.Lock()
 
 # ---------------------------------------------------------------- dữ liệu quyền của một nhân viên
 
+def _muc_hop_le(m, v):
+    try:
+        v = max(AN, min(m["toi_da"], int(v or 0)))
+    except (TypeError, ValueError):
+        return AN
+    co = m.get("cac_muc")
+    if co and v not in co:
+        v = max([x for x in co if x <= v] or [AN])
+    return v
+
+
 def quyen_cua(nv):
-    q = nv.get("quyen") if isinstance(nv.get("quyen"), dict) else {}
-    out = {}
-    for m in MENU:
-        try:
-            out[m["id"]] = max(AN, min(m["toi_da"], int(q.get(m["id"]) or 0)))
-        except (TypeError, ValueError):
-            out[m["id"]] = AN
-    return out
+    q = dict(nv.get("quyen")) if isinstance(nv.get("quyen"), dict) else {}
+    q["hoi_nhanh"] = DUNG if nv.get("hoi_nhanh") else AN
+    q["chuyen_gia"] = DUNG if nv.get("chuyen_gia") else AN
+    return {m["id"]: _muc_hop_le(m, q.get(m["id"])) for m in MENU}
 
 
 def trang_cua(nv):
@@ -166,12 +251,8 @@ def trang_cua(nv):
 def lam_sach(d, cu=None):
     """Dữ liệu quyền chủ gửi lên -> dữ liệu lưu. Gọi từ /tisa-nv/api/luu."""
     q = d.get("quyen") if isinstance(d.get("quyen"), dict) else {}
-    quyen = {}
-    for m in MENU:
-        try:
-            quyen[m["id"]] = max(AN, min(m["toi_da"], int(q.get(m["id"]) or 0)))
-        except (TypeError, ValueError):
-            quyen[m["id"]] = AN
+    # hoi_nhanh / chuyen_gia lưu ở nv["hoi_nhanh"], nv["chuyen_gia"] (tisa_nhan_vien.py), không lưu trùng ở đây.
+    quyen = {m["id"]: _muc_hop_le(m, q.get(m["id"])) for m in MENU if m["id"] not in ("hoi_nhanh", "chuyen_gia")}
     luu = str(d.get("luu_bo_nao") or "khong")
     gio = str(d.get("gio") or "").strip()
     if gio and not re.match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$", gio):
@@ -493,6 +574,10 @@ async def xet(nv, request, method, path):
                 return "Bạn chỉ được tạo thư mục trong thư mục admin cấp."
         elif not vung.trong(vung.tuyet_doi(p or "")):
             return "Bạn chỉ được dùng các thư mục admin cấp."
+    if menu == "du_an":
+        ly = await _xet_du_an(method, path, ts)
+        if ly:
+            return ly
     if menu == "web" and path == "/tisa-web/api/luu" and str(ts.get("thu_muc") or "").strip():
         if not ts.get("id") or str(ts.get("thu_muc")).strip().strip("/") != _thu_muc_web(ts.get("id")):
             return "Thư mục mã nguồn của web chỉ admin đặt."
@@ -509,6 +594,30 @@ async def xet(nv, request, method, path):
         elif path in ("/share/rename", "/share/revoke", "/share/qr"):
             if not _link_trong_vung(vung, str(ts.get("token") or "")):
                 return "Link này không thuộc vùng tài liệu bạn được cấp."
+    return None
+
+
+# Tin nhân viên được gửi lên bảng: hỏi, nhờ làm giúp, trả lời câu cộng sự hỏi. Các loại còn lại mở/nối thư mục trên máy,
+# tạo phòng ban, tạo kỹ năng, nạp kiến thức: chỉ admin.
+_TIN_DUOC = {"", "hoi", "lam-giup", "tra-loi", "ask", "task"}
+
+
+async def _xet_du_an(method, path, ts):
+    if path == "/doiquanagent/api/db/messages":
+        if str(ts.get("from") or "chu") != "chu" or str(ts.get("kind") or "") not in _TIN_DUOC:
+            return "Loại tin này chỉ admin gửi được."
+    elif method == "PUT":
+        if str(ts.get("status") or "") != "hang-doi" or ts.get("demo"):
+            return "Bạn chỉ được giao dự án mới."
+        vid = path.rsplit("/", 1)[-1]
+        import asyncio
+        try:
+            import tisa_quang_cao_giao_viec as G
+            cu = await asyncio.to_thread(G._bang, "GET", "/api/db/results/" + vid)
+        except Exception:  # noqa: BLE001  (không có trên bảng: _bang báo lỗi 404)
+            cu = None
+        if isinstance(cu, dict) and (cu.get("title") or cu.get("task") or cu.get("status")):
+            return "Dự án này đã có, bạn chỉ được giao dự án mới."
     return None
 
 
