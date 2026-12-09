@@ -605,7 +605,13 @@ def gan(app):
             chinh = (cfgmod.read_settings().get("model") or {}).get("main") or {}
         except Exception:  # noqa: BLE001
             chinh = {}
-        return {"ok": True, "ds": [_cong_khai(x) for x in _ds()], "chuyen_gia": chuyen_gia_co(), "chatbot": chatbot_co(),
+        so = {}
+        try:
+            for _v in _pq()._bang_cuoc().values():
+                so[_v] = so.get(_v, 0) + 1
+        except Exception:  # noqa: BLE001
+            pass
+        return {"ok": True, "ds": [dict(_cong_khai(x), so_cuoc=so.get(x.get("id"), 0)) for x in _ds()], "chuyen_gia": chuyen_gia_co(), "chatbot": chatbot_co(),
                 "nha_chinh": chinh.get("provider") or "", "mo_hinh_chinh": chinh.get("model") or "",
                 "gioi_han_mac_dinh": GIOI_HAN_MAC_DINH, "menu": _pq().MENU, "ten_muc": _pq().TEN_MUC, "thanh_ben": _pq().thanh_ben(),
                 "thu_muc": thu_muc_bo_nao(), "cho_duyet": len([x for x in _doc(TEP_DE_XUAT, []) if x.get("tt") == "cho"])}
@@ -707,6 +713,32 @@ def gan(app):
         pq = _pq()
         ngay = ngay or _hom_nay()
         return {"ok": True, "ngay": ngay, "cac_ngay": pq.ngay_co_nhat_ky(), "dong": list(reversed(pq.doc_nhat_ky(ngay, id)))}
+
+    @app.get("/tisa-nv/api/ten")
+    async def _ql_ten():
+        """V4.30: tên các nhân viên Nâng cao cho ô "Lịch sử của" ở cột lịch sử (chỉ admin gọi được)."""
+        return {"ok": True, "ds": [{"id": x.get("id"), "ten": x.get("ten") or x.get("user") or ""}
+                                   for x in _ds() if x.get("kieu") == "nang_cao"]}
+
+    @app.get("/tisa-nv/api/cuoc")
+    async def _ql_cuoc(id: str):
+        """V4.30: các cuộc trò chuyện ở khung chat chính / Cộng sự của một nhân viên Nâng cao (nút Tin nhắn)."""
+        import sys
+        m = sys.modules.get("main")
+        st = m.get_store() if m else None
+        ra = []
+        for sid in _pq().cuoc_cua(id):
+            try:
+                r = st.get_session(sid) if st else None
+            except Exception:  # noqa: BLE001
+                r = None
+            if not r or not int(r.get("msg_count") or 0):
+                continue
+            ra.append({"id": sid, "tieu_de": r.get("title") or "", "kenh": r.get("channel") or "web",
+                       "brain": r.get("brain") or "brain", "luc": r.get("updated_at") or r.get("created_at") or 0,
+                       "so_tin": int(r.get("msg_count") or 0)})
+        ra.sort(key=lambda x: -float(x["luc"] or 0))
+        return {"ok": True, "cuoc": ra}
 
     @app.get("/tisa-nv/api/lich-su")
     async def _ql_lich_su(id: str, gioi_han: int = 300):

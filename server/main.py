@@ -22471,6 +22471,15 @@ def _nv_ws_duoc(ws, loai: str) -> bool:
         return False
 
 
+def _nv_ws_nv(ws):
+    """Bộ TISA V4.30: nhân viên Nâng cao đang dùng socket này (None = admin hay kết nối ảo)."""
+    try:
+        import tisa_phan_quyen
+        return tisa_phan_quyen.nv_cua_ws(ws)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 @app.websocket("/ws/voice-live")
 async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str = Query("brain"),
                         lang: str = Query("vi-VN")):
@@ -22487,6 +22496,12 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
             and not _nv_ws_duoc(ws, "chat"):
         await ws.close(code=1008)
         return
+    _nv_goi = _nv_ws_nv(ws)
+    if _nv_goi is not None and session_id:
+        import tisa_phan_quyen
+        if not tisa_phan_quyen.cuoc_duoc(_nv_goi, session_id):
+            await ws.close(code=1008)        # Bộ TISA V4.30: gọi thoại vào cuộc trò chuyện của người khác
+            return
     await ws.accept()
     # False once the call has ended (hang-up, silence, a dropped line). From then on nothing is sent on the socket:
     # a handoff still running finishes on its own and posts its answer to the chat (issue 1315, `_voice_after_call`).
@@ -23703,7 +23718,15 @@ async def _chat_socket(ws):
     # định tuyến về đúng phiên; mở "hội thoại mới" KHÔNG giết lượt cũ (nó chạy nốt + tự lưu).
     send_lock = asyncio.Lock()          # nhiều lượt ghi chung 1 ws → khoá cho khỏi xen kẽ hỏng gói
 
+    # Bộ TISA V4.30: trang của nhân viên Nâng cao chỉ nhận gói của cuộc trò chuyện của chính họ (tisa_phan_quyen).
+    _nv_ws = _nv_ws_nv(ws)
+
     async def send_client(obj):
+        if _nv_ws is not None:
+            import tisa_phan_quyen
+            obj = tisa_phan_quyen.loc_goi_ws(_nv_ws["id"], obj)
+            if obj is None:
+                return
         async with send_lock:
             try:
                 await _real_ws.send_text(json.dumps(obj))
@@ -26249,6 +26272,32 @@ async def _chat_socket(ws):
             # failure is logged, this page is told the message was not taken, and the socket keeps serving the rest.
             try:
                 action = payload.get("action")
+                if _nv_ws is not None and payload.get("session_id") and action not in ("ping", "ui_result"):
+                    import tisa_phan_quyen
+                    _sid_nv = str(payload.get("session_id") or "")
+                    if not tisa_phan_quyen.cuoc_duoc(_nv_ws, _sid_nv):
+                        _cm = str(payload.get("client_msg_id") or "").strip()[:64]
+                        if _cm:
+                            await _real_ws.send_text(json.dumps({"type": "chat_ack", "session_id": _sid_nv,
+                                                                 "client_msg_id": _cm, "rejected": True}))
+                        if payload.get("message"):
+                            await _real_ws.send_text(json.dumps({"type": "error", "session_id": _sid_nv, "content":
+                                "Cuộc trò chuyện này không phải của bạn. Bấm Cuộc trò chuyện mới để hỏi."}))
+                            await _real_ws.send_text(json.dumps({"type": "turn_done", "session_id": _sid_nv}))
+                        continue
+                elif payload.get("session_id") and (payload.get("message") or action in ("steer", "voice_answer", "wf_resume")):
+                    # Bộ TISA V4.30: admin mở cuộc của nhân viên (ô "Lịch sử của") chỉ để xem, không nhắn chen vào.
+                    import tisa_phan_quyen
+                    _sid_ad = str(payload.get("session_id") or "")
+                    if tisa_phan_quyen.chu_cuoc(_sid_ad):
+                        _cm = str(payload.get("client_msg_id") or "").strip()[:64]
+                        if _cm:
+                            await send_client({"type": "chat_ack", "session_id": _sid_ad, "client_msg_id": _cm,
+                                               "rejected": True})
+                        await send_client({"type": "error", "session_id": _sid_ad, "content":
+                            "Đây là cuộc trò chuyện của nhân viên, chỉ xem được. Bấm Hội thoại mới để hỏi."})
+                        await send_client({"type": "turn_done", "session_id": _sid_ad})
+                        continue
                 if action == "reset":
                     continue                        # client tự quản phiên; reset KHÔNG còn giết lượt nào
                 if action == "typing":

@@ -846,6 +846,133 @@ def ws_duoc(ws, loai):
         return False
 
 
+# ---------------------------------------------------------------- V4.30: lịch sử chat riêng từng nhân viên Nâng cao
+# Chủ 10/12: "nhân sự không thấy tin nhắn của admin; admin có nút mở tin nhắn của nhân sự". Mỗi cuộc trò chuyện của khung
+# chat chính / trang Cộng sự mà nhân viên mở được ghi chủ là nhân viên đó (TEP_CUOC). Nhân viên chỉ thấy, mở, gửi vào
+# cuộc của mình; admin không thấy cuộc của nhân viên trong lịch sử của mình, xem ở trang Nhân viên (nút Tin nhắn).
+TEP_CUOC = nvm.KHO / "cuoc-chat-chinh.json"
+_khoa_cuoc = threading.Lock()
+_cuoc = None
+_SID_RE = re.compile(r"^/sessions/([^/]+)(?:/|$)")
+_SID_KHONG = {"search", "unread-summary", "new", "pin-order"}
+
+
+def _bang_cuoc():
+    global _cuoc
+    if _cuoc is None:
+        d = nvm._doc(TEP_CUOC, {})
+        _cuoc = d if isinstance(d, dict) else {}
+    return _cuoc
+
+
+def chu_cuoc(sid):
+    """Id nhân viên sở hữu cuộc trò chuyện, "" nếu là của admin (hoặc chưa ai)."""
+    if not sid:
+        return ""
+    with _khoa_cuoc:
+        return str(_bang_cuoc().get(str(sid)) or "")
+
+
+def nhan_cuoc(sid, nv_id):
+    sid = str(sid or "").strip()
+    if not sid or not nv_id:
+        return
+    with _khoa_cuoc:
+        b = _bang_cuoc()
+        if b.get(sid):
+            return
+        b[sid] = nv_id
+        nvm._ghi(TEP_CUOC, b)
+
+
+def cuoc_cua(nv_id):
+    with _khoa_cuoc:
+        return [k for k, v in _bang_cuoc().items() if v == nv_id]
+
+
+def co_cuoc_nv():
+    with _khoa_cuoc:
+        return bool(_bang_cuoc())
+
+
+def _store():
+    m = sys.modules.get("main")
+    return m.get_store() if m else None
+
+
+def cuoc_duoc(nv, sid, nhan=True):
+    """Nhân viên dùng được cuộc này không. Cuộc chưa có trong kho (trang vừa tạo id mới) thì nhận làm của nhân viên."""
+    sid = str(sid or "").strip()
+    if not sid:
+        return True
+    chu = chu_cuoc(sid)
+    if chu:
+        return chu == nv["id"]
+    try:
+        st = _store()
+        if st is not None and st.get_session(sid):
+            return False             # cuộc có sẵn, không ai nhận: của admin
+    except Exception:  # noqa: BLE001
+        return False
+    if nhan:
+        nhan_cuoc(sid, nv["id"])
+    return True
+
+
+def nv_cua_ws(ws):
+    """Nhân viên Nâng cao đang dùng WebSocket này (None nếu là admin hay kết nối ảo của máy chủ)."""
+    try:
+        ck = getattr(ws, "cookies", None) or {}
+        if not ck.get(nvm.COOKIE) or cfgmod.valid_session(ck.get("tisa_session", "")):
+            return None
+        nv = nvm._nv_cua(ws)
+        return nv if nv and kieu_cua(nv) == "nang_cao" else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def loc_goi_ws(nv_id, obj):
+    """Gói gửi xuống trang của nhân viên: bỏ gói thuộc cuộc của người khác; hello chỉ giữ lượt đang chạy của mình.
+    Trả None = không gửi."""
+    if not isinstance(obj, dict):
+        return obj
+    sid = obj.get("session_id")
+    if sid and chu_cuoc(sid) != nv_id:
+        return None
+    if obj.get("type") == "hello":
+        obj = dict(obj)
+        for k in ("running", "resumes"):
+            if isinstance(obj.get(k), list):
+                obj[k] = [x for x in obj[k] if not isinstance(x, dict) or chu_cuoc(x.get("session_id")) == nv_id]
+    return obj
+
+
+def _sua_limit(request, ra=500):
+    """Lọc danh sách sau khi lấy: xin nhiều hơn để vẫn đủ số dòng trang cần. Trả limit gốc."""
+    qs = parse_qs(request.scope.get("query_string", b"").decode("latin-1"), keep_blank_values=True)
+    try:
+        goc = int((qs.get("limit") or ["50"])[0])
+    except ValueError:
+        goc = 50
+    qs["limit"] = [str(max(goc, ra))]
+    from urllib.parse import urlencode
+    request.scope["query_string"] = urlencode(qs, doseq=True).encode("latin-1")
+    return goc
+
+
+async def loc_lich_su(request, call_next, path, giu):
+    """GET /sessions, /sessions/search: chỉ giữ cuộc giu(sid) True."""
+    if path == "/sessions":
+        goc = _sua_limit(request)
+        resp = await call_next(request)
+        return await _loc_json(resp, lambda d: {**d, "sessions": [x for x in (d.get("sessions") or [])
+                                                                    if giu(x.get("id"))][:goc]})
+    goc = _sua_limit(request, 200)
+    resp = await call_next(request)
+    return await _loc_json(resp, lambda d: {**d, "results": [x for x in (d.get("results") or [])
+                                                              if giu(x.get("session_id"))][:goc]})
+
+
 # ---------------------------------------------------------------- gắn vào app
 
 def gan(app):
@@ -865,7 +992,24 @@ def gan(app):
                 ghi_nhat_ky(nv, _ten_viec(method, path), ly_do, kq="chan")
             return JSONResponse({"ok": False, "error": ly_do, "nv_chan": True}, status_code=403)
         request.scope["tisa_nv"] = nv["id"]
+        # V4.30: lịch sử chat riêng
+        if method == "GET" and path in ("/sessions", "/sessions/search"):
+            return await loc_lich_su(request, call_next, path, lambda sid: chu_cuoc(sid) == nv["id"])
+        if path == "/sessions/unread-summary":
+            return JSONResponse({"ok": True, "chat": 0, "workspace": 0})
+        if path == "/sessions/pin-order":
+            return JSONResponse({"ok": True})
+        m_sid = _SID_RE.match(path)
+        if m_sid and m_sid.group(1) not in _SID_KHONG and not cuoc_duoc(nv, m_sid.group(1)):
+            return JSONResponse({"error": "not found"}, status_code=404)
         resp = await call_next(request)
+        if method == "POST" and path == "/sessions/new" and resp.status_code == 200:
+            body = await _doc_than(resp)
+            try:
+                nhan_cuoc(json.loads(body).get("id"), nv["id"])
+            except Exception:  # noqa: BLE001
+                pass
+            resp = _tra_lai(resp, body)
         if method != "GET" and not _NC_KHONG_GHI.match(path):
             ghi_nhat_ky(nv, _ten_viec(method, path), "", kq="ok" if resp.status_code < 400 else "loi %d" % resp.status_code)
         return resp
@@ -880,6 +1024,13 @@ def gan(app):
                 resp.delete_cookie(nvm.COOKIE, path="/nv")
             return resp
         if not request.cookies.get(nvm.COOKIE) or cfgmod.valid_session(request.cookies.get("tisa_session", "")):
+            # admin: lịch sử của admin không lẫn cuộc của nhân viên (xem ở trang Nhân viên, nút Tin nhắn)
+            if request.method == "GET" and request.url.path in ("/sessions", "/sessions/search"):
+                xem = request.query_params.get("nv_xem") or ""
+                if xem:          # ô "Lịch sử của" trong cột lịch sử: cuộc của một nhân viên
+                    return await loc_lich_su(request, call_next, request.url.path, lambda sid: chu_cuoc(sid) == xem)
+                if co_cuoc_nv():
+                    return await loc_lich_su(request, call_next, request.url.path, lambda sid: not chu_cuoc(sid))
             return await call_next(request)
         path = _duong(request)
         method = request.method.upper()

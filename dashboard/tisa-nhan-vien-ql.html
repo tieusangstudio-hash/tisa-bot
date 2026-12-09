@@ -139,6 +139,18 @@ input:focus { border-color: var(--nhan); }
 .nk .chan { color: #dc2626; font-weight: 700; }
 /* Lịch sử */
 .ls { display: flex; flex-direction: column; gap: 10px; }
+#hopTn { width: min(1100px, calc(100vw - 24px)); }
+.tn-hop { min-width: 0; }
+.tn-khung { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 12px; height: min(70vh, 720px); }
+.tn-ds, .tn-tin { overflow: auto; border: 1px solid var(--vien); border-radius: 14px; background: var(--nen); padding: 8px; }
+.tn-ds button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 10px; border-radius: 10px; cursor: pointer; color: inherit; font: inherit; }
+.tn-ds button:hover { background: rgba(127,127,127,.08); }
+.tn-ds button.dang { background: rgba(37,99,235,.12); }
+.tn-ds .t { font-weight: 700; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-ds .k, .tn-tin .k { color: var(--mo); font-size: 12px; }
+.tn-tin .bong { max-width: 86%; margin: 8px 0; padding: 10px 12px; border-radius: 14px; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--vien); }
+.tn-tin .bong.u { margin-left: auto; background: rgba(37,99,235,.10); }
+@media (max-width: 760px) { .tn-khung { grid-template-columns: 1fr; height: auto; } .tn-ds { max-height: 30vh; } .tn-tin { max-height: 50vh; } }
 .luot { padding: 12px 14px; border: 1px solid var(--vien); border-radius: 14px; background: var(--nen); }
 .luot .k { color: var(--mo); font-size: 12.5px; margin-bottom: 4px; }
 .luot .q { font-weight: 700; white-space: pre-wrap; margin-bottom: 6px; }
@@ -328,6 +340,11 @@ input:focus { border-color: var(--nhan); }
   <p class="ghi-cf" id="cfBao" hidden></p>
   <div class="hang" style="justify-content:flex-end;gap:8px"><button class="nut phu" type="button" id="cfDong">Đóng</button><button class="nut" type="button" id="cfTao" disabled>Tạo link cố định</button></div>
 </div></dialog>
+<dialog id="hopTn"><div class="hop tn-hop">
+  <div class="hang" style="justify-content:space-between"><h2 id="tnTieuDe">Tin nhắn</h2><button type="button" class="nut phu" id="dongTn">Đóng</button></div>
+  <p class="sub" style="margin:0">Chỉ admin xem được. Nhân viên không thấy tin nhắn của admin và của nhân viên khác.</p>
+  <div class="tn-khung"><div class="tn-ds" id="tnDs"></div><div class="tn-tin" id="tnTin"><div class="trong">Chọn một cuộc trò chuyện bên trái.</div></div></div>
+</div></dialog>
 <dialog id="hopLs"><div class="hop">
   <div class="hang" style="justify-content:space-between"><h2 id="lsTieuDe">Câu hỏi đã hỏi</h2><button type="button" class="nut phu" id="dongLs">Đóng</button></div>
   <div class="ls" id="ls"></div>
@@ -514,7 +531,9 @@ input:focus { border-color: var(--nhan); }
           (n.kieu === "nang_cao" ? '<td><span class="sub">Như admin</span></td><td><span class="sub">Xem ở Nhật ký</span></td>' :
           '<td>' + (n.mo_hinh ? esc(tenMoHinh(n.mo_hinh)) : '<span class="sub">Theo cộng sự</span>') + '</td>' +
           '<td>' + n.da_dung + (n.gioi_han ? " / " + n.gioi_han : "") + ' câu' + (n.gioi_han ? '<div class="thanh"><i style="width:' + pct + '%"></i></div>' : "") + '</td>') +
-          '<td class="hang" style="justify-content:flex-end"><button class="nut phu" data-ls="' + esc(n.id) + '">Xem câu hỏi</button><button class="nut phu" data-sua="' + esc(n.id) + '">Sửa</button></td></tr>';
+          '<td class="hang" style="justify-content:flex-end">' + (n.kieu === "nang_cao"
+            ? '<button class="nut phu" data-tn="' + esc(n.id) + '" title="Xem các cuộc trò chuyện người này đã nhắn trong TISA BOT">💬 Tin nhắn</button>'
+            : '<button class="nut phu" data-ls="' + esc(n.id) + '">Xem câu hỏi</button>') + '<button class="nut phu" data-sua="' + esc(n.id) + '">Sửa</button></td></tr>';
       }).join("") + '</tbody></table>';
   }
 
@@ -696,8 +715,9 @@ input:focus { border-color: var(--nhan); }
   };
   $("bang").onclick = async function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    var n = DATA.ds.filter(function (x) { return x.id === (b.dataset.sua || b.dataset.ls); })[0];
+    var n = DATA.ds.filter(function (x) { return x.id === (b.dataset.sua || b.dataset.ls || b.dataset.tn); })[0];
     if (b.dataset.sua) return moHop(n);
+    if (b.dataset.tn) return moTinNhan(n);
     $("lsTieuDe").textContent = "Câu hỏi của " + (n ? n.ten : ""); $("ls").innerHTML = '<div class="trong">Đang tải…</div>'; $("hopLs").showModal();
     try {
       var j = await goi("/tisa-nv/api/lich-su?id=" + encodeURIComponent(b.dataset.ls));
@@ -709,6 +729,47 @@ input:focus { border-color: var(--nhan); }
     } catch (er) { $("ls").innerHTML = '<div class="trong">' + esc(er.message) + '</div>'; }
   };
   $("dongLs").onclick = function () { $("hopLs").close(); };
+
+  // ---- V4.30: admin xem tin nhắn của nhân viên Nâng cao (khung chat chính, Cộng sự)
+  function tenKenh(k) {
+    k = String(k || "web");
+    if (k.indexOf("agent:") === 0) return "Cộng sự: " + k.slice(6);
+    if (k.indexOf("workflow:") === 0) return "Quy trình: " + k.slice(9);
+    if (k.indexOf("coding:") === 0) return "Coding";
+    return "Trò chuyện";
+  }
+  function gio(t) { return t ? new Date(t * 1000).toLocaleString("vi-VN") : ""; }
+  async function moTinNhan(n) {
+    $("tnTieuDe").textContent = "Tin nhắn của " + (n ? n.ten : "");
+    $("tnDs").innerHTML = '<div class="trong">Đang tải…</div>';
+    $("tnTin").innerHTML = '<div class="trong">Chọn một cuộc trò chuyện bên trái.</div>';
+    $("hopTn").showModal();
+    try {
+      var ds = (await goi("/tisa-nv/api/cuoc?id=" + encodeURIComponent(n.id))).cuoc || [];
+      $("tnDs").innerHTML = ds.length ? ds.map(function (c) {
+        return '<button type="button" data-cuoc="' + esc(c.id) + '"><span class="t">' + esc(c.tieu_de || "Cuộc trò chuyện") + '</span>' +
+          '<span class="k">' + esc(tenKenh(c.kenh)) + ' · ' + c.so_tin + ' tin · ' + esc(gio(c.luc)) + '</span></button>';
+      }).join("") : '<div class="trong">Người này chưa nhắn gì trong TISA BOT.</div>';
+      var dau = $("tnDs").querySelector("button"); if (dau) dau.click();
+    } catch (e) { $("tnDs").innerHTML = '<div class="trong">' + esc(e.message) + '</div>'; }
+  }
+  $("tnDs").onclick = async function (e) {
+    var b = e.target.closest("button[data-cuoc]"); if (!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) { x.classList.toggle("dang", x === b); });
+    $("tnTin").innerHTML = '<div class="trong">Đang tải…</div>';
+    try {
+      var r = await fetch("/sessions/" + encodeURIComponent(b.dataset.cuoc) + "/messages?limit=200&tools=0", { credentials: "same-origin" });
+      var j = await r.json();
+      if (!r.ok) throw new Error(j.error || ("Lỗi " + r.status));
+      var tin = (j.messages || []).filter(function (m) { return (m.role === "user" || m.role === "assistant") && String(m.content || "").trim(); });
+      $("tnTin").innerHTML = tin.length ? tin.map(function (m) {
+        var u = m.role === "user";
+        return '<div class="bong' + (u ? " u" : "") + '"><div class="k">' + (u ? "Nhân viên" : "TISA BOT") + (m.ts ? " · " + esc(gio(m.ts)) : "") + '</div>' + esc(m.content) + '</div>';
+      }).join("") : '<div class="trong">Cuộc này chưa có tin nhắn.</div>';
+      $("tnTin").scrollTop = $("tnTin").scrollHeight;
+    } catch (er) { $("tnTin").innerHTML = '<div class="trong">' + esc(er.message) + '</div>'; }
+  };
+  $("dongTn").onclick = function () { $("hopTn").close(); };
 
   // ---- Tab: Nhân viên / Chờ duyệt / Nhật ký
   document.querySelector(".tabs").onclick = function (e) {

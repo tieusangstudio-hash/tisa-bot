@@ -172,8 +172,9 @@
   }
   // V2.95 (TISA): danh sách và ô tìm của cột cộng sự chỉ lấy hội thoại của chủ (bots=2), không lẫn hội thoại bot với khách.
   function chanQueryPhien() {
-    if (!kenhLoc) return "";
-    return "&channel=" + encodeURIComponent(kenhLoc) + (kenhLoc.indexOf("agent:") === 0 ? (chiChu ? "&bots=2" : "&bots=1") : "");
+    var nvq = nvXem ? "&nv_xem=" + encodeURIComponent(nvXem) : "";
+    if (!kenhLoc) return nvq;
+    return nvq + "&channel=" + encodeURIComponent(kenhLoc) + (kenhLoc.indexOf("agent:") === 0 ? (chiChu ? "&bots=2" : "&bots=1") : "");
   }
   function setCurProject(id) {
     try {
@@ -2489,7 +2490,7 @@
     archCount = Number(data.archived_count) || 0;
     // `kenh` nằm trong khoá cache: thiếu nó thì lần mở trang Cộng sự kế tiếp vẽ tạm bằng danh
     // sách hội thoại thường của trang Trò chuyện, rồi mới thay - một nhịp nháy nội dung sai.
-    cached = { brain: b, project: p, kenh: kenhLoc, arch: arch, items: data.sessions || [] };
+    cached = { brain: b, project: p, kenh: kenhLoc, arch: arch, nv: nvXem, items: data.sessions || [] };
     return cached;
   }
 
@@ -2597,8 +2598,42 @@
     return false;
   }
 
+  // V4.30 (Bộ TISA): admin xem lịch sử chat của từng nhân viên Nâng cao ngay trong cột này (trang Trò chuyện và từng
+  // cộng sự). Nhân viên không có ô này; máy chủ chỉ trả cuộc của nhân viên cho phiên admin (tisa_phan_quyen.py).
+  var nvXem = "", dsNv = null;
+  function ganChonNv() {
+    if (window.TISA_NV || !side) return;
+    var nut = side.querySelector(".cside-new");
+    if (!nut || side.querySelector(".cside-nv")) return;
+    var hop = document.createElement("div");
+    hop.className = "cside-nv"; hop.hidden = true;
+    nut.insertAdjacentElement("afterend", hop);
+    function ve() {
+      if (!dsNv || !dsNv.length) { hop.hidden = true; return; }
+      hop.hidden = false;
+      var ten = "";
+      hop.innerHTML = '<label><span>Lịch sử của</span><select>' +
+        '<option value="">Tôi (admin)</option>' + dsNv.map(function (n) {
+          if (n.id === nvXem) ten = n.ten;
+          return '<option value="' + esc(n.id) + '"' + (n.id === nvXem ? " selected" : "") + '>👤 ' + esc(n.ten) + '</option>';
+        }).join("") + '</select></label>' +
+        (nvXem ? '<div class="cside-nv-ghi">Đang xem tin nhắn của <b>' + esc(ten || "nhân viên") + '</b>. Bấm một cuộc để mở, chỉ xem, không nhắn vào được.</div>' : "");
+      hop.querySelector("select").onchange = function () {
+        nvXem = this.value;
+        if (searchEl) searchEl.value = "";
+        if (listEl) listEl.innerHTML = "";
+        ve(); loadList();
+      };
+      side.classList.toggle("cside-dang-xem-nv", !!nvXem);
+    }
+    if (dsNv) { ve(); return; }
+    fetch("/tisa-nv/api/ten", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { dsNv = (j && j.ds) || []; ve(); }).catch(function () {});
+  }
+
   // Hai dây nối giống nhau ở cả hai chế độ gắn, tách ra cho khỏi chép đôi.
   function noiODoTimVaNutMoi() {
+    ganChonNv();
     var nut = side.querySelector(".cside-new");
     if (nut) nut.onclick = function () {
       if (hamTaoMoi) { hamTaoMoi(); return; }
@@ -2716,7 +2751,7 @@
     // Khung đang trống: vẽ ngay từ cache prefetch (nếu đúng brain) cho hết cảm giác delay;
     // không có cache mới hiện "Đang tải…". Các lần sau giữ danh sách cũ cho khỏi nháy.
     if (!listEl.querySelector(".cside-item")) {
-      if (cached && cached.brain === brain() && cached.kenh === kenhLoc && cached.arch === archView &&
+      if (cached && cached.brain === brain() && cached.kenh === kenhLoc && cached.arch === archView && cached.nv === nvXem &&
           cached.project === listProject() && cached.items.length) {
         renderList(cached.items.slice(0, shown), cached.items.length > shown);
       } else {

@@ -6185,3 +6185,9 @@ a.jv-mt-open .ic { width: 17px; height: 17px; }
   .eb-dd-block .eb-dd-lb, .eb-dd-ins .eb-dd-lb { display: none; }
   .eb-dd-t { display: inline-flex; }
 }
+
+/* V4.30 (Bộ TISA): ô chọn xem lịch sử của nhân viên trong cột lịch sử (chỉ admin) */
+.cside-nv { margin: 6px 0 8px; }
+.cside-nv label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-dim, #6b7280); }
+.cside-nv select { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border, rgba(127,127,127,.25)); background: var(--bg-2, transparent); color: inherit; font: inherit; font-size: 13px; }
+.cside-nv-ghi { margin-top: 6px; padding: 7px 9px; border-radius: 9px; font-size: 12px; line-height: 1.4; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); }

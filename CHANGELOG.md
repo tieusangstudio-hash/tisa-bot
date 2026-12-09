@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.80] - 2026-12-09
+### Thêm mới
+- **Bộ TISA V4.29: Lịch sử chat riêng cho từng nhân viên.** Nhân viên tài khoản Nâng cao chỉ thấy các cuộc trò chuyện của chính mình, ở khung chat chính và ở từng cộng sự. Họ không thấy tin admin nhắn và không thấy tin của nhân viên khác. Lịch sử của admin cũng không lẫn tin của nhân viên.
+- **Admin xem tin nhắn của nhân viên ngay trong cột Lịch sử.** Ở trang Cộng sự và trang Trò chuyện, ô **Lịch sử của** cho chọn từng nhân viên. Bấm một cuộc là mở đúng khung chat thật để xem. Cuộc của nhân viên chỉ xem được, admin không nhắn chen vào được.
+- **Nút 💬 Tin nhắn ở trang Nhân viên** để xem nhanh mọi cuộc trò chuyện của một người.
+- Các cuộc nhân viên đã chat trước bản này được tính là của admin. Nhân viên bấm **Hội thoại mới** để bắt đầu lịch sử riêng.
+
 ## [0.631.79] - 2026-12-09
 ### Sửa lỗi
 - **Bộ TISA V4.28: Nút Cập nhật không còn hỏng trên máy học viên.** Trước đây nhiều máy bấm Cập nhật bị lỗi và phải nhờ AI cập nhật giúp. Đã sửa 5 nguyên nhân:
