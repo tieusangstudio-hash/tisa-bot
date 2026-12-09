@@ -84,14 +84,16 @@
     var str = JSON.stringify(v), mine = str;
     /* Bộ vẽ không nhận bản mới của người kia khi đang gõ hoặc đang sửa dở, nên bản nó ghi có thể thiếu phần người kia vừa thêm.
        Gộp 3 bên với mốc r.inc (bản bộ vẽ đã thấy lần trước) để không ghi đè mất phần của người kia. */
-    if (r.inc !== undefined && r.inc !== null && r.raw !== null && r.raw !== undefined && k.indexOf("mmimg_") !== 0 && !sameEssence(k, r.inc, r.raw)) {
+    /* V4.24: chỉ gộp khi bản trên máy chủ có phần của NGƯỜI KHÁC (r.khac). Trước đây bản lưu của chính mình còn đang gửi
+       (r.raw chưa kịp mới) cũng bị coi là "người kia đổi", nên nhánh vừa thêm bị xóa và chữ vừa gõ bị mất khi mạng chậm. */
+    if (r.khac && r.inc !== undefined && r.inc !== null && r.raw !== null && r.raw !== undefined && k.indexOf("mmimg_") !== 0 && !sameEssence(k, r.inc, r.raw)) {
       var merged = mergeValue(k, parse(r.inc), v, parse(r.raw));
       if (merged !== null && merged !== undefined) {
         v = merged; r.v = v; str = JSON.stringify(v);
         if (!sameEssence(k, mine, str)) setTimeout(function () { fire(k); }, 450);   // cho bộ vẽ nạp phần vừa gộp khi nó rảnh
       }
     }
-    r.inc = mine;
+    r.inc = mine; r.khac = false;
     if (r.raw !== null && r.raw !== undefined && sameEssence(k, r.raw, str)) { r.str = str; return; }   // chỉ đổi khung nhìn: không đồng bộ
     r.str = str; r.dirty = true; schedulePush(250);
   }
@@ -122,6 +124,7 @@
       if (items.length && total + n > 1200000) break;
       if (keepalive && total + n > 60000) break;
       total += n; items.push({ k: k, v: r.str, base: r.seq }); sent.push({ k: k, ver: r.ver, str: r.str });
+      r.gui = (r.gui || []).concat([r.str]).slice(-6);                            // nhớ bản mình đã gửi: máy chủ dội lại thì không coi là của người khác
     }
     pushing = true; setState("saving");
     return api("put", "POST", { items: items }, keepalive).then(function (res) {
@@ -140,7 +143,7 @@
         conflictN[c.k] = (conflictN[c.k] || 0) + 1;
         var base = parse(r.raw), remote = parse(c.v), local = r.v === undefined ? null : r.v;
         var merged = mergeValue(c.k, base, local, remote);
-        r.seq = c.seq; r.raw = c.v; r.v = merged; r.str = merged === null ? null : JSON.stringify(merged); r.ver++;
+        r.seq = c.seq; r.raw = c.v; r.khac = true; r.v = merged; r.str = merged === null ? null : JSON.stringify(merged); r.ver++;
         r.dirty = !(r.str === c.v || (r.str !== null && c.v !== null && sameEssence(c.k, c.v, r.str)));
         if (conflictN[c.k] > 12) r.dirty = false;                                   // tránh vòng lặp vô hạn nếu hai bên cứ ghi đè nhau
         fire(c.k);
@@ -160,7 +163,8 @@
       var r = recs.get(k); if (r && it.seq <= r.seq) return;                       // bản của chính mình dội lại
       r = rec(k);
       if (it.img) { r.seq = it.seq; r.v = undefined; r.str = null; r.raw = null; r.dirty = false; if (r.want) wantImg(k); return; }
-      var remote = parse(it.v);
+      if (r.gui && it.v !== undefined && r.gui.indexOf(it.v) >= 0) { r.seq = it.seq; r.raw = it.v; return; }   // bản của mình về trước khi máy chủ trả lời lệnh ghi
+      var remote = parse(it.v); r.khac = true;
       if (!r.dirty) { r.v = remote; r.str = it.v === undefined ? null : it.v; r.raw = r.str; r.seq = it.seq; fire(k); return; }
       var merged = mergeValue(k, parse(r.raw), r.v, remote);
       r.raw = it.v === undefined ? null : it.v; r.seq = it.seq; r.v = merged; r.str = merged === null ? null : JSON.stringify(merged); r.ver++;

@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.77] - 2026-12-09
+### Sửa lỗi
+- **Bộ TISA V4.26: Sơ đồ Coach 1:1 không còn mất chữ khi gõ.** Trước đây gõ vào sơ đồ (nhất là gõ tiếng Việt có dấu, mạng chậm hoặc học viên vào từ xa) có thể bị mất chữ cuối, chữ nhảy, hoặc mất luôn nhánh vừa tạo. Nguyên nhân là phần tự lưu hiểu nhầm bản lưu của chính mình còn đang gửi là "người kia vừa xoá nhánh". Nay chỉ gộp khi thầy hoặc học viên bên kia sửa thật, chữ vừa gõ luôn được giữ đủ, cả ở chế độ Sơ đồ và Outline.
+
 ## [0.631.76] - 2026-12-09
 ### Cải thiện
 - **Bộ TISA V4.25: Nạp kiến thức ghi rõ là tải được nhiều tệp cùng lúc.** Nút đổi thành **Chọn nhiều tệp**, kèm hướng dẫn giữ Ctrl (Windows) hoặc Cmd (Mac) để chọn nhiều tệp một lần; khung kéo thả ghi rõ một lần gửi được tới 80 tệp, mỗi tệp tối đa 200MB, và bấm chọn nhiều lần để thêm dần.
