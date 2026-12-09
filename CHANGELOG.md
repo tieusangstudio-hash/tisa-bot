@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.76] - 2026-12-09
+### Cải thiện
+- **Bộ TISA V4.25: Nạp kiến thức ghi rõ là tải được nhiều tệp cùng lúc.** Nút đổi thành **Chọn nhiều tệp**, kèm hướng dẫn giữ Ctrl (Windows) hoặc Cmd (Mac) để chọn nhiều tệp một lần; khung kéo thả ghi rõ một lần gửi được tới 80 tệp, mỗi tệp tối đa 200MB, và bấm chọn nhiều lần để thêm dần.
+
 ## [0.631.75] - 2026-12-09
 ### Sửa lỗi
 - **Bộ TISA V4.24: Nạp kiến thức không còn báo "chưa có tệp" sau một lần gửi lỗi.** Trước đây tệp bị xoá khỏi khung ngay khi tải lên xong, nên nếu bước lưu việc gặp lỗi (mạng chập chờn) thì bấm gửi lại sẽ báo chưa có tệp. Giờ tệp đã tải lên được giữ lại và hiện dòng "tệp đã tải lên, chờ gửi lại": bấm gửi lại là dùng luôn, không phải chọn và tải lại. Báo lỗi lưu việc ghi rõ lý do.

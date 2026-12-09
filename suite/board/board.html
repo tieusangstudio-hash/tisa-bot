@@ -2130,7 +2130,7 @@ button.kh-med{cursor:zoom-in}
     <section class="card kho-up" data-att-drop="kt">
       <div class="kho-drop">
         <span class="kd-ic" data-ico="upload"></span>
-        <div class="kd-t"><b>Kéo thả video, file ghi âm, PDF, Word, ảnh chụp tài liệu hoặc cả thư mục vào đây</b><small>Mỗi tệp tối đa 200MB. Video dài hơn thì dán link YouTube hoặc Google Drive ở ô bên dưới.</small></div>
+        <div class="kd-t"><b>Kéo thả nhiều tệp cùng lúc: video, file ghi âm, PDF, Word, ảnh chụp tài liệu hoặc cả thư mục</b><small>Một lần gửi được tới 80 tệp, mỗi tệp tối đa 200MB. Bấm chọn tệp nhiều lần để thêm dần. Video dài hơn thì dán link YouTube hoặc Google Drive ở ô bên dưới.</small></div>
         <div id="kt-att" style="grid-column:1/-1"></div>
       </div>
       <div class="kt-grid">
@@ -5666,7 +5666,7 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
         '<div class="att-sum">'+(bz?'<span class="att-prog"><i style="width:'+bz.pct+'%"></i></span><span>Đang tải lên '+bz.done+'/'+L.length+' tệp · '+bz.pct+'%</span>':'<span>'+L.length+' tệp · '+fileSize(total(L))+' sẽ gửi kèm</span><button type="button" class="linkbtn" data-att-clear>Bỏ hết</button>')+'</div>';});}
     /* nút chọn tệp, chọn thư mục, nói thay gõ; key: nơi chứa tệp (task, chat:job:phan) */
     function bar(k,opt){opt=opt||{};return '<div class="att" data-att="'+esc(k)+'"><div class="att-list" hidden></div><div class="att-acts">'+
-      '<button type="button" class="btn btn-sm att-b" data-att-pick="file" title="Chọn một hoặc nhiều tệp: ảnh, video, PDF, Word, Excel..."><span data-ico="clip"></span>'+(opt.short?'Tệp':'Ảnh, video, tệp')+'</button>'+
+      '<button type="button" class="btn btn-sm att-b" data-att-pick="file" title="Chọn một hoặc nhiều tệp: ảnh, video, PDF, Word, Excel..."><span data-ico="clip"></span>'+esc(opt.label||(opt.short?'Tệp':'Ảnh, video, tệp'))+'</button>'+
       '<button type="button" class="btn btn-sm att-b" data-att-pick="dir" title="Chọn cả một thư mục, giữ nguyên thư mục con"><span data-ico="folder"></span>'+(opt.short?'Thư mục':'Cả thư mục')+'</button>'+
       (opt.mic?'<button type="button" class="btn btn-sm att-b att-mic" data-mic-for="'+esc(opt.mic)+'"><span data-ico="mic"></span>Nói thay gõ</button>':'')+
       (opt.noHint?'':'<span class="att-hint">'+(opt.hint||'hoặc kéo thả, dán (Cmd+V) vào đây')+'</span>')+'</div>'+
@@ -6018,7 +6018,7 @@ BG_XEM=/^(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|txt|md|csv)$/,
       el.innerHTML='<b>'+DA_TAI.length+' tệp đã tải lên, chờ gửi lại:</b> '+esc(DA_TAI.slice(0,6).map(function(f){return String(f.name||'tệp').split('/').pop();}).join(', '))+(DA_TAI.length>6?' …':'')+
         ' <button type="button" class="linkbtn" id="kt-da-tai-bo">Bỏ các tệp này</button>';}
     document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#kt-da-tai-bo')){DA_TAI=[];paintDaTai();}});
-    function init(){var el=$('#kt-att');if(el){el.innerHTML=Media.bar('kt',{noHint:true});fillIcons(el);}ktBuildPick();paintDaTai();}
+    function init(){var el=$('#kt-att');if(el){el.innerHTML=Media.bar('kt',{label:'Chọn nhiều tệp',hint:'Giữ Ctrl (Windows) hoặc Cmd (Mac) để chọn nhiều tệp một lúc'});fillIcons(el);}ktBuildPick();paintDaTai();}
     function short(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t;}
     async function send(){var L=links(),txt=String(($('#kt-text')||{}).value||'').trim(),fc=String(($('#kt-focus')||{}).value||'').trim(),n=Media.count('kt');
       if(!n&&!DA_TAI.length&&!L.length&&txt.length<20){toast('Anh thêm tệp, dán link hoặc viết nội dung (ít nhất một câu) trước nhé.');return;}
