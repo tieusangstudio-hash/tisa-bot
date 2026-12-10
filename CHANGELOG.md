@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.86] - 2026-12-10
+### Sửa lỗi
+- **Bộ TISA V4.37: HeyGen (và các kết nối đăng nhập kiểu OAuth như Canva) không còn văng, phải kết nối lại liên tục.** Mỗi kết nối chỉ do một bản TISA BOT trên máy gia hạn (bản đăng nhập gần nhất). Trước đây máy chạy thêm bản thử chép cùng dữ liệu thì hai bản thay nhau gia hạn, HeyGen coi là dùng lại mã cũ và thu hồi cả kết nối. Tệp lưu token ghi an toàn, không còn lúc báo nhầm "mất kết nối".
+- **Nút ② Chrome ngoài ở khung Trình duyệt bấm được ngay ở Hội thoại mới / Hỏi nhanh.** Trước đây ô chat chưa có mã nên bấm không có tác dụng; nay nhớ lựa chọn và áp dụng khi anh chị gửi tin đầu tiên.
+
 ## [0.631.85] - 2026-12-10
 ### Thêm mới
 - **Bộ TISA V4.36: Thêm 4 cộng sự chuyên môn vào Đội Quân AI (giữ nguyên toàn bộ cộng sự cũ).**

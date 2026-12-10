@@ -12,6 +12,7 @@ import base64
 import hashlib
 import ipaddress
 import json
+import os
 import re
 import secrets as _secrets
 import sys
@@ -24,6 +25,7 @@ import mcp_store
 import localefmt
 import secrets_store
 from config import STATE_DIR
+from pathlib import Path
 
 _STORE_PATH = STATE_DIR / ".oauth_mcp.json"
 _pending = {}    # state -> {conn_id, verifier, token_endpoint, client_id, redirect_uri, ts}
@@ -40,7 +42,59 @@ def _load():
 
 
 def _save(d):
-    _STORE_PATH.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    # (V4.37) Ghi nguyên tử: ghi tệp tạm rồi thay. Ghi thẳng làm bảng sức khỏe kết nối (đọc ở luồng khác) có lúc đọc trúng tệp
+    # đang ghi dở, thấy rỗng và báo HeyGen, Canva... "mất kết nối" dù token vẫn còn.
+    tam = _STORE_PATH.with_name(_STORE_PATH.name + ".tmp")
+    tam.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    try:
+        os.chmod(tam, 0o600)
+    except OSError:
+        pass
+    os.replace(tam, _STORE_PATH)
+
+
+# (V4.37) MỘT bản TISA BOT giữ quyền gia hạn mỗi kết nối OAuth. HeyGen, Canva... đổi refresh token sau mỗi lần gia hạn và coi việc dùng lại
+# token cũ là bị đánh cắp: thu hồi CẢ kết nối ("refresh token revoked; re-authorize"). Bản thử chép nguyên STATE_DIR (cùng mã kết nối,
+# cùng refresh token) mà chạy song song với bản chính thì hai bản thay nhau gia hạn và HeyGen văng liên tục (chủ báo 10/12/2026).
+# Sổ chung ở thư mục nhà ghi bản nào là chủ của từng kết nối: bản đăng nhập gần nhất là chủ; chỉ chủ được gia hạn.
+_CHU_PATH = Path.home() / ".tisa" / "oauth-chu.json"
+
+
+def _toi() -> str:
+    try:
+        return str(Path(STATE_DIR).resolve())
+    except OSError:
+        return str(STATE_DIR)
+
+
+def _khoa_chu(ent, conn_id) -> str:
+    return "%s|%s" % (str((ent or {}).get("token_endpoint") or ""), conn_id)
+
+
+def _so_chu(conn_id, ent, nhan=False) -> str:
+    """Chủ của kết nối. nhan=True: ghi bản này làm chủ (sau khi đăng nhập). Chưa có chủ, hoặc chủ cũ không còn trên máy: bản này nhận."""
+    try:
+        import fcntl
+    except ImportError:          # Windows: không có fcntl, bỏ qua (máy học viên thường chỉ một bản)
+        return _toi()
+    k = _khoa_chu(ent, conn_id)
+    try:
+        _CHU_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(_CHU_PATH.with_name("oauth-chu.lock"), "a+") as fk:
+            fcntl.flock(fk, fcntl.LOCK_EX)
+            try:
+                d = json.loads(_CHU_PATH.read_text(encoding="utf-8")) if _CHU_PATH.exists() else {}
+            except (OSError, ValueError):
+                d = {}
+            chu = str(d.get(k) or "")
+            if nhan or not chu or not Path(chu).exists():
+                d[k] = chu = _toi()
+                tam = _CHU_PATH.with_name("oauth-chu.json.tmp")
+                tam.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+                os.replace(tam, _CHU_PATH)
+            return chu
+    except OSError:
+        return _toi()
 
 
 def _conn(conn_id):
@@ -740,6 +794,8 @@ async def handle_callback(state, code, error="", error_description=""):
                expires_at=time.time() + float(tk.get("expires_in") or (5184000 if is_meta else 3600)))
     store[p["conn_id"]] = ent
     _save(store)
+    if tk.get("refresh_token"):
+        await asyncio.to_thread(_so_chu, p["conn_id"], ent, True)       # vừa đăng nhập ở bản này: bản này giữ quyền gia hạn
     return {"ok": True, "conn_id": p["conn_id"], "first_auth": first_auth,
             "email": _email_from_id_token(tk.get("id_token", "")), "after": p.get("after") or {}}
 
@@ -761,6 +817,11 @@ async def _refresh(conn_id, ent):
         return ent
     rt = secrets_store.decrypt(ent.get("refresh_token", ""))
     if not (rt and ent.get("token_endpoint") and ent.get("client_id")):
+        return None
+    chu = await asyncio.to_thread(_so_chu, conn_id, ent)
+    if chu != _toi():
+        print(f"[oauth refresh] {conn_id}: kết nối do bản TISA BOT khác giữ ({chu}), bản này không gia hạn để khỏi làm nhà cung cấp thu hồi token",
+              file=sys.stderr)
         return None
     try:
         data = {"grant_type": "refresh_token", "refresh_token": rt, "client_id": ent["client_id"]}

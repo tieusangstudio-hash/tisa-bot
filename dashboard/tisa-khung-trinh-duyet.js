@@ -82,7 +82,11 @@
   function theoChat() {
     if (!mo) return;
     var c = chatHienTai();
-    if (c && c !== CHAT) { thu = 0; clearTimeout(henNoi); MAY_TAY = false; batMay(false); noi(); taiHs(); }
+    if (c && c !== CHAT) {
+      var cho = HS_CHO; thu = 0; clearTimeout(henNoi); MAY_TAY = false; batMay(false);
+      if (cho && !CHAT) { CHAT = c; chonHs(cho); return; }     // ô chat vừa có mã: áp dụng trình duyệt anh đã chọn trước đó
+      noi(); taiHs();
+    }
   }
 
   function beRong() {
@@ -202,8 +206,17 @@
       if (!(el && el.querySelector(".tkd-quyen select:focus"))) veQuyen();
     });
   }
+  var HS_CHO = "";        // (V4.37) chọn trình duyệt khi ô chat CHƯA có mã (Hội thoại mới, Hỏi nhanh): nhớ lại, áp dụng ngay khi ô chat có mã
   function chonHs(v) {
-    var c = CHAT || chatHienTai(); if (!c || !v) return;
+    var c = CHAT || chatHienTai(); if (!v) return;
+    if (!c) {
+      HS_CHO = v; CHON_CHROME = v !== "r";
+      if (v !== "r") { luu("hs_cuoi", v.slice(2)); HS.loai = "chrome"; HS.ho_so = v.slice(2); } else { HS.loai = "rieng"; HS.ho_so = ""; }
+      var q0 = el && el.querySelector(".tkd-quyen"); if (q0) q0.__sig = null; veQuyen();
+      bao(v === "r" ? "Đã chọn ① Chạy ngầm cho hội thoại này." : "Đã chọn ② Chrome ngoài. Anh gửi tin đầu tiên, AI sẽ mở tab trong Chrome hồ sơ này.", false);
+      return;
+    }
+    HS_CHO = "";
     var body = v === "r" ? { chat: c, loai: "rieng" } : { chat: c, loai: "chrome", ho_so: v.slice(2) };
     if (v !== "r") luu("hs_cuoi", v.slice(2));
     bao("Đang đổi trình duyệt...", true);
@@ -312,7 +325,7 @@
       var cdn = e.target.closest("[data-cd]");
       if (cdn) {
         if (cdn.getAttribute("data-cd") === "r") { CHON_CHROME = false; if (HS.loai !== "rieng") chonHs("r"); else veQuyen(); return; }
-        if (HS.loai === "chrome") return;
+        if (HS.loai === "chrome" && !HS_CHO) return;
         var cuoi = doc("hs_cuoi"), ds = HS.ds || [], co = ds.filter(function (x) { return x.thu_muc === cuoi; })[0] || (ds.length === 1 ? ds[0] : null);
         if (co) { chonHs("c:" + co.thu_muc); return; }
         CHON_CHROME = true; var qq = el.querySelector(".tkd-quyen"); if (qq) qq.__sig = null; veQuyen(); return;
