@@ -474,6 +474,12 @@ class TeamApi:
                 self._spawn(r.recheck(tid))
         # 0.207.0: approval requests past their deadline close before dispatch, so their jobs stay stopped with the reason.
         await r._io(r.expire_approvals)
+        # V4.40: nhóm Tự làm còn thẻ xin duyệt hành động cũ thì tự mở lại cho cộng sự làm tiếp.
+        try:
+            if await r._io(r.tu_lam_mo_lai):
+                self.kick()
+        except Exception as ex:  # noqa: BLE001
+            print(f"[team tu-lam] {type(ex).__name__}: {ex}", file=sys.stderr)
         # 0.208.0: department mandates observe their granted sources when due (code only, no model).
         # In the background with no overlap (review 0.208.0): a slow check command must not hold up team dispatch.
         me = self.mandate_engine()

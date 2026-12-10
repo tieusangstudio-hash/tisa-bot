@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.89] - 2026-12-11
+### Sửa lỗi
+- **Bộ TISA V4.40: Giao rồi mà cộng sự không làm.** Nhóm đã chuyển sang "Tự làm" nhưng còn thẻ xin duyệt hành động từ lúc nhóm còn "cần duyệt" thì việc cứ đứng chờ. Giờ TISA BOT tự mở lại các thẻ đó để cộng sự làm tiếp. Thẻ duyệt kế hoạch và nghiệm thu kết quả vẫn chờ chủ như cũ.
+
 ## [0.631.88] - 2026-12-10
 ### Cải thiện
 - **Bộ TISA V4.39: Nhóm mới mặc định "Tự làm".** Cộng sự giao việc cho cộng sự khác là bên nhận làm ngay, không treo chờ duyệt. Muốn từng bước ra ngoài phải hỏi thì gạt lại "cần duyệt" ở cài đặt nhóm.

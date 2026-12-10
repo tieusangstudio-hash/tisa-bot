@@ -4857,6 +4857,40 @@ class TeamRunner:
             if res is None:
                 self.tasks.team_unblock(task_id)
 
+    def tu_lam_mo_lai(self) -> int:
+        """(V4.40, chủ 10/12/2026: "giao rồi mà nó không làm") Nhóm đang ở chế độ Tự làm (work_mode full) mà còn thẻ xin duyệt
+        HÀNH ĐỘNG từ lúc nhóm còn "cần duyệt": tự mở lại như chủ đã bấm Duyệt, để việc giao giữa các cộng sự chạy tiếp.
+        Chỉ thẻ kind "action" (hành động bị chặn trước khi chạy); thẻ duyệt kế hoạch, nghiệm thu vẫn chờ chủ như cũ."""
+        if self.approvals is None:
+            return 0
+        n = 0
+        try:
+            c = self.approvals._conn()
+            try:
+                ds = [dict(r) for r in c.execute("SELECT approval_id, team_id FROM team_approvals WHERE status='pending' AND kind='action'").fetchall()]
+            finally:
+                c.close()
+        except Exception:  # noqa: BLE001
+            ds = []
+        for x in ds:
+            team = self.teams.get(x["team_id"]) or {}
+            if (team.get("work_mode") or "") != team_gate.FULL:
+                continue
+            ap = self.approvals.get(x["approval_id"])
+            if ap:
+                task = self.tasks.get_task(ap["task_id"]) or {}
+                if task.get("status") != "team_blocked" or task.get("block_kind") != "waiting_user":
+                    continue
+                try:
+                    res = self.decide_approval(team["team_id"], ap["approval_id"], "approve",
+                                               note="Nhóm đang ở chế độ Tự làm: TISA BOT tự mở lại cho cộng sự làm tiếp",
+                                               decision_key="tu-lam-" + ap["approval_id"], by="owner")
+                    if res.get("ok"):
+                        n += 1
+                except Exception as ex:  # noqa: BLE001
+                    print(f"[team tu-lam] {ap.get('approval_id')}: {type(ex).__name__}: {ex}")
+        return n
+
     def expire_approvals(self) -> int:
         """Requests past their deadline (tick): closed `expired`, the job stays stopped with that reason."""
         if self.approvals is None:
