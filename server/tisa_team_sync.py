@@ -549,11 +549,41 @@ class Sync:
     def save_state(self, state):
         self.state_path.write_text(json.dumps(state, ensure_ascii=False, indent=0), encoding="utf-8")
 
+    def tu_lam_mac_dinh(self, team, detail):
+        """(V4.38, chủ 10/12/2026) Cộng sự giao việc qua lại phải làm được ngay: nhóm Đội Quân AI chuyển sang "Tự làm" (work_mode full)
+        ĐÚNG MỘT LẦN cho mỗi nhóm. Trước đây chế độ "cần duyệt" chặn cả việc trên máy (chạy Python xuất ảnh, tạo thư mục) nên việc giao
+        treo chờ chủ duyệt mà không ai thấy. Học viên tự đặt lại "cần duyệt" sau đó thì giữ nguyên, không ép lại."""
+        tid = team.get("team_id")
+        if not tid:
+            return
+        dau = self.state_path.parent / "doi-quan-tu-lam.json"
+        try:
+            da = json.loads(dau.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            da = {}
+        if tid in da:
+            return
+        t = detail.get("team") if isinstance(detail.get("team"), dict) else detail
+        mode = str(t.get("work_mode") or team.get("work_mode") or "gated")
+        try:
+            if mode != "full":
+                self.bot_call("POST", "/teams/%s/work_mode?brain=brain" % tid, {"mode": "full"})
+                self.log("Nhóm: bật Tự làm cho Đội Quân AI (cộng sự giao việc cho nhau làm ngay, không chờ duyệt)")
+        except urllib.error.HTTPError as e:
+            self.log("Nhóm: chưa bật được Tự làm (%s), vòng sau thử lại" % e.code)
+            return
+        da[tid] = time.time()
+        try:
+            dau.write_text(json.dumps(da), encoding="utf-8")
+        except OSError:
+            pass
+
     def sync_members(self, active):
         team = next((t for t in self.bot_call("GET", "/teams?brain=brain").get("teams") or [] if t.get("name") == TEAM_NAME), None)
         if not team:
             return False    # setup_suite tạo nhóm trước, vòng sau làm tiếp
         detail = self.bot_call("GET", "/teams/%s?brain=brain" % team["team_id"])
+        self.tu_lam_mac_dinh(team, detail)
         members = (detail.get("team") or detail).get("members") or detail.get("members") or []
         have = {str(m.get("slug") or m.get("agent_slug")): m for m in members}
         for slug in active:
