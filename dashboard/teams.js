@@ -3195,10 +3195,26 @@
   }
 
   // The server only deletes an archived team, so an active one is archived first, then deleted, after ONE confirmation.
+  // (V4.39, chủ 10/12/2026: "nút, ô hiện lên rất cơ bản thô") hỏi và nhập chữ bằng hộp kiểu TISA thay hộp mặc định của trình duyệt.
+  function hoi(text) {
+    if (window.TISAHoi) return Promise.resolve(window.TISAHoi(text)).then(function (ok) { return !!ok; });
+    return Promise.resolve(typeof confirm === "function" ? confirm(text) : true);
+  }
+  function nhapChu(title, placeholder) {      // Promise<string> ("" = anh đóng hộp)
+    var E = window.TISATextEdit, kq = "";
+    if (E && E.open) {
+      return Promise.resolve(E.open({ title: title, value: "", max: 2000, placeholder: placeholder || "", saveLabel: tw("teams.send") === "teams.send" ? "OK" : tw("teams.send"),
+        save: function (text) { kq = String(text || "").trim(); return Promise.resolve(kq ? "" : title); } })).then(function () { return kq; });
+    }
+    return Promise.resolve(typeof prompt === "function" ? String(prompt(title) || "").trim() : "");
+  }
+
   function deleteTeam(id) {
     var t = teamById(id);
     if (!t) return;
-    if (typeof confirm === "function" && !confirm(tw("teams.delete_confirm", { name: t.name }))) return;
+    hoi(tw("teams.delete_confirm", { name: t.name })).then(function (ok) { if (ok) xoaNhom(t, id); });
+  }
+  function xoaNhom(t, id) {
     var arch = t.status === "archived" ? Promise.resolve({ code: 200, j: {} })
       : call("PATCH", "/teams/" + q(id), { status: "archived" });
     arch.then(function (r) {
@@ -5169,9 +5185,10 @@
   function setLevel(n, input) {
     if (!S.team) return;
     var was = levelOf(S.team);
-    if (n === 3 && typeof confirm === "function" && !confirm(tw("teams.level_3_confirm"))) {
+    if (n === 3 && !(input && input.__daHoi)) {
       if (input) input.checked = false;
       drawSide();
+      hoi(tw("teams.level_3_confirm")).then(function (ok) { if (ok) { var x = input || {}; x.__daHoi = true; setLevel(3, x); x.__daHoi = false; } });
       return;
     }
     var body = n === 1 ? { mode: "limited", reason: "owner_level_1" } : { mode: "full", grant: grantFor(n) };
@@ -5257,12 +5274,11 @@
       send(true).then(function (pv) {
         if (!pv || !pv.ok) { setNote(pv && pv.error || tw("teams.import_bad")); return; }
         var ask = tw("teams.import_confirm", { name: pv.name, n: (pv.members || []).length, s: (pv.skills || []).length });
-        if (typeof confirm === "function" && !confirm(ask)) return;
-        send(false).then(function (r) {
+        hoi(ask).then(function (ok) { if (ok) send(false).then(function (r) {
           if (!r || !r.ok) { setNote(r && r.error || tw("teams.import_bad")); return; }
           setNote(tw("teams.imported", { name: r.team && r.team.name || pv.name, kept: (r.kept || []).length }));
           loadTeams(false);
-        });
+        }); });
       });
     }, ".zip,application/zip");
   }
@@ -5622,8 +5638,8 @@
     if (d.jobDelete) return markJobs([d.jobDelete], "deleted");
     if (d.jobDeleteAll) {
       var all = ((S.queue || {}).archived || []).map(function (j) { return j.id; });
-      if (!all.length || !window.confirm(tw("teams.archive_clear_confirm", { n: all.length }))) return;
-      return markJobs(all, "deleted");
+      if (!all.length) return;
+      return hoi(tw("teams.archive_clear_confirm", { n: all.length })).then(function (ok) { if (ok) return markJobs(all, "deleted"); });
     }
     if (d.agentEdit) return openAgentSettings(d.agentEdit);
     // 0.193.0: message a member privately, straight from the team (the Partners page chat with that assistant).
@@ -5870,8 +5886,9 @@
     }
     if (d.cancel) {
       var ct = S.taskTitles[d.cancel] || d.cancel;
-      if (typeof confirm === "function" && !confirm(tw("teams.cancel_confirm", { title: ct }))) return;
-      return call("POST", teamUrl("/tasks/" + q(d.cancel) + "/cancel")).then(function (r) { act(r); });
+      return hoi(tw("teams.cancel_confirm", { title: ct })).then(function (ok) {
+        if (ok) return call("POST", teamUrl("/tasks/" + q(d.cancel) + "/cancel")).then(function (r) { act(r); });
+      });
     }
     if (d.apReply) { apOpen(AP_REPLY.id === d.apReply ? "" : d.apReply, -1); return; }
     if (d.apQuote !== undefined && d.ap) { apOpen(d.ap, Number(d.apQuote), "ask"); return; }
@@ -5885,7 +5902,7 @@
     }
     if (d.apSend) return apSend(t, d);
     if (d.apDecide) {
-      if (d.apDecide === "revoke" && typeof confirm === "function" && !confirm(tw("teams.ap.revoke_confirm"))) return;
+      if (d.apDecide === "revoke") return hoi(tw("teams.ap.revoke_confirm")).then(function (ok) { if (ok) return apDecide(t, d.ap, d.apRev, d.apDecide, ""); });
       return apDecide(t, d.ap, d.apRev, d.apDecide, "");
     }
     if (d.mandateEdit !== undefined) { S.mandateEdit = d.mandateEdit === "1"; drawSide(); return; }
@@ -5903,19 +5920,18 @@
       });
     }
     if (d.accDecide) {
-      var anote = "";
-      if (d.accDecide === "reject") {
-        anote = typeof prompt === "function" ? prompt(tw("teams.acc.reject_prompt")) : "";
-        if (!anote || !anote.trim()) return;
-      }
-      t.disabled = true;
-      // The card's own revision and round: a click on an older card is refused by the server (never accepts a newer
-      // product the owner did not see).
-      return call("POST", teamUrl("/tasks/" + q(d.acc) + "/acceptance/decide"),
-        acceptanceDecisionPayload(d, d.accDecide, anote)).then(function (r) {
-        if (r.code !== 200) { t.disabled = false; fail(r); }
-        loadMsgs(false); loadQueue();
-      }).catch(function () { t.disabled = false; setNote(tw("teams.err_network")); });
+      var guiAcc = function (anote) {
+        t.disabled = true;
+        // The card's own revision and round: a click on an older card is refused by the server (never accepts a newer
+        // product the owner did not see).
+        return call("POST", teamUrl("/tasks/" + q(d.acc) + "/acceptance/decide"),
+          acceptanceDecisionPayload(d, d.accDecide, anote)).then(function (r) {
+          if (r.code !== 200) { t.disabled = false; fail(r); }
+          loadMsgs(false); loadQueue();
+        }).catch(function () { t.disabled = false; setNote(tw("teams.err_network")); });
+      };
+      if (d.accDecide === "reject") return nhapChu(tw("teams.acc.reject_prompt"), "Chưa đạt ở đâu, cần sửa gì...").then(function (anote) { if (anote) return guiAcc(anote); });
+      return guiAcc("");
     }
     if (t.classList.contains("tm-quality-save")) {
       var qform = t.closest(".tm-quality-form");
@@ -5953,8 +5969,9 @@
       });
     }
     if (d.mandateStatus) {
-      if (d.mandateStatus === "revoked" && typeof confirm === "function" && !confirm(tw("teams.md.revoke_confirm"))) return;
-      return call("POST", teamUrl("/mandate/status"), { status: d.mandateStatus }).then(function (r) { act(r, drawSide); });
+      var guiMd = function () { return call("POST", teamUrl("/mandate/status"), { status: d.mandateStatus }).then(function (r) { act(r, drawSide); }); };
+      if (d.mandateStatus === "revoked") return hoi(tw("teams.md.revoke_confirm")).then(function (ok) { if (ok) return guiMd(); });
+      return guiMd();
     }
     if (d.oppDecide) {
       t.disabled = true;
@@ -5973,9 +5990,9 @@
     if (d.jrSend) return jrSend(t, d);
     if (d.amend) {
       var at = S.taskTitles[d.amend] || d.amend;
-      var text = typeof prompt === "function" ? prompt(tw("teams.amend_prompt", { title: at })) : "";
-      if (!text || !text.trim()) return;
-      return call("POST", teamUrl("/tasks/" + q(d.amend) + "/amend"), { text: text.trim() }).then(function (r) { act(r); });
+      return nhapChu(tw("teams.amend_prompt", { title: at }), "Anh muốn đổi gì trong yêu cầu, ví dụ: thêm 1 ảnh vuông, đổi giọng văn trẻ hơn...").then(function (text) {
+        if (text) return call("POST", teamUrl("/tasks/" + q(d.amend) + "/amend"), { text: text }).then(function (r) { act(r); });
+      });
     }
     if (d.extend) {
       t.disabled = true;
@@ -5995,8 +6012,9 @@
     }
     if (d.remove) {
       var nm = nameOf(S.team && S.team.members, d.remove);
-      if (typeof confirm === "function" && !confirm(tw("teams.remove_confirm", { name: nm }))) return;
-      return call("DELETE", teamUrl("/members/" + q(d.remove))).then(function (r) { S.openMember = null; act(r, drawAll); });
+      return hoi(tw("teams.remove_confirm", { name: nm })).then(function (ok) {
+        if (ok) return call("DELETE", teamUrl("/members/" + q(d.remove))).then(function (r) { S.openMember = null; act(r, drawAll); });
+      });
     }
     if (t.closest && t.closest(".tm-ava-set")) {
       var avaSet = t.closest(".tm-ava-set");
@@ -6020,8 +6038,9 @@
       });
     }
     if (t.classList.contains("tm-auth-revoke")) {
-      if (typeof confirm === "function" && !confirm(tw("teams.auth.revoke_confirm"))) return;
-      return call("POST", teamUrl("/authority"), { mode: "limited" }).then(function (r) { act(r, drawSide); });
+      return hoi(tw("teams.auth.revoke_confirm")).then(function (ok) {
+        if (ok) return call("POST", teamUrl("/authority"), { mode: "limited" }).then(function (r) { act(r, drawSide); });
+      });
     }
   }
 
@@ -6084,7 +6103,7 @@
   }
 
   function setTeamStatus(status, input) {
-    if (status === "archived" && typeof confirm === "function" && !confirm(tw("teams.archive_confirm"))) return;
+    if (status === "archived") { hoi(tw("teams.archive_confirm")).then(function (ok) { if (ok) saveTeamPatch({ status: status }, input); }); return; }
     saveTeamPatch({ status: status }, input);
   }
 

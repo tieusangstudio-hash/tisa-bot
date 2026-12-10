@@ -373,10 +373,12 @@ class TeamStore:
                 if dup is not None:
                     tid = dup["team_id"]
             if dup is None:
+                # (V4.39, chủ 10/12/2026) nhóm mới mặc định "Tự làm": cộng sự giao việc cho nhau là làm ngay, không chờ chủ duyệt.
+                # Chủ muốn từng bước ra ngoài phải hỏi thì gạt lại "cần duyệt" ở cài đặt nhóm.
                 c.execute("INSERT INTO teams(team_id,brain_id,name,description,session_id,created_at,updated_at,"
-                          "created_by,client_req_id) VALUES(?,?,?,?,?,?,?,?,?)",
+                          "created_by,client_req_id,work_mode) VALUES(?,?,?,?,?,?,?,?,?,?)",
                           (tid, brain_id, name[:120], str(description or "")[:2000], session_id, now, now,
-                           str(by or "owner")[:80], req))
+                           str(by or "owner")[:80], req, "full"))
                 self._event(c, tid, "created", by, None, {"name": name})
                 for key, slug in dict.fromkeys((str(k), str(s)) for k, s in (members or [])):
                     c.execute("INSERT OR IGNORE INTO team_members(team_id,agent_key,slug_at_join,role,status,joined_at) "

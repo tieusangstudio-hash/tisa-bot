@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.88] - 2026-12-10
+### Cải thiện
+- **Bộ TISA V4.39: Nhóm mới mặc định "Tự làm".** Cộng sự giao việc cho cộng sự khác là bên nhận làm ngay, không treo chờ duyệt. Muốn từng bước ra ngoài phải hỏi thì gạt lại "cần duyệt" ở cài đặt nhóm.
+- **Trang Team đẹp hơn:** hỏi xác nhận (xóa nhóm, hủy việc, bỏ thành viên, thu hồi duyệt...) và ô nhập chữ (sửa yêu cầu của việc, trả lại kết quả chưa đạt) dùng hộp kiểu TISA thay khung xám của trình duyệt.
+- **Menu:** mục Team chuyển lên khu Đội Quân AI, ngay dưới Kết quả.
+
 ## [0.631.87] - 2026-12-10
 ### Cải thiện
 - **Bộ TISA V4.38: Cộng sự giao việc cho nhau là làm ngay.** Nhóm Đội Quân AI tự chuyển sang chế độ "Tự làm" một lần sau khi cập nhật: cộng sự nhận việc từ cộng sự khác chạy luôn (xuất ảnh, dựng video, ghi tệp...), không còn treo chờ duyệt mà không ai thấy. Anh chị muốn quay lại "cần duyệt" thì đổi ở cài đặt nhóm, TISA BOT giữ nguyên lựa chọn đó.
