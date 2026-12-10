@@ -80,7 +80,8 @@
   // The Effort the chip shows and the slider sets (owner, 05/11/2026: "Effort cũng theo model dự phòng luôn"): an
   // assistant's own level in its chat, the fallback card's own level while one answers, else the chosen card's.
   const onFallback = () => !!(route && route.fallback && route.reasoning);
-  const shownEffort = () => (agentEff ? agentEff.level : onFallback() ? route.reasoning : state.reasoning);
+  const shownEffort = () => (laNv() && (nvEff || nvEffCho) ? (nvEff || nvEffCho)
+    : agentEff ? agentEff.level : onFallback() ? route.reasoning : state.reasoning);
 
   async function saveModel(patch) {
     const fd = new FormData();
@@ -95,6 +96,17 @@
     fd.append("brain", curBrain() || "brain");
     try { await fetch(`/agents/${encodeURIComponent(slug)}/reasoning`, { method: "POST", body: fd }); } catch (e) {}
     try { window.dispatchEvent(new CustomEvent("tisa:agent-reasoning", { detail: { slug: slug, level: level } })); } catch (e) {}
+  }
+
+  // Bộ TISA V4.35: nhân viên Nâng cao chọn model và mức suy nghĩ cho cuộc trò chuyện của chính họ (ghim theo cuộc),
+  // không ghi cài đặt chung hay mức của cộng sự bên admin.
+  const laNv = () => !!window.TISA_NV;
+  let nvEff = null, nvEffCho = null;
+  async function ghimMucNv(sid, level) {
+    const fd = new FormData();
+    fd.append("level", level || "");
+    fd.append("brain", curBrain() || "brain");
+    try { await fetch(`/sessions/${encodeURIComponent(sid)}/reasoning`, { method: "POST", body: fd }); } catch (e) {}
   }
 
   async function pinToSession(sid, prov, model) {
@@ -131,7 +143,7 @@
     const sid = curSid();
     pinSid = sid;
     if (!sid) {
-      sessionPin = null; pinBroken = false; pinLimited = 0; pendingPin = null; agentEff = null;
+      sessionPin = null; pinBroken = false; pinLimited = 0; pendingPin = null; agentEff = null; nvEff = null;
       await refreshRoute();
       return;
     }
@@ -147,6 +159,7 @@
       pinLimited = (d && d.pin_limited_until) || 0;
       // 0.193.0: in an assistant's chat the effort chip shows and sets that assistant's own level (default medium).
       agentEff = d && d.agent_slug ? { slug: d.agent_slug, level: d.agent_reasoning || "medium" } : null;
+      nvEff = laNv() ? ((d && d.pinned_reasoning) || null) : null;
       sessionPin = (d && d.pinned_provider && !pinBroken)
         ? { provider: d.pinned_provider, model: d.pinned_model || "" } : null;
     } catch (e) { if (pinSid === sid) { sessionPin = null; pinBroken = false; pinLimited = 0; agentEff = null; setRoute(null); } }
@@ -386,6 +399,12 @@
   // Where the slider's level goes: the assistant's own level, the fallback card's own effort while one answers (its card
   // on the Models page; the chosen card's stays as it was), else the chosen card's.
   async function saveEffort(v) {
+    if (laNv()) {
+      const sid = curSid();
+      if (sid) { nvEff = v; renderBar(); await ghimMucNv(sid, v); }
+      else { nvEffCho = v; renderBar(); }       // chat trống: ghim lúc gửi tin đầu (claimPending)
+      return;
+    }
     if (agentEff) { agentEff.level = v; renderBar(); await saveAgentEffort(agentEff.slug, v); return; }
     if (onFallback()) {
       const pid = route.provider;
@@ -580,7 +599,7 @@
   async function chonModel(prov, model) {
     // 0.285.0 (owner, 22/10/2026): in an assistant's chat (any partner, TISA Core) the choice pins THAT chat only. It
     // used to also rewrite the main chat's model. An assistant chat with no pin follows the main chat's model.
-    if (!agentEff) await saveModel({ main: { provider: prov, model: model } });
+    if (!agentEff && !laNv()) await saveModel({ main: { provider: prov, model: model } });
     const sid = curSid();
     if (sid) {
       sessionPin = { provider: prov, model: model };
@@ -686,11 +705,15 @@
   // còn trống đi theo phiên vừa sinh, không bị phiên khác đổi mặc định chung đè mất.
   window.TISAModelBar = {
     claimPending: function (sid) {
-      if (!pendingPin || !sid) return;
-      sessionPin = pendingPin; pinSid = sid;
-      pinToSession(sid, pendingPin.provider, pendingPin.model);
-      pendingPin = null;
-      renderBar();
+      const cho = [];
+      if (laNv() && nvEffCho && sid) { nvEff = nvEffCho; nvEffCho = null; cho.push(ghimMucNv(sid, nvEff)); }
+      if (pendingPin && sid) {
+        sessionPin = pendingPin; pinSid = sid;
+        cho.push(pinToSession(sid, pendingPin.provider, pendingPin.model));
+        pendingPin = null;
+        renderBar();
+      }
+      return cho.length ? Promise.all(cho) : null;
     },
     // Lệnh `/model` của khung chat (chat-lenh.js): mở bảng chọn, đổi theo tên, hoặc cho biết model hiện tại.
     // Trả true nếu bảng chọn có mặt để mở (thanh model ẩn thì false, chỗ gọi tự nói model hiện tại).

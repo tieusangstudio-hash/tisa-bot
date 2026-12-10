@@ -2114,7 +2114,9 @@ function sendMessage(text, opts) {
     // 2026-11-15: the first turn waits for that claim (below, with the pin and the repos), so the project's
     // instructions and its GitHub repos reach this very first message instead of the next one.
     // Model đã chọn khi khung chat còn trống -> ghim luôn cho phiên vừa sinh (model-picker.js).
-    try { if (window.TISAModelBar) window.TISAModelBar.claimPending(savedSessionId); } catch (e) {}
+    // V4.35: lượt đầu đợi ghim model / mức suy nghĩ xong (cùng chỗ đợi với project bên dưới), để chính tin này chạy đúng.
+    let _mbClaim = null;
+    try { if (window.TISAModelBar) _mbClaim = window.TISAModelBar.claimPending(savedSessionId) || null; } catch (e) {}
     // A working folder pinned on the empty chat follows the session that was just minted (0.158.0).
     try { if (window.TISAPinnedFolder) _pinWait = window.TISAPinnedFolder.claimPending(savedSessionId); } catch (e) {}
     // GitHub repos picked on the empty chat (0.362.0): attached AFTER the pin, never at the same time (both rewrite
@@ -2128,6 +2130,10 @@ function sendMessage(text, opts) {
     if (_projClaim && _projClaim.then) {
       const _before = _pinWait || Promise.resolve();
       _pinWait = Promise.all([_before.catch(() => {}), _projClaim.catch(() => {})]);
+    }
+    if (_mbClaim && _mbClaim.then) {
+      const _before2 = _pinWait || Promise.resolve();
+      _pinWait = Promise.all([_before2.catch(() => {}), _mbClaim.catch(() => {})]);
     }
   }
   const sid = savedSessionId;

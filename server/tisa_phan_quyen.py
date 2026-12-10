@@ -816,6 +816,8 @@ _NC_KHONG_GHI = re.compile(r"/(client-errors|push/presence|batch|tisa-doi-quan/t
 
 def xet_nang_cao(nv, method, path):
     """None = cho qua; còn lại là câu báo lý do bị chặn."""
+    if method == "GET" and path == "/provider/models":
+        return None          # V4.35: danh sách model để nhân viên chọn ở khung chat (chỉ đọc)
     if NC_CHAN.match(path):
         return "Phần này chỉ admin dùng được (tài khoản, mật khẩu, khoá API, cập nhật, bộ não)."
     if method != "GET" and NC_CHAN_GHI.match(path):

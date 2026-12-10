@@ -27923,7 +27923,7 @@ async def _pin_chat_model(session_id: str, provider: str, model: str, brain=None
 
 
 @app.post("/sessions/{session_id}/model")
-async def sessions_set_model(session_id: str, provider: str = Form(""),
+async def sessions_set_model(request: Request, session_id: str, provider: str = Form(""),
                              model: str = Form(""), brain: str = Form("")):
     """Ghim model riêng cho phiên (provider rỗng = gỡ ghim, quay về mặc định chung).
 
@@ -27931,15 +27931,17 @@ async def sessions_set_model(session_id: str, provider: str = Form(""),
     user có thể đổi model trước cả tin nhắn đầu tiên (cùng khuôn /sessions/{id}/project).
     CHỦ Ý không đi qua _set_main_model: hàm đó ghi mốc nhật ký usage cho việc đổi bộ não
     TOÀN CỤC, ghim theo phiên mà đi qua đó là rác hoá biểu đồ token."""
+    # Bộ TISA V4.35: nhân viên chọn model chỉ ghim cuộc của họ, không đổi model của cộng sự bên admin.
     out = await _pin_chat_model(session_id, provider, model,
-                                brain=_brain_key(brain) if (brain or "").strip() else None, agent_pin=True)
+                                brain=_brain_key(brain) if (brain or "").strip() else None,
+                                agent_pin=not request.scope.get("tisa_nv"))
     if not out.get("ok"):
         return JSONResponse({"error": out["error"]}, status_code=out["status"])
     return out
 
 
 @app.post("/sessions/{session_id}/reasoning")
-async def sessions_set_reasoning(session_id: str, level: str = Form(""), brain: str = Form("")):
+async def sessions_set_reasoning(request: Request, session_id: str, level: str = Form(""), brain: str = Form("")):
     """Ghim mức suy nghĩ cho MỘT cửa sổ chat (rỗng = gỡ, theo lại cài đặt). Owner, 25/11/2026: "khi chat riêng với agent
     thì phải sử dụng model và mức suy nghĩ theo cửa sổ chat của chat đó", và các cửa sổ không nhảy chéo sang nhau. Không
     đụng cài đặt chung, thẻ model hay file của trợ lý."""
@@ -27956,7 +27958,7 @@ async def sessions_set_reasoning(session_id: str, level: str = Form(""), brain: 
     # that assistant's chat level, so its next chats open on it. Its background work keeps the level in its settings.
     row = get_store().get_session(session_id) or {}
     persona = workflow_chat.persona_cua_phien(row)
-    if persona and persona[0] == "agent":
+    if persona and persona[0] == "agent" and not request.scope.get("tisa_nv"):   # nhân viên: chỉ cuộc của họ (V4.35)
         await asyncio.to_thread(_set_agent_chat_reasoning, row.get("brain") or brain or "brain", persona[1], lv)
         out["scope"] = "agent"
     return out

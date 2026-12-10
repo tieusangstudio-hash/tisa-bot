@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.84] - 2026-12-10
+### Thêm mới
+- **Bộ TISA V4.35: Nhân viên tự chọn mô hình AI và mức suy nghĩ.** Nhân viên tài khoản Nâng cao chọn được mô hình AI và mức suy nghĩ (từ nhanh tới thông minh nhất) ngay dưới ô nhập tin, ở khung chat chính và khi chat với từng cộng sự. Lựa chọn chỉ áp cho cuộc trò chuyện của chính nhân viên đó. Cài đặt chung của admin và cài đặt của từng cộng sự giữ nguyên.
+- Chọn mô hình hay mức suy nghĩ khi khung chat còn trống thì tin đầu tiên đã chạy đúng lựa chọn đó.
+
 ## [0.631.83] - 2026-12-10
 ### Sửa lỗi
 - **Bộ TISA V4.34: Không còn mọc nhiều tab Chrome trắng.** Khi cần tab, TISA BOT dùng lại tab trắng có sẵn và tự đóng tab trắng thừa (chỉ giữ một tab). Chrome của anh chị: chỉ đóng tab trắng do TISA BOT mở. Trình duyệt bật lại không kéo theo các tab trắng cũ.
