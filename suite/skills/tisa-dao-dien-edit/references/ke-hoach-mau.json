@@ -1,0 +1,38 @@
+{
+ "nguon": "nguon/goc.mp4",
+ "pham_vi": [0, 29.68],
+ "bo": [[5.11,5.45],[8.09,8.37],[10.74,10.96],[13.25,13.56],[19.52,19.76],[21.78,22.09],[25.8,26.01]],
+ "toc_do": 1.05,
+ "giong": {"loc_on": "tat", "lufs": -14},
+ "phong_cach": "tisa-edit-01",
+ "zoom": [[0,1.12],[5.3,1.12],[5.45,1.0],[8.55,1.0],[8.75,1.08],[10.7,1.08],[10.96,1.0],[29.0,1.0],[29.25,1.09]],
+ "bo_cuc": [
+  {"tu": 11.1, "den": 19.8, "kieu": "tron-goc", "nen": "soc", "goc": "duoi-phai", "chuyen": "whip-phai"}
+ ],
+ "broll": [
+  {"file": "broll/video-doc-cong-nghe-ai-01.mp4", "tu": 5.5, "den": 8.08, "kieu": "sau-nguoi"},
+  {"file": "broll/video-ngang-thanh-pho-bds-01.mp4", "tu": 25.9, "den": 28.4, "kieu": "the", "vi_tri": "tren", "bat_dau": 1}
+ ],
+ "do_hoa": [
+  {"mau": "tieu-de", "tu": 0, "den": 5.1, "vi_tri": "tren", "vao": "mo-man", "ra": "thu", "noi_dung": {"dong1": "KINH DOANH", "dong2": "MỘT MÌNH?"}},
+  {"mau": "the-viec", "tu": 1.4, "den": 5.1, "vi_tri": "duoi", "noi_dung": {"cot": 3, "muc": [
+     {"chu": "Viết bài", "icon": "viet", "tu": 1.42}, {"chu": "Làm hình", "icon": "anh", "tu": 2.28}, {"chu": "Dựng video", "icon": "video", "tu": 2.85},
+     {"chu": "Quảng cáo", "icon": "loa", "tu": 3.85}, {"chu": "Trả lời khách", "icon": "chat", "tu": 4.55}]}},
+  {"mau": "dau-moc", "tu": 4.9, "den": 5.1, "vi_tri": [560, 1200], "noi_dung": {"chu": "QUÁ TẢI!"}},
+  {"mau": "the-icon", "tu": 6.2, "den": 8.08, "vi_tri": "tren", "noi_dung": {"icon": "robot", "dong1": "GIAO BỚT VIỆC CHO", "dong2": "AI AGENT"}},
+  {"mau": "chu-sau-nguoi", "tu": 8.4, "den": 10.74, "vi_tri": [540, 560], "noi_dung": {"dong1": "AI", "dong2": "HIỂU VIỆC"}},
+  {"mau": "trich-dan", "tu": 11.9, "den": 13.25, "vi_tri": "giua", "noi_dung": {"dong1": "XÂY BỘ NÃO AI", "dong2": "CHO DOANH NGHIỆP", "icon": "nao"}},
+  {"mau": "checklist", "tu": 13.56, "den": 19.52, "vi_tri": "giua", "noi_dung": {"tieu_de": "BỘ NÃO AI CỦA DOANH NGHIỆP", "tieu_de_sau": "BỘ KIẾN THỨC DÙNG CHUNG", "doi_tu": 18.7,
+     "muc": [{"chu": "Sản phẩm", "tu": 14.3}, {"chu": "Giá bán", "tu": 15.1}, {"chu": "Khách hàng mục tiêu", "tu": 15.8}, {"chu": "Câu hỏi thường gặp", "tu": 16.8}, {"chu": "Cách tư vấn", "tu": 17.8}]}},
+  {"mau": "so-do-nhanh", "tu": 19.76, "den": 21.78, "vi_tri": "tren", "noi_dung": {"icon": "nao", "ve_tu": 20.5, "nhanh": [
+     {"chu": "Nội dung", "icon": "viet"}, {"chu": "Video", "icon": "video"}, {"chu": "Quảng cáo", "icon": "loa"}, {"chu": "Tư vấn", "icon": "chat"}]}},
+  {"mau": "the-nhom", "tu": 22.09, "den": 25.8, "vi_tri": "tren", "noi_dung": {"nhan": "AGENT", "tieu_de": "NỘI DUNG", "icon": "viet", "kieu": "toi",
+     "muc": [{"chu": "Viết bài", "tu": 23.15}, {"chu": "Thiết kế hình", "tu": 23.95}, {"chu": "Lên lịch Fanpage", "tu": 24.75}]}},
+  {"mau": "tu-khoa", "tu": 26.0, "den": 29.7, "vi_tri": [540, 1150], "vao": "truot-phai", "noi_dung": {"chu": "AGENT VIDEO", "icon": "video"}},
+  {"mau": "the-viec", "tu": 27.1, "den": 29.7, "vi_tri": [540, 1290], "noi_dung": {"cot": 3, "co": 36, "muc": [
+     {"chu": "Kịch bản", "tu": 27.15}, {"chu": "Cắt gọn", "tu": 28.15}, {"chu": "Phụ đề", "tu": 29.05}]}}
+ ],
+ "phu_de": {"tu_toi_da": 4, "sua": {"bảng": "bản", "fanpage": "Fanpage"}},
+ "nhac": {"file": "kien-thuc", "muc": -18},
+ "ket": {"slowmo": 1.7, "mo_ve": "den"}
+}

@@ -1,0 +1,26 @@
+@font-face {
+  font-family: "TisaDisplay";
+  src: url("../public/fonts/BeVietnamPro-Black.ttf") format("truetype");
+  font-weight: 900;
+}
+
+@font-face {
+  font-family: "TisaDisplay";
+  src: url("../public/fonts/BeVietnamPro-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+}
+
+@font-face {
+  font-family: "TisaBody";
+  src: url("../public/fonts/BeVietnamPro-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "TisaBody";
+  src: url("../public/fonts/BeVietnamPro-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #090806; }

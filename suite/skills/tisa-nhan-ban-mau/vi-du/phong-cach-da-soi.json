@@ -1,0 +1,80 @@
+{
+ "ten": "Tím Cam Khóa Học",
+ "ten_goi": "tisa-edit-16-tim-cam-khoa-hoc",
+ "nguon": "nhân bản từ video mẫu (skill tisa-nhan-ban-mau)",
+ "mo_ta": "Phong cách quảng bá khóa học tím–cam trên nền sáng: thẻ trắng bo tròn chữ đen/cam, nhãn viên thuốc tím, khung tròn viền tím trên B-roll lớp học, phụ đề ô tím giữa ngực. Nhịp vừa nhanh, nhiều pop. Học từ video mẫu TN916_AIAGENT_HOT_9x16_FULL.mp4.",
+ "hop_voi": "quảng bá khóa học, giới thiệu chương trình đào tạo, AI, công nghệ cho người mới",
+ "mau_chinh": "#7B54E7",
+ "mau_phu": "#F97E30",
+ "mau_toi": "#16122B",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#16122B",
+ "quy_tac": [
+  "Phụ đề chữ trắng đậm ngang ngực, từ đang nói nằm trong ô tím bo góc; từ khóa quan trọng (con số, CTA) đổi ô cam.",
+  "Tiêu đề là thẻ trắng bo tròn ở 1/4 trên khung: dòng 1 chữ đen, dòng 2 chữ cam, viết hoa, 2 dòng tối đa.",
+  "Nhãn ngắn dạng viên thuốc tím chữ trắng (vd 'TẠI LỚP / QUA ZOOM') gắn dưới ảnh/B-roll.",
+  "Khi chiếu B-roll lớp học hoặc màn hình: người nói thu vào khung tròn viền tím ở giữa khung, phụ đề ngay dưới khung tròn.",
+  "Đổi cảnh khoảng 2–4 giây một lần (video mẫu 3,9 giây/cảnh); mỗi lần đổi B-roll hoặc thẻ có SFX pop/vút nhẹ.",
+  "Sơ đồ 'bộ não ở giữa, các ô xung quanh' cho phần liệt kê sản phẩm/bàn giao: thẻ trắng, icon tròn tím ở tâm.",
+  "Kết bằng thẻ CTA nền cam chữ trắng 'BẤM VÀO LINK BÊN DƯỚI' + dòng phụ nhỏ."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "cham",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "bung-3d",
+   "bat",
+   "nhay-3d",
+   "truot-len",
+   "the-bai",
+   "nghieng-3d"
+  ],
+  "ra": [
+   "thu",
+   "truot-ra"
+  ],
+  "chuyen_canh": [
+   "zoom-blur",
+   "whip-doc",
+   "lo-sang"
+  ],
+  "tho": true,
+  "nhip": 0.95,
+  "am": "am",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "nguon_mau": "TN916_AIAGENT_HOT_9x16_FULL.mp4",
+ "khac_biet": [
+  "Phông chữ của video mẫu (sans đậm kiểu Montserrat) thay bằng Be Vietnam Pro Black, đủ dấu tiếng Việt.",
+  "Nhạc, giọng, logo, người của video mẫu không chép: dùng nhạc 'kien-thuc' có sẵn của bộ.",
+  "Nhãn nghiêng 'KHÔNG AI CẦM TAY CHỈ VIỆC' (chip xoay sẵn ~8°): lõi chưa có chip nghiêng đứng yên, dùng kiểu vào the-bai thay.",
+  "Khung tròn có quầng sáng tím: lõi có khung tròn viền màu nhấn, chưa có quầng sáng.",
+  "Sơ đồ 'Sáu phần bàn giao' có icon ứng dụng: dùng mẫu so-do-nhanh / the-nhom với icon 3D có sẵn."
+ ],
+ "so_do": {
+  "nang_luong": 0.64,
+  "canh_tb_giay": 3.92,
+  "canh_moi_10_giay": 2.5,
+  "chuyen_dong_tb": 10.38,
+  "do_sang_tb": 140.7,
+  "dinh_am_moi_10_giay": 9.5,
+  "nguoi_trong_khung": 0.389,
+  "mau_mau": [
+   "#7B54E7",
+   "#F97E30",
+   "#171A1E",
+   "#CED4D6"
+  ]
+ },
+ "mau_nen": "#F4F1FC",
+ "kieu_the": "sang"
+}

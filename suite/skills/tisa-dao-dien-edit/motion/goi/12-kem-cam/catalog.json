@@ -1,0 +1,246 @@
+[
+  {
+    "id": "M01",
+    "name": "Nhãn hook ba tầng",
+    "mode": "overlay",
+    "title": "Biến ý tưởng thành video",
+    "subtitle": "Chuyên nghiệp và dễ dùng",
+    "items": [
+      "Một quy trình rõ ràng"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M02",
+    "name": "Thanh trượt mức độ dễ",
+    "mode": "split",
+    "title": "Bắt đầu thật đơn giản",
+    "subtitle": "Từ phức tạp đến dễ sử dụng",
+    "items": [
+      "Khó",
+      "Dễ"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M03",
+    "name": "Thẻ người mới và xác nhận",
+    "mode": "split",
+    "title": "Ai cũng có thể bắt đầu",
+    "subtitle": "Học từng bước, làm từng việc",
+    "items": [
+      "Người mới",
+      "Đã hoàn thành"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M04",
+    "name": "Quy trình ba bước",
+    "mode": "split",
+    "title": "Một quy trình gọn",
+    "subtitle": "Tập trung vào nội dung",
+    "items": [
+      "Đưa video vào",
+      "Nêu yêu cầu",
+      "Nhận bản dựng"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M05",
+    "name": "Quay màn hình có callout",
+    "mode": "split",
+    "title": "Xem thao tác thực tế",
+    "subtitle": "Làm rõ từng bước",
+    "items": [
+      "Chọn tệp",
+      "Kiểm tra nội dung"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M06",
+    "name": "Chữ nhấn lợi ích",
+    "mode": "overlay",
+    "title": "TỰ ĐỘNG HÓA",
+    "subtitle": "CÔNG VIỆC LẶP LẠI",
+    "items": [],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M07",
+    "name": "Timeline nhiều track",
+    "mode": "split",
+    "title": "Các lớp của bản dựng",
+    "subtitle": "Xuất hiện theo lời nói",
+    "items": [
+      "Lời thoại",
+      "Phụ đề",
+      "Hình minh họa",
+      "Đồ họa"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M08",
+    "name": "Bộ icon tính năng",
+    "mode": "overlay",
+    "title": "Mỗi lớp có nhiệm vụ",
+    "subtitle": "Cùng phục vụ một thông điệp",
+    "items": [
+      "Âm nhạc",
+      "Âm thanh",
+      "Hiệu ứng"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M09",
+    "name": "Trình duyệt và prompt",
+    "mode": "full",
+    "title": "Từ yêu cầu đến kết quả",
+    "subtitle": "Nhập yêu cầu rõ ràng",
+    "items": [
+      "Mô tả cảnh cần tạo",
+      "Xem kết quả"
+    ],
+    "duration": 4,
+    "sfx": "whoosh.wav",
+    "sound": true
+  },
+  {
+    "id": "M10",
+    "name": "Đường sáng quanh chủ thể",
+    "mode": "overlay",
+    "title": "Nhấn đúng thời điểm",
+    "subtitle": "Chuyển động có chủ đích",
+    "items": [],
+    "duration": 4,
+    "sfx": "whoosh.wav",
+    "sound": true
+  },
+  {
+    "id": "M11",
+    "name": "Download vào timeline",
+    "mode": "split",
+    "title": "Đưa tài sản vào bản dựng",
+    "subtitle": "Một bước hoàn chỉnh",
+    "items": [
+      "Tải xuống",
+      "Chèn vào timeline"
+    ],
+    "duration": 4,
+    "sfx": "whoosh.wav",
+    "sound": true
+  },
+  {
+    "id": "M12",
+    "name": "B-roll thẻ nổi và vòng sáng",
+    "mode": "full",
+    "title": "Để công cụ hỗ trợ bạn",
+    "subtitle": "Tập trung vào điều quan trọng",
+    "items": [],
+    "duration": 4,
+    "sfx": "whoosh.wav",
+    "sound": true
+  },
+  {
+    "id": "M13",
+    "name": "Hai nhãn nhấn theo cụm ý",
+    "mode": "overlay",
+    "title": "BẠN CHUẨN BỊ NỘI DUNG",
+    "subtitle": "CÔNG CỤ HỖ TRỢ PHẦN DỰNG",
+    "items": [],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M14",
+    "name": "Montage mẫu trượt ngang",
+    "mode": "split",
+    "title": "Nhiều cách thể hiện",
+    "subtitle": "Chọn theo thông điệp",
+    "items": [
+      "Sáng và gọn",
+      "Tập trung nội dung",
+      "Ấm và tinh tế"
+    ],
+    "duration": 4,
+    "sfx": "whoosh.wav",
+    "sound": true
+  },
+  {
+    "id": "M15",
+    "name": "Thẻ ngành thu gọn",
+    "mode": "full",
+    "title": "Phù hợp từng lĩnh vực",
+    "subtitle": "Một hệ thống linh hoạt",
+    "items": [
+      "Bất động sản",
+      "Làm đẹp",
+      "Phát triển bản thân",
+      "Giáo dục",
+      "Sáng tạo nội dung"
+    ],
+    "duration": 5,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M16",
+    "name": "Tùy chỉnh và chat nhập chữ",
+    "mode": "split",
+    "title": "Điều chỉnh theo yêu cầu",
+    "subtitle": "Nhắn bằng tiếng Việt",
+    "items": [
+      "Đổi màu",
+      "Đổi chữ",
+      "Đổi nhạc"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M17",
+    "name": "Đường dẫn hỗ trợ",
+    "mode": "overlay",
+    "title": "ĐỒNG HÀNH TỪNG BƯỚC",
+    "subtitle": "ĐẾN BẢN DỰNG CỦA BẠN",
+    "items": [],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  },
+  {
+    "id": "M18",
+    "name": "CTA ba tầng",
+    "mode": "overlay",
+    "title": "KHÁM PHÁ THÊM",
+    "subtitle": "BẮT ĐẦU NGAY",
+    "items": [
+      "XEM HƯỚNG DẪN"
+    ],
+    "duration": 4,
+    "sfx": "pop.wav",
+    "sound": true
+  }
+]

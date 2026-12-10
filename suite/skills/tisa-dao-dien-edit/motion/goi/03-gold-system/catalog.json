@@ -1,0 +1,170 @@
+[
+  {
+    "id": "GS01",
+    "name": "Chữ nhấn theo ý",
+    "family": "title",
+    "description": "Chữ vàng lớn, dòng trắng trên/dưới, gradient mềm",
+    "durationMs": 3000
+  },
+  {
+    "id": "GS02",
+    "name": "Tên chương trình",
+    "family": "title",
+    "description": "Tên hai dòng, dải kem-vàng chứa mô tả",
+    "durationMs": 3500
+  },
+  {
+    "id": "GS03",
+    "name": "Tiêu đề chương",
+    "family": "chapter",
+    "description": "Số xám lớn phía sau, chữ vàng và sparkle ngắn",
+    "durationMs": 3500
+  },
+  {
+    "id": "GS04",
+    "name": "Phụ đề trắng–vàng",
+    "family": "caption",
+    "description": "Một dòng trắng và cụm trọng tâm vàng",
+    "durationMs": 3000
+  },
+  {
+    "id": "GS05",
+    "name": "Dải nhấn màu vàng",
+    "family": "caption",
+    "description": "Cụm chữ đen trên highlight vàng",
+    "durationMs": 3000
+  },
+  {
+    "id": "GS06",
+    "name": "Gạch chân từ khóa",
+    "family": "caption",
+    "description": "Nét vàng reveal dưới câu chốt",
+    "durationMs": 3000
+  },
+  {
+    "id": "GS07",
+    "name": "Câu hỏi chi phí",
+    "family": "question",
+    "description": "Câu hỏi lớn, lời giải thích trắng, không tự thêm số",
+    "durationMs": 3500
+  },
+  {
+    "id": "GS08",
+    "name": "Checklist 3 hàng",
+    "family": "checklist",
+    "description": "Hàng tối, tick vàng, lần lượt hiện",
+    "durationMs": 5500
+  },
+  {
+    "id": "GS09",
+    "name": "Sơ đồ 3 bước",
+    "family": "workflow",
+    "description": "Ba thumbnail so le, số thứ tự và đường nối",
+    "durationMs": 6500
+  },
+  {
+    "id": "GS10",
+    "name": "Second Brain – thẻ chồng",
+    "family": "cards",
+    "description": "Ba thẻ kem vào lần lượt, xoay nhẹ và chồng lớp",
+    "durationMs": 6000
+  },
+  {
+    "id": "GS11",
+    "name": "Nghiên cứu thị trường",
+    "family": "research",
+    "description": "Thẻ nhu cầu, ảnh minh họa và kết luận",
+    "durationMs": 5500
+  },
+  {
+    "id": "GS12",
+    "name": "Demo trước–sau",
+    "family": "comparison",
+    "description": "Bảng sáng, trước nhỏ trắng đen, sau lớn có màu",
+    "durationMs": 6000
+  },
+  {
+    "id": "GS13",
+    "name": "Hai màn hình điện thoại",
+    "family": "proof",
+    "description": "Hai tài khoản thực, nhãn nền tảng, kết quả có nguồn",
+    "durationMs": 6000
+  },
+  {
+    "id": "GS14",
+    "name": "Trang bán hàng",
+    "family": "browser",
+    "description": "Cửa sổ trình duyệt, tiêu đề trắng/vàng, ba lợi ích",
+    "durationMs": 5500
+  },
+  {
+    "id": "GS15",
+    "name": "Màn hình trước ngực",
+    "family": "insert",
+    "description": "Giữ mặt A-roll, chèn thao tác bo góc phía dưới",
+    "durationMs": 5000
+  },
+  {
+    "id": "GS16",
+    "name": "Bảng chi phí–doanh thu",
+    "family": "business",
+    "description": "Biểu đồ/ảnh thật và ba hàng chỉ số",
+    "durationMs": 6000
+  },
+  {
+    "id": "GS17",
+    "name": "Card cộng đồng",
+    "family": "proof",
+    "description": "Screenshot cộng đồng và chỉ số được cung cấp",
+    "durationMs": 5000
+  },
+  {
+    "id": "GS18",
+    "name": "Card kết quả khách hàng",
+    "family": "proof",
+    "description": "Chân dung thật, tên, kết quả và nguồn",
+    "durationMs": 5000
+  },
+  {
+    "id": "GS19",
+    "name": "So sánh thời gian",
+    "family": "comparison",
+    "description": "Hai giá trị trước/sau, không suy diễn hiệu quả",
+    "durationMs": 4500
+  },
+  {
+    "id": "GS20",
+    "name": "Lộ trình 4 bước",
+    "family": "roadmap",
+    "description": "Bốn mốc nối theo thứ tự đọc",
+    "durationMs": 6500
+  },
+  {
+    "id": "GS21",
+    "name": "Con số nhấn mạnh",
+    "family": "counter",
+    "description": "Đếm tới giá trị người dùng cung cấp",
+    "durationMs": 3500
+  },
+  {
+    "id": "GS22",
+    "name": "Câu chốt trung tâm",
+    "family": "quote",
+    "description": "Câu kết ngắn và điểm nhấn vàng",
+    "durationMs": 4000
+  },
+  {
+    "id": "GS23",
+    "name": "CTA chỉ link",
+    "family": "cta",
+    "description": "Chữ trắng/vàng, chevron đỏ, accent màu ngắn",
+    "durationMs": 3500
+  },
+  {
+    "id": "GS24",
+    "name": "CTA kết video",
+    "family": "cta",
+    "description": "Nền tối, hành động chính và chỉ dẫn rõ",
+    "durationMs": 4000
+  }
+]

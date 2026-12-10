@@ -1,0 +1,566 @@
+[
+{
+"tep": "01-vlog-funshine.mp3",
+"ten": "Vlog - Funshine",
+"dai": 165.07,
+"quyen": "cc0"
+},
+{
+"tep": "02-vlog-happy-whistling-ukulele.mp3",
+"ten": "Vlog - Happy Whistling Ukulele",
+"dai": 123.22,
+"quyen": "cc0"
+},
+{
+"tep": "03-vlog-ukulele-song.mp3",
+"ten": "Vlog - Ukulele Song",
+"dai": 138.59,
+"quyen": "cc0"
+},
+{
+"tep": "04-vlog-city-sunshine.mp3",
+"ten": "Vlog - City Sunshine",
+"dai": 185.0,
+"quyen": "cc0"
+},
+{
+"tep": "05-vlog-pickled-pink.mp3",
+"ten": "Vlog - Pickled Pink",
+"dai": 175.26,
+"quyen": "cc0"
+},
+{
+"tep": "06-vlog-and-just-like-that.mp3",
+"ten": "Vlog - And Just Like That",
+"dai": 114.26,
+"quyen": "cc0"
+},
+{
+"tep": "07-vlog-motions.mp3",
+"ten": "Vlog - Motions",
+"dai": 116.93,
+"quyen": "cc0"
+},
+{
+"tep": "08-vlog-trip-up-north.mp3",
+"ten": "Vlog - Trip Up North",
+"dai": 167.83,
+"quyen": "cc0"
+},
+{
+"tep": "09-vlog-wisdom-in-the-sun.mp3",
+"ten": "Vlog - Wisdom in the Sun",
+"dai": 154.72,
+"quyen": "cc0"
+},
+{
+"tep": "10-vlog-gotta-keep-on-movin.mp3",
+"ten": "Vlog - Gotta Keep On Movin",
+"dai": 144.05,
+"quyen": "cc0"
+},
+{
+"tep": "11-vlog-burning-trapezoid-of-fire.mp3",
+"ten": "Vlog - Burning Trapezoid of Fire",
+"dai": 241.2,
+"quyen": "cc0"
+},
+{
+"tep": "12-vlog-river-meditation.mp3",
+"ten": "Vlog - River Meditation",
+"dai": 167.07,
+"quyen": "cc0"
+},
+{
+"tep": "13-vlog-pond.mp3",
+"ten": "Vlog - Pond",
+"dai": 152.27,
+"quyen": "cc0"
+},
+{
+"tep": "14-kien-thuc-inspiration.mp3",
+"ten": "Kien thuc - Inspiration",
+"dai": 138.25,
+"quyen": "cc0"
+},
+{
+"tep": "15-kien-thuc-from-page-to-practice.mp3",
+"ten": "Kien thuc - From Page to Practice",
+"dai": 136.56,
+"quyen": "cc0"
+},
+{
+"tep": "16-kien-thuc-inventing-flight.mp3",
+"ten": "Kien thuc - Inventing Flight",
+"dai": 141.89,
+"quyen": "cc0"
+},
+{
+"tep": "17-kien-thuc-screen-saver.mp3",
+"ten": "Kien thuc - Screen Saver",
+"dai": 182.07,
+"quyen": "cc0"
+},
+{
+"tep": "18-kien-thuc-study-and-relax.mp3",
+"ten": "Kien thuc - Study and Relax",
+"dai": 223.4,
+"quyen": "cc0"
+},
+{
+"tep": "19-kien-thuc-slice-of-life.mp3",
+"ten": "Kien thuc - Slice of Life",
+"dai": 140.76,
+"quyen": "cc0"
+},
+{
+"tep": "20-kien-thuc-infinite-wonder.mp3",
+"ten": "Kien thuc - Infinite Wonder",
+"dai": 190.07,
+"quyen": "cc0"
+},
+{
+"tep": "21-kien-thuc-arpent.mp3",
+"ten": "Kien thuc - Arpent",
+"dai": 162.06,
+"quyen": "cc0"
+},
+{
+"tep": "22-kien-thuc-meditating-beat.mp3",
+"ten": "Kien thuc - Meditating Beat",
+"dai": 157.23,
+"quyen": "cc0"
+},
+{
+"tep": "23-kien-thuc-goodnightmare.mp3",
+"ten": "Kien thuc - Goodnightmare",
+"dai": 240.07,
+"quyen": "cc0"
+},
+{
+"tep": "24-kien-thuc-fresh-focus.mp3",
+"ten": "Kien thuc - Fresh Focus",
+"dai": 124.06,
+"quyen": "cc0"
+},
+{
+"tep": "25-kien-thuc-natural-vibes.mp3",
+"ten": "Kien thuc - Natural Vibes",
+"dai": 129.07,
+"quyen": "cc0"
+},
+{
+"tep": "26-bds-martini-sunset.mp3",
+"ten": "BDS - Martini Sunset",
+"dai": 174.05,
+"quyen": "cc0"
+},
+{
+"tep": "27-bds-lucky-break.mp3",
+"ten": "BDS - Lucky Break",
+"dai": 286.07,
+"quyen": "cc0"
+},
+{
+"tep": "28-bds-romantic-inspiration.mp3",
+"ten": "BDS - Romantic Inspiration",
+"dai": 149.73,
+"quyen": "cc0"
+},
+{
+"tep": "29-bds-flutey-jazz.mp3",
+"ten": "BDS - Flutey Jazz",
+"dai": 247.28,
+"quyen": "cc0"
+},
+{
+"tep": "30-bds-compy-jazz.mp3",
+"ten": "BDS - Compy Jazz",
+"dai": 247.28,
+"quyen": "cc0"
+},
+{
+"tep": "31-bds-bass-meant-jazz.mp3",
+"ten": "BDS - Bass Meant Jazz",
+"dai": 279.74,
+"quyen": "cc0"
+},
+{
+"tep": "32-bds-fake-it-til-you-fake-it.mp3",
+"ten": "BDS - Fake It Til You Fake It",
+"dai": 173.64,
+"quyen": "cc0"
+},
+{
+"tep": "33-bds-a-good-bass-for-gambling.mp3",
+"ten": "BDS - A Good Bass for Gambling",
+"dai": 156.0,
+"quyen": "cc0"
+},
+{
+"tep": "34-bds-la-citadelle.mp3",
+"ten": "BDS - La Citadelle",
+"dai": 161.89,
+"quyen": "cc0"
+},
+{
+"tep": "35-bds-3-am-west-end.mp3",
+"ten": "BDS - 3 am West End",
+"dai": 291.1,
+"quyen": "cc0"
+},
+{
+"tep": "36-bds-night-in-venice.mp3",
+"ten": "BDS - Night in Venice",
+"dai": 218.15,
+"quyen": "cc0"
+},
+{
+"tep": "37-bds-finally-see-the-light.mp3",
+"ten": "BDS - Finally See The Light",
+"dai": 200.62,
+"quyen": "cc0"
+},
+{
+"tep": "38-san-pham-advertime.mp3",
+"ten": "San pham - Advertime",
+"dai": 134.02,
+"quyen": "cc0"
+},
+{
+"tep": "39-san-pham-funkeriffic.mp3",
+"ten": "San pham - Funkeriffic",
+"dai": 210.08,
+"quyen": "cc0"
+},
+{
+"tep": "40-san-pham-funky-energy-loop.mp3",
+"ten": "San pham - Funky Energy Loop",
+"dai": 202.5,
+"quyen": "cc0"
+},
+{
+"tep": "41-san-pham-energizing.mp3",
+"ten": "San pham - Energizing",
+"dai": 133.37,
+"quyen": "cc0"
+},
+{
+"tep": "42-san-pham-downtown-boogie.mp3",
+"ten": "San pham - Downtown Boogie",
+"dai": 147.36,
+"quyen": "cc0"
+},
+{
+"tep": "43-san-pham-groovin.mp3",
+"ten": "San pham - Groovin",
+"dai": 240.07,
+"quyen": "cc0"
+},
+{
+"tep": "44-san-pham-drop-point.mp3",
+"ten": "San pham - Drop Point",
+"dai": 184.18,
+"quyen": "cc0"
+},
+{
+"tep": "45-san-pham-hold-on-a-sec.mp3",
+"ten": "San pham - Hold on a Sec",
+"dai": 125.52,
+"quyen": "cc0"
+},
+{
+"tep": "46-san-pham-patron-saint-of-heists.mp3",
+"ten": "San pham - Patron Saint of Heists",
+"dai": 186.91,
+"quyen": "cc0"
+},
+{
+"tep": "47-san-pham-swing-maching.mp3",
+"ten": "San pham - Swing Maching",
+"dai": 134.56,
+"quyen": "cc0"
+},
+{
+"tep": "48-san-pham-stompin-at-midnight.mp3",
+"ten": "San pham - Stompin at Midnight",
+"dai": 117.37,
+"quyen": "cc0"
+},
+{
+"tep": "49-san-pham-blippy-trance.mp3",
+"ten": "San pham - Blippy Trance",
+"dai": 120.02,
+"quyen": "cc0"
+},
+{
+"tep": "50-san-pham-soundtrack-from-the-starcourt-mall.mp3",
+"ten": "San pham - Soundtrack From the Starcourt Mall",
+"dai": 217.49,
+"quyen": "cc0"
+},
+{
+"tep": "breeze-house.mp3",
+"ten": "Breeze House",
+"dai": 140.32,
+"quyen": "cc0"
+},
+{
+"tep": "breeze-house-2.mp3",
+"ten": "Breeze House",
+"dai": 207.88,
+"quyen": "cc0"
+},
+{
+"tep": "cafe-morning-pages.mp3",
+"ten": "Café Morning Pages",
+"dai": 284.96,
+"quyen": "cc0"
+},
+{
+"tep": "cafe-morning-pages-2.mp3",
+"ten": "Café Morning Pages",
+"dai": 267.56,
+"quyen": "cc0"
+},
+{
+"tep": "elite-property-experience.mp3",
+"ten": "Elite Property Experience",
+"dai": 130.32,
+"quyen": "cc0"
+},
+{
+"tep": "elite-property-experience-2.mp3",
+"ten": "Elite Property Experience",
+"dai": 240.0,
+"quyen": "cc0"
+},
+{
+"tep": "elite-property-experience-3.mp3",
+"ten": "Elite Property Experience",
+"dai": 60.0,
+"quyen": "cc0"
+},
+{
+"tep": "elite-property-experience-4.mp3",
+"ten": "Elite Property Experience",
+"dai": 60.0,
+"quyen": "cc0"
+},
+{
+"tep": "golden-hour-hustle.mp3",
+"ten": "Golden Hour Hustle",
+"dai": 153.56,
+"quyen": "cc0"
+},
+{
+"tep": "golden-hour-hustle-2.mp3",
+"ten": "Golden Hour Hustle",
+"dai": 95.92,
+"quyen": "cc0"
+},
+{
+"tep": "golden-keys.mp3",
+"ten": "Golden Keys",
+"dai": 213.77,
+"quyen": "cc0"
+},
+{
+"tep": "golden-keys-2.mp3",
+"ten": "Golden Keys",
+"dai": 169.28,
+"quyen": "cc0"
+},
+{
+"tep": "happy-product-review-groove.mp3",
+"ten": "Happy Product Review Groove",
+"dai": 139.44,
+"quyen": "cc0"
+},
+{
+"tep": "happy-product-review-groove-2.mp3",
+"ten": "Happy Product Review Groove",
+"dai": 134.44,
+"quyen": "cc0"
+},
+{
+"tep": "happy-product-review-groove-3.mp3",
+"ten": "Happy Product Review Groove",
+"dai": 10.2,
+"quyen": "cc0"
+},
+{
+"tep": "happy-product-review-groove-4.mp3",
+"ten": "Happy Product Review Groove",
+"dai": 11.08,
+"quyen": "cc0"
+},
+{
+"tep": "knowledge-flow.mp3",
+"ten": "Knowledge Flow",
+"dai": 175.69,
+"quyen": "cc0"
+},
+{
+"tep": "knowledge-flow-2.mp3",
+"ten": "Knowledge Flow",
+"dai": 198.76,
+"quyen": "cc0"
+},
+{
+"tep": "lantern-path.mp3",
+"ten": "Lantern Path",
+"dai": 267.68,
+"quyen": "cc0"
+},
+{
+"tep": "lantern-path-2.mp3",
+"ten": "Lantern Path",
+"dai": 210.52,
+"quyen": "cc0"
+},
+{
+"tep": "linen-and-espresso.mp3",
+"ten": "Linen and Espresso",
+"dai": 194.96,
+"quyen": "cc0"
+},
+{
+"tep": "linen-and-espresso-2.mp3",
+"ten": "Linen and Espresso",
+"dai": 232.8,
+"quyen": "cc0"
+},
+{
+"tep": "luxury-walkthrough.mp3",
+"ten": "Luxury Walkthrough",
+"dai": 176.84,
+"quyen": "cc0"
+},
+{
+"tep": "luxury-walkthrough-2.mp3",
+"ten": "Luxury Walkthrough",
+"dai": 160.04,
+"quyen": "cc0"
+},
+{
+"tep": "maison-lumiere.mp3",
+"ten": "Maison Lumière",
+"dai": 195.0,
+"quyen": "cc0"
+},
+{
+"tep": "maison-lumiere-2.mp3",
+"ten": "Maison Lumière",
+"dai": 217.68,
+"quyen": "cc0"
+},
+{
+"tep": "open-door-new-life.mp3",
+"ten": "Open Door New Life",
+"dai": 146.28,
+"quyen": "cc0"
+},
+{
+"tep": "open-door-new-life-2.mp3",
+"ten": "Open Door New Life",
+"dai": 208.32,
+"quyen": "cc0"
+},
+{
+"tep": "open-road-whistles.mp3",
+"ten": "Open Road Whistles",
+"dai": 180.0,
+"quyen": "cc0"
+},
+{
+"tep": "open-road-whistles-2.mp3",
+"ten": "Open Road Whistles",
+"dai": 190.0,
+"quyen": "cc0"
+},
+{
+"tep": "pulse-for-action.mp3",
+"ten": "Pulse for Action",
+"dai": 167.92,
+"quyen": "cc0"
+},
+{
+"tep": "pulse-for-action-2.mp3",
+"ten": "Pulse for Action",
+"dai": 157.24,
+"quyen": "cc0"
+},
+{
+"tep": "snap-pop-showcase.mp3",
+"ten": "Snap Pop Showcase",
+"dai": 166.12,
+"quyen": "cc0"
+},
+{
+"tep": "snap-pop-showcase-2.mp3",
+"ten": "Snap Pop Showcase",
+"dai": 198.8,
+"quyen": "cc0"
+},
+{
+"tep": "sunday-pocket-groove.mp3",
+"ten": "Sunday Pocket Groove",
+"dai": 152.4,
+"quyen": "cc0"
+},
+{
+"tep": "sunday-pocket-groove-2.mp3",
+"ten": "Sunday Pocket Groove",
+"dai": 220.44,
+"quyen": "cc0"
+},
+{
+"tep": "sunny-lesson-path.mp3",
+"ten": "Sunny Lesson Path",
+"dai": 229.88,
+"quyen": "cc0"
+},
+{
+"tep": "sunny-lesson-path-2.mp3",
+"ten": "Sunny Lesson Path",
+"dai": 211.0,
+"quyen": "cc0"
+},
+{
+"tep": "sunny-park-walk.mp3",
+"ten": "Sunny Park Walk",
+"dai": 159.24,
+"quyen": "cc0"
+},
+{
+"tep": "sunny-park-walk-2.mp3",
+"ten": "Sunny Park Walk",
+"dai": 140.48,
+"quyen": "cc0"
+},
+{
+"tep": "sunny-porch-loop.mp3",
+"ten": "Sunny Porch Loop",
+"dai": 216.84,
+"quyen": "cc0"
+},
+{
+"tep": "sunny-porch-loop-2.mp3",
+"ten": "Sunny Porch Loop",
+"dai": 182.44,
+"quyen": "cc0"
+},
+{
+"tep": "the-moment-you-realize.mp3",
+"ten": "The Moment You Realize",
+"dai": 154.04,
+"quyen": "cc0"
+},
+{
+"tep": "the-moment-you-realize-2.mp3",
+"ten": "The Moment You Realize",
+"dai": 142.84,
+"quyen": "cc0"
+}
+]

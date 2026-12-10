@@ -1,0 +1,47 @@
+{
+ "ten": "Đỏ Đen Năng Lượng",
+ "ten_goi": "tisa-edit-01-do-den-nang-luong",
+ "nguon": "tone mặc định của skill đạo diễn",
+ "mo_ta": "Đỏ #E50914 – đen – trắng, năng lượng cao, chữ đậm, nhịp nhanh. Hợp video bán hàng, giới thiệu sản phẩm, hook mạnh.",
+ "mau_chinh": "#E50914",
+ "mau_phu": "#FFFFFF",
+ "mau_toi": "#0E0E0E",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#0E0E0E",
+ "quy_tac": [],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "soc",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "dap",
+   "bung-3d",
+   "the-bai",
+   "nhay-3d",
+   "truot-phai",
+   "xoay-3d"
+  ],
+  "ra": [
+   "truot-ra",
+   "thu"
+  ],
+  "chuyen_canh": [
+   "whip-phai",
+   "flash",
+   "zoom-xuyen"
+  ],
+  "tho": true,
+  "nhip": 0.85,
+  "am": "manh",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "01-do-den-nang-luong"
+}

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "SM01",
+    "name": "Câu nhấn mở đầu",
+    "title": "DỰNG THEO Ý NGHĨA",
+    "subtitle": "Mỗi hình ảnh làm rõ một ý",
+    "durationSec": 4,
+    "use": "Câu nhấn mở đầu"
+  },
+  {
+    "id": "SM02",
+    "name": "Biểu đồ + hội thoại",
+    "title": "HIỂU TRƯỚC KHI CẮT",
+    "subtitle": "Đừng chỉ nhìn vào độ dài",
+    "durationSec": 4,
+    "use": "Biểu đồ + hội thoại"
+  },
+  {
+    "id": "SM03",
+    "name": "Tệp bay vào AI",
+    "title": "TỪ VIDEO ĐẾN DỮ LIỆU",
+    "subtitle": "Một đầu vào • nhiều lớp thông tin",
+    "durationSec": 4,
+    "use": "Tệp bay vào AI"
+  },
+  {
+    "id": "SM04",
+    "name": "Tiến trình phân tích",
+    "title": "ĐỌC TỪNG LỚP",
+    "subtitle": "Hình ảnh • lời nói • ngữ cảnh",
+    "durationSec": 4,
+    "use": "Tiến trình phân tích"
+  },
+  {
+    "id": "SM05",
+    "name": "Kính lúp transcript",
+    "title": "TÌM ĐÚNG TỪ KHÓA",
+    "subtitle": "Đọc trong câu, hiểu trong ngữ cảnh",
+    "durationSec": 4,
+    "use": "Kính lúp transcript"
+  },
+  {
+    "id": "SM06",
+    "name": "Thẻ ý nghĩa",
+    "title": "Ý NÀO CẦN GIỮ?",
+    "subtitle": "Thông tin có giá trị với người xem",
+    "durationSec": 4,
+    "use": "Thẻ ý nghĩa"
+  },
+  {
+    "id": "SM07",
+    "name": "Waveform cắt lặp",
+    "title": "CẮT PHẦN LẶP",
+    "subtitle": "Giữ lại ý, bỏ câu nói lại",
+    "durationSec": 4,
+    "use": "Waveform cắt lặp"
+  },
+  {
+    "id": "SM08",
+    "name": "Giữ khoảng nghỉ",
+    "title": "KHOẢNG NGHỈ CÓ Ý ĐỒ",
+    "subtitle": "Không phải im lặng nào cũng thừa",
+    "durationSec": 4,
+    "use": "Giữ khoảng nghỉ"
+  },
+  {
+    "id": "SM09",
+    "name": "Đồng hồ nhịp nói",
+    "title": "NHỊP NÓI CŨNG LÀ Ý",
+    "subtitle": "Chậm lại ở điều cần nhớ",
+    "durationSec": 4,
+    "use": "Đồng hồ nhịp nói"
+  },
+  {
+    "id": "SM10",
+    "name": "Ma trận giữ / cắt",
+    "title": "CHỌN CÓ LÝ DO",
+    "subtitle": "Mỗi quyết định có căn cứ",
+    "durationSec": 4,
+    "use": "Ma trận giữ / cắt"
+  },
+  {
+    "id": "SM11",
+    "name": "Filmstrip ghép cảnh",
+    "title": "NỐI THÀNH MẠCH",
+    "subtitle": "Các đoạn giữ lại kể cùng một chuyện",
+    "durationSec": 4,
+    "use": "Filmstrip ghép cảnh"
+  },
+  {
+    "id": "SM12",
+    "name": "Bàn dựng + thời gian",
+    "title": "THỜI GIAN ĐANG TRÔI",
+    "subtitle": "Tự động hóa những thao tác lặp",
+    "durationSec": 4,
+    "use": "Bàn dựng + thời gian"
+  },
+  {
+    "id": "SM13",
+    "name": "Clapper đổi chương",
+    "title": "CHUYỂN SANG Ý MỚI",
+    "subtitle": "Cho người xem một nhịp chuẩn bị",
+    "durationSec": 4,
+    "use": "Clapper đổi chương"
+  },
+  {
+    "id": "SM14",
+    "name": "Sân khấu vai trò",
+    "title": "MỖI LỚP MỘT VAI TRÒ",
+    "subtitle": "Nội dung • nhịp • hình ảnh",
+    "durationSec": 4,
+    "use": "Sân khấu vai trò"
+  },
+  {
+    "id": "SM15",
+    "name": "Tảng băng ẩn ý",
+    "title": "PHẦN CHƯA ĐƯỢC NÓI",
+    "subtitle": "Bề mặt ít, ngữ cảnh nhiều",
+    "durationSec": 4,
+    "use": "Tảng băng ẩn ý"
+  },
+  {
+    "id": "SM16",
+    "name": "Sổ quyết định",
+    "title": "VÌ SAO ĐOẠN NÀY Ở LẠI?",
+    "subtitle": "Ghi lại lý do, dễ kiểm tra",
+    "durationSec": 4,
+    "use": "Sổ quyết định"
+  },
+  {
+    "id": "SM17",
+    "name": "Quy tắc gom vào máy",
+    "title": "THỐNG NHẤT CÁCH DỰNG",
+    "subtitle": "Từ nguyên tắc đến hệ thống",
+    "durationSec": 4,
+    "use": "Quy tắc gom vào máy"
+  },
+  {
+    "id": "SM18",
+    "name": "B-roll trong khung",
+    "title": "CHO Ý TƯỞNG MỘT HÌNH ẢNH",
+    "subtitle": "Tư liệu minh họa đúng lúc",
+    "durationSec": 4,
+    "use": "B-roll trong khung"
+  },
+  {
+    "id": "SM19",
+    "name": "Nhắc theo dõi + đếm",
+    "title": "ĐỪNG BỎ LỠ Ý TIẾP THEO",
+    "subtitle": "Một lời mời rõ ràng",
+    "durationSec": 4,
+    "use": "Nhắc theo dõi + đếm"
+  },
+  {
+    "id": "SM20",
+    "name": "End card + CTA",
+    "title": "BIẾN Ý TƯỞNG THÀNH VIDEO",
+    "subtitle": "Bắt đầu từ video của bạn",
+    "durationSec": 4,
+    "use": "End card + CTA"
+  }
+]

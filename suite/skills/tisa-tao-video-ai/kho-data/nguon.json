@@ -1,0 +1,7 @@
+{
+  "ghi_chu": "Mã tệp Google Drive của 3 gói zip (chia sẻ 'Bất kỳ ai có đường liên kết'). Chủ TISA điền sau khi tải gói lên Drive.",
+  "thu_muc_drive": "https://drive.google.com/drive/folders/1z79Tv8W9LOyq8cvvKjo92MjhytmiQxpC",
+  "font": {"drive_id": "", "tep": "tisa-kho-font.zip"},
+  "nhac": {"drive_id": "", "tep": "tisa-kho-nhac.zip"},
+  "sfx":  {"drive_id": "", "tep": "tisa-kho-sfx.zip", "quyen": "chua_ro"}
+}

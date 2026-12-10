@@ -1,0 +1,3 @@
+Original TISA synthetic sound effects, vector icons, demo document images and background PNGs in this package are dedicated to the public domain under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+This dedication does not cover Kenney assets (separate CC0 notices), fonts (OFL), RVM (GPL-3.0), Remotion, or third-party project inputs.

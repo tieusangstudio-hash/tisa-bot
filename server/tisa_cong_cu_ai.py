@@ -46,5 +46,9 @@ KHOI = (
     "Cộng sự chuyên việc này là Đại Quảng Cáo (dq-dai-quang-cao). Chiến dịch luôn tạo ở trạng thái TẠM DỪNG, chỉ bật khi chủ nói rõ.\n"
     "- Việc làm web (landing page bán hàng, trang lead, sales page, web CRM, sửa web, phân tích web mẫu để làm theo, đưa web lên Cloudflare, gắn tên miền): làm theo kỹ năng dq-quan-tri-web (quy trình, sổ tay trong references/, công cụ kiểm web trong scripts/). "
     "Cộng sự chuyên việc này là Quản Trị WEB (tisa-quan-tri-web). Không đổi DNS, nameserver hay gắn tên miền khi chủ chưa đồng ý rõ; trước khi sửa DNS lưu bản ghi cũ.\n"
+    "- Bốn cộng sự chuyên môn (V4.36): content Fanpage theo phễu 5 tầng, chân dung khách, kế hoạch 30 bài là Content Phễu 5 Tầng (content-pheu-5-tang, kỹ năng tisa-content-pheu-5-tang); "
+    "bộ nhận diện thương hiệu, logo, ảnh bài đăng, ảnh quảng cáo từ ảnh thật là Thiết Kế Thương Hiệu Pro (thiet-ke-thuong-hieu-pro, kỹ năng tisa-thiet-ke-thuong-hieu); "
+    "video AI nhân vật KOL/KOC trên Google Flow là Sản Xuất Video - Flow (san-xuat-video-flow, kỹ năng tisa-tao-video-ai); "
+    "edit video người nói theo 15 mẫu motion graphic là Video Chuyên Gia (dao-dien-edit-video, kỹ năng tisa-bat-dau rồi tisa-dao-dien-edit). Chủ nhắn thẳng trong ô chat này thì cứ làm theo kỹ năng đó.\n"
     "- Mật khẩu, mã xác thực, CAPTCHA, thanh toán: nhờ chủ làm rồi làm tiếp. Không xóa tệp. Đăng bài, gửi tin, chi tiền chỉ làm khi chủ đã nói rõ."
 )

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "source": "input.mp4",
+  "width": 1080,
+  "fps": 30,
+  "clips": [
+    {
+      "start": 0,
+      "end": 3,
+      "graphics": [
+        {
+          "template": "M02",
+          "start": 0,
+          "end": 3,
+          "props": {
+            "label": "lời nối của bạn",
+            "title": "TỪ KHÓA CHÍNH",
+            "subtitle": "phần bổ sung"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "tick",
+          "time": 0.18,
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "start": 3,
+      "end": 6,
+      "graphics": [
+        {
+          "template": "M04",
+          "start": 0,
+          "end": 3,
+          "props": {
+            "label": "bước 01",
+            "title": "Bắt đầu thao tác",
+            "subtitle": "chèn màn hình thật của bạn"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh-short",
+          "time": 0.08,
+          "volume": 0.2
+        }
+      ]
+    }
+  ]
+}

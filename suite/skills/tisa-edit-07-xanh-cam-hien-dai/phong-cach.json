@@ -1,0 +1,54 @@
+{
+ "ten": "Xanh Cam Hiện Đại",
+ "ten_goi": "tisa-edit-07-xanh-cam-hien-dai",
+ "nguon": "TISA BOT phong cách xanh-cam",
+ "mo_ta": "Phong cách tối hiện đại: nền xanh navy đậm, thẻ kính mờ, nhấn cyan và cam, chữ trắng Be Vietnam Pro đậm. Dùng cho video talking-head dọc (giáo dục, chia sẻ kinh nghiệm, công nghệ/AI) cần graphic gọn phủ phía trên người nói.",
+ "mau_chinh": "#28C7F4",
+ "mau_phu": "#FF7047",
+ "mau_toi": "#071018",
+ "mau_sang": "#F6FAFC",
+ "mau_chu_toi": "#071018",
+ "quy_tac": [
+  "Chỉ dùng 10 component đã duyệt; chọn mẫu theo nghĩa lời nói, không ép đủ 10 vào clip ngắn; nếu dùng đủ thì giãn cách rõ.",
+  "Khung 1080×1920, 30 fps, font Be Vietnam Pro, nền navy đậm với nhấn cyan và cam, chữ trắng.",
+  "ChapterTransition là mẫu duy nhất phủ toàn màn hình; các mẫu khác là lớp phủ, người nói luôn hiện.",
+  "Dành y=150–1100 cho chữ graphic và y=1500–1740 cho phụ đề; các khối chữ cách nhau tối thiểu 48px; không đặt chữ đè mắt, mũi, miệng (vùng mặt y≈760–1320).",
+  "Focus zoom 3–5 lần cho clip 60–90s tại ý chính/con số/cảnh báo: phóng 4–6%, giữ ~2,4s, trả về mềm ~0,4s.",
+  "Khi Comparison/Warning/Conclusion lấn vào mặt: đẩy video xuống 230–260px và phóng 25–30%, ease ~0,4s."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "chuyen-mau",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "xoay-3d",
+   "day-sau",
+   "glitch",
+   "dong-xu",
+   "the-bai",
+   "truot-trai"
+  ],
+  "ra": [
+   "lui-sau",
+   "glitch-ra"
+  ],
+  "chuyen_canh": [
+   "zoom-xuyen",
+   "lia-3d",
+   "glitch"
+  ],
+  "tho": true,
+  "nhip": 0.9,
+  "am": "cong-nghe",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "07-xanh-cam"
+}

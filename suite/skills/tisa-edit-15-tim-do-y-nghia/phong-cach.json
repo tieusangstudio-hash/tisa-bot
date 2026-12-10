@@ -1,0 +1,54 @@
+{
+ "ten": "Tím Đỏ Ý Nghĩa",
+ "ten_goi": "tisa-edit-15-tim-do-y-nghia",
+ "nguon": "TISA BOT phong cách semantic-motion",
+ "mo_ta": "Phong cách nền burgundy tím đỏ tối có lưới 80px và quầng hồng, chữ Be Vietnam Pro đậm trắng/hồng, 20 thẻ motion graphic 880×620 minh họa từng ý. Dùng cho video talking-head giải thích kiến thức/quy trình: A-roll làm trục, chèn graphic khi lời nói cần được làm ",
+ "mau_chinh": "#F54F9E",
+ "mau_phu": "#FF8739",
+ "mau_toi": "#420C30",
+ "mau_sang": "#FFF8FC",
+ "mau_chu_toi": "#420C30",
+ "quy_tac": [
+  "Canvas 1080×1920, 30fps; nền gradient 160deg #420C30→#170711 (65%)→#08060D, lưới 80px nét #F54F9E alpha ~7%, quầng radial hồng lắc nhẹ; lớp hoàn thiện: phủ cam 2.5% soft-light, nhiễu 1.8%, vignette.",
+  "Title trắng/hồng; xanh #75F0B0 chỉ cho trạng thái giữ/hoàn thành; cam #FF8739 chỉ dành cho CTA.",
+  "Mỗi scene graphic một ý, thường 2.5–6s (demo 4s); tối đa 2–3 scene graphic liên tiếp rồi trở về người nói.",
+  "Animation: vào 0.3–0.6s bằng spring nhẹ (không bounce mạnh), hành động 0.8–2s, giữ để đọc, ra 0.2s; tránh flash/gimmick.",
+  "Cảnh full graphic: title 67px ExtraBold tại x80 y220 (subtitle 29px #C8A9BD), thẻ 880×620 tại x60 y700. Cảnh talking có panel: thẻ x70 y1060 scale .85 (cardTop 600–1600, scale .65–1), phải tránh che mặt.",
+  "Headline/hook trên A-roll: hộp top160 left80 right170 nền #160711BF radius 20, viền dưới 4px #F54F9E, chữ 66px (hook) hoặc 52px căn giữa."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "luoi",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "xoay-3d",
+   "day-sau",
+   "dong-xu",
+   "phong-mo",
+   "glitch",
+   "ban-le-tren"
+  ],
+  "ra": [
+   "lui-sau",
+   "phong-ra"
+  ],
+  "chuyen_canh": [
+   "xoay-nhoe",
+   "nhuom",
+   "zoom-xuyen"
+  ],
+  "tho": true,
+  "nhip": 1.05,
+  "am": "cong-nghe",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "15-semantic-motion"
+}

@@ -1,0 +1,744 @@
+[
+{
+"tep": "001-cash-money.wav",
+"ten": "cash money",
+"nhom": "khac",
+"dai": 0.87,
+"quyen": "chua_ro"
+},
+{
+"tep": "002-click-mouse.wav",
+"ten": "Click mouse",
+"nhom": "bat",
+"dai": 0.25,
+"quyen": "chua_ro"
+},
+{
+"tep": "003-follow-ding.wav",
+"ten": "Follow ding",
+"nhom": "sang",
+"dai": 1.65,
+"quyen": "chua_ro"
+},
+{
+"tep": "004-glitch.wav",
+"ten": "Glitch",
+"nhom": "cang",
+"dai": 0.69,
+"quyen": "chua_ro"
+},
+{
+"tep": "005-pac.wav",
+"ten": "pac",
+"nhom": "bat",
+"dai": 0.16,
+"quyen": "chua_ro"
+},
+{
+"tep": "006-ping-pong.wav",
+"ten": "Ping pong",
+"nhom": "khac",
+"dai": 1.02,
+"quyen": "chua_ro"
+},
+{
+"tep": "007-suprise.wav",
+"ten": "Suprise",
+"nhom": "cang",
+"dai": 0.97,
+"quyen": "chua_ro"
+},
+{
+"tep": "008-swish-swoosh.wav",
+"ten": "Swish_swoosh",
+"nhom": "chuyen",
+"dai": 0.76,
+"quyen": "chua_ro"
+},
+{
+"tep": "009-keyboard.wav",
+"ten": "Keyboard",
+"nhom": "bat",
+"dai": 3.39,
+"quyen": "chua_ro"
+},
+{
+"tep": "010-woosh.wav",
+"ten": "Woosh",
+"nhom": "chuyen",
+"dai": 0.35,
+"quyen": "chua_ro"
+},
+{
+"tep": "011-wrong-answer.wav",
+"ten": "Wrong Answer",
+"nhom": "vui",
+"dai": 0.4,
+"quyen": "chua_ro"
+},
+{
+"tep": "012-camera-shutter.wav",
+"ten": "Camera shutter",
+"nhom": "bat",
+"dai": 0.24,
+"quyen": "chua_ro"
+},
+{
+"tep": "013-magic-reveal.wav",
+"ten": "Magic reveal",
+"nhom": "sang",
+"dai": 1.12,
+"quyen": "chua_ro"
+},
+{
+"tep": "014-paper.wav",
+"ten": "Paper",
+"nhom": "khac",
+"dai": 0.58,
+"quyen": "chua_ro"
+},
+{
+"tep": "015-hit-a-rock.wav",
+"ten": "Hit a rock",
+"nhom": "nhan",
+"dai": 0.9,
+"quyen": "chua_ro"
+},
+{
+"tep": "016-ui-ding.wav",
+"ten": "Ui Ding",
+"nhom": "sang",
+"dai": 1.1,
+"quyen": "chua_ro"
+},
+{
+"tep": "017-swoosh.wav",
+"ten": "Swoosh",
+"nhom": "chuyen",
+"dai": 1.02,
+"quyen": "chua_ro"
+},
+{
+"tep": "018-drop-water.wav",
+"ten": "Drop water",
+"nhom": "nhan",
+"dai": 0.24,
+"quyen": "chua_ro"
+},
+{
+"tep": "019-tear-the-papper.wav",
+"ten": "Tear the Papper",
+"nhom": "khac",
+"dai": 0.65,
+"quyen": "chua_ro"
+},
+{
+"tep": "020-short-wind.wav",
+"ten": "Short Wind",
+"nhom": "chuyen",
+"dai": 0.73,
+"quyen": "chua_ro"
+},
+{
+"tep": "021-cinematic-sound-logo.wav",
+"ten": "Cinematic sound logo",
+"nhom": "cang",
+"dai": 2.32,
+"quyen": "chua_ro"
+},
+{
+"tep": "022-wow.wav",
+"ten": "Wow",
+"nhom": "vui",
+"dai": 2.26,
+"quyen": "chua_ro"
+},
+{
+"tep": "023-camera-flash.wav",
+"ten": "Camera Flash",
+"nhom": "bat",
+"dai": 1.7,
+"quyen": "chua_ro"
+},
+{
+"tep": "024-culin.wav",
+"ten": "Culin",
+"nhom": "khac",
+"dai": 1.22,
+"quyen": "chua_ro"
+},
+{
+"tep": "025-hit-a-rock.wav",
+"ten": "Hit a rock",
+"nhom": "nhan",
+"dai": 1.02,
+"quyen": "chua_ro"
+},
+{
+"tep": "026-bell-ding.wav",
+"ten": "Bell ding",
+"nhom": "sang",
+"dai": 1.62,
+"quyen": "chua_ro"
+},
+{
+"tep": "027-cinematic-wine.wav",
+"ten": "Cinematic wine",
+"nhom": "sang",
+"dai": 1.47,
+"quyen": "chua_ro"
+},
+{
+"tep": "028-pop.wav",
+"ten": "Pop",
+"nhom": "bat",
+"dai": 0.26,
+"quyen": "chua_ro"
+},
+{
+"tep": "029-click-mouse.wav",
+"ten": "Click mouse",
+"nhom": "bat",
+"dai": 0.33,
+"quyen": "chua_ro"
+},
+{
+"tep": "030-pop-whoosh.wav",
+"ten": "Pop whoosh",
+"nhom": "chuyen",
+"dai": 0.77,
+"quyen": "chua_ro"
+},
+{
+"tep": "031-sword-sound.wav",
+"ten": "Sword Sound",
+"nhom": "nhan",
+"dai": 1.0,
+"quyen": "chua_ro"
+},
+{
+"tep": "032-heartbeat.wav",
+"ten": "HeartBeat",
+"nhom": "cang",
+"dai": 5.03,
+"quyen": "chua_ro"
+},
+{
+"tep": "033-ring-rise.wav",
+"ten": "Ring Rise",
+"nhom": "sang",
+"dai": 1.47,
+"quyen": "chua_ro"
+},
+{
+"tep": "034-correct-sound.wav",
+"ten": "Correct Sound",
+"nhom": "sang",
+"dai": 1.04,
+"quyen": "chua_ro"
+},
+{
+"tep": "035-alert-sound.wav",
+"ten": "Alert Sound",
+"nhom": "cang",
+"dai": 0.75,
+"quyen": "chua_ro"
+},
+{
+"tep": "036-comedyaccent.wav",
+"ten": "ComedyAccent",
+"nhom": "vui",
+"dai": 1.44,
+"quyen": "chua_ro"
+},
+{
+"tep": "037-win.wav",
+"ten": "Win",
+"nhom": "sang",
+"dai": 1.36,
+"quyen": "chua_ro"
+},
+{
+"tep": "038-happy-brass.wav",
+"ten": "Happy Brass",
+"nhom": "vui",
+"dai": 1.56,
+"quyen": "chua_ro"
+},
+{
+"tep": "039-click-camera.wav",
+"ten": "Click (camera)",
+"nhom": "bat",
+"dai": 0.28,
+"quyen": "chua_ro"
+},
+{
+"tep": "040-fx-boom.wav",
+"ten": "Fx Boom",
+"nhom": "nhan",
+"dai": 2.38,
+"quyen": "chua_ro"
+},
+{
+"tep": "041-punch-sound.wav",
+"ten": "Punch Sound",
+"nhom": "nhan",
+"dai": 0.39,
+"quyen": "chua_ro"
+},
+{
+"tep": "042-jump-sound.wav",
+"ten": "Jump Sound",
+"nhom": "khac",
+"dai": 0.63,
+"quyen": "chua_ro"
+},
+{
+"tep": "043-sandish.wav",
+"ten": "Sandish",
+"nhom": "khac",
+"dai": 0.8,
+"quyen": "chua_ro"
+},
+{
+"tep": "044-power-up-signal.wav",
+"ten": "Power-up signal",
+"nhom": "sang",
+"dai": 3.94,
+"quyen": "chua_ro"
+},
+{
+"tep": "045-bright-fm.wav",
+"ten": "Bright FM",
+"nhom": "khac",
+"dai": 3.28,
+"quyen": "chua_ro"
+},
+{
+"tep": "046-digital-camera.wav",
+"ten": "Digital camera",
+"nhom": "bat",
+"dai": 1.21,
+"quyen": "chua_ro"
+},
+{
+"tep": "047-futuris-display.wav",
+"ten": "Futuris Display",
+"nhom": "khac",
+"dai": 0.67,
+"quyen": "chua_ro"
+},
+{
+"tep": "048-ratchet-wench.wav",
+"ten": "ratchet wench",
+"nhom": "khac",
+"dai": 0.63,
+"quyen": "chua_ro"
+},
+{
+"tep": "049-sundon-impact.wav",
+"ten": "Sundon impact",
+"nhom": "nhan",
+"dai": 6.32,
+"quyen": "chua_ro"
+},
+{
+"tep": "050-sundawn.wav",
+"ten": "Sundawn!",
+"nhom": "khac",
+"dai": 2.3,
+"quyen": "chua_ro"
+},
+{
+"tep": "051-electric-shock.wav",
+"ten": "Electric shock",
+"nhom": "nhan",
+"dai": 1.06,
+"quyen": "chua_ro"
+},
+{
+"tep": "052-cinematic-sfx.wav",
+"ten": "[cinematic] SFX",
+"nhom": "cang",
+"dai": 3.07,
+"quyen": "chua_ro"
+},
+{
+"tep": "053-digital-device.wav",
+"ten": "Digital device",
+"nhom": "cang",
+"dai": 1.07,
+"quyen": "chua_ro"
+},
+{
+"tep": "054-shock.wav",
+"ten": "Shock",
+"nhom": "nhan",
+"dai": 1.89,
+"quyen": "chua_ro"
+},
+{
+"tep": "055-magic-effect.wav",
+"ten": "Magic Effect",
+"nhom": "sang",
+"dai": 1.45,
+"quyen": "chua_ro"
+},
+{
+"tep": "056-aww.wav",
+"ten": "aww",
+"nhom": "vui",
+"dai": 1.11,
+"quyen": "chua_ro"
+},
+{
+"tep": "057-cheerful-piano.wav",
+"ten": "cheerful piano",
+"nhom": "vui",
+"dai": 2.72,
+"quyen": "chua_ro"
+},
+{
+"tep": "058-bouncing-sound.wav",
+"ten": "bouncing sound",
+"nhom": "bat",
+"dai": 0.35,
+"quyen": "chua_ro"
+},
+{
+"tep": "059-twinkle.wav",
+"ten": "Twinkle",
+"nhom": "sang",
+"dai": 2.2,
+"quyen": "chua_ro"
+},
+{
+"tep": "060-cheer-and-applause.wav",
+"ten": "cheer and applause",
+"nhom": "vui",
+"dai": 4.01,
+"quyen": "chua_ro"
+},
+{
+"tep": "061-sundawn.wav",
+"ten": "Sundawn!",
+"nhom": "khac",
+"dai": 0.71,
+"quyen": "chua_ro"
+},
+{
+"tep": "062-slide-acupunture.wav",
+"ten": "Slide acupunture",
+"nhom": "chuyen",
+"dai": 0.96,
+"quyen": "chua_ro"
+},
+{
+"tep": "063-huh-boys.wav",
+"ten": "huh_ (boys)",
+"nhom": "vui",
+"dai": 0.54,
+"quyen": "chua_ro"
+},
+{
+"tep": "064-record-scratch.wav",
+"ten": "record scratch",
+"nhom": "vui",
+"dai": 1.26,
+"quyen": "chua_ro"
+},
+{
+"tep": "065-bright-recorder.wav",
+"ten": "Bright recorder",
+"nhom": "khac",
+"dai": 1.59,
+"quyen": "chua_ro"
+},
+{
+"tep": "066-notification.wav",
+"ten": "Notification",
+"nhom": "sang",
+"dai": 0.48,
+"quyen": "chua_ro"
+},
+{
+"tep": "067-mouse-click.wav",
+"ten": "Mouse Click",
+"nhom": "bat",
+"dai": 0.22,
+"quyen": "chua_ro"
+},
+{
+"tep": "068-keyboard-typing.wav",
+"ten": "Keyboard Typing",
+"nhom": "bat",
+"dai": 0.6,
+"quyen": "chua_ro"
+},
+{
+"tep": "069-toggle.wav",
+"ten": "Toggle",
+"nhom": "bat",
+"dai": 0.25,
+"quyen": "chua_ro"
+},
+{
+"tep": "070-glitch.wav",
+"ten": "Glitch",
+"nhom": "cang",
+"dai": 0.76,
+"quyen": "chua_ro"
+},
+{
+"tep": "071-digital-loading.wav",
+"ten": "Digital Loading",
+"nhom": "sang",
+"dai": 0.78,
+"quyen": "chua_ro"
+},
+{
+"tep": "072-glitchy-counter.wav",
+"ten": "Glitchy Counter",
+"nhom": "cang",
+"dai": 1.22,
+"quyen": "chua_ro"
+},
+{
+"tep": "073-woosh-1.wav",
+"ten": "Woosh #1",
+"nhom": "chuyen",
+"dai": 0.31,
+"quyen": "chua_ro"
+},
+{
+"tep": "074-woosh-2.wav",
+"ten": "Woosh #2",
+"nhom": "chuyen",
+"dai": 0.59,
+"quyen": "chua_ro"
+},
+{
+"tep": "075-deep-woosh.wav",
+"ten": "Deep Woosh",
+"nhom": "chuyen",
+"dai": 1.01,
+"quyen": "chua_ro"
+},
+{
+"tep": "076-camera-shutter.wav",
+"ten": "Camera Shutter",
+"nhom": "bat",
+"dai": 0.98,
+"quyen": "chua_ro"
+},
+{
+"tep": "077-film-burn.wav",
+"ten": "Film Burn",
+"nhom": "chuyen",
+"dai": 0.67,
+"quyen": "chua_ro"
+},
+{
+"tep": "078-reverse-playback.wav",
+"ten": "Reverse Playback",
+"nhom": "chuyen",
+"dai": 1.17,
+"quyen": "chua_ro"
+},
+{
+"tep": "079-metallic-rise.wav",
+"ten": "Metallic Rise",
+"nhom": "cang",
+"dai": 1.4,
+"quyen": "chua_ro"
+},
+{
+"tep": "080-boom.wav",
+"ten": "Boom",
+"nhom": "nhan",
+"dai": 1.58,
+"quyen": "chua_ro"
+},
+{
+"tep": "081-hit.wav",
+"ten": "Hit",
+"nhom": "nhan",
+"dai": 1.39,
+"quyen": "chua_ro"
+},
+{
+"tep": "082-remembering-woosh.wav",
+"ten": "Remembering Woosh",
+"nhom": "chuyen",
+"dai": 1.58,
+"quyen": "chua_ro"
+},
+{
+"tep": "083-downer.wav",
+"ten": "Downer",
+"nhom": "nhan",
+"dai": 1.38,
+"quyen": "chua_ro"
+},
+{
+"tep": "084-heartbeat.wav",
+"ten": "Heartbeat",
+"nhom": "cang",
+"dai": 1.93,
+"quyen": "chua_ro"
+},
+{
+"tep": "085-brushing.wav",
+"ten": "Brushing",
+"nhom": "khac",
+"dai": 1.34,
+"quyen": "chua_ro"
+},
+{
+"tep": "086-deck-brushing.wav",
+"ten": "Deck Brushing",
+"nhom": "khac",
+"dai": 0.9,
+"quyen": "chua_ro"
+},
+{
+"tep": "087-sponge.wav",
+"ten": "Sponge",
+"nhom": "khac",
+"dai": 1.32,
+"quyen": "chua_ro"
+},
+{
+"tep": "088-boiling-juicy-dishes.wav",
+"ten": "Boiling Juicy Dishes",
+"nhom": "khac",
+"dai": 1.2,
+"quyen": "chua_ro"
+},
+{
+"tep": "089-stir-ice-in-the-glass.wav",
+"ten": "Stir Ice in the Glass",
+"nhom": "khac",
+"dai": 1.07,
+"quyen": "chua_ro"
+},
+{
+"tep": "090-stir-coffee-and-tea.wav",
+"ten": "Stir Coffee and Tea",
+"nhom": "khac",
+"dai": 1.0,
+"quyen": "chua_ro"
+},
+{
+"tep": "091-pouring-water.wav",
+"ten": "Pouring Water",
+"nhom": "sang",
+"dai": 1.61,
+"quyen": "chua_ro"
+},
+{
+"tep": "092-pop.wav",
+"ten": "Pop",
+"nhom": "bat",
+"dai": 0.17,
+"quyen": "chua_ro"
+},
+{
+"tep": "093-running.wav",
+"ten": "Running",
+"nhom": "khac",
+"dai": 1.44,
+"quyen": "chua_ro"
+},
+{
+"tep": "094-punch.wav",
+"ten": "Punch",
+"nhom": "nhan",
+"dai": 0.47,
+"quyen": "chua_ro"
+},
+{
+"tep": "095-womp-womp.wav",
+"ten": "Womp Womp",
+"nhom": "vui",
+"dai": 3.5,
+"quyen": "chua_ro"
+},
+{
+"tep": "096-blinking.wav",
+"ten": "Blinking",
+"nhom": "bat",
+"dai": 1.07,
+"quyen": "chua_ro"
+},
+{
+"tep": "097-slide-whistle.wav",
+"ten": "Slide Whistle",
+"nhom": "chuyen",
+"dai": 1.09,
+"quyen": "chua_ro"
+},
+{
+"tep": "098-boing.wav",
+"ten": "Boing",
+"nhom": "bat",
+"dai": 0.76,
+"quyen": "chua_ro"
+},
+{
+"tep": "099-coin-collect.wav",
+"ten": "Coin Collect",
+"nhom": "sang",
+"dai": 0.76,
+"quyen": "chua_ro"
+},
+{
+"tep": "100-power-up.wav",
+"ten": "Power Up",
+"nhom": "sang",
+"dai": 0.67,
+"quyen": "chua_ro"
+},
+{
+"tep": "101-level-up.wav",
+"ten": "Level Up",
+"nhom": "sang",
+"dai": 1.04,
+"quyen": "chua_ro"
+},
+{
+"tep": "102-health-low-beeps.wav",
+"ten": "Health Low Beeps",
+"nhom": "khac",
+"dai": 1.78,
+"quyen": "chua_ro"
+},
+{
+"tep": "103-pixelated-explosions.wav",
+"ten": "Pixelated Explosions",
+"nhom": "khac",
+"dai": 1.08,
+"quyen": "chua_ro"
+},
+{
+"tep": "104-level-complete.wav",
+"ten": "Level Complete",
+"nhom": "sang",
+"dai": 1.61,
+"quyen": "chua_ro"
+},
+{
+"tep": "105-khong-co-ten-am-mo-dau-tieu-de.wav",
+"ten": "(không có tên) Âm mở đầu tiêu đề",
+"nhom": "khac",
+"dai": 1.57,
+"quyen": "chua_ro"
+},
+{
+"tep": "106-khong-co-ten-am-chuyen-nhom.wav",
+"ten": "(không có tên) Âm chuyển nhóm",
+"nhom": "khac",
+"dai": 0.46,
+"quyen": "chua_ro"
+}
+]

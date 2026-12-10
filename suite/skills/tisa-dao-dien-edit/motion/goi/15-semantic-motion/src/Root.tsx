@@ -1,0 +1,12 @@
+import React from 'react';
+import {AbsoluteFill,Composition,Sequence} from 'remotion';
+import {catalog,GraphicProps} from './catalog';
+import {CardContent,Graphic} from './Graphics';
+import {Exit,Enter,Fonts,Sfx} from './primitives';
+import {Edit,Job} from './Job';
+const One:React.FC<GraphicProps>=p=><><Fonts/><Graphic {...p}/></>;
+const Overlay:React.FC<GraphicProps>=p=><><Fonts/><Exit style={{position:'absolute',inset:0}}><Enter delay={.04} style={{position:'absolute',inset:0}}><CardContent {...p}/></Enter></Exit><Sfx enabled={p.sound!==false} events={[{at:.08,file:'whoosh-soft.wav',gain:.16}]}/></>;
+const Gallery:React.FC=()=> <AbsoluteFill><Fonts/>{catalog.map((x,i)=><Sequence key={x.id} from={i*120} durationInFrames={120}><Graphic templateId={x.id}/></Sequence>)}</AbsoluteFill>;
+const Movie:React.FC<{job:Job}>=({job})=><><Fonts/><Edit job={job}/></>;
+const demo:Job={schemaVersion:1,fps:30,durationMs:3000,scenes:[{startMs:0,endMs:3000,layout:'graphic',templateId:'SM04'}],captions:[],allowDemo:true};
+export const Root:React.FC=()=> <>{catalog.map(x=><React.Fragment key={x.id}><Composition id={x.id} component={One} durationInFrames={120} fps={30} width={1080} height={1920} defaultProps={{templateId:x.id}}/><Composition id={'Overlay'+x.id} component={Overlay} durationInFrames={120} fps={30} width={880} height={620} defaultProps={{templateId:x.id}}/></React.Fragment>)}<Composition id="SemanticMotionGallery" component={Gallery} durationInFrames={2400} fps={30} width={1080} height={1920}/><Composition id="SemanticMotionEdit" component={Movie} durationInFrames={120} fps={30} width={1080} height={1920} defaultProps={{job:demo}} calculateMetadata={({props})=>({fps:props.job.fps,durationInFrames:Math.round(props.job.durationMs/1000*props.job.fps)})}/></>;

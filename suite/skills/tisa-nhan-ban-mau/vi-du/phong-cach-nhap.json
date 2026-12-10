@@ -1,0 +1,83 @@
+{
+ "ten": "Tím Đen Hướng Dẫn",
+ "ten_goi": "tisa-edit-16-tim-den-huong-dan",
+ "nguon": "nhân bản từ video mẫu (skill tisa-nhan-ban-mau)",
+ "mo_ta": "Phong cách Tím Đen Hướng Dẫn: nhấn #7B54E7 trên nền tối #121417, nhịp vừa, âm thanh công nghệ, glitch. Học từ video mẫu TN916_AIAGENT_HOT_9x16_FULL.mp4.",
+ "hop_voi": "hướng dẫn công cụ, công nghệ, AI, thao tác phần mềm",
+ "mau_chinh": "#7B54E7",
+ "mau_phu": "#F97E30",
+ "mau_toi": "#121417",
+ "mau_sang": "#F1F3F3",
+ "mau_chu_toi": "#121417",
+ "quy_tac": [
+  "Nhịp: video mẫu 11 cảnh trong 43 giây, trung bình 3.9 giây/cảnh (khoảng 2.5 cảnh mỗi 10 giây). Đổi bố cục, zoom hoặc graphic với nhịp tương đương.",
+  "Màu nhấn #7B54E7 cho từ khóa, số liệu và graphic chính; #F97E30 làm màu phụ; nền tối #121417.",
+  "Hiệu ứng âm thanh dày: graphic nào, chuyển cảnh nào cũng có tiếng (video mẫu khoảng 9.5 đỉnh âm mỗi 10 giây).",
+  "Hook 0–3 giây: chữ lớn màu nhấn + SFX, nói thẳng lợi ích hoặc kết quả.",
+  "Phụ đề kiểu ô màu nhấn trên từ đang nói, tối đa 4 chữ một hàng.",
+  "Người nói chiếm khoảng 39% khung: giữ người to, graphic đặt cạnh hoặc trên đầu, không che mặt."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "luoi",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "day-sau",
+   "xoay-3d",
+   "glitch",
+   "nghieng-3d",
+   "mo-giua",
+   "ban-le-trai"
+  ],
+  "ra": [
+   "glitch-ra",
+   "lat-3d-ra"
+  ],
+  "chuyen_canh": [
+   "glitch",
+   "whip-doc",
+   "zoom-blur"
+  ],
+  "tho": true,
+  "nhip": 0.96,
+  "am": "cong-nghe",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "nguon_mau": "TN916_AIAGENT_HOT_9x16_FULL.mp4",
+ "khac_biet": [
+  "Phông chữ của video mẫu chưa có trong bộ: dùng BeVietnamPro-Black gần nhất, đủ dấu tiếng Việt.",
+  "Nhạc, giọng, logo của video mẫu không chép: dùng nhạc 'kien-thuc' có sẵn của bộ.",
+  "(AI soi ảnh rồi ghi thêm: hiệu ứng nào lõi chưa có, thay bằng gì.)"
+ ],
+ "so_do": {
+  "nang_luong": 0.64,
+  "canh_tb_giay": 3.92,
+  "canh_moi_10_giay": 2.5,
+  "chuyen_dong_tb": 10.38,
+  "do_sang_tb": 140.7,
+  "dinh_am_moi_10_giay": 9.5,
+  "nguoi_trong_khung": 0.389,
+  "mau_mau": [
+   "#7B54E7",
+   "#F97E30",
+   "#171A1E",
+   "#CED4D6"
+  ]
+ },
+ "nhap": true,
+ "can_soi": [
+  "phụ đề: vị trí, chữ hoa/thường, ô màu hay đổi màu chữ -> phu_de.kieu (hop|chu)",
+  "kiểu chữ tiêu đề: đậm/cao hẹp/có chân/nghiêng -> font_dam, font_vua",
+  "graphic hay dùng, nền graphic toàn màn hình -> nen, quy_tac",
+  "chuyển cảnh, zoom, cách mở đầu và kết -> chuyen_dong, quy_tac",
+  "màu nhấn máy đo có đúng màu chữ/graphic không (hay là áo, đồ vật) -> mau_chinh, mau_phu"
+ ]
+}

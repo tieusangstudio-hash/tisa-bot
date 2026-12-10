@@ -1,0 +1,54 @@
+{
+ "ten": "Vàng Hệ Thống",
+ "ten_goi": "tisa-edit-03-vang-he-thong",
+ "nguon": "TISA BOT phong cách gold-system",
+ "mo_ta": "Phong cách đen–vàng sang trọng: nền than tối với quầng vàng, tiêu đề Anton vàng đậm hẹp, phụ đề trắng Be Vietnam Pro, thẻ kem chồng lớp và chevron đỏ cho CTA. Dùng cho video người nói 9:16 về kinh doanh/khóa học/AI cần sơ đồ, checklist, minh chứng kết quả và l",
+ "mau_chinh": "#F4DA68",
+ "mau_phu": "#FF4238",
+ "mau_toi": "#101216",
+ "mau_sang": "#F7F7F0",
+ "mau_chu_toi": "#101216",
+ "quy_tac": [
+  "Giữ người, giọng và ý nguồn; không tự tăng tốc, cắt câu hay đổi giọng; mặc định không nhạc nền.",
+  "Giữ tỷ lệ video nguồn trừ khi người dùng yêu cầu đổi; bộ mẫu thiết kế cho 9:16, người nói ở trên, thông tin ở vùng ngực.",
+  "Chọn mẫu đồ họa theo nghĩa câu nói, mức vừa phải; không ép cả 24 mẫu vào một video.",
+  "Phụ đề theo cụm ý, tối đa 2 dòng, ≤38 ký tự/dòng (dọc); không để phụ đề chồng lên graphic nếu chưa kiểm tra bố cục.",
+  "Mẫu minh chứng (GS13/16/17/18/19/21) phải dùng ảnh, số liệu thật và có ghi chú nguồn; ảnh demo không phải bằng chứng, không bật demo để qua kiểm tra.",
+  "B-roll và screen recording phải là file thật đúng ngữ cảnh câu đang nói; âm B-roll tắt, giữ giọng người nói."
+ ],
+ "font_dam": "Anton-Regular.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "soc",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "nghieng-3d",
+   "day-sau",
+   "ban-le-trai",
+   "truot-len",
+   "mo-giua",
+   "lat-3d"
+  ],
+  "ra": [
+   "lui-sau",
+   "dong-man"
+  ],
+  "chuyen_canh": [
+   "lia-3d",
+   "nhuom",
+   "zoom-blur"
+  ],
+  "tho": true,
+  "nhip": 1.1,
+  "am": "dien-anh",
+  "quet_sang": true,
+  "do_quet": 0.6,
+  "bong": true
+ },
+ "goi_goc": "03-gold-system"
+}

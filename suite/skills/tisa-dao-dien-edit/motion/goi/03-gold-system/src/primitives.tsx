@@ -1,0 +1,14 @@
+import React from 'react';
+import {Audio,Sequence,staticFile,useCurrentFrame,useVideoConfig,interpolate,Easing,delayRender,continueRender,cancelRender} from 'remotion';
+export const C={gold:'#F4DA68',orange:'#FFB841',red:'#FF4238',green:'#66CFA0',white:'#F7F7F0',cream:'#F2F0E6',muted:'#92928E',dark:'#101216',card:'#1B1D20'};
+export const clamp={extrapolateLeft:'clamp',extrapolateRight:'clamp'} as const;
+export const asset=(x:string)=>staticFile(x);
+export const p=(f:number,a:number,b:number)=>interpolate(f,[a,b],[0,1],{...clamp,easing:Easing.bezier(.16,1,.3,1)});
+export const Fonts:React.FC=()=>{const[h]=React.useState(()=>delayRender('Bundled Vietnamese fonts'));React.useEffect(()=>{Promise.all([
+ ['Anton','Anton-Regular.ttf','400','normal'],['Be Vietnam Pro','BeVietnamPro-Regular.ttf','400','normal'],['Be Vietnam Pro','BeVietnamPro-Bold.ttf','700','normal'],['Be Vietnam Pro','BeVietnamPro-ExtraBold.ttf','800','normal'],['Be Vietnam Pro','BeVietnamPro-Italic.ttf','400','italic'],['Be Vietnam Pro','BeVietnamPro-BoldItalic.ttf','700','italic']
+ ].map(async([family,file,weight,style])=>{const font=new FontFace(family,`url("${asset('fonts/'+file)}")`,{weight,style});await font.load();(document.fonts as FontFaceSet & {add:(font:FontFace)=>void}).add(font);})).then(()=>continueRender(h)).catch(cancelRender);},[h]);return null;};
+export const Animated:React.FC<{delay?:number;durationMs:number;children:React.ReactNode;style?:React.CSSProperties}>=({delay=0,durationMs,children,style})=>{const f=useCurrentFrame();const{fps}=useVideoConfig();const a=p(f,delay*fps/1000,(delay+200)*fps/1000);const z=p(f,Math.max(0,durationMs-180)*fps/1000,durationMs*fps/1000);return <div style={{...style,opacity:a*(1-z),translate:`0 ${(1-a)*30-z*8}px`}}>{children}</div>;};
+export const Icon:React.FC<{name?:string;color?:string;size?:number}>=({name='check',color=C.gold,size=54})=><svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke={color} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round"><path d={name==='check'?'M10 33l14 14 30-31':name==='chart'?'M8 8v48h48 M18 43V30 M31 43V19 M44 43V11':name==='pen'?'M10 45l-3 12 12-3 36-36-9-9-36 36':'M27 8a19 19 0 1 0 0 38 19 19 0 0 0 0-38 M41 41l15 15'}/></svg>;
+export type Fx={atMs:number;file:string;gain?:number};
+export const Sounds:React.FC<{events:Fx[];durationMs:number;enabled?:boolean}>=({events,durationMs,enabled=true})=>{const{fps}=useVideoConfig();return enabled?<>{events.filter(x=>x.atMs<durationMs).map((x,i)=><Sequence key={i} from={Math.round(x.atMs*fps/1000)} durationInFrames={Math.max(1,Math.round((durationMs-x.atMs)*fps/1000))}><Audio src={asset('sfx/'+x.file)} volume={x.gain??.12}/></Sequence>)}</>:null;};
+export const autoFx=(id:string,items:number,step:number):Fx[]=>['GS08','GS09','GS10','GS11','GS16','GS20'].includes(id)?Array.from({length:items},(_,i)=>({atMs:400+i*step,file:'kenney/click_001.ogg',gain:.10})):[{atMs:220,file:'whoosh-soft.wav',gain:.12}];

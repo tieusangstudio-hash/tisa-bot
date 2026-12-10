@@ -1,0 +1,55 @@
+{
+ "ten": "Đỏ Trắng Tối Giản",
+ "ten_goi": "tisa-edit-13-do-trang-toi-gian",
+ "nguon": "TISA BOT phong cách red-white",
+ "mo_ta": "Phong cách tối giản đỏ #C81024 trên giấy trắng ấm/nền tối, chữ ba tầng (dẫn nhập nhỏ – từ khóa đậm trên thanh đỏ – dòng phụ in nghiêng). Hợp video hướng dẫn, talking-head chia sẻ công cụ, quy trình, CTA lưu/theo dõi.",
+ "mau_chinh": "#C81024",
+ "mau_phu": "#FFFFFF",
+ "mau_toi": "#1A2428",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#1A2428",
+ "quy_tac": [
+  "Video dọc 1080×1920, 30fps; cắt theo câu và ý nghĩa, không cắt mất âm đầu/cuối.",
+  "Chỉ nhấn 1–4 từ khóa bằng thanh đỏ, không phủ đỏ mọi từ; chữ dài thì tự giảm cỡ, không kéo giãn, giữ đủ dấu.",
+  "Chuyển động vào 0,25–0,45s, trễ giữa các tầng 0,08–0,16s, ra 0,18–0,25s; slide ngang gắn với đổi nhóm ý.",
+  "Thẻ graphic M03–M06, M10–M15 dùng khi đổi khái niệm/số/quy trình/CTA; M01, M02, M07, M08, M16–M18 là overlay trên video.",
+  "Phụ đề bám đúng lời thực, tối đa 2 dòng, chừa vùng giao diện nền tảng; soát tên riêng, tên app, con số.",
+  "SFX chỉ ở đổi thẻ, nhấn số, click thao tác hoặc CTA; âm lượng 0,15–0,30, không gán vào mọi từ; giữ tiếng nguồn khi chèn B-roll."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "soc",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "mo-man",
+   "truot-len",
+   "dap",
+   "nghieng-3d",
+   "mo-giua",
+   "ban-le-trai"
+  ],
+  "ra": [
+   "dong-man",
+   "truot-ra"
+  ],
+  "chuyen_canh": [
+   "whip-phai",
+   "flash"
+  ],
+  "tho": true,
+  "nhip": 0.9,
+  "am": "manh",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "mau_nen": "#F8F5F0",
+ "kieu_the": "sang",
+ "goi_goc": "13-red-white"
+}

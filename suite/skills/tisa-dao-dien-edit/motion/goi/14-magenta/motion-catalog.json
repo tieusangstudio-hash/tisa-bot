@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ME01",
+    "name": "Chữ đinh sau người",
+    "family": "title",
+    "description": "Nhấn một câu quan trọng; cần foreground alpha để chữ nằm sau người",
+    "durationMs": 4000
+  },
+  {
+    "id": "ME02",
+    "name": "Từ khóa hiện dần",
+    "family": "keywords",
+    "description": "Xây ý từng cụm và đổi trạng thái màu hồng",
+    "durationMs": 4500
+  },
+  {
+    "id": "ME03",
+    "name": "Mục lục năm chương",
+    "family": "chapters",
+    "description": "Năm thẻ, chương đang nói sáng và nổi hơn",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME04",
+    "name": "Danh sách có trạng thái",
+    "family": "list",
+    "description": "Thêm hàng và badge theo lời giải thích",
+    "durationMs": 5500
+  },
+  {
+    "id": "ME05",
+    "name": "Bìa sách và tài liệu",
+    "family": "cover",
+    "description": "Bìa nổi giữa các trang vệ tinh bay vào",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME06",
+    "name": "Sách mở và lật trang",
+    "family": "book",
+    "description": "Trang xoay qua gáy, bóng phối cảnh và nhãn tuần tự",
+    "durationMs": 6500
+  },
+  {
+    "id": "ME07",
+    "name": "Kim tự tháp kiến thức",
+    "family": "pyramid",
+    "description": "Video/ý chính ở trên, tầng tài liệu rộng dần bên dưới",
+    "durationMs": 6000
+  },
+  {
+    "id": "ME08",
+    "name": "Hồ sơ xòe quạt",
+    "family": "fan",
+    "description": "Trang bung quạt rồi dàn hàng cùng nhãn điểm bán",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME09",
+    "name": "Checklist sáng từng dòng",
+    "family": "checklist",
+    "description": "Highlight/tích từng ý cần thực hiện",
+    "durationMs": 5500
+  },
+  {
+    "id": "ME10",
+    "name": "Giao diện bật công cụ",
+    "family": "ui",
+    "description": "Panel, toggle và tài liệu đầu ra xuất hiện",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME11",
+    "name": "Phóng chi tiết tài liệu",
+    "family": "spotlight",
+    "description": "Trang tối lại, chi tiết thật nổi lên cùng đường dẫn",
+    "durationMs": 4500
+  },
+  {
+    "id": "ME12",
+    "name": "So sánh hai phương án",
+    "family": "compare",
+    "description": "Hai thẻ có trạng thái và kết luận ngắn",
+    "durationMs": 5500
+  },
+  {
+    "id": "ME13",
+    "name": "Mười trang mở đầu",
+    "family": "pages",
+    "description": "Dải trang, chấm tiến trình và phần đang nhấn",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME14",
+    "name": "Thời gian và tiến độ",
+    "family": "progress",
+    "description": "Thanh chạy, số thay đổi và các mốc thời gian",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME15",
+    "name": "Bảng chi phí tích lũy",
+    "family": "cost",
+    "description": "Các hàng chi phí xuất hiện, tổng tăng theo dữ liệu",
+    "durationMs": 5500
+  },
+  {
+    "id": "ME16",
+    "name": "Ma trận cộng đồng",
+    "family": "community",
+    "description": "Avatar/biểu tượng gom lưới, số đếm trung tâm",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME17",
+    "name": "Bộ quà và tài sản",
+    "family": "gift",
+    "description": "Thẻ chính ở giữa, tài liệu mở sang hai bên",
+    "durationMs": 5000
+  },
+  {
+    "id": "ME18",
+    "name": "Điểm số các nhánh",
+    "family": "rating",
+    "description": "Điểm/sao từng thẻ và nhấn nhánh đang phân tích",
+    "durationMs": 5500
+  },
+  {
+    "id": "ME19",
+    "name": "Panel vỡ và huy hiệu",
+    "family": "seal",
+    "description": "Panel chia mảnh, chuyển sang vòng huy hiệu chất lượng",
+    "durationMs": 5500
+  },
+  {
+    "id": "ME20",
+    "name": "CTA hồng–vàng",
+    "family": "cta",
+    "description": "Card kết, nút vàng và badge cam kết tùy nội dung",
+    "durationMs": 5000
+  }
+]

@@ -1,0 +1,56 @@
+{
+ "ten": "Kem Cam Tinh Tế",
+ "ten_goi": "tisa-edit-12-kem-cam-tinh-te",
+ "nguon": "TISA BOT phong cách kem-cam",
+ "mo_ta": "Phong cách sáng ấm: nền kem, quầng cam nhẹ, thẻ trắng bo góc bóng mềm, tiêu đề serif Lora và nhãn Be Vietnam Pro, nhấn cam. Dùng cho talking-head dọc kiểu hướng dẫn/giới thiệu dịch vụ, luân phiên A-roll toàn khung, graphic trên – người dưới và graphic/B-roll t",
+ "mau_chinh": "#DB512D",
+ "mau_phu": "#E9B862",
+ "mau_toi": "#201B17",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#201B17",
+ "quy_tac": [
+  "Khung 9:16 1080×1920, 30 fps; bảng màu kem/cam/đen/trắng; Lora cho tiêu đề, Be Vietnam Pro cho nhãn.",
+  "Graphic diễn giải đúng câu đang nói, xuất hiện rồi giữ đủ lâu để đọc; tránh chuyển động lặp gây nhiễu chữ.",
+  "Luân phiên ba bố cục: A-roll toàn khung (overlay), graphic trên – người dưới (split), graphic/B-roll toàn khung (full).",
+  "Mỗi cụm ngữ nghĩa quan trọng chỉ 1 graphic; không dùng đủ 18 mẫu chỉ để lấp timeline; scenes không chồng nhau.",
+  "Tiêu đề tối đa 2 dòng, nhãn tối đa 2 dòng, CTA ngắn; giữ chữ tránh mép phải và vùng nút nền tảng phía dưới; không che mặt.",
+  "Không thêm CTA bán hàng, số liệu hay tuyên bố ngoài nguồn; M05/M14 dùng ảnh thật thì không lấy demo làm bằng chứng."
+ ],
+ "font_dam": "Lora-Bold.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "cham",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "bds",
+ "chuyen_dong": {
+  "vao": [
+   "day-sau",
+   "phong-mo",
+   "ban-le-tren",
+   "mo-man",
+   "lat-3d",
+   "fade"
+  ],
+  "ra": [
+   "mo",
+   "lui-sau"
+  ],
+  "chuyen_canh": [
+   "lo-sang",
+   "zoom-blur",
+   "nhuom"
+  ],
+  "tho": true,
+  "nhip": 1.25,
+  "am": "am",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "mau_nen": "#F5EFE2",
+ "kieu_the": "sang",
+ "goi_goc": "12-kem-cam"
+}

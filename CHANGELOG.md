@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.85] - 2026-12-10
+### Thêm mới
+- **Bộ TISA V4.36: Thêm 4 cộng sự chuyên môn vào Đội Quân AI (giữ nguyên toàn bộ cộng sự cũ).**
+  - **Content Phễu 5 Tầng:** đồng hành 7 chặng làm nội dung Fanpage cả tháng: 6 tệp chân dung khách chọn 3 (nỗi đau, khao khát, nhân khẩu học, từ khóa chạy quảng cáo Meta, Google, TikTok), phễu 5 tầng nặng 4 tầng đầu, 3 phong cách viết có bài mẫu, kế hoạch 30 bài xuất Excel, viết bài có icon, thông tin doanh nghiệp và hashtag, gửi brief ảnh cho người thiết kế. Lưu chân dung, giọng viết, sổ tay lời dặn vào Bộ Não Thứ 2.
+  - **Thiết Kế Thương Hiệu Pro:** làm trọn bộ nhận diện (logo, màu, font, bìa mạng xã hội, namecard, ấn phẩm in, bài đăng, cẩm nang PDF), ảnh quảng cáo từ ảnh thật giữ đúng nhân vật và sản phẩm, kho font Việt hóa và 12 phong cách mẫu.
+  - **Sản Xuất Video - Flow:** làm video AI có nhân vật KOL/KOC, sản phẩm, bối cảnh và giọng cố định trên Google Flow (cửa sổ Chrome riêng, đăng nhập một lần), 15 dạng video, demo 1 cảnh trước khi làm cả video, ảnh bìa riêng từng video.
+  - **Video Chuyên Gia:** edit video người nói (tự quay, HeyGen) theo 15 mẫu của Học Viện TISA, mỗi mẫu một bộ motion graphic riêng, có phụ đề, SFX, nhạc, B-roll người Việt, ảnh bìa, khung 16:9 và 9:16. Lần đầu tự cài thư viện cần thiết.
+- **Tâm Tổng Quản biết 4 cộng sự mới:** bảng chia việc và Giao dự án giao đúng người, cả đội hiểu việc của nhau (brief ảnh từ Content Phễu sang Thiết Kế, ý tưởng video sang 2 cộng sự video, chân dung và từ khóa sang Đại Quảng Cáo, bài và video công khai qua Liêm).
+
 ## [0.631.84] - 2026-12-10
 ### Thêm mới
 - **Bộ TISA V4.35: Nhân viên tự chọn mô hình AI và mức suy nghĩ.** Nhân viên tài khoản Nâng cao chọn được mô hình AI và mức suy nghĩ (từ nhanh tới thông minh nhất) ngay dưới ô nhập tin, ở khung chat chính và khi chat với từng cộng sự. Lựa chọn chỉ áp cho cuộc trò chuyện của chính nhân viên đó. Cài đặt chung của admin và cài đặt của từng cộng sự giữ nguyên.

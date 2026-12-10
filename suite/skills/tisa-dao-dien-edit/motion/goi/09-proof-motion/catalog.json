@@ -1,0 +1,142 @@
+[
+  {
+    "id": "PM01",
+    "name": "Hook cam–vàng",
+    "use": "Hook với collage và headline",
+    "title": "3 Ý TƯỞNG MỚI",
+    "subtitle": "Biến lời nói thành hình minh họa"
+  },
+  {
+    "id": "PM02",
+    "name": "Câu nhấn + dấu hỏi",
+    "use": "Nhấn sự tò mò",
+    "title": "BẠN ĐÃ BIẾT CHƯA?",
+    "subtitle": "Một ý quan trọng, một nhịp nhấn"
+  },
+  {
+    "id": "PM03",
+    "name": "Nhãn chương + icon",
+    "use": "Giới thiệu tên công cụ",
+    "title": "CÔNG CỤ CỦA BẠN",
+    "subtitle": "01 / BẮT ĐẦU"
+  },
+  {
+    "id": "PM04",
+    "name": "Biểu đồ hiệu suất",
+    "use": "So sánh giá trị có thật",
+    "title": "HIỆU SUẤT",
+    "subtitle": "Số liệu demo — thay bằng dữ liệu thật"
+  },
+  {
+    "id": "PM05",
+    "name": "Bộ đếm kết quả",
+    "use": "Nhấn một con số",
+    "title": "KẾT QUẢ",
+    "subtitle": "Số liệu minh họa"
+  },
+  {
+    "id": "PM06",
+    "name": "Terminal từng dòng",
+    "use": "Mô tả quy trình kỹ thuật",
+    "title": "QUY TRÌNH THỰC HIỆN",
+    "subtitle": "Giao diện minh họa"
+  },
+  {
+    "id": "PM07",
+    "name": "Chỉ số giảm + mũi tên",
+    "use": "Nhấn mức giảm",
+    "title": "GIẢM THỜI GIAN",
+    "subtitle": "Số liệu demo"
+  },
+  {
+    "id": "PM08",
+    "name": "Prompt + con trỏ click",
+    "use": "Diễn giải thao tác UI",
+    "title": "THỬ MỘT CÂU LỆNH",
+    "subtitle": "Giao diện minh họa"
+  },
+  {
+    "id": "PM09",
+    "name": "Lưới công cụ + highlight",
+    "use": "Chỉ vùng cần nhìn",
+    "title": "BỘ CÔNG CỤ",
+    "subtitle": "Tên và icon demo"
+  },
+  {
+    "id": "PM10",
+    "name": "Trạng thái lỗi → thành công",
+    "use": "Cho thấy xử lý vấn đề",
+    "title": "CHUYỂN TRẠNG THÁI",
+    "subtitle": "Tình huống minh họa"
+  },
+  {
+    "id": "PM11",
+    "name": "Carousel lựa chọn",
+    "use": "Chuyển lựa chọn tự động",
+    "title": "CHỌN PHƯƠNG ÁN",
+    "subtitle": "Các lựa chọn minh họa"
+  },
+  {
+    "id": "PM12",
+    "name": "Thanh phân bổ ngân sách",
+    "use": "Biểu đồ thanh ngang",
+    "title": "PHÂN BỔ NGUỒN LỰC",
+    "subtitle": "Số liệu demo"
+  },
+  {
+    "id": "PM13",
+    "name": "Mạng lưới tri thức",
+    "use": "Biểu diễn các liên kết",
+    "title": "KẾT NỐI DỮ LIỆU",
+    "subtitle": "Đồ thị minh họa"
+  },
+  {
+    "id": "PM14",
+    "name": "Mascot pixel + terminal",
+    "use": "Minh họa kỹ thuật vui",
+    "title": "TRỢ LÝ ĐANG XỬ LÝ",
+    "subtitle": "Mascot gốc của bộ mẫu"
+  },
+  {
+    "id": "PM15",
+    "name": "Tiêu đề kỹ năng + tag",
+    "use": "Giải thích khái niệm",
+    "title": "HỆ THỐNG KỸ NĂNG",
+    "subtitle": "Từng bước có một kỹ năng phù hợp"
+  },
+  {
+    "id": "PM16",
+    "name": "Tài liệu + viền nhấn",
+    "use": "Nhấn dòng trong tài liệu",
+    "title": "ĐỌC ĐÚNG ĐIỂM",
+    "subtitle": "Tài liệu minh họa"
+  },
+  {
+    "id": "PM17",
+    "name": "Thẻ tác giả kem–cam",
+    "use": "Chân dung và thông tin nguồn",
+    "title": "NGƯỜI CHIA SẺ",
+    "subtitle": "Thay bằng nhân vật có thật"
+  },
+  {
+    "id": "PM18",
+    "name": "Sơ đồ tác vụ → kỹ năng",
+    "use": "Quy trình nhiều bước",
+    "title": "TỪ Ý TƯỞNG ĐẾN KẾT QUẢ",
+    "subtitle": "Sơ đồ minh họa"
+  },
+  {
+    "id": "PM19",
+    "name": "CTA nhận tài liệu",
+    "use": "Lời mời theo brief",
+    "title": "NHẬN TÀI LIỆU",
+    "subtitle": "Chỉ dùng khi nguồn có lời mời này"
+  },
+  {
+    "id": "PM20",
+    "name": "Follow + từ khóa xanh",
+    "use": "CTA cuối video",
+    "title": "THEO DÕI",
+    "subtitle": "Một hành động rõ ràng"
+  }
+]

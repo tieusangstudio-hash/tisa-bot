@@ -1,0 +1,54 @@
+{
+ "ten": "Vàng Navy Giải Thích",
+ "ten_goi": "tisa-edit-05-vang-navy-giai-thich",
+ "nguon": "TISA BOT phong cách gold-explain",
+ "mo_ta": "Video giải thích talking-head: tiêu đề Anton vàng/cam cao hẹp kèm dòng viết tay trắng, sơ đồ trên nền navy/đen (hoặc video nguồn làm mờ tối), icon sáng lần lượt, checklist chuyển xanh, vấn đề đỏ/giải pháp xanh và CTA quầng vàng. Dùng cho video dạy/giải thích q",
+ "mau_chinh": "#FFD640",
+ "mau_phu": "#FFAA24",
+ "mau_toi": "#07111F",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#07111F",
+ "quy_tac": [
+  "Giữ tiếng và ý người nói, giữ tỷ lệ nguồn; không tự crop dọc, tăng tốc, đổi giọng, cắt nội dung hay viết lại lời.",
+  "Không ép đủ 20 mẫu: graphic phải đúng nghĩa câu nói; chữ nhấn 1–3s, sơ đồ 4–8s, xen đoạn nguồn sạch; không thêm zoom/flash/chuyển cảnh mọi câu.",
+  "GE01/02 chọn bên trống theo vị trí mặt; GE04–06 đặt dưới vùng mặt; GE07–18 dùng nền video nguồn blur/tối hoặc nền riêng.",
+  "Số mục: GE08 đúng 2, GE12 đúng 3, các danh sách khác 2–4; mốc từng mục (atMs/completeMs/stepMs) khớp lời nói.",
+  "GE14 cần đủ left/right; GE15 phải là 2 ảnh thật (cấm ảnh demo); GE16 chỉ dùng số liệu có nguồn; GE20 CTA thật.",
+  "Phụ đề tối đa 2 dòng, 34 ký tự/dòng (dọc) hoặc 65 (ngang), đặt 18% từ đáy; không trùng chữ template, không che mắt/miệng; chỉnh wrap/font thay vì bỏ chữ."
+ ],
+ "font_dam": "Anton-Regular.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "luoi",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "bat",
+   "nghieng-3d",
+   "nhay-3d",
+   "roi",
+   "ban-le-tren",
+   "lat"
+  ],
+  "ra": [
+   "thu",
+   "roi-xuong"
+  ],
+  "chuyen_canh": [
+   "whip-phai",
+   "nhuom",
+   "lia-3d"
+  ],
+  "tho": true,
+  "nhip": 1.0,
+  "am": "am",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "05-gold-explain"
+}

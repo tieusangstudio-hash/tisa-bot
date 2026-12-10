@@ -1,0 +1,319 @@
+[
+  {
+    "id": "M01",
+    "name": "Phụ đề ba tầng",
+    "type": "caption",
+    "transparent_overlay": true,
+    "defaults": {
+      "label": "ngay trên chính chiếc",
+      "title": "điện thoại",
+      "subtitle": "của mình"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M01.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": "renders/M01-alpha.mov"
+  },
+  {
+    "id": "M02",
+    "name": "Từ khóa nền đỏ",
+    "type": "red-caption",
+    "transparent_overlay": true,
+    "defaults": {
+      "label": "thực hiện với",
+      "title": "ChatGPT",
+      "subtitle": "đơn giản hơn mỗi ngày"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M02.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": "renders/M02-alpha.mov"
+  },
+  {
+    "id": "M03",
+    "name": "Lợi ích chữ nổi",
+    "type": "hero",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "một quy trình — nhiều đầu ra",
+      "title": "HÀNG CHỤC",
+      "subtitle": "video trong cùng một dự án"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M03.mp4",
+    "editable_source": "engine.py",
+    "sfx": "impact-soft",
+    "alpha_export": null
+  },
+  {
+    "id": "M04",
+    "name": "Bước làm + điện thoại",
+    "type": "phone-step",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "bước 01",
+      "title": "Mở công cụ",
+      "subtitle": "bắt đầu từ video của bạn"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M04.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": null
+  },
+  {
+    "id": "M05",
+    "name": "Công cụ âm thanh",
+    "type": "audio-step",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "âm thanh",
+      "title": "Giọng nói rõ",
+      "subtitle": "giữ lời nói làm trung tâm"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M05.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": null
+  },
+  {
+    "id": "M06",
+    "name": "Danh mục trượt ngang",
+    "type": "carousel",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "chọn phong cách",
+      "items": [
+        "review",
+        "talking head",
+        "hướng dẫn"
+      ]
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M06.mp4",
+    "editable_source": "engine.py",
+    "sfx": "whoosh-short",
+    "alpha_export": null
+  },
+  {
+    "id": "M07",
+    "name": "Lưu video / CTA",
+    "type": "save",
+    "transparent_overlay": true,
+    "defaults": {
+      "label": "để thực hành từng bước",
+      "title": "Lưu video này",
+      "subtitle": "và làm lại khi cần"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M07.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": "renders/M07-alpha.mov"
+  },
+  {
+    "id": "M08",
+    "name": "Tên người / lower third",
+    "type": "lower-third",
+    "transparent_overlay": true,
+    "defaults": {
+      "label": "TISA • HƯỚNG DẪN",
+      "title": "Người chia sẻ",
+      "subtitle": "kiến thức thành hành động"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M08.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": "renders/M08-alpha.mov"
+  },
+  {
+    "id": "M09",
+    "name": "Trích dẫn hai dòng",
+    "type": "quote",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "ý chính hôm nay",
+      "title": "Dựng theo ý nghĩa",
+      "subtitle": "mỗi hiệu ứng có một mục đích"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M09.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": null
+  },
+  {
+    "id": "M10",
+    "name": "Checklist lần lượt",
+    "type": "checklist",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "trước khi xuất bản",
+      "title": "Kiểm tra 3 điểm",
+      "items": [
+        "Chữ rõ, đúng tiếng Việt",
+        "Giữ khuôn mặt thông thoáng",
+        "Âm thanh không che lời"
+      ]
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M10.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": null
+  },
+  {
+    "id": "M11",
+    "name": "Bộ đếm lợi ích",
+    "type": "counter",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "bộ mẫu dùng lại",
+      "number": 18,
+      "title": "MẪU GRAPHIC",
+      "subtitle": "chọn theo nội dung đang nói"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M11.mp4",
+    "editable_source": "engine.py",
+    "sfx": "impact-soft",
+    "alpha_export": null
+  },
+  {
+    "id": "M12",
+    "name": "So sánh hai cột",
+    "type": "comparison",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "thay đổi cách làm",
+      "title": "TRƯỚC / SAU",
+      "items": [
+        "Làm lại từng lần",
+        "Dùng mẫu có sẵn"
+      ],
+      "subtitle": "rõ quy trình, dễ chỉnh sửa"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M12.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": null
+  },
+  {
+    "id": "M13",
+    "name": "Khung demo điện thoại",
+    "type": "phone-demo",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "minh họa thao tác",
+      "title": "CHỌN → GỬI",
+      "subtitle": "thay màn hình mẫu bằng video thật"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M13.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": null
+  },
+  {
+    "id": "M14",
+    "name": "Lưới portfolio",
+    "type": "portfolio",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "những gì bạn đã làm",
+      "title": "BỘ SƯU TẬP",
+      "subtitle": "chèn hình hoặc quay màn hình của bạn"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M14.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": null
+  },
+  {
+    "id": "M15",
+    "name": "Mở chương / chapter",
+    "type": "chapter",
+    "transparent_overlay": false,
+    "defaults": {
+      "label": "CHƯƠNG 01",
+      "title": "Bắt đầu từ đây",
+      "subtitle": "một ý chính cho mỗi đoạn"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M15.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": "renders/M15-alpha.mov"
+  },
+  {
+    "id": "M16",
+    "name": "Gạch nhấn mở ngang",
+    "type": "underline",
+    "transparent_overlay": true,
+    "defaults": {
+      "label": "điều cần nhớ",
+      "title": "Đúng thời điểm",
+      "subtitle": "chữ lên cùng từ khóa"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M16.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": "renders/M16-alpha.mov"
+  },
+  {
+    "id": "M17",
+    "name": "Chuyển cảnh giấy trắng",
+    "type": "wipe",
+    "transparent_overlay": true,
+    "defaults": {
+      "title": "",
+      "subtitle": ""
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M17.mp4",
+    "editable_source": "engine.py",
+    "sfx": "whoosh-short",
+    "alpha_export": "renders/M17-alpha.mov"
+  },
+  {
+    "id": "M18",
+    "name": "Theo dõi / kết video",
+    "type": "follow",
+    "transparent_overlay": true,
+    "defaults": {
+      "label": "cùng thực hành",
+      "title": "Theo dõi để học",
+      "subtitle": "từng phong cách • từng ngành nghề"
+    },
+    "duration": 3,
+    "fps": 30,
+    "preview": "renders/M18.mp4",
+    "editable_source": "engine.py",
+    "sfx": "tick",
+    "alpha_export": "renders/M18-alpha.mov"
+  }
+]

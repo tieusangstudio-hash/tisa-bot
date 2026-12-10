@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chọn dạng video AI · Học Viện TISA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--nen:#0d0f14;--the:#161a22;--chu:#f2f4f8;--mo:#9aa3b2;--vien:#262c38}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--nen);color:var(--chu);font-family:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+header{padding:28px 18px 12px;max-width:1280px;margin:0 auto}
+h1{font-size:clamp(22px,4.6vw,34px);font-weight:800;letter-spacing:-.01em}
+h1 b{color:#ffb000}
+.dan{color:var(--mo);margin-top:8px;font-size:15px;max-width:780px}
+.dan b{color:var(--chu)}
+.buoc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.buoc span{background:#1d2230;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;font-size:13px}
+.buoc span b{color:#ffb000;margin-right:4px}
+.loc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.loc button{background:transparent;color:var(--chu);border:1px solid var(--vien);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.loc button.on{background:#ffb000;color:#111;border-color:#ffb000;font-weight:700}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:10px 18px 40px;max-width:1280px;margin:0 auto}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.the.an{display:none}
+.dau{display:flex;align-items:center;gap:12px;padding:12px 14px;color:#fff}
+.so{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;font-weight:900}
+.ten{font-size:16px;font-weight:800;line-height:1.2}
+.ma{font-size:12px;opacity:.75;margin-top:2px}
+.khung{position:relative;background:#000;aspect-ratio:9/16;max-height:62vh}
+.khung video{display:block;width:100%;height:100%;background:#000;object-fit:contain}
+.chua{display:grid;place-items:center;height:100%;color:var(--mo);font-size:14px;background:#0a0c10}
+.than{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.mo-ta{font-size:14px}
+.hop{font-size:13px;color:#d7dbe3}
+.hop b{color:var(--mo);font-weight:600}
+.nut{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.nut button{flex:1;border:0;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#bao{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#ffb000;color:#111;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#bao.hien{opacity:1}
+footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
+@media (max-width:720px){.dau{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 12px}.so{width:36px;height:36px;font-size:18px;border-radius:10px}.ten{font-size:15px}.loc button,.buoc span{font-size:12px;padding:5px 10px}}
+@media (max-width:420px){main{grid-template-columns:1fr 1fr;gap:10px;padding:8px 10px 30px}header{padding:20px 12px 8px}.than{padding:10px}.hop{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Chọn <b>dạng video</b> bạn muốn làm</h1>
+ <p class="dan">Bấm ▶ để xem video mẫu ngắn của từng dạng (làm bằng AI). Ưng dạng nào thì <b>gõ số của dạng đó vào khung chat</b>. Chọn 2 dạng được ("3 và 11"): dạng đầu là chính, dạng sau làm cảnh phủ.</p>
+ <div class="buoc"><span><b>1</b>Xem mẫu</span><span><b>2</b>Gõ số dạng</span><span><b>3</b>Trả lời vài câu</span><span><b>4</b>Duyệt kịch bản</span><span><b>5</b>Nhận video</span></div>
+ <div class="loc"><button type="button" class="on" data-loc="">Tất cả 15 dạng</button><button type="button" data-loc="ban">🛍 Bán hàng, giới thiệu</button><button type="button" data-loc="phim">💬 Kể chuyện, phim</button><button type="button" data-loc="chu_y">✨ Gây chú ý, cảm xúc</button><button type="button" data-loc="mau">🔁 Có video mẫu</button></div>
+</header>
+<main>
+<article class="the" id="dang-1" data-nhom="ban">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#3A1208 100%)">
+  <div class="so" style="background:#FF5A36;color:#fff">1</div>
+  <div><div class="ten">Nhân vật nói trước camera</div><div class="ma">35–100 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-01.jpg"><source src="dang-01.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">KOL nói thẳng vào máy: giới thiệu, giảng giải, kêu gọi.</p>
+  <p class="hop"><b>Hợp với:</b> chuyên gia chia sẻ, giới thiệu dịch vụ, khóa học, kêu gọi nhắn tin</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Ảnh nhân vật (nếu có), logo, ưu đãi</p>
+  <div class="nut"><button type="button" onclick="chon(1)" style="background:#FF5A36;color:#fff">Chọn dạng 1</button></div>
+ </div>
+</article>
+<article class="the" id="dang-2" data-nhom="ban">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#3A1208 100%)">
+  <div class="so" style="background:#FF5A36;color:#fff">2</div>
+  <div><div class="ten">Nhân vật nói + chữ sticker</div><div class="ma">35–45 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-02.jpg"><source src="dang-02.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Nói nhanh, chữ nhấn to dày đặc, nhạc sôi động.</p>
+  <p class="hop"><b>Hợp với:</b> bán hàng nhanh, khuyến mãi, 3 lý do nên mua, video lướt TikTok</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Logo, màu thương hiệu, 3 ý cần nhấn</p>
+  <div class="nut"><button type="button" onclick="chon(2)" style="background:#FF5A36;color:#fff">Chọn dạng 2</button></div>
+ </div>
+</article>
+<article class="the" id="dang-3" data-nhom="ban">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#3A1208 100%)">
+  <div class="so" style="background:#FF5A36;color:#fff">3</div>
+  <div><div class="ten">Giới thiệu sản phẩm</div><div class="ma">30–40 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-03.jpg"><source src="dang-03.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">KOL cầm, mở, chỉ đúng chỗ trên sản phẩm thật của bạn.</p>
+  <p class="hop"><b>Hợp với:</b> mỹ phẩm, đồ gia dụng, thực phẩm, sản phẩm có bao bì</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Ảnh thật sản phẩm đủ góc</p>
+  <div class="nut"><button type="button" onclick="chon(3)" style="background:#FF5A36;color:#fff">Chọn dạng 3</button></div>
+ </div>
+</article>
+<article class="the" id="dang-4" data-nhom="ban">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#3A1208 100%)">
+  <div class="so" style="background:#FF5A36;color:#fff">4</div>
+  <div><div class="ten">Người mẫu thời trang</div><div class="ma">20–45 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-04.jpg"><source src="dang-04.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Thử đồ, khoe đồ theo nhạc hoặc nói review form, chất vải.</p>
+  <p class="hop"><b>Hợp với:</b> shop quần áo, áo dài, phụ kiện, lookbook bộ sưu tập</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Ảnh thật từng bộ đồ</p>
+  <div class="nut"><button type="button" onclick="chon(4)" style="background:#FF5A36;color:#fff">Chọn dạng 4</button></div>
+ </div>
+</article>
+<article class="the" id="dang-5" data-nhom="ban">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#3A1208 100%)">
+  <div class="so" style="background:#FF5A36;color:#fff">5</div>
+  <div><div class="ten">Hướng dẫn góc tay</div><div class="ma">30–50 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-05.jpg"><source src="dang-05.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Chỉ thấy tay, làm từng bước, có giọng đọc hướng dẫn.</p>
+  <p class="hop"><b>Hợp với:</b> nấu ăn, pha chế, làm đẹp, thủ công, hướng dẫn dùng sản phẩm</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Công thức, ảnh dụng cụ/sản phẩm</p>
+  <div class="nut"><button type="button" onclick="chon(5)" style="background:#FF5A36;color:#fff">Chọn dạng 5</button></div>
+ </div>
+</article>
+<article class="the" id="dang-6" data-nhom="phim">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#0B2240 100%)">
+  <div class="so" style="background:#4FA3FF;color:#fff">6</div>
+  <div><div class="ten">Hai nhân vật đối thoại</div><div class="ma">30–40 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-06.jpg"><source src="dang-06.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Mẹ–con, chủ–khách hỏi đáp, mỗi mẹo khoảng 10 giây.</p>
+  <p class="hop"><b>Hợp với:</b> chia sẻ mẹo, trả lời câu khách hay hỏi, giáo dục nhẹ nhàng</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Danh sách mẹo hoặc câu hỏi của khách</p>
+  <div class="nut"><button type="button" onclick="chon(6)" style="background:#4FA3FF;color:#fff">Chọn dạng 6</button></div>
+ </div>
+</article>
+<article class="the" id="dang-7" data-nhom="phim">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#0B2240 100%)">
+  <div class="so" style="background:#4FA3FF;color:#fff">7</div>
+  <div><div class="ten">Phim gia đình lồng giọng</div><div class="ma">20–40 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-07.jpg"><source src="dang-07.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Tình huống đời thường, giọng vùng miền, chạm cảm xúc.</p>
+  <p class="hop"><b>Hợp với:</b> bảo hiểm, sức khỏe, giáo dục, sản phẩm cho gia đình</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Giọng mẫu vùng miền (nếu muốn)</p>
+  <div class="nut"><button type="button" onclick="chon(7)" style="background:#4FA3FF;color:#fff">Chọn dạng 7</button></div>
+ </div>
+</article>
+<article class="the" id="dang-8" data-nhom="phim">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#0B2240 100%)">
+  <div class="so" style="background:#4FA3FF;color:#fff">8</div>
+  <div><div class="ten">Phim ngắn nhiều cảnh</div><div class="ma">10–20 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-08.jpg"><source src="dang-08.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Teaser drama có cú lật cuối, làm thành nhiều tập.</p>
+  <p class="hop"><b>Hợp với:</b> kênh giải trí, xây lượt theo dõi, kéo người xem tập sau</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Không cần gửi gì</p>
+  <div class="nut"><button type="button" onclick="chon(8)" style="background:#4FA3FF;color:#fff">Chọn dạng 8</button></div>
+ </div>
+</article>
+<article class="the" id="dang-9" data-nhom="phim">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#0B2240 100%)">
+  <div class="so" style="background:#4FA3FF;color:#fff">9</div>
+  <div><div class="ten">Phim ngắn theo nhạc</div><div class="ma">20–30 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-09.jpg"><source src="dang-09.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Kể bằng hình và nhạc, gần như không lời, cảm xúc mạnh.</p>
+  <p class="hop"><b>Hợp với:</b> thương hiệu, dịp lễ Tết, câu chuyện gia đình, quê hương</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Video mẫu nhịp cắt, nhạc đã có quyền</p>
+  <div class="nut"><button type="button" onclick="chon(9)" style="background:#4FA3FF;color:#fff">Chọn dạng 9</button></div>
+ </div>
+</article>
+<article class="the" id="dang-10" data-nhom="phim">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#0B2240 100%)">
+  <div class="so" style="background:#4FA3FF;color:#fff">10</div>
+  <div><div class="ten">Phim quảng cáo dài</div><div class="ma">2–6 phút</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-10.jpg"><source src="dang-10.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">5–6 nhân vật, dẫn từ nỗi đau quen thuộc tới lời mời.</p>
+  <p class="hop"><b>Hợp với:</b> khóa học, chương trình lớn, quảng cáo chuyển đổi</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Tài liệu chương trình, ưu đãi</p>
+  <div class="nut"><button type="button" onclick="chon(10)" style="background:#4FA3FF;color:#fff">Chọn dạng 10</button></div>
+ </div>
+</article>
+<article class="the" id="dang-11" data-nhom="chu_y">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#2A1546 100%)">
+  <div class="so" style="background:#B98CFF;color:#fff">11</div>
+  <div><div class="ten">Biến hóa một cú máy</div><div class="ma">20–60 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-11.jpg"><source src="dang-11.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Đổi bối cảnh, trang phục liền mạch, mở đầu gây “wow”.</p>
+  <p class="hop"><b>Hợp với:</b> hook đầu video, trước–sau, làm đẹp, thời trang, nội thất</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Ảnh bối cảnh, trang phục muốn biến tới</p>
+  <div class="nut"><button type="button" onclick="chon(11)" style="background:#B98CFF;color:#fff">Chọn dạng 11</button></div>
+ </div>
+</article>
+<article class="the" id="dang-12" data-nhom="chu_y">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#2A1546 100%)">
+  <div class="so" style="background:#B98CFF;color:#fff">12</div>
+  <div><div class="ten">Cảnh drone + giọng đọc</div><div class="ma">15–25 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-12.jpg"><source src="dang-12.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Cảnh quay từ trên cao, giọng đọc chậm, đầy hoài niệm.</p>
+  <p class="hop"><b>Hợp với:</b> du lịch, đặc sản quê, bất động sản, câu chuyện thương hiệu</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Không cần gửi gì</p>
+  <div class="nut"><button type="button" onclick="chon(12)" style="background:#B98CFF;color:#fff">Chọn dạng 12</button></div>
+ </div>
+</article>
+<article class="the" id="dang-13" data-nhom="chu_y">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#2A1546 100%)">
+  <div class="so" style="background:#B98CFF;color:#fff">13</div>
+  <div><div class="ten">Chép chuyển động</div><div class="ma">10–20 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-13.jpg"><source src="dang-13.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Nhân vật của bạn nhảy, làm lại đúng động tác video mẫu.</p>
+  <p class="hop"><b>Hợp với:</b> bắt trend nhảy, video vui, KOL ảo của thương hiệu</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Video mẫu động tác, ảnh nhân vật</p>
+  <div class="nut"><button type="button" onclick="chon(13)" style="background:#B98CFF;color:#fff">Chọn dạng 13</button></div>
+ </div>
+</article>
+<article class="the" id="dang-14" data-nhom="chu_y">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#2A1546 100%)">
+  <div class="so" style="background:#B98CFF;color:#fff">14</div>
+  <div><div class="ten">Hoạt hình, đồ họa giải thích</div><div class="ma">20–90 giây</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-14.jpg"><source src="dang-14.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Người que, sơ đồ, quay màn hình; gần như không tốn tiền tạo hình.</p>
+  <p class="hop"><b>Hợp với:</b> giải thích quy trình, so sánh, số liệu, hướng dẫn phần mềm</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> Logo, màu, quay màn hình (nếu có)</p>
+  <div class="nut"><button type="button" onclick="chon(14)" style="background:#B98CFF;color:#fff">Chọn dạng 14</button></div>
+ </div>
+</article>
+<article class="the" id="dang-15" data-nhom="mau">
+ <div class="dau" style="background:linear-gradient(120deg,#0f1218 0%,#0B3326 100%)">
+  <div class="so" style="background:#35D49A;color:#111">15</div>
+  <div><div class="ten">Làm giống video mẫu</div><div class="ma">theo mẫu</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="dang-15.jpg"><source src="dang-15.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <p class="mo-ta">Gửi video bạn thích, AI bóc cách kể rồi làm lại cho sản phẩm của bạn.</p>
+  <p class="hop"><b>Hợp với:</b> đã thấy video hay của người khác và muốn làm tương tự</p>
+  <p class="hop"><b>Bạn chuẩn bị:</b> File video mẫu</p>
+  <div class="nut"><button type="button" onclick="chon(15)" style="background:#35D49A;color:#111">Chọn dạng 15</button></div>
+ </div>
+</article>
+</main>
+<footer>15 dạng video · Chưa chắc chọn gì thì nói mục tiêu (bán hàng, kéo tin nhắn, xây thương hiệu, giải trí) để AI chọn giúp · Video mẫu làm bằng AI, nhân vật không phải người thật · Học Viện TISA</footer>
+<div id="bao"></div>
+<script>
+const vs=[...document.querySelectorAll('video')];
+vs.forEach(v=>v.addEventListener('play',()=>vs.forEach(o=>{if(o!==v)o.pause()})));
+document.querySelectorAll('.loc button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.loc button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.the').forEach(t=>t.classList.toggle('an',!!b.dataset.loc&&t.dataset.nhom!==b.dataset.loc))}));
+const bao=document.getElementById('bao');
+function hien(s){bao.textContent=s;bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)}
+function chon(so){const t=String(so);const xong=()=>hien('Đã chép số '+t+'. Dán vào khung chat rồi gửi.');
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(xong,()=>hien('Gõ số '+t+' vào khung chat'))}
+ else{const o=document.createElement('textarea');o.value=t;document.body.appendChild(o);o.select();try{document.execCommand('copy')}catch(e){}o.remove();xong()}}
+</script>
+</body>
+</html>

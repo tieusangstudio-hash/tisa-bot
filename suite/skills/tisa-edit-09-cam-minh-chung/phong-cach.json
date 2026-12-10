@@ -1,0 +1,54 @@
+{
+ "ten": "Cam Minh Chứng",
+ "ten_goi": "tisa-edit-09-cam-minh-chung",
+ "nguon": "TISA BOT phong cách proof-motion",
+ "mo_ta": "Video dọc nền tối #0D1321 với hook cam–vàng, A-roll làm mờ 18px phủ nền, vòng mặt tròn phía trên và thẻ minh chứng bo góc phía dưới; tiêu đề Barlow Condensed đen nghiêng. Dùng cho video chia sẻ kiến thức/công cụ cần chứng minh bằng số liệu, giao diện, quy trìn",
+ "mau_chinh": "#F47725",
+ "mau_phu": "#FFDD36",
+ "mau_toi": "#0D1321",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#0D1321",
+ "quy_tac": [
+  "Cấu trúc: hook cam–vàng 1.5–3s → thân bài A-roll mờ 18px + vòng mặt Ø400 (top370) + thẻ 880×620 (left64, top880) → CTA quay lại người nói.",
+  "Title 3–7 từ, 1–2 dòng; câu dài thì chia thành nhiều thẻ/caption.",
+  "Phụ đề mặc định chọn lọc; chỉ chạy full khi người dùng yêu cầu; chỉ highlight từ khi có timestamp thật.",
+  "Graphic bắt đầu sau khi câu dẫn hé lộ ý, giữ 2.5–6s để kịp đọc; motion opacity+Y+scale, spring vào nhanh, stagger, exit cuối cảnh.",
+  "Flash trắng chỉ ở vài điểm đổi chủ đề, không flash ở mọi cut; không dùng chuyển cảnh lạ làm đứt lời.",
+  "Giữ vùng an toàn: trái 70, phải 150, trên 160, dưới 290 px; vùng phải chừa cho UI nền tảng."
+ ],
+ "font_dam": "BarlowCondensed-BlackItalic.ttf",
+ "font_vua": "BarlowCondensed-Black.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "video-mo",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "san-pham",
+ "chuyen_dong": {
+  "vao": [
+   "dap",
+   "the-bai",
+   "nhay-3d",
+   "bat",
+   "dong-xu",
+   "xoay"
+  ],
+  "ra": [
+   "truot-ra",
+   "thu"
+  ],
+  "chuyen_canh": [
+   "flash",
+   "whip-phai",
+   "zoom-xuyen"
+  ],
+  "tho": true,
+  "nhip": 0.85,
+  "am": "manh",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "09-proof-motion"
+}

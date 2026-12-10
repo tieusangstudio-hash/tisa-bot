@@ -1,0 +1,54 @@
+{
+ "ten": "Cam Tổng Kết",
+ "ten_goi": "tisa-edit-10-cam-tong-ket",
+ "nguon": "TISA BOT phong cách recap-cam",
+ "mo_ta": "Phong cách recap nền tối #101114 với chữ đậm nghiêng trắng–cam #F5A623, B-roll trong card bo góc trên nền mờ, collage và card nền lưới cho luận điểm lớn. Dùng cho video recap sự kiện, talking-head chia sẻ, giới thiệu địa điểm/đơn vị đồng hành/quà tặng.",
+ "mau_chinh": "#F5A623",
+ "mau_phu": "#183448",
+ "mau_toi": "#101114",
+ "mau_sang": "#fffaf3",
+ "mau_chu_toi": "#101114",
+ "quy_tac": [
+  "Lời nói là trục: đổi hình theo ý nghĩa; A-roll có thể 4–6s, B-roll/card 2–5s; không ép cắt theo nhạc.",
+  "Chữ tóm ý chọn lọc, không karaoke từng từ: dòng dẫn trắng nhỏ, dòng chính cam lớn, đậm nghiêng có bóng tối.",
+  "Tránh che mắt/mặt; vùng chữ khởi điểm x 90–930, y 180–1620; vùng an toàn trái 90, phải 150, trên 180, dưới 300.",
+  "Khung sườn: M01 hook, M02/M10 caption, M06/M07 B-roll, M09 luận điểm, M16 kết; chỉ thêm M03/M04/M05/M12/M13 khi nội dung thật cần, không ép đủ 18 mẫu.",
+  "B-roll dọc/ngang giữ tỷ lệ trong card bo góc, nền ngoài mờ tối; giữ giọng nói khi hình chuyển sang B-roll.",
+  "Animation ngắn, stagger, easing mềm; không zoom/bounce mạnh mọi cảnh; glitch dải ngang dùng thưa ~0.3–0.4s quanh cut."
+ ],
+ "font_dam": "BeVietnamPro-ExtraBoldItalic.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "luoi",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "vlog",
+ "chuyen_dong": {
+  "vao": [
+   "the-bai",
+   "xoay-3d",
+   "truot-phai",
+   "dap",
+   "ban-le-trai",
+   "bung-3d"
+  ],
+  "ra": [
+   "truot-ra",
+   "lat-3d-ra"
+  ],
+  "chuyen_canh": [
+   "whip-trai",
+   "whip-phai",
+   "xoay-nhoe"
+  ],
+  "tho": true,
+  "nhip": 0.8,
+  "am": "manh",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "10-recap-cam"
+}

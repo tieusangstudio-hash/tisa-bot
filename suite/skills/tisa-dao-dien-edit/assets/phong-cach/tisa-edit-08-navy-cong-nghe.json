@@ -1,0 +1,54 @@
+{
+ "ten": "Navy Công Nghệ",
+ "ten_goi": "tisa-edit-08-navy-cong-nghe",
+ "nguon": "TISA BOT phong cách navy",
+ "mo_ta": "Phong cách công nghệ navy/cobalt: nền navy giấy/lưới có quầng xanh, panel kính tối bo 32, chữ theo tầng, icon nét mảnh phát sáng, điểm nhấn serif và caption cụm ngắn có từ khóa teal. Hợp Reel hướng dẫn, giải thích AI/quy trình, dọc 9:16 1080×1920 30fps.",
+ "mau_chinh": "#67E6C2",
+ "mau_phu": "#F0D46B",
+ "mau_toi": "#06162F",
+ "mau_sang": "#F5F5F1",
+ "mau_chu_toi": "#06162F",
+ "quy_tac": [
+  "Mặc định 9:16 1080×1920 30fps; tỷ lệ khác phải thiết kế lại bố cục, không kéo giãn bộ dọc.",
+  "Một headline ngắn theo nghĩa + dòng phụ ngắn, đặt không che mặt.",
+  "Caption là lời thực sự nghe được, tối đa 2 dòng (~44 ký tự/cụm), từ khóa màu teal, đặt khoảng y=1420 và dời khi vướng mặt/tay/UI.",
+  "Chỉ 1 điểm sáng chính; teal cho quy trình, gold cho điểm nhấn, red cho cảnh báo, purple cho nhãn/so sánh.",
+  "Nút/sơ đồ: hiện nền mờ trước rồi sáng từng bước; chart phải có dữ liệu nguồn, số mẫu chỉ để xem animation.",
+  "Hook 0–3s đưa lợi ích/kết quả lên sớm; B-roll đi cùng nội dung đang nói."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "luoi",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "nghieng-3d",
+   "glitch",
+   "ban-le-trai",
+   "mo-giua",
+   "lat-3d",
+   "day-sau"
+  ],
+  "ra": [
+   "lat-3d-ra",
+   "glitch-ra"
+  ],
+  "chuyen_canh": [
+   "whip-doc",
+   "glitch",
+   "zoom-blur"
+  ],
+  "tho": true,
+  "nhip": 0.95,
+  "am": "cong-nghe",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "08-navy"
+}

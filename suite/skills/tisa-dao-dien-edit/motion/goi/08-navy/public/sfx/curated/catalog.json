@@ -1,0 +1,164 @@
+{
+  "sounds": [
+    {
+      "id": "hook-pop",
+      "file": "sfx/curated/hook-pop.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/drop_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "caption-tick",
+      "file": "sfx/curated/caption-tick.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/tick_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "node-click",
+      "file": "sfx/curated/node-click.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/click_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "card-snap",
+      "file": "sfx/curated/card-snap.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/maximize_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "ui-confirm",
+      "file": "sfx/curated/ui-confirm.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/confirmation_002.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "counter-tick",
+      "file": "sfx/curated/counter-tick.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/tick_002.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cta-pop",
+      "file": "sfx/curated/cta-pop.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/pluck_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "soft-click",
+      "file": "sfx/curated/soft-click.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/click_002.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "error-soft",
+      "file": "sfx/curated/error-soft.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/error_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "glass-ping",
+      "file": "sfx/curated/glass-ping.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/glass_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "page-open",
+      "file": "sfx/curated/page-open.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/open_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "page-close",
+      "file": "sfx/curated/page-close.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/close_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "back-tick",
+      "file": "sfx/curated/back-tick.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/back_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "select-soft",
+      "file": "sfx/curated/select-soft.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/select_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "question-ping",
+      "file": "sfx/curated/question-ping.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/question_001.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "mini-drop",
+      "file": "sfx/curated/mini-drop.wav",
+      "origin": "Kenney Interface Sounds",
+      "source_file": "sfx/kenney/interface-sounds/Audio/drop_002.ogg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "panel-whoosh",
+      "file": "sfx/curated/panel-whoosh.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "soft-sweep",
+      "file": "sfx/curated/soft-sweep.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "chart-rise",
+      "file": "sfx/curated/chart-rise.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "warning-hit",
+      "file": "sfx/curated/warning-hit.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "tech-pulse",
+      "file": "sfx/curated/tech-pulse.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "shimmer",
+      "file": "sfx/curated/shimmer.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "short-riser",
+      "file": "sfx/curated/short-riser.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "transition-hit",
+      "file": "sfx/curated/transition-hit.wav",
+      "origin": "TISA original procedural synthesis",
+      "license": "CC0-1.0"
+    }
+  ]
+}

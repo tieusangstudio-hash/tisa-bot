@@ -1,0 +1,124 @@
+{
+  "_ghi_chu": "Khóa thương hiệu. Đặt ở gốc thư mục dự án. Đường dẫn tính từ thư mục dự án. Chốt chặng nào thì điền chặng đó.",
+  "ten": "Tên Thương Hiệu",
+  "slogan": "Câu khẩu hiệu ngắn",
+  "nganh": "bat-dong-san",
+  "nganh_ten": "Bất động sản",
+  "ngay": "10/12/2026",
+  "tinh_cach": [
+    "Uy tín",
+    "Sang trọng",
+    "Tận tâm"
+  ],
+  "tom_tat": {
+    "la_ai": "Một câu: chúng ta là ai, làm gì, cho ai.",
+    "loi_hua": "Lời hứa với khách hàng.",
+    "khach_hang": "Khách hàng chính là ai.",
+    "giong_noi": "Giọng nói thương hiệu: gần gũi, rõ ràng...",
+    "y_nghia_logo": "Ý nghĩa biểu tượng."
+  },
+  "mau": {
+    "chinh": "#0A2342",
+    "phu": "#5B7DB1",
+    "nhan": "#C8A35F",
+    "nen": "#FAF8F3",
+    "toi": "#141414"
+  },
+  "font": {
+    "tieu_de": "Montserrat",
+    "than": "Be Vietnam Pro",
+    "diem_nhan": "",
+    "dam_tieu_de": 700
+  },
+  "logo": {
+    "kieu": "ghep",
+    "anh": "03-logo/chon/logo-chon.png",
+    "bo": "03-logo/bo-logo",
+    "chu": {
+      "noi_dung": "TÊN THƯƠNG HIỆU",
+      "font": "Montserrat",
+      "dam": 800,
+      "gian_chu": 0.06,
+      "in_hoa": true,
+      "co_chu": 0.42,
+      "mau": ""
+    }
+  },
+  "lien_he": {
+    "dien_thoai": "0900 000 000",
+    "email": "lienhe@tenmien.vn",
+    "web": "tenmien.vn",
+    "dia_chi": "Số nhà, đường, quận, thành phố",
+    "fanpage": "facebook.com/tentrang",
+    "nguoi": [
+      {
+        "ten": "Nguyễn Văn A",
+        "chuc_vu": "Giám đốc",
+        "sdt": "",
+        "email": ""
+      }
+    ]
+  },
+  "anh": {
+    "bia_facebook": "",
+    "banner_youtube": "",
+    "thumbnail": "",
+    "to_roi": "",
+    "poster": "",
+    "standee": "",
+    "moodboard": []
+  },
+  "noi_dung": {
+    "bia_tieu_de": "",
+    "bia_phu": "",
+    "bai_dang": {
+      "thong_bao": {
+        "nhan": "THÔNG BÁO",
+        "tieu_de": "",
+        "noi_dung": "",
+        "anh": ""
+      },
+      "khuyen_mai": {
+        "tren_so": "GIẢM",
+        "so": "30%",
+        "tieu_de": "",
+        "noi_dung": "",
+        "cta": "",
+        "anh": ""
+      },
+      "kien_thuc": {
+        "nhan": "MẸO HAY",
+        "tieu_de": "",
+        "y": []
+      },
+      "cam_nhan": {
+        "loi": "",
+        "ten": "",
+        "mo_ta": "",
+        "anh": ""
+      },
+      "san_pham": {
+        "tieu_de": "",
+        "noi_dung": "",
+        "nhan_gia": "Chỉ từ",
+        "gia": "",
+        "anh": ""
+      },
+      "cau_noi": {
+        "loi": "",
+        "tac_gia": ""
+      }
+    },
+    "mau": {
+      "_ghi_chu": "Chữ cho kho mẫu mau.py; để trống thì lấy slogan, ngành, lời hứa, liên hệ. Ghi riêng từng ấn phẩm: \"bia-facebook\": {\"tieu_de\": \"...\"}",
+      "nhan": "",
+      "tieu_de": "",
+      "phu": "",
+      "cta": "",
+      "lien": "",
+      "anh": "",
+      "vi_tri": ""
+    }
+  },
+  "phong_cach": {}
+}

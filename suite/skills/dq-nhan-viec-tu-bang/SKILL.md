@@ -45,7 +45,7 @@ Bộ não từng nhân sự nằm ở trường `settings` của việc: `model`
      {"agent":"linh","viec":"Viết 3 bài Fanpage","dau_ra":"3 bài","deps":[1],"state":"wait"},
      {"agent":"liem","viec":"Kiểm duyệt 3 bài","dau_ra":"Phiếu kiểm duyệt","deps":[2],"state":"wait"}]}
    ```
-   Mã nhân sự trên bảng: `my, linh, hoa, dung, trang, dai, bao, thao, ngoc, phuc, kien, minh, hien, liem, tam`, và `chu` cho việc chỉ chủ làm được (nộp ảnh thật, số liệu, quyết định). Mã skill TISA BOT tương ứng: `dq-<mã>-...` (xem `agents/`). Nhân sự tự thêm (phòng ban mới) có mã `x-...`: xem `"{{PY}}" "$B" doi`, skill riêng ghi ở trường `skill_rieng`.
+   Mã nhân sự trên bảng: `my, linh, hoa, dung, trang, dai, bao, thao, ngoc, phuc, kien, minh, hien, liem, tam`, và `chu` cho việc chỉ chủ làm được (nộp ảnh thật, số liệu, quyết định). Mã skill TISA BOT tương ứng: `dq-<mã>-...` (xem `agents/`). Bốn cộng sự chuyên môn (V4.36) có mã trên bảng: `x-content-pheu-5-tang` (Content Phễu 5 Tầng), `x-thiet-ke-thuong-hieu-pro` (Thiết Kế Thương Hiệu Pro), `x-san-xuat-video-flow` (Sản Xuất Video - Flow), `x-dao-dien-edit-video` (Video Chuyên Gia); giao qua `tisa_team` thì `assignee` là slug bỏ `x-` (ví dụ `content-pheu-5-tang`). Nhân sự tự thêm (phòng ban mới) có mã `x-...`: xem `"{{PY}}" "$B" doi`, skill riêng ghi ở trường `skill_rieng`.
    Đăng: `ke-hoach JOB plan.json`. Bảng tự tạo thẻ việc cho từng người và văn phòng 3D chạy theo.
 5. **Làm từng phần theo thứ tự phụ thuộc.** Mỗi phần:
    - `phan JOB N --state run --pct 10` khi bắt đầu.

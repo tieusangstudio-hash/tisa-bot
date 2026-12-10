@@ -1,0 +1,1712 @@
+[
+{
+"tep": "andesroundedlight.otf",
+"ten": "AndesRoundedLight",
+"nhom": "khong_chan"
+},
+{
+"tep": "auther-typeface.otf",
+"ten": "Auther Typeface",
+"nhom": "khong_chan"
+},
+{
+"tep": "balihoscript.otf",
+"ten": "BalihoScript",
+"nhom": "viet_tay"
+},
+{
+"tep": "balihoscript.ttf",
+"ten": "BalihoScript",
+"nhom": "viet_tay"
+},
+{
+"tep": "bencork.otf",
+"ten": "Bencork",
+"nhom": "khong_chan"
+},
+{
+"tep": "blackpast.otf",
+"ten": "Blackpast",
+"nhom": "tieu_de"
+},
+{
+"tep": "blooming-elegant-hand1.otf",
+"ten": "Blooming Elegant Hand1",
+"nhom": "viet_tay"
+},
+{
+"tep": "blooming-elegant-sans1.otf",
+"ten": "Blooming Elegant Sans1",
+"nhom": "khong_chan"
+},
+{
+"tep": "bloomingelegant1.otf",
+"ten": "BloomingElegant1",
+"nhom": "khong_chan"
+},
+{
+"tep": "breeserif.otf",
+"ten": "BreeSerif",
+"nhom": "co_chan"
+},
+{
+"tep": "brolink-outline.otf",
+"ten": "Brolink-Outline",
+"nhom": "khong_chan"
+},
+{
+"tep": "brolink-outline.ttf",
+"ten": "Brolink-Outline",
+"nhom": "khong_chan"
+},
+{
+"tep": "brolink-regular.otf",
+"ten": "Brolink-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "brolink-regular.ttf",
+"ten": "Brolink-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "butcherandblockextras1.otf",
+"ten": "ButcherandBlockExtras1",
+"nhom": "khong_chan"
+},
+{
+"tep": "butcherandblock.otf",
+"ten": "Butcherandblock",
+"nhom": "khong_chan"
+},
+{
+"tep": "butterscotch.ttf",
+"ten": "ButterScotch",
+"nhom": "khong_chan"
+},
+{
+"tep": "butterscotch-ornaments.ttf",
+"ten": "Butterscotch_Ornaments",
+"nhom": "khong_chan"
+},
+{
+"tep": "ciao-bella-flowers.otf",
+"ten": "Ciao Bella Flowers",
+"nhom": "khong_chan"
+},
+{
+"tep": "ciao-bella-laurels.otf",
+"ten": "Ciao Bella Laurels",
+"nhom": "khong_chan"
+},
+{
+"tep": "ciao-bella-leaves.otf",
+"ten": "Ciao Bella Leaves",
+"nhom": "khong_chan"
+},
+{
+"tep": "ciao-bella-stems.otf",
+"ten": "Ciao Bella Stems",
+"nhom": "khong_chan"
+},
+{
+"tep": "cucho-bold.otf",
+"ten": "Cucho Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "cucho-ornament.otf",
+"ten": "Cucho Ornament",
+"nhom": "khong_chan"
+},
+{
+"tep": "cucho.otf",
+"ten": "Cucho",
+"nhom": "khong_chan"
+},
+{
+"tep": "dtphudu-black.otf",
+"ten": "DTPhudu-Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "dtphudu-bold.otf",
+"ten": "DTPhudu-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "dtphudu-light.otf",
+"ten": "DTPhudu-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "dtphudu-medium.otf",
+"ten": "DTPhudu-Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "dtphudu-regular.otf",
+"ten": "DTPhudu-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "enyoserif-italic.otf",
+"ten": "EnyoSerif-Italic",
+"nhom": "co_chan"
+},
+{
+"tep": "enyoserif-light.otf",
+"ten": "EnyoSerif-Light",
+"nhom": "co_chan"
+},
+{
+"tep": "enyoserif-lightitalic.otf",
+"ten": "EnyoSerif-LightItalic",
+"nhom": "co_chan"
+},
+{
+"tep": "enyoserif-medium.otf",
+"ten": "EnyoSerif-Medium",
+"nhom": "co_chan"
+},
+{
+"tep": "enyoserif-mediumitalic.otf",
+"ten": "EnyoSerif-MediumItalic",
+"nhom": "co_chan"
+},
+{
+"tep": "enyoserif-regular.otf",
+"ten": "EnyoSerif-Regular",
+"nhom": "co_chan"
+},
+{
+"tep": "fairy-tales.otf",
+"ten": "Fairy Tales",
+"nhom": "khong_chan"
+},
+{
+"tep": "fairy-tales.ttf",
+"ten": "Fairy Tales",
+"nhom": "khong_chan"
+},
+{
+"tep": "fetridge.otf",
+"ten": "Fetridge",
+"nhom": "khong_chan"
+},
+{
+"tep": "fort-foundry-rift-regular.otf",
+"ten": "Fort Foundry - Rift-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "fzbrothership.ttf",
+"ten": "FzBrothership",
+"nhom": "khong_chan"
+},
+{
+"tep": "gotham-medium.otf",
+"ten": "Gotham-Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "gotham-thin.otf",
+"ten": "Gotham-Thin",
+"nhom": "khong_chan"
+},
+{
+"tep": "gotham-ultra.otf",
+"ten": "Gotham-Ultra",
+"nhom": "khong_chan"
+},
+{
+"tep": "hapnaslabserif-light.otf",
+"ten": "HapnaSlabSerif-Light",
+"nhom": "co_chan"
+},
+{
+"tep": "helena.otf",
+"ten": "Helena",
+"nhom": "khong_chan"
+},
+{
+"tep": "helena.ttf",
+"ten": "Helena",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-bold.ttf",
+"ten": "Helvetica-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-boldoblique.ttf",
+"ten": "Helvetica-BoldOblique",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-light.ttf",
+"ten": "Helvetica-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-lightoblique.ttf",
+"ten": "Helvetica-LightOblique",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-oblique.ttf",
+"ten": "Helvetica-Oblique",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica.ttf",
+"ten": "Helvetica",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-bold.otf",
+"ten": "HelveticaNeue-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-bolditalic.otf",
+"ten": "HelveticaNeue-BoldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-condensedblack.otf",
+"ten": "HelveticaNeue-CondensedBlack",
+"nhom": "tieu_de"
+},
+{
+"tep": "helveticaneue-condensedbold.otf",
+"ten": "HelveticaNeue-CondensedBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-italic.otf",
+"ten": "HelveticaNeue-Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-light.otf",
+"ten": "HelveticaNeue-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-lightitalic.otf",
+"ten": "HelveticaNeue-LightItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-medium.otf",
+"ten": "HelveticaNeue-Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-ultralight.otf",
+"ten": "HelveticaNeue-UltraLight",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue-ultralightitalic.otf",
+"ten": "HelveticaNeue-UltraLightItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue.otf",
+"ten": "HelveticaNeue",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaworld-regular.ttf",
+"ten": "HelveticaWorld-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "hipsteria.ttf",
+"ten": "Hipsteria",
+"nhom": "khong_chan"
+},
+{
+"tep": "humblehearts.ttf",
+"ten": "HumbleHearts",
+"nhom": "khong_chan"
+},
+{
+"tep": "kapiler.otf",
+"ten": "Kapiler",
+"nhom": "khong_chan"
+},
+{
+"tep": "kapiler.ttf",
+"ten": "Kapiler",
+"nhom": "khong_chan"
+},
+{
+"tep": "kermel-regular.ttf",
+"ten": "Kermel-regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "la-chic-flourishes-outline.otf",
+"ten": "La Chic Flourishes Outline",
+"nhom": "khong_chan"
+},
+{
+"tep": "la-chic-flourishes.otf",
+"ten": "La Chic Flourishes",
+"nhom": "khong_chan"
+},
+{
+"tep": "la-chic-frames-shaded.otf",
+"ten": "La Chic Frames Shaded",
+"nhom": "khong_chan"
+},
+{
+"tep": "la-chic-frames.otf",
+"ten": "La Chic Frames",
+"nhom": "khong_chan"
+},
+{
+"tep": "la-chich-flourishes-shaded.otf",
+"ten": "La Chich Flourishes Shaded",
+"nhom": "khong_chan"
+},
+{
+"tep": "la-chich-frames-outline.otf",
+"ten": "La Chich Frames Outline",
+"nhom": "khong_chan"
+},
+{
+"tep": "latinotype-queulat-uni.otf",
+"ten": "Latinotype - Queulat Uni",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-black.ttf",
+"ten": "Lato Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "lato-bold.ttf",
+"ten": "Lato Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-hairline.ttf",
+"ten": "Lato Hairline",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-heavy.ttf",
+"ten": "Lato Heavy",
+"nhom": "tieu_de"
+},
+{
+"tep": "lato-italic.ttf",
+"ten": "Lato Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-light.ttf",
+"ten": "Lato Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-medium.ttf",
+"ten": "Lato Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-regular.ttf",
+"ten": "Lato Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-semibold.ttf",
+"ten": "Lato Semibold",
+"nhom": "khong_chan"
+},
+{
+"tep": "lato-thin.ttf",
+"ten": "Lato Thin",
+"nhom": "khong_chan"
+},
+{
+"tep": "lesfruits.ttf",
+"ten": "LesFruits",
+"nhom": "khong_chan"
+},
+{
+"tep": "liebeerika-bold.ttf",
+"ten": "LiebeErika-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "liebeerika.ttf",
+"ten": "LiebeErika",
+"nhom": "khong_chan"
+},
+{
+"tep": "mijas-ultra.otf",
+"ten": "Mijas-Ultra",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-black-1.ttf",
+"ten": "Montserrat-Black(1)",
+"nhom": "tieu_de"
+},
+{
+"tep": "montserrat-black.ttf",
+"ten": "Montserrat-Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "montserrat-blackitalic-1.ttf",
+"ten": "Montserrat-BlackItalic(1)",
+"nhom": "tieu_de"
+},
+{
+"tep": "montserrat-blackitalic.ttf",
+"ten": "Montserrat-BlackItalic",
+"nhom": "tieu_de"
+},
+{
+"tep": "montserrat-bold-1.ttf",
+"ten": "Montserrat-Bold(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-bold.ttf",
+"ten": "Montserrat-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-bolditalic-1.ttf",
+"ten": "Montserrat-BoldItalic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-bolditalic.ttf",
+"ten": "Montserrat-BoldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extrabold-1.ttf",
+"ten": "Montserrat-ExtraBold(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extrabold.ttf",
+"ten": "Montserrat-ExtraBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extrabolditalic-1.ttf",
+"ten": "Montserrat-ExtraBoldItalic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extrabolditalic.ttf",
+"ten": "Montserrat-ExtraBoldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extralight-1.ttf",
+"ten": "Montserrat-ExtraLight(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extralight.ttf",
+"ten": "Montserrat-ExtraLight",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extralightitalic-1.ttf",
+"ten": "Montserrat-ExtraLightItalic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-extralightitalic.ttf",
+"ten": "Montserrat-ExtraLightItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-italic-1.ttf",
+"ten": "Montserrat-Italic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-italic.ttf",
+"ten": "Montserrat-Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-light-1.ttf",
+"ten": "Montserrat-Light(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-light.ttf",
+"ten": "Montserrat-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-lightitalic-1.ttf",
+"ten": "Montserrat-LightItalic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-lightitalic.ttf",
+"ten": "Montserrat-LightItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-medium-1.ttf",
+"ten": "Montserrat-Medium(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-medium.ttf",
+"ten": "Montserrat-Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-mediumitalic-1.ttf",
+"ten": "Montserrat-MediumItalic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-mediumitalic.ttf",
+"ten": "Montserrat-MediumItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-regular-1.ttf",
+"ten": "Montserrat-Regular(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-regular.ttf",
+"ten": "Montserrat-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-semibold-1.ttf",
+"ten": "Montserrat-SemiBold(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-semibold.ttf",
+"ten": "Montserrat-SemiBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-semibolditalic-1.ttf",
+"ten": "Montserrat-SemiBoldItalic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-semibolditalic.ttf",
+"ten": "Montserrat-SemiBoldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-thin-1.ttf",
+"ten": "Montserrat-Thin(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-thin.ttf",
+"ten": "Montserrat-Thin",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-thinitalic-1.ttf",
+"ten": "Montserrat-ThinItalic(1)",
+"nhom": "khong_chan"
+},
+{
+"tep": "montserrat-thinitalic.ttf",
+"ten": "Montserrat-ThinItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "nvnspacequest.ttf",
+"ten": "NVNSpaceQuest",
+"nhom": "khong_chan"
+},
+{
+"tep": "nabila.ttf",
+"ten": "Nabila",
+"nhom": "khong_chan"
+},
+{
+"tep": "outfitter-script.otf",
+"ten": "Outfitter Script",
+"nhom": "viet_tay"
+},
+{
+"tep": "pony.ttf",
+"ten": "Pony",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-black.ttf",
+"ten": "Roboto-Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "roboto-blackitalic.ttf",
+"ten": "Roboto-BlackItalic",
+"nhom": "tieu_de"
+},
+{
+"tep": "roboto-bold.ttf",
+"ten": "Roboto-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-bolditalic.ttf",
+"ten": "Roboto-BoldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-italic.ttf",
+"ten": "Roboto-Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-light.ttf",
+"ten": "Roboto-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-lightitalic.ttf",
+"ten": "Roboto-LightItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-medium.ttf",
+"ten": "Roboto-Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-mediumitalic.ttf",
+"ten": "Roboto-MediumItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-regular.ttf",
+"ten": "Roboto-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-thin.ttf",
+"ten": "Roboto-Thin",
+"nhom": "khong_chan"
+},
+{
+"tep": "roboto-thinitalic.ttf",
+"ten": "Roboto-ThinItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "robotocondensed-bold.ttf",
+"ten": "RobotoCondensed-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "robotocondensed-bolditalic.ttf",
+"ten": "RobotoCondensed-BoldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "robotocondensed-italic.ttf",
+"ten": "RobotoCondensed-Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "robotocondensed-light.ttf",
+"ten": "RobotoCondensed-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "robotocondensed-lightitalic.ttf",
+"ten": "RobotoCondensed-LightItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "robotocondensed-regular.ttf",
+"ten": "RobotoCondensed-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturabold.ttf",
+"ten": "SFUFuturaBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturaboldoblique.ttf",
+"ten": "SFUFuturaBoldOblique",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturabook.ttf",
+"ten": "SFUFuturaBook",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturabookoblique.ttf",
+"ten": "SFUFuturaBookOblique",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturaextrabold.ttf",
+"ten": "SFUFuturaExtraBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturaextraboldoblique.ttf",
+"ten": "SFUFuturaExtraBoldOblique",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturaheavy.ttf",
+"ten": "SFUFuturaHeavy",
+"nhom": "tieu_de"
+},
+{
+"tep": "sfufuturaheavyoblique.ttf",
+"ten": "SFUFuturaHeavyOblique",
+"nhom": "tieu_de"
+},
+{
+"tep": "sfufuturalight.ttf",
+"ten": "SFUFuturaLight",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturalightoblique.ttf",
+"ten": "SFUFuturaLightOblique",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturaobliquettf.ttf",
+"ten": "SFUFuturaObliqueTTF",
+"nhom": "khong_chan"
+},
+{
+"tep": "sfufuturaregular.ttf",
+"ten": "SFUFuturaRegular",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-engine.otf",
+"ten": "SVN-Engine",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-black-italic.otf",
+"ten": "SVN-Gilroy Black Italic",
+"nhom": "tieu_de"
+},
+{
+"tep": "svn-gilroy-black.otf",
+"ten": "SVN-Gilroy Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "svn-gilroy-bold-italic.otf",
+"ten": "SVN-Gilroy Bold Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-bold.otf",
+"ten": "SVN-Gilroy Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-heavy-italic.otf",
+"ten": "SVN-Gilroy Heavy Italic",
+"nhom": "tieu_de"
+},
+{
+"tep": "svn-gilroy-heavy.otf",
+"ten": "SVN-Gilroy Heavy",
+"nhom": "tieu_de"
+},
+{
+"tep": "svn-gilroy-italic.otf",
+"ten": "SVN-Gilroy Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-light-italic.otf",
+"ten": "SVN-Gilroy Light Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-light.otf",
+"ten": "SVN-Gilroy Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-medium-italic.otf",
+"ten": "SVN-Gilroy Medium Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-medium.otf",
+"ten": "SVN-Gilroy Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-regular.otf",
+"ten": "SVN-Gilroy Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-semibold-italic.otf",
+"ten": "SVN-Gilroy SemiBold Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-semibold.otf",
+"ten": "SVN-Gilroy SemiBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-thin-italic.otf",
+"ten": "SVN-Gilroy Thin Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-thin.otf",
+"ten": "SVN-Gilroy Thin",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-xbold-italic.otf",
+"ten": "SVN-Gilroy XBold Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-xbold.otf",
+"ten": "SVN-Gilroy XBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-xlight-italic.otf",
+"ten": "SVN-Gilroy Xlight Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-gilroy-xlight.otf",
+"ten": "SVN-Gilroy Xlight",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-missionx.otf",
+"ten": "SVN-MissionX",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-rebahan.otf",
+"ten": "SVN-Rebahan",
+"nhom": "khong_chan"
+},
+{
+"tep": "svn-zatiyan.otf",
+"ten": "SVN-Zatiyan",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscodisplay-black.otf",
+"ten": "SanFranciscoDisplay-Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-bold.otf",
+"ten": "SanFranciscoDisplay-Bold",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-heavy.otf",
+"ten": "SanFranciscoDisplay-Heavy",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-light.otf",
+"ten": "SanFranciscoDisplay-Light",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-medium.otf",
+"ten": "SanFranciscoDisplay-Medium",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-regular.otf",
+"ten": "SanFranciscoDisplay-Regular",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-semibold.otf",
+"ten": "SanFranciscoDisplay-Semibold",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-thin.otf",
+"ten": "SanFranciscoDisplay-Thin",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscodisplay-ultralight.otf",
+"ten": "SanFranciscoDisplay-Ultralight",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscotext-bold.otf",
+"ten": "SanFranciscoText-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-boldg1.otf",
+"ten": "SanFranciscoText-BoldG1",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-boldg2.otf",
+"ten": "SanFranciscoText-BoldG2",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-boldg3.otf",
+"ten": "SanFranciscoText-BoldG3",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-bolditalic.otf",
+"ten": "SanFranciscoText-BoldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-bolditalicg1.otf",
+"ten": "SanFranciscoText-BoldItalicG1",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-bolditalicg2.otf",
+"ten": "SanFranciscoText-BoldItalicG2",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-bolditalicg3.otf",
+"ten": "SanFranciscoText-BoldItalicG3",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-heavy.otf",
+"ten": "SanFranciscoText-Heavy",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscotext-heavyitalic.otf",
+"ten": "SanFranciscoText-HeavyItalic",
+"nhom": "tieu_de"
+},
+{
+"tep": "sanfranciscotext-italic.otf",
+"ten": "SanFranciscoText-Italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-italicg1.otf",
+"ten": "SanFranciscoText-ItalicG1",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-italicg2.otf",
+"ten": "SanFranciscoText-ItalicG2",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-italicg3.otf",
+"ten": "SanFranciscoText-ItalicG3",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-light.otf",
+"ten": "SanFranciscoText-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-lightitalic.otf",
+"ten": "SanFranciscoText-LightItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-medium.otf",
+"ten": "SanFranciscoText-Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-mediumitalic.otf",
+"ten": "SanFranciscoText-MediumItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-regular.otf",
+"ten": "SanFranciscoText-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-regularg1.otf",
+"ten": "SanFranciscoText-RegularG1",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-regularg2.otf",
+"ten": "SanFranciscoText-RegularG2",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-regularg3.otf",
+"ten": "SanFranciscoText-RegularG3",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-semibold.otf",
+"ten": "SanFranciscoText-Semibold",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-semibolditalic.otf",
+"ten": "SanFranciscoText-SemiboldItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-thin.otf",
+"ten": "SanFranciscoText-Thin",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanfranciscotext-thinitalic.otf",
+"ten": "SanFranciscoText-ThinItalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanelma.otf",
+"ten": "Sanelma",
+"nhom": "khong_chan"
+},
+{
+"tep": "sanelma.ttf",
+"ten": "Sanelma",
+"nhom": "khong_chan"
+},
+{
+"tep": "showcasesans.ttf",
+"ten": "ShowcaseSans",
+"nhom": "khong_chan"
+},
+{
+"tep": "showcasescript.ttf",
+"ten": "ShowcaseScript",
+"nhom": "viet_tay"
+},
+{
+"tep": "smoothy-cursive.ttf",
+"ten": "Smoothy-Cursive",
+"nhom": "khong_chan"
+},
+{
+"tep": "smoothy-sans.ttf",
+"ten": "Smoothy-Sans",
+"nhom": "khong_chan"
+},
+{
+"tep": "stabile-toys.ttf",
+"ten": "Stabile Toys",
+"nhom": "khong_chan"
+},
+{
+"tep": "stabile-regular.ttf",
+"ten": "Stabile-Regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "stringfellows.otf",
+"ten": "Stringfellows",
+"nhom": "khong_chan"
+},
+{
+"tep": "taluhla-borders.ttf",
+"ten": "TALUHLA Borders",
+"nhom": "khong_chan"
+},
+{
+"tep": "thinpaw.otf",
+"ten": "Thinpaw",
+"nhom": "khong_chan"
+},
+{
+"tep": "thinpaw.ttf",
+"ten": "Thinpaw",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-b.ttf",
+"ten": "Ubuntu-B",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-bi.ttf",
+"ten": "Ubuntu-BI",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-c.ttf",
+"ten": "Ubuntu-C",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-l.ttf",
+"ten": "Ubuntu-L",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-li.ttf",
+"ten": "Ubuntu-LI",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-m.ttf",
+"ten": "Ubuntu-M",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-mi.ttf",
+"ten": "Ubuntu-MI",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-r.ttf",
+"ten": "Ubuntu-R",
+"nhom": "khong_chan"
+},
+{
+"tep": "ubuntu-ri.ttf",
+"ten": "Ubuntu-RI",
+"nhom": "khong_chan"
+},
+{
+"tep": "vl-mark-simonson-proxima-nova-bold.otf",
+"ten": "VL_Mark Simonson - Proxima Nova Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "vl-mark-simonson-proxima-nova-thin.otf",
+"ten": "VL_Mark Simonson - Proxima Nova Thin",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-bold-italic.ttf",
+"ten": "helvetica-neue-bold-italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-bold.ttf",
+"ten": "helvetica-neue-bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-condensed-black.ttf",
+"ten": "helvetica-neue-condensed-black",
+"nhom": "tieu_de"
+},
+{
+"tep": "helvetica-neue-condensed-bold.ttf",
+"ten": "helvetica-neue-condensed-bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-italic.ttf",
+"ten": "helvetica-neue-italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-light-italic.ttf",
+"ten": "helvetica-neue-light-italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-light.ttf",
+"ten": "helvetica-neue-light",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-medium.ttf",
+"ten": "helvetica-neue-medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-regular.ttf",
+"ten": "helvetica-neue-regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-ultra-light-italic.ttf",
+"ten": "helvetica-neue-ultra-light-italic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helvetica-neue-ultra-light.ttf",
+"ten": "helvetica-neue-ultra-light",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneue.ttf",
+"ten": "helveticaneue",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneuebold.ttf",
+"ten": "helveticaneuebold",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneuebolditalic.ttf",
+"ten": "helveticaneuebolditalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneuecondensedblack.ttf",
+"ten": "helveticaneuecondensedblack",
+"nhom": "tieu_de"
+},
+{
+"tep": "helveticaneuecondensedbold.ttf",
+"ten": "helveticaneuecondensedbold",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneueitalic.ttf",
+"ten": "helveticaneueitalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneuelight.ttf",
+"ten": "helveticaneuelight",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneuelightitalic.ttf",
+"ten": "helveticaneuelightitalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneuemedium.ttf",
+"ten": "helveticaneuemedium",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneueultralight.ttf",
+"ten": "helveticaneueultralight",
+"nhom": "khong_chan"
+},
+{
+"tep": "helveticaneueultralightitalic.ttf",
+"ten": "helveticaneueultralightitalic",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-alina.otf",
+"ten": "iCiel Alina",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-altus-extra.otf",
+"ten": "iCiel Altus Extra",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-altus-extra.ttf",
+"ten": "iCiel Altus Extra",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-altus-serif.otf",
+"ten": "iCiel Altus Serif",
+"nhom": "co_chan"
+},
+{
+"tep": "iciel-altus-serif.ttf",
+"ten": "iCiel Altus Serif",
+"nhom": "co_chan"
+},
+{
+"tep": "iciel-altus.otf",
+"ten": "iCiel Altus",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-altus.ttf",
+"ten": "iCiel Altus",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-brush-up.otf",
+"ten": "iCiel Brush Up",
+"nhom": "viet_tay"
+},
+{
+"tep": "iciel-brush-up.ttf",
+"ten": "iCiel Brush Up",
+"nhom": "viet_tay"
+},
+{
+"tep": "iciel-ciaobella.otf",
+"ten": "iCiel Ciaobella",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-crocante.otf",
+"ten": "iCiel Crocante",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-finch-bold.otf",
+"ten": "iCiel Finch bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-finch-bold.ttf",
+"ten": "iCiel Finch bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-finch-ornaments.otf",
+"ten": "iCiel Finch ornaments",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-finch-ornaments.ttf",
+"ten": "iCiel Finch ornaments",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-finch.otf",
+"ten": "iCiel Finch",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-finch.ttf",
+"ten": "iCiel Finch",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-grandma-bold.otf",
+"ten": "iCiel Grandma Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-grandma.otf",
+"ten": "iCiel Grandma",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-kermel.otf",
+"ten": "iCiel Kermel",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-kermel.ttf",
+"ten": "iCiel Kermel",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-koni-black.otf",
+"ten": "iCiel Koni Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "iciel-koni-black.ttf",
+"ten": "iCiel Koni Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "iciel-koni-ornament-black.otf",
+"ten": "iCiel Koni Ornament Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "iciel-koni-ornament-black.ttf",
+"ten": "iCiel Koni Ornament Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "iciel-lousiane.ttf",
+"ten": "iCiel LOUSIANE",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-lachicproshaded.otf",
+"ten": "iCiel LaChicProShaded",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-lachicpro.otf",
+"ten": "iCiel LachicPro",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-lachicprooutline.otf",
+"ten": "iCiel LachicProOutline",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-ladyrene-style.otf",
+"ten": "iCiel LadyRene Style",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-ladyrene-style.ttf",
+"ten": "iCiel LadyRene Style",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-ladyrene-style-2.otf",
+"ten": "iCiel LadyRene Style",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-ladyrene-style-2.ttf",
+"ten": "iCiel LadyRene Style",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-pacifico.otf",
+"ten": "iCiel Pacifico",
+"nhom": "viet_tay"
+},
+{
+"tep": "iciel-pacifico.ttf",
+"ten": "iCiel Pacifico",
+"nhom": "viet_tay"
+},
+{
+"tep": "iciel-qiber.otf",
+"ten": "iCiel Qiber",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-qiber.ttf",
+"ten": "iCiel Qiber",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-rukola.otf",
+"ten": "iCiel Rukola",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-rukola.ttf",
+"ten": "iCiel Rukola",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-simplifica.otf",
+"ten": "iCiel Simplifica",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-simplifica.ttf",
+"ten": "iCiel Simplifica",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-taluhla.otf",
+"ten": "iCiel TALUHLA",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielamerigraf.otf",
+"ten": "iCielAmerigraf",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielbambola.otf",
+"ten": "iCielBambola",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielbambola.ttf",
+"ten": "iCielBambola",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielcadena.otf",
+"ten": "iCielCadena",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciellousiane.otf",
+"ten": "iCielLOUSIANE",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielliebeerika-bold.otf",
+"ten": "iCielLiebeErika-Bold",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielliebeerika.otf",
+"ten": "iCielLiebeErika",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielnovecentosans-demibold.otf",
+"ten": "iCielNovecentosans-DemiBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielnovecentosans-extralight.otf",
+"ten": "iCielNovecentosans-ExtraLight",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielnovecentosans-light.otf",
+"ten": "iCielNovecentosans-Light",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielnovecentosans-medium.otf",
+"ten": "iCielNovecentosans-Medium",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielnovecentosans-normal.otf",
+"ten": "iCielNovecentosans-Normal",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielnovecentosans-ultrabold.otf",
+"ten": "iCielNovecentosans-UltraBold",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpanton-black.otf",
+"ten": "iCielPanton-Black",
+"nhom": "tieu_de"
+},
+{
+"tep": "icielpanton-blackitalic.otf",
+"ten": "iCielPanton-BlackItalic",
+"nhom": "tieu_de"
+},
+{
+"tep": "icielpanton-light.otf",
+"ten": "iCielPanton-Light",
+"nhom": "tieu_de"
+},
+{
+"tep": "icielpanton-lightitalic.otf",
+"ten": "iCielPanton-LightItalic",
+"nhom": "tieu_de"
+},
+{
+"tep": "icielparisserif-bold.otf",
+"ten": "iCielParisSerif-Bold",
+"nhom": "co_chan"
+},
+{
+"tep": "icielparisserif-bold.ttf",
+"ten": "iCielParisSerif-Bold",
+"nhom": "co_chan"
+},
+{
+"tep": "icielpequena-english.otf",
+"ten": "iCielPequena-English",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-france.otf",
+"ten": "iCielPequena-France",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-german.otf",
+"ten": "iCielPequena-German",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-italian.otf",
+"ten": "iCielPequena-Italian",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-ornament.otf",
+"ten": "iCielPequena-Ornament",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-portugues.otf",
+"ten": "iCielPequena-Portugues",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-russian.otf",
+"ten": "iCielPequena-Russian",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-spain.otf",
+"ten": "iCielPequena-Spain",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena-swash.otf",
+"ten": "iCielPequena-Swash",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielpequena.otf",
+"ten": "iCielPequena",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielsoupofjustice.otf",
+"ten": "iCielSoupofJustice",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielsoupofjustice.ttf",
+"ten": "iCielSoupofJustice",
+"nhom": "khong_chan"
+},
+{
+"tep": "icielstringfellows-news.otf",
+"ten": "iCielStringfellows-News",
+"nhom": "khong_chan"
+},
+{
+"tep": "iciel-cadena.ttf",
+"ten": "iciel Cadena",
+"nhom": "khong_chan"
+},
+{
+"tep": "port-regular.otf",
+"ten": "port_regular",
+"nhom": "khong_chan"
+},
+{
+"tep": "zitronefy.otf",
+"ten": "zitroneFY",
+"nhom": "khong_chan"
+}
+]

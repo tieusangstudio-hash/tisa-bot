@@ -1,0 +1,42 @@
+[
+  {
+    "file": "public/sfx/whoosh-soft.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "e032b9c8990736c12bce622ba74b542aa8226f38d3f2730afe80f0818e88ce00"
+  },
+  {
+    "file": "public/sfx/whoosh-low.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "f591b4213aa608c0c19f149a0dad6b94f1196b33d7ed49de1d6afccdbeb86d1d"
+  },
+  {
+    "file": "public/sfx/chapter-hit.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "37fb8faa6f6150629276f46500baea23a86d2107f9265e1aeb13e26de68f9fed"
+  },
+  {
+    "file": "public/sfx/wire-riser.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "e6773df7d7fba26a3ab7619796d203f39a7621e2a41e99a18fed82843144ef34"
+  },
+  {
+    "file": "public/sfx/shimmer.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "0ed949afb3dca5f8691673925462e5f3b092f2cdcaf2e190dfe97531004415c7"
+  },
+  {
+    "file": "public/sfx/counter-tick.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "b51e9930fa0f036869c89b4bdfc16c3deef099d9237752a5f46347b621cd1e09"
+  },
+  {
+    "file": "public/sfx/agent-pulse.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "281076e33600784852b52a63d23871110b058788d439770d190a32e898434c3c"
+  },
+  {
+    "file": "public/sfx/reverse-sweep.wav",
+    "origin": "Original procedural sound; no sampled recordings",
+    "sha256": "d14d020f250278536acec45843f5f59ac690498bb7492c682d1ff7adef58cddb"
+  }
+]

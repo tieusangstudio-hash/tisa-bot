@@ -1,0 +1,31 @@
+{
+ "ten": "Chữ Vàng Phát Sáng",
+ "mo_ta": "Người nói trước ống kính, chữ khóa 2 tầng vàng/trắng phát sáng ngang ngực, thẻ BƯỚC viền vàng, ảnh chụp màn hình nằm sau người, nhạc rất nhỏ, ting thưa",
+ "nguon_mau": "video-mau.mp4 (người dùng gửi)",
+ "mau_sac": {"mau_chinh": "#F2C14E", "mau_phu": "#FFFFFF", "mau_toi": "#141414", "mau_sang": "#FFFFFF", "mau_chu_toi": "#141414", "mau_xam": "#A5A5A5", "mau_tot": "#16A34A"},
+ "font_dam": "Montserrat-Black.ttf",
+ "font_vua": "Montserrat-ExtraBold.ttf",
+ "font_thuong": "Montserrat-Bold.ttf",
+ "font_nhe": "Montserrat-SemiBold.ttf",
+ "thu_muc_font": [],
+ "phu_de": {"bat": false, "kieu": "mau", "tu_toi_da": 4, "co": 70},
+ "nhip": {"canh_tb_giay": 6.5, "su_kien_moi_giay": 3, "zoom": {"muc": 1.06, "tan_suat": "đổi ý lớn"}, "chuyen_canh": ["nhòe nhẹ", "cắt thẳng"]},
+ "bo_cuc_uu_tien": ["thuong", "nen-thay (ảnh chụp màn hình sau người)"],
+ "mau_do_hoa_uu_tien": ["chu-sau-nguoi", "buoc", "tu-khoa", "mui-ten", "the-anh"],
+ "nen_full": [],
+ "nhac": {"nhom": "kien-thuc", "muc": -24},
+ "sfx": {"mo_ta": "thưa, chủ yếu ting lấp lánh khi chữ hiện", "uu_tien": ["ting-lap-lanh", "ting"]},
+ "bia": {"mau": "so-lon"},
+ "quy_tac": [
+  "Chữ khóa 2 tầng: dòng nhỏ trắng ở trên ('Bước đầu tiên'), dòng lớn vàng ở dưới ('XÂY DỰNG KÊNH'), đặt ngang ngực, không che mặt.",
+  "Đổi chữ khóa theo ý mới, giữ mỗi cụm 3–6 giây; không chạy phụ đề từng chữ.",
+  "Liệt kê bước: thẻ 'BƯỚC n' vàng + dòng mô tả trong khung viền vàng.",
+  "Ảnh chụp màn hình/ minh họa đặt phía trên, thẻ bo góc, có khoanh đỏ chỗ cần nhìn.",
+  "Mũi tên vẽ tay trắng chỉ xuống chữ khi nói 'bước đầu tiên'.",
+  "Nhạc rất nhỏ (thấp hơn giọng ~24 dB); hiệu ứng âm thanh thưa, chỉ 'ting' khi chữ khóa hiện."
+ ],
+ "khac_biet": [
+  "Lõi dựng chưa có hiệu ứng phát sáng (glow) quanh chữ: dùng chữ vàng viền tối thay thế.",
+  "Mũi tên vẽ tay được thay bằng mẫu 'mui-ten'."
+ ]
+}

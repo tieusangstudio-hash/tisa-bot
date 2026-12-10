@@ -1,0 +1,55 @@
+{
+ "ten": "Cam Kem Ấm Áp",
+ "ten_goi": "tisa-edit-11-cam-kem-am-ap",
+ "nguon": "TISA BOT phong cách warm-flow",
+ "mo_ta": "Phong cách ấm cam–kem–đen với headline Barlow Condensed đậm nghiêng, sơ đồ node–dây phát sáng và panel giao diện 2,5D. Hợp Reel danh sách công cụ/giải thích có người nói, B-roll, thẻ số và infographic luồng công việc.",
+ "mau_chinh": "#ED8B26",
+ "mau_phu": "#FFC974",
+ "mau_toi": "#14151D",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#14151D",
+ "quy_tac": [
+  "Mặc định 9:16 1080×1920, 30fps, phụ đề tiếng Việt, tông cam–kem; độ dài cảnh theo nghĩa câu (nhịp lớn 1,3–6s), không ép đều 3 giây.",
+  "Chọn layout theo nghĩa: người nói cho nhận xét, thẻ số cho tên mục, B-roll cho tình huống, infographic cho luồng, panel cho đầu ra, CTA cho hành động; luân phiên talking/split/broll/graphic.",
+  "Cam–kem–đen–trắng là nền tảng; đỏ chỉ cho tương phản/cảnh báo, xanh chỉ cho trạng thái hoàn tất.",
+  "Headline đậm nghiêng và phụ đề nhỏ là hai cấp thông tin, không để hai câu tranh cùng vị trí; chữ quan trọng trong vùng x=100–930, y=190–1560.",
+  "Sơ đồ reveal theo thứ tự đường → node → kết quả, các node cách nhau vài frame, kết quả được giữ đủ lâu để đọc.",
+  "Phụ đề chỉ chứa lời nói thật, tối đa 2 dòng ≤48 ký tự/dòng; không thu nhỏ chữ quá mức, không thêm câu tự viết."
+ ],
+ "font_dam": "BarlowCondensed-BlackItalic.ttf",
+ "font_vua": "BarlowCondensed-Black.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "chuyen-mau",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "vlog",
+ "chuyen_dong": {
+  "vao": [
+   "bat",
+   "nhay-3d",
+   "roi",
+   "bung-3d",
+   "ban-le-tren",
+   "lat"
+  ],
+  "ra": [
+   "thu",
+   "roi-xuong"
+  ],
+  "chuyen_canh": [
+   "lo-sang",
+   "whip-phai"
+  ],
+  "tho": true,
+  "nhip": 1.0,
+  "am": "am",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "mau_nen": "#FFF4E4",
+ "kieu_the": "sang",
+ "goi_goc": "11-warm-flow"
+}

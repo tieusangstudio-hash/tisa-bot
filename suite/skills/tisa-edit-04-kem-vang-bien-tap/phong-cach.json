@@ -1,0 +1,55 @@
+{
+ "ten": "Kem Vàng Biên Tập",
+ "ten_goi": "tisa-edit-04-kem-vang-bien-tap",
+ "nguon": "TISA BOT phong cách editorial-gold",
+ "mo_ta": "Phong cách biên tập sang trọng kem–đen–vàng: chữ Be Vietnam Pro đậm trắng/đen phối Lora nghiêng vàng, thẻ ảnh bo góc nghiêng nhẹ, bóng mềm, chuyển động trượt–mờ êm. Dùng cho video dọc người nói chia sẻ kiến thức, hướng dẫn, thương hiệu cá nhân cần cảm giác cao",
+ "mau_chinh": "#D6B63E",
+ "mau_phu": "#F2DC7A",
+ "mau_toi": "#171711",
+ "mau_sang": "#FFFFFF",
+ "mau_chu_toi": "#171711",
+ "quy_tac": [
+  "Mặc định dọc 1080×1920, 30 fps; chữ trắng Be Vietnam Pro phối Lora nghiêng vàng, nền kem/đen/vàng, thẻ ảnh bo góc nghiêng nhẹ, bóng mềm.",
+  "Một ý quan trọng dùng một graphic có chức năng rõ; không ép dùng cả 20 mẫu.",
+  "Phụ đề theo cụm ý, mỗi cụm chỉ một phần nhấn vàng, các dòng trắng làm câu nền; không karaoke từng từ, không đổi lời khi nhấn.",
+  "Graphic vào khoảng 0.25–0.45 giây, phần tử con vào theo lượt rồi đứng đọc 2.5–6 giây tùy lượng chữ; tránh xoay quá mạnh.",
+  "Thẻ lớn đã thay nhiệm vụ phụ đề thì ẩn phụ đề; không chồng hai khối chữ cạnh tranh; giữ mặt và tay quan trọng thoáng.",
+  "SFX có chủ ý (ưu tiên whoosh-soft, paper, tick, Kenney click/select), gain thấp 0.08–0.16, không thêm tiếng cho mọi từ."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "cham",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "vlog",
+ "chuyen_dong": {
+  "vao": [
+   "mo-man",
+   "lat-3d",
+   "ban-le-tren",
+   "phong-mo",
+   "day-sau",
+   "fade"
+  ],
+  "ra": [
+   "dong-man",
+   "mo"
+  ],
+  "chuyen_canh": [
+   "lo-sang",
+   "zoom-blur"
+  ],
+  "tho": true,
+  "nhip": 1.2,
+  "am": "dien-anh",
+  "quet_sang": true,
+  "do_quet": 0.6,
+  "bong": true
+ },
+ "mau_nen": "#F8F5EC",
+ "kieu_the": "sang",
+ "goi_goc": "04-editorial-gold"
+}

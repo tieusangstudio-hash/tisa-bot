@@ -1,0 +1,54 @@
+{
+ "ten": "Đen Cam Ra Lệnh",
+ "ten_goi": "tisa-edit-06-den-cam-ra-lenh",
+ "nguon": "TISA BOT phong cách command-motion",
+ "mo_ta": "Bộ 10 motion graphic toàn màn hình nền xanh đen có lưới 90 px, chữ trắng–vàng cam, card viền vàng, phụ đề word-highlight chữ hoa và SFX Mixkit. Dùng cho video talking-head dọc kiểu hướng dẫn/công cụ AI, chèn graphic break toàn màn hình xen giữa footage trong k",
+ "mau_chinh": "#FFB000",
+ "mau_phu": "#FF4D36",
+ "mau_toi": "#0E141B",
+ "mau_sang": "#F5F5F2",
+ "mau_chu_toi": "#0E141B",
+ "quy_tac": [
+  "Graphic chính là graphic break toàn màn hình xen giữa footage, lời nói vẫn chạy; không dán card nhỏ lên trán người nói.",
+  "Giữ đúng bảng màu: nền #0E141B, vàng #FFB000, cam đỏ #FF4D36, chữ #F5F5F2; không thay bằng theme của skill khác, không glassmorphism sáng hay gradient nhiều màu.",
+  "Mỗi video chọn 6–10 graphic theo đúng ngữ nghĩa, không cần đủ 10 mẫu; các graphic không được chồng nhau.",
+  "Thời lượng graphic thường 42–72 frame (1,4–2,4 s) ở 30 fps; CTA cuối có thể dài hơn.",
+  "Không bịa số liệu: chỉ dùng hero-number/stat-counter khi lời nói có con số.",
+  "Chữ chính dưới 32 ký tự, mỗi bước dưới 14 ký tự; không ép transcript dài vào graphic."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BeVietnamPro-ExtraBold.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "luoi",
+ "phu_de": {
+  "kieu": "hop"
+ },
+ "nhac": "san-pham",
+ "chuyen_dong": {
+  "vao": [
+   "glitch",
+   "bung-3d",
+   "mo-giua",
+   "ban-le-trai",
+   "truot-trai",
+   "nghieng-3d"
+  ],
+  "ra": [
+   "glitch-ra",
+   "truot-ra-trai"
+  ],
+  "chuyen_canh": [
+   "glitch",
+   "whip-doc",
+   "zoom-xuyen"
+  ],
+  "tho": true,
+  "nhip": 0.9,
+  "am": "cong-nghe",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "06-command-motion"
+}

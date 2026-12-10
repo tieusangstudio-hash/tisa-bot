@@ -1,0 +1,226 @@
+[
+  {
+    "id": "EG01",
+    "name": "Tiêu đề phân lớp",
+    "category": "hook",
+    "reference": "00:02–00:04.5",
+    "durationSec": 4,
+    "props": {
+      "title": "VIDEO",
+      "keyword": "edit theo phong cách riêng"
+    }
+  },
+  {
+    "id": "EG02",
+    "name": "Phụ đề trắng–vàng",
+    "category": "caption",
+    "reference": "00:07–00:10",
+    "durationSec": 4,
+    "props": {
+      "title": "Chỉ với",
+      "keyword": "một cách làm mới",
+      "subtitle": "từ chính nội dung của bạn"
+    }
+  },
+  {
+    "id": "EG03",
+    "name": "Hướng dẫn có video nhỏ",
+    "category": "instruction",
+    "reference": "00:18.6–00:20.7",
+    "durationSec": 4,
+    "props": {
+      "title": "Bắt đầu từ video nguồn",
+      "keyword": "Chuẩn bị nội dung",
+      "number": "01"
+    }
+  },
+  {
+    "id": "EG04",
+    "name": "Thẻ lợi ích nền kem",
+    "category": "metric",
+    "reference": "00:49.6–00:52.7",
+    "durationSec": 4,
+    "props": {
+      "title": "Trình bày lợi ích",
+      "keyword": "Rõ ràng, dễ nhớ",
+      "number": "01"
+    }
+  },
+  {
+    "id": "EG05",
+    "name": "Thẻ lợi ích nền đen",
+    "category": "metric",
+    "reference": "00:56.4–00:59",
+    "durationSec": 4,
+    "props": {
+      "title": "Thông điệp trọng tâm",
+      "keyword": "Một ý mỗi màn",
+      "number": "02"
+    }
+  },
+  {
+    "id": "EG06",
+    "name": "Ba câu hỏi nền vàng",
+    "category": "questions",
+    "reference": "01:12–01:17.7",
+    "durationSec": 4,
+    "props": {
+      "title": "Hiểu phong cách của bạn"
+    }
+  },
+  {
+    "id": "EG07",
+    "name": "Lưới bốn thẻ xuất hiện lần lượt",
+    "category": "grid",
+    "reference": "01:17.7–01:26.7",
+    "durationSec": 4,
+    "props": {
+      "title": "Xây dựng bộ dựng",
+      "keyword": "theo cách của bạn"
+    }
+  },
+  {
+    "id": "EG08",
+    "name": "Cộng đồng + người nói",
+    "category": "community",
+    "reference": "01:34–01:38.4",
+    "durationSec": 4,
+    "props": {
+      "title": "cùng học · cùng làm",
+      "keyword": "cộng đồng"
+    }
+  },
+  {
+    "id": "EG09",
+    "name": "Tư liệu + cửa sổ người nói",
+    "category": "assets",
+    "reference": "02:16.2–02:22",
+    "durationSec": 4,
+    "props": {
+      "title": "cảnh minh họa bằng",
+      "keyword": "tư liệu của bạn"
+    }
+  },
+  {
+    "id": "EG10",
+    "name": "Bộ ba ảnh chồng lớp",
+    "category": "photos",
+    "reference": "02:45–02:53.8",
+    "durationSec": 4,
+    "props": {
+      "title": "ảnh cho thương hiệu",
+      "keyword": "cá nhân"
+    }
+  },
+  {
+    "id": "EG11",
+    "name": "Lịch tuần nền vàng",
+    "category": "week",
+    "reference": "03:09.4–03:13",
+    "durationSec": 4,
+    "props": {
+      "title": "Kế hoạch",
+      "keyword": "một tuần nội dung"
+    }
+  },
+  {
+    "id": "EG12",
+    "name": "CTA chữ nghiêng vàng",
+    "category": "cta",
+    "reference": "03:33–03:37",
+    "durationSec": 4,
+    "props": {
+      "title": "Bình luận",
+      "keyword": "quan tâm",
+      "subtitle": "khi đây là CTA bạn đã chọn"
+    }
+  },
+  {
+    "id": "EG13",
+    "name": "Trích dẫn có khoảng trắng",
+    "category": "quote",
+    "reference": "extension",
+    "durationSec": 4,
+    "props": {
+      "title": "Giữ một ý rõ trong mỗi nhịp hình",
+      "subtitle": "Một nguyên tắc biên tập"
+    }
+  },
+  {
+    "id": "EG14",
+    "name": "So sánh trước và sau",
+    "category": "compare",
+    "reference": "extension",
+    "durationSec": 4,
+    "props": {
+      "title": "Hai cách trình bày"
+    }
+  },
+  {
+    "id": "EG15",
+    "name": "Mở chương nền đen",
+    "category": "chapter",
+    "reference": "extension",
+    "durationSec": 4,
+    "props": {
+      "title": "Dấu ấn cá nhân",
+      "subtitle": "Chủ đề tiếp theo",
+      "number": "03"
+    }
+  },
+  {
+    "id": "EG16",
+    "name": "Quy trình theo trục dọc",
+    "category": "timeline",
+    "reference": "extension",
+    "durationSec": 4,
+    "props": {
+      "title": "Ba bước thực hiện"
+    }
+  },
+  {
+    "id": "EG17",
+    "name": "Màn hình + video nhỏ",
+    "category": "screen",
+    "reference": "extension based on screen footage",
+    "durationSec": 4,
+    "props": {
+      "title": "Theo dõi thao tác",
+      "keyword": "Từng bước rõ ràng"
+    }
+  },
+  {
+    "id": "EG18",
+    "name": "Danh sách lợi ích",
+    "category": "list",
+    "reference": "extension",
+    "durationSec": 4,
+    "props": {
+      "title": "Điều người xem nhận được"
+    }
+  },
+  {
+    "id": "EG19",
+    "name": "Con số tăng dần",
+    "category": "counter",
+    "reference": "extension",
+    "durationSec": 4,
+    "props": {
+      "title": "Ví dụ chuyển động số",
+      "value": 100,
+      "unit": "đơn vị minh họa",
+      "subtitle": "Không dùng số demo làm tuyên bố thật"
+    }
+  },
+  {
+    "id": "EG20",
+    "name": "Tên và vai trò",
+    "category": "lowerthird",
+    "reference": "extension",
+    "durationSec": 4,
+    "props": {
+      "name": "Tên của bạn",
+      "role": "Lĩnh vực · vai trò chuyên môn"
+    }
+  }
+]

@@ -1,0 +1,54 @@
+{
+ "ten": "Hồng Tím Giảng Giải",
+ "ten_goi": "tisa-edit-14-hong-tim-giang-giai",
+ "nguon": "TISA BOT phong cách magenta",
+ "mo_ta": "Phong cách giải thích hồng–tím–đen: nền đen tím có quầng hồng, thẻ kính đỏ tím, chữ đinh Barlow Condensed, nhiều cảnh tài liệu/trang sách/UI. Hợp video giảng giải, giới thiệu ebook, khóa học, bộ tài liệu; gốc 16:9 nhưng có bố cục 9:16 (sân khấu 1000×1550 phóng",
+ "mau_chinh": "#EC258B",
+ "mau_phu": "#F4BF34",
+ "mau_toi": "#100810",
+ "mau_sang": "#F5F1F4",
+ "mau_chu_toi": "#100810",
+ "quy_tac": [
+  "Mỗi cảnh giải thích một ý: người nói → từ khóa → tài liệu/UI minh họa → nhấn dòng → quay lại người nói; chọn mẫu theo ý nghĩa, không rải đủ 20 mẫu.",
+  "Chữ đinh ngắn 3–8 từ, bẻ dòng có chủ ý; không dùng cả đoạn thoại làm tiêu đề.",
+  "Một graphic mặc định 4–6.5 giây; thời điểm item (atMs) khớp từ khóa trong lời nói, mặc định cách nhau 0.75s.",
+  "Phụ đề chép đúng lời, sửa lỗi ASR tiếng Việt/tên riêng/số; tối đa 2 dòng, nhấn một cụm bằng nền hồng, giữ dưới mặt và tránh nút giao diện nền tảng.",
+  "Không đặt cùng lúc caption dài và graphic dày chữ.",
+  "Chữ sau người chỉ khi có foreground alpha thật đã rà; 9:16 thì graphic xếp dọc, split graphic trên/người dưới, không kéo giãn nguồn."
+ ],
+ "font_dam": "BeVietnamPro-Black.ttf",
+ "font_vua": "BarlowCondensed-Black.ttf",
+ "font_thuong": "BeVietnamPro-Bold.ttf",
+ "font_nhe": "BeVietnamPro-SemiBold.ttf",
+ "nen": "chuyen-mau",
+ "phu_de": {
+  "kieu": "chu"
+ },
+ "nhac": "kien-thuc",
+ "chuyen_dong": {
+  "vao": [
+   "lat-3d",
+   "bat",
+   "dong-xu",
+   "nghieng-3d",
+   "roi",
+   "nhay-3d"
+  ],
+  "ra": [
+   "lat-3d-ra",
+   "thu"
+  ],
+  "chuyen_canh": [
+   "nhuom",
+   "lia-3d",
+   "whip-phai"
+  ],
+  "tho": true,
+  "nhip": 1.0,
+  "am": "am",
+  "quet_sang": true,
+  "do_quet": 0.45,
+  "bong": true
+ },
+ "goi_goc": "14-magenta"
+}

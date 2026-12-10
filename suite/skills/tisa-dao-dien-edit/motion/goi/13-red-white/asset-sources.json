@@ -1,0 +1,2045 @@
+[
+  {
+    "file": "assets/fonts/BeVietnamPro-Regular.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Regular.ttf",
+    "license": "OFL-1.1",
+    "sha256": "cd1ef6e9d7db28ad5cdb88a65ccbe693870e60d340b791f349d248342b4fe4c3"
+  },
+  {
+    "file": "assets/fonts/BeVietnamPro-Bold.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Bold.ttf",
+    "license": "OFL-1.1",
+    "sha256": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847"
+  },
+  {
+    "file": "assets/fonts/BeVietnamPro-ExtraBold.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-ExtraBold.ttf",
+    "license": "OFL-1.1",
+    "sha256": "44dbfa01553d227bec76ba6446c5618870a76a4a3297f41630dde859d0650d02"
+  },
+  {
+    "file": "assets/fonts/BeVietnamPro-Black.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Black.ttf",
+    "license": "OFL-1.1",
+    "sha256": "dd0ec461782da7f4a58698b431a67c455ced7c09deb9c40d7b47e61975d3ffdb"
+  },
+  {
+    "file": "assets/fonts/BeVietnamPro-Italic.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Italic.ttf",
+    "license": "OFL-1.1",
+    "sha256": "a33ebb3f68e0e260a7d3874d64259ad309971a2daf969e7ce5f444d70bce535f"
+  },
+  {
+    "file": "licenses/bevietnampro-OFL.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85"
+  },
+  {
+    "file": "licenses/lora-OFL.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716"
+  },
+  {
+    "file": "assets/fonts/Lora-Italic.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora-Italic%5Bwght%5D.ttf",
+    "license": "OFL-1.1",
+    "sha256": "22d8d8854b53807aa664ca34f2031a9ed57a1d0dea296b8b96cdd3aad937a2b3"
+  },
+  {
+    "file": "licenses/kenney-interface-License.txt",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "License.txt",
+    "license": "CC0-1.0",
+    "sha256": "f7966c773bbed0eca6a9c75081c44a178b38eae112724dbb5fdfbd4192d118a9"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/back_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/back_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "07db973f79f6ae0f2edc34561e7592e24d0577455919fb602cb8ecc0da991dcf"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/back_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/back_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "61581c58194e3f19f531072edabbc344204c7e0a2887b8ededce4357bcf09195"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/back_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/back_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ff5e87de1230b1a5f1fa83e5a4ba9d7eb1c07154267ac34b510a17d4caa03cef"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/back_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/back_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c22e3c49f42c2a5ba6748e91283efe124f32822469c1258c3e5d7b3d7ab9361c"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/bong_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/bong_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/click_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/click_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/click_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/click_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/click_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/click_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/click_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/click_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "09e2c1b643b71b9aff9932b4e02d78db116446b9a14b00a5b2a9b28d2668fd8e"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/click_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/click_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "a3ee7ebb036bc3cdc218ae52bb27548c4f49bcf07505274f8b61b1af8236acc2"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/close_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/close_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "44af8249b933e0fd35ec957a638bb1a0b01f85b53fbe9674bf77bd3ca3168ef4"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/close_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/close_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "bc4279d2bb2bf86592473eab6a8eab55e51b54a8619315000dbd780a83b102d8"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/close_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/close_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "39a1a7f3bc001766c1881841e9903c6b16f5a10b5666e0791d7f6444677d8b05"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/close_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/close_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "41b41e01ac75f4bc5a9c8dc3b0de744fa7f877757463692783c12a8ae4bfae6b"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/confirmation_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/confirmation_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/confirmation_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/confirmation_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/confirmation_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/confirmation_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "3091bf0be0497f825769ee0733ca7bdc3bcd59bd6c6e8f2ba8f93d580ff38022"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/confirmation_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/confirmation_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "568967a3d9f8a8f6af54ea01729c4882284308f2a27d78c07ffd7ee0d6951661"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/drop_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/drop_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/drop_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/drop_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/drop_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/drop_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "43d086d50f90493a98cd2e09aa6dbf150d164f1578e1ec768d21cb185571ad87"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/drop_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/drop_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "10738707f9300f9b963ceba46d5da2ed4a221faf7d39484a643c2d3bc151c5f2"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "76810ec365f41078fd0507101da5bb7b8730fe011dde43908329fdabd8575e79"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "885b28175c7b511118bcffab95675b48bbac9005cf6514656ebdad979276b3ab"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0b574cea597d96507e782ae9764f88482ce49f46e931e57054bf7150047f2d69"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "3f75b11df5b06d68d2c25fbf0e9c9d9e7dd9250562a4007ee34856b8a309a2ae"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_006.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_006.ogg",
+    "license": "CC0-1.0",
+    "sha256": "a97513d7fd2b12b1210c423be943b4c1ab0e899b11db95855e9b74836e646ae0"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_007.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_007.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f1ee4c1ac8bfe1a82eacb54b26f49e8974bab93bcf10c01800bc10dbf730f559"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/error_008.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/error_008.ogg",
+    "license": "CC0-1.0",
+    "sha256": "eba17ecb2a426bfd4a8a6acff5f8a86202b6424a77af0fd842e37809a1ab6d81"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glass_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glass_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "183eebee20eb0a532b0b85104d139cbf2673eb66d95c3cc733ac9ea98362e7e8"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glass_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glass_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "08e972c73e53c91d6d310e107e80db60edce78ae47225889a028e628a6f3da49"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glass_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glass_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9a6f16e3c2eff6fe5d017a4755a28306b14555728831cd00d70308e8f9689566"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glass_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glass_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2379b58f953e3d86982aa8cddcae763022c6258e9820171bf905ce58b4e97766"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glass_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glass_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "1f6c88008d0d9fe449197512811785e1d4638daf408a96a4a02756530e019172"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glass_006.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glass_006.ogg",
+    "license": "CC0-1.0",
+    "sha256": "840500be48078f1210f1fd7a9ac4e5665ed9b6f4a2b8dce91a237152a65e94cc"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glitch_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glitch_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "da78c642bbd95da2c364ed0e991ebbfc5a4c0d281165d932b5819e0dd31a39d2"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glitch_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glitch_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "1da06a2e63ce131f5e0316ca27c75fc0d672db7a8f9b986c70693f2bd992eabc"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glitch_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glitch_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d55e0c64aee9f1ab2ba9523d0e256ca76639c3ec2f230405e2ff25aff36020b3"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/glitch_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/glitch_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d0f4db4d12f88592bc328bd621d356d099eaa2dda37bab37a6cf17891c5026d1"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "fd3e75e1de2f2fda90aceeacaeb0427ac8bddd3b07a6ce2a8f9ba923df3771f9"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "cc51162cb4506158b953b121bf479aad070056533ade5c5cd2f980183127ceb4"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "df16f25d45189f5d44d6a482ab20d5067350ca8525a9affa1f8ce599e31a20a5"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "59c7a24b204be24d2a44a86d1e4d18c2cf51fa0446967a14b2590e8fb3afaf34"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0ee06fc3ee494723fc95b2224f9dc0af857f2903e7f94d5d33d8e67f454b3cf7"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_006.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_006.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f050b3bb77cb0b901bc8df43d2cc1872c353aebae10b4030cf8ae681726ad343"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_007.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_007.ogg",
+    "license": "CC0-1.0",
+    "sha256": "3400931f3f3a1e9cf253efef9069bcdf053edd2234e4ee9bf88977c389943484"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_008.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_008.ogg",
+    "license": "CC0-1.0",
+    "sha256": "57c074e600e193a303ce781c04c0ccc191c6030f9f106594fd94a65e55435c17"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/maximize_009.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/maximize_009.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b4d56386258b3cc1c8f6e5a22465f8cd65de3d4309e022664050f43151e466cd"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8481912bc7fa5828924a00ef15b6cd613b994956e0817bd3122065c9b2896d2d"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "670e47846dc003fe29d39c8dfebb8635bfcacae3c0916392c0e8bff659493ad6"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "400e1041499de85ec8b5529a35ff36787288175c4696cf2018ecff24a3a3fd29"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "fcfe6fbb03a728e90b907f34d2ec7bf3ea1857397c3e47ee01990c1be059e4f6"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4e6792a98c75d3ff187c0c55561c38c569e02c64757ebebb98831cfe84e3e172"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_006.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_006.ogg",
+    "license": "CC0-1.0",
+    "sha256": "39d7c47855b9642f43548b7b132c20e20a1490c7eb13d10008c32fcb24da19f8"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_007.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_007.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e951505044de0d5d87b72ce7f312ac3fbbdde025ec8c10db70f9d2651a2c8947"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_008.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_008.ogg",
+    "license": "CC0-1.0",
+    "sha256": "bc14c17875436dcaaf809c25db5e61454dbc35612880f329ff37a95ef9b6a865"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/minimize_009.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/minimize_009.ogg",
+    "license": "CC0-1.0",
+    "sha256": "885c20fc8b5b52226288794842a403821cd16e9800ec1d76be7a2f1655542eb8"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/open_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/open_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/open_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/open_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "24ff224fe2c09c6aed1b41249825382dc74cf324b887ff279d8494912ce2beee"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/open_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/open_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "bcdca6b5c9c33aa15ca3fb18a1fa8d98a01b528b85be08c5a610e57c75fc022d"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/open_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/open_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4e02b8287bc4d9e7bf7a889cb9e48613c8eb22a310dfb0bf29c2bfd0a1e4bea5"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/pluck_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/pluck_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/pluck_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/pluck_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c977fe249ff42d1c93a552b33abc13a8399df3879fa510475426e5c4bbac1da9"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/question_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/question_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "abb8f9e4eb2071491b0b15f84ee302386b1847609310c1b000ae174639a6cc5a"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/question_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/question_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "46056f10c70dda860e93bd27b66f4d33c0b7154eff28def06471b50028efa5b3"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/question_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/question_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "00bafc564e29c12e99da584864a750260e7110378251d63d3aa5b3d727836efe"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/question_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/question_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "585ecb58b529dc49b5c5ce5ba93427bf73b7052bae55e49c43ba8f169c93ac99"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scratch_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scratch_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "5c294d2e1a6b6d07ee2d75b17105a55ad3527e5482dd60652dc49c2ea4c70096"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scratch_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scratch_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2b07edafc1f3f49c4813f2b0ae9481c566c1f9962a22d5f5b79da7111e058e56"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scratch_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scratch_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2d80371b55ebe2e8b916b84093a8ae7717d09a80c6b617079ade5bd0dacba7b7"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scratch_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scratch_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "26009c67ef90ee7a5a2bc458ef9e7f5a9da83da9397a830cff9e4a1813914687"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scratch_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scratch_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "65742c15dca9853611e1c9e83bd04ac0d693f79896715cafa90bad39745d7a62"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scroll_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scroll_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "320c6aafb2c7a503eae508dc443b72d7f7c0a317bfd16813157ed400cd04cf16"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scroll_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scroll_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "6fbcda22bc45349c66f1ba4b56d6c211b12264e83667de4b9af1e4ffcef74be5"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scroll_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scroll_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c2fecaa6e37c73d7141d0bd303d1c2231428d97c19ce83d50236a56804818643"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scroll_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scroll_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "431398a3c12ba3aa30ead97f3e2f9b05eb00978facf04b31bda138ab77a2f54c"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/scroll_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/scroll_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e39d059462225efa31f758fb2e01871cc96781972b5062873a24a55c88174e02"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4cc6ac5341b9b2c86fef80c347de028e9ab9f2e037586ac7d9fa59a403a1c012"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9a612fd2f513d52a296906b41071c990f75defe56be3bee60d2d4e2423b51b8b"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "eb6cb435f3f2ab14f85f46a2bdd9073ec511d0f1f8d8c890c6636045703a5fd4"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ad09146e4ea33b931b2f5dfb4051a4f1fe4a36f1a48c42c5e9269c292ae21214"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_006.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_006.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b44550fa8d3276c072ce7c3c1315d949f7a28a95bc22b3618ad4eea62eac8abe"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_007.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_007.ogg",
+    "license": "CC0-1.0",
+    "sha256": "cd4390dd2b24f09016a5fa1be63334fa0f1859811f4cf29c02e8e2750f6a2cd0"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/select_008.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/select_008.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f703b6b1c62dae1c246a46d5c2442802588f68be2df4d17e0d65cf7e0dbfc826"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/switch_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/switch_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "3b74efad87f1e69dbd1d05c5ad952ab90859b5a3d11da6ec5bd79b4f03b42afa"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/switch_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/switch_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "6fc395be2ad1f99ce318a5d28f98fb76dbeb676d83a0b28239d8c1fb90736180"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/switch_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/switch_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ca12dd32103f401481d5aff56d5e9831174e99bb577139c09b07d046eb8b837e"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/switch_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/switch_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "541c19cc1ab712a9efc5765df602e7d0da09d9cafdd297ce1e19b092289fd62f"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/switch_005.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/switch_005.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e94dfab6fd6558068ab3ea97e22e4b4f16b83ee440e6abf33ec4c4e9fbe8a70e"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/switch_006.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/switch_006.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2676ddc4e341ee557b4d1dc8767ef8655540d66fb3ded6a1614080dbc4dc6f18"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/switch_007.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/switch_007.ogg",
+    "license": "CC0-1.0",
+    "sha256": "eeaf60c2abc7e1b715e2b032401bcbf6b3753b77f96b238f861a034a75515967"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/tick_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/tick_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9d057b918024c787bbe6c00beed13a7ef72a3fa0c259add3cef36582792f4230"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/tick_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/tick_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "869442f54214be902ec7437f79e400dc91c1bfd90d18a6dd2d5b7e41ffbf457b"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/tick_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/tick_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0253d5f7d8d2afbbc370eac2a4539bb844239f0c98343e516d376b137c06d27c"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/toggle_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/toggle_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ca1d2dde5f0b286abac4f070e23edab8f30927c8a533665cdf2ac6492a415e49"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/toggle_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/toggle_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "1f564f5520cfa0764028ce245ad97599d3ece8f0ab504554c403af92ac72b900"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/toggle_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/toggle_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7e69aba356d590826cce291bbd9dc6a85d7c53858b0e3712fcad30e1ad080b23"
+  },
+  {
+    "file": "assets/sfx/kenney-interface/toggle_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "original_member": "Audio/toggle_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d7bf2236fc95a0fe1e3b278259392bcb062644e2d4ec5f9c96f7c09a9928262f"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_carpet_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_carpet_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b9524658b52a99a20590f8feefc103088637fd13ea8ec35811aee785e1f2f330"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_carpet_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_carpet_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9af3c3f76705107339e72036e4053bdca3eaa50ad31c8c929f42ce8d40e5d781"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_carpet_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_carpet_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9af3c3f76705107339e72036e4053bdca3eaa50ad31c8c929f42ce8d40e5d781"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_carpet_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_carpet_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4ae7454338d57c7d102145919ae653c7d010eb542797c4f25a1c7470be3a7e4c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_carpet_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_carpet_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4ae7454338d57c7d102145919ae653c7d010eb542797c4f25a1c7470be3a7e4c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_concrete_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_concrete_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_concrete_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_concrete_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_concrete_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_concrete_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_concrete_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_concrete_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8b513c2f0316324060b9174b8f28df6c2147418c506e6a53b77f18e149a5547b"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_concrete_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_concrete_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "24dd8db2413e5b81ad181e1205c12a1c7801da5f85715d471b92a4b2f632e45e"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_grass_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_grass_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9d49497777405d78d7cf7f2888e28277f3a23192300cfd1d79d54876b20f479f"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_grass_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_grass_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "fb28781bd22b2eefdc14077f1adf5c94d7fe9c3a130194633b55f3e0d39d9f04"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_grass_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_grass_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "73a520139f5be716a403bfe9c80e0e94d1e61d8e9de04a354b336392164b53dc"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_grass_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_grass_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0546e1d8ab2def714425701a18bd34c5ee2794b12e858e5b595aabcf38a34137"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_grass_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_grass_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "086fd4ab3546a507ea5f5c759a9a10e535c95ade13705c238bc0eeffd7d4e8ba"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_snow_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_snow_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c05fa4a9dc9a7aabc04996466fb589537e49af76de9998d8f9e6270ec92dcef7"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_snow_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_snow_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "980fb9a1c9227aed7995067b0357f373053337f2416316db8ea0438418542fb4"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_snow_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_snow_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "db52bafdc66304f3b999f2c29227826c65993916e630ac2ffbca17d07b263178"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_snow_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_snow_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "68272e3f1cabcabd02d328fd344454d7c04cb58b5a86972fcdd858f845e3d007"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_snow_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_snow_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7fe9ce5f5732aaa0a50ef02bb1ac162c27f6bd85214e86aaea6e13e7a41dbc00"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_wood_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_wood_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_wood_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_wood_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e4f68e1c9fd55b4dc8ca89ed2bbab6f200171bc54bdc18aa96b80d8e7336f462"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_wood_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_wood_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9ff095b05cee5eec40b081defe3f0eef7232bb16d4865ce03b9f6dbab875cfdd"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_wood_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_wood_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2a68a083daa9eda08fed0ea5da5280dfbe0de226196c576be02f95259dd139d9"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/footstep_wood_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/footstep_wood_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b33e0854e2b3f6b6492e25c25ef8f90447a332f7c6bb25dd02edced9581d3441"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactBell_heavy_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactBell_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactBell_heavy_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactBell_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9df61e3ae9a83dc65e5a1fd3ed19d480876f3b22b963a1b9ef6fa293592dcec4"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactBell_heavy_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactBell_heavy_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactBell_heavy_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactBell_heavy_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactBell_heavy_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactBell_heavy_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "49fe4fafa2001bd0d312976796824571ca8429851f285997e1327d17bb34fd00"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGeneric_light_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGeneric_light_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGeneric_light_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGeneric_light_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGeneric_light_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGeneric_light_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d0bf60905b59ff630ffe01eb0edeeacd2504eaa8fb6523aeef7d2458b78264d3"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGeneric_light_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGeneric_light_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0e8896706130f6bc88cdf1f0157aaacdbe88dce86cf0330f9136e44eb1209e81"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGeneric_light_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGeneric_light_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f906fa3a37acc4372787b496efcedefa2856045d5ec9456a3bd6c303c0eabb41"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_heavy_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b44b39a940e8948e74b9bd3776bff980df43cf220abdaf0d467dc4c43c0244a5"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_heavy_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "58686e0e562612cc566791844a10e269f8d1921f4766c14ba43976fd0a429f4e"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_heavy_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_heavy_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4978654ac840ad519692d5d5ba48a8101cabce13b9a577be73ad589185e5e9ed"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_heavy_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_heavy_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "aed07b154f24410c17e5262bbef832842fb275d41fe297f721af7501d0e9c23a"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_heavy_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_heavy_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c7742b0e33c1733ddaf902aa68464a4f5364e4d4cb6ff11b76a7aa4151a138dd"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_light_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_light_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_light_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_light_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_light_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_light_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_light_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_light_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "765290ce32fa108c939a0dbd6fbacbcd05abde622b57b708eb8a64058ef4225a"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_light_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_light_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f535b7cb7835400d8d28bcf9e1cf047ce3c0eb7a6456bdb1a4a27acbec1ed2cb"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9252d50bfb85edb17d6073c4a7806e10cdb9de56d3dbfc93a4b9727146d2df6d"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d3d806cb3012c9ddd87010b30295ccb74d6d8b690077d19e67afd09a9d8feb03"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "48616f22c95589ed9fe55babf0fd012721d7b2ef1b9e85c2ad6408a2cd7c164f"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "dccea1ecc3d942ee5fd217c684632638f6c039c97cd3ae59c75ab15d0c3f0b59"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactGlass_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactGlass_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "853fe77ad46bd0cf106e40e741b039e15b90f73edecd92cde524fbad9e3ebe00"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_heavy_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e07045693e4a2b3d165c424e3dab4c781d9ff8880a386880ac89a51315d7f831"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_heavy_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_heavy_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_heavy_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b914c8f1eb7c0f34bb165d7c77f4be0351f6be0660c13c53e65424e262e2c093"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_heavy_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_heavy_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b0f2ba4dabde9a87eb9c188a19d31e0c2300fd321adeba08d3b9b8aa011d7037"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_heavy_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_heavy_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "6d65b463c0555dd5be16b8db6d2cbe23a94e07a4637779b8ad17d0db3e500a87"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_light_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_light_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "33b5e6e37c6e9d54e07bf5a89b12c76e879f40c1ea83cdd82714df1d6f9fec6d"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_light_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_light_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "fba69c467ddd85da7b1d82e259f936b876d9ba6a3d6f1b24bdd10468e46bfe08"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_light_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_light_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "25a96f90a9a1f88a531e824e126f0519504625e5635e65a72e4f31611428db29"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_light_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_light_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "92d5db6bfc672d9dc1b4f390b2900504f013187fa36335472554fafefa9050b1"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_light_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_light_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9b1c35820fba507081261f19ab5f461f69a5e2627a7d91acdb73ca3cfc997979"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "a96f879fec0864a8938e0c745b6996a6c5679c16a234ce31a01cc995e8401003"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e8a9eaba7c4d27422e4eeb3e6c7100d5d7dc0f83e005efc98c960adcc5265337"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7e89ce2ca0dbda95ea2b78d4b50791cab35c10d20e9f5ccd45dd0b00e99ff548"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2a185e2e57211d02c1bdd33b872d6b6a2fe83e6c14f4e56f426a95e717acf08e"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMetal_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMetal_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "03e10f800199c7166208e41c11cf4acfac6cc265467f02357da71972bc967295"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMining_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMining_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "36b4ea107222d073c67ca64dde26944975609202d5090b2f2021213c1a7e35cd"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMining_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMining_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "61235a18de3f3d92118235398222dbf51d448f1be70b1c8bc962b10b86f2d9c6"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMining_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMining_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "059558ec751115ca6b1441e00f0adc837c1a3eeb0a066b109e0fd879fc5d0b0c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMining_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMining_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4237fa2cd80364ad81cd0af44f67d7497f1c5edcc7bdb02cd22be2ba4580c83d"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactMining_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactMining_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8ca3a99d85d845751ad8ce7b40509da58263a62e48cde70e5a30b5ccef4c9a3b"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlank_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlank_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8403cd7a043f0391574c88c55dd205743725b5363d2407f6de145f201690b68f"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlank_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlank_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d7c304319f8beac616231b62041fa8da74045b62d7155965516efb9b19303df4"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlank_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlank_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f6a14da45994229676b4f29e6a35f504b5c2ec2b8166fb1a3b1aa004bc6911ef"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlank_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlank_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0602a7b3eab5f53484f10fe775ee4204e7a2ba9703c886b302e012f7f6fab8de"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlank_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlank_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "6a51318c1c63821ea757622b57fafbf44c16c28129f6d39406a784260d87c447"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_heavy_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "112d4f93ddcc370b410630f971c0f5d991856102da9c76bc5c5540d388e75aaa"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_heavy_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "142fd6c77f13d25f318265901163f70f8dfe12f87829169a570025be43de7011"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_heavy_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_heavy_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b0cab75d1befa32b4cf215d8ee7e1c400a39182e8b105963b8e310f825b198a1"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_heavy_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_heavy_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "59775f8979a396c8a793b0a1db206d5bdc651eae808d858e9acaee8ebda5bc6d"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_heavy_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_heavy_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e31bfec90630155bcc6af541d1d14ae8202c435c52b42e6b6183fdb6ffb248b0"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_light_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_light_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "6e797cf8a5bfc52d7ed5eb47c227974c1cf2a674954fec5b539cea7d62c7282c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_light_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_light_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "947915c2eb6ac57ee08fd3a48b297fd108d69abc72076e79882c21cad0eef56e"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_light_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_light_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8ac5869ea434cf0d364872774efe70b2d666a4f02ba35ddfc1e051d336721be8"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_light_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_light_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "dbfb7c1d002576696df3e9a43d6639ee3f342068398b5e7b55bc2389d20508a9"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_light_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_light_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9cb33b0c0cce948313f078b60769d2f8e4075472494fc8f8129aa4a23c951897"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b670d30452983369771081319c268475edaaafe782bf4e8d70bd7eef09d8823c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "68ba7701b71ef620f498f3038e832157d71ac8db7ad59424545890b250ceb24e"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "68762e1ed49bb59ae6602fad6ce2ebac61958478ddb2668de9106f010cd4b6b0"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "964c5fcfb91e7710e2af25c2243c8b7160756b223b0984bacc9eb25bfeea057b"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPlate_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPlate_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f0e8164081190839caff6c2958361b22780ffba5617f77f2d4ee3a4275b318bf"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_heavy_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_heavy_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_heavy_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_heavy_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7993dd4c156b9979ad69f17be5ebe31850b16039a3857f8477141be54dfee1b3"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_heavy_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_heavy_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4ab53b26f4ea575120dcc1348526c9e0db2afc6af7a442aa0489bdead2ca80b6"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_heavy_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_heavy_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f4c0c3eb8ab6517583b8218ed03f28923d1b687379aab4c1d5a6d4c10cf8e500"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "486988aa2d6440ffc4c62a0e8ccf3c23673ba84424bd4723378d451b7255eb5c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e71d23abcc3f10d9d6bc9615b2a431fff70b12333a5fcdd9964457564ace4349"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "6492f9ccbc8d24dcef607bb1b48790b7870961474561f7fe5601e1c73a3018ef"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2d7c719c05999e0532f4384e1018e04cd916db715140bf16dee2dff3f820e908"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactPunch_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactPunch_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4a256878a3afb994ec9a4399336687748e68c7c136872c08c9c797d8c4e2464a"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_heavy_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "49e7ca88743fca974bb8676ea138b751cfd8f9033b5e7af8736c2a215d6edbc1"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_heavy_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4d0096364ba9e46119d2ff6df493fdc101bd2e1efae061da5e5f77a53b3fdcb6"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_heavy_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_heavy_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d130ae541951243d3f6ed963d0057450a445ffe117fbf9a084d34eb1635cb563"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_heavy_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_heavy_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d00286a2dc62ee5cb4d42bf56120e7050a855f69e655fc1294410aadd337eba3"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_heavy_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_heavy_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e008f0b6b14f62339c8fe9f9b45cbd6317ba4f66604c4899053b8017020a36f0"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "5c4a1f35fde7e14046931da7bc3d1b23736541b7190ba107e08a379c4ca43cd6"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactSoft_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactSoft_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b0a4dea90eed47accf50b768beff1166f2f1486fb139e4d025b2427637624bca"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactTin_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactTin_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f4bbee66ca191ec744b84fc07ac9ed2a6fda955d51cfed8360f12b62815d3cbd"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactTin_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactTin_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "84253095543c094d83cd749f42ecfbc96e356b60385f18a192c18eafb25b3cc6"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactTin_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactTin_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c1d2c4f9910d4529581ae56a9a9a01454c4619fbb7d6da7616221d8ec58cc0c4"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactTin_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactTin_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0d18737d93ba7aa0669f751094cbc1671bbebac4fe207783922938ce75e24334"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactTin_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactTin_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "fd53e24efec3d5c1cee5a46fee70f97efd4bd01e53ac5d9b5f3b6719dfe9f5aa"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_heavy_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "15ff82332f342c30e469215539e1cc57e11b221aa2cf7e11e811d313a9927f3d"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_heavy_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "f1b07a53ac10c615fff9ba470511fdeb722b5902e1a8520759fc20ad6f546015"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_heavy_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_heavy_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ce1e06f2a05f2634c645cb72f6a1623e64bc2d92be34917430a61031fb6597d4"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_heavy_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_heavy_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "af07511902b309b3f6d8f0e1fafbe93869127fb88099ebdc0aa6a00a98dc3cb0"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_heavy_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_heavy_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2c647ae6bd29c72ae2523f7e16e325d8d331b75cc99ab4f637c48a0e11c34677"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_light_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_light_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_light_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_light_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4b76bf3ccc8e60d19188f3165b778a7817786faa6887c55d9049bcbeef3b425f"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_light_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_light_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_light_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_light_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_light_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_light_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e10009f67ddaeb3a59a3e1129cfc1615d84ba60ab578eae07e7092ac223f099c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_medium_000.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_medium_000.ogg",
+    "license": "CC0-1.0",
+    "sha256": "1723a9fd25103ed41af06054814e84e65f4a772bac86ab2dc927da93d9592ff5"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_medium_001.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_medium_001.ogg",
+    "license": "CC0-1.0",
+    "sha256": "15271dbe8e2872dbb0ff1aeb7b12b2d2b92b7c1951c88532b9ab9158c36dfc73"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_medium_002.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_medium_002.ogg",
+    "license": "CC0-1.0",
+    "sha256": "3f3f1917428b828f733a963167833c707bf88296ff158e1559c57c5cb813d799"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_medium_003.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_medium_003.ogg",
+    "license": "CC0-1.0",
+    "sha256": "635c37cfcd854b187d643d450ff0397798dcc29ae94da32192b814fae6bd854c"
+  },
+  {
+    "file": "assets/sfx/kenney-impact/impactWood_medium_004.ogg",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "Audio/impactWood_medium_004.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7ba48f2f99c91c71be420841a91f1e69c0cbc4fe887fcd7213144d67bb87b13a"
+  },
+  {
+    "file": "licenses/kenney-impact-License.txt",
+    "source": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+    "original_member": "License.txt",
+    "license": "CC0-1.0",
+    "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/Preview.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Preview.ogg",
+    "license": "CC0-1.0",
+    "sha256": "0430586fc3e1045c44c1f9173d288545aa87aca210d497e7626d6187bc0eefe7"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/click1.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/click1.ogg",
+    "license": "CC0-1.0",
+    "sha256": "59175ac17cd49a68dd736285738441287636112a84a6f7ce0d89921bda5a5360"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/click2.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/click2.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c394b46bc6737f7f7edfbfa3031ce621b7a43d498d456d6198364eee9cd3e306"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/click3.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/click3.ogg",
+    "license": "CC0-1.0",
+    "sha256": "e3e7fc7ccd9c5cfdf77bffa05aee10d4973812076c76dc889ba2b16ea434127f"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/click4.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/click4.ogg",
+    "license": "CC0-1.0",
+    "sha256": "9c02bbfc872b50eb8750adf4b7c343120f19f5d2f04ab06a7a8948368a77b872"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/click5.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/click5.ogg",
+    "license": "CC0-1.0",
+    "sha256": "52d41e0bb012731bf2a391d53ffb52265ef21589c7701e66b391d5e36a65b293"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/mouseclick1.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/mouseclick1.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ece1210c62ccae6c9ea4f4c59466d9d453d6b357c7d4b1a6c31196e5e6fea1bf"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/mouserelease1.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/mouserelease1.ogg",
+    "license": "CC0-1.0",
+    "sha256": "23cb78cea76d8f1bb1266af228101a09b5d62063f4ac87ead15b1d395c6181f0"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/rollover1.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/rollover1.ogg",
+    "license": "CC0-1.0",
+    "sha256": "4eb47e2e1540c44847b47a89825e21335c820a4e54cacf8c4c1eb5100e36af42"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/rollover2.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/rollover2.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d0bc0fcba496d73df1da8c145e5330df75f87ab5a4f33a9b71461b006b5c338e"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/rollover3.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/rollover3.ogg",
+    "license": "CC0-1.0",
+    "sha256": "641df2c95468f1f035ff0ae964129da10543b4ea8ff6c13f66bcbd899dcfc113"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/rollover4.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/rollover4.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8b70e47aa1d51d220a3609a02cc50ceed6e05a20f51c6f8daaf5fd83eae42cf3"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/rollover5.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/rollover5.ogg",
+    "license": "CC0-1.0",
+    "sha256": "3e1805b914a66e63695913d19ba98c5ec584cc69d29c7167d83c460ab752a5d3"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/rollover6.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/rollover6.ogg",
+    "license": "CC0-1.0",
+    "sha256": "18f6f69f5fdbf55c175ca4eca8447d4ad5d8a315efd985038424f922dadefad8"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch1.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch1.ogg",
+    "license": "CC0-1.0",
+    "sha256": "efdd1d1e2904fb2d81259cd96bb80101caceae94be02baa4b5310714a6708b19"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch10.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch10.ogg",
+    "license": "CC0-1.0",
+    "sha256": "bf61b3f3af39b2c680e70ee2f791786edd2bca2016ea683947059f079849bbf3"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch11.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch11.ogg",
+    "license": "CC0-1.0",
+    "sha256": "a8d445bd96fe3842ff2dcdd42ae728330baa8928032ca5f3d5cd4b926929550a"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch12.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch12.ogg",
+    "license": "CC0-1.0",
+    "sha256": "dab0c21eacb6536724d139c27c0d60c932c87171752dc8d24d7a826694377f94"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch13.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch13.ogg",
+    "license": "CC0-1.0",
+    "sha256": "54d1e63b907274bb415a8de7f652194756a8eeab4079a7cf769ec153b93a436a"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch14.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch14.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c640b370738c816eda3d1196d8a8dda7130825b4094f3bb3cbba22a9f6f9b7c9"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch15.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch15.ogg",
+    "license": "CC0-1.0",
+    "sha256": "5a20a9d5365dec8fec1311731540f56429cab38822326133c7ce60fbcf9fd275"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch16.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch16.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d2e9dd4fd2918132f8400e270701384e93139f2207ac115705a2c183cf3d2098"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch17.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch17.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d09974d4cf5ccb2d75647e2464cd424e7e3c7a0374e73e8a22577662031a3677"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch18.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch18.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ba759707fc2e55f4e7d1edd1dd78a4110267f4dc564edfb989c00f062ef69d8c"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch19.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch19.ogg",
+    "license": "CC0-1.0",
+    "sha256": "63753f884e4e0d44b0939bee9f048b32e658d996958930363c0579ffa0f810c1"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch2.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch2.ogg",
+    "license": "CC0-1.0",
+    "sha256": "aa8ad6e4745e87c84c24a0335e0e0f8629ccbbc474ccfd544fe07d7f3a1b2280"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch20.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch20.ogg",
+    "license": "CC0-1.0",
+    "sha256": "276b402ee4840f88a8df4eca6ece029b61c5840fa9149b0c5008fe4bda89cc21"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch21.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch21.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8a3fdc5d35c74ae4ce4ec75c1f85c7f5fac1a2a6ac838353b09c48c5d7888fc9"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch22.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch22.ogg",
+    "license": "CC0-1.0",
+    "sha256": "913261ad55fa0692902e4027a7a139844e7589d30c4286ab10e6d637f28b1d9f"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch23.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch23.ogg",
+    "license": "CC0-1.0",
+    "sha256": "148d91722dd819b450d8b50e65686d9b1d39d38ca05b361caa387bcbd2a90d81"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch24.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch24.ogg",
+    "license": "CC0-1.0",
+    "sha256": "aec5e91eef35c4a64d3bec7a25e54a68fa0448f4cf3179455e18c72c3dda60e9"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch25.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch25.ogg",
+    "license": "CC0-1.0",
+    "sha256": "ba31fc9a780a6908809154e0108e8d2728b5b9a6e769c8f56d61d920fba100ae"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch26.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch26.ogg",
+    "license": "CC0-1.0",
+    "sha256": "1a628e2fbede99afdb57533fa367f352fede596df18c91deb841a21f8171654a"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch27.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch27.ogg",
+    "license": "CC0-1.0",
+    "sha256": "a6a3a5fa54037e3b69c0fe7f2d9b50422cb23dd616bb7f72ac0a2a028a810028"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch28.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch28.ogg",
+    "license": "CC0-1.0",
+    "sha256": "2f7b627d85ce1530faef5374d3826bfca1ff2823b1b41d5f908448976061e2d4"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch29.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch29.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b2923ed170e963b5e211bf73e75f8eeb41f6b49a46eb52f3b3fc43234c713a16"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch3.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch3.ogg",
+    "license": "CC0-1.0",
+    "sha256": "75d87dc60b7d29df838530af8c9e28205102234e07b5f1e849aa3d95c3922bd0"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch30.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch30.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d220abb5218fccc6d37649e17e7cce2a4e253f474332d9ea2b0f0518264aff5a"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch31.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch31.ogg",
+    "license": "CC0-1.0",
+    "sha256": "bca5f3047e73d28f6619d49a45dee1984340c165da5fa49b239068c2cb9b4be1"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch32.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch32.ogg",
+    "license": "CC0-1.0",
+    "sha256": "b740f507ad386a1d09bb5ca69a75231656a71375df11348fcd2d5e323b8d6727"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch33.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch33.ogg",
+    "license": "CC0-1.0",
+    "sha256": "977ecead4b27cf9801aed433bfa4bdfcf49444c15990d27d2e472401a1fb2742"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch34.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch34.ogg",
+    "license": "CC0-1.0",
+    "sha256": "6e7943ed133c1b559d009da5028da0a318fee0b1bcfe6e4fa49744ba2cd3975b"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch35.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch35.ogg",
+    "license": "CC0-1.0",
+    "sha256": "1ec7f5a76318f88c499d37567167f565cb564266d52b37112aac6467fe4126cb"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch36.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch36.ogg",
+    "license": "CC0-1.0",
+    "sha256": "1dd3cf29291219ab2eed0292d5c3b06b1e102ea70821099e741fc127734ffa04"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch37.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch37.ogg",
+    "license": "CC0-1.0",
+    "sha256": "25faa57a3e819a3e3a2191934226e540467fcd11680131a7a77b47271048327e"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch38.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch38.ogg",
+    "license": "CC0-1.0",
+    "sha256": "d5c164ba622e3c7904eb0f442a81cff9985bebbd8951202348d2a7c8a449309b"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch4.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch4.ogg",
+    "license": "CC0-1.0",
+    "sha256": "687a42c24e5d25be1a256f35a439fe858548fe76d43ccfb17db546618b0d36db"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch5.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch5.ogg",
+    "license": "CC0-1.0",
+    "sha256": "8a5c85c0009cfd985634e8fdb4e0350690be5d85fd49f43a90b35c7de0bef7c0"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch6.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch6.ogg",
+    "license": "CC0-1.0",
+    "sha256": "34d37cbfe6785cab2f3217b613fc976ba05b869c0ce61381eafa67ee257ecc9d"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch7.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch7.ogg",
+    "license": "CC0-1.0",
+    "sha256": "7a3032d1dae63d1096cf2f1e59cb43e598d5229dcb9617e9d3fb13e96c78d5f2"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch8.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch8.ogg",
+    "license": "CC0-1.0",
+    "sha256": "c7bf07f8d58ac62faac2427868619631b1a89b0ab08e87c7c01621a086fa1873"
+  },
+  {
+    "file": "assets/sfx/kenney-ui/switch9.ogg",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "Audio/switch9.ogg",
+    "license": "CC0-1.0",
+    "sha256": "069861740681c528866483e3d528d79034f24d744c4fc79f7045b7d9ed999e26"
+  },
+  {
+    "file": "licenses/kenney-ui-License.txt",
+    "source": "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip",
+    "original_member": "License.txt",
+    "license": "CC0-1.0",
+    "sha256": "4f88ab3c885c87874834441a0d009cea8942f57461d7b870be65cf4e31362073"
+  }
+]

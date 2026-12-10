@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chọn mẫu edit video · Học Viện TISA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--nen:#0d0f14;--the:#161a22;--chu:#f2f4f8;--mo:#9aa3b2;--vien:#262c38}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--nen);color:var(--chu);font-family:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+header{padding:28px 18px 12px;max-width:1280px;margin:0 auto}
+h1{font-size:clamp(22px,4.6vw,34px);font-weight:800;letter-spacing:-.01em}
+h1 b{color:#ffb000}
+.dan{color:var(--mo);margin-top:8px;font-size:15px;max-width:760px}
+.buoc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.buoc span{background:#1d2230;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;font-size:13px}
+.buoc span b{color:#ffb000;margin-right:4px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:10px 18px 40px;max-width:1280px;margin:0 auto}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.dau{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.so{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900}
+.ten{font-size:17px;font-weight:800;line-height:1.2}
+.ma{font-size:12px;opacity:.75;margin-top:2px}
+.khung{position:relative;background:#000}
+.khung video{display:block;width:100%;height:auto;max-height:70vh;background:#000;object-fit:contain}
+.chua{display:grid;place-items:center;color:var(--mo);font-size:14px;background:#0a0c10;text-align:center;padding:12px}
+.than{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.mau{display:flex;gap:6px;align-items:center}
+.mau i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.18)}
+.mau small{color:var(--mo);font-size:12px;margin-left:6px}
+.hop{font-size:14px}
+.hop b{color:var(--mo);font-weight:600}
+.nut{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.nut button,.nut a{flex:1 1 120px;border:0;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+.nut .phu{background:#232938;color:var(--chu)}
+.nut .phu[disabled]{opacity:.4;cursor:default}
+#phong{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:14px;z-index:9;flex-direction:column;gap:10px}
+#phong.mo{display:flex}
+#phong img{max-width:100%;max-height:86vh;border-radius:10px}
+#phong p{color:#ddd;font-size:14px}
+#bao{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#ffb000;color:#111;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#bao.hien{opacity:1}
+footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
+@media (max-width:420px){main{grid-template-columns:1fr;padding:8px 10px 30px}header{padding:20px 12px 8px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Chọn <b>mẫu edit</b> cho video của bạn</h1>
+ <p class="dan">Bấm ▶ để xem video 30 giây của từng mẫu. Bấm "Xem graphic" để xem các khung chữ, hình của mẫu. Ưng mẫu nào thì <b>gõ số của mẫu đó vào khung chat</b>.</p>
+ <div class="buoc"><span><b>1</b>Xem mẫu</span><span><b>2</b>Gõ số mẫu</span><span><b>3</b>Trả lời vài câu</span><span><b>4</b>Gửi video</span><span><b>5</b>Duyệt đề xuất</span></div>
+</header>
+<main>
+<article class="the" id="mau-1">
+ <div class="dau" style="background:linear-gradient(120deg,#0E0E0E 0%,#590C10 100%);color:#fff">
+  <div class="so" style="background:#E50914;color:#fff">1</div>
+  <div><div class="ten">Đỏ Đen Năng Lượng</div><div class="ma">tisa-edit-01</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-01-do-den-nang-luong/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-01-do-den-nang-luong/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#E50914"></i><i style="background:#FFFFFF"></i><i style="background:#0E0E0E"></i><i style="background:#FFFFFF"></i><small>Âm thanh mạnh</small></div>
+  <p class="hop"><b>Hợp với:</b> video bán hàng, giới thiệu sản phẩm, hook mạnh, khuyến mãi</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-01-do-den-nang-luong/demo/graphic.jpg" data-ten="Mẫu 1 · Đỏ Đen Năng Lượng" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(1)" style="background:#E50914;color:#fff">Chọn mẫu 1</button></div>
+ </div>
+</article>
+<article class="the" id="mau-2">
+ <div class="dau" style="background:linear-gradient(120deg,#090806 0%,#5F4F04 100%);color:#fff">
+  <div class="so" style="background:#FFD400;color:#111">2</div>
+  <div><div class="ten">Đen Vàng Quyền Lực</div><div class="ma">tisa-edit-02</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-02-den-vang-quyen-luc/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-02-den-vang-quyen-luc/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#FFD400"></i><i style="background:#FFAA00"></i><i style="background:#090806"></i><i style="background:#FFF8E8"></i><small>Âm thanh điện ảnh</small></div>
+  <p class="hop"><b>Hợp với:</b> case study, kết quả học viên, số liệu thật, uy tín chuyên gia</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-02-den-vang-quyen-luc/demo/graphic.jpg" data-ten="Mẫu 2 · Đen Vàng Quyền Lực" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(2)" style="background:#FFD400;color:#111">Chọn mẫu 2</button></div>
+ </div>
+</article>
+<article class="the" id="mau-3">
+ <div class="dau" style="background:linear-gradient(120deg,#101216 0%,#605833 100%);color:#fff">
+  <div class="so" style="background:#F4DA68;color:#111">3</div>
+  <div><div class="ten">Vàng Hệ Thống</div><div class="ma">tisa-edit-03</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-03-vang-he-thong/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-03-vang-he-thong/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#F4DA68"></i><i style="background:#FF4238"></i><i style="background:#101216"></i><i style="background:#F7F7F0"></i><small>Âm thanh điện ảnh</small></div>
+  <p class="hop"><b>Hợp với:</b> hệ thống kinh doanh, quy trình, chiến lược, nội dung cao cấp</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-03-vang-he-thong/demo/graphic.jpg" data-ten="Mẫu 3 · Vàng Hệ Thống" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(3)" style="background:#F4DA68;color:#111">Chọn mẫu 3</button></div>
+ </div>
+</article>
+<article class="the" id="mau-4">
+ <div class="dau" style="background:linear-gradient(120deg,#F8F5EC 0%,#ECDFAF 100%);color:#111">
+  <div class="so" style="background:#D6B63E;color:#111">4</div>
+  <div><div class="ten">Kem Vàng Biên Tập</div><div class="ma">tisa-edit-04</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-04-kem-vang-bien-tap/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-04-kem-vang-bien-tap/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#D6B63E"></i><i style="background:#F2DC7A"></i><i style="background:#171711"></i><i style="background:#FFFFFF"></i><small>Âm thanh điện ảnh</small></div>
+  <p class="hop"><b>Hợp với:</b> thương hiệu cá nhân sang trọng, chia sẻ quan điểm, phong cách sống</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-04-kem-vang-bien-tap/demo/graphic.jpg" data-ten="Mẫu 4 · Kem Vàng Biên Tập" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(4)" style="background:#D6B63E;color:#111">Chọn mẫu 4</button></div>
+ </div>
+</article>
+<article class="the" id="mau-5">
+ <div class="dau" style="background:linear-gradient(120deg,#07111F 0%,#5E562B 100%);color:#fff">
+  <div class="so" style="background:#FFD640;color:#111">5</div>
+  <div><div class="ten">Vàng Navy Giải Thích</div><div class="ma">tisa-edit-05</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-05-vang-navy-giai-thich/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-05-vang-navy-giai-thich/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#FFD640"></i><i style="background:#FFAA24"></i><i style="background:#07111F"></i><i style="background:#FFFFFF"></i><small>Âm thanh ấm</small></div>
+  <p class="hop"><b>Hợp với:</b> giải thích kiến thức, sơ đồ, so sánh, giáo dục</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-05-vang-navy-giai-thich/demo/graphic.jpg" data-ten="Mẫu 5 · Vàng Navy Giải Thích" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(5)" style="background:#FFD640;color:#111">Chọn mẫu 5</button></div>
+ </div>
+</article>
+<article class="the" id="mau-6">
+ <div class="dau" style="background:linear-gradient(120deg,#0E141B 0%,#624B12 100%);color:#fff">
+  <div class="so" style="background:#FFB000;color:#111">6</div>
+  <div><div class="ten">Đen Cam Ra Lệnh</div><div class="ma">tisa-edit-06</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-06-den-cam-ra-lenh/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-06-den-cam-ra-lenh/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#FFB000"></i><i style="background:#FF4D36"></i><i style="background:#0E141B"></i><i style="background:#F5F5F2"></i><small>Âm thanh công nghệ</small></div>
+  <p class="hop"><b>Hợp với:</b> hướng dẫn công cụ AI, thao tác phần mềm, câu lệnh</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-06-den-cam-ra-lenh/demo/graphic.jpg" data-ten="Mẫu 6 · Đen Cam Ra Lệnh" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(6)" style="background:#FFB000;color:#111">Chọn mẫu 6</button></div>
+ </div>
+</article>
+<article class="the" id="mau-7">
+ <div class="dau" style="background:linear-gradient(120deg,#071018 0%,#135065 100%);color:#fff">
+  <div class="so" style="background:#28C7F4;color:#111">7</div>
+  <div><div class="ten">Xanh Cam Hiện Đại</div><div class="ma">tisa-edit-07</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-07-xanh-cam-hien-dai/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-07-xanh-cam-hien-dai/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#28C7F4"></i><i style="background:#FF7047"></i><i style="background:#071018"></i><i style="background:#F6FAFC"></i><small>Âm thanh công nghệ</small></div>
+  <p class="hop"><b>Hợp với:</b> công nghệ, AI, chia sẻ kinh nghiệm hiện đại</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-07-xanh-cam-hien-dai/demo/graphic.jpg" data-ten="Mẫu 7 · Xanh Cam Hiện Đại" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(7)" style="background:#28C7F4;color:#111">Chọn mẫu 7</button></div>
+ </div>
+</article>
+<article class="the" id="mau-8">
+ <div class="dau" style="background:linear-gradient(120deg,#06162F 0%,#285F62 100%);color:#fff">
+  <div class="so" style="background:#67E6C2;color:#111">8</div>
+  <div><div class="ten">Navy Công Nghệ</div><div class="ma">tisa-edit-08</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-08-navy-cong-nghe/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-08-navy-cong-nghe/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#67E6C2"></i><i style="background:#F0D46B"></i><i style="background:#06162F"></i><i style="background:#F5F5F1"></i><small>Âm thanh công nghệ</small></div>
+  <p class="hop"><b>Hợp với:</b> hướng dẫn kỹ thuật, phần mềm, quy trình số</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-08-navy-cong-nghe/demo/graphic.jpg" data-ten="Mẫu 8 · Navy Công Nghệ" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(8)" style="background:#67E6C2;color:#111">Chọn mẫu 8</button></div>
+ </div>
+</article>
+<article class="the" id="mau-9">
+ <div class="dau" style="background:linear-gradient(120deg,#0D1321 0%,#5E3622 100%);color:#fff">
+  <div class="so" style="background:#F47725;color:#fff">9</div>
+  <div><div class="ten">Cam Minh Chứng</div><div class="ma">tisa-edit-09</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-09-cam-minh-chung/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-09-cam-minh-chung/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#F47725"></i><i style="background:#FFDD36"></i><i style="background:#0D1321"></i><i style="background:#FFFFFF"></i><small>Âm thanh mạnh</small></div>
+  <p class="hop"><b>Hợp với:</b> minh chứng, review, kết quả, social proof</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-09-cam-minh-chung/demo/graphic.jpg" data-ten="Mẫu 9 · Cam Minh Chứng" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(9)" style="background:#F47725;color:#fff">Chọn mẫu 9</button></div>
+ </div>
+</article>
+<article class="the" id="mau-10">
+ <div class="dau" style="background:linear-gradient(120deg,#101114 0%,#604519 100%);color:#fff">
+  <div class="so" style="background:#F5A623;color:#111">10</div>
+  <div><div class="ten">Cam Tổng Kết</div><div class="ma">tisa-edit-10</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-10-cam-tong-ket/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-10-cam-tong-ket/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#F5A623"></i><i style="background:#183448"></i><i style="background:#101114"></i><i style="background:#fffaf3"></i><small>Âm thanh mạnh</small></div>
+  <p class="hop"><b>Hợp với:</b> recap sự kiện, tổng kết khóa học, highlight</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-10-cam-tong-ket/demo/graphic.jpg" data-ten="Mẫu 10 · Cam Tổng Kết" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(10)" style="background:#F5A623;color:#111">Chọn mẫu 10</button></div>
+ </div>
+</article>
+<article class="the" id="mau-11">
+ <div class="dau" style="background:linear-gradient(120deg,#FFF4E4 0%,#F9CFA2 100%);color:#111">
+  <div class="so" style="background:#ED8B26;color:#111">11</div>
+  <div><div class="ten">Cam Kem Ấm Áp</div><div class="ma">tisa-edit-11</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-11-cam-kem-am-ap/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-11-cam-kem-am-ap/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#ED8B26"></i><i style="background:#FFC974"></i><i style="background:#14151D"></i><i style="background:#FFFFFF"></i><small>Âm thanh ấm</small></div>
+  <p class="hop"><b>Hợp với:</b> danh sách công cụ, mẹo đời sống, nội dung ấm áp</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-11-cam-kem-am-ap/demo/graphic.jpg" data-ten="Mẫu 11 · Cam Kem Ấm Áp" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(11)" style="background:#ED8B26;color:#111">Chọn mẫu 11</button></div>
+ </div>
+</article>
+<article class="the" id="mau-12">
+ <div class="dau" style="background:linear-gradient(120deg,#F5EFE2 0%,#ECB8A3 100%);color:#111">
+  <div class="so" style="background:#DB512D;color:#fff">12</div>
+  <div><div class="ten">Kem Cam Tinh Tế</div><div class="ma">tisa-edit-12</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-12-kem-cam-tinh-te/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-12-kem-cam-tinh-te/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#DB512D"></i><i style="background:#E9B862"></i><i style="background:#201B17"></i><i style="background:#FFFFFF"></i><small>Âm thanh ấm</small></div>
+  <p class="hop"><b>Hợp với:</b> dịch vụ, bất động sản, spa, giới thiệu nhẹ nhàng tinh tế</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-12-kem-cam-tinh-te/demo/graphic.jpg" data-ten="Mẫu 12 · Kem Cam Tinh Tế" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(12)" style="background:#DB512D;color:#fff">Chọn mẫu 12</button></div>
+ </div>
+</article>
+<article class="the" id="mau-13">
+ <div class="dau" style="background:linear-gradient(120deg,#F8F5F0 0%,#E7A5A9 100%);color:#111">
+  <div class="so" style="background:#C81024;color:#fff">13</div>
+  <div><div class="ten">Đỏ Trắng Tối Giản</div><div class="ma">tisa-edit-13</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-13-do-trang-toi-gian/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-13-do-trang-toi-gian/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#C81024"></i><i style="background:#FFFFFF"></i><i style="background:#1A2428"></i><i style="background:#FFFFFF"></i><small>Âm thanh mạnh</small></div>
+  <p class="hop"><b>Hợp với:</b> hướng dẫn, quy trình, kêu gọi hành động rõ ràng, tối giản</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-13-do-trang-toi-gian/demo/graphic.jpg" data-ten="Mẫu 13 · Đỏ Trắng Tối Giản" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(13)" style="background:#C81024;color:#fff">Chọn mẫu 13</button></div>
+ </div>
+</article>
+<article class="the" id="mau-14">
+ <div class="dau" style="background:linear-gradient(120deg,#100810 0%,#5D123B 100%);color:#fff">
+  <div class="so" style="background:#EC258B;color:#fff">14</div>
+  <div><div class="ten">Hồng Tím Giảng Giải</div><div class="ma">tisa-edit-14</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-14-hong-tim-giang-giai/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-14-hong-tim-giang-giai/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#EC258B"></i><i style="background:#F4BF34"></i><i style="background:#100810"></i><i style="background:#F5F1F4"></i><small>Âm thanh ấm</small></div>
+  <p class="hop"><b>Hợp với:</b> ebook, khóa học, tài liệu, giảng giải</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-14-hong-tim-giang-giai/demo/graphic.jpg" data-ten="Mẫu 14 · Hồng Tím Giảng Giải" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(14)" style="background:#EC258B;color:#fff">Chọn mẫu 14</button></div>
+ </div>
+</article>
+<article class="the" id="mau-15">
+ <div class="dau" style="background:linear-gradient(120deg,#420C30 0%,#812356 100%);color:#fff">
+  <div class="so" style="background:#F54F9E;color:#fff">15</div>
+  <div><div class="ten">Tím Đỏ Ý Nghĩa</div><div class="ma">tisa-edit-15</div></div>
+ </div>
+ <div class="khung"><video controls playsinline preload="none" poster="../tisa-edit-15-tim-do-y-nghia/demo/anh.jpg" style="aspect-ratio:1280 / 720"><source src="../tisa-edit-15-tim-do-y-nghia/demo/demo.mp4" type="video/mp4">Trình duyệt chưa phát được video này.</video></div>
+ <div class="than">
+  <div class="mau"><i style="background:#F54F9E"></i><i style="background:#FF8739"></i><i style="background:#420C30"></i><i style="background:#FFF8FC"></i><small>Âm thanh công nghệ</small></div>
+  <p class="hop"><b>Hợp với:</b> giải thích khái niệm, ý nghĩa, kiến thức chuyên sâu</p>
+  <div class="nut"><button class="phu" type="button" data-src="../tisa-edit-15-tim-do-y-nghia/demo/graphic.jpg" data-ten="Mẫu 15 · Tím Đỏ Ý Nghĩa" onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button><button type="button" onclick="chon(15)" style="background:#F54F9E;color:#fff">Chọn mẫu 15</button></div>
+ </div>
+</article>
+</main>
+<footer>15 mẫu: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 · Chưa chọn được thì gõ "AI chọn" · Học Viện TISA</footer>
+<div id="phong"><img alt=""><p></p></div>
+<div id="bao"></div>
+<script>
+const vs=[...document.querySelectorAll('video')];
+vs.forEach(v=>v.addEventListener('play',()=>vs.forEach(o=>{if(o!==v)o.pause()})));
+const phong=document.getElementById('phong'),hinh=phong.querySelector('img'),chu=phong.querySelector('p');
+function xem(src,ten){hinh.src=src;chu.textContent=ten+' (bấm ra ngoài để đóng)';phong.classList.add('mo')}
+phong.addEventListener('click',()=>{phong.classList.remove('mo');hinh.removeAttribute('src')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')phong.click()});
+const bao=document.getElementById('bao');
+function chon(so){const t=String(so);const xong=()=>{bao.textContent='Đã chép số '+t+'. Dán vào khung chat rồi gửi.';bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)};
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(xong,()=>{bao.textContent='Gõ số '+t+' vào khung chat';bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)})}
+ else{const o=document.createElement('textarea');o.value=t;document.body.appendChild(o);o.select();try{document.execCommand('copy')}catch(e){}o.remove();xong()}}
+</script>
+</body>
+</html>

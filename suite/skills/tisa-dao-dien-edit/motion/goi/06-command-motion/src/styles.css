@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('../public/fonts/BeVietnamPro-Regular.woff2') format('woff2');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('../public/fonts/BeVietnamPro-ExtraBold.woff2') format('woff2');
+  font-weight: 800 900;
+}
+
+* {
+  box-sizing: border-box;
+}

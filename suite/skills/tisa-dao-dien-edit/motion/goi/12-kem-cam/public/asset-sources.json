@@ -1,0 +1,65 @@
+[
+  {
+    "file": "fonts/lora/Lora[wght].ttf",
+    "source": "https://github.com/google/fonts/tree/main/ofl/lora",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora%5Bwght%5D.ttf",
+    "license": "SIL OFL 1.1",
+    "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7"
+  },
+  {
+    "file": "fonts/lora/Lora-Italic[wght].ttf",
+    "source": "https://github.com/google/fonts/tree/main/ofl/lora",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora-Italic%5Bwght%5D.ttf",
+    "license": "SIL OFL 1.1",
+    "sha256": "22d8d8854b53807aa664ca34f2031a9ed57a1d0dea296b8b96cdd3aad937a2b3"
+  },
+  {
+    "file": "fonts/lora/OFL.txt",
+    "source": "https://github.com/google/fonts/tree/main/ofl/lora",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt",
+    "license": "SIL OFL 1.1",
+    "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716"
+  },
+  {
+    "file": "fonts/lora/FONTLOG.txt",
+    "source": "https://github.com/google/fonts/tree/main/ofl/lora",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/FONTLOG.txt",
+    "license": "SIL OFL 1.1",
+    "sha256": "9e1799f449c237b91601cbb7f6b9666af30a343f45249efb033d70ffa92d0a2d"
+  },
+  {
+    "file": "fonts/bevietnampro/BeVietnamPro-Regular.ttf",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Regular.ttf",
+    "license": "SIL OFL 1.1",
+    "sha256": "cd1ef6e9d7db28ad5cdb88a65ccbe693870e60d340b791f349d248342b4fe4c3"
+  },
+  {
+    "file": "fonts/bevietnampro/BeVietnamPro-Bold.ttf",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Bold.ttf",
+    "license": "SIL OFL 1.1",
+    "sha256": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847"
+  },
+  {
+    "file": "fonts/bevietnampro/BeVietnamPro-ExtraBold.ttf",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-ExtraBold.ttf",
+    "license": "SIL OFL 1.1",
+    "sha256": "44dbfa01553d227bec76ba6446c5618870a76a4a3297f41630dde859d0650d02"
+  },
+  {
+    "file": "fonts/bevietnampro/OFL.txt",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/OFL.txt",
+    "license": "SIL OFL 1.1",
+    "sha256": "6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85"
+  },
+  {
+    "file": "sfx/kenney_interface-sounds.zip",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "download_url": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "license": "CC0",
+    "sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232"
+  }
+]
