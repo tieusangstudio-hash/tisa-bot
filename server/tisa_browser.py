@@ -1308,7 +1308,7 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "") -> dict:
         os.chmod(pf, 0o700)
     except OSError:
         pass
-    args = [exe, "--remote-debugging-port=%d" % _cong(hoso), "--remote-debugging-address=127.0.0.1", "--user-data-dir=%s" % pf, "--profile-directory=Default", "--no-first-run", "--restore-last-session",
+    args = [exe, "--remote-debugging-port=%d" % _cong(hoso), "--remote-debugging-address=127.0.0.1", "--user-data-dir=%s" % pf, "--profile-directory=Default", "--no-first-run",
             "--no-default-browser-check", "--restore-last-session", "--disable-features=Translate,MediaRouter", "--window-size=1280,880", "--lang=vi"]
     if HEADLESS or x.get("khung"):
         args.append("--headless=new")
@@ -1325,6 +1325,8 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "") -> dict:
         _CONG_DONG.clear()
         if await asyncio.to_thread(_cong_mo):
             _ghi_nk({"op": "mo", "ket_qua": "đã mở", "mo_ta": "Mở %s" % _ten_hs(hoso)})
+            await asyncio.sleep(1.0)
+            await _an_loi(don_tab_trang(hoso))       # (V4.29) mở lại phiên cũ kéo theo các tab trắng còn sót: dọn, giữ một tab
             await len_truoc()
             if not url:
                 await _trang_chu(hoso)
@@ -1617,7 +1619,145 @@ async def _tab_moi_ho_so_chrome(url: str):
     return ""   # đã mở bằng Chrome nhưng chưa thấy tab: KHÔNG được mở tab khác (trước đây sinh 2 tab mỗi lần)
 
 
+_TRANG_CHU_B64 = "PCFkb2N0eXBlIGh0bWw+PG1ldGEgY2hhcnNldD11dGYtOD48dGl0bGU+VElT"     # đầu base64 của trang chủ TISA (_trang_chu) vẽ lên tab trống
+
+
+def _la_tab_trang(t: dict) -> bool:
+    """Tab trống: about:blank, Tab mới của Chrome/Edge, hoặc trang chủ TISA vẽ lên tab trống."""
+    u = str(t.get("url") or "")
+    return (u in ("", "about:blank") or u.startswith(("chrome://newtab", "chrome://new-tab-page", "edge://newtab", "brave://newtab"))
+            or u.startswith("data:text/html;charset=utf-8;base64," + _TRANG_CHU_B64))
+
+
+def _tab_dang_giu() -> set:
+    """Tab không được lấy hay đóng: tab đang làm của ô chat có người xem trong 10 phút, tab đang chiếu trên khung Trình duyệt."""
+    giu = set()
+    with _khoa:
+        for c, v in _tab_chat.items():
+            if v.get("tab") and dang_xem(c, 600):
+                giu.add(v["tab"])
+        if _tt.get("tab"):
+            giu.add(_tt["tab"])
+    K = sys.modules.get("tisa_khung_trinh_duyet")
+    if K is not None:
+        try:
+            giu |= {k for k, v in getattr(K, "_CHU_CO", {}).items() if v is not None}
+            giu |= {v[0] for v in getattr(K, "_VUA_MO", {}).values() if v and v[0]}
+        except Exception:  # noqa: BLE001
+            pass
+    return giu
+
+
+def _tab_trang_ranh(ds: list, c: str) -> list:
+    """(V4.29) Tab trống dùng lại được cho ô chat c, thay vì mở thêm tab trắng mới (lỗi mọc nhiều tab trắng 10/12/2026).
+    Chrome của anh: chỉ dùng lại tab trống DO TISA BOT mở (không đụng tab trống anh tự mở), và đúng hồ sơ Chrome đã chọn."""
+    ngoai = bool(_ngoai())
+    ghim = ""
+    if ngoai:
+        try:
+            import tisa_chong_chen as CC
+            ghim = (CC.doc_da_chon() or {}).get("thu_muc", "")
+        except Exception:  # noqa: BLE001
+            ghim = ""
+    giu = _tab_dang_giu()
+    hien = _lay_tab(c) if c else ""
+    out = []
+    for t in ds:
+        if not _la_tab_trang(t) or not t.get("webSocketDebuggerUrl"):
+            continue
+        chu = chu_cua_tab(t["id"])
+        if ngoai and not chu:
+            continue
+        if ngoai and ghim and (_tt.get("tab_ho_so") or {}).get(t["id"]) != ghim:      # không chắc thuộc hồ sơ đã chọn: dùng lại sẽ vướng SAI_HO_SO
+            continue
+        if t["id"] in giu and t["id"] != hien:
+            continue
+        out.append(t)
+    out.sort(key=lambda t: 0 if chu_cua_tab(t["id"]) == c else 1)       # ưu tiên tab trống của chính ô chat này
+    return out
+
+
+def _nhan_tab(tid: str, c: str) -> None:
+    """Chuyển tab sang ô chat c (bỏ khỏi danh sách tab của ô chat cũ)."""
+    with _khoa:
+        for k, v in _tab_chat.items():
+            if k != c and tid in (v.get("tabs") or []):
+                v["tabs"] = [x for x in v["tabs"] if x != tid]
+                if v.get("tab") == tid:
+                    v["tab"] = ""
+    _dat_tab(tid, c)
+
+
+async def don_tab_trang(hs: str = "", giu_lai: int = 1) -> int:
+    """(V4.29) Đóng tab trống thừa (do TISA BOT mở rồi bỏ đó), chỉ giữ lại `giu_lai` tab trống dự phòng.
+    Chrome của anh: chỉ đóng tab trống TISA BOT mở. Không đóng tab đang làm của ô chat có người xem, không đóng tab duy nhất của cửa sổ."""
+    try:
+        ds = await asyncio.to_thread(_trang_dang_co, hs)
+    except Exception:  # noqa: BLE001
+        return 0
+    ngoai = bool(_ngoai(hs))
+    giu = _tab_dang_giu()
+    trang = [t for t in ds if _la_tab_trang(t) and t["id"] not in giu and (not ngoai or chu_cua_tab(t["id"]))]
+    if len(trang) <= giu_lai:
+        return 0
+    bo = trang[giu_lai:] if len(ds) > len(trang) else trang[max(giu_lai, 1):]
+    if not bo:
+        return 0
+    da = 0
+    try:
+        async with _Phien(await _ws_url_trinh_duyet()) as b:
+            for t in bo:
+                try:
+                    await b.gui("Target.closeTarget", {"targetId": t["id"]}, timeout=6)
+                    da += 1
+                except Exception:  # noqa: BLE001
+                    pass
+    except Exception:  # noqa: BLE001
+        return da
+    if da:
+        dong = {t["id"] for t in bo}
+        with _khoa:
+            for v in _tab_chat.values():
+                if any(x in dong for x in v.get("tabs") or []):
+                    v["tabs"] = [x for x in v["tabs"] if x not in dong]
+                    if v.get("tab") in dong:
+                        v["tab"] = ""
+        _luu_tab_chat()
+        _ghi_nk({"op": "don_tab_trang", "ket_qua": "đã đóng %d" % da, "mo_ta": "Đóng tab trắng thừa"})
+    return da
+
+
+def _don_nen(hs: str = "") -> None:
+    try:
+        asyncio.get_running_loop().create_task(_an_loi(don_tab_trang(hs)))
+    except RuntimeError:
+        pass
+
+
+async def _an_loi(co) -> None:
+    try:
+        await co
+    except Exception:  # noqa: BLE001
+        pass
+
+
 async def _tab_moi(url: str) -> str:
+    c = chat_hien_tai()
+    try:
+        ranh = _tab_trang_ranh(await asyncio.to_thread(_trang_dang_co), c)
+    except Exception:  # noqa: BLE001
+        ranh = []
+    if ranh:
+        t = ranh[0]
+        try:
+            if url and url != "about:blank":
+                async with _Phien(t["webSocketDebuggerUrl"]) as p:
+                    await p.gui("Page.navigate", {"url": url}, timeout=10)
+            _nhan_tab(t["id"], c)
+            _don_nen()
+            return t["id"]
+        except Exception:  # noqa: BLE001
+            pass          # tab trống đó hỏng: mở tab mới như cũ
     ma_ghim = await _tab_moi_ho_so_chrome(url)
     if ma_ghim:
         return ma_ghim
@@ -1627,6 +1767,7 @@ async def _tab_moi(url: str) -> str:
     async with _Phien(await _ws_url_trinh_duyet()) as b:
         r = await b.gui("Target.createTarget", {"url": url, "newWindow": not co_trang, **({"background": True} if co_trang else {})})     # anh đã đóng hết cửa sổ (Chrome vẫn chạy nền): mở lại cửa sổ mới
     _dat_tab(r.get("targetId", ""))
+    _don_nen()
     return r.get("targetId", "")
 
 
@@ -2139,7 +2280,7 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
                 return "LOI: " + r["loi"]
             if r.get("da_mo") or _cong_mo():
                 ds_tab = await asyncio.to_thread(_trang_dang_co) if _trang_dang_co() else []
-                t_san = _tab_khop(tab_cua_chat(ds_tab), url)      # (V3.02) đã có tab đúng trang (đã đăng nhập): dùng lại tab đó thay vì đè lên tab khác
+                t_san = _tab_khop([x for x in tab_cua_chat(ds_tab) if not _tab_sai_ho_so(x["id"])], url)      # (V4.29) bỏ tab không chắc thuộc hồ sơ Chrome đã chọn: dùng nó là vướng SAI_HO_SO rồi dừng      # (V3.02) đã có tab đúng trang (đã đăng nhập): dùng lại tab đó thay vì đè lên tab khác
                 if t_san is not None:
                     await _chuyen_tab(t_san)
                     if str(t_san.get("url") or "").split("#")[0].rstrip("/") != url.split("#")[0].rstrip("/"):

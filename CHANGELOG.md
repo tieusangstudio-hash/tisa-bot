@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.83] - 2026-12-10
+### Sửa lỗi
+- **Bộ TISA V4.34: Không còn mọc nhiều tab Chrome trắng.** Khi cần tab, TISA BOT dùng lại tab trắng có sẵn và tự đóng tab trắng thừa (chỉ giữ một tab). Chrome của anh chị: chỉ đóng tab trắng do TISA BOT mở. Trình duyệt bật lại không kéo theo các tab trắng cũ.
+- **Kết nối tự động bớt dừng giữa chừng.** Không dùng lại tab không chắc thuộc đúng hồ sơ Chrome đã chọn (trước đây gây lỗi SAI_HO_SO rồi dừng).
+### Cải thiện
+- **Hướng dẫn Kết nối Meta theo luật mới của Meta:** đăng ký nhà phát triển lần đầu, chọn đúng trường hợp sử dụng (Messenger + Quản lý Trang), đăng nhập bằng đúng tài khoản tạo app, xử lý "URL bị chặn", không ra Fanpage, "Tính năng không khả dụng", token mất hiệu lực. AI làm mỗi nền tảng một tab, không hỏi lại giữa chừng.
+
 ## [0.631.82] - 2026-12-09
 ### Cải thiện
 - **Bộ TISA V4.31: Tạm gỡ phần nâng cấp của bản 4.30 để hoàn thiện thêm.** TISA BOT chạy như bản 4.29, không mất dữ liệu hay cài đặt nào.
