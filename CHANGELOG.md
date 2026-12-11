@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.91] - 2026-12-11
+### Sửa lỗi
+- **Bộ TISA V4.42: SnapGen, HeyGen, Canva không còn văng khi dùng chế độ Nhiều máy.** Các nhà cung cấp này đổi mã gia hạn đăng nhập sau mỗi lần dùng. Trước đây máy chủ chép đăng nhập của mình sang máy khác, hai máy thay nhau gia hạn cùng một mã nên nhà cung cấp thu hồi và kết nối văng. Giờ mỗi máy giữ đăng nhập riêng cho các kết nối này: máy chủ không gửi chúng đi, máy nhận không bị đè đăng nhập của chính mình (kể cả kết nối chỉ máy đó có). Google, Facebook vẫn đồng bộ như cũ.
+- Gia hạn đăng nhập hỏng giờ ghi rõ lý do vào nhật ký, không im lặng nữa.
+- **Sau khi cập nhật hết các máy:** đăng nhập lại SnapGen (và HeyGen, Canva nếu báo lỗi) một lần trên từng máy.
+
 ## [0.631.90] - 2026-12-11
 ### Sửa lỗi
 - **Bộ TISA V4.41: Kết nối HeyGen MCP (và máy chủ MCP tự thêm) không còn báo "Invalid redirect URI".** HeyGen chỉ nhận địa chỉ quay về dạng `http://127.0.0.1`, nên máy mở TISA BOT bằng `http://localhost:7777` bị từ chối ở trang cấp quyền. Giờ TISA BOT tự chọn địa chỉ quay về đúng cho mọi cách mở:

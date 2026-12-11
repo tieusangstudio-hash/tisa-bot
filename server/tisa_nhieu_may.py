@@ -85,6 +85,30 @@ TEP_CAU_HINH = ("settings.json", "mcp_servers.json", ".oauth_mcp.json", "chatbot
 # Khóa settings thuộc về TỪNG máy: không đẩy lên, không ghi đè khi nhận.
 KHOA_RIENG_MAY = ("remote_tunnel", "schedules_off_here", "backup") + tuple(cm.KENH_NHAN_TIN)
 TIEN_TO_CAU_HINH = "_cau-hinh/"
+# (V4.42, chủ báo 11/12/2026 "SnapGen hay bị văng") Đăng nhập OAuth có refresh token XOAY (SnapGen, HeyGen, Canva đổi token mỗi lần
+# gia hạn, ai dùng lại token cũ thì thu hồi cả kết nối) KHÔNG được dùng chung giữa các máy: máy chủ chép .oauth_mcp.json sang, hai máy
+# cùng gia hạn một chuỗi token và thay nhau làm văng. oauth_mcp đánh dấu "xoay" khi thấy token đổi; máy chủ không gửi các mục đó, máy
+# nhận giữ đăng nhập của chính mình. Mỗi máy đăng nhập riêng các kết nối này. Token không xoay (Google...) vẫn đi chung như cũ.
+TOKEN_XOAY = "xoay"
+
+
+def _oauth_bo_xoay(d: dict) -> dict:
+    """Bản .oauth_mcp.json máy chủ gửi đi: bỏ các đăng nhập token xoay."""
+    return {k: v for k, v in (d or {}).items() if not (isinstance(v, dict) and v.get(TOKEN_XOAY))}
+
+
+def _oauth_gop(cu: dict, moi: dict) -> dict:
+    """Áp .oauth_mcp.json máy chủ gửi về mà không đè đăng nhập của máy này: giữ mục của máy này khi máy chủ không có, khi nó là
+    token xoay, hoặc khi nó còn hạn lâu hơn (mới gia hạn hơn)."""
+    ra = dict(moi or {})
+    for k, v in (cu or {}).items():
+        if not isinstance(v, dict):
+            continue
+        m = ra.get(k)
+        if (not isinstance(m, dict) or v.get(TOKEN_XOAY)
+                or float(v.get("expires_at") or 0) > float(m.get("expires_at") or 0)):
+            ra[k] = v
+    return ra
 _WIN_CAM = re.compile(r'[<>:"|?*\x00-\x1f]')
 
 _khoa = threading.RLock()
@@ -1089,6 +1113,8 @@ def _cau_hinh_cho_gui(ten: str) -> bytes:
         for k in KHOA_RIENG_MAY:
             d.pop(k, None)
         raw = json.dumps(d, ensure_ascii=False, indent=2).encode("utf-8")
+    elif ten == ".oauth_mcp.json":
+        raw = json.dumps(_oauth_bo_xoay(json.loads(raw.decode("utf-8"))), ensure_ascii=False, indent=1).encode("utf-8")
     goc_may = {"goc": str(ROOT), "nha": str(Path.home()), "bo_nao": str(BRAINS_DIR), "trang_thai": str(STATE_DIR), "doi_quan_home": str(cm.DQ_HOME)}
     return json.dumps({"ten": ten, "may": goc_may, "noi_dung": base64.b64encode(raw).decode()}).encode()
 
@@ -1156,6 +1182,8 @@ def _ap_cau_hinh_cho() -> int:
                         moi[k] = cu[k]
                     else:
                         moi.pop(k, None)
+            elif ten == ".oauth_mcp.json":
+                moi = _oauth_gop(_doc(dich, {}) or {}, moi)
             if dich.exists():
                 du_phong = NM / "cau-hinh-truoc" / time.strftime("%Y%m%d-%H%M%S")
                 du_phong.mkdir(parents=True, exist_ok=True)

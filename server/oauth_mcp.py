@@ -865,6 +865,11 @@ async def handle_callback(state, code, error="", error_description=""):
     store = _load()
     ent = store.get(p["conn_id"]) or {}
     first_auth = not ent.get("access_token")   # lần đăng nhập ĐẦU (chưa từng có token) mới tự đặt tên
+    # (V4.42) Nhà cung cấp này đổi refresh token mỗi lần gia hạn (đã thấy ở kết nối này hoặc kết nối khác cùng máy chủ token):
+    # giữ dấu "xoay" để chế độ Nhiều máy không chép đăng nhập này sang máy khác (xem tisa_nhieu_may.TOKEN_XOAY).
+    if ent.get("xoay") or any(isinstance(v, dict) and v.get("xoay") and v.get("token_endpoint") == p["token_endpoint"]
+                              for v in store.values()):
+        ent["xoay"] = True
     # Facebook không cấp refresh_token; long-lived ~60 ngày, gia hạn bằng fb_exchange_token (xem _refresh).
     ent.update(access_token=secrets_store.encrypt(tk["access_token"]),
                refresh_token=secrets_store.encrypt(tk.get("refresh_token", "")),
@@ -916,9 +921,13 @@ async def _refresh(conn_id, ent):
             r = await client.post(ent["token_endpoint"], data=data, headers={"Accept": "application/json"})
         tk = r.json()
         if "access_token" not in tk:
+            # (V4.42) Trước đây im lặng: kết nối văng mà nhật ký không có dòng nào. Chỉ ghi mã lỗi, không ghi token.
+            loi = tk if isinstance(tk, dict) else {}
+            print(f"[oauth refresh] {conn_id}: HTTP {r.status_code} {str(loi.get('error') or '')[:60]} "
+                  f"{str(loi.get('error_description') or '')[:160]}", file=sys.stderr)
             return None
     except Exception as e:
-        print(f"[oauth refresh] {e}", file=sys.stderr)
+        print(f"[oauth refresh] {conn_id}: {type(e).__name__}: {e}", file=sys.stderr)
         return None
     ent.update(access_token=secrets_store.encrypt(tk["access_token"]),
                expires_at=time.time() + float(tk.get("expires_in") or 3600))
@@ -926,6 +935,9 @@ async def _refresh(conn_id, ent):
         ent["scopes"] = str(tk["scope"])
     if tk.get("refresh_token"):
         ent["refresh_token"] = secrets_store.encrypt(tk["refresh_token"])
+        if tk["refresh_token"] != rt:
+            # (V4.42) Token xoay (SnapGen, HeyGen, Canva): token cũ hết dùng được, ai dùng lại thì nhà cung cấp thu hồi cả kết nối.
+            ent["xoay"] = True
     store = _load()
     store[conn_id] = ent
     _save(store)
