@@ -151,6 +151,7 @@ def quet(goc, thu_muc_html, co_bo):
         bo = str(pc.get("goi_goc") or "").strip()
         co = bool(bo) and bo in co_bo
         video = os.path.join(d, "demo", "demo.mp4")
+        bia = os.path.join(d, "demo", "anh.jpg")
         cd = pc.get("chuyen_dong") if isinstance(pc.get("chuyen_dong"), dict) else {}
         ds.append({
             "so": int(m.group(1)), "slug": ten, "ma": "tisa-edit-%02d" % int(m.group(1)),
@@ -164,6 +165,9 @@ def quet(goc, thu_muc_html, co_bo):
             "js": bo if co else "",
             # mẫu nhân bản (16+) chưa có bộ graphic chạy HTML: dùng video demo nếu có
             "video": url_tuong_doi(video, thu_muc_html) if os.path.isfile(video) and not co else "",
+            # video ngang 30 giây có âm thanh (đã dựng sẵn, đi kèm bộ skill): chế độ xem mặc định
+            "ngang": url_tuong_doi(video, thu_muc_html) if os.path.isfile(video) else "",
+            "bia": url_tuong_doi(bia, thu_muc_html) if os.path.isfile(bia) else "",
         })
     ds.sort(key=lambda x: (x["so"], x["slug"]))
     return ds
@@ -241,6 +245,15 @@ h1 b{color:#ffb000}
 .buoc span{background:#1d2230;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;font-size:13px}
 .buoc span b{color:#ffb000;margin-right:4px}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:10px 18px 40px;max-width:1320px;margin:0 auto}
+.che{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.che button{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;border:1px solid var(--vien);background:#1d2230;color:var(--chu);cursor:pointer}
+.che button.on{background:#ffb000;border-color:#ffb000;color:#111}
+.che small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.ngang{position:relative;aspect-ratio:16/9;background:#000 center/cover}
+.ngang video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+body.che-ngang main{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+body.che-ngang .the.co-ngang .san,body.che-ngang .the.co-ngang .chips{display:none}
+body.che-doc .the .ngang{display:none}
 .the{background:var(--the);border:1px solid var(--vien);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .dau{display:flex;align-items:center;gap:12px;padding:12px 14px}
 .so{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;font-weight:900}
@@ -275,6 +288,7 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:
 #bao.hien{opacity:1}
 footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
 @media (max-width:760px){#phong{flex-direction:column;justify-content:flex-start;overflow:auto}#phong .san{height:auto;width:min(92vw,56vh)}#phong .ben{width:100%;max-height:none}}
+@media (max-width:760px){body.che-ngang main{grid-template-columns:1fr}}
 @media (max-width:420px){main{grid-template-columns:1fr 1fr;gap:10px;padding:8px 8px 30px}header{padding:20px 12px 8px}.than{padding:10px}.chips{display:none}.hop{display:none}.ten{font-size:14px}.so{width:36px;height:36px;font-size:17px}.dau{padding:10px}}
 """
 
@@ -339,6 +353,13 @@ function dongLon(){if(!lon)return;lon.P&&lon.P.go();lon=null;phong.classList.rem
 phong.addEventListener('click',e=>{if(e.target===phong)dongLon()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dongLon()});
 function sang(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return(r*299+g*587+b*114)/1000}
+// hai cách xem: video ngang có âm thanh (mặc định) và graphic dọc chạy ngay
+function doiChe(c){document.body.classList.toggle('che-ngang',c==='ngang');document.body.classList.toggle('che-doc',c!=='ngang');
+ document.querySelectorAll('.che button').forEach(b=>b.classList.toggle('on',b.dataset.che===c));
+ if(c!=='ngang')document.querySelectorAll('.ngang video').forEach(v=>v.pause())}
+document.querySelectorAll('.che button').forEach(b=>b.addEventListener('click',()=>doiChe(b.dataset.che)));
+// mỗi lúc chỉ một video ngang phát tiếng
+document.addEventListener('play',e=>{if(e.target.closest&&e.target.closest('.ngang'))document.querySelectorAll('.ngang video').forEach(v=>{if(v!==e.target)v.pause()})},true);
 const bao=document.getElementById('bao');
 function chon(so){const t=String(so);const hien=s=>{bao.textContent=s;bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)};
  const xong=()=>hien('Đã chép số '+t+'. Dán vào khung chat rồi gửi.');
@@ -361,9 +382,13 @@ def the_html(m):
         san = ('<div class="san" style="cursor:default"><video class="demo" controls playsinline preload="none" src="%s"></video></div>' % e(m["video"]))
     else:
         san = '<div class="san" style="cursor:default"><div class="cho">Mẫu này chưa có graphic xem thử</div></div>'
+    if m.get("ngang"):
+        san = ('<div class="ngang"%s><video controls playsinline preload="none"%s src="%s"></video></div>'
+               % ((' style="background-image:url(%s)"' % e(m["bia"])) if m.get("bia") else "",
+                  (' poster="%s"' % e(m["bia"])) if m.get("bia") else "", e(m["ngang"]))) + "\n " + san
     am = ('<small>%s</small>' % e(m["am"])) if m["am"] else ""
     hop = ('<p class="hop"><b>Hợp với:</b> %s</p>' % e(m["hop"])) if m["hop"] else ""
-    return """<article class="the" id="mau-%d">
+    return """<article class="the%s" id="mau-%d">
  <div class="dau" style="background:linear-gradient(120deg,%s 0%%,%s 100%%);color:%s">
   <div class="so" style="background:%s;color:%s">%d</div>
   <div><div class="ten">%s</div><div class="ma">%s</div></div>
@@ -375,7 +400,7 @@ def the_html(m):
   <div class="chips" style="--c:%s;--cc:%s"></div>
   <div class="nut"><button type="button" onclick="chon(%d)" style="background:%s;color:%s">Chọn mẫu %d</button></div>
  </div>
-</article>""" % (m["so"], nen_dau, nen_cuoi, chu_dau, chinh, chu_so, m["so"], e(m["ten"]), e(m["ma"]),
+</article>""" % (" co-ngang" if m.get("ngang") else "", m["so"], nen_dau, nen_cuoi, chu_dau, chinh, chu_so, m["so"], e(m["ten"]), e(m["ma"]),
                   san, chinh, phu, toi, sang, am, hop, chinh, chu_so, m["so"], chinh, chu_so, m["so"])
 
 
@@ -384,7 +409,12 @@ def trang(ds, khoi):
     du = [{k: m[k] for k in ("so", "ten", "bo", "js", "hop", "mau")} for m in ds]
     js = JS.replace("__NHAN__", json.dumps(NHAN, ensure_ascii=False)).replace("__DS__", json.dumps(du, ensure_ascii=False))
     js = js.replace("</", "<\\/")
-    return """<!DOCTYPE html>
+    co_ngang = any(m.get("ngang") for m in ds)
+    che = ('<div class="che"><button type="button" data-che="ngang" class="on">🎬 Xem video mẫu (khung ngang, có âm thanh)'
+           '<small>Clip thật 30 giây: graphic, hiệu ứng, âm thanh của mẫu</small></button>'
+           '<button type="button" data-che="doc">⚡ Xem nhanh graphic (khung dọc)<small>26 kiểu graphic của mẫu chạy ngay, không tiếng</small></button></div>'
+           ) if co_ngang else ""
+    trang_ = """<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -392,10 +422,11 @@ def trang(ds, khoi):
 <title>Chọn mẫu edit video · Học Viện TISA</title>
 <style>%s</style>
 </head>
-<body>
+<body class="__LOP__">
 <header>
  <h1>Chọn <b>mẫu edit</b> cho video của bạn</h1>
- <p class="dan">Mỗi mẫu là <b>một bộ graphic riêng</b> (chữ, khung, con số, biểu đồ, hiệu ứng), đang chạy thật ngay trên trang. Bấm tên từng kiểu dưới mẫu để xem kiểu đó, bấm vào khung để <b>xem lớn</b>. Ưng mẫu nào thì <b>gõ số của mẫu đó vào khung chat</b>.</p>
+ <p class="dan">Mỗi mẫu là <b>một bộ graphic riêng</b> (chữ, khung, con số, biểu đồ, hiệu ứng, âm thanh). Bấm ▶ để xem <b>clip mẫu khung ngang có âm thanh</b>, hoặc chuyển sang <b>xem nhanh graphic khung dọc</b>. Ưng mẫu nào thì <b>gõ số của mẫu đó vào khung chat</b>.</p>
+ __CHE__
  <div class="buoc"><span><b>1</b>Xem mẫu</span><span><b>2</b>Gõ số mẫu</span><span><b>3</b>Trả lời vài câu</span><span><b>4</b>Gửi video</span><span><b>5</b>Duyệt đề xuất</span></div>
 </header>
 <main>
@@ -409,6 +440,7 @@ def trang(ds, khoi):
 </body>
 </html>
 """ % (CSS, "\n".join(the_html(m) for m in ds), len(ds), html.escape(so_ds), khoi or "", js)
+    return trang_.replace("__CHE__", che).replace("__LOP__", "che-ngang" if co_ngang else "che-doc")
 
 
 def mo_trinh_duyet(p):

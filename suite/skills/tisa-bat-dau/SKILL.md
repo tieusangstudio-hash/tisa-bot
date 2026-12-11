@@ -12,7 +12,7 @@ Skill này là **cửa vào** của bộ Video Chuyên Gia. Người dùng gõ *
 - **Không dựng, không tạo HeyGen, không tạo B-roll AI** trong skill này. Mọi việc tốn credit đi qua bản đề xuất của lõi và chờ chữ **DUYỆT**.
 
 ## Bước 1 — Chào, gửi trang mẫu, nói cách làm
-Trang mẫu `SKILL/trang-mau.html` đã **làm sẵn**, đi kèm bộ skill: **một tệp HTML chứa sẵn mọi thứ** (graphic thật của 15 bộ, phông, ảnh, video nền), mở là chạy. **Không chạy lệnh gì, không dựng video demo**: gửi link ngay.
+Trang mẫu `SKILL/trang-mau.html` đã **làm sẵn**, đi kèm bộ skill, có 2 cách xem: **clip mẫu khung ngang có âm thanh** (mặc định, video `GOC/tisa-edit-XX-*/demo/demo.mp4` dựng sẵn) và **xem nhanh graphic khung dọc** (graphic thật của 15 bộ nhúng sẵn trong tệp, chạy ngay). **Không chạy lệnh gì, không dựng video demo**: gửi link ngay.
 - **TISA BOT:** gửi đúng link markdown `[Mở trang xem 15 mẫu](/tisa-video/mau-edit/)`, **giữ nguyên dạng bắt đầu bằng `/`, KHÔNG thêm `http://127.0.0.1:7777` hay tên miền nào**: bấm vào là trình duyệt tự mở đúng địa chỉ học viên đang dùng (localhost, IP, tên miền, Cloudflare đều đúng). Link báo 404 nghĩa là TISA BOT chưa cập nhật: nhắc bấm **Cập nhật** rồi mở lại.
 - Kênh ngoài TISA BOT (Telegram, Zalo…) không hiểu link bắt đầu bằng `/`: gửi kèm tệp `SKILL/trang-mau.html` để học viên tải về mở (chạy được cả khi không có mạng).
 - Máy có trình duyệt (Claude Code, Codex): mở luôn tệp. Mac `open SKILL/trang-mau.html` · Windows `start "" "SKILL\trang-mau.html"` · Linux `xdg-open SKILL/trang-mau.html`.
@@ -25,7 +25,7 @@ Gửi đúng **Tin 1**:
 > **① Chọn mẫu → ② Trả lời vài câu ngắn → ③ Gửi video → ④ Duyệt bản đề xuất → ⑤ Nhận video + ảnh bìa** (sửa đến khi ưng).
 >
 > 🎬 **Xem 15 mẫu edit ở đây:** [Mở trang xem 15 mẫu](/tisa-video/mau-edit/)
-> Graphic của từng mẫu chạy ngay trên trang (bấm từng kiểu để xem, bấm khung để xem lớn): mỗi mẫu một bộ chữ, khung, con số, biểu đồ, hiệu ứng riêng, không chỉ khác màu.
+> Trang mở sẵn **clip mẫu khung ngang 30 giây có âm thanh** (bấm ▶ để xem), muốn xem nhanh thì bấm **Xem nhanh graphic (khung dọc)**: mỗi mẫu một bộ chữ, khung, con số, biểu đồ, hiệu ứng, âm thanh riêng, không chỉ khác màu.
 >
 > 1 Đỏ Đen Năng Lượng · 2 Đen Vàng Quyền Lực · 3 Vàng Hệ Thống · 4 Kem Vàng Biên Tập · 5 Vàng Navy Giải Thích · 6 Đen Cam Ra Lệnh · 7 Xanh Cam Hiện Đại · 8 Navy Công Nghệ · 9 Cam Minh Chứng · 10 Cam Tổng Kết · 11 Cam Kem Ấm Áp · 12 Kem Cam Tinh Tế · 13 Đỏ Trắng Tối Giản · 14 Hồng Tím Giảng Giải · 15 Tím Đỏ Ý Nghĩa
 >

@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.94] - 2026-12-11
+### Cải thiện
+- **Bộ TISA V4.45: Trang xem 15 mẫu edit có thêm clip mẫu khung ngang có âm thanh, hiện trước.** Mở trang là thấy ngay clip thật 30 giây của từng mẫu (graphic, hiệu ứng, âm thanh), bấm ▶ để xem, mỗi lúc chỉ một clip phát tiếng. Nút **Xem nhanh graphic (khung dọc)** chuyển sang 26 kiểu graphic chạy ngay như trước.
+  - Trên điện thoại clip ngang hiện một cột, to rõ.
+
 ## [0.631.93] - 2026-12-11
 ### Cải thiện
 - **Bộ TISA V4.44: Trang xem 15 mẫu edit giờ là MỘT tệp HTML chứa sẵn mọi thứ, mở là chạy.** Mã graphic thật của 15 mẫu, phông chữ, ảnh và video nền nằm hết trong một tệp (khoảng 7MB), không tải thêm gì, không đóng gói hay dựng gì khi xem.

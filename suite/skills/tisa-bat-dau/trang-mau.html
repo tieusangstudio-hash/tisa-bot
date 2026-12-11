@@ -18,6 +18,15 @@ h1 b{color:#ffb000}
 .buoc span{background:#1d2230;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;font-size:13px}
 .buoc span b{color:#ffb000;margin-right:4px}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:10px 18px 40px;max-width:1320px;margin:0 auto}
+.che{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.che button{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;border:1px solid var(--vien);background:#1d2230;color:var(--chu);cursor:pointer}
+.che button.on{background:#ffb000;border-color:#ffb000;color:#111}
+.che small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.ngang{position:relative;aspect-ratio:16/9;background:#000 center/cover}
+.ngang video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+body.che-ngang main{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+body.che-ngang .the.co-ngang .san,body.che-ngang .the.co-ngang .chips{display:none}
+body.che-doc .the .ngang{display:none}
 .the{background:var(--the);border:1px solid var(--vien);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .dau{display:flex;align-items:center;gap:12px;padding:12px 14px}
 .so{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;font-weight:900}
@@ -52,21 +61,24 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:
 #bao.hien{opacity:1}
 footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
 @media (max-width:760px){#phong{flex-direction:column;justify-content:flex-start;overflow:auto}#phong .san{height:auto;width:min(92vw,56vh)}#phong .ben{width:100%;max-height:none}}
+@media (max-width:760px){body.che-ngang main{grid-template-columns:1fr}}
 @media (max-width:420px){main{grid-template-columns:1fr 1fr;gap:10px;padding:8px 8px 30px}header{padding:20px 12px 8px}.than{padding:10px}.chips{display:none}.hop{display:none}.ten{font-size:14px}.so{width:36px;height:36px;font-size:17px}.dau{padding:10px}}
 </style>
 </head>
-<body>
+<body class="che-ngang">
 <header>
  <h1>Chọn <b>mẫu edit</b> cho video của bạn</h1>
- <p class="dan">Mỗi mẫu là <b>một bộ graphic riêng</b> (chữ, khung, con số, biểu đồ, hiệu ứng), đang chạy thật ngay trên trang. Bấm tên từng kiểu dưới mẫu để xem kiểu đó, bấm vào khung để <b>xem lớn</b>. Ưng mẫu nào thì <b>gõ số của mẫu đó vào khung chat</b>.</p>
+ <p class="dan">Mỗi mẫu là <b>một bộ graphic riêng</b> (chữ, khung, con số, biểu đồ, hiệu ứng, âm thanh). Bấm ▶ để xem <b>clip mẫu khung ngang có âm thanh</b>, hoặc chuyển sang <b>xem nhanh graphic khung dọc</b>. Ưng mẫu nào thì <b>gõ số của mẫu đó vào khung chat</b>.</p>
+ <div class="che"><button type="button" data-che="ngang" class="on">🎬 Xem video mẫu (khung ngang, có âm thanh)<small>Clip thật 30 giây: graphic, hiệu ứng, âm thanh của mẫu</small></button><button type="button" data-che="doc">⚡ Xem nhanh graphic (khung dọc)<small>26 kiểu graphic của mẫu chạy ngay, không tiếng</small></button></div>
  <div class="buoc"><span><b>1</b>Xem mẫu</span><span><b>2</b>Gõ số mẫu</span><span><b>3</b>Trả lời vài câu</span><span><b>4</b>Gửi video</span><span><b>5</b>Duyệt đề xuất</span></div>
 </header>
 <main>
-<article class="the" id="mau-1">
+<article class="the co-ngang" id="mau-1">
  <div class="dau" style="background:linear-gradient(120deg,#0E0E0E 0%,#590C10 100%);color:#fff">
   <div class="so" style="background:#E50914;color:#fff">1</div>
   <div><div class="ten">Đỏ Đen Năng Lượng</div><div class="ma">tisa-edit-01</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-01-do-den-nang-luong/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-01-do-den-nang-luong/demo/anh.jpg" src="../tisa-edit-01-do-den-nang-luong/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#E50914"></i><i style="background:#FFFFFF"></i><i style="background:#0E0E0E"></i><i style="background:#FFFFFF"></i><small>Âm thanh mạnh</small></div>
@@ -75,11 +87,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(1)" style="background:#E50914;color:#fff">Chọn mẫu 1</button></div>
  </div>
 </article>
-<article class="the" id="mau-2">
+<article class="the co-ngang" id="mau-2">
  <div class="dau" style="background:linear-gradient(120deg,#090806 0%,#5F4F04 100%);color:#fff">
   <div class="so" style="background:#FFD400;color:#111">2</div>
   <div><div class="ten">Đen Vàng Quyền Lực</div><div class="ma">tisa-edit-02</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-02-den-vang-quyen-luc/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-02-den-vang-quyen-luc/demo/anh.jpg" src="../tisa-edit-02-den-vang-quyen-luc/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#FFD400"></i><i style="background:#FFAA00"></i><i style="background:#090806"></i><i style="background:#FFF8E8"></i><small>Âm thanh điện ảnh</small></div>
@@ -88,11 +101,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(2)" style="background:#FFD400;color:#111">Chọn mẫu 2</button></div>
  </div>
 </article>
-<article class="the" id="mau-3">
+<article class="the co-ngang" id="mau-3">
  <div class="dau" style="background:linear-gradient(120deg,#101216 0%,#605833 100%);color:#fff">
   <div class="so" style="background:#F4DA68;color:#111">3</div>
   <div><div class="ten">Vàng Hệ Thống</div><div class="ma">tisa-edit-03</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-03-vang-he-thong/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-03-vang-he-thong/demo/anh.jpg" src="../tisa-edit-03-vang-he-thong/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#F4DA68"></i><i style="background:#FF4238"></i><i style="background:#101216"></i><i style="background:#F7F7F0"></i><small>Âm thanh điện ảnh</small></div>
@@ -101,11 +115,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(3)" style="background:#F4DA68;color:#111">Chọn mẫu 3</button></div>
  </div>
 </article>
-<article class="the" id="mau-4">
+<article class="the co-ngang" id="mau-4">
  <div class="dau" style="background:linear-gradient(120deg,#F8F5EC 0%,#ECDFAF 100%);color:#111">
   <div class="so" style="background:#D6B63E;color:#111">4</div>
   <div><div class="ten">Kem Vàng Biên Tập</div><div class="ma">tisa-edit-04</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-04-kem-vang-bien-tap/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-04-kem-vang-bien-tap/demo/anh.jpg" src="../tisa-edit-04-kem-vang-bien-tap/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#D6B63E"></i><i style="background:#F2DC7A"></i><i style="background:#171711"></i><i style="background:#FFFFFF"></i><small>Âm thanh điện ảnh</small></div>
@@ -114,11 +129,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(4)" style="background:#D6B63E;color:#111">Chọn mẫu 4</button></div>
  </div>
 </article>
-<article class="the" id="mau-5">
+<article class="the co-ngang" id="mau-5">
  <div class="dau" style="background:linear-gradient(120deg,#07111F 0%,#5E562B 100%);color:#fff">
   <div class="so" style="background:#FFD640;color:#111">5</div>
   <div><div class="ten">Vàng Navy Giải Thích</div><div class="ma">tisa-edit-05</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-05-vang-navy-giai-thich/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-05-vang-navy-giai-thich/demo/anh.jpg" src="../tisa-edit-05-vang-navy-giai-thich/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#FFD640"></i><i style="background:#FFAA24"></i><i style="background:#07111F"></i><i style="background:#FFFFFF"></i><small>Âm thanh ấm</small></div>
@@ -127,11 +143,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(5)" style="background:#FFD640;color:#111">Chọn mẫu 5</button></div>
  </div>
 </article>
-<article class="the" id="mau-6">
+<article class="the co-ngang" id="mau-6">
  <div class="dau" style="background:linear-gradient(120deg,#0E141B 0%,#624B12 100%);color:#fff">
   <div class="so" style="background:#FFB000;color:#111">6</div>
   <div><div class="ten">Đen Cam Ra Lệnh</div><div class="ma">tisa-edit-06</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-06-den-cam-ra-lenh/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-06-den-cam-ra-lenh/demo/anh.jpg" src="../tisa-edit-06-den-cam-ra-lenh/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#FFB000"></i><i style="background:#FF4D36"></i><i style="background:#0E141B"></i><i style="background:#F5F5F2"></i><small>Âm thanh công nghệ</small></div>
@@ -140,11 +157,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(6)" style="background:#FFB000;color:#111">Chọn mẫu 6</button></div>
  </div>
 </article>
-<article class="the" id="mau-7">
+<article class="the co-ngang" id="mau-7">
  <div class="dau" style="background:linear-gradient(120deg,#071018 0%,#135065 100%);color:#fff">
   <div class="so" style="background:#28C7F4;color:#111">7</div>
   <div><div class="ten">Xanh Cam Hiện Đại</div><div class="ma">tisa-edit-07</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-07-xanh-cam-hien-dai/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-07-xanh-cam-hien-dai/demo/anh.jpg" src="../tisa-edit-07-xanh-cam-hien-dai/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#28C7F4"></i><i style="background:#FF7047"></i><i style="background:#071018"></i><i style="background:#F6FAFC"></i><small>Âm thanh công nghệ</small></div>
@@ -153,11 +171,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(7)" style="background:#28C7F4;color:#111">Chọn mẫu 7</button></div>
  </div>
 </article>
-<article class="the" id="mau-8">
+<article class="the co-ngang" id="mau-8">
  <div class="dau" style="background:linear-gradient(120deg,#06162F 0%,#285F62 100%);color:#fff">
   <div class="so" style="background:#67E6C2;color:#111">8</div>
   <div><div class="ten">Navy Công Nghệ</div><div class="ma">tisa-edit-08</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-08-navy-cong-nghe/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-08-navy-cong-nghe/demo/anh.jpg" src="../tisa-edit-08-navy-cong-nghe/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#67E6C2"></i><i style="background:#F0D46B"></i><i style="background:#06162F"></i><i style="background:#F5F5F1"></i><small>Âm thanh công nghệ</small></div>
@@ -166,11 +185,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(8)" style="background:#67E6C2;color:#111">Chọn mẫu 8</button></div>
  </div>
 </article>
-<article class="the" id="mau-9">
+<article class="the co-ngang" id="mau-9">
  <div class="dau" style="background:linear-gradient(120deg,#0D1321 0%,#5E3622 100%);color:#fff">
   <div class="so" style="background:#F47725;color:#fff">9</div>
   <div><div class="ten">Cam Minh Chứng</div><div class="ma">tisa-edit-09</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-09-cam-minh-chung/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-09-cam-minh-chung/demo/anh.jpg" src="../tisa-edit-09-cam-minh-chung/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#F47725"></i><i style="background:#FFDD36"></i><i style="background:#0D1321"></i><i style="background:#FFFFFF"></i><small>Âm thanh mạnh</small></div>
@@ -179,11 +199,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(9)" style="background:#F47725;color:#fff">Chọn mẫu 9</button></div>
  </div>
 </article>
-<article class="the" id="mau-10">
+<article class="the co-ngang" id="mau-10">
  <div class="dau" style="background:linear-gradient(120deg,#101114 0%,#604519 100%);color:#fff">
   <div class="so" style="background:#F5A623;color:#111">10</div>
   <div><div class="ten">Cam Tổng Kết</div><div class="ma">tisa-edit-10</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-10-cam-tong-ket/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-10-cam-tong-ket/demo/anh.jpg" src="../tisa-edit-10-cam-tong-ket/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#F5A623"></i><i style="background:#183448"></i><i style="background:#101114"></i><i style="background:#fffaf3"></i><small>Âm thanh mạnh</small></div>
@@ -192,11 +213,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(10)" style="background:#F5A623;color:#111">Chọn mẫu 10</button></div>
  </div>
 </article>
-<article class="the" id="mau-11">
+<article class="the co-ngang" id="mau-11">
  <div class="dau" style="background:linear-gradient(120deg,#FFF4E4 0%,#F9CFA2 100%);color:#111">
   <div class="so" style="background:#ED8B26;color:#111">11</div>
   <div><div class="ten">Cam Kem Ấm Áp</div><div class="ma">tisa-edit-11</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-11-cam-kem-am-ap/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-11-cam-kem-am-ap/demo/anh.jpg" src="../tisa-edit-11-cam-kem-am-ap/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#ED8B26"></i><i style="background:#FFC974"></i><i style="background:#14151D"></i><i style="background:#FFFFFF"></i><small>Âm thanh ấm</small></div>
@@ -205,11 +227,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(11)" style="background:#ED8B26;color:#111">Chọn mẫu 11</button></div>
  </div>
 </article>
-<article class="the" id="mau-12">
+<article class="the co-ngang" id="mau-12">
  <div class="dau" style="background:linear-gradient(120deg,#F5EFE2 0%,#ECB8A3 100%);color:#111">
   <div class="so" style="background:#DB512D;color:#fff">12</div>
   <div><div class="ten">Kem Cam Tinh Tế</div><div class="ma">tisa-edit-12</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-12-kem-cam-tinh-te/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-12-kem-cam-tinh-te/demo/anh.jpg" src="../tisa-edit-12-kem-cam-tinh-te/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#DB512D"></i><i style="background:#E9B862"></i><i style="background:#201B17"></i><i style="background:#FFFFFF"></i><small>Âm thanh ấm</small></div>
@@ -218,11 +241,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(12)" style="background:#DB512D;color:#fff">Chọn mẫu 12</button></div>
  </div>
 </article>
-<article class="the" id="mau-13">
+<article class="the co-ngang" id="mau-13">
  <div class="dau" style="background:linear-gradient(120deg,#F8F5F0 0%,#E7A5A9 100%);color:#111">
   <div class="so" style="background:#C81024;color:#fff">13</div>
   <div><div class="ten">Đỏ Trắng Tối Giản</div><div class="ma">tisa-edit-13</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-13-do-trang-toi-gian/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-13-do-trang-toi-gian/demo/anh.jpg" src="../tisa-edit-13-do-trang-toi-gian/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#C81024"></i><i style="background:#FFFFFF"></i><i style="background:#1A2428"></i><i style="background:#FFFFFF"></i><small>Âm thanh mạnh</small></div>
@@ -231,11 +255,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(13)" style="background:#C81024;color:#fff">Chọn mẫu 13</button></div>
  </div>
 </article>
-<article class="the" id="mau-14">
+<article class="the co-ngang" id="mau-14">
  <div class="dau" style="background:linear-gradient(120deg,#100810 0%,#5D123B 100%);color:#fff">
   <div class="so" style="background:#EC258B;color:#fff">14</div>
   <div><div class="ten">Hồng Tím Giảng Giải</div><div class="ma">tisa-edit-14</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-14-hong-tim-giang-giai/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-14-hong-tim-giang-giai/demo/anh.jpg" src="../tisa-edit-14-hong-tim-giang-giai/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#EC258B"></i><i style="background:#F4BF34"></i><i style="background:#100810"></i><i style="background:#F5F1F4"></i><small>Âm thanh ấm</small></div>
@@ -244,11 +269,12 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
   <div class="nut"><button type="button" onclick="chon(14)" style="background:#EC258B;color:#fff">Chọn mẫu 14</button></div>
  </div>
 </article>
-<article class="the" id="mau-15">
+<article class="the co-ngang" id="mau-15">
  <div class="dau" style="background:linear-gradient(120deg,#420C30 0%,#812356 100%);color:#fff">
   <div class="so" style="background:#F54F9E;color:#fff">15</div>
   <div><div class="ten">Tím Đỏ Ý Nghĩa</div><div class="ma">tisa-edit-15</div></div>
  </div>
+ <div class="ngang" style="background-image:url(../tisa-edit-15-tim-do-y-nghia/demo/anh.jpg)"><video controls playsinline preload="none" poster="../tisa-edit-15-tim-do-y-nghia/demo/anh.jpg" src="../tisa-edit-15-tim-do-y-nghia/demo/demo.mp4"></video></div>
  <div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>
  <div class="than">
   <div class="mau"><i style="background:#F54F9E"></i><i style="background:#FF8739"></i><i style="background:#420C30"></i><i style="background:#FFF8FC"></i><small>Âm thanh công nghệ</small></div>
@@ -520,6 +546,13 @@ function dongLon(){if(!lon)return;lon.P&&lon.P.go();lon=null;phong.classList.rem
 phong.addEventListener('click',e=>{if(e.target===phong)dongLon()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dongLon()});
 function sang(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return(r*299+g*587+b*114)/1000}
+// hai cách xem: video ngang có âm thanh (mặc định) và graphic dọc chạy ngay
+function doiChe(c){document.body.classList.toggle('che-ngang',c==='ngang');document.body.classList.toggle('che-doc',c!=='ngang');
+ document.querySelectorAll('.che button').forEach(b=>b.classList.toggle('on',b.dataset.che===c));
+ if(c!=='ngang')document.querySelectorAll('.ngang video').forEach(v=>v.pause())}
+document.querySelectorAll('.che button').forEach(b=>b.addEventListener('click',()=>doiChe(b.dataset.che)));
+// mỗi lúc chỉ một video ngang phát tiếng
+document.addEventListener('play',e=>{if(e.target.closest&&e.target.closest('.ngang'))document.querySelectorAll('.ngang video').forEach(v=>{if(v!==e.target)v.pause()})},true);
 const bao=document.getElementById('bao');
 function chon(so){const t=String(so);const hien=s=>{bao.textContent=s;bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)};
  const xong=()=>hien('Đã chép số '+t+'. Dán vào khung chat rồi gửi.');
