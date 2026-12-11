@@ -12,8 +12,9 @@ Skill này là **cửa vào** của bộ Video Chuyên Gia. Người dùng gõ *
 - **Không dựng, không tạo HeyGen, không tạo B-roll AI** trong skill này. Mọi việc tốn credit đi qua bản đề xuất của lõi và chờ chữ **DUYỆT**.
 
 ## Bước 1 — Chào, gửi trang mẫu, nói cách làm
-Trang mẫu `SKILL/trang-mau.html` đã **làm sẵn**, đi kèm bộ skill (graphic thật của 15 bộ chạy bằng HTML ở `SKILL/mau-html/`). **Không chạy lệnh gì, không dựng video demo**: gửi link ngay.
-- **TISA BOT:** gửi link bấm được **http://127.0.0.1:7777/tisa-video/mau-edit/** (có trên mọi máy TISA BOT từ V4.43). Học viên mở TISA BOT bằng link riêng (Cloudflare, tên miền, IP) thì thay `http://127.0.0.1:7777` bằng địa chỉ đang dùng. Link báo 404 nghĩa là TISA BOT chưa cập nhật: nhắc bấm **Cập nhật** rồi mở lại.
+Trang mẫu `SKILL/trang-mau.html` đã **làm sẵn**, đi kèm bộ skill: **một tệp HTML chứa sẵn mọi thứ** (graphic thật của 15 bộ, phông, ảnh, video nền), mở là chạy. **Không chạy lệnh gì, không dựng video demo**: gửi link ngay.
+- **TISA BOT:** gửi đúng link markdown `[Mở trang xem 15 mẫu](/tisa-video/mau-edit/)`, **giữ nguyên dạng bắt đầu bằng `/`, KHÔNG thêm `http://127.0.0.1:7777` hay tên miền nào**: bấm vào là trình duyệt tự mở đúng địa chỉ học viên đang dùng (localhost, IP, tên miền, Cloudflare đều đúng). Link báo 404 nghĩa là TISA BOT chưa cập nhật: nhắc bấm **Cập nhật** rồi mở lại.
+- Kênh ngoài TISA BOT (Telegram, Zalo…) không hiểu link bắt đầu bằng `/`: gửi kèm tệp `SKILL/trang-mau.html` để học viên tải về mở (chạy được cả khi không có mạng).
 - Máy có trình duyệt (Claude Code, Codex): mở luôn tệp. Mac `open SKILL/trang-mau.html` · Windows `start "" "SKILL\trang-mau.html"` · Linux `xdg-open SKILL/trang-mau.html`.
 - ChatGPT / Claude đám mây: không mở được trình duyệt. Gửi ảnh `GOC/tisa-edit-XX-*/demo/graphic.jpg` của 4–6 mẫu hợp nhất kèm danh sách số bên dưới.
 - Chỉ khi vừa thêm mẫu mới (nhân bản 16+) mới chạy lại `python SKILL/scripts/trang_demo.py` để trang có thêm mẫu đó (mẫu chưa có bộ graphic HTML thì trang hiện video demo).
@@ -23,7 +24,7 @@ Gửi đúng **Tin 1**:
 > 👋 Chào anh/chị! Em là **Video Chuyên Gia** của Học Viện TISA, em edit video giúp anh/chị theo 5 bước:
 > **① Chọn mẫu → ② Trả lời vài câu ngắn → ③ Gửi video → ④ Duyệt bản đề xuất → ⑤ Nhận video + ảnh bìa** (sửa đến khi ưng).
 >
-> 🎬 **Xem 15 mẫu edit ở đây:** http://127.0.0.1:7777/tisa-video/mau-edit/
+> 🎬 **Xem 15 mẫu edit ở đây:** [Mở trang xem 15 mẫu](/tisa-video/mau-edit/)
 > Graphic của từng mẫu chạy ngay trên trang (bấm từng kiểu để xem, bấm khung để xem lớn): mỗi mẫu một bộ chữ, khung, con số, biểu đồ, hiệu ứng riêng, không chỉ khác màu.
 >
 > 1 Đỏ Đen Năng Lượng · 2 Đen Vàng Quyền Lực · 3 Vàng Hệ Thống · 4 Kem Vàng Biên Tập · 5 Vàng Navy Giải Thích · 6 Đen Cam Ra Lệnh · 7 Xanh Cam Hiện Đại · 8 Navy Công Nghệ · 9 Cam Minh Chứng · 10 Cam Tổng Kết · 11 Cam Kem Ấm Áp · 12 Kem Cam Tinh Tế · 13 Đỏ Trắng Tối Giản · 14 Hồng Tím Giảng Giải · 15 Tím Đỏ Ý Nghĩa
@@ -105,5 +106,4 @@ Hiểu cách trả lời: chữ/số đứng riêng (`a`, `2`), gộp (`a2`, `a 
 ## Công cụ
 | Script | Việc |
 |---|---|
-| `scripts/trang_demo.py` | Sinh lại `trang-mau.html` (đã làm sẵn, chỉ chạy khi thêm mẫu 16+): lưới thẻ mẫu, graphic thật chạy HTML từ `mau-html/`, nút từng kiểu, xem lớn, hợp với. `--goc` trỏ thư mục chứa các skill, `--ra` nơi ghi, `--mo` mở luôn trình duyệt |
-| `mau-html/` | Mã chạy graphic đóng gói sẵn (`chay.js` + `<bộ>.js`), nền người nói, ảnh động bộ 13. Đóng gói bằng `cong-cu/trang-mau-html/dung_trang.py` trên máy làm bộ, không sửa tay |
+| `scripts/trang_demo.py` | Sinh lại `trang-mau.html` (đã làm sẵn, chỉ chạy khi thêm mẫu 16+): lưới thẻ mẫu, graphic thật chạy HTML (dùng lại phần graphic đã nhúng trong trang cũ), nút từng kiểu, xem lớn, hợp với. `--goc` trỏ thư mục chứa các skill, `--ra` nơi ghi, `--mo` mở luôn trình duyệt |

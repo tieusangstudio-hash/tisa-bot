@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.93] - 2026-12-11
+### Cải thiện
+- **Bộ TISA V4.44: Trang xem 15 mẫu edit giờ là MỘT tệp HTML chứa sẵn mọi thứ, mở là chạy.** Mã graphic thật của 15 mẫu, phông chữ, ảnh và video nền nằm hết trong một tệp (khoảng 7MB), không tải thêm gì, không đóng gói hay dựng gì khi xem.
+  - Học viên gõ "Bắt đầu", cộng sự **Video Chuyên Gia** gửi ngay link **Mở trang xem 15 mẫu**. Link tự đi theo địa chỉ học viên đang dùng TISA BOT: localhost, IP, tên miền riêng hay Cloudflare đều mở đúng, không còn link 127.0.0.1 mở không được.
+  - Tải tệp về máy hay điện thoại mở cũng chạy, kể cả khi không có mạng.
+
 ## [0.631.92] - 2026-12-11
 ### Cải thiện
 - **Bộ TISA V4.43: Trang xem 15 mẫu edit video chạy bằng HTML, xem được ngay.** Mỗi mẫu cho bộ graphic thật của mẫu đó (tiêu đề, thẻ tên, con số, so sánh, danh sách, cảnh báo, nút kêu gọi... đủ 26 kiểu) chạy trực tiếp trên trang, đè lên khung người nói 9:16, tự né mặt như khi dựng thật. Không phải chờ dựng hay tải video demo, không chạy lệnh gì.

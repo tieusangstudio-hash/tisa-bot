@@ -1,14 +1,11 @@
-"""Trang xem 15 mẫu edit video (bộ Video Chuyên Gia) — /tisa-video/mau-edit/  (V4.43)
+"""Trang xem 15 mẫu edit video (bộ Video Chuyên Gia) — /tisa-video/mau-edit/  (V4.43, V4.44)
 
-Trang là tệp tĩnh làm sẵn trong skill: skills/tisa-bat-dau/trang-mau.html. Mỗi mẫu cho BỘ GRAPHIC THẬT chạy ngay bằng HTML
-(Remotion Player đã đóng gói sẵn ở skills/tisa-bat-dau/mau-html/), không vẽ video, không cần node, không chạy lệnh gì.
-Có trên mọi máy TISA BOT (trước đây đường này nằm trong Trình dựng video nên máy học viên báo 404).
+Trang là MỘT tệp làm sẵn trong skill: skills/tisa-bat-dau/trang-mau.html, chứa sẵn mã graphic thật của từng mẫu, phông,
+ảnh và video nền (V4.44): mở là chạy, không gọi thêm tệp nào, không vẽ video, không chạy lệnh gì.
+Có trên mọi máy TISA BOT. Cộng sự gửi link TƯƠNG ĐỐI (/tisa-video/mau-edit/) nên mở bằng localhost, IP, tên miền
+hay Cloudflare đều đúng địa chỉ đang dùng.
 
-Chỉ phát đúng các tệp trang cần, trong thư mục skills/ của brain có bộ Video Chuyên Gia:
-- tisa-bat-dau/trang-mau.html
-- tisa-bat-dau/mau-html/**                                (mã chạy graphic, nền người nói, ảnh động bộ 13)
-- tisa-dao-dien-edit/motion/goi/<bộ>/public/**            (phông chữ, ảnh của từng bộ graphic)
-- tisa-edit-*/demo/*                                      (video demo cho mẫu nhân bản chưa có graphic HTML)
+Chỉ phát: tisa-bat-dau/trang-mau.html, và tisa-edit-*/demo/* (video demo cho mẫu nhân bản 16+ chưa có graphic HTML).
 """
 import os
 from pathlib import Path
@@ -23,7 +20,7 @@ KIEU = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".woff2": "font/woff2"}
 # trang tĩnh: chỉ tải tệp của chính nó, không gọi API nào của TISA BOT, không gửi form đi đâu
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-       "media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'self'")
+       "media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' data: blob:; form-action 'none'; frame-ancestors 'self'")
 
 
 def _goc() -> Optional[Path]:
@@ -44,10 +41,6 @@ def _hop_le(ph: tuple, duoi: str) -> bool:
         return False
     if ph == ("tisa-bat-dau", "trang-mau.html"):
         return True
-    if len(ph) >= 3 and ph[:2] == ("tisa-bat-dau", "mau-html"):
-        return duoi in (".js", ".mp4", ".jpg", ".webp")
-    if len(ph) >= 6 and ph[:3] == ("tisa-dao-dien-edit", "motion", "goi") and ph[4] == "public":
-        return duoi in (".ttf", ".otf", ".woff", ".woff2", ".png", ".svg", ".json", ".jpg", ".jpeg", ".webp", ".gif")
     if len(ph) == 3 and ph[0].startswith("tisa-edit-") and ph[1] == "demo":
         return duoi in (".mp4", ".jpg", ".jpeg", ".png", ".webp")
     return False
@@ -77,6 +70,5 @@ def gan(app, chu):
         if duoi == ".html":
             h.update({"cache-control": "no-cache", "content-security-policy": CSP})
         else:
-            # mã graphic đổi theo bản cập nhật: hỏi lại máy mỗi lần (rẻ, có ETag); ảnh/phông/video giữ 1 ngày
-            h["cache-control"] = "no-cache" if duoi == ".js" else "private, max-age=86400"
+            h["cache-control"] = "private, max-age=86400"
         return FileResponse(f, media_type=KIEU.get(duoi, "application/octet-stream"), headers=h)

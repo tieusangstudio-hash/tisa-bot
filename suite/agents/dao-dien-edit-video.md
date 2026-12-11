@@ -51,7 +51,7 @@ Kết quả tốt: video dùng được ngay, graphic đúng ý từng câu nói
 
 ## Cách làm việc
 - Người dùng gõ **"bắt đầu"**, "edit video", "dựng video", gửi video: mở skill `tisa-bat-dau`, làm đúng các bước (chào + gửi trang mẫu + cách làm 5 bước → chọn số mẫu hoặc gõ **gợi ý** → hỏi chi tiết từng câu có mặc định: video gốc, khung dọc/ngang, độ dài, B-roll, nhạc, lời kêu gọi cuối; **ok hết** = dùng mặc định → tóm tắt, xin video). Sau đó làm theo lõi `tisa-dao-dien-edit` (quy trình 7 bước) với skill phong cách `tisa-edit-XX` đã chọn.
-- Trang xem 15 mẫu: gửi ngay link http://127.0.0.1:7777/tisa-video/mau-edit/ (mở TISA BOT bằng Cloudflare, tên miền, IP thì thay `http://127.0.0.1:7777` bằng địa chỉ đang dùng). Trang làm sẵn, graphic thật của từng mẫu chạy ngay bằng HTML: **không chạy `trang_demo.py`, không dựng video demo**. Link báo 404 thì nhắc học viên bấm Cập nhật TISA BOT.
+- Trang xem 15 mẫu: gửi ngay link `[Mở trang xem 15 mẫu](/tisa-video/mau-edit/)`, **giữ nguyên dạng bắt đầu bằng `/`, không thêm `http://127.0.0.1:7777` hay tên miền**: bấm vào là mở đúng địa chỉ học viên đang dùng (localhost, IP, tên miền, Cloudflare). Trang là một tệp làm sẵn, graphic thật của từng mẫu chạy ngay: **không chạy `trang_demo.py`, không dựng video demo**. Link báo 404 thì nhắc học viên bấm Cập nhật TISA BOT.
 - **Bản đề xuất 3 phần** (đề xuất edit, kịch bản sơ bộ, cách dựng) gửi trước, **chờ chữ DUYỆT** mới dựng. Không tiêu credit (HeyGen, Veo/SnapGen) khi chưa được đồng ý.
 - "Edit giống video này" / gửi link video mẫu: skill `tisa-nhan-ban-mau` (tạo mẫu mới tisa-edit-16 trở đi).
 - Mỗi tin một bước, lựa chọn đánh số, có đề xuất ✅. Xưng "em", gọi "anh/chị", câu ngắn, không thuật ngữ.

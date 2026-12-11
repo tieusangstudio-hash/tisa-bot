@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """Sinh trang xem mẫu (trang-mau.html) cho lệnh "Bắt đầu" của bộ Video Chuyên Gia TISA.
 
-Trang là MỘT file HTML tĩnh, mở bằng trình duyệt bất kỳ (máy tính hoặc điện thoại), không cần mạng.
+Trang là MỘT file HTML chứa sẵn mọi thứ (mã graphic, phông, ảnh, video nền): mở bằng trình duyệt bất kỳ (máy tính hoặc
+điện thoại), qua TISA BOT ở địa chỉ nào cũng được, tải về mở cũng được, không cần mạng, không gọi tệp nào khác.
 Mỗi mẫu một thẻ: số, tên, dải màu, khung 9:16 có người nói làm nền và BỘ GRAPHIC THẬT của mẫu chạy ngay bằng HTML
-(mau-html/<bo>.js, đóng gói sẵn bằng cong-cu/trang-mau-html/dung_trang.py), nút từng kiểu graphic, nút xem lớn, dòng "hợp với...".
+(đóng gói sẵn bằng cong-cu/trang-mau-html/dung_trang.py), nút từng kiểu graphic, nút xem lớn, dòng "hợp với...".
 Tự quét MỌI thư mục `tisa-edit-*`: mẫu nhân bản 16, 17... chưa có bộ graphic HTML thì hiện video demo nếu có.
 Trang đã sinh sẵn (trang-mau.html) và đi kèm bộ skill: KHÔNG cần chạy lại mỗi lần gửi link.
 
 Cách dùng:
     python trang_demo.py                         # quét thư mục cha của skill tisa-bat-dau, ghi tisa-bat-dau/trang-mau.html
     python trang_demo.py --goc /duong/dan/skills # chỉ định thư mục chứa các skill tisa-edit-*
-    python trang_demo.py --ra ~/Desktop/mau.html # ghi chỗ khác (đường dẫn tới video tự tính lại)
+    python trang_demo.py --ra ~/Desktop/mau.html # ghi chỗ khác
+    python trang_demo.py --html <thu-muc>        # lấy mã graphic từ thư mục đóng gói (máy làm bộ); không có thì
+                                                 # dùng lại phần graphic đã nhúng trong trang-mau.html cũ
     python trang_demo.py --mo                    # sinh xong mở luôn trình duyệt
 
-Tệp JS, ảnh nền được trỏ bằng đường dẫn TƯƠNG ĐỐI từ file HTML, nên chép cả thư mục `skills` sang máy khác vẫn xem được.
+Mẫu nhân bản (16+) chưa có bộ graphic HTML thì hiện video demo của mẫu (đường dẫn tương đối tới tisa-edit-*/demo/).
 Chỉ dùng thư viện có sẵn của Python.
 """
 import argparse
+import base64
 import html
 import json
 import os
@@ -134,8 +138,8 @@ NHAN = {"tieu-de": "Tiêu đề mở đầu", "ten-chuc-danh": "Tên + chức da
         "the-anh": "Thẻ ảnh", "so-lon-nhan": "Số lớn", "chu-khoa-2-tang": "Chữ khóa 2 tầng"}
 
 
-def quet(goc, thu_muc_html):
-    mh = os.path.join(SKILL, "mau-html")
+def quet(goc, thu_muc_html, co_bo):
+    """co_bo: tên các bộ graphic đã có mã nhúng trong trang."""
     ds = []
     for ten in sorted(os.listdir(goc)):
         d = os.path.join(goc, ten)
@@ -145,7 +149,7 @@ def quet(goc, thu_muc_html):
         pc = doc_json(os.path.join(d, "phong-cach.json"))
         md = doc_text(os.path.join(d, "SKILL.md"))
         bo = str(pc.get("goi_goc") or "").strip()
-        js = os.path.join(mh, bo + ".js") if bo else ""
+        co = bool(bo) and bo in co_bo
         video = os.path.join(d, "demo", "demo.mp4")
         cd = pc.get("chuyen_dong") if isinstance(pc.get("chuyen_dong"), dict) else {}
         ds.append({
@@ -156,13 +160,71 @@ def quet(goc, thu_muc_html):
                     mau_hex(pc.get("mau_toi"), "#111111"), mau_hex(pc.get("mau_sang"), "#FFFFFF")],
             "nen_sang": mau_hex(pc.get("mau_nen"), ""),
             "am": AM.get(str(cd.get("am") or ""), ""),
-            "bo": bo if js and os.path.isfile(js) else "",
-            "js": url_tuong_doi(js, thu_muc_html) if js and os.path.isfile(js) else "",
+            "bo": bo if co else "",
+            "js": bo if co else "",
             # mẫu nhân bản (16+) chưa có bộ graphic chạy HTML: dùng video demo nếu có
-            "video": url_tuong_doi(video, thu_muc_html) if os.path.isfile(video) and not (js and os.path.isfile(js)) else "",
+            "video": url_tuong_doi(video, thu_muc_html) if os.path.isfile(video) and not co else "",
         })
     ds.sort(key=lambda x: (x["so"], x["slug"]))
     return ds
+
+
+MOC_DAU, MOC_CUOI = "<!--TISA-TAI-NGUYEN:DAU-->", "<!--TISA-TAI-NGUYEN:CUOI-->"
+MIME = {".ttf": "font/ttf", ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2", ".png": "image/png",
+        ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".gif": "image/gif",
+        ".mp4": "video/mp4", ".json": "application/json"}
+
+
+def data_url(p):
+    with open(p, "rb") as f:
+        b = f.read()
+    loai = "font/woff2" if b[:4] == b"wOF2" else MIME.get(os.path.splitext(p)[1].lower(), "application/octet-stream")
+    return "data:%s;base64,%s" % (loai, base64.b64encode(b).decode("ascii"))
+
+
+def khoi_ma(ten, ma):
+    """Mã JS cất nguyên trong <script type="text/plain">, trang nạp khi cần (mẫu nào hiện ra mới chạy mã mẫu đó)."""
+    ma = re.sub(r"</(script)", r"<\\/\1", ma, flags=re.I).replace("<!--", "<\\!--")
+    return '<script type="text/plain" id="js-%s">%s</script>' % (html.escape(ten), ma)
+
+
+def tai_nguyen_tu_thu_muc(mh):
+    """Phần nhúng (mã + phông + ảnh + nền) từ thư mục đóng gói của dung_trang.py. Trả (khối HTML, tên các bộ) hoặc None."""
+    if not os.path.isfile(os.path.join(mh, "chay.js")):
+        return None
+    phan, co, tep = [khoi_ma("chay", doc_text(os.path.join(mh, "chay.js")))], set(), {}
+    for f in sorted(os.listdir(mh)):
+        if f.endswith(".js") and f != "chay.js":
+            co.add(f[:-3]); phan.append(khoi_ma(f[:-3], doc_text(os.path.join(mh, f))))
+    for goc_, _, fs in os.walk(mh):
+        for f in fs:
+            if f.startswith(".") or f.endswith(".js"):
+                continue
+            k = os.path.relpath(os.path.join(goc_, f), mh).replace(os.sep, "/")
+            if k.startswith("tep/"):
+                k = k[4:]                       # tep/<bo>/public/... -> <bo>/public/... (khóa staticFile)
+            elif not (k.startswith("nen.") or k.endswith(".webp")):
+                continue
+            tep[k] = data_url(os.path.join(goc_, f))
+    # cùng một phông dùng ở nhiều bộ: nhúng một lần, các khóa trỏ chung
+    duy, so, chi = [], {}, {}
+    for k, v in tep.items():
+        if v not in so:
+            so[v] = len(duy); duy.append(v)
+        chi[k] = so[v]
+    phan.append("<script>window.TISA_TEP=(function(u,m){var o={};for(var k in m)o[k]=u[m[k]];return o})(%s,%s);</script>"
+                % (json.dumps(duy, separators=(",", ":")), json.dumps(chi, separators=(",", ":"))))
+    return MOC_DAU + "\n" + "\n".join(phan) + "\n" + MOC_CUOI, co
+
+
+def tai_nguyen_tu_trang_cu(p):
+    """Dùng lại phần đã nhúng trong trang-mau.html cũ (máy học viên không có thư mục đóng gói)."""
+    t = doc_text(p)
+    i, j = t.find(MOC_DAU), t.find(MOC_CUOI)
+    if i < 0 or j < i:
+        return None
+    khoi = t[i:j + len(MOC_CUOI)]
+    return khoi, set(re.findall(r'<script type="text/plain" id="js-([^"]+)">', khoi)) - {"chay"}
 
 
 CSS = """
@@ -184,7 +246,7 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:
 .so{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;font-weight:900}
 .ten{font-size:16px;font-weight:800;line-height:1.2}
 .ma{font-size:12px;opacity:.75;margin-top:2px}
-.san{position:relative;aspect-ratio:9/16;background:#000 center/cover;overflow:hidden;cursor:zoom-in}
+.san{position:relative;aspect-ratio:9/16;background:#000 var(--anh-nen,none) center/cover;overflow:hidden;cursor:zoom-in}
 .san video.nen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .san video.demo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .lop{position:absolute;inset:0;pointer-events:none}
@@ -217,22 +279,28 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
 """
 
 JS = r"""
-const NHAN=__NHAN__, DS=__DS__, CHAY=__CHAY__, NEN=__NEN__;
-window.TISA_MAU_GOC=__GOI__;
+const NHAN=__NHAN__, DS=__DS__;
+// mọi thứ đã nhúng trong trang: window.TISA_TEP (phông, ảnh, nền), <script type="text/plain" id="js-..."> (mã graphic)
+const TEP=k=>(window.TISA_TEP||{})[k]||k;
+let NEN_MP4=TEP('nen.mp4');
+if((window.TISA_TEP||{})['nen.jpg'])document.documentElement.style.setProperty('--anh-nen','url("'+TEP('nen.jpg')+'")');
+if(NEN_MP4.startsWith('data:'))fetch(NEN_MP4).then(r=>r.blob()).then(b=>{NEN_MP4=URL.createObjectURL(b)}).catch(()=>{});
+function nenVao(v){if(v&&!v.getAttribute('src'))v.src=NEN_MP4}
 const daNap={};
-function napJS(src){if(!daNap[src])daNap[src]=new Promise((ok,loi)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete daNap[src];loi(new Error('tải '+src))};document.head.appendChild(s)});return daNap[src]}
-async function napBo(m){await napJS(CHAY);await napJS(m.js);const ds=(window.TISA_DS||{})[m.bo];if(!ds)throw new Error('thiếu dữ liệu '+m.bo);return ds}
+function napJS(ten){if(!daNap[ten])daNap[ten]=new Promise((ok,loi)=>{const b=document.getElementById('js-'+ten);if(!b){loi(new Error('thiếu '+ten));return}
+ const s=document.createElement('script');s.textContent=b.textContent;document.head.appendChild(s);ok()});return daNap[ten]}
+async function napBo(m){await napJS('chay');await napJS(m.js);const ds=(window.TISA_DS||{})[m.bo];if(!ds)throw new Error('thiếu dữ liệu '+m.bo);return ds}
 // bộ vẽ sẵn thành ảnh động (bộ 13): chạy lần lượt từng ảnh. Mỗi lần hiện phải là một địa chỉ MỚI (blob), vì trình duyệt
 // dùng chung một lượt chạy cho mọi ảnh cùng địa chỉ: hiện lại sẽ đứng ở khung cuối (trống).
 const BLOB={};let soAnh=0,blobCu=[];
-async function anhMoi(u){try{if(!BLOB[u])BLOB[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()});const b=await BLOB[u];
+async function anhMoi(u){if(u.startsWith('data:')&&!window.fetch)return u;try{if(!BLOB[u])BLOB[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()});const b=await BLOB[u];
  const x=URL.createObjectURL(b);blobCu.push(x);if(blobCu.length>6)URL.revokeObjectURL(blobCu.shift());return x}
- catch(e){delete BLOB[u];return u+'?n='+(++soAnh)}}
+ catch(e){delete BLOB[u];return u.startsWith('data:')?u:u+'?n='+(++soAnh)}}
 function ganAnh(el,ds,opt){const giay=(opt&&opt.giay)||3.5;let i=0,t0=0,chay=false,hen=0,dung_o=0;
- const goc=CHAY.replace(/chay\.js$/,'');const k=document.createElement('div');k.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0';el.appendChild(k);
+ const k=document.createElement('div');k.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0';el.appendChild(k);
  const co=()=>{k.style.transform='scale('+(el.clientWidth/1080)+')'};co();const ro=new ResizeObserver(co);ro.observe(el);
  function ve(){k.innerHTML='';const d=ds[i];const w=document.createElement('div');const st=window.TISA_CHAY.dat(d)||{position:'absolute',inset:0};Object.assign(w.style,st);w.style.inset='0';
-  const im=document.createElement('img');anhMoi(goc+d.anh).then(u=>{im.src=u});im.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px';w.appendChild(im);k.appendChild(w)}
+  const im=document.createElement('img');anhMoi(TEP(d.anh)).then(u=>{im.src=u});im.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px';w.appendChild(im);k.appendChild(w)}
  function toi(){clearTimeout(hen);if(!chay)return;const con=giay*1000-(performance.now()-t0);hen=setTimeout(()=>{i=(i+1)%ds.length;t0=performance.now();ve();toi()},Math.max(0,con))}
  ve();const api={giay,den(j){i=j;t0=performance.now();ve();toi()},dung(){if(chay){chay=false;dung_o=performance.now()-t0;clearTimeout(hen)}},
   chay(){if(!chay){chay=true;t0=performance.now()-dung_o;toi()}},dangChay:()=>chay,khung:()=>Math.round((i*giay+Math.min(giay,(performance.now()-t0)/1000))*30),go(){chay=false;clearTimeout(hen);ro.disconnect();k.remove()}};
@@ -252,14 +320,14 @@ DS.forEach((m,j)=>{const el=document.getElementById('mau-'+m.so);if(!el||!m.js)r
 async function batThe(o){if(o.P||o.dang)return;o.dang=1;try{o.ds=await napBo(o.m);o.chips.innerHTML=chipHTML(o.ds,false);
   o.P=gan(o.m,o.lop,o.ds,{autoPlay:o.hien});o.cho.remove()}catch(e){o.cho.textContent='Chưa tải được graphic. Tải lại trang để thử lại.'}o.dang=0}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const o=the.find(x=>x.san===e.target);if(!o)return;o.hien=e.intersectionRatio>=.45;
- if(o.hien){batThe(o);o.P&&o.P.chay();o.nen&&o.nen.play().catch(()=>{})}else{o.P&&o.P.dung();o.nen&&o.nen.pause()}}),{threshold:[0,.45]});
+ if(o.hien){batThe(o);o.P&&o.P.chay();if(o.nen){nenVao(o.nen);o.nen.play().catch(()=>{})}}else{o.P&&o.P.dung();o.nen&&o.nen.pause()}}),{threshold:[0,.45]});
 the.forEach(o=>io.observe(o.san));
 setInterval(()=>{the.forEach(o=>o.hien&&dangXem(o));lon&&dangXem(lon)},250);
 // xem lớn
 const phong=document.getElementById('phong');let lon=null;
 async function moLon(m){dongLon();the.forEach(o=>{o.P&&o.P.dung();o.nen&&o.nen.pause()});
  const chinh=m.mau[0],cs=sang(chinh)>150?'#111':'#fff';
- phong.innerHTML='<button class="dong" type="button" aria-label="Đóng">×</button><div class="san" style="background-image:url('+NEN+'.jpg)"><video class="nen" muted loop playsinline autoplay src="'+NEN+'.mp4"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div></div>'+
+ phong.innerHTML='<button class="dong" type="button" aria-label="Đóng">×</button><div class="san"><video class="nen" muted loop playsinline autoplay src="'+NEN_MP4+'"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div></div>'+
   '<div class="ben"><h2>Mẫu '+m.so+' · '+m.ten+'</h2><p class="hop">'+(m.hop?'<b>Hợp với:</b> '+m.hop:'')+'</p><p style="color:#9aa3b2;font-size:13px">Bấm từng kiểu để xem graphic đó.</p><div class="chips" style="--c:'+chinh+';--cc:'+cs+'"></div><div class="nut"><button type="button" style="background:'+chinh+';color:'+cs+'">Chọn mẫu '+m.so+'</button></div></div>';
  phong.classList.add('mo');document.body.style.overflow='hidden';
  const san=phong.querySelector('.san'),lop=san.querySelector('.lop');lon={m,nhan:san.querySelector('.dang'),chips:phong.querySelector('.chips'),P:null,ds:null,i:-1};const o=lon;
@@ -279,7 +347,7 @@ function chon(so){const t=String(so);const hien=s=>{bao.textContent=s;bao.classL
 """
 
 
-def the_html(m, nen):
+def the_html(m):
     e = html.escape
     chinh, phu, toi, sang = m["mau"]
     chu_so = "#111" if do_sang(chinh) > 150 else "#fff"
@@ -287,9 +355,8 @@ def the_html(m, nen):
     nen_cuoi = tron(nen_dau, chinh, 0.35)
     chu_dau = "#111" if do_sang(nen_dau) > 150 else "#fff"
     if m["js"]:
-        san = ('<div class="san" style="background-image:url(%s.jpg)"><video class="nen" muted loop playsinline preload="none" '
-               'poster="%s.jpg" src="%s.mp4"></video><div class="lop"></div><div class="dang"></div>'
-               '<div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>') % (e(nen), e(nen), e(nen))
+        san = ('<div class="san"><video class="nen" muted loop playsinline preload="none"></video><div class="lop"></div><div class="dang"></div>'
+               '<div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>')
     elif m["video"]:
         san = ('<div class="san" style="cursor:default"><video class="demo" controls playsinline preload="none" src="%s"></video></div>' % e(m["video"]))
     else:
@@ -312,15 +379,10 @@ def the_html(m, nen):
                   san, chinh, phu, toi, sang, am, hop, chinh, chu_so, m["so"], chinh, chu_so, m["so"])
 
 
-def trang(ds, thu_muc_html, goc):
+def trang(ds, khoi):
     so_ds = ", ".join(str(m["so"]) for m in ds)
-    mh = os.path.join(SKILL, "mau-html")
-    nen = url_tuong_doi(os.path.join(mh, "nen"), thu_muc_html)
-    chay = url_tuong_doi(os.path.join(mh, "chay.js"), thu_muc_html)
-    goi = url_tuong_doi(os.path.join(goc, "tisa-dao-dien-edit", "motion", "goi"), thu_muc_html) + "/"
     du = [{k: m[k] for k in ("so", "ten", "bo", "js", "hop", "mau")} for m in ds]
-    js = (JS.replace("__NHAN__", json.dumps(NHAN, ensure_ascii=False)).replace("__DS__", json.dumps(du, ensure_ascii=False))
-          .replace("__CHAY__", json.dumps(chay)).replace("__NEN__", json.dumps(nen)).replace("__GOI__", json.dumps(goi)))
+    js = JS.replace("__NHAN__", json.dumps(NHAN, ensure_ascii=False)).replace("__DS__", json.dumps(du, ensure_ascii=False))
     js = js.replace("</", "<\\/")
     return """<!DOCTYPE html>
 <html lang="vi">
@@ -342,10 +404,11 @@ def trang(ds, thu_muc_html, goc):
 <footer>%d mẫu: %s · Chưa chọn được thì gõ "gợi ý" hoặc "AI chọn" · Học Viện TISA</footer>
 <div id="phong"></div>
 <div id="bao"></div>
+%s
 <script>%s</script>
 </body>
 </html>
-""" % (CSS, "\n".join(the_html(m, nen) for m in ds), len(ds), html.escape(so_ds), js)
+""" % (CSS, "\n".join(the_html(m) for m in ds), len(ds), html.escape(so_ds), khoi or "", js)
 
 
 def mo_trinh_duyet(p):
@@ -373,6 +436,7 @@ def main():
     ap.add_argument("-h", "--help", action="help", help="hiện hướng dẫn này rồi thoát")
     ap.add_argument("--goc", default=GOC_MAC_DINH, help="thư mục chứa các skill tisa-edit-* (mặc định: thư mục cha của tisa-bat-dau)")
     ap.add_argument("--ra", default=os.path.join(SKILL, "trang-mau.html"), help="nơi ghi file HTML (mặc định: tisa-bat-dau/trang-mau.html)")
+    ap.add_argument("--html", default="", help="thư mục đóng gói graphic (cong-cu/trang-mau-html/mau-html); bỏ trống thì dùng lại phần nhúng của trang cũ")
     ap.add_argument("--mo", action="store_true", help="sinh xong mở luôn bằng trình duyệt")
     a = ap.parse_args()
 
@@ -381,13 +445,19 @@ def main():
     if not os.path.isdir(goc):
         raise SystemExit("Không thấy thư mục: %s" % goc)
     os.makedirs(os.path.dirname(ra), exist_ok=True)
-    ds = quet(goc, os.path.dirname(ra))
+    tn = tai_nguyen_tu_thu_muc(os.path.abspath(os.path.expanduser(a.html))) if a.html else None
+    if tn is None:
+        tn = tai_nguyen_tu_trang_cu(ra) or tai_nguyen_tu_trang_cu(os.path.join(SKILL, "trang-mau.html"))
+    if tn is None:
+        print("! Không có phần graphic nhúng (thiếu --html và trang-mau.html cũ): trang chỉ hiện video demo nếu có.")
+    khoi, co_bo = tn or ("", set())
+    ds = quet(goc, os.path.dirname(ra), co_bo)
     if not ds:
         raise SystemExit("Không thấy mẫu nào (thư mục tisa-edit-*) trong %s. Dùng --goc trỏ đúng thư mục skills." % goc)
     with open(ra, "w", encoding="utf-8") as f:
-        f.write(trang(ds, os.path.dirname(ra), goc))
+        f.write(trang(ds, khoi))
 
-    print("XONG: %s" % ra)
+    print("XONG: %s (%d KB, một tệp, mở là chạy)" % (ra, os.path.getsize(ra) // 1024))
     print("Có %d mẫu: %s" % (len(ds), ", ".join(str(m["so"]) for m in ds)))
     thieu = [m["so"] for m in ds if not m["js"]]
     if thieu:
