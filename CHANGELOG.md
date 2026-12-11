@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.97] - 2026-12-11
+### Sửa lỗi
+- **Bộ TISA V4.48: Học viên chạy TISA BOT trên VPS bấm "⬆ Cập nhật ngay" là lên bản mới, không cần nhờ Claude.** Mỗi lần có bản mới, GitHub tự dựng image `ghcr.io/tieusangstudio-hash/tisa-bot:latest` để Watchtower trên VPS kéo về (trước đây image này đứng yên ở bản cũ nên nút không có tác dụng). VPS nào đang chạy image tự dựng cần đổi sang image chính thức một lần.
+
 ## [0.631.96] - 2026-12-11
 ### Cải thiện
 - **Bộ TISA V4.47: Thiết Kế Thương Hiệu Pro tạo ảnh đẹp hơn và hỏi ý học viên sau mỗi lượt.**
