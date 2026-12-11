@@ -24,7 +24,10 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:
 .che small{display:block;font-weight:500;font-size:12px;opacity:.75}
 .ngang{position:relative;aspect-ratio:16/9;background:#000 center/cover}
 .ngang video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-body.che-ngang main{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+/* khung ngang: tối đa 2 cột, giữa màn hình, video to dễ xem; không bao giờ tràn ngang */
+body.che-ngang main{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1200px;gap:20px}
+.the{min-width:0}
+body.che-ngang header{max-width:1200px}
 body.che-ngang .the.co-ngang .san,body.che-ngang .the.co-ngang .chips{display:none}
 body.che-doc .the .ngang{display:none}
 .the{background:var(--the);border:1px solid var(--vien);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
