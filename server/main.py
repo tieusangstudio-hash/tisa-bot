@@ -39206,6 +39206,13 @@ try:
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_coach] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
+# ---- V4.43: trang xem 15 mẫu edit (/tisa-video/mau-edit/), graphic chạy HTML, có trên mọi máy (server/tisa_mau_edit.py) ----
+try:
+    import tisa_mau_edit
+    tisa_mau_edit.gan(app, chu=_coach_chu)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_mau_edit] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
 # Token Apify dùng chung (V3.93): lấy từ phần Kết nối, đặt APIFY_TOKEN cho mọi công cụ AI, không hỏi lại người dùng.
 try:
     import apify_ket_noi

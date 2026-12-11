@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.92] - 2026-12-11
+### Cải thiện
+- **Bộ TISA V4.43: Trang xem 15 mẫu edit video chạy bằng HTML, xem được ngay.** Mỗi mẫu cho bộ graphic thật của mẫu đó (tiêu đề, thẻ tên, con số, so sánh, danh sách, cảnh báo, nút kêu gọi... đủ 26 kiểu) chạy trực tiếp trên trang, đè lên khung người nói 9:16, tự né mặt như khi dựng thật. Không phải chờ dựng hay tải video demo, không chạy lệnh gì.
+  - Bấm tên từng kiểu dưới mẫu để xem kiểu đó, bấm vào khung để xem lớn, bấm **Chọn mẫu** để chép số mẫu.
+  - Chạy được trên máy tính và điện thoại.
+### Sửa lỗi
+- Link trang mẫu `/tisa-video/mau-edit/` mà cộng sự **Video Chuyên Gia** gửi khi gõ "Bắt đầu" trước đây báo 404 trên máy học viên. Giờ trang có sẵn trên mọi máy TISA BOT (mở bằng localhost, IP, tên miền hay Cloudflare đều được), cộng sự gửi link ngay, không phải tạo trang mỗi lần.
+
 ## [0.631.91] - 2026-12-11
 ### Sửa lỗi
 - **Bộ TISA V4.42: SnapGen, HeyGen, Canva không còn văng khi dùng chế độ Nhiều máy.** Các nhà cung cấp này đổi mã gia hạn đăng nhập sau mỗi lần dùng. Trước đây máy chủ chép đăng nhập của mình sang máy khác, hai máy thay nhau gia hạn cùng một mã nên nhà cung cấp thu hồi và kết nối văng. Giờ mỗi máy giữ đăng nhập riêng cho các kết nối này: máy chủ không gửi chúng đi, máy nhận không bị đè đăng nhập của chính mình (kể cả kết nối chỉ máy đó có). Google, Facebook vẫn đồng bộ như cũ.

@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Sinh trang xem mẫu (demo.html) cho lệnh "Bắt đầu" của bộ Video Chuyên Gia TISA.
+"""Sinh trang xem mẫu (trang-mau.html) cho lệnh "Bắt đầu" của bộ Video Chuyên Gia TISA.
 
 Trang là MỘT file HTML tĩnh, mở bằng trình duyệt bất kỳ (máy tính hoặc điện thoại), không cần mạng.
-Mỗi mẫu một thẻ: số, tên, dải màu, video demo 30 giây (chỉ tải khi bấm xem), nút xem ảnh graphic,
-dòng "hợp với...". Tự quét MỌI thư mục `tisa-edit-*` nên thêm mẫu 16, 17... là có trên trang.
+Mỗi mẫu một thẻ: số, tên, dải màu, khung 9:16 có người nói làm nền và BỘ GRAPHIC THẬT của mẫu chạy ngay bằng HTML
+(mau-html/<bo>.js, đóng gói sẵn bằng cong-cu/trang-mau-html/dung_trang.py), nút từng kiểu graphic, nút xem lớn, dòng "hợp với...".
+Tự quét MỌI thư mục `tisa-edit-*`: mẫu nhân bản 16, 17... chưa có bộ graphic HTML thì hiện video demo nếu có.
+Trang đã sinh sẵn (trang-mau.html) và đi kèm bộ skill: KHÔNG cần chạy lại mỗi lần gửi link.
 
 Cách dùng:
-    python trang_demo.py                         # quét thư mục cha của skill tisa-bat-dau, ghi tisa-bat-dau/demo.html
+    python trang_demo.py                         # quét thư mục cha của skill tisa-bat-dau, ghi tisa-bat-dau/trang-mau.html
     python trang_demo.py --goc /duong/dan/skills # chỉ định thư mục chứa các skill tisa-edit-*
     python trang_demo.py --ra ~/Desktop/mau.html # ghi chỗ khác (đường dẫn tới video tự tính lại)
     python trang_demo.py --mo                    # sinh xong mở luôn trình duyệt
 
-Video, ảnh được trỏ bằng đường dẫn TƯƠNG ĐỐI từ file HTML, nên chép cả thư mục `skills` sang máy khác vẫn xem được.
+Tệp JS, ảnh nền được trỏ bằng đường dẫn TƯƠNG ĐỐI từ file HTML, nên chép cả thư mục `skills` sang máy khác vẫn xem được.
 Chỉ dùng thư viện có sẵn của Python.
 """
 import argparse
@@ -123,7 +125,17 @@ def url_tuong_doi(dich, thu_muc_html):
     return "/".join(quote(p) for p in rel.split("/"))
 
 
+NHAN = {"tieu-de": "Tiêu đề mở đầu", "ten-chuc-danh": "Tên + chức danh", "dem-so": "Đếm số", "buoc": "Bước",
+        "so-sanh": "So sánh", "checklist": "Danh sách tick", "canh-bao": "Cảnh báo", "nut-cta": "Nút kêu gọi",
+        "tu-khoa": "Từ khóa", "the-viec": "Thẻ việc", "dau-moc": "Dấu mộc", "the-icon": "Thẻ biểu tượng",
+        "trich-dan": "Trích dẫn", "so-do-nhanh": "Sơ đồ nhánh", "the-nhom": "Thẻ nhóm", "mui-ten": "Mũi tên",
+        "bieu-do-cot": "Biểu đồ cột", "dong-thoi-gian": "Dòng thời gian", "chu-sau-nguoi": "Chữ sau người",
+        "bong-thoai": "Bong bóng thoại", "thong-bao": "Thông báo", "go-chu": "Gõ chữ", "emoji-noi": "Biểu tượng nổi",
+        "the-anh": "Thẻ ảnh", "so-lon-nhan": "Số lớn", "chu-khoa-2-tang": "Chữ khóa 2 tầng"}
+
+
 def quet(goc, thu_muc_html):
+    mh = os.path.join(SKILL, "mau-html")
     ds = []
     for ten in sorted(os.listdir(goc)):
         d = os.path.join(goc, ten)
@@ -132,10 +144,9 @@ def quet(goc, thu_muc_html):
             continue
         pc = doc_json(os.path.join(d, "phong-cach.json"))
         md = doc_text(os.path.join(d, "SKILL.md"))
-        demo = os.path.join(d, "demo")
-        tep = {k: os.path.join(demo, v) for k, v in (("video", "demo.mp4"), ("graphic", "graphic.jpg"), ("anh", "anh.jpg"))}
-        co = {k: os.path.isfile(p) and os.path.getsize(p) > 0 for k, p in tep.items()}
-        kich = co_anh_jpg(tep["anh"]) if co["anh"] else None
+        bo = str(pc.get("goi_goc") or "").strip()
+        js = os.path.join(mh, bo + ".js") if bo else ""
+        video = os.path.join(d, "demo", "demo.mp4")
         cd = pc.get("chuyen_dong") if isinstance(pc.get("chuyen_dong"), dict) else {}
         ds.append({
             "so": int(m.group(1)), "slug": ten, "ma": "tisa-edit-%02d" % int(m.group(1)),
@@ -145,11 +156,10 @@ def quet(goc, thu_muc_html):
                     mau_hex(pc.get("mau_toi"), "#111111"), mau_hex(pc.get("mau_sang"), "#FFFFFF")],
             "nen_sang": mau_hex(pc.get("mau_nen"), ""),
             "am": AM.get(str(cd.get("am") or ""), ""),
-            "video": url_tuong_doi(tep["video"], thu_muc_html) if co["video"] else "",
-            "graphic": url_tuong_doi(tep["graphic"], thu_muc_html) if co["graphic"] else "",
-            "anh": url_tuong_doi(tep["anh"], thu_muc_html) if co["anh"] else "",
-            "ti_le": "%d / %d" % kich if kich else "16 / 9",
-            "thieu": [k for k, v in co.items() if not v],
+            "bo": bo if js and os.path.isfile(js) else "",
+            "js": url_tuong_doi(js, thu_muc_html) if js and os.path.isfile(js) else "",
+            # mẫu nhân bản (16+) chưa có bộ graphic chạy HTML: dùng video demo nếu có
+            "video": url_tuong_doi(video, thu_muc_html) if os.path.isfile(video) and not (js and os.path.isfile(js)) else "",
         })
     ds.sort(key=lambda x: (x["so"], x["slug"]))
     return ds
@@ -160,76 +170,130 @@ CSS = """
 :root{--nen:#0d0f14;--the:#161a22;--chu:#f2f4f8;--mo:#9aa3b2;--vien:#262c38}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--nen);color:var(--chu);font-family:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
-header{padding:28px 18px 12px;max-width:1280px;margin:0 auto}
+header{padding:28px 18px 12px;max-width:1320px;margin:0 auto}
 h1{font-size:clamp(22px,4.6vw,34px);font-weight:800;letter-spacing:-.01em}
 h1 b{color:#ffb000}
-.dan{color:var(--mo);margin-top:8px;font-size:15px;max-width:760px}
+.dan{color:var(--mo);margin-top:8px;font-size:15px;max-width:820px}
+.dan b{color:var(--chu)}
 .buoc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .buoc span{background:#1d2230;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;font-size:13px}
 .buoc span b{color:#ffb000;margin-right:4px}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:10px 18px 40px;max-width:1280px;margin:0 auto}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:10px 18px 40px;max-width:1320px;margin:0 auto}
 .the{background:var(--the);border:1px solid var(--vien);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .dau{display:flex;align-items:center;gap:12px;padding:12px 14px}
-.so{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900}
-.ten{font-size:17px;font-weight:800;line-height:1.2}
+.so{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;font-weight:900}
+.ten{font-size:16px;font-weight:800;line-height:1.2}
 .ma{font-size:12px;opacity:.75;margin-top:2px}
-.khung{position:relative;background:#000}
-.khung video{display:block;width:100%;height:auto;max-height:70vh;background:#000;object-fit:contain}
-.chua{display:grid;place-items:center;color:var(--mo);font-size:14px;background:#0a0c10;text-align:center;padding:12px}
+.san{position:relative;aspect-ratio:9/16;background:#000 center/cover;overflow:hidden;cursor:zoom-in}
+.san video.nen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.san video.demo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.lop{position:absolute;inset:0;pointer-events:none}
+.dang{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;pointer-events:none}
+.to{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:999px;font:inherit;font-size:12px;font-weight:700;padding:5px 10px;cursor:pointer}
+.cho{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:13px;text-align:center;padding:14px;background:rgba(0,0,0,.35);pointer-events:none}
 .than{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
-.mau{display:flex;gap:6px;align-items:center}
-.mau i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.18)}
+.mau{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mau i{width:20px;height:20px;border-radius:6px;border:1px solid rgba(255,255,255,.18)}
 .mau small{color:var(--mo);font-size:12px;margin-left:6px}
-.hop{font-size:14px}
+.hop{font-size:13.5px}
 .hop b{color:var(--mo);font-weight:600}
-.nut{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
-.nut button,.nut a{flex:1 1 120px;border:0;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
-.nut .phu{background:#232938;color:var(--chu)}
-.nut .phu[disabled]{opacity:.4;cursor:default}
-#phong{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:14px;z-index:9;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:#1f2431;color:#cdd3de;border:1px solid var(--vien);border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}
+.chips button.on{background:var(--c,#ffb000);color:var(--cc,#111);border-color:transparent;font-weight:700}
+.chips .them{background:transparent;color:var(--mo);border-style:dashed}
+.nut{display:flex;gap:8px;margin-top:auto}
+.nut button{flex:1;border:0;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#phong{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:9;padding:12px;gap:16px;align-items:center;justify-content:center}
 #phong.mo{display:flex}
-#phong img{max-width:100%;max-height:86vh;border-radius:10px}
-#phong p{color:#ddd;font-size:14px}
+#phong .san{height:min(92vh,1100px);width:auto;cursor:default;border-radius:14px;flex:none}
+#phong .ben{width:min(360px,40vw);display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow:auto}
+#phong h2{font-size:20px}
+#phong .dong{position:absolute;right:14px;top:10px;background:#232938;color:#fff;border:0;border-radius:999px;width:38px;height:38px;font-size:20px;cursor:pointer;z-index:2}
 #bao{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#ffb000;color:#111;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
 #bao.hien{opacity:1}
 footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
-@media (max-width:420px){main{grid-template-columns:1fr;padding:8px 10px 30px}header{padding:20px 12px 8px}}
+@media (max-width:760px){#phong{flex-direction:column;justify-content:flex-start;overflow:auto}#phong .san{height:auto;width:min(92vw,56vh)}#phong .ben{width:100%;max-height:none}}
+@media (max-width:420px){main{grid-template-columns:1fr 1fr;gap:10px;padding:8px 8px 30px}header{padding:20px 12px 8px}.than{padding:10px}.chips{display:none}.hop{display:none}.ten{font-size:14px}.so{width:36px;height:36px;font-size:17px}.dau{padding:10px}}
 """
 
-JS = """
-const vs=[...document.querySelectorAll('video')];
-vs.forEach(v=>v.addEventListener('play',()=>vs.forEach(o=>{if(o!==v)o.pause()})));
-const phong=document.getElementById('phong'),hinh=phong.querySelector('img'),chu=phong.querySelector('p');
-function xem(src,ten){hinh.src=src;chu.textContent=ten+' (bấm ra ngoài để đóng)';phong.classList.add('mo')}
-phong.addEventListener('click',()=>{phong.classList.remove('mo');hinh.removeAttribute('src')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')phong.click()});
+JS = r"""
+const NHAN=__NHAN__, DS=__DS__, CHAY=__CHAY__, NEN=__NEN__;
+window.TISA_MAU_GOC=__GOI__;
+const daNap={};
+function napJS(src){if(!daNap[src])daNap[src]=new Promise((ok,loi)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete daNap[src];loi(new Error('tải '+src))};document.head.appendChild(s)});return daNap[src]}
+async function napBo(m){await napJS(CHAY);await napJS(m.js);const ds=(window.TISA_DS||{})[m.bo];if(!ds)throw new Error('thiếu dữ liệu '+m.bo);return ds}
+// bộ vẽ sẵn thành ảnh động (bộ 13): chạy lần lượt từng ảnh. Mỗi lần hiện phải là một địa chỉ MỚI (blob), vì trình duyệt
+// dùng chung một lượt chạy cho mọi ảnh cùng địa chỉ: hiện lại sẽ đứng ở khung cuối (trống).
+const BLOB={};let soAnh=0,blobCu=[];
+async function anhMoi(u){try{if(!BLOB[u])BLOB[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()});const b=await BLOB[u];
+ const x=URL.createObjectURL(b);blobCu.push(x);if(blobCu.length>6)URL.revokeObjectURL(blobCu.shift());return x}
+ catch(e){delete BLOB[u];return u+'?n='+(++soAnh)}}
+function ganAnh(el,ds,opt){const giay=(opt&&opt.giay)||3.5;let i=0,t0=0,chay=false,hen=0,dung_o=0;
+ const goc=CHAY.replace(/chay\.js$/,'');const k=document.createElement('div');k.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0';el.appendChild(k);
+ const co=()=>{k.style.transform='scale('+(el.clientWidth/1080)+')'};co();const ro=new ResizeObserver(co);ro.observe(el);
+ function ve(){k.innerHTML='';const d=ds[i];const w=document.createElement('div');const st=window.TISA_CHAY.dat(d)||{position:'absolute',inset:0};Object.assign(w.style,st);w.style.inset='0';
+  const im=document.createElement('img');anhMoi(goc+d.anh).then(u=>{im.src=u});im.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px';w.appendChild(im);k.appendChild(w)}
+ function toi(){clearTimeout(hen);if(!chay)return;const con=giay*1000-(performance.now()-t0);hen=setTimeout(()=>{i=(i+1)%ds.length;t0=performance.now();ve();toi()},Math.max(0,con))}
+ ve();const api={giay,den(j){i=j;t0=performance.now();ve();toi()},dung(){if(chay){chay=false;dung_o=performance.now()-t0;clearTimeout(hen)}},
+  chay(){if(!chay){chay=true;t0=performance.now()-dung_o;toi()}},dangChay:()=>chay,khung:()=>Math.round((i*giay+Math.min(giay,(performance.now()-t0)/1000))*30),go(){chay=false;clearTimeout(hen);ro.disconnect();k.remove()}};
+ if(!opt||opt.autoPlay!==false)api.chay();return api}
+function gan(m,el,ds,opt){return ds[0]&&ds[0].anh?ganAnh(el,ds,opt):window.TISA_CHAY.gan(m.bo,el,ds,opt)}
+function chipHTML(ds,het){return ds.map((d,i)=>'<button type="button" data-i="'+i+'"'+(!het&&i>=8?' hidden':'')+'>'+(NHAN[d.mau]||d.mau)+'</button>').join('')+(!het&&ds.length>8?'<button type="button" class="them">+'+(ds.length-8)+' kiểu khác</button>':'')}
+function noiChip(box,P){box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+ if(b.classList.contains('them')){box.querySelectorAll('[hidden]').forEach(x=>x.hidden=false);b.remove();return}
+ const p=P();if(p){p.den(+b.dataset.i);p.chay()}})}
+function dangXem(o){if(!o.P)return;const i=Math.min(o.ds.length-1,Math.floor(o.P.khung()/(o.P.giay*30)));if(i===o.i)return;o.i=i;
+ if(o.nhan)o.nhan.textContent=(i+1)+'/'+o.ds.length+' · '+(NHAN[o.ds[i].mau]||o.ds[i].mau);
+ if(o.chips)o.chips.querySelectorAll('button[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
+const the=[];
+DS.forEach((m,j)=>{const el=document.getElementById('mau-'+m.so);if(!el||!m.js)return;const san=el.querySelector('.san');
+ const o={m,san,lop:san.querySelector('.lop'),nhan:san.querySelector('.dang'),chips:el.querySelector('.chips'),cho:san.querySelector('.cho'),nen:san.querySelector('video.nen'),hien:false,P:null,ds:null,i:-1};
+ the.push(o);noiChip(o.chips,()=>o.P);san.addEventListener('click',()=>moLon(m));});
+async function batThe(o){if(o.P||o.dang)return;o.dang=1;try{o.ds=await napBo(o.m);o.chips.innerHTML=chipHTML(o.ds,false);
+  o.P=gan(o.m,o.lop,o.ds,{autoPlay:o.hien});o.cho.remove()}catch(e){o.cho.textContent='Chưa tải được graphic. Tải lại trang để thử lại.'}o.dang=0}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const o=the.find(x=>x.san===e.target);if(!o)return;o.hien=e.intersectionRatio>=.45;
+ if(o.hien){batThe(o);o.P&&o.P.chay();o.nen&&o.nen.play().catch(()=>{})}else{o.P&&o.P.dung();o.nen&&o.nen.pause()}}),{threshold:[0,.45]});
+the.forEach(o=>io.observe(o.san));
+setInterval(()=>{the.forEach(o=>o.hien&&dangXem(o));lon&&dangXem(lon)},250);
+// xem lớn
+const phong=document.getElementById('phong');let lon=null;
+async function moLon(m){dongLon();the.forEach(o=>{o.P&&o.P.dung();o.nen&&o.nen.pause()});
+ const chinh=m.mau[0],cs=sang(chinh)>150?'#111':'#fff';
+ phong.innerHTML='<button class="dong" type="button" aria-label="Đóng">×</button><div class="san" style="background-image:url('+NEN+'.jpg)"><video class="nen" muted loop playsinline autoplay src="'+NEN+'.mp4"></video><div class="lop"></div><div class="dang"></div><div class="cho">Đang tải graphic…</div></div>'+
+  '<div class="ben"><h2>Mẫu '+m.so+' · '+m.ten+'</h2><p class="hop">'+(m.hop?'<b>Hợp với:</b> '+m.hop:'')+'</p><p style="color:#9aa3b2;font-size:13px">Bấm từng kiểu để xem graphic đó.</p><div class="chips" style="--c:'+chinh+';--cc:'+cs+'"></div><div class="nut"><button type="button" style="background:'+chinh+';color:'+cs+'">Chọn mẫu '+m.so+'</button></div></div>';
+ phong.classList.add('mo');document.body.style.overflow='hidden';
+ const san=phong.querySelector('.san'),lop=san.querySelector('.lop');lon={m,nhan:san.querySelector('.dang'),chips:phong.querySelector('.chips'),P:null,ds:null,i:-1};const o=lon;
+ phong.querySelector('.dong').onclick=dongLon;phong.querySelector('.nut button').onclick=()=>chon(m.so);noiChip(o.chips,()=>o.P);
+ try{o.ds=await napBo(m);if(lon!==o)return;o.chips.innerHTML=chipHTML(o.ds,true);o.P=gan(m,lop,o.ds,{});san.querySelector('.cho').remove()}
+ catch(e){san.querySelector('.cho').textContent='Chưa tải được graphic.'}}
+function dongLon(){if(!lon)return;lon.P&&lon.P.go();lon=null;phong.classList.remove('mo');phong.innerHTML='';document.body.style.overflow='';
+ the.forEach(o=>{if(o.hien){o.P&&o.P.chay();o.nen&&o.nen.play().catch(()=>{})}})}
+phong.addEventListener('click',e=>{if(e.target===phong)dongLon()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dongLon()});
+function sang(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return(r*299+g*587+b*114)/1000}
 const bao=document.getElementById('bao');
-function chon(so){const t=String(so);const xong=()=>{bao.textContent='Đã chép số '+t+'. Dán vào khung chat rồi gửi.';bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)};
- if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(xong,()=>{bao.textContent='Gõ số '+t+' vào khung chat';bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)})}
+function chon(so){const t=String(so);const hien=s=>{bao.textContent=s;bao.classList.add('hien');setTimeout(()=>bao.classList.remove('hien'),2600)};
+ const xong=()=>hien('Đã chép số '+t+'. Dán vào khung chat rồi gửi.');
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(xong,()=>hien('Gõ số '+t+' vào khung chat'))}
  else{const o=document.createElement('textarea');o.value=t;document.body.appendChild(o);o.select();try{document.execCommand('copy')}catch(e){}o.remove();xong()}}
 """
 
 
-def the_html(m):
+def the_html(m, nen):
     e = html.escape
     chinh, phu, toi, sang = m["mau"]
     chu_so = "#111" if do_sang(chinh) > 150 else "#fff"
     nen_dau = m["nen_sang"] or toi
     nen_cuoi = tron(nen_dau, chinh, 0.35)
     chu_dau = "#111" if do_sang(nen_dau) > 150 else "#fff"
-    if m["video"]:
-        poster = (' poster="%s"' % e(m["anh"])) if m["anh"] else ""
-        khung = ('<video controls playsinline preload="none"%s style="aspect-ratio:%s">'
-                 '<source src="%s" type="video/mp4">Trình duyệt chưa phát được video này.</video>') % (poster, m["ti_le"], e(m["video"]))
-    elif m["anh"]:
-        khung = '<img src="%s" alt="" loading="lazy" style="display:block;width:100%%;aspect-ratio:%s;object-fit:cover">' % (e(m["anh"]), m["ti_le"])
+    if m["js"]:
+        san = ('<div class="san" style="background-image:url(%s.jpg)"><video class="nen" muted loop playsinline preload="none" '
+               'poster="%s.jpg" src="%s.mp4"></video><div class="lop"></div><div class="dang"></div>'
+               '<div class="cho">Đang tải graphic…</div><button class="to" type="button">⤢ Xem lớn</button></div>') % (e(nen), e(nen), e(nen))
+    elif m["video"]:
+        san = ('<div class="san" style="cursor:default"><video class="demo" controls playsinline preload="none" src="%s"></video></div>' % e(m["video"]))
     else:
-        khung = '<div class="chua" style="aspect-ratio:%s">Video xem thử đang được dựng</div>' % m["ti_le"]
-    if m["graphic"]:
-        nut_g = ('<button class="phu" type="button" data-src="%s" data-ten="Mẫu %d · %s" '
-                 'onclick="xem(this.dataset.src,this.dataset.ten)">Xem graphic</button>') % (e(m["graphic"]), m["so"], e(m["ten"]))
-    else:
-        nut_g = '<button class="phu" type="button" disabled>Graphic đang làm</button>'
+        san = '<div class="san" style="cursor:default"><div class="cho">Mẫu này chưa có graphic xem thử</div></div>'
     am = ('<small>%s</small>' % e(m["am"])) if m["am"] else ""
     hop = ('<p class="hop"><b>Hợp với:</b> %s</p>' % e(m["hop"])) if m["hop"] else ""
     return """<article class="the" id="mau-%d">
@@ -237,18 +301,27 @@ def the_html(m):
   <div class="so" style="background:%s;color:%s">%d</div>
   <div><div class="ten">%s</div><div class="ma">%s</div></div>
  </div>
- <div class="khung">%s</div>
+ %s
  <div class="than">
   <div class="mau"><i style="background:%s"></i><i style="background:%s"></i><i style="background:%s"></i><i style="background:%s"></i>%s</div>
   %s
-  <div class="nut">%s<button type="button" onclick="chon(%d)" style="background:%s;color:%s">Chọn mẫu %d</button></div>
+  <div class="chips" style="--c:%s;--cc:%s"></div>
+  <div class="nut"><button type="button" onclick="chon(%d)" style="background:%s;color:%s">Chọn mẫu %d</button></div>
  </div>
 </article>""" % (m["so"], nen_dau, nen_cuoi, chu_dau, chinh, chu_so, m["so"], e(m["ten"]), e(m["ma"]),
-                  khung, chinh, phu, toi, sang, am, hop, nut_g, m["so"], chinh, chu_so, m["so"])
+                  san, chinh, phu, toi, sang, am, hop, chinh, chu_so, m["so"], chinh, chu_so, m["so"])
 
 
-def trang(ds):
+def trang(ds, thu_muc_html, goc):
     so_ds = ", ".join(str(m["so"]) for m in ds)
+    mh = os.path.join(SKILL, "mau-html")
+    nen = url_tuong_doi(os.path.join(mh, "nen"), thu_muc_html)
+    chay = url_tuong_doi(os.path.join(mh, "chay.js"), thu_muc_html)
+    goi = url_tuong_doi(os.path.join(goc, "tisa-dao-dien-edit", "motion", "goi"), thu_muc_html) + "/"
+    du = [{k: m[k] for k in ("so", "ten", "bo", "js", "hop", "mau")} for m in ds]
+    js = (JS.replace("__NHAN__", json.dumps(NHAN, ensure_ascii=False)).replace("__DS__", json.dumps(du, ensure_ascii=False))
+          .replace("__CHAY__", json.dumps(chay)).replace("__NEN__", json.dumps(nen)).replace("__GOI__", json.dumps(goi)))
+    js = js.replace("</", "<\\/")
     return """<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -260,19 +333,19 @@ def trang(ds):
 <body>
 <header>
  <h1>Chọn <b>mẫu edit</b> cho video của bạn</h1>
- <p class="dan">Bấm ▶ để xem video 30 giây của từng mẫu. Bấm "Xem graphic" để xem các khung chữ, hình của mẫu. Ưng mẫu nào thì <b>gõ số của mẫu đó vào khung chat</b>.</p>
+ <p class="dan">Mỗi mẫu là <b>một bộ graphic riêng</b> (chữ, khung, con số, biểu đồ, hiệu ứng), đang chạy thật ngay trên trang. Bấm tên từng kiểu dưới mẫu để xem kiểu đó, bấm vào khung để <b>xem lớn</b>. Ưng mẫu nào thì <b>gõ số của mẫu đó vào khung chat</b>.</p>
  <div class="buoc"><span><b>1</b>Xem mẫu</span><span><b>2</b>Gõ số mẫu</span><span><b>3</b>Trả lời vài câu</span><span><b>4</b>Gửi video</span><span><b>5</b>Duyệt đề xuất</span></div>
 </header>
 <main>
 %s
 </main>
-<footer>%d mẫu: %s · Chưa chọn được thì gõ "AI chọn" · Học Viện TISA</footer>
-<div id="phong"><img alt=""><p></p></div>
+<footer>%d mẫu: %s · Chưa chọn được thì gõ "gợi ý" hoặc "AI chọn" · Học Viện TISA</footer>
+<div id="phong"></div>
 <div id="bao"></div>
 <script>%s</script>
 </body>
 </html>
-""" % (CSS, "\n".join(the_html(m) for m in ds), len(ds), html.escape(so_ds), JS)
+""" % (CSS, "\n".join(the_html(m, nen) for m in ds), len(ds), html.escape(so_ds), js)
 
 
 def mo_trinh_duyet(p):
@@ -293,13 +366,13 @@ class DinhDang(argparse.RawDescriptionHelpFormatter):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Sinh trang xem mẫu demo.html (lưới thẻ các mẫu tisa-edit-*).",
+    ap = argparse.ArgumentParser(description="Sinh trang xem mẫu trang-mau.html (lưới thẻ các mẫu tisa-edit-*).",
                                  formatter_class=DinhDang, add_help=False,
                                  epilog="Ví dụ: python trang_demo.py --mo")
     ap._optionals.title = "Tham số"
     ap.add_argument("-h", "--help", action="help", help="hiện hướng dẫn này rồi thoát")
     ap.add_argument("--goc", default=GOC_MAC_DINH, help="thư mục chứa các skill tisa-edit-* (mặc định: thư mục cha của tisa-bat-dau)")
-    ap.add_argument("--ra", default=os.path.join(SKILL, "demo.html"), help="nơi ghi file HTML (mặc định: tisa-bat-dau/demo.html)")
+    ap.add_argument("--ra", default=os.path.join(SKILL, "trang-mau.html"), help="nơi ghi file HTML (mặc định: tisa-bat-dau/trang-mau.html)")
     ap.add_argument("--mo", action="store_true", help="sinh xong mở luôn bằng trình duyệt")
     a = ap.parse_args()
 
@@ -312,16 +385,15 @@ def main():
     if not ds:
         raise SystemExit("Không thấy mẫu nào (thư mục tisa-edit-*) trong %s. Dùng --goc trỏ đúng thư mục skills." % goc)
     with open(ra, "w", encoding="utf-8") as f:
-        f.write(trang(ds))
+        f.write(trang(ds, os.path.dirname(ra), goc))
 
     print("XONG: %s" % ra)
     print("Có %d mẫu: %s" % (len(ds), ", ".join(str(m["so"]) for m in ds)))
-    thieu = [(m["so"], m["thieu"]) for m in ds if m["thieu"]]
-    ten_tep = {"video": "video demo", "graphic": "ảnh graphic", "anh": "ảnh bìa"}
-    for so, t in thieu:
-        print("  Mẫu %d còn thiếu: %s" % (so, ", ".join(ten_tep[x] for x in t)))
-    if not thieu:
-        print("Mẫu nào cũng đủ video, ảnh graphic, ảnh bìa.")
+    thieu = [m["so"] for m in ds if not m["js"]]
+    if thieu:
+        print("Mẫu chưa có graphic chạy HTML (dùng video demo nếu có): " + ", ".join(map(str, thieu)))
+    else:
+        print("Mẫu nào cũng có graphic chạy HTML.")
     print("Danh sách cho tin nhắn: " + " · ".join("%d %s" % (m["so"], m["ten"]) for m in ds))
     if a.mo:
         mo_trinh_duyet(ra)
