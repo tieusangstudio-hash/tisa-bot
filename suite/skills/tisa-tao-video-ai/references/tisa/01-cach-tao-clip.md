@@ -1,18 +1,19 @@
 # Chặng 1: Chọn cách tạo ảnh và clip
 
-Chỉ hỏi **lần đầu**. Chọn xong ghi vào `~/.autovideo/ho-so.md` dòng `cach_tao: gemini | snapgen | chrome-flow | tu-bam`. Lần sau dùng luôn, chỉ báo một dòng.
+Chỉ hỏi **lần đầu**. Chọn xong ghi vào `~/.autovideo/ho-so.md` dòng `cach_tao` (xem mục 1). Lần sau dùng luôn, chỉ báo một dòng.
 
 ## 1. Tin hỏi
-> Anh/chị muốn em tạo clip bằng cách nào?
-> A) **Gemini API**: khóa miễn phí lấy ở Google AI Studio, tạo video Veo thì cần bật thanh toán trên Google Cloud. Chạy ngầm, nhanh, không cần mở trình duyệt.
-> B) **SnapGen API**: nạp credit ở snapgen.ai, có Veo 3.1, Omni và ảnh Nano Banana. Hợp người đang dùng TISA BOT.
-> C) **Em điều khiển Chrome trên Google Flow, làm tự động**: dùng gói Google AI (Pro/Ultra) anh/chị đang có. Em mở một cửa sổ Chrome riêng, anh/chị đăng nhập 1 lần, em tự tạo ảnh nhân vật, ảnh khung đầu, clip, tự chờ và tự tải hết về để dựng. Em chỉ bấm tạo đúng số lần anh/chị đã duyệt.
-> D) **Anh/chị tự bấm**: em đưa sẵn prompt từng cảnh + hướng dẫn, anh/chị tạo xong thả clip vào thư mục là em dựng.
-> ✅ Em đề xuất: ⟨cách đã có khóa/đã sẵn sàng; không có gì thì C nếu máy có Chrome, ngược lại D⟩
+> Anh/chị muốn em tạo clip bằng cách nào? Em đề xuất A hoặc B:
+> A) ✅ **API SnapGen**: nạp credit ở snapgen.ai, dán khóa một lần. Có Veo 3.1, Omni và ảnh Nano Banana, chạy ngầm, làm song song nhiều cảnh. Hợp người đang dùng TISA BOT.
+> B) ✅ **Google Flow nhanh (gflow)**: dùng gói Google AI (Pro/Ultra) hoặc tín dụng Flow anh/chị đang có. Cài gflow một lần, anh/chị đăng nhập Google một lần, sau đó máy chạy ngầm (không mở cửa sổ) tự tạo ảnh nhân vật, ảnh khung đầu, clip Veo Lite và tự tải về. Khoảng 2 phút một clip, làm lần lượt.
+> C) **Em điều khiển Chrome trên Google Flow**: em mở một cửa sổ Chrome riêng và bấm từng nút như người. Chậm hơn, dễ kẹt khi Flow đổi giao diện; dùng khi A và B không được.
+> D) **Gemini API**: khóa lấy ở Google AI Studio; tạo video Veo cần bật thanh toán trên Google Cloud.
+> E) **Anh/chị tự bấm**: em đưa sẵn prompt từng cảnh + hướng dẫn, anh/chị tạo xong thả clip vào thư mục là em dựng.
+> ✅ Em đề xuất: ⟨máy có khóa SnapGen thì A; không có mà có tài khoản Flow thì B; B lỗi mãi thì C; không có gì thì E⟩
 
-Có thể chọn hai cách (ví dụ ảnh bằng Gemini vì rẻ, clip bằng Flow). Ghi cả hai.
+Ghi vào hồ sơ: `cach_tao: snapgen | gflow | chrome-flow | gemini | tu-bam`. Có thể chọn hai cách (ví dụ ảnh bằng gflow, clip bằng SnapGen). Ghi cả hai.
 
-## 2. Đặt khóa API (A, B, giọng ElevenLabs, HeyGen)
+## 2. Đặt khóa API (A SnapGen, D Gemini, giọng ElevenLabs, HeyGen)
 Không bao giờ nhận khóa trong chat. Làm thế này:
 1. Chạy `python3 "<thư mục skill>/scripts/tisa/tao_ai.py" mo-tep-khoa`. Lệnh tạo tệp `~/.tisa-video/khoa.env` (quyền chỉ chủ máy đọc) có sẵn các dòng trống và mở tệp bằng trình soạn văn bản.
 2. Học viên dán khóa sau dấu `=`, lưu tệp, gõ "xong".
@@ -26,32 +27,49 @@ Lấy khóa ở đâu (chỉ dẫn bằng lời, học viên tự làm):
 | `ELEVENLABS_API_KEY` | elevenlabs.io → Profile → API Keys | Cho giọng cố định (chặng 5) |
 | `HEYGEN_API_KEY` | app.heygen.com → Settings → API | Cho avatar nói bằng giọng cố định (chặng 5) |
 
-## 3. Lệnh tạo dùng chung (A và B)
+## 3. Lệnh tạo dùng chung (A, B, D)
 Tất cả qua `scripts/tisa/tao_ai.py` (gõ `--help` để xem đủ):
 ```
 tao_ai.py kiem                                   # có khóa nào, máy có gì
 tao_ai.py mo-hinh gemini                         # liệt kê model Gemini/Veo khóa này dùng được
 tao_ai.py so-du snapgen                          # số credit SnapGen còn lại
-tao_ai.py anh  --nguon gemini|snapgen -p prompt.txt --tham-chieu a.png b.png --ti-le 9:16 -o assets/kol-1.png
-tao_ai.py video --nguon gemini|snapgen -p C01.txt --khung-dau C01.png --ti-le 9:16 --dai 8 -o clips/C01-v1.mp4
+tao_ai.py anh  --nguon snapgen|gflow|gemini -p prompt.txt --tham-chieu a.png b.png --ti-le 9:16 -o assets/kol-1.png
+tao_ai.py video --nguon snapgen|gflow|gemini -p C01.txt --khung-dau C01.png --ti-le 9:16 --dai 8 -o clips/C01-v1.mp4
 ```
 - **Trước khi lập dự toán**: chạy `mo-hinh gemini` hoặc `so-du snapgen`. Tên model và giá đổi liên tục; không tin con số trong tài liệu.
 - Lệnh `video` **tốn tiền thật**: chỉ chạy sau "OK làm" (Cổng 2), và lần đầu chỉ chạy 1 cảnh (Cổng 3).
 - Lệnh tự chờ, tự tải về, in đường dẫn tệp. Bị lỗi: đọc thông báo (hết credit, khóa sai, nội dung bị chặn) và báo học viên 3 dòng: đã làm gì, kẹt ở đâu, cần gì.
-- Gemini API chưa bật thanh toán: ảnh vẫn chạy, video báo lỗi quyền. Đề xuất chuyển clip sang C hoặc B.
+- Gemini API chưa bật thanh toán: ảnh vẫn chạy, video báo lỗi quyền. Đề xuất chuyển clip sang A hoặc B.
 
-## 4. Cách C: điều khiển Chrome trên Google Flow (tự động)
+### Cách B: gflow (Google Flow chạy ngầm)
+gflow-cli là công cụ mã nguồn mở (MIT, không phải của Google), dùng chính phiên đăng nhập Flow của học viên nên điều khoản của Google áp dụng; nói rõ điều này với học viên khi họ chọn B.
+```
+tao_ai.py gflow-cai          # một lần: venv riêng ~/.tisa-video/gflow + Chromium ẩn (~100 MB), cần Python 3.11+
+tao_ai.py gflow-dang-nhap    # một lần: mở Chrome, HỌC VIÊN tự đăng nhập Google, vào tới ô gõ prompt của Flow là cửa sổ tự đóng
+tao_ai.py so-du gflow        # tài khoản + tín dụng Flow còn lại
+tao_ai.py anh   --nguon gflow -p C01.txt --tham-chieu 02-nhan-vat/neo.png -o 03-anh-khung/C01-v1.png
+tao_ai.py video --nguon gflow -p C01-video.txt --khung-dau 03-anh-khung/C01-v1.png -o 04-clip-goc/C01-v1.mp4
+```
+- Video mặc định Veo 3.1 Lite (từ 07/12/2026 Flow đã ngừng Veo Fast/Quality), khoảng 10 tín dụng một clip 8 giây; hết tín dụng thì gflow tự dừng trước khi tạo (không mất gì). Xem số dư: `so-du gflow` (trên Mac lệnh này mở Chrome vài giây).
+- **Chạy ẩn hoàn toàn** khi: clip dọc 9:16 + Veo Lite + ảnh khung đầu trên máy, không `--max-credits`, không `--end-frame`; ảnh 0-1 tham chiếu. Khác những kiểu này (16:9, model khác, `--max-credits`) gflow sẽ mở cửa sổ Chrome lên màn hình. Mọi lệnh dùng chung một dự án Flow (`~/.tisa-video/gflow-du-an.txt`).
+- Ảnh có ảnh tham chiếu (tối đa 4) đi đường i2i, giữ mặt nhân vật. Ảnh và clip Flow có dấu ✦ / "Veo" nhỏ ở góc như khi làm tay trên Flow.
+- **Không bật cửa sổ Chrome**: gflow được đặt chạy ẩn (`GFLOW_CLI_BROWSER_VISIBILITY=headless`, `tao_ai.py gflow-cai` và TISA BOT tự ghi). Tạo ảnh, clip thì đi qua Studio (`che_do: "gflow"`) hoặc `tao_ai.py --nguon gflow`, **không gõ `gflow` trần** trong chat; nếu buộc phải gõ thẳng (xem `--help`, `character`, `r2v`) thì luôn thêm `--browser-visibility headless`, không dùng `--max-credits`, không gọi `gflow credits`/`auth status` để dò (muốn biết số dư dùng `tao_ai.py so-du gflow`). Chỉ `gflow-dang-nhap` mới mở cửa sổ cho học viên đăng nhập.
+- Một tài khoản chỉ chạy **một lệnh gflow một lúc**: làm lần lượt từng cảnh, không chạy song song (lệnh sau tự chờ lệnh trước).
+- Lỗi có chữ "chưa tốn tín dụng" là chưa mất gì. Lỗi đăng nhập: chạy lại `gflow-dang-nhap`. CAPTCHA, mua tín dụng: dừng, gọi học viên.
+- Trong TISA BOT: Studio `che_do: "gflow"` làm hết ảnh tham chiếu, ảnh khung đầu, clip; cài và đăng nhập bằng `POST /tisa-video/api/gflow {lam: "cai" | "dang_nhap"}`.
+
+## 4. Cách C: điều khiển Chrome trên Google Flow (tự động, cách thứ ba)
 Làm đúng `references/tisa/flow-tu-dong.md`: mở Chrome riêng bằng `scripts/mo_chrome.py`, học viên đăng nhập 1 lần, rồi em tự làm bằng `scripts/tisa/flow.py` (nhìn trang, bấm, gõ prompt, đưa ảnh, bấm tạo trong ngân sách đã duyệt, chờ, tải về đúng tên). Dùng được cho cả ảnh (5 mẫu KOL, ảnh khung đầu) lẫn clip.
 Trong TISA BOT: clip đi qua luồng tự làm của Studio, ảnh làm bằng công cụ Trình duyệt TISA (mục cuối của `flow-tu-dong.md`).
 Gặp CAPTCHA, "hoạt động bất thường", hộp đồng ý quyền hình ảnh, hết tín dụng: **dừng và gọi học viên**, không tự bấm.
 
-## 5. Cách D: gói sản xuất
+## 5. Cách E: gói sản xuất (tự bấm)
 Theo `references/08-dieu-khien-cong-cu.md` mục 8. Mỗi cảnh một tệp `goi-san-xuat/canh-NN.txt` có prompt ảnh, prompt video, ảnh khung đầu, tên tệp xuất. Học viên tạo xong thả vào `clips/`, gõ "xong" là em kiểm và dựng.
 
 ## 6. Ghi lại
 `~/.autovideo/ho-so.md`:
 ```
-cach_tao_anh: gemini
-cach_tao_clip: chrome-flow
+cach_tao_anh: gflow
+cach_tao_clip: snapgen
 model_clip_uu_tien: ⟨tên model thấy được lúc kiểm⟩
 ```

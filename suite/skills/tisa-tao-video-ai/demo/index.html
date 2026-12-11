@@ -2,8 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chọn dạng video AI · Học Viện TISA</title>
+<meta name="claude:search" content="Trang chọn 15 dạng video AI cho học viên: mỗi dạng là một thẻ có video mẫu ngắn, ảnh bìa, thời lượng, hợp với ai và cần chuẩn bị gì. Người xem bấm phát để xem mẫu, lọc theo nhóm và bấm chép số dạng muốn làm. Nền tối, thẻ dọc 9:16, chữ cam vàng.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--nen:#0d0f14;--the:#161a22;--chu:#f2f4f8;--mo:#9aa3b2;--vien:#262c38}
@@ -17,7 +18,16 @@ h1 b{color:#ffb000}
 .buoc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .buoc span{background:#1d2230;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;font-size:13px}
 .buoc span b{color:#ffb000;margin-right:4px}
-.loc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.h2{font-size:18px;font-weight:800;margin-top:22px}
+.cach{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.c{background:var(--the);border:1px solid var(--vien);border-radius:14px;padding:14px 16px}
+.c-dau{display:flex;align-items:center;gap:10px;font-size:16px}
+.c-so{background:#ff6a2b;color:#fff;font-weight:800;border-radius:8px;width:28px;height:28px;display:grid;place-items:center}
+.c p{color:var(--mo);font-size:14px;margin-top:8px}.c p b{color:var(--chu)}
+.c ul{margin:8px 0 0 18px;font-size:13px;color:var(--chu)}.c li{margin-top:3px}
+.c-go{margin-top:10px;font-size:13px;color:var(--mo)}.c-go b{color:#ffb000}
+.c.de{border-color:#ff6a2b}.c-de{margin-left:auto;background:#ff6a2b22;color:#ff9a5c;border:1px solid #ff6a2b;border-radius:999px;font-size:11px;padding:2px 8px;font-weight:700}.c-so.xam{background:#4a5062}
+.loc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .loc button{background:transparent;color:var(--chu);border:1px solid var(--vien);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .loc button.on{background:#ffb000;color:#111;border-color:#ffb000;font-weight:700}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:10px 18px 40px;max-width:1280px;margin:0 auto}
@@ -47,7 +57,23 @@ footer{color:var(--mo);font-size:12px;text-align:center;padding:0 18px 28px}
 <header>
  <h1>Chọn <b>dạng video</b> bạn muốn làm</h1>
  <p class="dan">Bấm ▶ để xem video mẫu ngắn của từng dạng (làm bằng AI). Ưng dạng nào thì <b>gõ số của dạng đó vào khung chat</b>. Chọn 2 dạng được ("3 và 11"): dạng đầu là chính, dạng sau làm cảnh phủ.</p>
- <div class="buoc"><span><b>1</b>Xem mẫu</span><span><b>2</b>Gõ số dạng</span><span><b>3</b>Trả lời vài câu</span><span><b>4</b>Duyệt kịch bản</span><span><b>5</b>Nhận video</span></div>
+ <div class="buoc"><span><b>1</b>Xem mẫu</span><span><b>2</b>Gõ số dạng</span><span><b>3</b>Chọn cách tạo</span><span><b>4</b>Trả lời vài câu</span><span><b>5</b>Duyệt kịch bản</span><span><b>6</b>Nhận video</span></div>
+ <h2 class="h2">3 cách tạo video, chọn một</h2>
+ <p class="dan">Đề xuất chọn <b>A</b> hoặc <b>B</b>. Cách C là cách cũ, chỉ dùng khi A và B không được.</p>
+ <div class="cach">
+  <div class="c de"><div class="c-dau"><span class="c-so">A</span><b>API SnapGen</b><span class="c-de">Đề xuất</span></div>
+   <p>Dán khoá API SnapGen một lần ở <b>TISA BOT › Kết nối › SnapGen</b>. Máy gọi thẳng, không cần trình duyệt hay tài khoản Google.</p>
+   <ul><li>Làm song song 3 cảnh, nhanh nhất</li><li>Tạo cả ảnh nhân vật, ảnh khung đầu</li><li>Tốn credit SnapGen (khoảng 24 credit một clip 8 giây)</li></ul>
+   <div class="c-go">Gõ vào chat: <b>SnapGen</b></div></div>
+  <div class="c de"><div class="c-dau"><span class="c-so">B</span><b>Google Flow nhanh (gflow)</b><span class="c-de">Đề xuất</span></div>
+   <p>Dùng tài khoản Google có gói AI Pro / Ultra hoặc tín dụng Flow. Bấm <b>Cài gflow</b> một lần, <b>đăng nhập Google</b> một lần; sau đó máy <b>chạy ngầm</b>, không mở cửa sổ.</p>
+   <ul><li>Không cần khoá API</li><li>Tự tạo ảnh nhân vật, ảnh khung đầu, clip Veo và tự tải về</li><li>Khoảng 2 phút và 10 tín dụng Flow một clip (Veo 3.1 Lite), làm lần lượt</li></ul>
+   <div class="c-go">Gõ vào chat: <b>gflow</b></div></div>
+  <div class="c"><div class="c-dau"><span class="c-so xam">C</span><b>AI điều khiển Chrome trên Flow</b></div>
+   <p>TISA BOT mở cửa sổ <b>Chrome Google Flow</b>, bạn đăng nhập một lần, AI bấm từng nút trên Flow như người.</p>
+   <ul><li>Không cần khoá API</li><li>Chậm hơn, dễ kẹt khi Flow đổi giao diện</li><li>Tốn tín dụng Flow như cách B</li></ul>
+   <div class="c-go">Gõ vào chat: <b>Chrome</b></div></div>
+ </div>
  <div class="loc"><button type="button" class="on" data-loc="">Tất cả 15 dạng</button><button type="button" data-loc="ban">🛍 Bán hàng, giới thiệu</button><button type="button" data-loc="phim">💬 Kể chuyện, phim</button><button type="button" data-loc="chu_y">✨ Gây chú ý, cảm xúc</button><button type="button" data-loc="mau">🔁 Có video mẫu</button></div>
 </header>
 <main>

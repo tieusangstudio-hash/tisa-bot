@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TISA Tạo Video AI: kiểm máy, đặt khóa, tạo ảnh/clip qua Gemini API hoặc SnapGen API.
+"""TISA Tạo Video AI: kiểm máy, đặt khóa, tạo ảnh/clip qua SnapGen API, gflow (Google Flow) hoặc Gemini API.
 
 Ví dụ:
   tao_ai.py kiem                         # máy có gì, khóa nào, kho nhân vật có ai
@@ -10,6 +10,11 @@ Ví dụ:
   tao_ai.py anh --nguon snapgen -p prompt.txt --tham-chieu neo.png sp.png -o assets/C01.png
   tao_ai.py video --nguon gemini -p prompts/C01-video.txt --khung-dau assets/C01.png --dai 8 -o clips/C01-v1.mp4
   tao_ai.py video --nguon snapgen -p prompts/C01-video.txt --khung-dau assets/C01.png -o clips/C01-v1.mp4
+  tao_ai.py gflow-cai                    # cài gflow-cli (Google Flow chạy ngầm) một lần
+  tao_ai.py gflow-dang-nhap              # mở Chrome để học viên TỰ đăng nhập Google Flow (một lần)
+  tao_ai.py so-du gflow                  # tài khoản Flow + tín dụng còn lại (miễn phí)
+  tao_ai.py anh --nguon gflow -p C01.txt --tham-chieu neo.png -o 03-anh-khung/C01-v1.png
+  tao_ai.py video --nguon gflow -p C01-video.txt --khung-dau 03-anh-khung/C01-v1.png -o 04-clip-goc/C01-v1.mp4
 
 Lệnh `anh` và `video` TỐN TIỀN/CREDIT THẬT: chỉ chạy sau khi học viên đồng ý.
 Không truyền khóa qua tham số dòng lệnh; khóa đọc từ biến môi trường hoặc ~/.tisa-video/khoa.env.
@@ -263,7 +268,135 @@ def _sg_loi(ma, b):
     return "SnapGen lỗi %s: %s" % (ma, m)
 
 
+# ---------- gflow (gflow-cli: Google Flow của học viên, chạy ngầm) ----------
+GF_GOC = Path.home() / ".tisa-video" / "gflow"
+# Không dùng --max-credits cho clip: cờ đó bắt gflow đọc báo giá trên giao diện Flow nên bật cửa sổ Chrome
+GF_DU_AN = Path.home() / ".tisa-video" / "gflow-du-an.txt"   # một dự án Flow dùng chung, đỡ mở cửa sổ tạo dự án mới
+
+
+def _gf_du_an():
+    pid = GF_DU_AN.read_text().strip() if GF_DU_AN.is_file() else ""
+    return ["--project", pid] if len(pid) >= 30 else ["--project-name", "TISA Video"]
+
+
+def _gf_nho(out):
+    import json as _j
+    try:
+        pid = _j.loads(out[out.index("{"):]).get("project_id")
+    except (ValueError, AttributeError):
+        pid = None
+    if pid and not GF_DU_AN.exists():
+        GF_DU_AN.parent.mkdir(parents=True, exist_ok=True)
+        GF_DU_AN.write_text(pid)
+
+
+def _gf():
+    for p in (GF_GOC / "bin" / "gflow", Path.home() / ".local" / "bin" / "gflow"):
+        if p.is_file() and os.access(p, os.X_OK):
+            return str(p)
+    return shutil.which("gflow") or ""
+
+
+def _gf_chay(args, cho=1200):
+    g = _gf()
+    if not g:
+        sys.exit("Máy chưa cài gflow. Chạy: tao_ai.py gflow-cai")
+    # GFLOW_CLI_BROWSER_VISIBILITY=headless: Chrome của gflow chạy ẩn, không bật cửa sổ lên màn hình học viên
+    env = dict(os.environ, GFLOW_CLI_LEASE_WAIT_SECONDS=os.environ.get("GFLOW_CLI_LEASE_WAIT_SECONDS", "900"), NO_COLOR="1",
+               GFLOW_CLI_BROWSER_VISIBILITY="headless")
+    try:
+        r = subprocess.run([g] + args, capture_output=True, text=True, timeout=cho, env=env)
+    except subprocess.TimeoutExpired:
+        sys.exit("gflow chưa xong sau %d giây (có thể đang chờ một lệnh gflow khác chạy xong, mỗi lần chỉ một lệnh). Thử lại sau." % cho)
+    if r.returncode != 0:
+        dong = [x for x in (r.stderr + "\n" + r.stdout).splitlines() if x.strip()]
+        loi = next((x for x in reversed(dong) if '"title"' in x or "Error" in x), dong[-1] if dong else "lỗi không rõ")
+        chua = " (chưa tốn tín dụng)" if '"charged": "no"' in r.stderr + r.stdout else ""
+        import re as _re
+        m = _re.search(r"gflow data download ([0-9a-f-]{36})", r.stderr + r.stdout)
+        if m and args[:1] == ["video"] and "--out-file" in args:
+            ra = Path(args[args.index("--out-file") + 1])
+            print("Clip đã tạo (đã trừ tín dụng) nhưng gflow chưa lấy được tệp; đang tải lại bằng media id", m.group(1))
+            for k in range(4):
+                if k:
+                    time.sleep(30)
+                r2 = subprocess.run([g, "data", "download", m.group(1), "--out", str(ra.parent), "--json"], capture_output=True, text=True, timeout=300, env=env)
+                try:
+                    f = Path(__import__("json").loads(r2.stdout[r2.stdout.index("{"):]).get("path") or "") if r2.returncode == 0 else Path()
+                except ValueError:
+                    f = Path()
+                if f.is_file():
+                    os.replace(f, ra)
+                    return r2.stdout
+            sys.exit("Clip đã tạo trên Flow nhưng chưa tải về được. Chạy lại sau: gflow data download %s --out %s" % (m.group(1), ra.parent))
+        sys.exit("gflow lỗi%s: %s" % (chua, loi[:400]))
+    return r.stdout
+
+
+def lenh_gflow_cai(_a):
+    """Cài gflow-cli vào ~/.tisa-video/gflow (venv riêng, Python >= 3.11) + Chromium ẩn (~100 MB)."""
+    if _gf():
+        subprocess.run([_gf(), "config", "set", "GFLOW_CLI_BROWSER_VISIBILITY", "headless"], capture_output=True)
+        print("Đã có gflow:", _gf(), "(đã đặt chạy ẩn)")
+        return
+    py = next((x for x in ("python3.13", "python3.12", "python3.11") if shutil.which(x)), None)
+    if not py and sys.version_info >= (3, 11):
+        py = sys.executable
+    if not py:
+        sys.exit("Cần Python 3.11 trở lên để cài gflow (máy chỉ có %s). Cài Python mới ở python.org hoặc dùng uv." % sys.version.split()[0])
+    GF_GOC.parent.mkdir(parents=True, exist_ok=True)
+    print("1/3 tạo môi trường riêng", GF_GOC)
+    subprocess.run([py, "-m", "venv", str(GF_GOC)], check=True)
+    print("2/3 tải gflow-cli (1-3 phút)")
+    subprocess.run([str(GF_GOC / "bin" / "python"), "-m", "pip", "install", "-q", "--upgrade", "gflow-cli"], check=True)
+    print("3/3 tải Chromium ẩn (khoảng 100 MB)")
+    subprocess.run([str(GF_GOC / "bin" / "playwright"), "install", "chromium"], check=True)
+    # ghi vào cấu hình chung của gflow: cả lệnh gflow gõ tay cũng chạy ẩn (đăng nhập vẫn tự mở cửa sổ)
+    subprocess.run([str(GF_GOC / "bin" / "gflow"), "config", "set", "GFLOW_CLI_BROWSER_VISIBILITY", "headless"], capture_output=True)
+    print("Xong. Tiếp theo: tao_ai.py gflow-dang-nhap")
+
+
+def lenh_gflow_dang_nhap(_a):
+    """Mở Chrome thật tới Google Flow. Học viên TỰ đăng nhập; vào tới màn hình làm việc của Flow thì cửa sổ tự đóng."""
+    g = _gf()
+    if not g:
+        sys.exit("Máy chưa cài gflow. Chạy: tao_ai.py gflow-cai")
+    print("Đang mở cửa sổ Chrome tới Google Flow. Nhờ học viên đăng nhập Google, bấm tiếp tới khi thấy ô gõ prompt của Flow.")
+    r = subprocess.run([g, "auth", "login", "--browser", "chrome"], text=True)
+    sys.exit(r.returncode)
+
+
+def gf_anh(a, prompt):
+    tl = a.ti_le if a.ti_le in ("9:16", "16:9", "1:1", "4:3", "3:4") else "9:16"
+    ref = [x for x in (a.tham_chieu or []) if Path(x).is_file()][:4]
+    args = ["image", "i2i" if ref else "t2i", prompt[:3500], "--aspect", tl, "--out-file", str(Path(a.o).resolve()), "--json"]
+    for x in ref:
+        args += ["--ref", str(Path(x).resolve())]
+    if len(ref) > 1:
+        args += ["--browser-visibility", "headless"]   # 2-4 tham chiếu: gflow mặc định mở cửa sổ, ép chạy ẩn
+    Path(a.o).parent.mkdir(parents=True, exist_ok=True)
+    _gf_nho(_gf_chay(args + _gf_du_an(), a.cho))
+    print("Đã lưu:", a.o)
+
+
+def gf_video(a, prompt):
+    tl = a.ti_le if a.ti_le in ("9:16", "16:9") else "9:16"
+    if a.khung_dau:
+        args = ["video", "i2v", "--initial-frame", str(Path(a.khung_dau).resolve()), prompt[:3500]]
+    else:
+        args = ["video", "t2v", prompt[:3500]]
+    # không kiểm số dư trước: trên Mac lệnh đó mở Chrome có cửa sổ; gflow tự dừng trước khi tạo nếu hết tín dụng video
+    # dọc 9:16 + Veo Lite + ảnh khung đầu trên máy = kiểu gflow gửi thẳng, chạy ẩn hoàn toàn (16:9 hoặc model khác sẽ mở cửa sổ)
+    args += ["--aspect", tl, "--model", a.mo_hinh or "veo-lite", "--out-file", str(Path(a.o).resolve()), "--json"]
+    Path(a.o).parent.mkdir(parents=True, exist_ok=True)
+    _gf_nho(_gf_chay(args + _gf_du_an(), max(a.cho, 1200)))
+    print("Đã lưu:", a.o)
+
+
 def lenh_so_du(a):
+    if a.nguon == "gflow":
+        print(_gf_chay(["credits", "user"], 120).strip())
+        return
     if a.nguon != "snapgen":
         sys.exit("Gemini không có số dư qua API; xem trong Google Cloud Billing.")
     ma, b = goi(SNAPGEN + "/account", dau=_sg_dau())
@@ -367,8 +500,8 @@ def lenh_tao(a):
         sys.exit("Thiếu prompt (-p chữ hoặc tệp .txt).")
     if Path(a.o).exists() and not a.ghi_de:
         sys.exit("Tệp %s đã có. Đặt tên khác (ví dụ -v2) hoặc thêm --ghi-de." % a.o)
-    {("anh", "gemini"): gem_anh, ("anh", "snapgen"): sg_anh,
-     ("video", "gemini"): gem_video, ("video", "snapgen"): sg_video}[(a.lenh, a.nguon)](a, prompt)
+    {("anh", "gemini"): gem_anh, ("anh", "snapgen"): sg_anh, ("anh", "gflow"): gf_anh,
+     ("video", "gemini"): gem_video, ("video", "snapgen"): sg_video, ("video", "gflow"): gf_video}[(a.lenh, a.nguon)](a, prompt)
 
 
 def main():
@@ -379,8 +512,10 @@ def main():
     p = sp.add_parser("mo-hinh", help="model Gemini dùng được")
     p.add_argument("nguon", choices=["gemini", "snapgen"])
     p.set_defaults(f=lenh_mo_hinh)
-    p = sp.add_parser("so-du", help="credit SnapGen")
-    p.add_argument("nguon", choices=["gemini", "snapgen"])
+    sp.add_parser("gflow-cai", help="cài gflow-cli (Google Flow chạy ngầm)").set_defaults(f=lenh_gflow_cai)
+    sp.add_parser("gflow-dang-nhap", help="mở Chrome để học viên tự đăng nhập Google Flow").set_defaults(f=lenh_gflow_dang_nhap)
+    p = sp.add_parser("so-du", help="credit SnapGen / tín dụng Flow (gflow)")
+    p.add_argument("nguon", choices=["gemini", "snapgen", "gflow"])
     p.set_defaults(f=lenh_so_du)
     p = sp.add_parser("cho-gemini", help="tải video Veo khi lần chờ trước quá hạn")
     p.add_argument("ma_viec")
@@ -388,7 +523,7 @@ def main():
     p.set_defaults(f=lenh_cho_gemini)
     for ten in ("anh", "video"):
         p = sp.add_parser(ten, help="tạo %s (TỐN CREDIT)" % ("ảnh" if ten == "anh" else "clip"))
-        p.add_argument("--nguon", choices=["gemini", "snapgen"], required=True)
+        p.add_argument("--nguon", choices=["snapgen", "gflow", "gemini"], required=True)
         p.add_argument("-p", required=True, help="prompt: chữ hoặc đường dẫn .txt")
         p.add_argument("-o", required=True, help="tệp ra")
         p.add_argument("--ti-le", default="9:16", help="9:16 | 16:9 | 1:1 | 4:5 …")

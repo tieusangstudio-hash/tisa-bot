@@ -1,6 +1,6 @@
 # Tự làm trên Google Flow bằng trình duyệt (ảnh + clip, tự tải về)
 
-Dùng khi học viên chọn cách C (Flow) ở chặng 1. Em điều khiển Chrome của chính học viên, đã đăng nhập tài khoản Google có Flow (gói Google AI Pro/Ultra hoặc tín dụng Flow). Em tự làm: tạo **5 mẫu KOL/KOC**, **ảnh khung đầu** từng cảnh, **clip demo**, **cả lô clip**, tải hết về đúng thư mục dự án để dựng. Học viên chỉ đăng nhập một lần và bấm những gì em không được bấm (CAPTCHA, mua tín dụng, đồng ý điều khoản).
+Dùng khi học viên chọn cách C (điều khiển Chrome trên Flow) ở chặng 1. Cách B (gflow, chạy ngầm) xem `01-cach-tao-clip.md` mục 3. Em điều khiển Chrome của chính học viên, đã đăng nhập tài khoản Google có Flow (gói Google AI Pro/Ultra hoặc tín dụng Flow). Em tự làm: tạo **5 mẫu KOL/KOC**, **ảnh khung đầu** từng cảnh, **clip demo**, **cả lô clip**, tải hết về đúng thư mục dự án để dựng. Học viên chỉ đăng nhập một lần và bấm những gì em không được bấm (CAPTCHA, mua tín dụng, đồng ý điều khoản).
 
 Công cụ: `scripts/tisa/flow.py` (chỉ cần Python có sẵn) + `scripts/mo_chrome.py`. Hồ sơ giao diện Flow, lỗi hay gặp: `tools/flow.md`. Nguyên tắc chung: `references/08-dieu-khien-cong-cu.md`.
 Trong TISA BOT: làm theo mục cuối (dùng Trình duyệt TISA, không dùng `mo_chrome.py`).

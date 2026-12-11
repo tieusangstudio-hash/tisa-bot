@@ -30,7 +30,7 @@ Skill này gồm 2 lớp:
 | Chặng | Việc | Đọc | Kết quả lưu |
 |---|---|---|---|
 | 0 | Chào, chọn 1 trong 3 cửa: làm mới / làm giống video mẫu / dựng clip có sẵn. Chọn làm mới hoặc video mẫu: **hỏi có muốn em đọc Bộ Não Thứ 2** để hiểu doanh nghiệp và gợi ý cho hợp không | `references/tisa/00-bat-dau.md`, `references/tisa/bo-nao-thu-2.md` | thư mục dự án, `00-phieu.md` |
-| 1 | Chọn cách tạo clip (chỉ hỏi lần đầu). Cách C: **em tự điều khiển Chrome trên Google Flow** tạo ảnh, clip và tự tải về | `references/tisa/01-cach-tao-clip.md`, `references/tisa/flow-tu-dong.md` | `~/.autovideo/ho-so.md` |
+| 1 | Chọn cách tạo clip (chỉ hỏi lần đầu). Đề xuất **A. API SnapGen** hoặc **B. Google Flow nhanh (gflow, `tao_ai.py --nguon gflow`)**; C (điều khiển Chrome trên Flow) là cách thứ ba | `references/tisa/01-cach-tao-clip.md`, `references/tisa/flow-tu-dong.md` | `~/.autovideo/ho-so.md` |
 | 2 | **Liệt kê đủ 15 dạng video** để chọn bằng số (⭐ dạng hợp doanh nghiệp nếu đã đọc Bộ Não). Chọn dạng nào thì hỏi đúng thông tin dạng đó cần, đọc công thức trong `formats/`, gửi Cổng 1. Dạng 15 (video mẫu): phân tích video mẫu | `references/tisa/15-dang-video.md`, `references/tisa/02-y-tuong-va-video-mau.md` | `00-phieu.md`, `01-phan-tich.md` |
 | 3 | Nhân vật: dùng nhân vật đã lưu, gửi ảnh, hoặc tạo **5 mẫu KOL/KOC** để chọn | `references/tisa/03-nhan-vat-kol.md` | `~/.autovideo/nhan-vat/<tên>/` |
 | 4 | Xuất hiện ở đâu: ảnh sản phẩm, ảnh không gian thật, hoặc chọn bối cảnh gợi ý | `references/tisa/04-boi-canh-san-pham.md` | `assets/` |

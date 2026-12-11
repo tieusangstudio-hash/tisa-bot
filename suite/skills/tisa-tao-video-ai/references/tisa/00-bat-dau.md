@@ -21,10 +21,11 @@ Chạy `python3 "<thư mục skill>/scripts/tisa/tao_ai.py" kiem`. Lệnh in ra:
 > 🖼 **Ảnh bìa thiết kế riêng** cho từng video (em đưa 3 kiểu hợp thể loại để chọn), gắn sẵn ở khung đầu
 > 🔁 Gửi **một video mẫu** anh/chị thích, em phân tích và làm video tương tự cho sản phẩm của mình
 >
-> **Em tạo clip bằng 1 trong 3 cách** (anh/chị chọn một lần, lần sau em nhớ):
-> A) **Gemini API** (Veo của Google) ⟨✅ máy đã có khóa / chưa có khóa⟩
-> B) **SnapGen API** (Veo, Omni, ảnh Nano Banana, trả theo credit) ⟨✅ / chưa có khóa⟩
-> C) **Em tự điều khiển Chrome trên Google Flow**: anh/chị đăng nhập một lần, em tự tạo ảnh, clip và tự tải về để dựng ⟨✅ có Chrome / không điều khiển được trên nền tảng này⟩
+> **Em tạo clip bằng 1 trong các cách sau** (anh/chị chọn một lần, lần sau em nhớ). Em đề xuất A hoặc B:
+> A) ✅ **API SnapGen** (Veo, Omni, ảnh Nano Banana, trả theo credit, chạy song song nhiều cảnh) ⟨✅ máy có khóa / chưa có khóa⟩
+> B) ✅ **Google Flow nhanh (gflow)**: anh/chị đăng nhập Google Flow một lần, máy chạy ngầm tự tạo ảnh, clip và tự tải về, dùng tín dụng Flow ⟨✅ đã cài và đăng nhập / chưa cài⟩
+> C) **Em điều khiển Chrome trên Google Flow**: em bấm từng nút như người, chậm hơn, chỉ dùng khi A và B không được ⟨✅ có Chrome / không điều khiển được trên nền tảng này⟩
+> D) **Gemini API** (Veo qua Google Cloud, cần bật thanh toán) ⟨✅ máy có khóa / chưa có khóa⟩
 >
 > **Anh/chị muốn bắt đầu từ đâu?**
 > 1️⃣ ✅ **Làm video mới** từ ý tưởng hoặc sản phẩm

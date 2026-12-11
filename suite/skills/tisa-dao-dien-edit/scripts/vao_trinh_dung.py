@@ -99,7 +99,9 @@ def main():
     so_hinh = sum(1 for k in khoi if k["lan"] == "hinh")
     print("XONG: dự án %s — %d lớp hình, %d dòng phụ đề, %d SFX, %s nhạc" % (da2["id"], so_hinh, len(lp.get("phu_de") or []), len(lp.get("sfx") or []),
                                                                              "có" if lp.get("nhac") else "không"))
-    print("LINK_CHO_ANH: http://127.0.0.1:%s/tisa-video/#da=%s" % (x.cong, da2["id"]))
+    # Link tương đối: bấm trong ô chat là mở đúng địa chỉ người dùng đang vào TISA BOT (127.0.0.1, IP, tên miền, Cloudflare).
+    print("LINK_CHO_ANH (gửi nguyên dòng markdown này, giữ dạng bắt đầu bằng /, không thêm địa chỉ máy): "
+          "[Mở dự án trong Trình dựng](/tisa-video/#da=%s)" % da2["id"])
 
 
 if __name__ == "__main__":

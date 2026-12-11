@@ -3,7 +3,7 @@
 Khi học viên muốn làm video mới, **luôn liệt kê đủ 15 dạng** để họ chọn bằng số. Mỗi dạng là một công thức đã làm thật trong `formats/` (cấu trúc, nhịp, chia clip, kịch bản, prompt, lỗi hay gặp, hậu kỳ, dự toán). Học viên chọn dạng nào thì em làm đúng phong cách dạng đó.
 
 **Trang xem trước 15 dạng (gửi kèm tin liệt kê):** mỗi dạng có một video mẫu ngắn làm bằng AI để học viên xem rồi mới chọn.
-- Trong TISA BOT: gửi link `http://127.0.0.1:7777/tisa-video/dang-video/` (luôn 127.0.0.1, không đổi sang localhost).
+- Trong TISA BOT: gửi link `[▶ Bấm xem 15 dạng video](/tisa-video/dang-video/)`, **giữ nguyên dạng bắt đầu bằng `/`, không thêm `http://127.0.0.1:7777` hay tên miền**: bấm vào là mở đúng địa chỉ học viên đang dùng (127.0.0.1, IP, tên miền, Cloudflare).
 - Ngoài TISA BOT (Claude, ChatGPT…): bảo học viên mở tệp `demo/index.html` trong thư mục bộ skill này (bấm đúp để mở bằng trình duyệt).
 Câu gửi: "Anh/chị bấm ▶ xem video mẫu từng dạng ở trang này, ưng dạng nào gõ số dạng đó: ⟨link⟩".
 

@@ -15,11 +15,10 @@ Tự nhận biết nền tảng (có chạy được lệnh `python3` không, c�
 Trọn gói. Lần đầu chạy `python3 scripts/kiem_moi_truong.py` và `scripts/tisa/tao_ai.py kiem`, in cách cài phần thiếu (`CAI-DAT.md`). Codex chạy sandbox: cần cho phép chạy lệnh ngoài sandbox để mở Chrome.
 
 ## Cộng sự TISA BOT
-- **Máy chưa có Trình dựng video** (không tìm thấy công cụ `tisa_video_api`): làm trọn gói như cột Claude Code / Codex (Flow qua `flow.py` + `mo_chrome.py`, dựng bằng ffmpeg + Remotion), giao MP4 và ảnh bìa trong `07-thanh-pham/`. Các dòng dưới chỉ áp dụng khi máy có Trình dựng.
 - Dùng **khóa đã dán trong TISA BOT** (Kết nối > snapgen, elevenlabs, heygen) thay cho `~/.tisa-video/khoa.env` nếu có; `tao_ai.py` tự đọc biến môi trường.
 - Clip trên Flow: dùng **Trình duyệt TISA** và luồng "AI tự làm clip trên Flow" của Trình dựng, không mở Chrome riêng.
 - Kho data: liên kết `~/TISABot/server/video/_kho` (không tải lại).
-- Kết quả cuối phải thành **một dự án trong Trình dựng** (nền người nói ở làn Video, mỗi chữ/đồ họa một lớp, phụ đề, SFX, nhạc lớp riêng) để học viên tự sửa; gửi link `http://127.0.0.1:<cổng>/tisa-video/...` cho học viên.
+- Kết quả cuối phải thành **một dự án trong Trình dựng** (nền người nói ở làn Video, mỗi chữ/đồ họa một lớp, phụ đề, SFX, nhạc lớp riêng) để học viên tự sửa; gửi học viên đúng dòng `LINK_CHO_ANH` công cụ trả về (dạng `[Mở dự án trong Trình dựng](/tisa-video/#da=<mã>)`), **giữ nguyên dạng bắt đầu bằng `/`, không thêm `http://127.0.0.1:7777` hay tên miền**: bấm vào là mở đúng địa chỉ học viên đang dùng (127.0.0.1, IP, tên miền, Cloudflare).
 
 ## Claude trên web / app (skill tải lên)
 Môi trường chạy code bị giới hạn mạng: gọi API ngoài thường không được, không điều khiển được Chrome của học viên. Làm: 8 chặng, kịch bản, prompt từng cảnh, gói sản xuất (`references/08-dieu-khien-cong-cu.md` mục 8), dựng nhẹ trên tệp học viên tải lên nếu có ffmpeg. Nói rõ một lần: "Muốn em tự tạo clip và dựng trọn gói thì dùng bản Claude Code trên máy tính hoặc cộng sự trong TISA BOT."
