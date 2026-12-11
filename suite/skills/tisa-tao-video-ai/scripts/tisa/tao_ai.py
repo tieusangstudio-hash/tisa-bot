@@ -12,6 +12,7 @@ Ví dụ:
   tao_ai.py video --nguon snapgen -p prompts/C01-video.txt --khung-dau assets/C01.png -o clips/C01-v1.mp4
   tao_ai.py gflow-cai                    # cài gflow-cli (Google Flow chạy ngầm) một lần
   tao_ai.py gflow-dang-nhap              # mở Chrome để học viên TỰ đăng nhập Google Flow (một lần)
+  tao_ai.py gflow-dong-y                 # mở Terminal để CHỦ tài khoản tự đồng ý tải video lên Flow (một lần, khi cần)
   tao_ai.py so-du gflow                  # tài khoản Flow + tín dụng còn lại (miễn phí)
   tao_ai.py anh --nguon gflow -p C01.txt --tham-chieu neo.png -o 03-anh-khung/C01-v1.png
   tao_ai.py video --nguon gflow -p C01-video.txt --khung-dau 03-anh-khung/C01-v1.png -o 04-clip-goc/C01-v1.mp4
@@ -366,6 +367,35 @@ def lenh_gflow_dang_nhap(_a):
     sys.exit(r.returncode)
 
 
+def lenh_gflow_dong_y(_a):
+    """Flow hỏi MỘT lần trước khi tải video lên (đổi người/trang phục giữ chuyển động, nối dài clip...): chủ tài khoản
+    xác nhận có quyền dùng video. gflow cố ý bắt chính chủ gõ trong Terminal; script chỉ MỞ Terminal sẵn lệnh,
+    KHÔNG đồng ý thay, không giả Terminal."""
+    g = _gf()
+    if not g:
+        sys.exit("Máy chưa cài gflow. Chạy: tao_ai.py gflow-cai")
+    ten = ""
+    for goc in (Path.home() / "Library/Application Support/gflow-cli", Path.home() / ".config/gflow-cli"):
+        try:
+            for dong in (goc / "config.toml").read_text(encoding="utf-8").splitlines():
+                if dong.strip().startswith("default_profile"):
+                    ten = dong.split("=", 1)[1].strip().strip('"').strip("'")
+        except OSError:
+            pass
+    if sys.platform != "darwin":
+        print('Nhờ chủ tài khoản mở cửa sổ dòng lệnh, chạy: "%s" auth accept-upload-terms, đọc rồi gõ tên hồ sơ %s, Enter.' % (g, ten))
+        return
+    tep = Path.home() / ".tisa-video" / "gflow-dong-y-tai-video.command"
+    tep.parent.mkdir(parents=True, exist_ok=True)
+    tep.write_text('#!/bin/zsh\nclear\necho "=== Đồng ý điều khoản tải video lên Google Flow (một lần) ==="\n'
+                   'echo "Chỉ CHỦ tài khoản Google đang đăng nhập gflow mới được xác nhận. Đồng ý thì gõ đúng tên hồ sơ%s rồi Enter."\n'
+                   'echo "Không đồng ý: gõ chữ khác hoặc đóng cửa sổ, không ghi gì cả."\necho ""\n"%s" auth accept-upload-terms\n'
+                   'echo ""\necho "Xong. Đóng cửa sổ này."\n' % ((": " + ten) if ten else "", g), encoding="utf-8")
+    tep.chmod(0o755)
+    subprocess.run(["open", "-a", "Terminal", str(tep)], check=False)
+    print("Đã mở Terminal. Nhờ chủ tài khoản đọc, đồng ý thì gõ tên hồ sơ %s rồi Enter (không phải 'default'). Xong thì chạy lại lệnh tải video." % (ten or "của mình"))
+
+
 def gf_anh(a, prompt):
     tl = a.ti_le if a.ti_le in ("9:16", "16:9", "1:1", "4:3", "3:4") else "9:16"
     ref = [x for x in (a.tham_chieu or []) if Path(x).is_file()][:4]
@@ -514,6 +544,7 @@ def main():
     p.set_defaults(f=lenh_mo_hinh)
     sp.add_parser("gflow-cai", help="cài gflow-cli (Google Flow chạy ngầm)").set_defaults(f=lenh_gflow_cai)
     sp.add_parser("gflow-dang-nhap", help="mở Chrome để học viên tự đăng nhập Google Flow").set_defaults(f=lenh_gflow_dang_nhap)
+    sp.add_parser("gflow-dong-y", help="mở Terminal để CHỦ tài khoản tự đồng ý điều khoản tải video lên Flow (một lần)").set_defaults(f=lenh_gflow_dong_y)
     p = sp.add_parser("so-du", help="credit SnapGen / tín dụng Flow (gflow)")
     p.add_argument("nguon", choices=["gemini", "snapgen", "gflow"])
     p.set_defaults(f=lenh_so_du)

@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.99] - 2026-12-12
+### Cải thiện
+- **Bộ TISA V4.50: Tải video lên Google Flow qua gflow (đổi người, đổi trang phục mà giữ chuyển động) không còn bắt học viên gõ lệnh.** Lần đầu Flow đòi chủ tài khoản xác nhận có quyền dùng video; cộng sự "Sản Xuất Video - Flow" chạy `tao_ai.py gflow-dong-y` để máy tự mở sẵn Terminal, chủ tài khoản chỉ đọc rồi gõ tên hồ sơ gflow của mình và Enter. Một lần cho mỗi hồ sơ, sau đó mọi lần tải video tự chạy, không hỏi lại. Lời xác nhận này luôn do chính chủ tài khoản gõ, cộng sự không làm thay. Cộng sự cũng đưa đúng tên hồ sơ (trước đây có lúc ghi nhầm `default`).
+
 ## [0.631.98] - 2026-12-12
 ### Cải thiện
 - **Bộ TISA V4.49: Cộng sự "Sản Xuất Video - Flow" có 3 cách tạo clip, đề xuất 2 cách nhanh.** Tới chặng chọn cách tạo clip, cộng sự đưa: **A · API SnapGen** (đề xuất, dán khoá là chạy), **B · Google Flow nhanh (gflow)** (đề xuất, dùng chính tài khoản Google Flow, cài một lần, học viên tự đăng nhập một lần, sau đó máy tự tạo ảnh và clip Veo chạy ngầm, khoảng 2 phút và 10 tín dụng Flow một clip) và **C · AI điều khiển Chrome trên Flow** (cách cũ, dùng khi A và B không được). Lệnh mới trong skill: `tao_ai.py gflow-cai`, `gflow-dang-nhap`, `so-du gflow`, `--nguon gflow` cho ảnh và clip; clip đã trừ tín dụng mà chưa tải được thì tự tải lại.
