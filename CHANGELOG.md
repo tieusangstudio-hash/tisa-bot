@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.96] - 2026-12-11
+### Cải thiện
+- **Bộ TISA V4.47: Thiết Kế Thương Hiệu Pro tạo ảnh đẹp hơn và hỏi ý học viên sau mỗi lượt.**
+  - Tạo ảnh theo thứ tự: ChatGPT Image trước; chưa gắn ChatGPT thì tự dò công cụ tạo ảnh đã kết nối (SnapGen, Gemini, Higgsfield, HeyGen...); không có gì mới thiết kế bằng Claude Design.
+  - Nguyên tắc viết lệnh tạo ảnh 8 phần cho ChatGPT: giữ đúng gương mặt, ảnh chân thật, bối cảnh Việt Nam, chừa chỗ cho chữ, chụp trung cảnh không cắt đầu, không chữ lạ.
+  - Tạo xong luôn hỏi "ưng chưa": ưng thì làm tiếp, chưa thì học viên gửi ảnh tham khảo hoặc cộng sự tìm thêm 10 mẫu trên mạng để chọn phong cách.
+
 ## [0.631.95] - 2026-12-11
 ### Sửa lỗi
 - **Bộ TISA V4.46: Trang xem 15 mẫu, chế độ clip khung ngang không còn bị lệch.** Clip xếp 2 cột to, nằm giữa màn hình, thẳng hàng với tiêu đề; màn hình nhỏ tự về 1 cột, không khung nào bị cắt hay tràn sang phải.
