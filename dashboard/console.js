@@ -6109,6 +6109,42 @@
     m.onclick = pkm ? (e) => { if (e.target === m) closeConnModal(); } : null;
     return m;
   }
+  // 11/12/2026: máy chủ MCP như HeyGen chỉ trả kết quả đăng nhập về http://127.0.0.1:<cổng> của máy chạy TISA BOT. Mở TISA BOT
+  // từ máy khác (IP mạng nội bộ, tên miền http...) thì tab đó không mở được, nhưng địa chỉ của nó mang code: hộp này nhận
+  // địa chỉ dán vào và làm tiếp (/connect/oauth/dan). Lớp riêng, không thay hộp Kết nối đang mở.
+  function oauthDanLink(r, onDone) {
+    if (!r || !r.dan_link) return;
+    let m = document.getElementById("oauthDanModal");
+    if (!m) { m = document.createElement("div"); m.id = "oauthDanModal"; document.body.appendChild(m); }
+    m.className = "mp-overlay open";
+    m.innerHTML = '<div class="mp-box" style="max-width:560px">' + mHead(esc(window.t("cs.cn_dan_head")))
+      + '<div class="conn-form"><div class="mp-note">' + esc(window.t("cs.cn_dan_note")) + '</div>'
+      + '<input class="js-input" id="odUrl" autocomplete="off" spellcheck="false" placeholder="'
+      + esc((r.quay_ve || "http://127.0.0.1:7777/connect/oauth/callback") + "?code=...&state=...") + '">'
+      + '<button class="mp-btn primary" id="odGo">' + esc(window.t("cs.cn_dan_go")) + '</button></div>'
+      + '<div class="mp-foot"><span class="mp-note" id="odErr"></span><button class="mp-btn" data-act="close">'
+      + esc(window.t("common.close")) + '</button></div></div>';
+    const close = () => { m.className = "mp-overlay"; m.innerHTML = ""; };
+    m.querySelectorAll('[data-act="close"]').forEach(b => b.onclick = close);
+    const go = m.querySelector("#odGo"), err = m.querySelector("#odErr"), inp = m.querySelector("#odUrl");
+    go.onclick = async () => {
+      const url = inp.value.trim();
+      if (!url) { inp.focus(); return; }
+      go.disabled = true; err.textContent = "";
+      let k = null;
+      try { k = await postJson("/connect/oauth/dan", { url: url }); } catch (e) { k = null; }
+      go.disabled = false;
+      if (k && k.retry_url) {
+        window.open(k.retry_url, "_blank");
+        inp.value = ""; err.textContent = window.t("cs.cn_dan_retry");
+        return;
+      }
+      if (!k || !k.ok) { err.textContent = (k && k.error) || window.t("cs.cn_error_low"); return; }
+      err.textContent = window.t("cs.cn_dan_ok");
+      setTimeout(() => { close(); if (onDone) onDone(); }, 1200);
+    };
+    setTimeout(() => inp.focus(), 50);
+  }
   function mHead(title) {
     return '<div class="mp-head"><div class="mp-title">' + title + '</div><button class="mp-x" data-act="close">' + X_ICON + '</button></div>';
   }
@@ -6206,6 +6242,7 @@
     } catch (e) { r = null; }
     if (r && r.ok && r.url) {
       if (w) w.location = r.url; else window.open(r.url, "_blank");
+      oauthDanLink(r, () => renderConnect(el));
       window.addEventListener("focus", () => renderConnect(el), { once: true });
       return;
     }
@@ -6226,6 +6263,7 @@
       postJson("/connect/oauth/start", { id: c.id }).then(r => {
         if (!r || r.ok === false) { alert(window.t("cs.cn_signin_fail") + " " + ((r && r.error) || window.t("cs.cn_error_low"))); return; }
         window.open(r.url, "_blank");
+        oauthDanLink(r, () => renderConnect(el));
         // Đăng nhập xong quay lại tab này: vẽ lại để đèn và nút "Kết nối lại" cập nhật ngay.
         window.addEventListener("focus", () => renderConnect(el), { once: true });
       });
@@ -6292,6 +6330,7 @@
       if (!r || r.ok === false) { err.textContent = (r && r.error) || window.t("app.err_cap"); return; }
       window.open(r.url, "_blank");
       err.textContent = window.t("cs.cn_oauth_after");
+      oauthDanLink(r, () => renderConnect(el));
       window.addEventListener("focus", () => renderConnect(el), { once: true });
     };
   }
@@ -6778,6 +6817,7 @@
       if (!r.ok) { err.textContent = r.error || window.t("app.err_cap"); return; }
       window.open(r.url, "_blank");
       err.textContent = window.t("cs.cn_oauth_after");
+      oauthDanLink(r, null);
     };
   }
 
@@ -7606,6 +7646,7 @@
         }
         if (w) w.location = r.url; else window.open(r.url, "_blank");
         baoKq("tin", window.t("cs.cn_oauth_after"), "");
+        oauthDanLink(r, null);
         // Quay lại tab này sau khi đăng nhập xong thì tự kiểm tra lại, khỏi bắt bấm Lưu lần nữa.
         window.addEventListener("focus", async () => {
           let t2;

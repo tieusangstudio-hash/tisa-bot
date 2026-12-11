@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.90] - 2026-12-11
+### Sửa lỗi
+- **Bộ TISA V4.41: Kết nối HeyGen MCP (và máy chủ MCP tự thêm) không còn báo "Invalid redirect URI".** HeyGen chỉ nhận địa chỉ quay về dạng `http://127.0.0.1`, nên máy mở TISA BOT bằng `http://localhost:7777` bị từ chối ở trang cấp quyền. Giờ TISA BOT tự chọn địa chỉ quay về đúng cho mọi cách mở:
+  - Mở bằng `localhost` hoặc `127.0.0.1` trên chính máy đó: tự dùng `127.0.0.1`, bấm Cho phép là xong.
+  - Mở bằng tên miền https riêng hoặc link Cloudflare: dùng chính tên miền đó, TISA BOT kiểm trước là HeyGen đọc được.
+  - Mở từ máy khác bằng IP mạng nội bộ (192.168...), tên miền http, hoặc tên miền HeyGen không đọc được: sau khi bấm Cho phép, tab mới báo không mở được trang là bình thường. Chép nguyên địa chỉ trên thanh trình duyệt của tab đó, dán vào ô "Bước cuối" TISA BOT vừa hiện là kết nối xong.
+
 ## [0.631.89] - 2026-12-11
 ### Sửa lỗi
 - **Bộ TISA V4.40: Giao rồi mà cộng sự không làm.** Nhóm đã chuyển sang "Tự làm" nhưng còn thẻ xin duyệt hành động từ lúc nhóm còn "cần duyệt" thì việc cứ đứng chờ. Giờ TISA BOT tự mở lại các thẻ đó để cộng sự làm tiếp. Thẻ duyệt kế hoạch và nghiệm thu kết quả vẫn chờ chủ như cũ.

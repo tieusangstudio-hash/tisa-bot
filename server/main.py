@@ -8728,10 +8728,51 @@ async def connect_oauth_callback(state: str = Query(""), code: str = Query(""), 
                                  error_description: str = Query("")):
     # 0.175.1: nhà cung cấp báo lỗi ở bước xin quyền (vd invalid_scope của Higgsfield/Clerk) thì không có code; đọc lỗi thật.
     # invalid_scope có cách gỡ: oauth_mcp bỏ phạm vi bị từ chối và trả trang đăng nhập mới, chuyển thẳng sang đó.
+    res = await _hoan_tat_oauth(state, code, error, error_description)
+    if res.get("retry_url"):
+        return RedirectResponse(url=res["retry_url"], status_code=302)
+    if res.get("ok"):
+        html = ("<html><body style='font-family:sans-serif;background:#111;color:#eee;text-align:center;padding-top:80px'>"
+                + localefmt.chu("<h2>✓ Đã kết nối thành công</h2><p>Đóng tab này và quay lại TISA BOT, bấm Làm mới ở trang Kết nối.</p>",
+                                "<h2>✓ Connected successfully</h2><p>Close this tab, go back to TISA BOT and click Refresh on the Connections page.</p>")
+                + "</body></html>")
+    else:
+        html = (f"<html><body style='font-family:sans-serif;background:#111;color:#eee;text-align:center;padding-top:80px'>"
+                + localefmt.chu("<h2>⚠ Kết nối thất bại</h2>", "<h2>⚠ Connection failed</h2>")
+                # Lời báo có thể mang error_description do nhà cung cấp (qua URL) gửi về: escape, không chèn HTML thô.
+                + f"<p>{html_mod.escape(str(res.get('error', '')))}</p></body></html>")
+    return HTMLResponse(html)
+
+
+@app.post("/connect/oauth/dan")
+async def connect_oauth_dan(request: Request):
+    """Dán địa chỉ trang quay về (11/12/2026). Máy chủ MCP như HeyGen chỉ nhận quay về http://127.0.0.1:<cổng>; trình duyệt ở
+    máy khác (mở TISA BOT bằng IP mạng nội bộ, tên miền http...) thì trang đó không mở được nhưng địa chỉ vẫn mang code + state.
+    Người dùng dán nguyên địa chỉ vào đây, TISA BOT làm tiếp như trang quay về. Cần đăng nhập TISA BOT (không nằm trong
+    danh sách đường công khai), state một lần dùng đối chiếu như đường GET."""
+    data = await request.json()
+    raw = str(data.get("url") or "").strip()
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(raw).query if "?" in raw else raw.lstrip("?#"))
+    g = lambda k: (q.get(k) or [""])[0]
+    if not g("state") or not (g("code") or g("error")):
+        return {"ok": False, "error": localefmt.chu(
+            "Địa chỉ này không có mã đăng nhập (code và state). Chép NGUYÊN địa chỉ trên thanh trình duyệt của trang mở ra "
+            "sau khi bấm Cho phép, bắt đầu bằng http://127.0.0.1.",
+            "This address has no sign-in code (code and state). Copy the WHOLE address bar of the page that opened after "
+            "you clicked Allow; it starts with http://127.0.0.1.")}
+    res = await _hoan_tat_oauth(g("state"), g("code"), g("error"), g("error_description"))
+    out = {"ok": bool(res.get("ok")), "error": str(res.get("error") or "")}
+    if res.get("retry_url"):
+        out["retry_url"] = res["retry_url"]
+    return out
+
+
+async def _hoan_tat_oauth(state, code, error="", error_description=""):
+    """Phần chung của trang quay về (GET) và ô dán link (POST): đổi code lấy token, bật kết nối, đặt tên, báo chat."""
     res = await oauth_mcp.handle_callback(state, code, error, error_description)
     mcp_hub.invalidate_cache()
     if res.get("retry_url"):
-        return RedirectResponse(url=res["retry_url"], status_code=302)
+        return res
     after = res.get("after") or {}
     if res.get("ok") and after.get("enable") and res.get("conn_id"):
         # A sign-in link sent in chat (tisa_add_mcp) left the connection off until the token arrived: switch it on.
@@ -8764,16 +8805,7 @@ async def connect_oauth_callback(state: str = Query(""), code: str = Query(""), 
             print(f"[oauth label] {e}")
         if after.get("chat"):
             await _report_sign_in(res.get("conn_id"), after)
-        html = ("<html><body style='font-family:sans-serif;background:#111;color:#eee;text-align:center;padding-top:80px'>"
-                + localefmt.chu("<h2>✓ Đã kết nối thành công</h2><p>Đóng tab này và quay lại TISA BOT, bấm Làm mới ở trang Kết nối.</p>",
-                                "<h2>✓ Connected successfully</h2><p>Close this tab, go back to TISA BOT and click Refresh on the Connections page.</p>")
-                + "</body></html>")
-    else:
-        html = (f"<html><body style='font-family:sans-serif;background:#111;color:#eee;text-align:center;padding-top:80px'>"
-                + localefmt.chu("<h2>⚠ Kết nối thất bại</h2>", "<h2>⚠ Connection failed</h2>")
-                # Lời báo có thể mang error_description do nhà cung cấp (qua URL) gửi về: escape, không chèn HTML thô.
-                + f"<p>{html_mod.escape(str(res.get('error', '')))}</p></body></html>")
-    return HTMLResponse(html)
+    return res
 
 
 @app.get("/settings")  # def thường, xem ghi chú ở list_agents

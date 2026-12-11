@@ -163,6 +163,83 @@ def _meta_localhost(uri):
     return (uri or "").replace("://127.0.0.1", "://localhost")
 
 
+def _la_loopback(host):
+    host = (host or "").lower().strip("[]")
+    return host == "localhost" or host.endswith(".localhost") or host == "::1" or host.startswith("127.")
+
+
+def _loopback_ip(uri):
+    """http://localhost:7777/... (hoặc [::1], 127.x, *.localhost) -> http://127.0.0.1:7777/... cho luồng MCP tự thêm.
+
+    Chủ báo 11/12/2026: nối HeyGen MCP, 2/7 máy bị "Invalid redirect URI". HeyGen trả mọi lần đăng ký tự động (DCR) về một
+    client dùng chung (an1xhCM552m7m1AuY7hLlwzM), chép lại địa chỉ quay về nhưng không đăng ký thật; máy chủ nối được bằng
+    http://127.0.0.1:7777. RFC 8252 mục 8.3 cũng khuyên dùng IP vòng lặp, không dùng tên 'localhost'. Trang quay về không
+    cần cookie đăng nhập (đối chiếu bằng state), và TISA BOT luôn nghe ở 127.0.0.1, nên đổi host là an toàn."""
+    try:
+        p = urllib.parse.urlsplit(uri or "")
+    except ValueError:
+        return uri
+    if p.scheme != "http" or not _la_loopback(p.hostname):
+        return uri
+    return urllib.parse.urlunsplit(p._replace(netloc="127.0.0.1" + (f":{p.port}" if p.port else "")))
+
+
+def _quay_ve_may_nay():
+    """Địa chỉ quay về vòng lặp của chính TISA BOT này (cổng thật nó đang nghe, không phải cổng trình duyệt thấy)."""
+    cong = os.getenv("TISA_PORT") or os.getenv("PORT") or "7777"
+    return f"http://127.0.0.1:{cong}/connect/oauth/callback"
+
+
+_CIMD_MO = {}   # gốc https -> (lúc kiểm, mở được?)
+
+
+async def _cimd_mo_duoc(client_id):
+    """Máy chủ đăng nhập có tự tải được tài liệu metadata ở `client_id` không: TISA BOT tự tải thử qua mạng công khai.
+
+    Tên miền riêng / Cloudflare đặt sau lớp chặn (Cloudflare Access, trang mật khẩu, tunnel đã tắt) thì HeyGen không đọc được
+    tài liệu và trang xin quyền báo lỗi, TISA BOT không bao giờ nhận được lời báo đó. Kiểm trước, không được thì đi đường
+    vòng lặp 127.0.0.1. Nhớ kết quả 10 phút (được) / 2 phút (không được)."""
+    now = time.time()
+    cu = _CIMD_MO.get(client_id)
+    if cu and now - cu[0] < (600 if cu[1] else 120):
+        return cu[1]
+    ok = False
+    try:
+        async with httpx.AsyncClient(timeout=8, follow_redirects=False) as client:
+            r = await client.get(client_id, headers={"accept": "application/json"})
+            ok = r.status_code == 200 and (r.json() or {}).get("client_id") == client_id
+    except Exception as e:      # noqa: BLE001
+        print(f"[oauth cimd] không tải được {client_id}: {type(e).__name__}: {e}", file=sys.stderr)
+    _CIMD_MO[client_id] = (now, ok)
+    return ok
+
+
+async def _chon_quay_ve(md, redirect_uri):
+    """(địa chỉ quay về, cần dán link?) cho máy chủ MCP tự thêm, chạy được với mọi cách mở TISA BOT (11/12/2026).
+
+    - localhost / 127.x / [::1]: dùng http://127.0.0.1:<cổng> (HeyGen chỉ nhận IP vòng lặp).
+    - https tên miền công khai (tên miền riêng, Cloudflare): giữ nguyên. Máy chủ đăng nhập nhận Client ID Metadata Document
+      thì kiểm tài liệu tải được từ ngoài; không được thì đi vòng lặp như dưới.
+    - http IP mạng nội bộ (192.168..., chế độ nhiều máy), http tên miền, https nội bộ (.local): máy chủ đăng nhập không nhận
+      http ngoài vòng lặp (OAuth 2.1) và đăng ký tự động kiểu HeyGen chỉ nhận vòng lặp. Dùng http://127.0.0.1:<cổng>; trình
+      duyệt ở máy khác sẽ mở trang lỗi có code trong địa chỉ, người dùng dán địa chỉ đó vào TISA BOT (/connect/oauth/dan)."""
+    import tisa_oauth_cimd
+    uri = _loopback_ip(redirect_uri)
+    try:
+        host = (urllib.parse.urlsplit(uri).hostname or "").lower()
+    except ValueError:
+        host = ""
+    if _la_loopback(host):
+        return uri, False
+    if tisa_oauth_cimd.dung_duoc_cimd(uri):
+        if not md.get("client_id_metadata_document_supported"):
+            return uri, False      # DCR thường: đăng ký đúng địa chỉ https này
+        if await _cimd_mo_duoc(tisa_oauth_cimd.client_id_cimd(uri)):
+            return uri, False
+    return _quay_ve_may_nay(), True
+
+
+
 def _meta_token_error(tk, redirect_uri=""):
     e = (tk or {}).get("error") or {}
     msg = e.get("message") or (json.dumps(tk, ensure_ascii=False)[:200] if tk
@@ -510,6 +587,7 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None):
     ent = store.get(conn_id) or {}
     explicit = bool(auth.get("authorize_url") and auth.get("token_url"))
     may_chu = ""
+    dan_link = False      # trình duyệt có thể ở máy khác: trang quay về 127.0.0.1 không tới được, người dùng dán link
 
     if explicit:
         creds = mcp_store.connection_secrets(conn_id)
@@ -547,6 +625,7 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None):
                 ".well-known metadata found). Use an API key if the provider offers one.")}
         authorize_endpoint = md["authorization_endpoint"]
         token_endpoint = md["token_endpoint"]
+        redirect_uri, dan_link = await _chon_quay_ve(md, redirect_uri)   # mọi cách mở TISA BOT, xem hàm
         import tisa_oauth_cimd   # Client ID Metadata Document trước, DCR sau, client nhập tay cuối cùng
         may_chu = tisa_oauth_cimd.khoa_may_chu(md, authorize_endpoint)
         client_id, _nguon_client = tisa_oauth_cimd.chon_client(conn_id, md, redirect_uri, ent, authorize_endpoint)
@@ -650,7 +729,10 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None):
         ent.pop("resource", None)
     store[conn_id] = ent
     _save(store)
-    return {"ok": True, "url": authorize_endpoint + "?" + urllib.parse.urlencode(q)}
+    out = {"ok": True, "url": authorize_endpoint + "?" + urllib.parse.urlencode(q)}
+    if dan_link:
+        out.update(dan_link=True, quay_ve=redirect_uri)
+    return out
 
 
 # A self-added (custom) connection that answers 401 is usually an OAuth server: the form and the chat tool both used to
