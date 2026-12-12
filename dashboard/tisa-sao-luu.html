@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sao lưu dữ liệu</title>
+<style>
+/* Trang Sao lưu dữ liệu (/tisa-sao-luu/), mở trong khung TISA BOT. Phần việc: server/tisa_sao_luu.py (V4.53, chủ yêu cầu 12/12/2026).
+   Kết nối Google Drive dùng chung với Kho tư liệu (/tisa-kho-drive/api/*). */
+:root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #d92d20; --vang: #b7791f; }
+:root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nen); color: var(--chu); font: 14.5px/1.6 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 26px 24px 60px; }
+h1 { margin: 0; font-size: 26px; }
+h2 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+p { margin: 6px 0; }
+.sub { margin: 4px 0 18px; color: var(--mo); }
+.the { padding: 20px; border: 1px solid var(--vien); border-radius: 18px; background: var(--the); margin-bottom: 16px; }
+.mo { color: var(--mo); font-size: 13.5px; }
+.nho { font-size: 12.5px; }
+.so { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--tim), #c026d3); color: #fff; font-size: 13px; font-weight: 800; }
+.hang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.nut { padding: 10px 18px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--tim), #c026d3); color: #fff; font-weight: 800; cursor: pointer; }
+.nut.cam { background: linear-gradient(135deg, var(--nhan), #ff3d7f); }
+.nut.phu { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
+.nut.do { background: transparent; border: 1px solid color-mix(in srgb, var(--do) 50%, var(--vien)); color: var(--do); font-weight: 700; }
+.nut.nho { padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+.nut:disabled { opacity: .5; cursor: not-allowed; }
+input[type=text], input[type=time], input[type=number], select { padding: 9px 12px; border: 1px solid var(--vien); border-radius: 11px; background: var(--the); outline: none; }
+input:focus, select:focus { border-color: var(--tim); }
+.nhan { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--nen2); }
+.nhan.xanh { color: var(--xanh); background: color-mix(in srgb, var(--xanh) 14%, transparent); }
+.nhan.do { color: var(--do); background: color-mix(in srgb, var(--do) 12%, transparent); }
+.nhan.vang { color: var(--vang); background: color-mix(in srgb, var(--vang) 14%, transparent); }
+.luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+.o-chon { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 2px solid var(--vien); border-radius: 14px; cursor: pointer; }
+.o-chon.on { border-color: var(--tim); background: color-mix(in srgb, var(--tim) 6%, transparent); }
+.o-chon input { margin-top: 4px; accent-color: var(--tim); }
+.o-chon b { display: block; }
+.thanh { height: 9px; border-radius: 6px; background: var(--nen2); overflow: hidden; margin-top: 10px; }
+.thanh i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--tim), var(--nhan)); transition: width .4s; }
+.bao { padding: 12px 14px; border-radius: 12px; margin-top: 12px; font-size: 13.5px; }
+.bao.ok { background: color-mix(in srgb, var(--xanh) 12%, transparent); color: var(--xanh); font-weight: 600; }
+.bao.loi { background: color-mix(in srgb, var(--do) 10%, transparent); color: var(--do); font-weight: 600; }
+.bao.canh { background: color-mix(in srgb, var(--nhan) 10%, transparent); border: 1px solid color-mix(in srgb, var(--nhan) 35%, var(--vien)); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+th, td { padding: 8px 6px; border-bottom: 1px solid var(--vien); text-align: left; }
+th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
+.tha { display: block; margin-top: 12px; line-height: 1.5; border: 2px dashed var(--vien); border-radius: 16px; padding: 22px; text-align: center; cursor: pointer; }
+.tha.keo { border-color: var(--tim); background: color-mix(in srgb, var(--tim) 6%, transparent); }
+.chia { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 720px) { .chia { grid-template-columns: 1fr; } }
+.khung-nho { padding: 14px; border: 1px solid var(--vien); border-radius: 14px; }
+.toggle { position: relative; width: 46px; height: 26px; border-radius: 99px; background: var(--vien); border: 0; cursor: pointer; flex: none; }
+.toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+.toggle.on { background: var(--xanh); }
+.toggle.on::after { left: 23px; }
+/* hộp chọn thư mục Drive */
+.nen-hop { position: fixed; inset: 0; background: rgba(8, 12, 30, .55); display: grid; place-items: center; z-index: 50; }
+.hop { width: min(560px, 92vw); max-height: 82vh; display: flex; flex-direction: column; background: var(--the); border: 1px solid var(--vien); border-radius: 18px; padding: 18px; }
+.hop .ds { overflow: auto; flex: 1; margin: 10px 0; border: 1px solid var(--vien); border-radius: 12px; }
+.hop .muc { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--vien); cursor: pointer; }
+.hop .muc:hover { background: var(--nen2); }
+.dau-hop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.an { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💾 Sao lưu dữ liệu</h1>
+  <p class="sub">Đưa dữ liệu quan trọng của TISA BOT lên Google Drive của anh. Lần đầu tải lên <b>gói gốc</b> đầy đủ, các lần sau chỉ tải <b>phần mới hoặc đã đổi</b>. Máy hỏng thì cài TISA BOT lên máy mới rồi khôi phục ở cuối trang này là có lại toàn bộ.</p>
+  <div id="goc"><p class="mo">Đang tải…</p></div>
+</div>
+<div id="hop"></div>
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  (function () {
+    var cha = null;
+    try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
+    function theo() { document.documentElement.classList.toggle("toi", cha ? cha.getAttribute("data-theme") !== "light" : matchMedia("(prefers-color-scheme: dark)").matches); }
+    theo();
+    if (cha) new MutationObserver(theo).observe(cha, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+  function hoi(text) {
+    try { if (window.parent !== window && window.parent.TISAHoi) return Promise.resolve(window.parent.TISAHoi(text)).then(function (x) { return !!x; }); } catch (e) {}
+    return Promise.resolve(window.confirm(text));
+  }
+  function api(url, body, method) {
+    var o = { method: method || (body === undefined ? "GET" : "POST"), credentials: "same-origin", headers: {} };
+    if (body !== undefined && !(body instanceof FormData)) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+    else if (body instanceof FormData) o.body = body;
+    return fetch(url, o).then(function (r) { return r.json().catch(function () { return { ok: false, error: "Máy chủ trả lời lạ (" + r.status + ")" }; }); })
+      .catch(function () { return { ok: false, error: "Không nối được TISA BOT" }; });
+  }
+  function dl(b) { b = +b || 0; return b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : b >= 1e3 ? Math.round(b / 1e3) + " KB" : b + " B"; }
+  function gio(t) { if (!t) return "chưa có"; var d = new Date(t * 1000); return d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }); }
+  var THU = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
+  var st = { d: null, ut: null, msg: {}, picker: null, dn: false, kpMsg: null };
+
+  function nap() { return api("/tisa-sao-luu/api/trang-thai").then(function (d) { if (d && d.ok) { st.d = d; ve(); } }); }
+  function napUt() { api("/tisa-sao-luu/api/uoc-tinh").then(function (r) { if (r && r.ok) { st.ut = r; ve(); } }); }
+
+  function bao(k) { var m = st.msg[k]; return m ? '<div class="bao ' + m.loai + '">' + m.t + "</div>" : ""; }
+  function datBao(k, t, loai) { st.msg[k] = t ? { t: t, loai: loai || "ok" } : null; ve(); }
+
+  function veKetNoi(d) {
+    var k = d.ket_noi || {};
+    var h = '<div class="the"><h2><span class="so">1</span> Kết nối Google Drive</h2>';
+    if (k.buoc === "da_ket_noi") {
+      h += '<div class="hang" style="margin-top:6px"><span class="nhan xanh">● Đã kết nối</span><span>' + esc(k.email || "") + "</span></div>" +
+        '<p class="mo nho">Dùng chung kết nối với Kho tư liệu. Muốn đổi tài khoản Google: vào Kho tư liệu, bấm Ngắt kết nối rồi đăng nhập lại.</p>';
+    } else if (k.buoc === "chua_dang_nhap") {
+      h += '<p class="mo">Bấm nút dưới, chọn tài khoản Google rồi bấm <b>Cho phép</b>. Xong quay lại đây.</p>' +
+        '<div class="hang"><button class="nut" data-dn' + (st.dn ? " disabled" : "") + ">" + (st.dn ? "Đang chờ anh bấm Cho phép…" : "Đăng nhập Google Drive") + "</button><span id='dnLink'></span></div>";
+    } else {
+      h += '<p class="mo">Máy này chưa có khóa ứng dụng Google (OAuth client loại <b>Desktop app</b>). Dán Client ID và Client secret (cách lấy giống phần Kho tư liệu) rồi đăng nhập.</p>' +
+        '<div class="hang"><input type="text" id="cid" placeholder="Client ID (….apps.googleusercontent.com)" style="flex:1;min-width:260px"><input type="text" id="csec" placeholder="Client secret (GOCSPX-…)" style="flex:1;min-width:200px">' +
+        '<button class="nut" data-client>Lưu khóa</button></div>';
+    }
+    return h + bao("kn") + "</div>";
+  }
+
+  function veThuMuc(d) {
+    var c = d.cau_hinh, tm = c.thu_muc || {}, dn = (d.ket_noi || {}).buoc === "da_ket_noi";
+    var h = '<div class="the"><h2><span class="so">2</span> Thư mục lưu trên Drive</h2>';
+    h += tm.id ? '<div class="hang" style="margin-top:6px">📁 <b>' + esc(tm.duong || tm.ten || tm.id) + "</b>" +
+      '<a class="nut phu nho" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(tm.id) + '">Mở trên Drive ↗</a>' +
+      ((d.ket_noi || {}).email ? '<span class="mo nho">tài khoản ' + esc(d.ket_noi.email) + "</span>" : "") + "</div>" +
+      '<p class="mo nho">TISA tạo trong đó thư mục <b>TISA BOT - Sao lưu (tên máy)</b>, mỗi chuỗi sao lưu một thư mục <b>Chuoi-ngày-giờ</b>.</p>'
+      : '<p class="mo">Chưa chọn thư mục. Nên tạo một thư mục riêng, ví dụ "TISA BOT Backup".</p>';
+    h += '<div class="hang"><button class="nut phu" data-chon-tm="luu"' + (dn ? "" : " disabled") + ">" + (tm.id ? "Đổi thư mục" : "Chọn thư mục Drive") + "</button>" +
+      (dn ? "" : '<span class="mo nho">Kết nối Drive ở bước 1 trước.</span>') + "</div>";
+    return h + bao("tm") + "</div>";
+  }
+
+  function veNhom(d) {
+    var c = d.cau_hinh, ut = st.ut && st.ut.nhom;
+    var h = '<div class="the"><h2><span class="so">3</span> Sao lưu những gì</h2><p class="mo nho">Không lưu mã nguồn (bản cập nhật lo), khóa đăng nhập, mật khẩu và hồ sơ trình duyệt. Khôi phục xong anh đăng nhập lại các kết nối (Drive, Facebook, Zalo…).</p><div class="luoi">';
+    Object.keys(d.nhom_ten).forEach(function (k) {
+      var on = !!c.nhom[k], u = ut && ut[k];
+      h += '<label class="o-chon' + (on ? " on" : "") + '"><input type="checkbox" data-nhom="' + k + '"' + (on ? " checked" : "") + "><span><b>" + esc(d.nhom_ten[k]) + "</b>" +
+        '<span class="mo nho">' + esc(d.nhom_mo_ta[k]) + "</span><br><span class=\"nhan\">" + (u ? u.so_tep.toLocaleString("vi-VN") + " tệp · " + dl(u.dung_luong) : "đang đo…") + "</span></span></label>";
+    });
+    var tong = 0; if (ut) Object.keys(ut).forEach(function (k) { if (c.nhom[k]) tong += ut[k].dung_luong; });
+    h += "</div>" + (ut ? '<p class="mo nho" style="margin-top:10px">Gói gốc khoảng <b>' + dl(tong) + "</b>" + (st.ut.thay_doi != null ? " · từ lần trước có <b>" + st.ut.thay_doi.toLocaleString("vi-VN") + "</b> tệp mới hoặc đã đổi" : "") + ". Đổi lựa chọn nhóm thì lần sau làm gói gốc mới.</p>" : "");
+    return h + bao("nhom") + "</div>";
+  }
+
+  function veLich(d) {
+    var c = d.cau_hinh;
+    var h = '<div class="the"><h2><span class="so">4</span> Lịch tự sao lưu</h2>' +
+      '<div class="hang" style="margin-top:4px"><button class="toggle' + (c.bat ? " on" : "") + '" data-bat title="Bật tắt tự sao lưu"></button><b>' + (c.bat ? "Đang bật tự sao lưu" : "Đang tắt tự sao lưu") + "</b></div>" +
+      '<div class="hang"><select data-cd="che_do"><option value="ngay"' + (c.che_do === "ngay" ? " selected" : "") + '>Mỗi ngày</option><option value="gio"' + (c.che_do === "gio" ? " selected" : "") + '>Cách mỗi … giờ</option><option value="tuan"' + (c.che_do === "tuan" ? " selected" : "") + ">Mỗi tuần</option></select>";
+    if (c.che_do === "gio") h += '<input type="number" min="1" max="168" data-cd="moi_gio" value="' + c.moi_gio + '" style="width:90px"> giờ một lần';
+    else {
+      if (c.che_do === "tuan") h += '<select data-cd="thu">' + THU.map(function (t, i) { return '<option value="' + i + '"' + (c.thu === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select>";
+      h += 'lúc <input type="time" data-cd="gio" value="' + esc(c.gio) + '">';
+    }
+    h += "</div>" + '<p class="mo nho">' + (c.bat ? "Lần tới: <b>" + gio(d.lan_toi) + "</b>. " : "") + "Máy tắt đúng giờ hẹn thì lần bật lên kế tiếp TISA tự chạy bù. Chỉ tải phần mới nên thường rất nhanh.</p>";
+    return h + bao("lich") + "</div>";
+  }
+
+  function veChay(d) {
+    var v = d.viec || {}, ch = d.chuoi || {}, c = d.cau_hinh, sanSang = (d.ket_noi || {}).buoc === "da_ket_noi" && (c.thu_muc || {}).id;
+    var h = '<div class="the"><h2><span class="so">5</span> Sao lưu</h2>';
+    h += '<div class="hang" style="margin-top:4px">' +
+      (d.lan_cuoi_ok ? '<span class="nhan xanh">Lần thành công gần nhất: ' + gio(d.lan_cuoi_ok) + "</span>" : '<span class="nhan vang">Chưa sao lưu lần nào</span>') +
+      (ch.ma ? '<span class="nhan">Chuỗi ' + esc(ch.ma) + " · " + (ch.goi || 0) + " gói</span>" : "") +
+      (ch.id_drive ? '<a class="nut phu nho" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(ch.id_drive) + '">Xem bản sao lưu trên Drive ↗</a>' : "") + "</div>";
+    if (d.loi) h += '<div class="bao loi">Lần chạy gần nhất lỗi: ' + esc(d.loi) + "</div>";
+    if (v.loai) {
+      h += '<div class="bao canh"><b>' + (v.loai === "sao_luu" ? "Đang sao lưu" : "Đang khôi phục") + ":</b> " + esc(v.buoc || "") + " (" + (v.phan_tram || 0) + "%)" +
+        '<div class="thanh"><i style="width:' + (v.phan_tram || 0) + '%"></i></div><div class="hang"><button class="nut do nho" data-dung>Dừng</button></div></div>';
+    } else if (v.kq && st.daXemKq !== JSON.stringify(v.kq)) {
+      h += v.kq.ok ? '<div class="bao ok">' + (v.kq.khong_doi ? "Không có gì mới từ lần trước, không cần tải lên." : v.kq.goi ? "Đã sao lưu gói " + v.kq.goi + ": " + v.kq.so_tep.toLocaleString("vi-VN") + " tệp, " + dl(v.kq.dung_luong) + (v.kq.so_phan > 1 ? " (" + v.kq.so_phan + " phần)" : "") + "." : "Xong.") + "</div>"
+        : '<div class="bao loi">' + esc(v.kq.error || "Lỗi") + "</div>";
+    }
+    h += '<div class="hang"><button class="nut cam" data-sao-luu' + (sanSang && !v.loai ? "" : " disabled") + ">" + (ch.goi ? "Sao lưu phần mới ngay" : "Tạo gói gốc ngay") + "</button>" +
+      (ch.goi ? '<button class="nut phu" data-lam-goc' + (sanSang && !v.loai ? "" : " disabled") + ' title="Bắt đầu chuỗi mới với một gói gốc đầy đủ">Làm lại gói gốc</button>' : "") + "</div>";
+    if (!sanSang) h += '<p class="mo nho">Cần kết nối Drive và chọn thư mục trước.</p>';
+    var ls = d.lich_su || [];
+    if (ls.length) {
+      h += "<table><tr><th>Lúc</th><th>Loại</th><th>Tệp</th><th>Dung lượng</th><th>Cách chạy</th></tr>" + ls.slice(0, 15).map(function (x) {
+        var loai = x.loai === "goc" ? '<span class="nhan xanh">Gói gốc #' + x.goi + "</span>" : x.loai === "them" ? '<span class="nhan">Gói thêm #' + x.goi + "</span>" : x.loai === "khong_doi" ? '<span class="nhan">Không có gì mới</span>' : '<span class="nhan do">Lỗi</span>';
+        return "<tr><td>" + gio(x.luc) + "</td><td>" + loai + (x.loi ? '<div class="mo nho">' + esc(x.loi) + "</div>" : "") + "</td><td>" + (x.so_tep != null ? x.so_tep.toLocaleString("vi-VN") + (x.so_xoa ? " · bỏ " + x.so_xoa : "") : "") +
+          "</td><td>" + (x.dung_luong ? dl(x.dung_luong) : "") + "</td><td class=\"mo nho\">" + (x.ly_do === "lich" ? "theo lịch" : x.ly_do === "tay" ? "bấm tay" : "") + "</td></tr>";
+      }).join("") + "</table>";
+    }
+    return h + bao("chay") + "</div>";
+  }
+
+  function veKhoiPhuc(d) {
+    var v = d.viec || {}, dn = (d.ket_noi || {}).buoc === "da_ket_noi", kp = d.khoi_phuc;
+    var h = '<div class="the"><h2>♻️ Khôi phục dữ liệu</h2><p class="mo">Dùng khi máy chính hỏng hoặc chuyển sang máy mới: cài TISA BOT, đăng nhập, mở trang này rồi chọn một trong hai cách. TISA tự ghép gói gốc với các gói thêm, đặt dữ liệu vào đúng chỗ rồi tự khởi động lại.</p>';
+    if (d.cho_khoi_dong) h += '<div class="bao canh">Dữ liệu khôi phục đã sẵn sàng, đang chờ TISA BOT khởi động lại để đặt vào chỗ. Đợi khoảng 30 giây rồi tải lại trang.</div>';
+    if (kp && kp.luc && Date.now() / 1000 - kp.luc < 7 * 86400) h += '<div class="bao ok">Đã khôi phục ' + (kp.so_tep || 0).toLocaleString("vi-VN") + " tệp từ bản sao lưu lúc " + esc(kp.luc_sao_luu || "") + " (khôi phục lúc " + gio(kp.luc) + ")." + (kp.loi ? " " + kp.loi + " tệp không đặt được." : "") + " Nhớ đăng nhập lại các kết nối.</div>";
+    h += '<div class="bao canh" style="margin-top:10px">Khôi phục sẽ <b>ghi đè</b> dữ liệu hiện có trên máy này bằng dữ liệu trong bản sao lưu (tệp hệ thống cũ được cất lại trong thư mục sao-luu/truoc-khoi-phuc). Cần trống ổ cứng gấp khoảng 2 lần dung lượng bản sao lưu.</div>';
+    h += '<div class="chia" style="margin-top:12px"><div class="khung-nho"><b>Cách 1: Lấy thẳng từ Google Drive</b><p class="mo nho">Kết nối Drive (bước 1), chọn thư mục sao lưu (thư mục chứa "TISA BOT - Sao lưu", hoặc chính thư mục Chuoi-…). TISA lấy chuỗi mới nhất.</p>' +
+      '<div class="hang"><button class="nut" data-chon-tm="kp"' + (dn && !v.loai ? "" : " disabled") + ">Chọn thư mục và khôi phục</button></div>" + (dn ? "" : '<p class="mo nho">Cần kết nối Drive trước.</p>') + "</div>" +
+      '<div class="khung-nho"><b>Cách 2: Từ tệp đã tải về</b><p class="mo nho">Trên Drive, bấm chuột phải thư mục <b>Chuoi-…</b> chọn <b>Tải xuống</b> (Drive nén thành một hay nhiều tệp .zip). Kéo thả tất cả tệp đó vào đây (hoặc các tệp goi-0001-phan-01.zip…).</p>' +
+      '<label class="tha" id="tha"><input type="file" id="tepKp" accept=".zip" multiple class="an">📦 Kéo thả tệp .zip vào đây, hoặc <b>bấm để chọn</b></label>' +
+      '<details style="margin-top:14px"><summary class="mo nho" style="cursor:pointer">Hoặc dán đường dẫn thư mục trên máy (tệp rất lớn)</summary><div class="hang"><input type="text" id="duongKp" placeholder="/Users/ten/Downloads/Chuoi-20261212-0200" style="flex:1"><button class="nut phu nho" data-kp-duong' + (v.loai ? " disabled" : "") + ">Khôi phục</button></div></details></div></div>";
+    if (v.loai === "khoi_phuc") h += '<div class="bao canh"><b>Đang khôi phục:</b> ' + esc(v.buoc || "") + " (" + (v.phan_tram || 0) + '%)<div class="thanh"><i style="width:' + (v.phan_tram || 0) + '%"></i></div></div>';
+    if (st.kpMsg) h += '<div class="bao ' + st.kpMsg.loai + '">' + st.kpMsg.t + "</div>";
+    return h + "</div>";
+  }
+
+  function ve() {
+    var d = st.d; if (!d) return;
+    var cuon = window.scrollY;
+    $("goc").innerHTML = veKetNoi(d) + veThuMuc(d) + veNhom(d) + veLich(d) + veChay(d) + veKhoiPhuc(d);
+    window.scrollTo(0, cuon);
+    var tha = $("tha");
+    if (tha) {
+      ["dragenter", "dragover"].forEach(function (e) { tha.addEventListener(e, function (ev) { ev.preventDefault(); tha.classList.add("keo"); }); });
+      ["dragleave", "drop"].forEach(function (e) { tha.addEventListener(e, function (ev) { ev.preventDefault(); tha.classList.remove("keo"); }); });
+      tha.addEventListener("drop", function (ev) { guiTep(ev.dataTransfer.files); });
+      $("tepKp").addEventListener("change", function () { guiTep(this.files); });
+    }
+    veHop();
+  }
+
+  function guiTep(files) {
+    var ds = [].filter.call(files || [], function (f) { return /\.zip$/i.test(f.name); });
+    if (!ds.length) { st.kpMsg = { t: "Chọn các tệp .zip của bản sao lưu.", loai: "loi" }; ve(); return; }
+    var tong = ds.reduce(function (a, f) { return a + f.size; }, 0);
+    hoi("Khôi phục từ " + ds.length + " tệp (" + dl(tong) + ")? Dữ liệu hiện có trên máy này sẽ bị ghi đè, rồi TISA BOT tự khởi động lại.").then(function (ok) {
+      if (!ok) return;
+      var fd = new FormData(); ds.forEach(function (f) { fd.append("tep", f, f.name); });
+      st.kpMsg = { t: "Đang đưa " + ds.length + " tệp vào TISA BOT (" + dl(tong) + ")… đừng đóng trang.", loai: "canh" }; ve();
+      api("/tisa-sao-luu/api/nhan-tep", fd).then(function (r) {
+        st.kpMsg = r.ok ? { t: "Đã nhận tệp, đang khôi phục…", loai: "ok" } : { t: esc(r.error || "Lỗi"), loai: "loi" }; nap();
+      });
+    });
+  }
+
+  // ---- hộp chọn thư mục Drive
+  function moPicker(muc) { st.picker = { muc: muc, cha: "", ten: "Google Drive", muc_ds: [], duong: [], tai: true }; veHop(); diToi("", "Google Drive"); }
+  function diToi(id, ten, lui) {
+    var p = st.picker; if (!p) return;
+    p.tai = true; veHop();
+    api("/tisa-kho-drive/api/thu-muc?cha=" + encodeURIComponent(id)).then(function (r) {
+      if (!st.picker) return;
+      if (!r.ok) { p.loi = r.error; p.tai = false; veHop(); return; }
+      if (!lui && id) p.duong.push({ id: id, ten: r.ten || ten });
+      p.cha = id; p.ten = r.ten || ten; p.muc_ds = r.muc || []; p.tai = false; p.loi = ""; veHop();
+    });
+  }
+  function veHop() {
+    var p = st.picker, el = $("hop");
+    if (!p) { el.innerHTML = ""; return; }
+    var choChon = p.cha && p.cha !== "sharedWithMe";
+    el.innerHTML = '<div class="nen-hop" data-dong-nen><div class="hop"><div class="dau-hop"><b>' + (p.muc === "kp" ? "Chọn thư mục có bản sao lưu" : "Chọn thư mục lưu bản sao") + '</b><button class="nut phu nho" data-dong>Đóng</button></div>' +
+      '<div class="mo nho" style="margin-top:6px">' + (p.duong.length ? '<a href="#" data-lui="-1">Drive</a> › ' + p.duong.map(function (x, i) { return i === p.duong.length - 1 ? "<b>" + esc(x.ten) + "</b>" : '<a href="#" data-lui="' + i + '">' + esc(x.ten) + "</a>"; }).join(" › ") : "<b>Google Drive</b>") + "</div>" +
+      '<div class="ds">' + (p.tai ? '<p class="mo" style="padding:12px">Đang tải…</p>' : p.loi ? '<p style="padding:12px;color:var(--do)">' + esc(p.loi) + "</p>" : p.muc_ds.length ? p.muc_ds.map(function (m) {
+        return '<div class="muc" data-vao="' + esc(m.id) + '" data-ten="' + esc(m.ten) + '"><span>📁 ' + esc(m.ten) + '</span><span class="mo">›</span></div>';
+      }).join("") : '<p class="mo" style="padding:12px">Không có thư mục con.</p>') + "</div>" +
+      (choChon && p.muc === "luu" ? '<div class="hang" style="margin-top:0"><input type="text" id="tenMoi" placeholder="Tạo thư mục con mới, vd: TISA BOT Backup" style="flex:1"><button class="nut phu nho" data-tao>Tạo</button></div>' : "") +
+      '<div class="hang"><button class="nut cam" data-chon-nay' + (choChon ? "" : " disabled") + ">" + (p.muc === "kp" ? "Khôi phục từ thư mục này" : "Chọn thư mục này") + "</button>" + (choChon ? "" : '<span class="mo nho">Mở vào một thư mục rồi bấm chọn.</span>') + "</div></div></div>";
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button,[data-vao],[data-lui],[data-dong-nen]"); if (!t) return;
+    var ds = t.dataset;
+    if (ds.dongNen !== undefined) { if (e.target === t) { st.picker = null; veHop(); } return; }
+    if (ds.dong !== undefined) { st.picker = null; veHop(); return; }
+    if (ds.vao) { diToi(ds.vao, ds.ten); return; }
+    if (ds.lui !== undefined) { e.preventDefault(); var i = +ds.lui, p = st.picker; var den = i < 0 ? { id: "", ten: "Google Drive" } : p.duong[i]; p.duong = i < 0 ? [] : p.duong.slice(0, i + 1); diToi(den.id, den.ten, true); return; }
+    if (ds.tao !== undefined) {
+      var ten = ($("tenMoi").value || "").trim(); if (!ten) return;
+      api("/tisa-kho-drive/api/tao-thu-muc", { cha: st.picker.cha, ten: ten }).then(function (r) { if (!r.ok) { st.picker.loi = r.error; veHop(); return; } diToi(r.id, r.ten); });
+      return;
+    }
+    if (ds.chonNay !== undefined) {
+      var p2 = st.picker, duong = "Drive › " + p2.duong.map(function (x) { return x.ten; }).join(" › ");
+      if (p2.muc === "luu") {
+        api("/tisa-sao-luu/api/cai-dat", { thu_muc: { id: p2.cha, ten: p2.ten, duong: duong } }).then(function (r) { st.picker = null; datBao("tm", r.ok ? "" : esc(r.error), r.ok ? "ok" : "loi"); nap(); });
+      } else {
+        var ma = p2.cha;
+        hoi("Khôi phục từ thư mục \"" + p2.ten + "\"? TISA tải bản sao lưu mới nhất về, ghi đè dữ liệu hiện có trên máy này rồi tự khởi động lại.").then(function (ok) {
+          if (!ok) return;
+          st.picker = null;
+          api("/tisa-sao-luu/api/khoi-phuc", { drive: ma }).then(function (r) { st.kpMsg = r.ok ? { t: "Đang tải bản sao lưu từ Drive…", loai: "ok" } : { t: esc(r.error), loai: "loi" }; nap(); });
+        });
+      }
+      return;
+    }
+    if (ds.chonTm) { moPicker(ds.chonTm); return; }
+    if (ds.dn !== undefined) {
+      st.dn = true; ve();
+      api("/tisa-kho-drive/api/dang-nhap", {}).then(function (r) {
+        if (!r || !r.ok) { st.dn = false; datBao("kn", esc((r && r.error) || "Chưa mở được đăng nhập."), "loi"); return; }
+        var w = null; try { w = window.open(r.url, "_blank"); } catch (er) { w = null; }
+        if (!w) { var l = $("dnLink"); if (l) l.innerHTML = '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">Bấm vào đây để mở trang Google</a>'; }
+        var n = 0, tm = setInterval(function () {
+          n++;
+          api("/tisa-kho-drive/api/dang-nhap-xem").then(function (x) {
+            if (x.ket_qua === "ok" || x.buoc === "da_ket_noi") { clearInterval(tm); st.dn = false; datBao("kn", "Đã kết nối Google Drive.", "ok"); nap(); }
+            else if (x.ket_qua === "that_bai" || x.ket_qua === "het_gio" || n > 150) { clearInterval(tm); st.dn = false; datBao("kn", "Google chưa trả mã về (có thể anh bấm Hủy). Thử lại.", "loi"); }
+          });
+        }, 2000);
+      });
+      return;
+    }
+    if (ds.client !== undefined) {
+      api("/tisa-kho-drive/api/client", { client_id: $("cid").value, client_secret: $("csec").value }).then(function (r) { datBao("kn", esc(r.ok ? r.thong_bao : r.error), r.ok ? "ok" : "loi"); nap(); });
+      return;
+    }
+    if (ds.bat !== undefined) { luu({ bat: !st.d.cau_hinh.bat }, "lich"); return; }
+    if (ds.saoLuu !== undefined || ds.lamGoc !== undefined) {
+      var goc = ds.lamGoc !== undefined;
+      (goc ? hoi("Làm lại gói gốc: TISA tải lên một bản đầy đủ mới (lâu hơn). Bản cũ trên Drive vẫn giữ nguyên. Tiếp tục?") : Promise.resolve(true)).then(function (ok) {
+        if (!ok) return;
+        api("/tisa-sao-luu/api/sao-luu", { lam_lai_goc: goc }).then(function (r) { if (!r.ok) datBao("chay", esc(r.error), "loi"); else { st.msg.chay = null; } nap(); });
+      });
+      return;
+    }
+    if (ds.dung !== undefined) { api("/tisa-sao-luu/api/dung", {}).then(nap); return; }
+    if (ds.kpDuong !== undefined) {
+      var duongKp = ($("duongKp").value || "").trim(); if (!duongKp) return;
+      hoi("Khôi phục từ " + duongKp + "? Dữ liệu hiện có trên máy này sẽ bị ghi đè, rồi TISA BOT tự khởi động lại.").then(function (ok) {
+        if (!ok) return;
+        api("/tisa-sao-luu/api/khoi-phuc", { duong_dan: duongKp }).then(function (r) { st.kpMsg = r.ok ? { t: "Đang khôi phục…", loai: "ok" } : { t: esc(r.error), loai: "loi" }; nap(); });
+      });
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target, ds = t.dataset;
+    if (ds.nhom) { var n = {}; n[ds.nhom] = t.checked; luu({ nhom: n }, "nhom"); return; }
+    if (ds.cd) { var o = {}; o[ds.cd] = t.value; luu(o, "lich"); }
+  });
+  function luu(o, k) { api("/tisa-sao-luu/api/cai-dat", o).then(function (r) { if (!r.ok) datBao(k, esc(r.error), "loi"); else st.msg[k] = null; nap(); }); }
+
+  nap().then(napUt);
+  setInterval(function () {
+    var v = st.d && st.d.viec;
+    if (document.hidden || st.picker) return;
+    if ((v && v.loai) || st.dangCho) { nap(); }
+  }, 2000);
+  setInterval(function () { if (!document.hidden && !st.picker) nap(); }, 30000);
+})();
+</script>
+</body>
+</html>

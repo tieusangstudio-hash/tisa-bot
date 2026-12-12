@@ -9,6 +9,12 @@ TISA BOT KHÔNG gọi Anthropic API trực tiếp. Mọi reasoning + tool callin
 # (2026-11-19, see port_guard.py). Does nothing when main is imported by tests.
 import port_guard
 port_guard.claim_port()
+# V4.53: bản sao lưu anh vừa chọn khôi phục được đặt vào chỗ thật TRƯỚC khi mở cơ sở dữ liệu (server/tisa_sao_luu.py).
+try:
+    import tisa_sao_luu as _tisa_sao_luu_som
+    _tisa_sao_luu_som.ap_dung_khoi_phuc_cho()
+except Exception as _e_sl:      # noqa: BLE001
+    print(f"[tisa_sao_luu] khôi phục lúc khởi động lỗi: {type(_e_sl).__name__}: {_e_sl}")
 try:
     import tisa_chuyen_may as _tisa_chuyen_may   # V2.76: áp dữ liệu máy cũ trước khi mở CSDL
     _tisa_chuyen_may.ap_dung_khi_khoi_dong()
@@ -39449,6 +39455,13 @@ try:
     tisa_kho_drive.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_kho_drive] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+# ---- Bộ TISA: Sao lưu dữ liệu lên Google Drive, gói gốc + gói thêm theo lịch, khôi phục (server/tisa_sao_luu.py, V4.53) ----
+try:
+    import tisa_sao_luu
+    tisa_sao_luu.gan(app, brains_dir=BRAINS_DIR)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_sao_luu] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 # ---- Bộ TISA: Nhiều máy, một bộ não, Trạm TISA trên Cloudflare của chủ (server/tisa_nhieu_may.py, V3.72). Chưa bật thì không làm gì ----
 try:

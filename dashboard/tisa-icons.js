@@ -72,6 +72,8 @@
     "tisa-hoi-nhom": nen("M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z") + net("M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4a4.5 4.5 0 0 1 4.5 4.5V20M16 4.3a3.5 3.5 0 0 1 0 6.4M21.5 20v-1.5a4.5 4.5 0 0 0-3.5-4.4"),
     "tisa-quang-cao": nen("M4 14V9l11-5v16L4 15z") + net("M4 9v6l11 5V4zM15 9.5a3 3 0 0 1 0 5M7 15.5l1.4 4.5h2.6l-1-4") + net("M18.5 7.5l2-1.2M18.5 16.5l2 1.2"),
     "tisa-web": tron(12, 12, 9) + net("M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18") + nen("M12 3a9 9 0 0 1 0 18z"),
+    // V4.53 Sao lưu dữ liệu: đám mây có mũi tên lên.
+    "tisa-sao-luu": nen("M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.9 8.6a4 4 0 0 1 .6 9.9z") + net("M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.9 8.6a4 4 0 0 1 .6 9.9zM12 16v-5.5M9.6 12.9 12 10.5l2.4 2.4"),
     "tisa-kho-tu-lieu": oNen(3, 7, 14, 13, 2) + o(3, 7, 14, 13, 2) + net("M7 4h12a2 2 0 0 1 2 2v10") + net("M3 17l4-4 3 3 2.5-2 4.5 4") + tron(8, 11, 1.4),
   };
 
@@ -103,7 +105,7 @@
   // Trang riêng của TISA mở trong cùng khung (không phải trang của bảng).
   var TRANG_RIENG = [["dq-nhan-vien", "tisa-tai-khoan", "Tài khoản nhân viên", "/tisa-nv/"], ["dq-web", "tisa-web", "Quản lý web", "/tisa-web/"],
     ["dq-chuyen-may", "tisa-chuyen-may", "Chuyển máy chủ", "/tisa-chuyen-may/"], ["dq-nhieu-may", "tisa-nhieu-may", "Nhiều máy", "/tisa-nhieu-may/"], ["dq-quang-cao", "tisa-quang-cao", "Quảng Cáo", "/tisa-quang-cao/"], ["dq-hoi-nhom", "tisa-hoi-nhom", "Hội nhóm", "/tisa-hoi-nhom/"], ["dq-coach", "tisa-coach", "Coach 1:1", "/tisa-coach/"],
-    ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"]];
+    ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"], ["dq-sao-luu", "tisa-sao-luu", "Sao lưu dữ liệu", "/tisa-sao-luu/"]];
   // Dòng chữ nhỏ dưới 3 cấp giao việc và Chatbot ở khối trên cùng thanh menu.
   window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-hoi-nhom": "Đăng bài hội nhóm Facebook", "dq-coach": "Học theo sơ đồ mục tiêu" };
   window.TISA_DQ_TRANG = {};

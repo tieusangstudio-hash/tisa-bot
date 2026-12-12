@@ -225,6 +225,46 @@ def ds_nhom(brain="brain") -> list:
     return ds
 
 
+def dua_vao_so(yc: dict, brain="brain") -> dict:
+    """(V4.53, chủ 12/12) Nhóm đã xin vào / đã vào ở thẻ Tìm nhóm mà chưa nằm trong Sổ nhóm: anh bấm đưa vào sổ, chọn luôn danh mục.
+    Nhóm anh từng xoá (Nhóm đã loại) mà anh chọn lại thì bỏ khỏi mục loại, vì anh tự chọn = muốn dùng lại."""
+    links = [l for l in dict.fromkeys(_chuan_link(x) for x in (yc.get("links") or [])[:500]) if l]
+    if not links:
+        raise ValueError("Chọn nhóm cần đưa vào sổ.")
+    ten = re.sub(r"\s+", " ", str(yc.get("danh_muc") or "")).strip()[:60]
+    with _khoa:
+        d = _doc_json(brain)
+        if ten:
+            cu = next((x for x in d["danh_muc"] if _bo_dau(x) == _bo_dau(ten)), None)
+            if cu is None:
+                if len(d["danh_muc"]) >= 50:
+                    raise ValueError("Tối đa 50 danh mục.")
+                d["danh_muc"].append(ten)
+                _dau_xoa(d, "dm:" + ten, song=True)
+                cu = ten
+            ten = cu
+        tim = {x["link"]: x for x in d["nhom_tim"]}
+        ds = _doc_nhom(brain)
+        co = {x["link_nhom"]: x for x in ds}
+        them = 0
+        for l in links:
+            d["nhom_loai"].pop(l, None)
+            if ten:
+                d["nhom_them"].setdefault(l, {})["danh_muc"] = ten
+            if l in co:
+                continue
+            x = tim.get(l) or {}
+            tt = x.get("tt", "")
+            ds.append({kk: "" for kk in COT_NHOM} | {"link_nhom": l, "ten_nhom": x.get("ten", ""), "chu_de": x.get("tu_khoa", ""),
+                       "da_tham_gia": "co" if tt == "da_vao" else ("da_xin" if tt in ("da_xin", "can_tra_loi") else ""),
+                       "thanh_vien": (re.search(r"([\d.,]+\s*[KkMmN]?)\s*(thành viên|members)", x.get("meta", "")) or [None, ""])[1],
+                       "cap_nhat": _hom_nay(), "ghi_chu": "đưa vào sổ từ thẻ Tìm nhóm"})
+            them += 1
+        _ghi_nhom(ds, brain)
+        _ghi_json(d, brain)
+    return {"ok": True, "them": them, "co_san": len(links) - them, "danh_muc": ten}
+
+
 # ---------------------------------------------------------------- danh mục nhóm (theo công việc)
 # Lưu trong hoi-nhom.json, KHÔNG thêm cột vào danh-sach-nhom.csv vì cộng sự Hải đọc chung sổ đó.
 def danh_muc(yc: dict, brain="brain") -> dict:
@@ -2318,7 +2358,7 @@ async def _xin_vao(links: list, brain="brain") -> None:
                     if y["link"] == l:
                         y["tt"], y["ghi_chu"] = tt, ghi
                 _ghi_json(d, brain)
-                if tt in ("da_xin", "da_vao"):
+                if tt in ("da_xin", "da_vao", "can_tra_loi"):
                     ds = _doc_nhom(brain)
                     r = next((y for y in ds if y["link_nhom"] == l), None)
                     if r is None:
@@ -3222,6 +3262,7 @@ def bat_tra_loi(yc: dict, brain="brain") -> dict:
 def tong_quan(brain="brain") -> dict:
     d = _doc_json(brain)
     nhom = ds_nhom(brain)
+    _so_link = {x["link_nhom"] for x in nhom}
     # Số thứ tự đợt theo thứ tự tạo (đợt đầu tiên là 1), giữ nguyên khi xoá bớt đợt cũ hiển thị; trang Báo cáo đợt nhóm theo ngày.
     dots = list(reversed([dict(x, stt=x.get("stt") or i + 1) for i, x in enumerate(d["dot"])][-150:]))
     return {"ok": True, "nhom": nhom, "bai": [_bai_ra(b, brain) for b in reversed(d["bai"])], "dot": dots, "cai_dat": d["cai_dat"],
@@ -3230,7 +3271,7 @@ def tong_quan(brain="brain") -> dict:
             "tk_hom_nay": _dem_tk_hom_nay(d), "bai_tk": _thong_ke_bai(d), "viec": trang_thai_viec(), "trinh_duyet": trinh_duyet(),
             "nhat_ky": list(reversed(d["nhat_ky"][-800:])), "tt_ten": TT_TEN, "danh_muc": d["danh_muc"],
             "nhom_loai": [{"ten": v.get("ten", ""), "luc": v.get("luc", ""), "link": k} for k, v in sorted(d["nhom_loai"].items(), key=lambda kv: kv[1].get("luc", ""), reverse=True)], "giai_doan": GIAI_DOAN, "bai_that": bai_da_dang_that(brain, d),
-            "lich": d["lich"], "nhom_tim": [dict(x, danh_muc=(d["nhom_them"].get(x["link"]) or {}).get("danh_muc", "")) for x in reversed(d["nhom_tim"][-300:])], "khach": list(reversed(d["khach"][-500:])),
+            "lich": d["lich"], "nhom_tim": [dict(x, danh_muc=(d["nhom_them"].get(x["link"]) or {}).get("danh_muc", ""), o_so=x["link"] in _so_link) for x in reversed(d["nhom_tim"][-300:])], "khach": list(reversed(d["khach"][-500:])),
             "xin_hom_nay": _dem_hom_nay(d, "xin"), "nhan_hom_nay": _dem_hom_nay(d, "nhan"),
             "binh_luan": list(reversed(d["binh_luan"][-400:])), "tl_hom_nay": _dem_bl_hom_nay(d), "nhom_da_dang": _bai_da_dang(brain, 7)}
 
@@ -3282,6 +3323,10 @@ def gan(app, **deps) -> None:
     async def _nt(request: Request):
         y = await request.json()
         return await _goi(them_nhieu_nhom, y.get("van_ban", ""), y.get("chu_de", ""), "brain", str(y.get("danh_muc") or ""))
+
+    @app.post("/tisa-hoi-nhom/api/nhom/vao-so")
+    async def _nvs(request: Request):
+        return await _goi(dua_vao_so, await request.json())
 
     @app.post("/tisa-hoi-nhom/api/danh-muc")
     async def _dm(request: Request):

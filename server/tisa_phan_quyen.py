@@ -126,6 +126,7 @@ THANH_BEN = [
         ("dq-nhan-vien", "Tài khoản nhân viên", "tisa-tai-khoan", None, _AD + ": phân quyền"),
         ("dq-chuyen-may", "Chuyển máy chủ", "tisa-chuyen-may", None, _AD),
         ("dq-nhieu-may", "Nhiều máy", "tisa-nhieu-may", None, _AD),
+        ("dq-sao-luu", "Sao lưu dữ liệu", "tisa-sao-luu", None, _AD),
     ]},
 ]
 
@@ -233,7 +234,7 @@ QUY_TAC = [(m, set(pt.split("|")), re.compile(d + r"\Z"), can) for m, pt, d, can
 # Không bao giờ cấp cho nhân viên, dù mức gì. Kiểm trước QUY_TAC.
 CHI_ADMIN = re.compile(
     r"/(auth|tisa-nv|backup|update|restore|claude|runtime|plan-accounts|oauth|terminal|logins|account|provider|models"
-    r"|connect|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|brains/(delete|new|import|export|default)"
+    r"|connect|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|tisa-sao-luu|brains/(delete|new|import|export|default)"
     r"|kanban/(run|task/retry|task/grant|task/followup|task/answer|orchestration|purge|clear|stop)|loops/(run-now|toggle)"
     r"|reminders/(run-now|scripts)|chatbots/[^/]+/delete|chatbots/verify-token|channels/accounts/.+|settings/.+)(/.*)?\Z")
 
@@ -789,7 +790,7 @@ def _chen_khung(html, nv):
 # Không bao giờ cho nhân viên Nâng cao, mọi phương thức: tài khoản, mật khẩu, quyền nhân viên, khoá API, sao lưu,
 # cập nhật/khôi phục, chuyển máy, tạo/xoá/nhập/xuất bộ não.
 NC_CHAN = re.compile(
-    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
+    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|tisa-sao-luu|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
     r"|oauth|provider|brains/(delete|new|import|export|default)|chatbots/verify-token|chatbots/[^/]+/delete)(/.*)?\Z")
 # Xem được (giao diện cần) nhưng không đổi được: cài đặt máy, gói AI, kết nối khoá API, cookies, cài thêm, kênh admin.
 NC_CHAN_GHI = re.compile(

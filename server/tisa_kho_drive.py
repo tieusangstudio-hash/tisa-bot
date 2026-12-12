@@ -118,6 +118,8 @@ def da_ket_noi() -> bool:
 
 
 def dang_nhap() -> dict:
+    # (V4.53) đăng nhập lại có thể bằng tài khoản Google khác: quên tên tài khoản đã nhớ, lần hỏi sau đọc lại từ Drive
+    luu_cau_hinh(email="", email_luc=0)
     return D.dang_nhap_bat_dau()
 
 
@@ -241,6 +243,8 @@ def trang_thai() -> dict:
     tt = _doc(TEP_TT, {})
     co_c, da = co_client(), da_ket_noi()
     buoc = "da_ket_noi" if da else ("chua_dang_nhap" if co_c else "chua_client")
+    if da and c.get("email") and time.time() - float(c.get("email_luc") or 0) >= 3600:
+        c["email"] = ""     # (V4.53) tên tài khoản nhớ quá 1 giờ: để route đọc lại từ Drive, không hiện tên cũ sai
     return {"ok": True, "buoc": buoc, "email": c.get("email") or "", "lam_viec": c.get("lam_viec"), "ket_qua": c.get("ket_qua"),
             "tu_ve": bool(c.get("tu_ve")), "ve_moi_phut": int(c.get("ve_moi_phut") or 15), "tu_len": bool(c.get("tu_len")),
             "gioi_han_mb": int(c.get("gioi_han_mb") or 500), "ve": tt.get("ve") or {}, "len": tt.get("len") or {},

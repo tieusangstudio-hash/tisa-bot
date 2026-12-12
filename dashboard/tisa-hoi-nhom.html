@@ -201,7 +201,7 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
 <script>
 (function () {
   "use strict";
-  var st = { tab: "dot", d: null, bai: null, chonNhom: {}, locNhom: "", baiDot: "", thu: false, lich: null, chonTim: {}, chonQuet: {}, chonKhach: {}, locKhach: "moi", tk: [], tkDot: "", aiRieng: true, moBan: {}, moDot: {}, locDotNgay: "7", locDotTt: "tat_ca", locDotDm: "", dmNhom: "", dmDot: "", chonSo: {}, kl: { xep: "diem", so: 30 }, bll: {}, dmTim: "", timDm: "", dmQuet: "", chonBaiThat: {}, btDm: "", nkl: { tg: "6", so: 100 }, chonBl: {}, locBl: "moi", chrome: null, chonBlNhom: {}, tl: { xep: "diem", tv: 0, bn: 0, hien: "con", cong: false, tim: "" }, dmBai: "", timBai: "" };
+  var st = { tab: "dot", d: null, bai: null, chonNhom: {}, locNhom: "", baiDot: "", thu: false, lich: null, chonTim: {}, chonVao: {}, chonQuet: {}, chonKhach: {}, locKhach: "moi", tk: [], tkDot: "", aiRieng: true, moBan: {}, moDot: {}, locDotNgay: "7", locDotTt: "tat_ca", locDotDm: "", dmNhom: "", dmDot: "", chonSo: {}, kl: { xep: "diem", so: 30 }, bll: {}, dmTim: "", timDm: "", dmQuet: "", chonBaiThat: {}, btDm: "", nkl: { tg: "6", so: 100 }, chonBl: {}, locBl: "moi", chrome: null, chonBlNhom: {}, tl: { xep: "diem", tv: 0, bn: 0, hien: "con", cong: false, tim: "" }, dmBai: "", timBai: "" };
   // Thanh menu theo đúng thứ tự công việc: chuẩn bị (tìm nhóm, xếp danh mục, viết bài) -> đăng -> chăm khách -> theo dõi
   var NHOM_TAB = [["1", "Chuẩn bị", [["tim", "🔎", "Tìm nhóm", "Tìm nhóm"], ["nhom", "👥", "Nhóm & danh mục", "Danh mục"], ["bai", "📝", "Kho bài", "Kho bài"]]],
     ["2", "Đăng bài", [["dot", "🚀", "Đợt đăng", "Đợt đăng"], ["lich", "⏰", "Lịch tự đăng", "Lịch đăng"]]],
@@ -941,17 +941,35 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       '<button class="nut cam" data-xin' + (!dem || dem > con || v.loai ? " disabled" : "") + ">Xin vào " + dem + " nhóm</button></div>" +
       (dem > con ? '<div class="nho" style="color:var(--do);width:100%">Hôm nay chỉ còn xin được ' + con + " nhóm.</div>" : "") + "</div>" +
       '<p class="mo nho" style="margin:8px 0">Nhóm có câu hỏi tham gia: AI tự đọc câu hỏi, trả lời theo thông tin anh ghi ở Cài đặt rồi gửi luôn. Nghỉ 1 đến 2,5 phút giữa hai nhóm. Điểm tổng hợp tính từ số thành viên và số bài mỗi ngày (nhóm đông mà nhiều bài là nhóm sống, đăng dễ có khách).</p>';
+    // V4.53 (chủ 12/12): nhóm đã xin / đã vào mà chưa nằm trong Sổ nhóm -> chọn rồi đưa vào sổ, xếp luôn danh mục.
+    var VAO = ["da_xin", "da_vao", "can_tra_loi", "trong_so"];
+    var chuaSo = ds.filter(function (x) { return VAO.indexOf(x.tt) >= 0 && !x.o_so; });
+    var demVao = Object.keys(st.chonVao).filter(function (k) { return st.chonVao[k]; }).length;
+    h += '<p class="mo nho" style="margin:0 0 8px">📒 Nhóm xin vào được (đã vào, hoặc đã gửi yêu cầu chờ duyệt) tự nằm trong <b>Sổ nhóm</b> ở thẻ <b>Nhóm &amp; danh mục</b>, đúng danh mục anh chọn lúc xin. Chọn "Hiển thị: Đã xin, đã vào" để xem lại.</p>';
+    if (chuaSo.length || demVao) {
+      if (st.vaoDm === undefined) st.vaoDm = st.dmTim && st.dmTim !== "_chua" ? st.dmTim : "";
+      h += '<div class="thanh-loat tl-xin" style="border-color:var(--chinh)"><div class="hang"><b>' + chuaSo.length + ' nhóm đã xin / đã vào chưa có trong Sổ nhóm</b>' +
+        '<button class="nut nho" data-vao-chon-het>Chọn hết ' + chuaSo.length + " nhóm</button>" + (demVao ? '<button class="nut nho" data-vao-bo-chon>Bỏ chọn</button>' : "") + "</div>" +
+        '<div class="hang"><span class="nho"><b>Xếp vào danh mục</b></span><select data-vao-dm><option value="">Không xếp danh mục</option>' +
+        dm.map(function (t) { return '<option value="' + esc(t) + '"' + (t === st.vaoDm ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("") +
+        '<option value="__moi"' + (st.vaoDm === "__moi" ? " selected" : "") + ">＋ Danh mục mới…</option></select>" +
+        (st.vaoDm === "__moi" ? '<input type="text" data-vao-dm-moi placeholder="vd: Cho thuê văn phòng" value="' + esc(st.vaoDmMoi || "") + '" style="width:200px">' : "") +
+        '<button class="nut chinh" data-vao-so' + (demVao ? "" : " disabled") + ">Đưa " + demVao + " nhóm vào Sổ nhóm</button></div></div>";
+    }
     if (!d.nhom_tim.length) return h + '<p class="mo">Chưa tìm nhóm nào.</p></div>';
     if (!ds.length) return h + '<p class="mo">Không có nhóm nào khớp bộ lọc.</p></div>';
     h += '<table class="tl-bang"><tr><th></th><th>#</th><th>Nhóm</th><th>Thành viên</th><th>Tương tác</th><th>Điểm</th><th>Tình trạng</th><th>Danh mục</th><th></th></tr>' + ds.slice(0, st.tlSo || 100).map(function (x, i) {
       var chon = x.tt === "moi";
-      return "<tr" + (st.chonTim[x.link] ? ' class="tl-chon"' : "") + "><td>" + (chon ? '<input type="checkbox" data-chon-tim="' + esc(x.link) + '"' + (st.chonTim[x.link] ? " checked" : "") + ">" : "") + "</td>" +
+      var vao = VAO.indexOf(x.tt) >= 0;
+      return "<tr" + (st.chonTim[x.link] || st.chonVao[x.link] ? ' class="tl-chon"' : "") + "><td>" + (chon ? '<input type="checkbox" data-chon-tim="' + esc(x.link) + '"' + (st.chonTim[x.link] ? " checked" : "") + ">"
+        : vao && !x.o_so ? '<input type="checkbox" data-chon-vao="' + esc(x.link) + '"' + (st.chonVao[x.link] ? " checked" : "") + ' title="Chọn để đưa vào Sổ nhóm">' : "") + "</td>" +
         '<td class="mo"><b>' + (i + 1) + "</b></td>" +
         '<td><a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.ten) + '</a><div class="mo nho">' + (x.cong === 1 ? "🌐 Công khai" : x.cong === 0 ? "🔒 Riêng tư" : "") + (x.tu_khoa ? " · từ khoá: " + esc(x.tu_khoa) : "") + "</div></td>" +
         '<td class="tl-so"><b>' + (x.tv ? soGon(x.tv) : "-") + '</b><div class="tl-thanh"><i style="width:' + Math.round(100 * Math.log10(x.tv + 1) / Math.log10(maxTv + 1)) + '%"></i></div></td>' +
         '<td class="tl-so"><b>' + (x.bn >= 0 ? (x.bn >= 1 ? Math.round(x.bn) : x.bn.toFixed(1)) + "</b> bài/ngày" : "-</b>") + " " + mucBn(x.bn) + '<div class="tl-thanh cam"><i style="width:' + Math.round(100 * Math.log10(Math.max(0, x.bn) + 1) / Math.log10(maxBn + 1)) + '%"></i></div></td>' +
         '<td><span class="tl-diem" style="--p:' + x.diem + '">' + x.diem + "</span></td>" +
-        "<td>" + ttNhan(x.tt) + (x.ghi_chu ? '<div class="mo nho">' + esc(x.ghi_chu) + "</div>" : "") + "</td>" +
+        "<td>" + ttNhan(x.tt) + (x.ghi_chu ? '<div class="mo nho">' + esc(x.ghi_chu) + "</div>" : "") +
+        (vao ? "<div>" + (x.o_so ? '<span class="nhan xanh">📒 Có trong Sổ nhóm</span>' : '<span class="nhan vang">Chưa có trong Sổ nhóm</span> <button class="nut nho" data-vao-mot="' + esc(x.link) + '">Đưa vào sổ</button>') + "</div>" : "") + "</td>" +
         "<td>" + (dm.length ? dmChon('data-dm-gan="' + esc(x.link) + '"', x.danh_muc || "") : '<span class="mo nho">-</span>') + "</td>" +
         "<td>" + (x.tt === "moi" ? '<button class="nut nho" data-tim-bo="' + esc(x.link) + '">Bỏ</button>' : x.tt === "bo" ? '<button class="nut nho" data-tim-lai="' + esc(x.link) + '">Lấy lại</button>' : "") + "</td></tr>";
     }).join("") + "</table>" + (ds.length > (st.tlSo || 100) ? '<div class="hang" style="justify-content:center;margin-top:10px"><button class="nut" data-tl-them>Xem thêm ' + (ds.length - (st.tlSo || 100)) + " nhóm</button></div>" : "") + "</div>";
@@ -1564,6 +1582,19 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
       api("tim-nhom", { tu_khoa: document.querySelector("[data-tim-tu]").value, so: +document.querySelector("[data-tim-so]").value, danh_muc: st.timDm }).then(function (r) { if (!r.ok) return toast(r.error, true); toast("Đang tìm nhóm…"); nap(); }); return;
     }
     if (ds.timBo || ds.timLai) { api("tim-nhom/sua", { link: ds.timBo || ds.timLai, tt: ds.timBo ? "bo" : "moi" }).then(nap); return; }
+    if (ds.vaoChonHet !== undefined) { st.chonVao = {}; locTim().forEach(function (x) { if (["da_xin", "da_vao", "can_tra_loi", "trong_so"].indexOf(x.tt) >= 0 && !x.o_so) st.chonVao[x.link] = true; }); ve(); return; }
+    if (ds.vaoBoChon !== undefined) { st.chonVao = {}; ve(); return; }
+    if (ds.vaoSo !== undefined || ds.vaoMot) {
+      var dsv = ds.vaoMot ? [ds.vaoMot] : Object.keys(st.chonVao).filter(function (k) { return st.chonVao[k]; });
+      var vdm = st.vaoDm === "__moi" ? (st.vaoDmMoi || "").trim() : (st.vaoDm || "");
+      if (st.vaoDm === "__moi" && !vdm) return toast("Nhập tên danh mục mới, hoặc chọn danh mục có sẵn.", true);
+      api("nhom/vao-so", { links: dsv, danh_muc: vdm }).then(function (r) {
+        if (!r.ok) return toast(r.error, true);
+        dsv.forEach(function (l) { delete st.chonVao[l]; });
+        toast("Đã đưa " + r.them + " nhóm vào Sổ nhóm" + (r.danh_muc ? ", danh mục " + r.danh_muc : "") + "." + (r.co_san ? " " + r.co_san + " nhóm có sẵn trong sổ." : ""));
+        nap();
+      }); return;
+    }
     if (ds.xin !== undefined) {
       var dsx = Object.keys(st.chonTim).filter(function (k) { return st.chonTim[k]; });
       if (!xacNhan(t, "Nhóm có câu hỏi tham gia thì TISA dừng ở đó để anh tự trả lời.", { tieu_de: "Xin vào " + dsx.length + " nhóm", nut: "Gửi yêu cầu", cam: true, dong: [["Tài khoản", tenTk(st.tkMac)], ["Xếp vào danh mục", st.xinDm === "__moi" ? (st.xinDmMoi || "") + " (mới)" : st.xinDm || "Không xếp"], ["Nhịp", "nghỉ 1 đến 2,5 phút giữa hai nhóm"]] })) return;
@@ -1617,6 +1648,9 @@ table.lc-ls { margin-top: 10px; } table.lc-ls td { vertical-align: middle; }
     if (ds.tl !== undefined) { st.tl[ds.tl] = t.value; st.tlSo = 100; ve(); return; }
     if (ds.tlCong !== undefined) { st.tl.cong = t.checked; ve(); return; }
     if (ds.xinDm !== undefined) { st.xinDm = t.value; ve(); return; }
+    if (ds.vaoDm !== undefined) { st.vaoDm = t.value; ve(); return; }
+    if (ds.vaoDmMoi !== undefined) { st.vaoDmMoi = t.value; return; }
+    if (ds.chonVao) { st.chonVao[ds.chonVao] = t.checked; ve(); return; }
     if (ds.xinDmMoi !== undefined) { st.xinDmMoi = t.value; return; }
     if (ds.timBai !== undefined) { st.timBai = t.value; ve(); return; }
     if (ds.baiDm) { api("bai/danh-muc", { id: ds.baiDm, danh_muc: t.value }).then(function (r) { if (!r.ok) return toast(r.error, true); toast(t.value ? "Đã xếp bài vào " + t.value + "." : "Đã bỏ danh mục của bài."); nap(); }); return; }

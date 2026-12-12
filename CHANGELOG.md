@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.102] - 2026-12-12
+### Tính năng mới
+- **Bộ TISA V4.53: Sao lưu dữ liệu lên Google Drive** (menu Hệ thống > Sao lưu dữ liệu). Lần đầu tải lên gói gốc đầy đủ, các lần sau chỉ tải tệp mới hoặc đã đổi. Hẹn giờ mỗi ngày, mỗi N giờ hoặc mỗi tuần, máy tắt thì chạy bù. Chọn nhóm dữ liệu: dữ liệu hệ thống, bộ não, kết quả và video, skill. Không lưu mã nguồn, khóa đăng nhập, hồ sơ trình duyệt.
+- **Khôi phục:** lấy thẳng từ Drive, hoặc kéo thả các tệp .zip đã tải về. TISA ghép gói gốc với các gói thêm, đặt dữ liệu vào đúng chỗ lúc khởi động lại.
+### Cải thiện
+- **Hội nhóm:** thẻ Tìm nhóm ghi rõ nhóm đã xin hay đã vào có nằm trong Sổ nhóm chưa, có nút đưa vào sổ và xếp danh mục (từng nhóm hoặc nhiều nhóm).
+- **Kho tư liệu:** hiện đúng tài khoản Google đang kết nối (trước đó có thể hiện tên tài khoản cũ).
+
 ## [0.631.101] - 2026-12-12
 ### Sửa lỗi
 - **Bộ TISA V4.52: Tạo ảnh, tạo clip bằng SnapGen chạy lại đúng sau khi SnapGen đổi luật.** SnapGen đã bỏ `veo-3.1-fast`, `nano-banana-2` và `nano-banana-pro`; giờ video chỉ còn `veo-3.1-lite` (4/6/8 giây, có tiếng) và `omni-1.2-flash` (3 đến 15 giây), ảnh còn `nano-banana-2-lite`, `nano-banana-2.1`, `nano-banana-3`. Cộng sự "Sản Xuất Video - Flow", "Đạo Diễn Edit Video" (B-roll AI) và "Thiết Kế Thương Hiệu Pro" đã chuyển sang model còn dùng được, Omni cho tới 15 giây, ước tính credit theo bảng giá mới (3 credit/giây tới 10 giây, từ giây 11 là 6 credit/giây). Ảnh tải lên được nhận đúng loại theo nội dung tệp, không còn bị SnapGen từ chối khi ảnh JPEG mang tên .png.
