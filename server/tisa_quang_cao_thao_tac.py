@@ -348,6 +348,153 @@ def dang_ky_hub(add, vault_root=None) -> None:
          "tai_khoan": {"type": "string", "description": "tên hoặc mã tài khoản quảng cáo (tuỳ chọn)"}, "gia_tri": {"type": "number", "description": "ngân sách ngày mới khi hanh_dong=ngan_sach"}},
         ["hanh_dong", "doi_tuong"], _bat_tat, effect="write")
 
+    # V4.54: Đại Quảng Cáo tự biết nền tảng nào đã nối (chặng 0 của nút Bắt đầu) và tự đọc số thật để báo cáo, tối ưu.
+    async def _ket_noi(args):
+        return await asyncio.to_thread(ket_noi_chu)
+
+    add("tisa_qc_ket_noi", "Xem nền tảng quảng cáo nào đã nối vào TISA BOT (Facebook/Instagram, TikTok, Google Ads gồm cả YouTube): tài khoản API, "
+        "kết nối MCP, đọc được hay ghi được, và đường làm nên dùng cho từng nền tảng (API, MCP hay Trình duyệt TISA). Chỉ đọc, gọi đầu mỗi phiên quảng cáo.",
+        {}, [], _ket_noi, effect="read")
+
+    async def _so_lieu(args):
+        a = args or {}
+        try:
+            return await asyncio.to_thread(so_lieu_chu, str(a.get("ky") or "7-ngay"), str(a.get("nen") or ""), str(a.get("tu") or ""),
+                                           str(a.get("den") or ""), str(a.get("cap") or "chien-dich"), bool(a.get("lam_moi")))
+        except ValueError as e:
+            return "LOI: %s" % e
+
+    add("tisa_qc_so_lieu", "Đọc số liệu quảng cáo THẬT đã nối (API, kho số liệu hoặc số lấy qua MCP) của Facebook, TikTok, Google/YouTube: tổng chi phí, kết quả, "
+        "CPA, CTR, CPC, CPM, ROAS, so với kỳ trước, từng chiến dịch kèm trạng thái và ngân sách ngày, gợi ý tối ưu theo luật của trang Quảng Cáo. "
+        "Chỉ đọc. Chưa nối thì trả CHUA_CO_SO_THAT, không bao giờ trả số mẫu.",
+        {"ky": {"type": "string", "description": "hom-nay | hom-qua | 7-ngay (mặc định) | 30-ngay | thang-nay | thang-truoc | tuy-chon"},
+         "tu": {"type": "string", "description": "ngày bắt đầu YYYY-MM-DD khi ky=tuy-chon"}, "den": {"type": "string", "description": "ngày kết thúc YYYY-MM-DD khi ky=tuy-chon"},
+         "nen": {"type": "string", "description": "facebook | tiktok | google (bỏ trống là tất cả; YouTube nằm trong google)"},
+         "cap": {"type": "string", "description": "chien-dich (mặc định) | nhom"}, "lam_moi": {"type": "boolean", "description": "true để lấy số mới, bỏ qua số nhớ tạm"}},
+        [], _so_lieu, effect="read")
+
+    try:     # V4.54: canh quảng cáo theo luật chủ đặt
+        import tisa_quang_cao_canh
+        tisa_quang_cao_canh.dang_ky_hub(add)
+    except Exception as e:  # noqa: BLE001
+        import sys
+        print(f"[tisa_qc_canh] không đăng ký được: {type(e).__name__}: {e}", file=sys.stderr)
+
+    try:     # V4.54: tải video trong máy lên tài khoản quảng cáo
+        import tisa_quang_cao_video
+        tisa_quang_cao_video.dang_ky_hub(add)
+    except Exception as e:  # noqa: BLE001
+        import sys
+        print(f"[tisa_qc_tai_video] không đăng ký được: {type(e).__name__}: {e}", file=sys.stderr)
+
+    try:     # V4.54: tệp khách từ CRM cho bám đuổi và tương tự
+        import tisa_quang_cao_tep
+        tisa_quang_cao_tep.dang_ky_hub(add)
+    except Exception as e:  # noqa: BLE001
+        import sys
+        print(f"[tisa_qc_tep_khach] không đăng ký được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+_DUONG = {
+    "api": "API đã nối: đọc số bằng tisa_qc_so_lieu, bật/tắt/đổi ngân sách bằng tisa_qc_bat_tat. Tạo chiến dịch mới: dùng công cụ ghi của MCP nếu có, không thì Trình duyệt TISA (skill dq-chay-qc-tren-trinh-duyet).",
+    "mcp-ghi": "MCP có quyền ghi: đọc số và tạo chiến dịch ở trạng thái TẠM DỪNG bằng công cụ của MCP này, đọc lại trạng thái sau khi tạo.",
+    "mcp-doc": "MCP chỉ đọc: đọc số bằng MCP. Tạo hoặc sửa chiến dịch làm trên Trình duyệt TISA (skill dq-chay-qc-tren-trinh-duyet).",
+    "mcp-loi": "Có MCP nhưng đang tắt hoặc lỗi: nhờ Đạt Đấu Nối (tisa-dau-noi) bật lại hoặc nối lại; trong lúc chờ có thể làm trên Trình duyệt TISA.",
+    "chua": "CHƯA NỐI. Đưa anh/chị 3 lựa chọn: 1) nối qua Đạt Đấu Nối (đề xuất), 2) em điều khiển Trình duyệt TISA, anh/chị chỉ cần đăng nhập trang quản lý quảng cáo, 3) em lên kế hoạch, anh/chị tự bấm theo hướng dẫn.",
+}
+_TRANG = {"facebook": "https://adsmanager.facebook.com/", "tiktok": "https://ads.tiktok.com/", "google": "https://ads.google.com/"}
+
+
+def ket_noi_chu() -> str:
+    """Bảng kết nối quảng cáo dạng chữ cho AI (không có khóa, chỉ tên, mã tài khoản, trạng thái)."""
+    import tisa_quang_cao_thiet_lap as TL
+    kn = TL.ket_noi()
+    dong = ["KẾT NỐI QUẢNG CÁO (đọc lúc %s)" % time.strftime("%H:%M %d/%m/%Y")]
+    for n, ten in Q.NEN.items():
+        v = kn.get(n) or {}
+        api = v.get("api") or []
+        mcp = v.get("mcp") or []
+        api_ok = [x for x in api if x.get("ok")]
+        mcp_ok = [x for x in mcp if x.get("ok") or (x.get("bat") and not x.get("da_kiem_tra"))]
+        if api_ok:
+            duong = "api"
+        elif any(not x.get("chi_doc") for x in mcp_ok):
+            duong = "mcp-ghi"
+        elif mcp_ok:
+            duong = "mcp-doc"
+        elif api or mcp:
+            duong = "mcp-loi"
+        else:
+            duong = "chua"
+        nhan = ten + (" (gồm YouTube)" if n == "google" else "")
+        dong.append("\n## %s: %s" % (nhan, "✅ dùng được" if duong in ("api", "mcp-ghi", "mcp-doc") else ("⚠️ có nhưng chưa chạy" if duong == "mcp-loi" else "❌ chưa nối")))
+        for x in api:
+            dong.append("- API: %s (mã %s) %s" % (x.get("ten") or "tài khoản", x.get("ma_tk") or "?", "kiểm tra OK" if x.get("ok") else ("lỗi khi kiểm tra" if x.get("da_kiem_tra") else "chưa kiểm tra")))
+        for x in mcp:
+            tt = "đang tắt" if not x.get("bat") else ("OK" if x.get("ok") else ("chưa kiểm tra" if not x.get("da_kiem_tra") else "lỗi: %s" % (x.get("thong_bao") or "")[:120]))
+            dong.append("- MCP: %s, %s, %s" % (x.get("ten") or "?", "chỉ đọc" if x.get("chi_doc") else "đọc và ghi", tt))
+        dong.append("- Đường làm: " + _DUONG[duong])
+        if n == "google" and duong in ("mcp-ghi", "mcp-doc"):
+            dong.append("- Lưu ý Google: MCP chính chủ của Google chỉ đọc báo cáo và tạo asset, nhãn; KHÔNG tạo được chiến dịch, nhóm, quảng cáo, ngân sách. "
+                        "Xem danh sách công cụ của MCP này: không có lệnh tạo chiến dịch thì tạo chiến dịch Google/YouTube trên Trình duyệt TISA.")
+        dong.append("- Trang quản lý (khi làm trên trình duyệt): " + _TRANG[n])
+    dong.append("\nTrình duyệt: gọi tisa_browser_look op=profiles để biết trình duyệt anh/chị đã chọn và đã đăng nhập gì. "
+                "Nối mới: giao Đạt Đấu Nối (tisa-dau-noi); trang Quảng Cáo, thẻ Kết nối: /tisa-quang-cao/.")
+    return "\n".join(dong)
+
+
+def _tien(x: float, tt: str) -> str:
+    return ("{:,.0f}".format(x).replace(",", ".") + " đ") if tt == "VND" else ("%s %.2f" % (tt, x))
+
+
+def so_lieu_chu(ky: str = "7-ngay", nen: str = "", tu: str = "", den: str = "", cap: str = "chien-dich", lam_moi: bool = False) -> str:
+    """Số liệu thật dạng chữ gọn cho AI. Không bao giờ trả số mẫu."""
+    nen = nen.lower().strip()
+    if nen in ("youtube", "yt"):
+        nen = "google"
+    if nen and nen not in Q.NEN:
+        raise ValueError("nen phải là facebook, tiktok hoặc google.")
+    d = Q.tong_quan(ky, tu, den, nen, False, lam_moi, cap)
+    if d.get("che_do") == "mau" or not d.get("co_tai_khoan"):
+        return ("CHUA_CO_SO_THAT: chưa có tài khoản quảng cáo nào nối bằng API, kho số liệu hay MCP%s. Không có số thật để báo. "
+                "Cách khác: gọi tisa_qc_ket_noi xem đường làm; đọc số bằng công cụ MCP quảng cáo nếu có; xem trên Trình duyệt TISA; "
+                "hoặc nhờ anh/chị gửi tệp xuất hay ảnh chụp bảng số." % (" cho " + Q.NEN[nen] if nen else ""))
+    tt = d.get("tien_te") or "VND"
+    t, doi = d.get("tong") or {}, d.get("doi") or {}
+
+    def pt(k):
+        v = doi.get(k)
+        return "" if v is None else " (%s%.0f%% so với kỳ trước)" % ("+" if v >= 0 else "", v)
+
+    dong = ["SỐ LIỆU QUẢNG CÁO THẬT %s đến %s (%d ngày), nguồn: %s, tiền tệ %s%s" % (d["tu"], d["den"], d["so_ngay"], d.get("che_do"), tt,
+            (", có thêm tiền tệ khác không cộng vào tổng: " + ", ".join(d["tien_te_khac"])) if d.get("tien_te_khac") else "")]
+    dong.append("TỔNG: chi phí %s%s · kết quả %.0f%s · CPA %s%s · hiển thị %.0f · bấm %.0f · CTR %.2f%% · CPC %s · CPM %s · doanh thu nền tảng ghi nhận %s · ROAS %.2f" % (
+        _tien(t.get("chi_phi", 0), tt), pt("chi_phi"), t.get("ket_qua", 0), pt("ket_qua"), _tien(t.get("cpa", 0), tt), pt("cpa"), t.get("hien_thi", 0), t.get("bam", 0),
+        t.get("ctr", 0), _tien(t.get("cpc", 0), tt), _tien(t.get("cpm", 0), tt), _tien(t.get("doanh_thu", 0), tt), t.get("roas", 0)))
+    for n, x in (d.get("theo_nen") or {}).items():
+        dong.append("- %s: chi %s, kết quả %.0f, CPA %s, CTR %.2f%%" % (Q.NEN.get(n, n), _tien(x["chi_phi"], tt), x["ket_qua"], _tien(x["cpa"], tt), x["ctr"]))
+    cds = d.get("chien_dich") or []
+    if cds:
+        dong.append("\nCHIẾN DỊCH (%d, xếp theo chi phí, tối đa 20):" % len(cds))
+        for c in cds[:20]:
+            dong.append("- [%s] %s (mã %s, tài khoản %s, %s%s): chi %s, kết quả %.0f, CPA %s, CTR %.2f%%, CPC %s%s" % (
+                Q.NEN.get(c["nen"], c["nen"]), c.get("cd") or "?", c.get("cd_id") or "?", c.get("tk_ten") or "?", c.get("trang_thai") or "trạng thái ?",
+                (", ngân sách ngày " + _tien(c["ngan_sach_ngay"], c.get("tien_te") or tt)) if c.get("ngan_sach_ngay") else "",
+                _tien(c["chi_phi"], c.get("tien_te") or tt), c["ket_qua"], _tien(c["cpa"], c.get("tien_te") or tt), c["ctr"], _tien(c["cpc"], c.get("tien_te") or tt),
+                (", ROAS %.2f" % c["roas"]) if c.get("roas") else ""))
+    gy = d.get("goi_y") or []
+    if gy:
+        dong.append("\nGỢI Ý TỪ LUẬT CỦA TRANG (tối đa 10, em cần tự kiểm lại trước khi đề xuất):")
+        for g in gy[:10]:
+            dong.append("- %s%s: %s. %s → %s" % (("[%s] " % g.get("muc")) if g.get("muc") else "", g.get("cd") or "toàn tài khoản", g.get("tieu_de") or "", g.get("chi_tiet") or "", g.get("hanh_dong") or ""))
+    mt = d.get("muc_tieu") or {}
+    if mt.get("muc_tieu_cpa") or mt.get("muc_tieu_roas"):
+        dong.append("\nMỤC TIÊU ĐÃ ĐẶT: CPA %s, ROAS %s" % (mt.get("muc_tieu_cpa") or "chưa đặt", mt.get("muc_tieu_roas") or "chưa đặt"))
+    for e in d.get("loi") or []:
+        dong.append("LỖI ĐỌC %s (%s): %s" % (e.get("tk"), Q.NEN.get(e.get("nen"), e.get("nen")), e.get("thong_bao")))
+    dong.append("\nLưu ý: doanh thu trên là số nền tảng ghi nhận; đơn chốt qua tin nhắn, Zalo, điện thoại không có trong đó, hỏi anh/chị số đơn và doanh thu thật để tính ROAS thật.")
+    return "\n".join(dong)
+
 
 def gan(app) -> None:
     from fastapi.responses import JSONResponse

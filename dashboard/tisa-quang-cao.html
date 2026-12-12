@@ -357,6 +357,11 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
 .tv-nen { position: fixed; top: 0; right: 0; bottom: 0; z-index: 55; width: min(460px, 100vw); display: flex; background: var(--the); border-left: 1px solid var(--vien); box-shadow: -20px 0 60px -20px rgba(0,0,0,.45); }
 .tv-hop { display: flex; flex-direction: column; width: 100%; padding: 18px; min-height: 0; }
 #tvNoi { flex: 1; min-height: 0; overflow: auto; margin-top: 10px; }
+.tv-goiy { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.tv-goiy .dong { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tv-goiy .chip { font-weight: 500; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-goiy .chip.de-xuat { border-color: var(--chinh); }
+.tv-goiy .huong-dan { font-size: 12.5px; line-height: 1.6; padding: 8px 10px; border-radius: 10px; background: var(--nen2); }
 .tv-q { padding: 8px 10px; margin-top: 8px; border-radius: 10px; background: var(--nen2); } .tv-a { padding: 8px 4px 12px; margin-top: 4px; }
 /* (V3.08) Điện thoại: thanh tab cuộn ngang một hàng, nút đủ lớn cho ngón tay, ô nhập 16px để iPhone không tự phóng to. */
 @media (max-width: 640px) {
@@ -465,7 +470,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
       <h1>Quảng Cáo</h1>
       <p class="sub" style="margin-bottom:0">Xem quảng cáo chạy ra sao, nhờ AI tạo và tối ưu. Việc tốn tiền luôn chờ anh duyệt.</p>
     </div>
-    <div class="hang"><span id="trangThai" class="tt-cap"></span><button type="button" class="nut phu nho an" id="layMcp">Lấy số thật qua MCP</button><button type="button" class="nut phu nho" id="lamMoi" title="Lấy số mới nhất. Máy tự chọn lấy từ kho, API hay MCP.">↻ Cập nhật số</button></div>
+    <div class="hang"><button type="button" class="nut nho" id="batDauDai" title="Đại Quảng Cáo kiểm tra kết nối rồi hỏi đáp từng bước: lên chiến dịch, báo cáo, tối ưu">▶ Bắt đầu cùng Đại Quảng Cáo</button><span id="trangThai" class="tt-cap"></span><button type="button" class="nut phu nho an" id="layMcp">Lấy số thật qua MCP</button><button type="button" class="nut phu nho" id="lamMoi" title="Lấy số mới nhất. Máy tự chọn lấy từ kho, API hay MCP.">↻ Cập nhật số</button></div>
   </div>
 
   <div class="thanh-loc" id="thanhLoc">
@@ -483,6 +488,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
 
   <div id="thongBao"></div>
   <aside class="tv-nen an" id="tvNen" role="dialog" aria-labelledby="tvTieuDe"><div class="tv-hop"><div class="hang" style="justify-content:space-between;align-items:flex-start"><div><h3 id="tvTieuDe" style="margin:0">Tư vấn từ cộng sự quảng cáo</h3><div class="mo" id="tvPhu" style="font-size:13px"></div></div><button type="button" class="nut phu nho" id="tvDong" aria-label="Đóng">✕</button></div><div id="tvNoi"></div>
+    <div id="tvGoiY" class="tv-goiy an"></div>
     <div class="hang" style="margin-top:12px"><input type="text" id="tvHoiTiep" placeholder="Hỏi tiếp, ví dụ: nếu giảm ngân sách thì nên giảm bao nhiêu?" style="flex:1;min-width:160px"><button type="button" class="nut nho" id="tvGui">Hỏi tiếp</button></div></div></aside>
   <div class="tt-nen an" id="ttNen"><div class="tt-hop" role="dialog" aria-modal="true" aria-labelledby="ttTieuDe"><h3 id="ttTieuDe" style="margin:0 0 8px"></h3><div id="ttNoi"></div></div></div>
 
@@ -1343,7 +1349,10 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
   }
   function veTv() {
     if (!TV) return;
-    $("tvTieuDe").textContent = "Tư vấn từ " + (TV.cs ? TV.cs.ten : "cộng sự quảng cáo");
+    var dh = TV.che_do === "dong-hanh";
+    $("tvTieuDe").textContent = (dh ? "Đồng hành cùng " : "Tư vấn từ ") + (TV.cs ? TV.cs.ten : (dh ? "Đại Quảng Cáo" : "cộng sự quảng cáo"));
+    $("tvHoiTiep").placeholder = dh ? "Bấm nút ở trên, gõ số (1 hoặc 1, 3) hoặc gõ tự do" : "Hỏi tiếp, ví dụ: nếu giảm ngân sách thì nên giảm bao nhiêu?";
+    $("tvGui").textContent = dh ? "Trả lời" : "Hỏi tiếp";
     $("tvPhu").textContent = TV.cs ? ((TV.cs.chuc_danh || "") + (TV.cs.phong ? " · " + TV.cs.phong : "")) : "Đang tìm người phụ trách...";
     $("tvNoi").innerHTML = TV.ds.map(function (x, i) {
       var cho = x.tin && !x.a && !x.loi ? Math.max(0, Math.floor((Date.now() - x.t0) / 1000)) : 0;
@@ -1354,15 +1363,53 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
         (thatBai ? '<div class="mo" style="font-size:12.5px;margin-top:6px">Lượt này bị gián đoạn (thường do TISA BOT vừa khởi động lại). <button type="button" class="nut phu nho" data-tv-lai="' + i + '">Hỏi lại</button></div>' : "");
       else tra = '<div class="mo">' + (x.tin ? esc(TV.cs ? TV.cs.ten : "Cộng sự") + " đang đọc câu hỏi và soạn trả lời (thường 20 đến 60 giây). Đã chờ " + cho + " giây" + (cho > 120 ? ". Lâu hơn bình thường, nếu quá 3 phút anh bấm Hỏi lại." : "...") : "Đang gửi câu hỏi...") + "</div>" +
         (cho > 120 ? '<button type="button" class="nut phu nho" data-tv-lai="' + i + '" style="margin-top:6px">Hỏi lại</button>' : "");
-      return '<div class="tv-q"><b>Anh hỏi</b><div class="mo" style="font-size:13px;max-height:90px;overflow:auto">' + dinhDang(x.q.slice(0, 600)) + (x.q.length > 600 ? "…" : "") + '</div></div><div class="tv-a"><b>' + esc(TV.cs ? TV.cs.ten : "Cộng sự") + "</b>" + tra + "</div>";
+      return '<div class="tv-q"><b>' + (TV.che_do === "dong-hanh" ? "Anh/chị" : "Anh hỏi") + '</b><div class="mo" style="font-size:13px;max-height:90px;overflow:auto">' + dinhDang(x.q.slice(0, 600)) + (x.q.length > 600 ? "…" : "") + '</div></div><div class="tv-a"><b>' + esc(TV.cs ? TV.cs.ten : "Cộng sự") + "</b>" + tra + "</div>";
     }).join("");
     var n = $("tvNoi"); n.scrollTop = n.scrollHeight;
+    veGoiY();
   }
-  async function tuVan(text, nen) {
-    if (!TV) TV = { cs: null, ds: [] };
-    var x = { q: text, a: "", tin: "", xong: false, loi: "" }; TV.ds.push(x);
+  // Nút trả lời nhanh cho chế độ đồng hành: lấy các lựa chọn đánh số ở câu hỏi cuối của cộng sự.
+  var HD_TRA_LOI = "Bấm một nút hoặc gõ số (1). Chọn nhiều: bật <b>Chọn nhiều</b> rồi bấm các nút, hoặc gõ 1, 3. Trả lời nhiều câu một lúc: 2 / 1 / 3.<br>" +
+    "Lựa chọn có ✅ là đề xuất của cộng sự. Không chắc thì bấm <b>Không biết</b>, cộng sự giải thích rồi gợi ý. Gõ tự do cũng được, ví dụ: bán son môi, khách nữ 20-30 ở HCM, 300k/ngày.<br>" +
+    "<b>Tạm dừng</b> lưu lại chỗ đang làm, lần sau bấm Bắt đầu rồi gõ <b>làm tiếp</b>. Nút ở đây chỉ trả lời câu hỏi, không bật quảng cáo: muốn chạy thật phải gõ lệnh duyệt.";
+  function layLuaChon(t) {
+    t = String(t || "");
+    var k = t.lastIndexOf("**Câu"); if (k > 0) t = t.slice(k);
+    var re = /(^|\n|·|\s)(\d{1,2})(?:️?⃣|[.)])\s+([^\n·]+?)(?=\s+\d{1,2}(?:️?⃣|[.)])\s|\s*·|\s*\n|\s*$)/g, m, chay = [], tot = [];
+    while ((m = re.exec(t))) {
+      var so = +m[2], nhan = m[3].replace(/\*\*/g, "").replace(/\s*\([^)]*\)?/g, "").trim();
+      var dx = /✅/.test(m[3]); nhan = nhan.replace(/✅/g, "").replace(/[:,;\s]+$/, "").trim();
+      if (!nhan) continue;
+      if (so === 1) chay = [{ so: so, nhan: nhan, dx: dx }];
+      else if (chay.length && so === chay[chay.length - 1].so + 1) chay.push({ so: so, nhan: nhan, dx: dx });
+      else continue;
+      if (chay.length >= 2) tot = chay.slice();
+    }
+    return tot.slice(0, 9);
+  }
+  function veGoiY() {
+    var h = $("tvGoiY"); if (!h) return;
+    var cuoi = TV && TV.ds[TV.ds.length - 1];
+    if (!TV || TV.che_do !== "dong-hanh" || !cuoi || !cuoi.a || !cuoi.xong) { h.classList.add("an"); h.innerHTML = ""; return; }
+    var ds = layLuaChon(cuoi.a), nhieu = !!TV.chon_nhieu;
+    var nut = ds.map(function (o) {
+      var nhan = o.so + ". " + (o.nhan.length > 38 ? o.nhan.slice(0, 37) + "…" : o.nhan) + (o.dx ? " ✅" : "");
+      return '<button type="button" class="chip nho' + (o.dx ? " de-xuat" : "") + '" data-tl-so="' + o.so + '" data-tl-nhan="' + esc(o.nhan) + '" aria-pressed="' + (nhieu && (TV.da_chon || []).indexOf(o.so) >= 0) + '" title="' + esc(o.nhan) + '">' + esc(nhan) + "</button>";
+    }).join("");
+    var nhanh = [["Theo đề xuất ✅", "ok, chọn theo đề xuất ✅ của em"], ["Không biết, giải thích giúp", "không biết, em giải thích giúp"], ["Bỏ qua", "bỏ qua, em chọn giúp"], ["Quay lại", "quay lại câu trước"], ["Tạm dừng", "tạm dừng, lưu lại để lần sau làm tiếp"]]
+      .map(function (x) { return '<button type="button" class="chip nho" data-tl-gui="' + esc(x[1]) + '">' + esc(x[0]) + "</button>"; }).join("");
+    h.innerHTML = (ds.length ? '<div class="dong">' + nut + (ds.length > 2 ? '<label class="mo" style="font-size:12.5px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="tvNhieu"' + (nhieu ? " checked" : "") + '> Chọn nhiều</label>' : "") +
+      (nhieu ? '<button type="button" class="nut nho" id="tvGuiNhieu">Gửi lựa chọn</button>' : "") + "</div>" : "") +
+      '<div class="dong">' + nhanh + '<button type="button" class="chip nho" id="tvHd" aria-expanded="' + !!TV.mo_hd + '">💡 Cách trả lời</button></div>' +
+      (TV.mo_hd ? '<div class="huong-dan">' + HD_TRA_LOI + "</div>" : "");
+    h.classList.remove("an");
+  }
+  function guiTraLoi(text) { if (!TV) return; TV.da_chon = []; TV.chon_nhieu = false; tuVan(text); }
+  async function tuVan(text, nen, cheDo) {
+    if (!TV) TV = { cs: null, ds: [], che_do: cheDo || "tu-van" };
+    var x = { q: text, a: "", tin: "", xong: false, loi: "", che_do: TV.che_do }; TV.ds.push(x);
     $("tvNen").classList.remove("an"); veTv();
-    var j = await api("/tisa-quang-cao/api/tu-van", { cau_hoi: text, nen: nen || st.nen || "", cong_su: TV.cs ? TV.cs.id : "" });
+    var j = await api("/tisa-quang-cao/api/tu-van", { cau_hoi: text, nen: nen || st.nen || "", cong_su: TV.cs ? TV.cs.id : "", che_do: TV.che_do });
     if (!j.ok) {
       if (j.chua_co_bang) { TV.ds.pop(); if (!TV.ds.length) { $("tvNen").classList.add("an"); TV = null; } toast("Chưa có Bảng giao việc nên chưa gửi thẳng được cho cộng sự. Đã chuyển câu hỏi sang khung chat."); hoi(text); return; }
       x.loi = j.error || "Chưa gửi được câu hỏi."; veTv(); return;
@@ -1378,8 +1425,26 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
       if (r.xong) clearInterval(x.h);
     }, 2500);
   }
+  // V4.54: nút Bắt đầu mở phiên đồng hành mới với Đại Quảng Cáo (đóng phiên tư vấn đang mở nếu có).
+  $("batDauDai").addEventListener("click", function () {
+    if (TV) { TV.ds.forEach(function (x) { clearInterval(x.h); }); TV = null; }
+    tuVan("bắt đầu", "", "dong-hanh");
+  });
   $("tvDong").addEventListener("click", function () { if (TV) TV.ds.forEach(function (x) { clearInterval(x.h); }); $("tvNen").classList.add("an"); TV = null; });
   $("tvNoi").addEventListener("click", function (e) { var b = e.target.closest("[data-tv-lai]"); if (!b || !TV) return; var x = TV.ds[+b.dataset.tvLai]; if (!x) return; clearInterval(x.h); b.disabled = true; tuVan(x.q); });
+  $("tvGoiY").addEventListener("click", function (e) {
+    if (!TV) return;
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.id === "tvHd") { TV.mo_hd = !TV.mo_hd; veGoiY(); return; }
+    if (b.id === "tvGuiNhieu") { var c = (TV.da_chon || []).slice().sort(function (a, b) { return a - b; }); if (c.length) guiTraLoi(c.join(", ")); return; }
+    if (b.dataset.tlGui) { guiTraLoi(b.dataset.tlGui); return; }
+    if (b.dataset.tlSo) {
+      var so = +b.dataset.tlSo;
+      if (TV.chon_nhieu) { TV.da_chon = TV.da_chon || []; var i = TV.da_chon.indexOf(so); if (i >= 0) TV.da_chon.splice(i, 1); else TV.da_chon.push(so); veGoiY(); }
+      else guiTraLoi(so + ". " + b.dataset.tlNhan);
+    }
+  });
+  $("tvGoiY").addEventListener("change", function (e) { if (e.target.id === "tvNhieu" && TV) { TV.chon_nhieu = e.target.checked; TV.da_chon = []; veGoiY(); } });
   $("tvGui").addEventListener("click", function () { var i = $("tvHoiTiep"), v = i.value.trim(); if (!v || !TV) return; i.value = ""; tuVan(v); });
   $("tvHoiTiep").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("tvGui").click(); } });
   function toast(m) { var e = document.createElement("div"); e.className = "toast"; e.textContent = m; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 5000); }

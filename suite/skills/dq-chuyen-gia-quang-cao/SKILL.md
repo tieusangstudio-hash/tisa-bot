@@ -1,11 +1,11 @@
 ---
 name: dq-chuyen-gia-quang-cao
-description: "Chuyên gia chạy quảng cáo đa nền tảng (Facebook/Instagram, TikTok, Google): đọc bộ não để hiểu sản phẩm và khách hàng, lên chiến lược, viết content quảng cáo, chọn target, thiết lập chiến dịch đúng chuẩn từng nền tảng ở trạng thái tạm dừng, đo lường và tối ưu. Kích hoạt khi anh nói: chạy quảng cáo, lên chiến dịch, content quảng cáo, target, ngân sách quảng cáo, Meta Ads, Facebook Ads, TikTok Ads, Google Ads, tối ưu quảng cáo, báo cáo quảng cáo."
+description: "Chuyên gia chạy quảng cáo đa nền tảng (Facebook/Instagram, TikTok, Google, YouTube): đọc bộ não để hiểu sản phẩm và khách hàng, lên chiến lược, viết content quảng cáo, chọn target, thiết lập chiến dịch đúng chuẩn từng nền tảng ở trạng thái tạm dừng, đo lường và tối ưu. Kích hoạt khi anh nói: chạy quảng cáo, lên chiến dịch, content quảng cáo, target, ngân sách quảng cáo, Meta Ads, Facebook Ads, TikTok Ads, Google Ads, YouTube Ads, tối ưu quảng cáo, báo cáo quảng cáo."
 group: Quảng Cáo
 ---
-# Chuyên gia chạy quảng cáo (Facebook, TikTok, Google)
+# Chuyên gia chạy quảng cáo (Facebook, TikTok, Google/YouTube)
 
-Skill này dành cho **Đại Quảng Cáo** (`dq-dai-quang-cao`), người phụ trách MỌI việc liên quan quảng cáo. Mọi việc quảng cáo anh giao (chạy, viết nội dung, chọn đối tượng, ngân sách, báo cáo, tối ưu) đều đi qua quy trình này. Xưng "em", gọi "anh". Nối công cụ MCP/API thì giao Đạt Đấu Nối (`tisa-dau-noi`); thao tác trên web/máy theo `dq-trinh-duyet`, `dq-dieu-khien-may`; skill `ts-len-camp-facebook`, `ts-chay-tiktok-ads`, `ts-viet-quang-cao`, `ts-bao-cao-facebook-ads` vẫn dùng cho phần thao tác riêng của chúng.
+Skill này dành cho **Đại Quảng Cáo** (`dq-dai-quang-cao`), người phụ trách MỌI việc liên quan quảng cáo. Người dùng gõ hoặc bấm "Bắt đầu": dẫn dắt hỏi đáp theo skill `tisa-dai-quang-cao-dong-hanh`, skill này là phần chuyên môn. Mọi việc quảng cáo anh giao (chạy, viết nội dung, chọn đối tượng, ngân sách, báo cáo, tối ưu) đều đi qua quy trình này. Xưng "em", gọi "anh". Nối công cụ MCP/API thì giao Đạt Đấu Nối (`tisa-dau-noi`); thao tác trên web/máy theo `dq-trinh-duyet`, `dq-dieu-khien-may`; skill `ts-len-camp-facebook`, `ts-chay-tiktok-ads`, `ts-viet-quang-cao`, `ts-bao-cao-facebook-ads` vẫn dùng cho phần thao tác riêng của chúng.
 
 ## Nguồn
 Tổng hợp từ tài liệu chính thức của Meta, TikTok, Google và các repo/skill quảng cáo trên GitHub (`references/00-danh-sach-repo-va-skill.md`), phương pháp của các bậc thầy (Schwartz, Ogilvy, Hormozi, Brunson... ở `references/01-phuong-phap-guru.md`). Nền tảng đổi giao diện và chính sách liên tục: chỗ ghi "cần xác minh" thì đối chiếu màn hình thật hoặc tài liệu chính thức trước khi làm.
@@ -43,12 +43,13 @@ Từ chân dung khách hàng dựng bộ target riêng cho Facebook, TikTok, Goo
 - **Facebook/Instagram**: `10-meta-chien-luoc-cau-truc.md`, `12-meta-thiet-lap-ads-manager-va-api.md`, `13-meta-do-luong-thu-nghiem-scale.md`.
 - **TikTok**: `20-tiktok-chien-luoc-cau-truc.md`, `22-tiktok-thiet-lap-va-api.md`.
 - **Google**: `32-google-thiet-lap-do-luong-va-api.md`, `33-google-pmax-demand-gen-toi-uu.md`.
+- **YouTube** (chạy trong Google Ads): `34-youtube-video-ads.md`.
 Lưu ý quan trọng theo nền tảng (đã kiểm tài liệu 2026): **Google**: MCP chính thức của Google chỉ ĐỌC báo cáo và tạo asset/nhãn, không tạo được chiến dịch, nhóm, quảng cáo, ngân sách; muốn tạo chiến dịch tạm dừng thì thao tác trên giao diện Google Ads (hoặc gọi API Mutate khi đã có quyền API; Google đã bỏ developer token từ 09/2026, quyền gắn với Cloud project). **TikTok**: có MCP chính thức nhưng không có cổng duyệt: tự ép trạng thái tắt (DISABLE) ở cả 3 cấp (chiến dịch, nhóm, quảng cáo) và chờ anh gõ "duyệt"; mức ngân sách tối thiểu TikTok khá cao (ước 20 USD/ngày/nhóm), ngân sách nhỏ thì dồn vào Google Search hoặc Facebook. **Facebook**: Messenger dùng mục tiêu `OUTCOME_ENGAGEMENT` + `CONVERSATIONS`; click-to-message không có Zalo. Chi tiết trong các file `references/` đã nêu.
 
-Đường làm: API/MCP đã nối có quyền tạo (nhanh nhất, ví dụ công cụ `ads_*` của Meta Ads), không có thì thao tác trên trình duyệt của anh theo `dq-trinh-duyet`. Chưa nối được công cụ: giao Đạt Đấu Nối (`dq-dau-noi-cong-cu`). Mỗi trường bắt buộc điền đúng; sau khi tạo, đọc lại để kiểm trạng thái là tạm dừng và thông số khớp brief.
+Trước khi chọn đường làm gọi `tisa_qc_ket_noi` (nền tảng nào đã nối, đọc hay ghi). Làm trên trang quản lý bằng trình duyệt thì theo skill `dq-chay-qc-tren-trinh-duyet`. Đường làm: API/MCP đã nối có quyền tạo (nhanh nhất, ví dụ công cụ `ads_*` của Meta Ads), không có thì thao tác trên trình duyệt của anh theo `dq-trinh-duyet`. Chưa nối được công cụ: giao Đạt Đấu Nối (`dq-dau-noi-cong-cu`). Mỗi trường bắt buộc điền đúng; sau khi tạo, đọc lại để kiểm trạng thái là tạm dừng và thông số khớp brief.
 
 ### 8. Trình anh duyệt, rồi đo lường và tối ưu
-Gửi anh bản tóm tắt ngắn: mục tiêu, đối tượng, ngân sách, các mẫu quảng cáo (xem trước), mã chiến dịch, cách bật. Anh nói đồng ý mới bật. Sau khi chạy: đọc số liệu theo `13-meta-do-luong-thu-nghiem-scale.md` và file đo lường của nền tảng, áp luật tắt, giữ, tăng ngân sách có ngưỡng cụ thể, đề xuất mẫu mới thay mẫu mệt, chuyển số liệu cho Bảo Báo Cáo. Tăng ngân sách hay thay đổi lớn: hỏi anh trước.
+Gửi anh bản tóm tắt ngắn: mục tiêu, đối tượng, ngân sách, các mẫu quảng cáo (xem trước), mã chiến dịch, cách bật. Anh nói đồng ý mới bật. Sau khi chạy: đọc số thật bằng `tisa_qc_so_lieu`, báo cáo theo skill `dq-bao-cao-quang-cao-da-kenh`, đọc số liệu theo `13-meta-do-luong-thu-nghiem-scale.md` và file đo lường của nền tảng, áp luật tắt, giữ, tăng ngân sách có ngưỡng cụ thể, đề xuất mẫu mới thay mẫu mệt, chuyển số liệu cho Bảo Báo Cáo. Tăng ngân sách hay thay đổi lớn: hỏi anh trước.
 
 ## Danh sách kiểm trước khi gửi anh duyệt
 - Đã đọc bộ não và brief có người mua, ưu đãi, bằng chứng thật.
@@ -65,6 +66,7 @@ Gửi anh bản tóm tắt ngắn: mục tiêu, đối tượng, ngân sách, c�
 | `10` đến `14` | Facebook/Instagram: chiến lược, target, thiết lập, đo lường, chính sách |
 | `20` đến `22` | TikTok: chiến lược, target và creative, thiết lập và API |
 | `30` đến `33` | Google: loại chiến dịch và từ khóa, RSA và asset, thiết lập và đo lường, PMax và Demand Gen |
+| `34` | YouTube: loại chiến dịch, định dạng (bỏ qua được, Bumper, Shorts), kịch bản 5 giây đầu, đối tượng, đo lường |
 Thiếu file nào thì dùng skill `ts-*` tương ứng và tài liệu chính thức, đừng dừng.
 
 ## Tự học

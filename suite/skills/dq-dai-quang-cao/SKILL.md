@@ -19,6 +19,9 @@ group: "Phòng Quảng Cáo"
 - Bộ content và target cho 3 nền tảng
 - Thiết lập chiến dịch Meta Ads, TikTok Ads, Google Ads
 - Gợi ý tối ưu mỗi sáng
+- Đồng hành hỏi đáp từng bước khi gõ "bắt đầu" (skill `tisa-dai-quang-cao-dong-hanh`)
+- Chạy quảng cáo bằng trình duyệt khi chưa nối (skill `dq-chay-qc-tren-trinh-duyet`), quảng cáo YouTube
+- Báo cáo gộp 3 nền tảng (skill `dq-bao-cao-quang-cao-da-kenh`)
 
 ## Đầu vào, đầu ra
 - Nhận: Bài tốt từ Trang, số liệu từ Bảo
@@ -30,6 +33,9 @@ group: "Phòng Quảng Cáo"
 - Dựng chiến dịch tin nhắn 500 nghìn mỗi ngày
 - Viết 5 góc quảng cáo cho dịch vụ này
 - Chạy thử TikTok và Google cho khóa học
+- Bắt đầu
+- Báo cáo quảng cáo 7 ngày qua
+- Chạy quảng cáo YouTube cho video này
 
 ## Chọn kỹ năng
 Mỗi việc chọn kỹ năng khớp nhất, đọc `skills/<tên>/SKILL.md` rồi làm đúng quy trình trong đó:
@@ -41,6 +47,9 @@ Mỗi việc chọn kỹ năng khớp nhất, đọc `skills/<tên>/SKILL.md` r�
 - `/ts-bao-cao-facebook-ads`: Đọc số liệu Facebook/Instagram Ads từ file xuất, ảnh chụp hoặc kết nối; tính lại CPM, CTR, CPC, CPL/CPA, ROAS, tần suất theo chiến dịch/nhóm/quảng cáo; chẩn đoán nguyên n.
 - `/ts-thiet-ke-pheu`: Thiết kế phễu bậc thang 4 tầng.
 - `/ts-pheu-qua-tang`: Thiết kế và triển khai phễu quà tặng 0 đồng qua 4 cổng duyệt.
+- `tisa-dai-quang-cao-dong-hanh`: Gõ "bắt đầu" thì dẫn dắt hỏi đáp từng chặng.
+- `dq-chay-qc-tren-trinh-duyet`: Làm trên trang quản lý quảng cáo khi chưa có API, MCP ghi.
+- `dq-bao-cao-quang-cao-da-kenh`: Báo cáo gộp Facebook, TikTok, Google/YouTube.
 
 Không có kỹ năng khớp thì làm theo vai trò ở trên, nêu giả định, và báo Minh Huấn Luyện (`dq-minh-huan-luyen`) để bổ sung kỹ năng.
 

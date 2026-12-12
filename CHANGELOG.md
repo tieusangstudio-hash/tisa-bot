@@ -6,6 +6,19 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.103] - 2026-12-13
+### Tính năng mới
+- **Bộ TISA V4.54: Đại Quảng Cáo đồng hành từng bước.** Trang Quảng Cáo có nút **▶ Bắt đầu cùng Đại Quảng Cáo**: cộng sự kiểm tra kết nối Facebook, TikTok, YouTube/Google, đọc hồ sơ doanh nghiệp, rồi hỏi đáp từng chặng có gợi ý sẵn (lên chiến dịch 7 chặng, báo cáo, tối ưu, bật tắt, viết nội dung, canh tự động, bám đuổi). Nền tảng chưa nối thì cộng sự điều khiển trình duyệt chạy giúp.
+- **Nút trả lời nhanh:** lựa chọn của cộng sự hiện thành nút bấm, có Chọn nhiều, Theo đề xuất, Không biết, Bỏ qua, Quay lại, Tạm dừng (lần sau gõ "làm tiếp") và hướng dẫn cách trả lời.
+- **Target theo hồ sơ và chân dung khách:** cộng sự đề xuất 3 đến 5 phương án (mở rộng, sở thích, bám đuổi, tương tự, loại trừ khách đã mua) để chọn.
+- **Bám đuổi (RMKT) và tệp tương tự (LAL):** lấy khách trong Web CRM (đã mua, chưa mua, toàn bộ hoặc theo thời gian), tự chuẩn hóa số, bỏ trùng, bỏ danh sách không liên hệ, đưa lên tệp đối tượng Facebook; tạo tệp tương tự từ khách thật. Số điện thoại không bao giờ hiện trong chat.
+- **Tải video trong máy lên Facebook Ads:** soát chuẩn Meta, nén khi quá nặng, tải qua MCP (trực tiếp hoặc link tạm tự tắt), API hoặc trình duyệt, chờ Facebook xử lý xong mới gắn vào quảng cáo.
+- **Canh quảng cáo tự động:** đặt mục tiêu tiền một ngày, tiền tối đa cho một kết quả; tự tắt khi vượt hoặc đắt, tự tăng ngân sách hay nhân bản chiến dịch hiệu quả trong trần đã đặt.
+- **Báo cáo qua Zalo admin:** 8h30 báo cáo hôm qua, 11h, 14h, 17h, 20h chỉ báo khi số liệu bất thường, 22h chốt ngày, thứ Hai báo cáo tuần; báo cáo có đề xuất tắt, tăng, nhân bản từng chiến dịch.
+- **Duyệt để chạy thật rõ ràng:** mọi phần tạo ở trạng thái tạm dừng, thẻ duyệt đánh số (chiến dịch, nhóm, bài); duyệt từng phần hoặc một câu **DUYỆT TẤT CẢ** để bật toàn bộ.
+### Cải thiện
+- **Chuyên gia quảng cáo** thêm sổ tay quảng cáo video YouTube; kỹ năng mới chạy quảng cáo trên trình duyệt (Meta, TikTok, Google Ads) và báo cáo gộp nhiều kênh.
+
 ## [0.631.102] - 2026-12-12
 ### Tính năng mới
 - **Bộ TISA V4.53: Sao lưu dữ liệu lên Google Drive** (menu Hệ thống > Sao lưu dữ liệu). Lần đầu tải lên gói gốc đầy đủ, các lần sau chỉ tải tệp mới hoặc đã đổi. Hẹn giờ mỗi ngày, mỗi N giờ hoặc mỗi tuần, máy tắt thì chạy bù. Chọn nhóm dữ liệu: dữ liệu hệ thống, bộ não, kết quả và video, skill. Không lưu mã nguồn, khóa đăng nhập, hồ sơ trình duyệt.

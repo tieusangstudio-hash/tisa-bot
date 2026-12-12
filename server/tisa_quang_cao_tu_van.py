@@ -19,6 +19,13 @@ except Exception:  # noqa: BLE001
 LUAT = ("\n\n(Đây là câu hỏi TƯ VẤN từ trang Quảng Cáo của TISA BOT. Trả lời bằng lời, ngắn gọn, từng bước, tiếng Việt dễ hiểu, dựa trên số liệu anh gửi kèm. "
         "Anh chỉ hỏi thì chưa bật, tắt, đổi ngân sách hay sửa gì, chỉ đề xuất. Anh RA LỆNH bật, tắt, đổi ngân sách thì làm ngay bằng công cụ tisa_qc_bat_tat, không bắt anh vào trang hay nhập mã.)")
 
+# V4.54: nút "Bắt đầu cùng Đại Quảng Cáo" mở phiên ĐỒNG HÀNH: cộng sự hỏi đáp từng chặng theo skill tisa-dai-quang-cao-dong-hanh.
+LUAT_DONG_HANH = ("\n\n(Phiên ĐỒNG HÀNH từ nút Bắt đầu ở trang Quảng Cáo của TISA BOT. Làm theo skill `tisa-dai-quang-cao-dong-hanh`: đọc `SKILL.md` "
+                  "rồi `references/00-bat-dau.md`, gọi `tisa_qc_ket_noi` trước, mỗi tin một chặng, câu hỏi có lựa chọn đánh số và ✅ đề xuất. "
+                  "Chiến dịch chỉ tạo ở trạng thái TẠM DỪNG; bật, đăng hay tiêu tiền chỉ khi anh/chị gõ rõ đồng ý cho đúng chiến dịch đó. "
+                  "Anh/chị RA LỆNH bật, tắt, đổi ngân sách thì làm ngay bằng tisa_qc_bat_tat.)")
+CHE_DO = {"tu-van": LUAT, "dong-hanh": LUAT_DONG_HANH}
+
 
 def gui(cau_hoi: str, nen: str = "", cong_su_id: str = "", vai: str = "quang-cao", luat: str = LUAT) -> dict:
     cau_hoi = str(cau_hoi or "").strip()
@@ -27,7 +34,10 @@ def gui(cau_hoi: str, nen: str = "", cong_su_id: str = "", vai: str = "quang-cao
     ds = G.ung_vien(nen, vai)
     if not ds:
         raise ValueError("Chưa thấy cộng sự nào phụ trách %s trong đội hình. Vào Cài đặt đội thêm một người." % G.VAI.get(vai, G.VAI["quang-cao"])["ten"])
-    cs = next((x for x in ds if x["id"] == cong_su_id), ds[0])
+    cs = next((x for x in ds if x["id"] == cong_su_id), None)
+    if not cs and luat == LUAT_DONG_HANH:      # nút Bắt đầu: ưu tiên đúng Đại Quảng Cáo nếu còn trong đội hình
+        cs = next((x for x in ds if x["id"] == "dai" or "dai quang cao" in G._kd(x.get("ten"))), None)
+    cs = cs or ds[0]
     iso = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + ".000Z"
     d = {"dm": cs["id"], "jobId": "", "part": 0, "to": cs["id"], "from": "chu", "kind": "chat", "status": "moi", "created": iso, "nguon": "quang-cao",
          "text": (cau_hoi[:7500] + luat)}
@@ -61,7 +71,8 @@ def gan(app) -> None:
         import asyncio
         d = await request.json()
         try:
-            return await asyncio.to_thread(gui, d.get("cau_hoi"), str(d.get("nen") or ""), str(d.get("cong_su") or ""))
+            luat = CHE_DO.get(str(d.get("che_do") or ""), LUAT)
+            return await asyncio.to_thread(gui, d.get("cau_hoi"), str(d.get("nen") or ""), str(d.get("cong_su") or ""), "quang-cao", luat)
         except G.ChuaCoBang as e:
             return loi(str(e), 200, True)
         except ValueError as e:

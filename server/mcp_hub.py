@@ -205,7 +205,7 @@ def allow_patterns():
 # Its op=browser (2026-11-21) puts a sign-in into the Playwright browser; `discover_all` then also keeps that
 # browser's own tools away from a bot.
 OWNER_ONLY_TOOLS = frozenset({"tisa_reply_policy", "tisa_reply_policy_tune", "tisa_team", "tisa_memory",
-                              "tisa_watch", "tisa_login", "tisa_browser_look", "tisa_browser_do", "tisa_desktop_look", "tisa_desktop_do", "tisa_drive_do", "tisa_qc_bat_tat",
+                              "tisa_watch", "tisa_login", "tisa_browser_look", "tisa_browser_do", "tisa_desktop_look", "tisa_desktop_do", "tisa_drive_do", "tisa_qc_bat_tat", "tisa_qc_ket_noi", "tisa_qc_so_lieu", "tisa_qc_canh", "tisa_qc_tai_video", "tisa_qc_tep_khach",
                               # 0.403.0: changes which notices reach the owner. A customer must never mute the owner.
                               "tisa_notify",
                               # 2026-11-04: renames TISA Core in the owner's brain. Not a customer's call.
