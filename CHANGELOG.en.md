@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.105] - 2026-12-13
+### Fixed
+- **TISA Suite V4.56: Meta connection no longer hits "URL blocked".** The OAuth redirect address used to follow however TISA BOT was opened (IP address, workers.dev, own domain, quick tunnel), so it changed and Facebook blocked it. Each machine now uses **one fixed https address** for Meta; the address that connected successfully is pinned, and Pages connected on older versions keep their address.
+
+### Added
+- **Situation panel in the Meta connection box:** detects IP address, free workers.dev domain (Relay) or own domain, shows green/amber/red with what to do, and Copy buttons for the OAuth redirect URI and App Domain.
+- **Copy command for Claude Code:** machines without https get a ready-made command to paste into Claude Code to set up https step by step (including a free sslip.io name).
+- **Connector partner works in 6 gates:** machine, Facebook account, app, app settings, 8 permissions, sign in and connect Pages, Live. A gate must be green before moving on.
+
 ## [0.631.1] - 2026-11-23
 ### Fixed
 - **The Zalo OA webhook can be saved.** Zalo's Check button now gets 200 even before TISA BOT has the OA secret key (unsigned events are still dropped and reach no bot), which ends the deadlock: Zalo shows the key only after the webhook is saved, and TISA BOT needs the key to create the channel.

@@ -33528,12 +33528,32 @@ async def messenger_webhook(request: Request):
 # ---- Messenger setup wizard and health check (0.311.0) ----
 # The Connections page card drives these. `messenger_setup` does the Graph calls; this layer
 # stores the account and restarts the bots that use it. No response ever carries a token.
-def _ms_webhook_url(request: Request) -> str:
-    import tisa_meta_https
-    base = tisa_meta_https.https_base(web_security.external_base(
+def _ms_mo_bang(request: Request) -> str:
+    """Địa chỉ trình duyệt đang mở TISA BOT (theo header proxy). Chỉ để nhận biết tình huống, KHÔNG dùng làm địa chỉ Meta."""
+    return web_security.external_base(
         request.url.scheme, request.url.netloc,
-        request.headers.get("x-forwarded-proto", ""), request.headers.get("x-forwarded-host", "")))
-    return base + "/messenger/webhook"
+        request.headers.get("x-forwarded-proto", ""), request.headers.get("x-forwarded-host", ""))
+
+
+_MS_DA_GHIM_CU = {"xong": False}
+
+
+def _ms_goc(mo_bang: str) -> str:
+    """V4.56: MỘT địa chỉ https cho Meta trên máy này (tisa_meta_dia_chi), không đổi theo cách mở trang (IP, workers.dev,
+    tên miền): Địa chỉ quay về anh đã dán vào app Meta luôn khớp, hết "URL bị chặn" do mở trang bằng địa chỉ khác."""
+    import tisa_meta_dia_chi as md
+    if not _MS_DA_GHIM_CU["xong"]:
+        _MS_DA_GHIM_CU["xong"] = True
+        try:   # máy nối Fanpage từ bản cũ: giữ địa chỉ cố định các Trang đang dùng, khỏi phải dán lại vào app Meta
+            md.ghim_tu_ket_noi_cu([(a.get("meta") or {}).get("webhook_url", "")
+                                   for a in channel_accounts.list_accounts(channel="messenger")])
+        except Exception as e:  # noqa: BLE001
+            print(f"[messenger ghim dia chi] {type(e).__name__}: {e}", file=sys.stderr)
+    return md.dia_chi(mo_bang)
+
+
+def _ms_webhook_url(request: Request) -> str:
+    return _ms_goc(_ms_mo_bang(request)) + "/messenger/webhook"
 
 
 def _ms_account_view(a: dict) -> dict:
@@ -33596,6 +33616,11 @@ def _ms_save_account(request: Request, page_id: str, app_id, app_secret, res: di
     secret = f"{page_id} {res['page_token']} {str(app_secret or '').strip()}"
     meta = {"bot_name": res.get("page_name", ""), "app_id": str(app_id or "").strip(),
             "webhook_url": _ms_webhook_url(request), **(extra_meta or {})}
+    try:   # V4.56: nối được rồi thì ghim địa chỉ cố định này, lần sau mở trang bằng cách nào cũng dùng đúng nó
+        import tisa_meta_dia_chi as md
+        md.ghim(meta["webhook_url"][: -len("/messenger/webhook")], "nối Trang " + str(page_id))
+    except Exception:  # noqa: BLE001
+        pass
     old = channel_accounts.owner_of(page_id, "messenger")
     if old:
         aid = old["id"]
@@ -33668,10 +33693,7 @@ def _ms_with_bot_row(res: dict, aid: str, page_id: str) -> dict:
 # /messenger/oauth/result until the Pages arrive, then posts the ticked Pages to /finish. The user
 # token stays inside `messenger_oauth`; nothing here returns a token.
 def _ms_base(request: Request) -> str:
-    import tisa_meta_https
-    return tisa_meta_https.https_base(web_security.external_base(
-        request.url.scheme, request.url.netloc,
-        request.headers.get("x-forwarded-proto", ""), request.headers.get("x-forwarded-host", "")))
+    return _ms_goc(_ms_mo_bang(request))
 
 
 @app.post("/messenger/oauth/start")
@@ -33690,6 +33712,12 @@ async def messenger_oauth_start(request: Request):
                                       # both as false when the Meta app lacks these permissions.
                                       instagram=bool(body.get("instagram", True)),
                                       insights=bool(body.get("insights", True)))
+    if res.get("ok"):
+        try:   # V4.56: anh đã dán địa chỉ cố định này vào app Meta: ghim, mở trang bằng cách khác cũng không đổi Địa chỉ quay về
+            import tisa_meta_dia_chi as md
+            md.ghim(_ms_base(request), "bấm Đăng nhập Facebook")
+        except Exception:  # noqa: BLE001
+            pass
     if not res.get("ok"):
         import tisa_meta_ket_noi as mk
         mk.ghi("bat_dau_dang_nhap", res.get("error", ""), app_id=str(body.get("app_id") or "").strip())
@@ -33942,8 +33970,7 @@ async def messenger_check(request: Request):
 # ---- V4.06: kết nối Meta chắc ăn trên máy học viên (xem tisa_meta_ket_noi) ----
 def _ms_https_may_nay() -> str:
     """Địa chỉ webhook https của chính máy này theo đường hầm đang chạy (không theo trình duyệt). '' khi chưa có."""
-    import tisa_meta_https
-    base = tisa_meta_https.https_base("http://localhost")
+    base = _ms_goc("")
     return (base + "/messenger/webhook") if base.startswith("https://") else ""
 
 
@@ -33951,14 +33978,25 @@ def _ms_https_may_nay() -> str:
 async def messenger_chan_doan(request: Request):
     """Bảng kiểm tra trước khi nối Fanpage, hiện trong hộp Kết nối Meta để chủ và Đại Đấu Nối đọc: có địa chỉ https chưa,
     địa chỉ có đổi mỗi lần khởi động không, Meta có gọi tới được không, và các lỗi kết nối Meta gần nhất."""
+    import tisa_meta_dia_chi as md
     import tisa_meta_ket_noi as mk
     url = _ms_webhook_url(request)
     dh = mk.mo_ta_duong_ham()
     kq = await mk.thong(url, _ms_verify_token()) if url.startswith("https://") else {"ok": False, "trang_thai": "chet",
                                                                                     "loi": "chưa có địa chỉ https"}
+    # V4.56: tình huống địa chỉ (IP, workers.dev, tên miền riêng) và cách xử lý, để hộp Kết nối Meta và Đại Đấu Nối làm đúng.
+    c = md.chon(_ms_mo_bang(request))
+    hx = md.huong_xu_ly(c, bool(kq.get("ok")) if url.startswith("https://") else None)
+    base = url[: -len("/messenger/webhook")]
     return {"ok": True, "webhook_url": url, "https": url.startswith("https://"), "thong": bool(kq.get("ok")),
             "thong_loi": kq.get("loi", ""), "duong_ham": dh, "doi_dia_chi": mk.la_duong_ham_nhanh(url),
-            "loi_gan_day": mk.doc(6)}
+            "loi_gan_day": mk.doc(6),
+            "dia_chi": {"tinh_huong": c["tinh_huong"], "ten_tinh_huong": hx["ten_tinh_huong"], "mo_bang": c["mo_bang"],
+                        "dia_chi_meta": c["dia_chi"], "nguon": c["nguon"], "co_dinh": c["co_dinh"], "lech": c["lech"],
+                        "may_phu": c["may_phu"], "muc": hx["muc"], "viec": hx["viec"],
+                        "lenh_claude_code": hx["lenh_claude_code"],
+                        "oauth_redirect": (base + messenger_oauth.CALLBACK_PATH) if base.startswith("https://") else "",
+                        "mien_ung_dung": parse_url(base).hostname if base.startswith("https://") else ""}}
 
 
 async def _ms_tu_sua_webhook_mot_lan() -> list:

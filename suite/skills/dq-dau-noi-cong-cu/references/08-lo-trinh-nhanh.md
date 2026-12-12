@@ -23,7 +23,7 @@ Mở web mới của nền tảng: `tisa_browser_do op=hoi_mo ly_do=... trang=[{
 ## 2. "Nối Fanpage để bot trả lời tin nhắn (và bình luận, đăng bài)" (VỪA đến KHÓ)
 
 1. Kiểm điều kiện: TISA mở được bằng **tên miền HTTPS**? `tisa_ui action=open_page` Cài đặt, Truy cập từ xa (hoặc hỏi anh). Chưa có: Tên miền riêng qua Cloudflare Tunnel (file 07 mục 9) hoặc VPS; Link nhanh `trycloudflare.com` chỉ để thử (đổi mỗi lần khởi động). Anh phải là quản trị Fanpage.
-2. `ui_tisa lenh=mo_the ten="Kết nối Meta"` (hoặc "Facebook Messenger"); `lenh=xem` đọc **Địa chỉ quay về** và **Link chính sách quyền riêng tư**.
+2. `ui_tisa lenh=mo_the ten="Kết nối Meta"` (hoặc "Facebook Messenger"); `lenh=xem` đọc khung **Tình huống** (V4.56: IP / workers.dev / tên miền riêng, xanh mới đi tiếp), **Địa chỉ quay về**, **Miền ứng dụng** (lấy từ khung, không lấy thanh địa chỉ trình duyệt) và **Link chính sách quyền riêng tư**.
 3. `hoi_mo` developers.facebook.com/apps; **[NGƯỜI]** đăng nhập. Dùng lại app Meta đã có hoặc Tạo ứng dụng (tên = tên Fanpage + "Bot", use case "Tương tác với khách hàng trên Messenger").
 4. Thêm 4 quyền ở "Quản lý mọi thứ trên Trang": `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`, `pages_manage_posts` (hộp hỏi ảnh hưởng thì Add); kiểm đều "Sẵn sàng thử nghiệm".
 5. Facebook Login, Cài đặt: bật hai công tắc OAuth, dán Địa chỉ quay về vào Valid OAuth Redirect URIs, Lưu. Cài đặt ứng dụng, Thông tin cơ bản: dán Link chính sách vào hai ô, chọn Hạng mục, Lưu.

@@ -44,8 +44,16 @@
       "- App secret: KHÔNG đọc, KHÔNG chép ra chat. Chỉ chuyển vào ô App secret của TISA BOT bằng tisa_browser_do op=dan_vao_tisa.",
       "- KHÔNG bấm đồng ý cấp quyền thay tôi. KHÔNG gạt app sang Live khi chưa hỏi tôi. Ngoài các bước dưới đây không đổi gì khác.",
       "",
+      "CÁCH LÀM: mỗi BƯỚC dưới đây là một CỔNG. Làm xong một bước thì tự kiểm tra (look, chụp màn hình, bảng của TISA BOT), đúng hết mới sang bước kế.",
+      "Ngay lúc bắt đầu, hỏi tôi MỘT lần: nối xong có bật Live để khách thật nhắn được không (để cuối khỏi phải dừng hỏi).",
+      "App ID đọc trên thanh địa chỉ developers.facebook.com/apps/<App ID>/, không chép tay.",
+      "",
       "BƯỚC 0. KIỂM TRA MÁY TRƯỚC (đừng lên Meta khi bước này còn đỏ):",
-      "   Mở hộp Kết nối Meta của TISA BOT, đọc bảng \"Kiểm tra trước khi nối\".",
+      "   Mở hộp Kết nối Meta của TISA BOT, đọc bảng \"Kiểm tra trước khi nối\". Khung TÌNH HUỐNG ở đầu bảng cho biết máy đang mở bằng",
+      "   địa chỉ IP, workers.dev (Trạm) hay tên miền riêng, và ĐỊA CHỈ DUY NHẤT TISA BOT dùng cho Meta (không đổi theo cách mở trang).",
+      "   - Khung đỏ (chưa có https): dừng, nói tôi đúng việc ghi trong khung. VPS chưa có https thì nhờ tôi bấm \"Chép lệnh cho Claude Code\" và dán vào Claude Code.",
+      "   - Khung vàng \"máy phụ\": dừng, nhờ tôi nối Fanpage trên MÁY CHỦ. Khung vàng \"đổi sau mỗi lần khởi động lại\": làm được, nhưng khuyên tôi bật Link cố định.",
+      "   - Chỉ dán vào app Meta đúng hai giá trị trong khung: \"URI chuyển hướng OAuth hợp lệ\" và \"Miền ứng dụng\". KHÔNG lấy địa chỉ trên thanh địa chỉ trình duyệt.",
       "   - \"Có địa chỉ https\" đỏ: dừng, nhờ tôi bật Cài đặt > Truy cập từ xa, rồi mở lại hộp.",
       "   - \"Meta gọi tới được máy này\" đỏ: đợi 1 phút, bấm Kiểm tra lại. 3 lần vẫn đỏ thì báo tôi, đừng làm tiếp.",
       "",
@@ -66,9 +74,11 @@
       "BƯỚC 6. TÔI DUYỆT: wait_user \"anh chọn các Fanpage và bấm Tiếp tục / Lưu trên Facebook\". Không bấm thay tôi.",
       "BƯỚC 7. NỐI TRANG: quay lại hộp, tick Fanpage, bấm Nối. Đọc bảng kết quả từng Trang.",
       "BƯỚC 8. BẬT BOT: Chatbot > Bot: tick kênh vừa nối vào một bot và bật bot. Ở Trang đã nối bấm Kiểm tra, chỉ báo xong khi dòng nhắn tin và bình luận đều xanh.",
+      "BƯỚC 9. LIVE: tôi đã đồng ý lúc đầu thì gạt app sang Live (thanh trên cùng của app Meta). Meta đòi URL chính sách, Hướng dẫn xóa dữ liệu, Hạng mục: thiếu thì quay lại BƯỚC 4.",
+      "   Tôi không đồng ý thì để Phát triển và nói rõ: chỉ người có vai trò trong app nhắn được cho bot.",
       "",
       "GẶP LỖI: đọc mục \"Lỗi gần đây\" trong bảng Kiểm tra trước khi nối (TISA BOT ghi lại mọi lỗi), sửa đúng chỗ, mỗi cách thử tối đa 2 lần:",
-      "- \"Địa chỉ quay về không khớp\" hoặc Facebook báo \"URL bị chặn\": làm lại BƯỚC 3 với đúng địa chỉ trong lỗi, rồi bấm Đăng nhập Facebook lại.",
+      "- \"Địa chỉ quay về không khớp\" hoặc Facebook báo \"URL bị chặn\": bấm Kiểm tra lại trong hộp, chép lại URI ở khung Tình huống, dán đè vào ô URI chuyển hướng (xóa địa chỉ cũ trong ô), Lưu, tải lại trang đối chiếu, rồi Đăng nhập Facebook lại. Kiểm tra luôn: đang sửa đúng app (App ID khớp), đúng mục Facebook Login, hai công tắc OAuth đều bật.",
       "- \"Không thể tải URL\" / miền không có trong miền của ứng dụng: làm lại BƯỚC 4 (Miền ứng dụng).",
       "- \"Invalid Scopes: <tên quyền>\": thêm đúng quyền đó ở BƯỚC 2, đóng tab lỗi, bấm Đăng nhập Facebook lại.",
       "- \"App secret không khớp\" / \"App ID hoặc App secret không đúng\": làm lại BƯỚC 5.",
@@ -187,8 +197,8 @@
     var d;
     try { d = await (await fetch("/messenger/chan-doan")).json(); } catch (e) { d = null; }
     if (!d || !d.ok) { noi.innerHTML = '<p class="lv-note">Chưa kiểm tra được, bấm Kiểm tra lại.</p>'; return; }
-    var h = "<ul class='tcd-ds'>";
-    h += dong(d.https, "Có địa chỉ https", d.https ? d.webhook_url : "Chưa có. Bật Cài đặt > Truy cập từ xa rồi mở lại hộp này. Facebook chỉ nhận https.");
+    var h = veDiaChi(d.dia_chi) + "<ul class='tcd-ds'>";
+    h += dong(d.https, "Có địa chỉ https", d.https ? d.webhook_url : "Chưa có. Xem cách làm ở khung Tình huống phía trên. Facebook chỉ nhận https.");
     if (d.https) h += dong(d.thong, "Meta gọi tới được máy này", d.thong ? "Đường https đã thông." :
       "Chưa thông (" + (d.thong_loi || "") + "). Đường hầm vừa bật cần khoảng 1 phút: đợi rồi bấm Kiểm tra lại. Vẫn đỏ thì tắt bật lại Truy cập từ xa.");
     if (d.doi_dia_chi) h += dong(null, "Địa chỉ đổi sau mỗi lần khởi động lại (đường hầm nhanh)",
@@ -202,6 +212,43 @@
     }
     noi.innerHTML = h;
   }
+  /* V4.56: khung "Tình huống địa chỉ". TISA BOT tự nhận biết anh đang mở bằng địa chỉ IP, workers.dev (Trạm) hay tên miền riêng,
+     rồi chọn MỘT địa chỉ https cố định cho Meta (không đổi theo cách mở trang), nên Địa chỉ quay về dán một lần là đúng mãi.
+     Chưa có https thì nói đúng việc cần làm và có câu lệnh chép sẵn để dán vào Claude Code. */
+  var LENH = "";
+  function oChep(nhan, gt) {
+    return "<div class='tcd-chep'><small>" + esc(nhan) + "</small><code>" + esc(gt) + "</code><button type='button' class='s-btn-ghost tcd-nut-chep' data-chep='" + esc(gt) + "'>Chép</button></div>";
+  }
+  function veDiaChi(x) {
+    if (!x) return "";
+    LENH = x.lenh_claude_code || "";
+    var mau = x.muc === "xanh" ? "xanh" : x.muc === "do" ? "do" : "vang", h = "<div class='tcd-th tcd-th-" + mau + "'>";
+    h += "<div class='tcd-th-dau'><b>" + (mau === "xanh" ? "✓ " : mau === "do" ? "✗ " : "! ") + esc(x.ten_tinh_huong || "Tình huống địa chỉ") + "</b>"
+      + (x.mo_bang ? "<small>Đang mở: " + esc(x.mo_bang) + "</small>" : "") + "</div>";
+    if (x.dia_chi_meta) {
+      h += "<p class='tcd-th-p'>Địa chỉ TISA BOT dùng cho Meta: <b>" + esc(x.dia_chi_meta) + "</b> "
+        + (x.co_dinh ? "<span class='tcd-tag xanh'>cố định</span>" : "<span class='tcd-tag vang'>đổi sau mỗi lần khởi động lại</span>") + "</p>";
+      if (x.oauth_redirect) h += oChep("URI chuyển hướng OAuth hợp lệ (Facebook Login > Cài đặt)", x.oauth_redirect);
+      if (x.mien_ung_dung) h += oChep("Miền ứng dụng (Cài đặt ứng dụng > Thông tin cơ bản)", x.mien_ung_dung);
+    }
+    if ((x.viec || []).length) h += "<ul class='tcd-th-viec'>" + x.viec.map(function (v) { return "<li>" + esc(v) + "</li>"; }).join("") + "</ul>";
+    if (LENH) h += "<div class='tcd-th-nut'><button type='button' class='s-btn tcd-lenh'>Chép lệnh cho Claude Code</button>"
+      + "<small>Dán vào Claude Code (Terminal hoặc app Claude), nó làm giúp anh từng bước gắn https cố định.</small></div>";
+    return h + "</div>";
+  }
+  function chep(t, nut) {
+    function xong() { if (nut) { var c = nut.textContent; nut.textContent = "Đã chép ✓"; setTimeout(function () { nut.textContent = c; }, 1600); } }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(xong, function () { cu(); }); return; }
+    cu();
+    function cu() { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select();
+      try { document.execCommand("copy"); xong(); } catch (e) {} a.remove(); }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".tcd-nut-chep,.tcd-lenh");
+    if (!b) return;
+    e.preventDefault();
+    chep(b.classList.contains("tcd-lenh") ? LENH : b.getAttribute("data-chep") || "", b);
+  });
   function ganChanDoan(form) {
     if (!form || form.classList.contains("th-form") || !form.querySelector('[data-f="login"]') || form.querySelector(".tisa-chan-doan")) return;
     var dau = form.querySelector(".tisa-meta-ai") || form.querySelector(".msc-form-head");
@@ -223,7 +270,16 @@
       + ".tcd-ds small,.tcd-loi small{display:block;opacity:.75;font-size:12px;overflow-wrap:anywhere}"
       + ".tcd-xanh>span{color:#15803d}.tcd-do>span{color:#b91c1c}.tcd-vang>span{color:#b45309}"
       + ".tcd-loi{margin-top:8px}.tcd-loi li{font-size:13px;padding:6px 8px;border-radius:8px;background:rgba(185,28,28,.06);overflow-wrap:anywhere}"
-      + ".tcd-loi li.tcd-xanh{background:rgba(21,128,61,.07)}";
+      + ".tcd-loi li.tcd-xanh{background:rgba(21,128,61,.07)}"
+      + ".tcd-th{border-radius:10px;padding:10px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}"
+      + ".tcd-th-xanh{background:rgba(21,128,61,.07)}.tcd-th-vang{background:rgba(180,83,9,.08)}.tcd-th-do{background:rgba(185,28,28,.07)}"
+      + ".tcd-th-dau small{display:block;opacity:.75;font-size:12px;overflow-wrap:anywhere}.tcd-th-p{margin:0;font-size:13px;overflow-wrap:anywhere}"
+      + ".tcd-tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}.tcd-tag.xanh{color:#15803d;background:rgba(21,128,61,.12)}"
+      + ".tcd-tag.vang{color:#b45309;background:rgba(180,83,9,.12)}"
+      + ".tcd-chep{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}.tcd-chep small{grid-column:1/-1;opacity:.75;font-size:12px}"
+      + ".tcd-chep code{font-size:12px;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,.05);overflow-wrap:anywhere}"
+      + ".tcd-th-viec{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}"
+      + ".tcd-th-nut{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.tcd-th-nut small{opacity:.75;font-size:12px}";
     document.head.appendChild(st);
   })();
 

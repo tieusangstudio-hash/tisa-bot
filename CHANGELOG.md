@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.105] - 2026-12-13
+### Sửa lỗi
+- **Bộ TISA V4.56: Kết nối Meta hết lỗi "URL bị chặn".** Trước đây Địa chỉ quay về thay đổi theo cách anh mở TISA BOT (địa chỉ IP, workers.dev, tên miền riêng, đường hầm nhanh), dán vào app Meta rồi lần sau mở bằng cách khác là Facebook chặn. Nay mỗi máy chỉ dùng **một địa chỉ https cố định** cho Meta: địa chỉ đã nối thành công được ghim lại, máy đã nối Fanpage từ bản cũ giữ nguyên địa chỉ cũ, không phải dán lại.
+
+### Tính năng mới
+- **Khung Tình huống trong hộp Kết nối Meta:** TISA BOT tự nhận biết anh đang dùng địa chỉ IP, tên miền workers.dev miễn phí (Trạm) hay tên miền đã mua, báo xanh, vàng, đỏ và việc cần làm. Có nút **Chép** sẵn URI chuyển hướng OAuth và Miền ứng dụng để dán vào app Meta.
+- **Chép lệnh cho Claude Code:** máy chưa có https (VPS mở bằng IP, máy ở nhà chưa có link cố định) thì bấm một nút để chép câu lệnh soạn sẵn theo đúng máy, dán vào Claude Code để được gắn https từng bước (có cách dùng tên miền miễn phí sslip.io).
+- **Đạt Đấu Nối làm theo 6 cổng:** máy, tài khoản Facebook, app, cài đặt app, đủ 8 quyền, đăng nhập và nối Trang, Live. Cổng chưa xanh thì không đi tiếp, App ID đọc trên thanh địa chỉ thay vì chép tay, hỏi bật Live một lần ngay từ đầu để không dừng giữa chừng.
+
 ## [0.631.104] - 2026-12-13
 ### Tính năng mới
 - **Bộ TISA V4.55: Khung Web CRM 2.1 có sẵn nền tảng, học viên chỉ cần làm lại giao diện.** Trang **Tin tức chuẩn SEO** (chuyên mục, chấm điểm SEO, hẹn giờ đăng, xem trước, sitemap, RSS), **trang tự sửa và menu** (Giới thiệu, Liên hệ, Chính sách, Hỏi đáp), **Cảm nhận khách** (chủ duyệt mới hiện), **Đặt lịch hẹn**, **mã quảng cáo** (Meta Pixel, GA4, TikTok, GTM, lưu nguồn quảng cáo vào CRM), **nút Zalo, Messenger, gọi điện nổi** và **báo Telegram** khi có khách, lịch hẹn mới.
