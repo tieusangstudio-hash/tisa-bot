@@ -23,6 +23,11 @@ Agent làm theo vòng: nhìn -> làm MỘT thao tác -> nhìn lại để kiểm
                                        #   -> 04-clip-goc/C01-v1.mp4 (ảnh -> 03-anh-khung/C01-v1.png), tự tăng v2, v3
   flow.py xep                          # xếp tệp lạc trong _tai-ve-flow/ vào đúng thư mục
   flow.py ngan-sach 6                  # sau khi học viên nói "OK làm": cho phép tối đa 6 lần bấm tạo
+  flow.py sua-video --nguon clip.mp4 --anh 02-nhan-vat/neo.png --tep prompts/C01-sua.txt --canh C01
+                                       # sửa video (đổi người/trang phục, giữ chuyển động): thử gflow video edit (chạy ngầm);
+                                       #   gflow báo "Flow UI selector drift" (Flow đổi giao diện) mà CHƯA trừ tín dụng thì tự chuyển
+                                       #   sang cửa sổ Chrome Google Flow: tải video nguồn + ảnh nhân vật lên, gõ prompt, bấm tạo, tải về.
+                                       #   --chi-chrome: bỏ qua gflow · --chi-chuan-bi: dừng trước khi bấm tạo · --bo-tai-len: tệp đã lên rồi
 Thêm --luong flow2 để dùng tài khoản khác (mặc định flow1).
 
 Tải về KHÔNG BAO GIỜ bật hộp "Lưu thành" của máy: script bắt tệp ngay trong trang Flow khi nút Tải được bấm (kể cả do 'bam'),
@@ -40,7 +45,9 @@ import json
 import os
 import re
 import socket
+import shutil
 import struct
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -709,6 +716,243 @@ def l_tai(a):
     print("XONG. Mở ra XEM trước khi nhận (đúng cảnh, đúng người, không phải bản cũ).")
 
 
+# ---------------------------------------------------------------- sửa video: gflow trước, Flow đổi giao diện thì làm trên Chrome
+UI_TROI = re.compile(r"selector drift|ui-selector-drift", re.I)
+JS_O_TEP = r"""(() => [...document.querySelectorAll('input[type=file]')].map((e, i) => ({i, accept: (e.accept || '').toLowerCase(), nhieu: !!e.multiple})))()"""
+JS_HOI_QUYEN = r"""(() => { const t = [...document.querySelectorAll('[role=dialog],[role=alertdialog],dialog,[aria-modal=true]')]
+    .filter(e => e.offsetParent || getComputedStyle(e).position === 'fixed').map(e => (e.innerText || '').replace(/\s+/g, ' ').trim()).join(' | ');
+  return /rights? to (use|upload)|have the right|own the rights|permission to use|upload terms|quyền (sử dụng|dùng)|có quyền|bản quyền/i.test(t) ? t.slice(0, 400) : ''; })()"""
+JS_O_PROMPT = r"""(() => { const thay = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 40 && r.height > 16 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const ds = [...document.querySelectorAll('textarea, [contenteditable="true"], input[type=text]')].filter(thay).filter(e => !e.disabled);
+  if (!ds.length) return null;
+  const goi = e => (e.getAttribute('placeholder') || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('data-placeholder') || '');
+  const e = ds.find(x => /prompt|what do you want|describe|create|edit|mô tả|bạn muốn|câu lệnh|nhập/i.test(goi(x)))
+         || ds.sort((x, y) => { const a = x.getBoundingClientRect(), b = y.getBoundingClientRect(); return b.width * b.height - a.width * a.height; })[0];
+  document.querySelectorAll('[data-tisa-prompt]').forEach(x => x.removeAttribute('data-tisa-prompt'));
+  e.setAttribute('data-tisa-prompt', '1'); e.scrollIntoView({block: 'center'}); e.focus();
+  if (e.isContentEditable) { const r = document.createRange(); r.selectNodeContents(e); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } else if (e.select) e.select();
+  return goi(e).trim().slice(0, 80) || e.tagName; })()"""
+JS_NUT_GUI = r"""(() => { const p = document.querySelector('[data-tisa-prompt]'); const pr = p ? p.getBoundingClientRect() : {left: 0, top: 0, width: 0, height: 0};
+  const thay = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 8 && r.height > 8 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const ten = e => ((e.getAttribute('aria-label') || '') + ' ' + (e.innerText || '')).replace(/\s+/g, ' ').trim();
+  const ds = [...document.querySelectorAll('button,[role=button]')].filter(thay)
+    .filter(e => !(e.disabled || e.getAttribute('aria-disabled') === 'true'))
+    .filter(e => /\b(create|generate|send|submit)\b|^tạo\b|^gửi\b|arrow_forward|arrow_upward/i.test(ten(e)) && !/google flow|with flow|project|dự án/i.test(ten(e)));
+  if (!ds.length) return null;
+  const cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+  const kc = e => { const r = e.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy); };
+  const e = ds.sort((a, b) => kc(a) - kc(b))[0], r = e.getBoundingClientRect();
+  return {x: r.left + r.width / 2, y: r.top + r.height / 2, ten: ten(e).slice(0, 80)}; })()"""
+
+
+def _gflow_bin():
+    for c in (os.environ.get("GFLOW"), str(Path.home() / ".tisa-video" / "gflow" / "bin" / "gflow"), str(Path.home() / ".local" / "bin" / "gflow"), shutil.which("gflow")):
+        if c and Path(c).is_file():
+            return c
+    return ""
+
+
+def _gflow(g, args, cho=1200):
+    """Chạy gflow luôn ẩn (không bật cửa sổ). Trả (mã thoát, chữ in ra)."""
+    env = dict(os.environ, NO_COLOR="1", GFLOW_CLI_BROWSER_VISIBILITY="headless",
+               GFLOW_CLI_LEASE_WAIT_SECONDS=os.environ.get("GFLOW_CLI_LEASE_WAIT_SECONDS", "900"))
+    try:
+        r = subprocess.run([g] + args, capture_output=True, text=True, timeout=cho, env=env)
+        return r.returncode, (r.stdout or "") + "\n" + (r.stderr or "")
+    except subprocess.TimeoutExpired:
+        return 124, "gflow chạy quá %d giây" % cho
+
+
+def _json_cuoi(s):
+    i = (s or "").find("{")
+    try:
+        return json.loads(s[i:]) if i >= 0 else {}
+    except ValueError:
+        for dong in reversed((s or "").splitlines()):
+            if dong.strip().startswith("{"):
+                try:
+                    return json.loads(dong)
+                except ValueError:
+                    pass
+    return {}
+
+
+def _so_du(g):
+    """Tín dụng Flow còn lại (gflow credits user, chạy ẩn, miễn phí). Không đọc được thì None."""
+    ma, ra = _gflow(g, ["credits", "user", "--json"], 180)
+    c = _json_cuoi(ra).get("credits") if ma == 0 else None
+    return int(c) if isinstance(c, (int, float)) else None
+
+
+def _xin_tao(a, ly_do):
+    """Rào ngân sách y như 'bam --tao': chỉ tạo khi học viên đã duyệt số lần (flow.py ngan-sach N)."""
+    d = doc_tt()
+    k = _khoa_ns(a)
+    t = d.get(k, {})
+    if t.get("da_tao", 0) >= t.get("ngan_sach", 0):
+        thoat(4, "BI_CHAN: hết ngân sách tạo (%d/%d). Sửa video tốn tín dụng: chỉ chạy sau khi học viên duyệt, rồi 'flow.py ngan-sach N'." % (t.get("da_tao", 0), t.get("ngan_sach", 0)))
+    if time.time() - t.get("lan_cuoi", 0) < CO_DOI and not getattr(a, "tao_lai", False):
+        thoat(4, "BI_CHAN: vừa tạo %d giây trước. Chờ kết quả lần trước; chắc chắn thất bại thì thêm --tao-lai." % (time.time() - t.get("lan_cuoi", 0)))
+    t["da_tao"] = t.get("da_tao", 0) + 1
+    t["lan_cuoi"] = time.time()
+    d[k] = t
+    ghi_tt(d)
+    print("Tính 1 lần tạo vào ngân sách (%s): %d/%d." % (ly_do, t["da_tao"], t["ngan_sach"]))
+    return k
+
+
+def _tra_tao(k):
+    """Lần tạo không trừ tín dụng (gflow dừng trước khi gửi): trả lại suất trong ngân sách."""
+    d = doc_tt()
+    t = d.get(k, {})
+    t["da_tao"] = max(0, t.get("da_tao", 0) - 1)
+    t["lan_cuoi"] = 0
+    d[k] = t
+    ghi_tt(d)
+
+
+def _dich_sua(a):
+    if a.o:
+        return Path(a.o).expanduser().resolve()
+    goc = thu_muc_du_an(tao=True)
+    return _ban_moi(goc / "04-clip-goc", _slug(a.canh or "SUA").upper(), ".mp4")
+
+
+def l_sua_video(a):
+    anh = [Path(x).expanduser().resolve() for x in (a.anh or [])]
+    for x in anh:
+        if not x.is_file() or x.suffix.lower() not in DUOI_ANH:
+            thoat(2, "Ảnh nhân vật không đúng: %s" % x)
+    if len(anh) > 5:
+        thoat(2, "Tối đa 5 ảnh tham chiếu.")
+    prompt = Path(a.tep).read_text(encoding="utf-8").strip() if a.tep else (a.prompt or "").strip()
+    if not prompt:
+        thoat(2, "Thiếu prompt sửa video (-p \"...\" hoặc --tep prompts/C01-sua.txt).")
+    nguon = Path(a.nguon).expanduser()
+    uuid = re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", a.nguon or "")
+    if not uuid and not (nguon.is_file() and nguon.suffix.lower() in DUOI_VIDEO):
+        thoat(2, "Video nguồn phải là tệp video trên máy hoặc mã clip Flow (UUID): %s" % a.nguon)
+    ra = _dich_sua(a)
+    g = _gflow_bin()
+
+    # ---- 1. gflow video edit (chạy ngầm)
+    if not a.chi_chrome and g:
+        k = _xin_tao(a, "gflow video edit")
+        truoc = _so_du(g)
+        args = ["video", "edit", str(nguon.resolve()) if not uuid else a.nguon, prompt, "--out-file", str(ra), "--json"]
+        for x in anh:
+            args += ["--ref", str(x)]
+        if a.model:
+            args += ["--model", a.model]
+        if a.ti_le and not uuid:
+            args += ["--aspect", a.ti_le]
+        print("Thử gflow video edit (chạy ngầm, vài phút)…", flush=True)
+        ma, chu = _gflow(g, args, a.cho)
+        if ma == 0 and ra.is_file():
+            _nhat_ky(thu_muc_du_an(tao=True), viec="sua_video", cach="gflow", tep=str(ra))
+            return print("ĐÃ LƯU %s\nXONG bằng gflow. Mở ra XEM trước khi nhận." % ra)
+        if "accept-upload-terms" in chu:
+            _tra_tao(k)
+            thoat(3, "CAN_NGUOI: Flow cần CHỦ tài khoản đồng ý điều khoản tải video lên (một lần, chưa tốn tín dụng). "
+                     "Chạy 'tao_ai.py gflow-dong-y' để mở sẵn Terminal; chủ tài khoản tự gõ tên hồ sơ gflow. Xong chạy lại lệnh này.")
+        if not (ma == 23 or UI_TROI.search(chu)):
+            sau = _so_du(g)
+            if truoc is not None and sau is not None and sau >= truoc:
+                _tra_tao(k)
+            thoat(5, "gflow video edit lỗi (mã %s), không phải do Flow đổi giao diện nên KHÔNG chuyển sang Chrome:\n%s" % (ma, chu.strip()[-800:]))
+        sau = _so_du(g)
+        if truoc is None or sau is None or sau < truoc:
+            thoat(5, "gflow báo Flow đổi giao diện (selector drift) nhưng %s. Không làm lại trên Chrome để khỏi trừ tín dụng hai lần: "
+                     "mở thư viện Flow xem clip đã có chưa (flow.py nhin), có rồi thì 'flow.py tai --canh %s'."
+                  % ("tín dụng đã giảm %s → %s" % (truoc, sau) if (truoc is not None and sau is not None) else "không đọc được số dư để chắc chưa bị trừ",
+                     a.canh or "SUA"))
+        _tra_tao(k)
+        print("gflow báo Flow đổi giao diện sửa video (selector drift), tín dụng chưa đổi (%s). Chuyển sang cửa sổ Chrome Google Flow." % sau, flush=True)
+    elif not a.chi_chrome:
+        print("Máy chưa cài gflow: làm thẳng trên cửa sổ Chrome Google Flow.", flush=True)
+
+    # ---- 2. Đường dự phòng: cửa sổ Chrome Google Flow (cửa sổ thật, hồ sơ đã đăng nhập)
+    if uuid:
+        if not g:
+            thoat(2, "Nguồn là mã clip Flow mà máy không có gflow để tải về. Đưa tệp video trên máy (--nguon clip.mp4).")
+        tam = thu_muc_du_an(tao=True) / "_tam"
+        ma, chu = _gflow(g, ["data", "download", a.nguon, "--out", str(tam), "--json"], 600)
+        p = _json_cuoi(chu).get("path") or _json_cuoi(chu).get("file") or ""
+        if ma != 0 or not p or not Path(p).is_file():
+            thoat(5, "Không tải được clip nguồn %s về máy để đưa lên Chrome:\n%s" % (a.nguon, chu.strip()[-400:]))
+        nguon = Path(p)
+    dam_bao_chrome(a)
+    tr = Trang(cong_cua(a))
+    c = kiem_chan(tr)
+    if not any(f in c["url"] for f in FLOW) or "/project/" not in c["url"]:
+        thoat(5, "Cửa sổ Chrome Google Flow chưa mở một dự án (đang ở %s). Mở dự án (flow.py nhin rồi bam 'Dự án mới' hoặc dự án có sẵn), rồi chạy lại "
+                 "với --chi-chrome." % c["url"])
+    if not a.bo_tai_len:
+        o = tr.js(JS_O_TEP, 10) or []
+        o_video = next((x for x in o if "video" in x["accept"] or not x["accept"] or "*" in x["accept"]), None)
+        if not o_video:
+            thoat(5, "Trang chưa có ô tải video lên. Bấm nút thêm/tải lên (+) cạnh ô prompt (flow.py nhin rồi bam), gặp hộp chọn tệp của máy thì "
+                     "'flow.py phim Escape', rồi chạy lại với --chi-chrome.")
+        def dua(o_tep, tep):
+            oid = (tr.goi("Runtime.evaluate", {"expression": "document.querySelectorAll('input[type=file]')[%d]" % o_tep["i"]}).get("result") or {}).get("objectId")
+            tr.goi("DOM.setFileInputFiles", {"files": [str(x) for x in tep], "objectId": oid})
+        dua(o_video, [nguon.resolve()])
+        print("Đã đưa video nguồn lên: %s" % nguon.name, flush=True)
+        time.sleep(3)
+        for x in anh:
+            o = tr.js(JS_O_TEP, 10) or []
+            o_anh = next((y for y in reversed(o) if "image" in y["accept"] or not y["accept"] or "*" in y["accept"]), None)
+            if not o_anh:
+                thoat(5, "Không thấy ô tải ảnh nhân vật lên. Bấm nút thêm ảnh (+) rồi chạy lại với --chi-chrome --bo-tai-len, đưa ảnh bằng 'flow.py dua-anh'.")
+            dua(o_anh, [x])
+            print("Đã đưa ảnh nhân vật lên: %s" % x.name, flush=True)
+            time.sleep(2)
+        het = time.time() + 240
+        while True:
+            hoi = tr.js(JS_HOI_QUYEN, 10)
+            if hoi:
+                thoat(3, "CAN_NGUOI: Flow hỏi chủ tài khoản có quyền dùng video này không: \"%s\". Chủ tài khoản TỰ đọc và bấm trong cửa sổ "
+                         "Chrome Google Flow (agent không bấm thay). Xong chạy lại lệnh này với --chi-chrome --bo-tai-len." % hoi[:200])
+            c = kiem_chan(tr, True)
+            dang = re.search(r"uploading|đang tải lên|processing video|đang xử lý", tr.js("document.body ? document.body.innerText : ''", 10) or "", re.I)
+            if not dang and not c["tien_do"]:
+                break
+            if time.time() > het:
+                thoat(5, "Tải lên chưa xong sau 4 phút (tiến độ %s). Nhìn trang (flow.py nhin -o) rồi chạy lại với --bo-tai-len." % (c["tien_do"] or "-"))
+            time.sleep(4)
+    ten_o = tr.js(JS_O_PROMPT, 10)
+    if not ten_o:
+        thoat(5, "Không thấy ô gõ prompt trên trang. Nhìn trang (flow.py nhin -o) rồi gõ bằng 'flow.py go N --tep ...'.")
+    tr.goi("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Delete", "code": "Delete", "windowsVirtualKeyCode": 46})
+    tr.goi("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Delete", "code": "Delete", "windowsVirtualKeyCode": 46})
+    tr.goi("Input.insertText", {"text": prompt})
+    time.sleep(0.8)
+    co = tr.js("(() => { const e = document.querySelector('[data-tisa-prompt]'); return e ? ((e.value !== undefined && e.tagName !== 'DIV') ? e.value : e.innerText) : ''; })()", 10) or ""
+    if prompt[:40].strip() not in co:
+        thoat(5, "Gõ prompt vào ô '%s' nhưng chưa thấy chữ. Nhìn trang (flow.py nhin -o) rồi gõ bằng 'flow.py go N --tep ...'." % ten_o)
+    print("Đã gõ prompt sửa video (%d ký tự) vào ô '%s'." % (len(prompt), ten_o), flush=True)
+    anh_chup = thu_muc_du_an(tao=True) / "_tam" / ("sua-video-%s.png" % time.strftime("%H%M%S"))
+    anh_chup.parent.mkdir(parents=True, exist_ok=True)
+    anh_chup.write_bytes(base64.b64decode(tr.goi("Page.captureScreenshot", {"format": "png"}, 30)["data"]))
+    print("ẢNH CHỤP trước khi tạo: %s (mở ra xem đúng video nguồn, đúng ảnh nhân vật, đúng khung)." % anh_chup)
+    if a.chi_chuan_bi:
+        return print("DỪNG trước khi bấm tạo (--chi-chuan-bi). Xem ảnh chụp; đúng thì 'flow.py nhin' rồi 'flow.py bam N --tao'.")
+    nut = tr.js(JS_NUT_GUI, 10)
+    if not nut:
+        thoat(5, "Không thấy nút tạo/gửi cạnh ô prompt. Xem ảnh chụp, rồi 'flow.py nhin' và 'flow.py bam N --tao'.")
+    if CAM_BAM.search(nut["ten"]):
+        thoat(4, "BI_CHAN: nút '%s' giống mua/nâng gói. Agent không bấm." % nut["ten"])
+    _xin_tao(a, "sửa video trên Chrome")
+    moc = thu_muc_du_an(tao=True) / "_tam" / ".moc-sua-video.json"
+    moc.write_text(json.dumps({"luc": time.time(), **tr.js(JS_MEDIA, 20)}, ensure_ascii=False), encoding="utf-8")
+    chuot(tr, nut["x"], nut["y"])
+    print("Đã bấm '%s'. Chờ Flow dựng rồi tự tải về…" % nut["ten"], flush=True)
+    _nhat_ky(thu_muc_du_an(tao=True), viec="sua_video", cach="chrome", nguon=str(nguon), anh=[str(x) for x in anh])
+    time.sleep(5)
+    l_tai(argparse.Namespace(luong=a.luong, cong=a.cong, canh=(a.canh or "SUA") if not a.o else "", o=a.o or "", loai="video",
+                             moc=str(moc), so=1, co="goc", cho=a.cho))
+
+
 def l_du_an(a):
     if a.dung:
         g = tao_cau_truc(Path(a.dung).expanduser().resolve())
@@ -754,9 +998,19 @@ def l_xep(a):
     print("Đã xếp %d tệp. Đổi tên theo cảnh (C01-v1.mp4…) nếu biết tệp nào của cảnh nào." % n)
 
 
+def _khoa_ns(a):
+    """Khoá ngân sách: cổng Chrome của luồng; máy chỉ có gflow (chưa mở Chrome Flow lần nào) thì dùng chung khoá 'gflow'."""
+    if a.cong:
+        return str(a.cong)
+    try:
+        return str(int(json.loads(LUONG.read_text(encoding="utf-8"))[a.luong]["cong"]))
+    except Exception:  # noqa: BLE001
+        return "gflow"
+
+
 def l_ngan_sach(a):
     d = doc_tt()
-    k = str(cong_cua(a))
+    k = _khoa_ns(a)
     t = d.get(k, {})
     t["ngan_sach"] = a.so_lan
     if a.dat_lai:
@@ -789,9 +1043,19 @@ def main():
     p.add_argument("--dung", help="chọn lại một thư mục dự án đã có"); p.set_defaults(f=l_du_an)
     sp.add_parser("xep").set_defaults(f=l_xep)
     p = sp.add_parser("ngan-sach"); p.add_argument("so_lan", type=int); p.add_argument("--dat-lai", action="store_true", help="đếm lại từ 0"); p.set_defaults(f=l_ngan_sach)
+    p = sp.add_parser("sua-video", help="sửa video: gflow trước, Flow đổi giao diện thì làm trên cửa sổ Chrome Google Flow")
+    p.add_argument("--nguon", required=True, help="video nguồn trên máy, hoặc mã clip Flow (UUID)")
+    p.add_argument("--anh", nargs="*", default=[], help="ảnh nhân vật / tham chiếu (tối đa 5)")
+    p.add_argument("-p", "--prompt", default=""); p.add_argument("--tep", help="prompt trong tệp .txt")
+    p.add_argument("--canh", default="", help="mã cảnh, vd C01 -> 04-clip-goc/C01-vN.mp4"); p.add_argument("-o", default="")
+    p.add_argument("--ti-le", choices=["9:16", "16:9"]); p.add_argument("--model", choices=["omni-1.2", "omni-1.2-flash", "omni-flash"])
+    p.add_argument("--chi-chrome", action="store_true", help="bỏ qua gflow, làm thẳng trên Chrome")
+    p.add_argument("--chi-chuan-bi", action="store_true", help="tải lên + gõ prompt rồi dừng, chưa bấm tạo")
+    p.add_argument("--bo-tai-len", action="store_true", help="video/ảnh đã nằm trên trang rồi, không tải lên lại")
+    p.add_argument("--tao-lai", action="store_true"); p.add_argument("--cho", type=int, default=1200); p.set_defaults(f=l_sua_video)
     a = ap.parse_args()
     try:
-        if a.lenh not in ("ngan-sach", "du-an", "xep"):
+        if a.lenh not in ("ngan-sach", "du-an", "xep", "sua-video"):     # sua-video tự bật Chrome khi phải dùng đường dự phòng
             dam_bao_chrome(a)
         a.f(a)
     except (ConnectionError, socket.timeout, OSError) as e:

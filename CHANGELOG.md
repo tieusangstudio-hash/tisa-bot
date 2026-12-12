@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.100] - 2026-12-12
+### Sửa lỗi
+- **Bộ TISA V4.51: Sửa video trên Google Flow vẫn chạy được khi Flow đổi giao diện.** gflow 0.117.0 có lúc báo "Flow UI selector drift: the model picker (arrow_drop_down) is missing in the settings pane" khi sửa video (đổi người, đổi trang phục mà giữ chuyển động). Cộng sự "Sản Xuất Video - Flow" giờ chạy lệnh mới `flow.py sua-video`: thử gflow trước (chạy ngầm); gặp lỗi này mà tín dụng Flow chưa bị trừ thì tự chuyển sang cửa sổ Chrome Google Flow, tải video nguồn và ảnh nhân vật lên, gõ prompt sửa video, bấm tạo một lần rồi tải clip về thư mục dự án. Nếu tín dụng đã bị trừ thì dừng, không làm lại để khỏi tốn hai lần. Vẫn cần học viên duyệt số lần tạo trước; khi Flow hỏi quyền dùng video thì chủ tài khoản tự bấm, cộng sự không bấm thay. Thêm `--chi-chuan-bi` để tải lên và gõ prompt rồi dừng cho học viên xem trước khi tạo.
+
 ## [0.631.99] - 2026-12-12
 ### Cải thiện
 - **Bộ TISA V4.50: Tải video lên Google Flow qua gflow (đổi người, đổi trang phục mà giữ chuyển động) không còn bắt học viên gõ lệnh.** Lần đầu Flow đòi chủ tài khoản xác nhận có quyền dùng video; cộng sự "Sản Xuất Video - Flow" chạy `tao_ai.py gflow-dong-y` để máy tự mở sẵn Terminal, chủ tài khoản chỉ đọc rồi gõ tên hồ sơ gflow của mình và Enter. Một lần cho mỗi hồ sơ, sau đó mọi lần tải video tự chạy, không hỏi lại. Lời xác nhận này luôn do chính chủ tài khoản gõ, cộng sự không làm thay. Cộng sự cũng đưa đúng tên hồ sơ (trước đây có lúc ghi nhầm `default`).
