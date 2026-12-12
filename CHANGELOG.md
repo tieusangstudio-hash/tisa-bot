@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.104] - 2026-12-13
+### Tính năng mới
+- **Bộ TISA V4.55: Khung Web CRM 2.1 có sẵn nền tảng, học viên chỉ cần làm lại giao diện.** Trang **Tin tức chuẩn SEO** (chuyên mục, chấm điểm SEO, hẹn giờ đăng, xem trước, sitemap, RSS), **trang tự sửa và menu** (Giới thiệu, Liên hệ, Chính sách, Hỏi đáp), **Cảm nhận khách** (chủ duyệt mới hiện), **Đặt lịch hẹn**, **mã quảng cáo** (Meta Pixel, GA4, TikTok, GTM, lưu nguồn quảng cáo vào CRM), **nút Zalo, Messenger, gọi điện nổi** và **báo Telegram** khi có khách, lịch hẹn mới.
+- **Chat trên web do cộng sự trả lời:** chọn một cộng sự ở trang Quản lý web, khách chat ở web CRM, tin tức, Lead Page được cộng sự trả lời. Khách để lại số điện thoại, email hoặc điền ô **Tên + SĐT** là tự vào **Data Zalo / FB / Web** (kênh Chat trên web).
+- **Cộng sự viết bài tin tức chuẩn SEO:** bài gửi lên luôn **Chờ duyệt**, chỉ đăng khi chủ nói "đăng luôn". Cộng sự tải ảnh, tìm và cập nhật tình trạng khách trong Data.
+- **Nút ▶ Bắt đầu cùng Quản Trị WEB:** làm từng web một, Lead Page trước, rồi Sale Page, rồi Web CRM. Mỗi trang: hiểu sản phẩm (đọc Bộ Não hoặc hỏi), đề xuất nội dung chuyển đổi cao nhất cho chủ đọc và sửa, rồi mới thiết kế (mẫu tham chiếu, 10 web mẫu Việt Nam, hoặc theo bộ nhận diện thương hiệu); chốt từng bước, lần sau mở lại làm tiếp đúng chỗ.
+- **Nút Cập nhật khung web** cho bộ web đã tạo trước: thay tệp chưa sửa, giữ nguyên tệp học viên đã sửa (bản mới để cạnh đuôi `.moi`), không đụng dữ liệu khách, sao lưu trước khi thay.
+### Sửa lỗi
+- Nút chính trong trang quản trị CRM bị trong suốt nhìn như chữ thường; tiêu đề quản trị bị cắt trên điện thoại; nút chat che thanh đặt hàng của Sale Page; chấm điểm SEO dừng khi bài chưa có đường dẫn.
+
 ## [0.631.103] - 2026-12-13
 ### Tính năng mới
 - **Bộ TISA V4.54: Đại Quảng Cáo đồng hành từng bước.** Trang Quảng Cáo có nút **▶ Bắt đầu cùng Đại Quảng Cáo**: cộng sự kiểm tra kết nối Facebook, TikTok, YouTube/Google, đọc hồ sơ doanh nghiệp, rồi hỏi đáp từng chặng có gợi ý sẵn (lên chiến dịch 7 chặng, báo cáo, tối ưu, bật tắt, viết nội dung, canh tự động, bám đuổi). Nền tảng chưa nối thì cộng sự điều khiển trình duyệt chạy giúp.

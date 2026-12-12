@@ -24,6 +24,8 @@ a { color: inherit; }
 .nut { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 11px; border: 1px solid transparent; background: var(--nhan); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform .12s, box-shadow .15s, background .15s; }
 .nut:hover { box-shadow: 0 6px 16px -8px var(--nhan); transform: translateY(-1px); }
 .nut.phu { background: var(--the); color: var(--chu); border-color: var(--vien); }
+.nut.bat-dau { background: linear-gradient(135deg, var(--nhan), color-mix(in srgb, var(--nhan) 70%, #7c3aed)); box-shadow: 0 6px 18px color-mix(in srgb, var(--nhan) 35%, transparent); }
+.nut.bat-dau:hover { filter: brightness(1.05); }
 .nut.phu:hover { border-color: var(--nhan); box-shadow: none; }
 .nut.nho { padding: 6px 11px; font-size: 13px; border-radius: 9px; }
 .nut.do { background: transparent; color: var(--do); border-color: color-mix(in srgb, var(--do) 40%, var(--vien)); }
@@ -223,7 +225,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   .mau-dau h2 { flex-direction: column; align-items: flex-start; gap: 2px; }
   .dau .hang { display: grid; grid-template-columns: 1fr 1fr; }
   .dau .hang .nut { justify-content: center; min-height: 42px; }
-  #nutThem { grid-column: 1 / -1; }
+  #nutThem, #nutBatDau { grid-column: 1 / -1; }
   .chan-the .nut { min-height: 40px; }
 }
 @media (max-width: 760px) {
@@ -251,6 +253,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       <p>Mọi trang web làm từ TISA BOT và đã đưa lên mạng: kiểm tra kết nối, tên miền, lấy nội dung về bộ não để tư vấn, nhận khách để lại thông tin, nhờ AI sửa.</p>
     </div>
     <div class="hang">
+      <button class="nut bat-dau" id="nutBatDau" title="Làm từng web: Lead Page, rồi Sale Page, rồi Web CRM. Mỗi trang: hiểu sản phẩm, chốt nội dung chuyển đổi, rồi mới thiết kế">▶ Bắt đầu cùng Quản Trị WEB</button>
       <button class="nut phu" id="nutTim">🔍 Tìm web đã tạo</button>
       <button class="nut phu" id="nutKtTat">↻ Kiểm tra tất cả</button>
       <button class="nut" id="nutThem">+ Thêm web</button>
@@ -553,6 +556,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     var w = DS.find(function (x) { return x.id === dangMo; });
     switch (t.id) {
       case "nutThem": moNgan(null, "tong"); break;
+      case "nutBatDau": giaoWeb("Anh vừa bấm nút \"Bắt đầu cùng Quản Trị WEB\" ở trang Quản lý web. Làm theo references/07-bat-dau-va-chot-tung-buoc.md: làm TỪNG WEB MỘT, Lead Page trước, rồi Sale Page, rồi mới tới Web CRM; web nào tôi duyệt mới sang web sau. Mỗi trang đi đúng thứ tự: (1) hiểu sản phẩm: đọc Bộ Não, liệt kê sản phẩm để tôi chọn, thiếu thì nhờ tôi cung cấp sản phẩm và thông tin chi tiết; (2) đề xuất nội dung chuyển đổi cao nhất theo từng phần của trang cho tôi đọc, hỏi, sửa tới khi OK; (3) rồi mới thiết kế: hỏi tôi có mẫu tham chiếu không, hay em tự tìm 10 web mẫu Việt Nam gửi tôi duyệt, hay em tự đề xuất theo bộ nhận diện thương hiệu trong hồ sơ; (4) dựng, cho xem thử, hỏi tôi muốn chỉnh gì; (5) tôi duyệt. Mở mỗi lượt bằng dòng trạng thái (ví dụ: Web 1/3 Lead Page · Bước 2/5), mỗi lượt hỏi một câu có gợi ý và ví dụ (câu chọn thì đánh số), hết mỗi bước tóm tắt và hỏi tôi chốt rồi mới đi tiếp, ghi điều đã chốt vào chot.md. Nếu đã có chot.md của lần trước thì nói đã xong web nào, đang ở bước nào, hỏi làm tiếp hay làm mới. Bắt đầu: tự kiểm tra bộ web đang có, đọc Bộ Não (nhiều doanh nghiệp thì hỏi chọn), báo ngắn, rồi sang Lead Page bước 1: hỏi sản phẩm.", "Bắt đầu cùng Quản Trị WEB"); break;
       case "nutKtTat": if (DS.length) kiemTra(null, t); break;
       case "nDong": dongNgan(); break;
       case "fLuu":
@@ -744,11 +748,16 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         (M.cong_khai ? "" : '<small>Bật Hệ thống → Cài đặt → Truy cập từ xa để có link công khai cho khách.</small>') + '</div>';
     }
     if (loai === "bo") h += '<div class="tu-dong" id="tuDong"><h4>Tự động: chatbot → CRM → Zalo</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div>';
+    if (loai === "bo") h += '<div class="tu-dong" id="chatWeb"><h4>Chat trên web: cộng sự trả lời khách</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div>';
     h += '<div class="viec-mau">';
+    if (loai === "bo" && x.khung && x.khung_moi && x.khung !== x.khung_moi) {
+      h += viec("⬆️", "#7c3aed", "Cập nhật khung web lên " + x.khung_moi, "Thêm Tin tức chuẩn SEO, trang tự sửa và menu, hỏi đáp, cảm nhận khách, đặt lịch, chat trên web, mã quảng cáo, báo Telegram. Giữ nguyên dữ liệu khách và phần giao diện đã sửa.", "khung:" + id);
+    }
     if (loai === "bo") {
       h += viec("🏢", "#6d45cb", "Dựng theo doanh nghiệp của tôi", "AI hỏi từng câu (tên, sản phẩm, giá, màu) rồi sửa CRM, Lead Page, Sale Page cho đúng doanh nghiệp.", "ai-dung:" + id) +
            viec("🎨", "#ec4899", "Làm đẹp giao diện chuyên nghiệp", "AI chọn phong cách hợp ngành (8 chủ đề màu và chữ), chỉnh bố cục, ảnh, điện thoại. Giữ nguyên chữ, giá và form.", "ai-dep:" + id) +
            viec("🔍", "#0891b2", "Soát chất lượng trước khi đăng", "Kiểm điện thoại, tốc độ, chữ mẫu còn sót, chia sẻ Zalo, độ dễ đọc. Chỉ báo cáo, chưa sửa gì.", "ai-soat:" + id) +
+           viec("📰", "#0f766e", "Viết bài tin tức chuẩn SEO", "Cộng sự chọn chủ đề khách hay tìm, viết bài, chấm điểm SEO rồi gửi vào Tin tức ở trạng thái Chờ duyệt. Anh chị duyệt mới đăng.", "ai-tin:" + id) +
            viec("🤖", "#0ea5e9", "Nối TISA BOT với CRM này", "Tạo khoá riêng (lưu kín trên máy), cho Hỏi nhanh và Đội Quân AI đọc, ghi khách, tạo đơn chờ thanh toán.", "noi:" + id) +
            viec("💬", "#10b981", "Nối chatbot Fanpage / Zalo vào CRM", "Chatbot tự lưu tên, số điện thoại, nhu cầu, mức tiềm năng của khách vào CRM. AI hỏi trước khi sửa kịch bản.", "ai-chatbot:" + id) +
            viec("📲", "#22c55e", "Lấy số trong CRM, kết bạn Zalo, nhắn chăm sóc", "Cùng anh chị viết mẫu lời mời và tin chào, chạy thử với số của anh chị. Mọi tự động tắt cho tới khi duyệt.", "ai-zalo:" + id) +
@@ -764,7 +773,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     h += '</div>';
     $("hmThan").innerHTML = h;
     $("hopMau").showModal();
-    if (loai === "bo") napTuDong();
+    if (loai === "bo") { napTuDong(); napChatWeb(); }
   }
 
   /* ---------- Đưa Web CRM / Lead Page lên Cloudflare: 3 cách ---------- */
@@ -961,6 +970,38 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       (d.noi ? '<button class="nut phu nho" data-mau="db-cu">Đẩy cả khách cũ 30 ngày</button>' : "") + '</div>' +
       (nk ? '<div style="margin-top:8px">' + nk + '</div>' : "");
   }
+  async function napChatWeb() {
+    var o = $("chatWeb"); if (!o) return;
+    var d, ds = [];
+    try { d = await goi("/tisa-web/api/mau/chat-web"); } catch (e) { o.querySelector("p").textContent = e.message; return; }
+    try { var a = await goi("/agents?brain=" + encodeURIComponent(d.brain || "brain") + "&prompt=0"); ds = (a.agents || []).filter(function (x) { return x.slug; }); } catch (e) { ds = []; }
+    var chon = '<select id="cwAgent" style="flex:1;min-width:180px;padding:8px;border-radius:10px;border:1px solid var(--vien,#ddd)">' +
+      '<option value="">Chọn cộng sự trả lời khách…</option>' + ds.map(function (x) {
+        var ten = x.name || x.ten || x.slug;
+        return '<option value="' + esc(x.slug) + '" data-ten="' + esc(ten) + '"' + (x.slug === d.agent_slug ? " selected" : "") + '>' + esc(ten) + '</option>';
+      }).join("") + '</select>';
+    o.innerHTML = '<h4>Chat trên web: cộng sự trả lời khách</h4>' +
+      '<p style="margin:0 0 8px;color:var(--mo);font-size:13px">Khách bấm nút chat ở góc web CRM, trang tin tức, Lead Page. Cộng sự anh chị chọn sẽ trả lời theo hồ sơ của nó (chỉ đọc tài liệu, không làm việc gì khác). Khách để lại số điện thoại hoặc email là vào <b>Data Zalo / FB / Web</b> (kênh Web), kèm hội thoại. Nhân viên có thể nhảy vào trả lời ở Quản trị CRM → Chat trên web.</p>' +
+      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA BOT. Bấm <b>Nối TISA BOT với CRM này</b> trước.</p>') +
+      '<div class="hang" style="gap:8px;flex-wrap:wrap">' + chon +
+      (d.bat ? '<button class="nut nho" data-cw="doi">Đổi cộng sự</button><button class="nut phu nho" data-cw="tat">Tắt</button>' : '<button class="nut nho" data-cw="bat"' + (d.noi ? "" : " disabled") + '>Bật</button>') + '</div>' +
+      '<small style="display:block;margin-top:6px;color:var(--mo)">' + (d.bat ? '<b style="color:var(--xanh)">Đang trực</b>: ' + esc(d.agent_ten) + ' · đã trả lời ' + (d.da_tra_loi || 0) + ' lượt từ lúc mở TISA BOT' + (d.lan_cuoi ? " · kiểm tra lúc " + esc(new Date(d.lan_cuoi).toLocaleTimeString("vi-VN")) : "") : "Đang tắt: khách vẫn nhắn được và thấy lời nhắn để lại số điện thoại.") +
+      (d.loi ? ' · <b style="color:var(--do)">' + esc(d.loi) + '</b>' : "") + '</small>';
+  }
+  document.addEventListener("click", async function (e) {
+    var t = e.target.closest("[data-cw]"); if (!t) return;
+    var s = $("cwAgent"), op = s && s.selectedOptions[0];
+    t.disabled = true;
+    try {
+      if (t.dataset.cw === "tat") { await goi("/tisa-web/api/mau/chat-web", { bat: false }); bao("Đã tắt chat trên web"); }
+      else {
+        if (!s || !s.value) { bao("Chọn một cộng sự trước"); t.disabled = false; return; }
+        var r = await goi("/tisa-web/api/mau/chat-web", { bat: true, agent_slug: s.value, agent_ten: op ? op.dataset.ten : s.value });
+        bao("Đã bật: " + r.agent_ten + " trả lời khách chat trên web");
+      }
+    } catch (er) { bao(er.message); }
+    napChatWeb();
+  });
   document.addEventListener("change", async function (e) {
     var t = e.target; if (!t.dataset || !t.dataset.db) return;
     var b = {}; b[t.dataset.db] = t.checked;
@@ -998,6 +1039,19 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         try { var q = await goi("/tisa-web/api/mau/dong-bo", { quet_ngay: 30 }); var kq = q.ket_qua || {}; bao(kq.error ? kq.error : "Đã đẩy " + (kq.da_day || 0) + " khách vào CRM"); }
         catch (er) { bao(er.message); }
         return napTuDong();
+      }
+      if (hanh === "khung") {
+        t.disabled = true;
+        var th = await goi("/tisa-web/api/mau/nang-cap-khung", { bo: id, thu: true });
+        var loiNhan = "Cập nhật bộ \"" + b.ten + "\" lên khung " + th.ban + ":\n• Thêm " + th.so_them + " tệp mới\n• Thay " + th.so_thay + " tệp chưa sửa (bản cũ được sao lưu)\n" +
+          (th.so_da_sua ? "• Giữ nguyên " + th.so_da_sua + " tệp anh chị đã sửa; bản mới để cạnh đuôi .moi để AI ghép giúp\n" : "") +
+          "Dữ liệu khách, cấu hình doanh nghiệp, lead-config.js không đổi. Xong cần Tắt rồi Chạy lại CRM.\n\nCập nhật ngay?";
+        if (!confirm(loiNhan)) { t.disabled = false; return; }
+        var kq = await goi("/tisa-web/api/mau/nang-cap-khung", { bo: id });
+        $("hopMau").close();
+        bao("Đã cập nhật khung " + kq.ban + ". Bấm Tắt rồi Chạy lại CRM để dùng." + (kq.so_da_sua ? " Có " + kq.so_da_sua + " tệp đã sửa cần ghép (xem CAP-NHAT-KHUNG.md)." : ""));
+        if (kq.so_da_sua) giaoWeb("Bộ Web CRM \"" + b.ten + "\" ở thư mục `" + b.goc + "` vừa cập nhật khung " + kq.ban + ". Những tệp tôi đã sửa trước đó được giữ nguyên, bản mới nằm cạnh với đuôi .moi (danh sách ở crm/CAP-NHAT-KHUNG.md). Ghép phần mới của bản .moi vào từng tệp, giữ phần giao diện và nội dung tôi đã sửa. Ghép xong chạy npm run check trong thư mục crm, sửa lỗi nếu có, rồi xoá các tệp .moi đã ghép. Báo tôi đã ghép những gì.");
+        return nap();
       }
       if (hanh === "doi-dn") return moDN(id);
       if (hanh === "dat-web") return moWeb(t.dataset.loai === "trang" ? "trang" : "bo", id);
@@ -1039,6 +1093,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
           try { var k = await goi("/tisa-web/api/mau/noi", { bo: id }); bao("Đã nối: Hỏi nhanh, Đội Quân AI và chatbot đã dùng được CRM"); }
           catch (er) { bao(er.message + ((er.data && er.data.loi_tro_ly) ? " (" + er.data.loi_tro_ly + ")" : "")); }
           nap(); break;
+        case "ai-tin": giaoWeb("Viết bài tin tức chuẩn SEO cho web CRM " + noiBo(b) + ". Đọc Bộ Não Thứ 2 (hồ sơ doanh nghiệp, sản phẩm, khách hàng) trước. Gọi crm_web_status và crm_news_list để biết chuyên mục và tránh trùng chủ đề. Gợi ý cho tôi 5 chủ đề khách hay tìm trên Google (mỗi chủ đề kèm từ khóa chính), tôi chọn rồi mới viết. Viết theo references/tin-tuc-seo.md của skill tisa-web-crm-lead, không bịa số liệu, cảm nhận hay giá. Gửi bằng crm_news_post (mặc định Chờ duyệt, chỉ đăng luôn khi tôi nói rõ), sửa tới khi điểm SEO từ 80 trở lên, rồi gửi tôi link xem thử."); break;
         case "ai-chatbot": giaoWeb("Nối chatbot vào CRM của " + noiBo(b) + " theo references/noi-chatbot-crm.md của skill tisa-web-crm-lead. TISA BOT đã có khoá và kết nối (gọi crm_chatbot_status để kiểm tra, thiếu thì gọi crm_chatbot_connect với crm_url http://localhost:" + b.cong_crm + "). Hỏi tôi muốn nối chatbot Fanpage hay Zalo nào, xin phép trước khi thêm mục Lưu khách vào CRM vào kịch bản. Chạy thử 1 khách mẫu rồi dọn sạch."); break;
         case "ai-zalo": giaoWeb("Thiết lập chăm sóc khách qua Zalo cho CRM của " + noiBo(b) + ": gọi crm_setup_status, rồi cùng tôi viết mẫu lời mời kết bạn (tối đa 150 ký tự) và mẫu tin chào, lưu bằng crm_zalo_settings. Mọi tự động giữ TẮT cho tới khi tôi duyệt từng mục. Nói rõ rủi ro Zalo cá nhân bị hạn chế nếu gửi nhiều. Chạy thử bằng số Zalo của chính tôi trước khi bật cho khách."); break;
         case "ai-mang": giaoWeb("Đưa " + noiBo(b) + " lên mạng theo references/xuat-ban-va-ket-noi.md của skill tisa-web-crm-lead: kiểm tra trước khi có dữ liệu thật (đổi mật khẩu admin, bỏ chữ mẫu và giả định), dùng tài khoản Cloudflare của tôi, trước khi đăng chạy soat-trang.mjs --dang của skill tisa-thiet-ke-web và sửa hết lỗi, hỏi tôi trước khi đăng hay tốn tiền. Xong thì nối lại form và chatbot với địa chỉ thật, gửi thử một lần."); break;

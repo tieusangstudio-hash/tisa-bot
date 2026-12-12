@@ -292,7 +292,8 @@ def _trang_thai_bo(bo):
     minh = _cua_minh(bo)
     return {"da_giai_nen": (crm / "package.json").is_file(), "da_cai_thu_vien": (crm / "node_modules").is_dir(),
             "crm_chay": minh and _cong_mo(bo["cong_crm"]), "lead_chay": minh and _cong_mo(bo["cong_lead"]),
-            "dang_khoi_dong": dang_khoi, "loi": log, "noi_bot": _da_noi_bot(bo), "goc": str(g), "crm_public": str(bo.get("crm_public") or "")}
+            "dang_khoi_dong": dang_khoi, "loi": log, "noi_bot": _da_noi_bot(bo), "goc": str(g), "crm_public": str(bo.get("crm_public") or ""),
+            "khung": _ban_khung(bo) if (crm / "package.json").is_file() else "", "khung_moi": BAN_KHUNG}
 
 
 # ---------------------------------------------------------------- việc trên đĩa
@@ -344,6 +345,84 @@ def _nguon_zip(ten):
     return tam
 
 
+# ---------------------------------------------------------------- cập nhật khung web cho bộ đã giải nén
+# Bộ web học viên giải nén từ bản cũ không tự đổi khi gói nâng bản. Nút "Cập nhật khung web" chép bản mới vào, an toàn:
+#  - tệp học viên chưa sửa (trùng mã băm một bản đã phát hành, assets/khung-cu.json) thì thay, bản cũ cất vào .sao-luu-khung/;
+#  - tệp học viên đã sửa thì GIỮ NGUYÊN, bản mới để cạnh với đuôi .moi cho AI ghép giúp;
+#  - không đụng dữ liệu (.local), thư viện, cấu hình doanh nghiệp (template/), lead-config.js.
+BAN_KHUNG = "2.1.0"
+_KHUNG_BO_QUA = re.compile(r"^(?:\.local|node_modules|dist|\.wrangler|template|\.git)(?:/|$)|(?:^|/)(?:lead-config\.js|\.env[^/]*|\.dev\.vars|\.DS_Store)$")
+
+
+def _ban_khung(bo):
+    try:
+        return (_goc(bo) / "crm" / ".tisa-khung").read_text(encoding="utf-8").strip() or "2.0"
+    except OSError:
+        return "2.0"
+
+
+def _khung_cu():
+    try:
+        return json.loads(_nguon_zip("khung-cu.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def nang_cap_khung(bo, thu=False):
+    """Chép khung mới vào bộ web. thu=True chỉ đếm, không ghi. Trả dict: them, thay, moi (đã sửa, để .moi), sao_luu."""
+    import hashlib
+    g = _goc(bo).resolve()
+    cu = _khung_cu()
+    kq = {"them": [], "thay": [], "moi": [], "sao_luu": ""}
+    luc = datetime.now().strftime("%Y%m%d-%H%M%S")
+    sao = g / ".sao-luu-khung" / luc
+    for con, ten_zip in (("crm", "crm-source.zip"), ("lead", "lead-source.zip")):
+        goc_con = (g / con).resolve()
+        if not goc_con.is_dir():
+            continue
+        with zipfile.ZipFile(_nguon_zip(ten_zip)) as z:
+            for info in z.infolist():
+                ten = info.filename
+                if info.is_dir() or _KHUNG_BO_QUA.search(ten):
+                    continue
+                dich = (goc_con / ten).resolve()
+                if goc_con not in dich.parents:
+                    raise ValueError("đường dẫn lạ trong gói: %s" % ten)
+                moi = z.read(info)
+                if not dich.exists():
+                    kq["them"].append(con + "/" + ten)
+                    if not thu:
+                        dich.parent.mkdir(parents=True, exist_ok=True)
+                        dich.write_bytes(moi)
+                    continue
+                if not dich.is_file():
+                    continue
+                hien = dich.read_bytes()
+                if hien == moi:
+                    continue
+                if hashlib.sha256(hien).hexdigest() in (cu.get(con) or {}).get(ten, []):
+                    kq["thay"].append(con + "/" + ten)
+                    if not thu:
+                        bk = sao / con / ten
+                        bk.parent.mkdir(parents=True, exist_ok=True)
+                        bk.write_bytes(hien)
+                        dich.write_bytes(moi)
+                else:
+                    kq["moi"].append(con + "/" + ten)
+                    if not thu:
+                        (dich.parent / (dich.name + ".moi")).write_bytes(moi)
+    if not thu:
+        if kq["thay"]:
+            kq["sao_luu"] = str(sao)
+        (g / "crm" / ".tisa-khung").write_text(BAN_KHUNG, encoding="utf-8")
+        if kq["moi"]:
+            (g / "crm" / "CAP-NHAT-KHUNG.md").write_text(
+                "# Cập nhật khung web %s (%s)\n\nNhững tệp dưới đây anh chị (hoặc AI) đã sửa trước đó nên TISA BOT GIỮ NGUYÊN.\n"
+                "Bản mới nằm cạnh, đuôi `.moi`. Nhờ cộng sự Quản Trị WEB: \"ghép bản .moi vào các tệp đã sửa, giữ phần giao diện của tôi\".\n\n%s\n"
+                % (BAN_KHUNG, luc, "\n".join("- `%s`" % x for x in kq["moi"])), encoding="utf-8")
+    return kq
+
+
 def _giai_nen_bo(bo):
     g = _goc(bo)
     for con in ("crm", "lead"):
@@ -351,6 +430,7 @@ def _giai_nen_bo(bo):
             raise ValueError("Thư mục %s đã có dữ liệu, không ghi đè" % (g / con))
     _giai_nen_zip(_nguon_zip("crm-source.zip"), g / "crm")
     _giai_nen_zip(_nguon_zip("lead-source.zip"), g / "lead")
+    (g / "crm" / ".tisa-khung").write_text(BAN_KHUNG, encoding="utf-8")
     va_crm_da_cai()
     if bo.get("cong_crm") != 3000 or bo.get("cong_lead") != 4173:
         _doi_cong(g, bo["cong_crm"], bo["cong_lead"])
@@ -648,6 +728,137 @@ async def zalo_mot_luot():
     return {"ok": True, "ket_qua": str(kq)[:400]}
 
 
+# ---------------------------------------------------------------- chat trên web: cộng sự chủ chọn trả lời khách
+# Kéo về, không mở cổng: TISA BOT hỏi CRM "có khách nào nhắn không" mỗi vài giây bằng khoá chatbot đã có, đưa tin cho
+# cộng sự qua kênh API nội bộ (gọi ngay trong máy chủ, mức quyền read_docs: chỉ đọc tài liệu, không công cụ ghi), rồi gửi
+# câu trả lời về CRM. Khoá kênh API nằm trong tệp 0600, không đi đâu khác.
+TEP_KHOA_CHAT = KHO / "chat-web.key"
+_CHAT = {"loi": "", "lan_cuoi": None, "da_tra_loi": 0, "nghi_den": 0.0}
+LOI_CHAT_CU = "CRM này chưa có chat trên web. Cập nhật bộ web lên bản 2.1 (nút Cập nhật khung web)."
+
+
+def _chat_cfg():
+    return dict(_db_doc().get("chat_web") or {})
+
+
+def _chat_luu(cfg):
+    with _KHOA:
+        d = _db_doc()
+        d["chat_web"] = cfg
+        _db_ghi(d)
+
+
+def _chat_dam_bao(agent_slug, agent_ten, brain="brain"):
+    """Tài khoản kênh API + bot cho cộng sự đã chọn. Có rồi thì đổi cộng sự, chưa có thì tạo. Trả (cfg, lỗi)."""
+    import channels
+    import channel_accounts
+    import chatbot_store
+    import chatbot_runtime
+    m = channels.module("api")
+    cfg = _chat_cfg()
+    try:
+        khoa = TEP_KHOA_CHAT.read_text(encoding="utf-8").strip()
+    except OSError:
+        khoa = ""
+    acc = m.account_for_key(khoa) if khoa else None
+    if not acc or acc.get("id") != cfg.get("acc_id"):
+        raw, stored = m.new_key()
+        aid, loi = channel_accounts.create_account({"channel": "api", "token": stored, "label": "Chat trên web (CRM)", "external_id": "",
+                                                    "meta": {**m.default_settings(), **m.key_meta(raw)}, "brain": brain})
+        if loi:
+            return None, "Chưa tạo được kênh API nội bộ: %s" % loi
+        KHO.mkdir(parents=True, exist_ok=True)
+        tam = TEP_KHOA_CHAT.with_suffix(".tmp")
+        fd = os.open(str(tam), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(raw)
+        os.replace(tam, TEP_KHOA_CHAT)
+        cfg["acc_id"] = aid
+        cfg.pop("bot_id", None)
+    bot = chatbot_store.get_bot(cfg.get("bot_id") or "") if cfg.get("bot_id") else None
+    if bot:
+        ok, loi = chatbot_store.update_bot(bot["id"], {"agent_slug": agent_slug, "agent_brain": brain})
+        if not ok:
+            return None, loi
+    else:
+        bid, loi = chatbot_store.create_bot({"name": "Chat trên web", "icon": "globe", "agent_slug": agent_slug, "agent_brain": brain,
+                                             "brain": brain, "channel": "api", "account_ids": [cfg["acc_id"]], "muc_quyen": "read_docs"})
+        if not bid:
+            return None, loi
+        cfg["bot_id"] = bid
+    ok, loi = chatbot_store.set_enabled(cfg["bot_id"], True)
+    if not ok:
+        return None, loi
+    ok, loi = chatbot_runtime.start_bot(cfg["bot_id"])
+    if not ok:
+        return None, loi
+    cfg.update({"bat": True, "agent_slug": agent_slug, "agent_ten": str(agent_ten or agent_slug)[:80], "brain": brain})
+    return cfg, ""
+
+
+def _chat_ngu_canh(chat, site):
+    kh = chat.get("customer") or {}
+    dong = ["Bạn đang trả lời khách nhắn qua khung chat trên website %s (%s)." % (site.get("name", ""), site.get("url", "")),
+            "Trả lời ngắn gọn, thân thiện, đúng thông tin doanh nghiệp. Không bịa giá, chính sách hay cam kết.",
+            "Khi khách quan tâm thật, xin tên và số điện thoại hoặc email để nhân viên gọi lại; khách đã cho rồi thì không hỏi lại."]
+    if kh.get("page"):
+        dong.append("Khách đang xem trang: %s" % kh["page"])
+    if kh.get("phone") or kh.get("email"):
+        dong.append("Khách đã để lại liên hệ: %s" % " · ".join(x for x in (kh.get("phone"), kh.get("email")) if x))
+    cu = [x for x in chat.get("messages") or [] if x.get("id") not in set(chat.get("pending_ids") or [])]
+    if cu:
+        dong.append("Hội thoại trước đó:")
+        for x in cu[-12:]:
+            ai = {"khach": "Khách", "bot": "Bạn", "nhan-vien": "Nhân viên"}.get(x.get("from"), x.get("from"))
+            dong.append("%s: %s" % (ai, (x.get("text") or "")[:600]))
+    return "\n".join(dong)[:7900]
+
+
+async def chat_web_mot_luot(cli):
+    """Một lượt: lấy tin khách đang chờ, cộng sự trả lời, gửi về CRM. Trả số tin đã trả lời."""
+    cfg = _chat_cfg()
+    url, key = _cau_hinh_crm()
+    if not cfg.get("bat") or not url or not key or time.time() < _CHAT["nghi_den"]:
+        return 0
+    try:
+        khoa = TEP_KHOA_CHAT.read_text(encoding="utf-8").strip()
+    except OSError:
+        _CHAT["loi"] = "Thiếu khoá kênh chat. Tắt rồi bật lại Chat trên web."
+        return 0
+    h = {"authorization": "Bearer " + key, "user-agent": "TISA-BOT/1.0", "x-tisa-agent": re.sub(r"[^\w .-]", "", _khong_dau(cfg.get("agent_ten") or ""))[:60]}
+    r = await cli.get(url + "/api/site-agent/chat/pending", headers=h)
+    if r.status_code == 404:
+        _CHAT["loi"], _CHAT["nghi_den"] = LOI_CHAT_CU, time.time() + 300
+        return 0
+    if r.status_code >= 300:
+        _CHAT["loi"], _CHAT["nghi_den"] = "CRM trả HTTP %s khi lấy tin chat." % r.status_code, time.time() + 30
+        return 0
+    d = r.json()
+    _CHAT["lan_cuoi"], _CHAT["loi"] = _bay_gio(), ""
+    from channels import api as kenh_api
+    da = 0
+    for chat in d.get("chats") or []:
+        ids = [int(x) for x in chat.get("pending_ids") or []]
+        tin = [x.get("text") or "" for x in chat.get("messages") or [] if x.get("id") in ids]
+        than = {"message_id": "web-%s-%s" % (chat["session"][:16], max(ids) if ids else 0), "conversation_id": str(chat["conversation_id"])[:60],
+                "user": {"id": str(chat["conversation_id"])[:60], "name": ((chat.get("customer") or {}).get("name") or "Khách web")[:80]},
+                "text": "\n".join(tin)[-3900:] or "(khách gửi tin trống)", "context": _chat_ngu_canh(chat, d.get("site") or {})}
+        status, out = await kenh_api.handle_http("Bearer " + khoa, "127.0.0.1", {}, json.dumps(than, ensure_ascii=False).encode("utf-8"))
+        tra = {"session": chat["session"], "pending_ids": ids}
+        if status in (200, 409):
+            tra.update({"text": out.get("reply") or "", "handed_over": bool(out.get("handed_over"))})
+        else:
+            tra["failed"] = True
+            _CHAT["loi"] = str(out.get("error") or ("Cộng sự chưa trả lời được (HTTP %s)." % status))[:200]
+            _CHAT["nghi_den"] = time.time() + (60 if status in (429, 403) else 15)
+        await cli.post(url + "/api/site-agent/chat/reply", json=tra, headers=h)
+        if tra.get("failed"):
+            break
+        da += 1
+    _CHAT["da_tra_loi"] += da
+    return da
+
+
 # ---------------------------------------------------------------- gắn vào app
 
 
@@ -728,6 +939,20 @@ def gan(app):
                 await asyncio.sleep(90)
         asyncio.create_task(tu_noi())
 
+        async def chat_web():
+            await asyncio.sleep(20)
+            import httpx
+            async with httpx.AsyncClient(timeout=30) as cli:
+                while True:
+                    try:
+                        if _chat_cfg().get("bat"):
+                            await chat_web_mot_luot(cli)
+                    except Exception as e:  # noqa: BLE001
+                        _CHAT["loi"] = "%s: %s" % (type(e).__name__, str(e)[:160])
+                        _CHAT["nghi_den"] = time.time() + 30
+                    await asyncio.sleep(4)
+        asyncio.create_task(chat_web())
+
     class _GiaYeuCau:
         """Gọi lại chính các nút Chạy / Nối từ bên trong máy chủ (không có người bấm)."""
         def __init__(self, du_lieu):
@@ -766,6 +991,57 @@ def gan(app):
             print("[tisa_web_mau] tự nối Web CRM chưa được: %s" % kq.body.decode("utf-8", "ignore")[:200], file=sys.stderr)
         elif not kq.get("ok"):
             print("[tisa_web_mau] tự nối Web CRM chưa đủ: %s" % json.dumps(kq, ensure_ascii=False)[:300], file=sys.stderr)
+
+    @app.post("/tisa-web/api/mau/nang-cap-khung")
+    async def _api_nang_cap_khung(request: Request):
+        b = await _than(request)
+        bo = _tim(_mac_dinh(_doc())["bo"], str(b.get("bo") or ""))
+        if not bo:
+            return JSONResponse({"ok": False, "error": "Không thấy bộ web này"}, status_code=404)
+        if not (_goc(bo) / "crm" / "package.json").is_file():
+            return JSONResponse({"ok": False, "error": "Bộ này chưa giải nén mã nguồn"}, status_code=400)
+        try:
+            kq = await asyncio.to_thread(nang_cap_khung, bo, bool(b.get("thu")))
+        except (OSError, ValueError, zipfile.BadZipFile) as e:
+            return JSONResponse({"ok": False, "error": "Chưa cập nhật được: %s" % e}, status_code=500)
+        return {"ok": True, "thu": bool(b.get("thu")), "ban": BAN_KHUNG, "so_them": len(kq["them"]), "so_thay": len(kq["thay"]),
+                "da_sua": kq["moi"][:80], "so_da_sua": len(kq["moi"]), "sao_luu": kq["sao_luu"]}
+
+    @app.get("/tisa-web/api/mau/chat-web")
+    async def _api_chat_web():
+        cfg = _chat_cfg()
+        url, key = _cau_hinh_crm()
+        return {"ok": True, "noi": bool(url and key), "bat": bool(cfg.get("bat")), "agent_slug": cfg.get("agent_slug", ""), "agent_ten": cfg.get("agent_ten", ""),
+                "brain": cfg.get("brain", "brain"), "loi": _CHAT["loi"], "lan_cuoi": _CHAT["lan_cuoi"], "da_tra_loi": _CHAT["da_tra_loi"], "crm_url": url}
+
+    @app.post("/tisa-web/api/mau/chat-web")
+    async def _api_chat_web_luu(request: Request):
+        b = await _than(request)
+        cfg = _chat_cfg()
+        if b.get("bat") is False:
+            cfg["bat"] = False
+            if cfg.get("bot_id"):
+                try:
+                    import chatbot_store
+                    import chatbot_runtime
+                    chatbot_runtime.stop_bot(cfg["bot_id"])
+                    chatbot_store.set_enabled(cfg["bot_id"], False)
+                except Exception:  # noqa: BLE001
+                    pass
+            _chat_luu(cfg)
+            return {"ok": True, "bat": False}
+        url, key = _cau_hinh_crm()
+        if not url or not key:
+            return JSONResponse({"ok": False, "error": "Chưa nối TISA BOT với CRM. Bấm Nối TISA BOT với CRM này trước."}, status_code=400)
+        slug = str(b.get("agent_slug") or "").strip()
+        if not slug:
+            return JSONResponse({"ok": False, "error": "Chọn một cộng sự để trả lời khách."}, status_code=400)
+        moi, loi = await asyncio.to_thread(_chat_dam_bao, slug, str(b.get("agent_ten") or slug), str(b.get("brain") or "brain"))
+        if not moi:
+            return JSONResponse({"ok": False, "error": loi or "Chưa bật được."}, status_code=400)
+        _chat_luu(moi)
+        _CHAT["loi"], _CHAT["nghi_den"] = "", 0.0
+        return {"ok": True, "bat": True, "agent_ten": moi["agent_ten"]}
 
     @app.get("/tisa-web/api/mau/dong-bo")
     async def _api_db():

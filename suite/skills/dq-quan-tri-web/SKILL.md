@@ -29,6 +29,8 @@ Làm cùng các kỹ năng: `dq-trinh-duyet`, `dq-dieu-khien-may` (thao tác an 
 | Web đang có bị lỗi/chậm | `scripts/kiem-web.py`, đọc kết quả, sửa đúng chỗ (bước 10) |
 
 ## Quy trình
+**Anh bấm "▶ Bắt đầu cùng Quản Trị WEB", hoặc nhắn "bắt đầu", "làm web", "tạo Lead Page", "tạo Sale Page":** làm theo `references/07-bat-dau-va-chot-tung-buoc.md`. **Làm từng web một: Lead Page trước, rồi Sale Page, rồi mới tới Web CRM.** Mỗi trang đi: **hiểu sản phẩm** (đọc Bộ Não, thiếu thì nhờ anh cung cấp) → **đề xuất nội dung chuyển đổi cao nhất theo từng phần**, anh đọc, hỏi, sửa tới khi OK → **thiết kế** (anh có mẫu tham chiếu / em tìm 10 web mẫu Việt Nam gửi duyệt / em đề xuất theo bộ nhận diện thương hiệu) → dựng, xem thử, chỉnh → anh duyệt. Mỗi lượt một câu, hết mỗi bước phải chốt rồi mới đi tiếp. Các mục dưới đây là chi tiết kỹ thuật cho từng phần.
+
 ### 1. Nhận việc và hỏi đúng câu
 Đọc bộ não trước: `00-DOC-TRUOC.md`, `muc-luc.md`, hồ sơ doanh nghiệp, sản phẩm, khách hàng, thương hiệu (nếu có). Rồi hỏi anh **một lượt ngắn, tối đa 5 câu**, bỏ câu đã biết: (1) web để làm gì và bán gì, giá bao nhiêu; (2) khách là ai, họ đến từ đâu (Facebook, TikTok, Zalo); (3) khách để lại gì (số điện thoại, Zalo, mua luôn) và anh liên hệ lại cách nào; (4) có bằng chứng thật nào (khách đã mua, hình ảnh, giấy tờ) để đưa lên; (5) đã có tên miền chưa, đã có tài khoản Cloudflare chưa. Chi tiết câu hỏi: `references/02-cau-truc-trang-ban-hang.md`, `references/05-tu-duy-code-web-he-thong.md`.
 
@@ -83,6 +85,7 @@ Trang Quản lý web có hai thẻ web mẫu. Từ V3.34 thẻ hiện **đúng t
 | `references/04-phan-tich-web-lam-theo.md` | Phân tích web mẫu, công cụ, đạo đức làm theo |
 | `references/05-tu-duy-code-web-he-thong.md` | Quy trình, cấu trúc code, hiệu năng, SEO, bảo mật, tránh giao diện "máy làm" |
 | `references/06-cloudflare-ten-mien-tu-dong.md` | Đưa web lên Cloudflare, gắn tên miền, lỗi hay gặp |
+| `references/07-bat-dau-va-chot-tung-buoc.md` | Nút Bắt đầu, "tạo Lead/Sale Page": sản phẩm → nội dung → thiết kế, từng web Lead → Sale → CRM, chốt từng bước |
 | `scripts/kiem-web.py` | Kiểm web đã lên mạng (chỉ đọc) |
 | `scripts/rut-thiet-ke.py` | Rút màu, font, cấu trúc của web mẫu (chỉ đọc) |
 | `scripts/ghi-chep-web.py` | Ghi hồ sơ web cho trang Quản lý web |
