@@ -16,7 +16,7 @@ Bốn quy trình edit được gom thành **2 câu hỏi**. Người dùng chỉ
 | **0** | Không cần B-roll | 0 đồng | Chỉ graphic + phụ đề + nhạc + SFX |
 | **1** | **Kho của tôi**: thư mục video/ảnh người dùng gửi | 0 đồng | AI xem và ghi mục lục kho, lần sau dùng lại |
 | **2** | **AI tìm trên mạng** | 0 đồng | Chỉ nguồn cho phép dùng thương mại |
-| **3** | **AI tạo bằng Veo 3.1 Fast** (qua SnapGen) | Tốn credit | Có thể đưa ảnh của chính người dùng vào cảnh |
+| **3** | **AI tạo bằng Veo 3.1 Lite** (qua SnapGen) | Tốn credit | Có thể đưa ảnh của chính người dùng vào cảnh |
 | **4** | ✅ **Tự động**: kho → mạng → (hỏi trước) AI tạo | Thường 0 đồng | Thiếu mới hỏi dùng Veo cho vài cảnh |
 
 Không trả lời thì mặc định **a4**, và không tạo Veo khi chưa hỏi.
@@ -61,7 +61,7 @@ python SKILL/scripts/broll_mang.py --tu-khoa "family dinner" --chi-goi-y
 - Clip còn lại khai vào `ke-hoach.json`: `{"file": "broll-mang/01-pexels-123.mp4", "tu": 12.0, "den": 15.0, "kieu": "the", "bat_dau": 2}`. Ghi nguồn + link từng clip vào Phần C của bản đề xuất (lấy trong `broll-mang.json`).
 - Giấy phép Pexels và Pixabay cho dùng thương mại, không bắt buộc ghi nguồn; không bán lại nguyên clip, không làm người trong clip trông như đang quảng cáo cho sản phẩm.
 
-## 3. AI tạo bằng Veo 3.1 Fast (SnapGen)
+## 3. AI tạo bằng Veo 3.1 Lite (SnapGen)
 - Dùng cho cảnh **không có ngoài đời** hoặc **cần chính người dùng xuất hiện** (vd chính bạn đang tư vấn khách trong căn hộ).
 - Mỗi clip 4–8 giây. Tính trước số cảnh cần, ghi vào bản đề xuất: **"x clip Veo, dự kiến y credit"**. Phải có DUYỆT mới tạo.
 - Ảnh nhân vật: chỉ dùng ảnh **của chính người dùng**, hoặc người đã đồng ý. Ảnh rõ mặt, chính diện, ánh sáng đều.
@@ -69,7 +69,9 @@ python SKILL/scripts/broll_mang.py --tu-khoa "family dinner" --chi-goi-y
 - Tạo xong: mở khung giữa của từng clip ra xem. Méo mặt, sai tay, có chữ lạ thì bỏ, báo người dùng, không tự tạo lại lần 2 khi chưa hỏi.
 - **Chạy ở đâu:** trong TISA BOT dùng mục B-roll AI có sẵn. Ngoài TISA BOT dùng script `scripts/broll_ai.py` (dưới đây). Không có khóa SnapGen thì đưa prompt cho người dùng tự tạo trên web SnapGen rồi gửi clip vào.
 
-### Script `scripts/broll_ai.py` (SnapGen: Veo 3.1 Fast, Omni, ảnh)
+### Script `scripts/broll_ai.py` (SnapGen: Veo 3.1 Lite, Omni, ảnh)
+
+Thấy khối **BÁO HỌC VIÊN** (script SnapGen tự kiểm tài liệu docs.snapgen.ai mỗi 7 ngày) thì chuyển lại cho học viên bằng lời dễ hiểu (model nào bỏ/thêm, độ dài, giá) trước khi tạo tiếp; báo cáo đầy đủ ở `~/.tisa-video/snapgen-api-bao-cao.md`.
 Khóa trong biến môi trường `SNAPGEN_API_KEY`. Script **tự thêm luật** vào prompt: người Việt/châu Á, bối cảnh Việt Nam, tone màu lấy từ mẫu (`--phong-cach`), khung 9:16/16:9, không chữ, không logo, không mặt người Tây.
 ```bash
 # Bước 3 (đề xuất): CHỈ ƯỚC TÍNH, không gọi SnapGen, không tốn credit
@@ -79,7 +81,7 @@ python SKILL/scripts/broll_ai.py --tep-canh DU_AN/canh-ai.json --phong-cach tisa
 python SKILL/scripts/broll_ai.py --so-du        # xem credit còn lại (miễn phí)
 ```
 - `canh-ai.json`: `[{"ten": "đóng gói đơn", "prompt": "close-up of a young woman packing an online order in a small Saigon shop", "loai": "video", "chuyen_dong": "0-2s: ... Camera: slow push-in", "tu": 12.0, "den": 16.0}]`. Gõ nhanh 1 cảnh: `--canh "..."`.
-- `loai`: `video` (Veo 3.1 Fast, 8 giây) · `omni` (3–8 giây, đưa thẳng ảnh nhân vật/sản phẩm vào cảnh, ~3 credit/giây) · `anh` (~3 credit, script tự làm thành clip 5 giây đẩy máy chậm).
+- `loai`: `video` (Veo 3.1 Lite, 8 giây) · `omni` (3–15 giây, đưa thẳng ảnh nhân vật/sản phẩm vào cảnh, 3 credit/giây tới 10 giây, từ giây 11 là 6 credit/giây) · `anh` (~3 credit, script tự làm thành clip 5 giây đẩy máy chậm).
 - Ảnh người dùng: `--anh-tham-chieu anh.jpg` (chỉ ảnh của chính họ hoặc người đã đồng ý). Cảnh có chữ "reference" trong prompt hoặc `"tham_chieu": true` mới dùng ảnh. Video Veo có ảnh: tạo khung đầu bằng ảnh trước rồi Veo dựng chuyển động.
 - Không có `--dong-y` thì script **chỉ ước tính**, kể cả khi có khóa. Giá Veo chưa ghi cố định: xem trên snapgen.ai, hoặc `--credit-veo N` nếu đã biết. Mặc định chặn quá 8 cảnh một lần (`--toi-da-canh`).
 - Ra: clip trong `DU_AN/broll-ai`, `broll-ai.json` (prompt, model, mã lượt tạo), `xem-nhanh.jpg`. Mở ảnh xem: méo mặt, sai tay, có chữ, người không phải châu Á thì bỏ và báo người dùng, không tự tạo lại.

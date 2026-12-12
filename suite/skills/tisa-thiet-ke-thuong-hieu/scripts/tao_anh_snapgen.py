@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Tạo ảnh bằng SnapGen (Nano Banana Pro, tới 4K) với ẢNH THẬT làm tham chiếu để giữ đúng nhân vật, sản phẩm.
+"""Tạo ảnh bằng SnapGen (Nano Banana 3, tới 4K; SnapGen đã bỏ Nano Banana Pro 12/2026) với ẢNH THẬT làm tham chiếu để giữ đúng nhân vật, sản phẩm.
 
   python scripts/tao_anh_snapgen.py "<prompt tiếng Anh>" --ra anh/ket-qua.png [--ti-le 4:5] [--do-phan-giai 2K]
-         [--anh-mau anh/nguoi-that.jpg anh/san-pham.png] [--model nano-banana-pro] [--phong-cach Photorealistic]
+         [--anh-mau anh/nguoi-that.jpg anh/san-pham.png] [--model nano-banana-3 | nano-banana-2.1 | nano-banana-2-lite] [--phong-cach Photorealistic]
   python scripts/tao_anh_snapgen.py --so-du          # xem còn bao nhiêu credit (không tốn)
   python scripts/tao_anh_snapgen.py --cho <mã> --ra anh/x.png   # chờ tiếp một lượt đã gửi (không tốn thêm)
 
@@ -13,6 +13,8 @@ thì script dừng, in mã lượt; chuyển sang ChatGPT Image cho kịp, lúc 
 TỐN CREDIT THẬT (~3 credit ảnh 1K, nhiều hơn với 2K/4K): chỉ chạy khi học viên đã duyệt số ảnh.
 Khóa: biến SNAPGEN_API_KEY hoặc khóa đã dán ở TISA BOT > Kết nối > snapgen. Không in khóa.
 Ảnh tham chiếu trên máy được tải lên SnapGen (miễn phí, link sống 7 ngày) rồi gửi kèm lệnh tạo.
+SnapGen hay đổi model: script tự kiểm tài liệu docs.snapgen.ai mỗi 7 ngày (kiem_snapgen.py của skill tisa-tao-video-ai,
+miễn phí), đổi luật thì in BÁO HỌC VIÊN. Model bị bỏ trả 400 MODEL_NOT_SUPPORTED_BY_GOOGLE, không trừ credit.
 """
 from __future__ import annotations
 
@@ -38,6 +40,18 @@ def _mo_dun():
     return sg, k
 
 
+def _kiem_api_dinh_ky():
+    d = Path(__file__).resolve().parents[2] / "tisa-tao-video-ai" / "scripts" / "tisa"
+    if not (d / "kiem_snapgen.py").is_file():
+        return
+    try:
+        sys.path.insert(0, str(d))
+        import kiem_snapgen  # noqa: E402
+        kiem_snapgen.kiem_dinh_ky(7)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("prompt", nargs="?")
@@ -45,7 +59,7 @@ def main():
     ap.add_argument("--ti-le", default="1:1")
     ap.add_argument("--do-phan-giai", default="2K", choices=["1K", "2K", "4K"])
     ap.add_argument("--anh-mau", nargs="*", default=[])
-    ap.add_argument("--model", default="nano-banana-pro")
+    ap.add_argument("--model", default="nano-banana-3")
     ap.add_argument("--phong-cach", default="Photorealistic")
     ap.add_argument("--so-du", action="store_true")
     ap.add_argument("--cho", default="", help="mã lượt đã gửi, chỉ chờ và tải về")
@@ -64,6 +78,7 @@ def main():
         return
     if not (a.prompt and a.ra):
         ap.error("cần prompt và --ra")
+    _kiem_api_dinh_ky()
     refs = []
     for f in a.anh_mau:
         url, _ = sg.tai_len(khoa, Path(f))

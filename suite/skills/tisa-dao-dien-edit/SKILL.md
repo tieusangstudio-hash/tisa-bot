@@ -116,7 +116,7 @@ Hỏi: **"Anh/chị có muốn lưu toàn bộ cách dựng vừa rồi thành M
 | `bia.py` | Chọn khung ứng viên + bìa nháp nhanh (điểm khởi đầu; bìa thật tự thiết kế theo nguyên tắc 6) |
 | `hoc_mau.py` | Học phong cách video mẫu → gói skill `tisa-phong-cach-<ten>` |
 | `broll_mang.py` | B-roll mạng miễn phí bản quyền (Pexels, Pixabay): tự thêm "vietnamese/asian", tải clip + `broll-mang.json` (nguồn, giấy phép) + ảnh lưới để mở xem, loại cảnh Tây bằng `--loai`; không có khóa thì `--chi-goi-y` in link tìm tay |
-| `broll_ai.py` | B-roll AI qua SnapGen (Veo 3.1 Fast, Omni, ảnh): prompt tự thêm luật người Việt + tone màu của mẫu; `--uoc-tinh` in chi phí, chỉ tạo khi có `--dong-y` (sau DUYỆT) |
+| `broll_ai.py` | B-roll AI qua SnapGen (Veo 3.1 Lite, Omni, ảnh): prompt tự thêm luật người Việt + tone màu của mẫu; `--uoc-tinh` in chi phí, chỉ tạo khi có `--dong-y` (sau DUYỆT) |
 | `heygen_v3.py` | HeyGen API v3: `--thu`, liệt kê avatar/giọng, tạo video từ kịch bản (tự chọn đời avatar), theo dõi, tải MP4 + .srt; chỉ tạo khi có `--dong-y` |
 | `nhan_ban.py` | Nhân bản video mẫu → mẫu mới `tisa-edit-16, 17…` (tải link, đo, nháp phong-cach.json, kiểm, dựng demo + ảnh so sánh, sinh skill, gỡ); dùng cùng skill `tisa-nhan-ban-mau` |
 

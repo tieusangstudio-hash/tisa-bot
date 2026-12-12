@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""B-roll tạo bằng AI qua SnapGen: video Veo 3.1 Fast, video Omni (đưa ảnh nhân vật/sản phẩm vào cảnh), hoặc ảnh (rẻ).
+"""B-roll tạo bằng AI qua SnapGen: video Veo 3.1 Lite, video Omni (đưa ảnh nhân vật/sản phẩm vào cảnh), hoặc ảnh (rẻ).
 
 TỐN CREDIT THẬT. Ba nấc an toàn:
   1. Chạy KHÔNG có --dong-y (hoặc có --uoc-tinh): chỉ in prompt đầy đủ, số clip, credit dự kiến. KHÔNG gọi SnapGen.
@@ -11,7 +11,9 @@ Prompt tự thêm luật của bộ đạo diễn: người Việt/châu Á, b�
 
 Khóa: biến môi trường SNAPGEN_API_KEY. Không in, không ghi khóa ra đâu.
 Cách gọi SnapGen lấy đúng như TISA BOT (server/tisa_video_broll_ai.py): https://api.snapgen.ai/uapi/v1, header x-api-key,
-  /generate_image (nano-banana-2) · /video-gen/veo (veo-3.1-fast 8 giây 720p; omni-1.2-flash 3-8 giây) · /uploads · /history/<mã> · /account.
+  /generate_image (nano-banana-2.1) · /video-gen/veo (veo-3.1-lite 8 giây 720p; omni-1.2-flash 3-15 giây) · /uploads · /history/<mã> · /account.
+SnapGen hay đổi luật (12/2026 đã bỏ veo-3.1-fast, nano-banana-2/-pro): script tự kiểm tài liệu docs.snapgen.ai mỗi 7 ngày
+bằng tisa-tao-video-ai/scripts/tisa/kiem_snapgen.py (miễn phí), đổi thì in BÁO HỌC VIÊN.
 
 Cách dùng:
   python broll_ai.py --phong-cach tisa-edit-07 --khung doc --loai video \\
@@ -47,12 +49,28 @@ import broll_mang as bm  # noqa: E402  (dùng chung: tìm ffmpeg, trích khung, 
 BASE = "https://api.snapgen.ai/uapi/v1"
 UA = "TISA-Dao-Dien-Video/1.0 (+broll-ai)"
 MO_HINH = {  # loai -> (đường API, model, mô tả)
-    "anh": ("/generate_image", "nano-banana-2", "Ảnh (nano-banana-2), rẻ nhất; script tự làm thành clip chuyển động nhẹ"),
-    "video": ("/video-gen/veo", "veo-3.1-fast", "Video Veo 3.1 Fast, 8 giây, 720p"),
-    "omni": ("/video-gen/veo", "omni-1.2-flash", "Video Omni 1.2 Flash, 3-8 giây, đưa thẳng ảnh nhân vật/sản phẩm vào cảnh"),
+    "anh": ("/generate_image", "nano-banana-2.1", "Ảnh (nano-banana-2.1), rẻ nhất; script tự làm thành clip chuyển động nhẹ"),
+    "video": ("/video-gen/veo", "veo-3.1-lite", "Video Veo 3.1 Lite, 8 giây, 720p"),
+    "omni": ("/video-gen/veo", "omni-1.2-flash", "Video Omni 1.2 Flash, 3-15 giây, đưa thẳng ảnh nhân vật/sản phẩm vào cảnh"),
 }
 CREDIT_ANH = 3          # theo TISA BOT: khoảng 3 credit/ảnh
-CREDIT_OMNI_GIAY = 3    # theo TISA BOT: 3 credit/giây
+def gia_omni(giay):
+    """Bảng giá Omni 1.2 Flash của SnapGen: 3 credit/giây tới 10 giây, từ giây 11 là 6 credit/giây (15 giây = 60)."""
+    g = int(giay)
+    return 3 * g if g <= 10 else 30 + 6 * (g - 10)
+
+
+def kiem_api_dinh_ky():
+    """Mỗi 7 ngày đọc lại tài liệu SnapGen (miễn phí). Đổi luật thì kiem_snapgen in BÁO HỌC VIÊN."""
+    d = os.path.join(os.path.dirname(SKILL), "tisa-tao-video-ai", "scripts", "tisa")
+    if not os.path.isfile(os.path.join(d, "kiem_snapgen.py")):
+        return
+    try:
+        sys.path.insert(0, d)
+        import kiem_snapgen  # noqa: E402
+        kiem_snapgen.kiem_dinh_ky(7)
+    except Exception:  # noqa: BLE001
+        pass
 LUAT_CUOI = "no Western faces, no English signage, no text, no captions, no logo, no watermark"
 AM_TAT = ("Avoid: subtitles, captions, on-screen text, watermark, extra fingers, distorted hands, warped or morphing faces, "
           "identity drift, flicker")
@@ -189,7 +207,7 @@ def doc_canh(a):
         if x["loai"] not in MO_HINH:
             raise SystemExit("Cảnh %d: loai chỉ nhận anh, video, omni" % i)
         x.setdefault("ten", "canh-%02d" % i)
-        x["dai"] = 8 if x["loai"] == "video" else (int(max(3, min(8, round(float(x.get("dai") or 5))))) if x["loai"] == "omni" else 0)
+        x["dai"] = 8 if x["loai"] == "video" else (int(max(3, min(15, round(float(x.get("dai") or 5))))) if x["loai"] == "omni" else 0)
     return ds
 
 
@@ -209,7 +227,7 @@ def uoc_credit(x, co_tc, credit_veo):
     if x["loai"] == "anh":
         return CREDIT_ANH
     if x["loai"] == "omni":
-        return CREDIT_OMNI_GIAY * x["dai"]
+        return gia_omni(x["dai"])
     them = CREDIT_ANH if co_tc else 0  # có ảnh nhân vật: tạo khung đầu bằng ảnh trước rồi mới Veo
     return (credit_veo + them) if credit_veo else None
 
@@ -227,6 +245,9 @@ def _loi(code, than):
         return "Khóa SnapGen không đúng hoặc hết hạn. Lấy lại khóa rồi đặt lại SNAPGEN_API_KEY."
     if code == 402 or "credit" in m.lower():
         return "Tài khoản SnapGen không đủ credit. Nạp thêm ở snapgen.ai rồi thử lại."
+    if "MODEL_NOT_SUPPORTED" in (than or ""):
+        return ("SnapGen báo lỗi %s MODEL_NOT_SUPPORTED_BY_GOOGLE (không trừ credit): model đã bị bỏ. Chạy "
+                "tisa-tao-video-ai/scripts/tisa/kiem_snapgen.py xem model còn dùng được rồi báo học viên." % code)
     return "SnapGen báo lỗi %s: %s" % (code, m[:240])
 
 
@@ -294,7 +315,14 @@ def tao(khoa, loai, prompt, khung, refs=None, dai=0, khung_dau=""):
     else:
         truong = [("prompt", prompt), ("model", model), ("aspect_ratio", tl), ("resolution", "1K"), ("style", "Photorealistic")]
         truong += [("file_urls", u) for u in (refs or [])[:4]]
-    d = goi(khoa, "POST", duong, truong=truong)
+    try:
+        d = goi(khoa, "POST", duong, truong=truong)
+    except RuntimeError as e:
+        if loai != "video" or "MODEL_NOT_SUPPORTED" not in str(e):
+            raise
+        # Veo 3.1 Lite bị tạm tắt (400, không trừ credit): Omni 1.2 Flash cùng 8 giây, giữ khung đầu (Omni nhận chế độ frame)
+        print("  SnapGen tạm tắt %s, đổi sang omni-1.2-flash 8 giây (%d credit)." % (model, gia_omni(8)))
+        d = goi(khoa, "POST", duong, truong=[x for x in truong if x[0] != "model"] + [("model", "omni-1.2-flash")])
     uid = str(d.get("uuid") or d.get("id") or (d.get("data") or {}).get("uuid") or "")
     if not re.fullmatch(r"[A-Za-z0-9_-]{6,80}", uid):
         raise RuntimeError("SnapGen không trả mã lượt tạo.")
@@ -490,7 +518,7 @@ class DinhDang(argparse.RawDescriptionHelpFormatter):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Tạo B-roll bằng AI qua SnapGen (Veo 3.1 Fast / Omni / ảnh). Mặc định CHỈ ƯỚC TÍNH, "
+    ap = argparse.ArgumentParser(description="Tạo B-roll bằng AI qua SnapGen (Veo 3.1 Lite / Omni / ảnh). Mặc định CHỈ ƯỚC TÍNH, "
                                              "chỉ gọi thật khi có --dong-y.",
                                  formatter_class=DinhDang, add_help=False,
                                  epilog="Ví dụ: python broll_ai.py --phong-cach tisa-edit-07 --khung doc --canh \"...\" --uoc-tinh")
@@ -540,6 +568,7 @@ def main():
     prompts = [lam_prompt(x, pc, a.khung, x["loai"], x["_tc"]) for x in ds]
 
     if a.uoc_tinh or not a.dong_y:
+        kiem_api_dinh_ky()
         in_uoc_tinh(ds, pc_ten, a.khung, co_tc, a.credit_veo, prompts)
         if not a.uoc_tinh:
             print("\n(Chưa có --dong-y nên chỉ ước tính.)")
@@ -551,6 +580,7 @@ def main():
         sys.exit(2)
     if not a.ra:
         raise SystemExit("Thiếu --ra (thư mục lưu clip), vd --ra DU_AN/broll-ai")
+    kiem_api_dinh_ky()
     viec_tao(a, khoa, ds, pc, prompts, co_tc)
 
 

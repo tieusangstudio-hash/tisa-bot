@@ -85,6 +85,24 @@ def json_cua(b):
         return {"_tho": b[:300].decode("utf-8", "replace")}
 
 
+def loai_theo_noi_dung(du):
+    """Loại tệp theo NỘI DUNG (SnapGen kiểm cả nội dung: ảnh JPEG đặt tên .png bị từ chối INVALID_FILE_CONTENT)."""
+    h = du[:16]
+    if h.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if h.startswith(b"\x89PNG"):
+        return "image/png"
+    if h[:4] == b"RIFF" and h[8:12] == b"WEBP":
+        return "image/webp"
+    if h[:4] == b"GIF8":
+        return "image/gif"
+    if h[4:8] == b"ftyp":
+        return "video/quicktime" if h[8:10] == b"qt" else "video/mp4"
+    if h.startswith(b"\x1aE\xdf\xa3"):
+        return "video/webm"
+    return ""
+
+
 def da_phan(truong, tep=None):
     """Mã hóa multipart/form-data. truong: list (tên, giá trị). tep: list (tên trường, đường dẫn)."""
     ranh = "----tisa" + secrets.token_hex(8)
@@ -93,9 +111,10 @@ def da_phan(truong, tep=None):
         phan.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (ranh, k, v)).encode("utf-8"))
     for k, duong in tep or []:
         duong = Path(duong)
-        loai = mimetypes.guess_type(duong.name)[0] or "application/octet-stream"
+        du = duong.read_bytes()
+        loai = loai_theo_noi_dung(du) or mimetypes.guess_type(duong.name)[0] or "application/octet-stream"
         phan.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"; filename=\"%s\"\r\nContent-Type: %s\r\n\r\n"
-                     % (ranh, k, duong.name, loai)).encode("utf-8") + duong.read_bytes() + b"\r\n")
+                     % (ranh, k, duong.name, loai)).encode("utf-8") + du + b"\r\n")
     phan.append(("--%s--\r\n" % ranh).encode("utf-8"))
     return b"".join(phan), "multipart/form-data; boundary=" + ranh
 

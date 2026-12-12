@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.101] - 2026-12-12
+### Sửa lỗi
+- **Bộ TISA V4.52: Tạo ảnh, tạo clip bằng SnapGen chạy lại đúng sau khi SnapGen đổi luật.** SnapGen đã bỏ `veo-3.1-fast`, `nano-banana-2` và `nano-banana-pro`; giờ video chỉ còn `veo-3.1-lite` (4/6/8 giây, có tiếng) và `omni-1.2-flash` (3 đến 15 giây), ảnh còn `nano-banana-2-lite`, `nano-banana-2.1`, `nano-banana-3`. Cộng sự "Sản Xuất Video - Flow", "Đạo Diễn Edit Video" (B-roll AI) và "Thiết Kế Thương Hiệu Pro" đã chuyển sang model còn dùng được, Omni cho tới 15 giây, ước tính credit theo bảng giá mới (3 credit/giây tới 10 giây, từ giây 11 là 6 credit/giây). Ảnh tải lên được nhận đúng loại theo nội dung tệp, không còn bị SnapGen từ chối khi ảnh JPEG mang tên .png.
+### Thêm mới
+- **Sửa video bằng SnapGen** (đổi người, đổi trang phục mà giữ chuyển động): `tao_ai.py video --nguon snapgen --tham-chieu-video goc.mp4`, Omni 1.2 Flash, 54 credit một lượt, clip ra dài bằng video nguồn (tối đa 15 giây). Dùng thay Google Flow khi Flow đổi giao diện. Thêm `--khung-cuoi` cho clip có khung đầu và khung cuối.
+- **Tự kiểm luật gọi API SnapGen.** Cứ 7 ngày, trước khi tạo, máy đọc lại tài liệu chính thức của SnapGen (miễn phí, không cần khoá). SnapGen đổi model, đổi tham số hay đổi chữ trong tài liệu thì cộng sự báo học viên bằng lời dễ hiểu trước khi tạo tiếp. Kiểm tay: `tao_ai.py kiem-snapgen`; xem model đang dùng được: `tao_ai.py mo-hinh snapgen`.
+
 ## [0.631.100] - 2026-12-12
 ### Sửa lỗi
 - **Bộ TISA V4.51: Sửa video trên Google Flow vẫn chạy được khi Flow đổi giao diện.** gflow 0.117.0 có lúc báo "Flow UI selector drift: the model picker (arrow_drop_down) is missing in the settings pane" khi sửa video (đổi người, đổi trang phục mà giữ chuyển động). Cộng sự "Sản Xuất Video - Flow" giờ chạy lệnh mới `flow.py sua-video`: thử gflow trước (chạy ngầm); gặp lỗi này mà tín dụng Flow chưa bị trừ thì tự chuyển sang cửa sổ Chrome Google Flow, tải video nguồn và ảnh nhân vật lên, gõ prompt sửa video, bấm tạo một lần rồi tải clip về thư mục dự án. Nếu tín dụng đã bị trừ thì dừng, không làm lại để khỏi tốn hai lần. Vẫn cần học viên duyệt số lần tạo trước; khi Flow hỏi quyền dùng video thì chủ tài khoản tự bấm, cộng sự không bấm thay. Thêm `--chi-chuan-bi` để tải lên và gõ prompt rồi dừng cho học viên xem trước khi tạo.

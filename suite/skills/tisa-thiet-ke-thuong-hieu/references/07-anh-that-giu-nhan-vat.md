@@ -13,7 +13,7 @@ Dùng cho ảnh bìa, ảnh quảng cáo, bài đăng có người thật, sản
 ## Chọn công cụ cho ảnh người thật
 | Việc | Công cụ nên dùng | Vì sao |
 |---|---|---|
-| Đặt người thật vào bối cảnh mới, giữ mặt | ChatGPT Image (`tisa_generate_image`, truyền ảnh người vào `images`) hoặc SnapGen Nano Banana Pro 2K (`tao_anh_snapgen.py --anh-mau`) | Cả hai đọc ảnh tham chiếu tốt. Thử 1 ảnh mỗi bên, chọn bên giữ mặt giống hơn |
+| Đặt người thật vào bối cảnh mới, giữ mặt | ChatGPT Image (`tisa_generate_image`, truyền ảnh người vào `images`) hoặc SnapGen Nano Banana 3, 2K (`tao_anh_snapgen.py --anh-mau`) | Cả hai đọc ảnh tham chiếu tốt. Thử 1 ảnh mỗi bên, chọn bên giữ mặt giống hơn |
 | Ảnh sản phẩm thật lên nền đẹp | SnapGen hoặc Gemini với ảnh sản phẩm làm tham chiếu, nói rõ "keep the product, label and logo exactly" | Giữ nhãn, chữ trên bao bì |
 | Nền, không gian, chất liệu (không người) | Bất kỳ: ChatGPT, Gemini, SnapGen | Không lo sai mặt |
 | Ảnh độ phân giải lớn (standee, banner, bìa YouTube) | SnapGen `--do-phan-giai 4K` | ChatGPT chỉ tới 1536 px |

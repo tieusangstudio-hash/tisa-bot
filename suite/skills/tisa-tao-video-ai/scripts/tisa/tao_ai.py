@@ -10,6 +10,9 @@ Ví dụ:
   tao_ai.py anh --nguon snapgen -p prompt.txt --tham-chieu neo.png sp.png -o assets/C01.png
   tao_ai.py video --nguon gemini -p prompts/C01-video.txt --khung-dau assets/C01.png --dai 8 -o clips/C01-v1.mp4
   tao_ai.py video --nguon snapgen -p prompts/C01-video.txt --khung-dau assets/C01.png -o clips/C01-v1.mp4
+  tao_ai.py video --nguon snapgen -p C01-sua.txt --tham-chieu-video goc.mp4 --tham-chieu neo.png -o 04-clip-goc/C01-v2.mp4
+                                         # sửa video (đổi người, giữ chuyển động): Omni 1.2 Flash, 54 credit, dài bằng video nguồn (≤15 giây)
+  tao_ai.py kiem-snapgen                 # kiểm lại nguyên tắc gọi API SnapGen (miễn phí; script tự kiểm mỗi 7 ngày)
   tao_ai.py gflow-cai                    # cài gflow-cli (Google Flow chạy ngầm) một lần
   tao_ai.py gflow-dang-nhap              # mở Chrome để học viên TỰ đăng nhập Google Flow (một lần)
   tao_ai.py gflow-dong-y                 # mở Terminal để CHỦ tài khoản tự đồng ý tải video lên Flow (một lần, khi cần)
@@ -38,7 +41,31 @@ from _khoa import (KHOA, TEP_KHOA, THU_MUC, an_khoa, da_phan, doc_prompt, ghi, g
 GEMINI = "https://generativelanguage.googleapis.com/v1beta"
 SNAPGEN = "https://api.snapgen.ai/uapi/v1"
 UU_TIEN_ANH = ["gemini-3-pro-image", "gemini-3-flash-image", "gemini-2.5-flash-image"]
-UU_TIEN_VIDEO = ["veo-3.1-fast", "veo-3.1", "veo-3.0-fast", "veo-3.0", "veo-3"]
+UU_TIEN_VIDEO = ["veo-3.1-fast", "veo-3.1", "veo-3.0-fast", "veo-3.0", "veo-3"]      # Gemini API (Google), không phải SnapGen
+# SnapGen (theo docs.snapgen.ai, kiểm 12/12/2026; kiem_snapgen.py tự kiểm lại mỗi 7 ngày, đổi thì báo):
+#   video /video-gen/veo: chỉ omni-1.2-flash (3-15 giây, 2 khung đầu+cuối tối đa 10 giây, sửa video bằng ref_videos)
+#   và veo-3.1-lite (4/6/8 giây, có tiếng). Model khác trả 400 MODEL_NOT_SUPPORTED_BY_GOOGLE, không trừ credit.
+#   ảnh /generate_image: nano-banana-2-lite, nano-banana-2.1, nano-banana-3 (8K). nano-banana-2 / -pro đã bị bỏ.
+SG_ANH = "nano-banana-2.1"
+SG_VEO = "veo-3.1-lite"
+SG_OMNI = "omni-1.2-flash"
+SG_SUA_VIDEO_CREDIT = 54
+DUOI_VIDEO_SG = {".mp4", ".mov", ".webm"}
+
+
+def gia_omni(giay):
+    """Credit Omni 1.2 Flash theo bảng SnapGen: 3/giây tới 10 giây, từ giây 11 là 6/giây (15 giây = 60)."""
+    g = int(giay)
+    return 3 * g if g <= 10 else 30 + 6 * (g - 10)
+
+
+def _sg_kiem_dinh_ky():
+    """Trước khi tạo bằng SnapGen: lâu rồi chưa kiểm (7 ngày) thì đọc lại tài liệu SnapGen (miễn phí), đổi thì in BÁO HỌC VIÊN."""
+    try:
+        import kiem_snapgen
+        kiem_snapgen.kiem_dinh_ky(7)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 # ---------- kiểm ----------
@@ -145,7 +172,15 @@ def _la_video(m):
 
 def lenh_mo_hinh(a):
     if a.nguon != "gemini":
-        sys.exit("SnapGen: model cố định theo bảng trong references/tisa/01-cach-tao-clip.md; xem số dư bằng: tao_ai.py so-du snapgen")
+        import kiem_snapgen
+        k = kiem_snapgen.kiem(im=True)
+        if k.get("trang_thai") == "khong_tai_duoc":
+            sys.exit("Không đọc được tài liệu SnapGen: %s" % k.get("loi"))
+        print("SnapGen (đọc từ docs.snapgen.ai, miễn phí):\n  video: %s\n  ảnh  : %s" % (", ".join(k["model_video"]), ", ".join(k["model_anh"])))
+        print("Mặc định: ảnh %s · clip %s (4/6/8 giây, có tiếng) · có ảnh thành phần / độ dài lẻ / sửa video: %s." % (SG_ANH, SG_VEO, SG_OMNI))
+        if k["trang_thai"] in ("doi", "hong"):
+            print("\n" + k["bao_cao"])
+        return
     ds = _gem_ds()
     print("Model ẢNH dùng được:")
     for m in ds:
@@ -437,13 +472,19 @@ def lenh_so_du(a):
 
 
 def _sg_tai_len(p):
+    p = Path(p)
+    if not p.is_file():
+        sys.exit("Không có tệp %s" % p)
+    la_video = p.suffix.lower() in DUOI_VIDEO_SG
+    if p.stat().st_size > (100 if la_video else 20) * 1024 * 1024:
+        sys.exit("%s quá lớn: SnapGen nhận %s tối đa %d MB." % (p.name, "video" if la_video else "ảnh", 100 if la_video else 20))
     body, loai = da_phan([], [("file", p)])
     ma, b = goi(SNAPGEN + "/uploads", "POST", dict(_sg_dau(), **{"Content-Type": loai}), du_lieu=body)
     if ma >= 400:
         sys.exit(_sg_loi(ma, b))
     u = str(json_cua(b).get("url") or "")
     if not u.startswith("https://"):
-        sys.exit("SnapGen không trả link ảnh tham chiếu.")
+        sys.exit("SnapGen không trả link tệp tham chiếu.")
     return u
 
 
@@ -458,6 +499,8 @@ def _sg_gui(duong, truong, tra_loi=False):
     uid = str(d.get("uuid") or d.get("id") or (d.get("data") or {}).get("uuid") or "")
     if not uid:
         sys.exit("SnapGen không trả mã lượt tạo: %s" % d)
+    if d.get("estimated_credit") is not None:
+        print("  SnapGen ước tính: %s credit · mã lượt %s" % (d.get("estimated_credit"), uid), flush=True)
     return uid
 
 
@@ -492,36 +535,97 @@ def _sg_cho_tai(uid, o, cho):
 
 
 def sg_anh(a, prompt):
+    _sg_kiem_dinh_ky()
     refs = [_sg_tai_len(p) for p in (a.tham_chieu or [])[:4]]
-    truong = [("prompt", prompt), ("model", a.mo_hinh or "nano-banana-2"), ("aspect_ratio", a.ti_le or "9:16"),
+    truong = [("prompt", prompt), ("model", a.mo_hinh or SG_ANH), ("aspect_ratio", a.ti_le or "9:16"),
               ("resolution", "1K"), ("style", "Photorealistic")] + [("file_urls", u) for u in refs]
     print("SnapGen tạo ảnh…", flush=True)
     _sg_cho_tai(_sg_gui("/generate_image", truong), a.o, a.cho)
 
 
+def _do_dai(p):
+    """Độ dài video (giây) bằng ffprobe; không có ffprobe thì None."""
+    if not shutil.which("ffprobe"):
+        return None
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(p)],
+                           capture_output=True, text=True, timeout=60)
+        return float(r.stdout.strip())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def sg_sua_video(a, prompt, tl):
+    """Sửa video (đổi người / trang phục, giữ chuyển động): Omni 1.2 Flash + ref_videos, chế độ ingredient.
+    Clip ra dài bằng video nguồn (tối đa 15 giây), giá cố định 54 credit/lượt."""
+    v = Path(a.tham_chieu_video)
+    if a.mo_hinh and a.mo_hinh != SG_OMNI:
+        sys.exit("Sửa video bằng video tham chiếu chỉ dùng được %s." % SG_OMNI)
+    if a.khung_dau or a.khung_cuoi:
+        sys.exit("Sửa video dùng chế độ ingredient: bỏ --khung-dau/--khung-cuoi; ảnh nhân vật/sản phẩm đưa bằng --tham-chieu (tối đa 3).")
+    if v.suffix.lower() not in DUOI_VIDEO_SG:
+        sys.exit("Video tham chiếu phải là .mp4, .mov hoặc .webm.")
+    d = _do_dai(v)
+    if d and d > 15.05:
+        sys.exit("Video nguồn dài %.1f giây; SnapGen sửa tối đa 15 giây. Cắt trước, ví dụ: ffmpeg -i %s -t 15 -c copy %s-15s%s"
+                 % (d, v.name, v.stem, v.suffix))
+    anh = (a.tham_chieu or [])[:3]
+    truong = [("prompt", prompt), ("model", SG_OMNI), ("aspect_ratio", tl), ("resolution", a.do_phan_giai or "720p"),
+              ("ref_videos", _sg_tai_len(v))] + [("ref_images", _sg_tai_len(p)) for p in anh] + [("mode_image", "ingredient")]
+    print("SnapGen SỬA VIDEO (%s): clip ra dài bằng video nguồn%s, giá cố định %d credit. Lệnh này trừ credit."
+          % (SG_OMNI, " (%.1f giây)" % d if d else "", SG_SUA_VIDEO_CREDIT), flush=True)
+    if anh:
+        print("  Kèm %d ảnh nhân vật/sản phẩm. Tài liệu SnapGen chưa ghi rõ có nhận ảnh cùng video không: SnapGen báo lỗi "
+              "thì chạy lại không --tham-chieu, tả nhân vật trong prompt." % len(anh), flush=True)
+    _sg_cho_tai(_sg_gui("/video-gen/veo", truong), a.o, a.cho)
+
+
 def sg_video(a, prompt):
+    _sg_kiem_dinh_ky()
     tl = a.ti_le if a.ti_le in ("9:16", "16:9") else "9:16"
-    model = a.mo_hinh or ("omni-1.2-flash" if a.tham_chieu and not a.khung_dau else "veo-3.1-fast")
-    truong = [("prompt", prompt), ("model", model), ("aspect_ratio", tl), ("resolution", a.do_phan_giai or "720p")]
+    if a.tham_chieu_video:
+        return sg_sua_video(a, prompt, tl)
+    dai = int(round(a.dai or 8))
+    khung = [x for x in (a.khung_dau, a.khung_cuoi) if x]
+    if a.khung_cuoi and not a.khung_dau:
+        sys.exit("--khung-cuoi cần đi cùng --khung-dau.")
+    model = a.mo_hinh or (SG_OMNI if (a.tham_chieu and not khung) or dai not in (4, 6, 8) else SG_VEO)
     if model.startswith("omni"):
-        truong.append(("duration", str(int(max(3, min(8, round(a.dai or 5)))))))
-        refs = [_sg_tai_len(p) for p in (a.tham_chieu or [])[:3]]
-        truong += [("ref_images", u) for u in refs] + ([("mode_image", "ingredient")] if refs else [])
+        tran = 10 if len(khung) == 2 else 15
+        if not 3 <= dai <= tran:
+            print("Omni nhận %d-%d giây%s: đổi %d -> %d giây." % (3, tran, " khi có khung đầu + cuối" if tran == 10 else "", dai,
+                                                                  max(3, min(tran, dai))), flush=True)
+        dai = max(3, min(tran, dai))
+        gia = "%d credit" % gia_omni(dai)
     else:
-        truong.append(("duration", "8"))
-        if a.khung_dau:
-            truong += [("ref_images", _sg_tai_len(a.khung_dau)), ("mode_image", "frame")]
-    print("SnapGen tạo video (%s)… lệnh này trừ credit." % model, flush=True)
-    uid = _sg_gui("/video-gen/veo", truong, tra_loi=not model.startswith("omni"))
+        if dai not in (4, 6, 8):
+            sys.exit("%s chỉ nhận 4, 6 hoặc 8 giây. Độ dài khác: bỏ --mo-hinh để tự dùng %s (3-15 giây)." % (model, SG_OMNI))
+        gia = "giá theo SnapGen"
+    truong = [("prompt", prompt), ("model", model), ("aspect_ratio", tl), ("resolution", a.do_phan_giai or "720p"), ("duration", str(dai))]
+    if khung:
+        if a.tham_chieu:
+            print("Có khung đầu nên bỏ qua --tham-chieu (chế độ khung không nhận thêm ảnh thành phần; đưa nhân vật vào ảnh khung đầu).", flush=True)
+        truong += [("ref_images", _sg_tai_len(p)) for p in khung] + [("mode_image", "frame")]
+    elif a.tham_chieu:
+        truong += [("ref_images", _sg_tai_len(p)) for p in a.tham_chieu[:3]] + [("mode_image", "ingredient")]
+    print("SnapGen tạo video (%s, %d giây, %s)… lệnh này trừ credit." % (model, dai, gia), flush=True)
+    uid = _sg_gui("/video-gen/veo", truong, tra_loi=(model == SG_VEO))
     if uid is None:
-        # 12/2026: SnapGen báo Veo 3.1 Fast tạm không dùng được, chỉ cho Omni 1.2 Flash (3 credit/giây, 8 giây = 24 credit)
-        print("SnapGen báo %s đang tạm tắt, đổi sang omni-1.2-flash (8 giây, 24 credit)." % model, flush=True)
-        truong = [x for x in truong if x[0] not in ("model", "duration", "ref_images", "mode_image")]
-        truong += [("model", "omni-1.2-flash"), ("duration", "8")]
-        if a.khung_dau:
-            truong += [("ref_images", _sg_tai_len(a.khung_dau)), ("mode_image", "ingredient")]
+        # Veo 3.1 Lite bị Google tạm tắt trên SnapGen (không trừ credit): dùng Omni cùng khung/ảnh, cùng độ dài
+        print("SnapGen báo %s đang tạm tắt (không trừ credit), đổi sang %s %d giây (%d credit)." % (model, SG_OMNI, dai, gia_omni(dai)), flush=True)
+        truong = [x for x in truong if x[0] != "model"] + [("model", SG_OMNI)]
         uid = _sg_gui("/video-gen/veo", truong)
     _sg_cho_tai(uid, a.o, a.cho)
+
+
+def lenh_kiem_snapgen(a):
+    import kiem_snapgen
+    k = kiem_snapgen.kiem(a.neu_qua)
+    if k["trang_thai"] == "chua_toi_han":
+        print("Chưa tới hạn kiểm (lần trước %s)." % k.get("lan_truoc"))
+    elif k["trang_thai"] == "khong_tai_duoc":
+        print("Không tải được tài liệu SnapGen: %s" % k.get("loi"))
+    sys.exit({"khong_doi": 0, "chua_toi_han": 0, "doi": 1, "hong": 2, "khong_tai_duoc": 3}[k["trang_thai"]])
 
 
 def lenh_tao(a):
@@ -548,6 +652,9 @@ def main():
     p = sp.add_parser("so-du", help="credit SnapGen / tín dụng Flow (gflow)")
     p.add_argument("nguon", choices=["gemini", "snapgen", "gflow"])
     p.set_defaults(f=lenh_so_du)
+    p = sp.add_parser("kiem-snapgen", help="kiểm lại nguyên tắc gọi API SnapGen (miễn phí, không cần khoá)")
+    p.add_argument("--neu-qua", type=float, help="chỉ kiểm khi lần trước quá N ngày")
+    p.set_defaults(f=lenh_kiem_snapgen)
     p = sp.add_parser("cho-gemini", help="tải video Veo khi lần chờ trước quá hạn")
     p.add_argument("ma_viec")
     p.add_argument("-o", required=True)
@@ -564,12 +671,16 @@ def main():
         p.add_argument("--ghi-de", action="store_true")
         if ten == "video":
             p.add_argument("--khung-dau", help="ảnh khung đầu")
-            p.add_argument("--dai", type=float, default=8, help="giây")
+            p.add_argument("--khung-cuoi", help="ảnh khung cuối (SnapGen, đi cùng --khung-dau; Omni tối đa 10 giây)")
+            p.add_argument("--tham-chieu-video", help="SnapGen: video nguồn để SỬA (đổi người/trang phục, giữ chuyển động), ≤15 giây, 54 credit")
+            p.add_argument("--dai", type=float, default=8, help="giây (SnapGen: Veo 3.1 Lite 4/6/8, Omni 3-15)")
             p.add_argument("--do-phan-giai", help="720p | 1080p (nếu model cho)")
         p.set_defaults(f=lenh_tao)
     a = ap.parse_args()
     if a.lenh == "anh":
-        a.khung_dau, a.dai, a.do_phan_giai = None, None, None
+        a.khung_dau, a.dai, a.do_phan_giai, a.khung_cuoi, a.tham_chieu_video = None, None, None, None, None
+    if a.lenh == "video" and a.nguon != "snapgen" and (a.khung_cuoi or a.tham_chieu_video):
+        sys.exit("--khung-cuoi / --tham-chieu-video chỉ dùng với --nguon snapgen (gflow sửa video: flow.py sua-video).")
     a.f(a)
 
 

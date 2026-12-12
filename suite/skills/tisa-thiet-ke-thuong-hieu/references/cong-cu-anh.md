@@ -14,11 +14,11 @@ Kiểm tra lần lượt, gặp cái nào dùng được thì dùng cái đó:
 
 | Công cụ | Nhận biết | Cách dùng |
 |---|---|---|
-| **SnapGen** (Nano Banana Pro, tới 4K) | Phiên có tool `snapgen_tao_anh`, hoặc TISA BOT > Kết nối > snapgen đã có khóa. Xem credit: `python scripts/tao_anh_snapgen.py --so-du` | `python scripts/tao_anh_snapgen.py "<prompt>" --ra anh/x.png --ti-le 3:4 --do-phan-giai 2K --anh-mau anh/nguoi-that.jpg`. Tỉ lệ nhận: 1:1, 3:4, 4:3, 9:16, 16:9. Mạnh nhất cho ảnh người thật, sản phẩm thật, khổ lớn |
+| **SnapGen** (Nano Banana 3, tới 4K) | Phiên có tool `snapgen_tao_anh`, hoặc TISA BOT > Kết nối > snapgen đã có khóa. Xem credit: `python scripts/tao_anh_snapgen.py --so-du` | `python scripts/tao_anh_snapgen.py "<prompt>" --ra anh/x.png --ti-le 3:4 --do-phan-giai 2K --anh-mau anh/nguoi-that.jpg`. Tỉ lệ nhận: 1:1, 3:4, 4:3, 9:16, 16:9. Mạnh nhất cho ảnh người thật, sản phẩm thật, khổ lớn |
 | **Gemini** (Nano Banana) | Có khóa Gemini trong TISA BOT (Cài đặt > Model) hoặc biến `GEMINI_API_KEY` | `python scripts/tao_anh_gemini.py "<prompt>" --ra <tệp.png> --ti-le 1:1 [--anh-mau a.png]`. Khóa hỏng thì nhờ học viên tạo khóa mới ở aistudio.google.com/apikey |
 | **MCP tạo ảnh khác** đã kết nối | Trong danh sách tool của phiên có tool tạo ảnh, ví dụ Higgsfield (`generate_image`), HeyGen (`create_image`), Canva, hoặc tool có chữ `image` / `anh` trong tên. Tool đang ẩn thì tìm bằng từ khóa "generate image" | Đọc mô tả tool, chọn model ảnh tốt nhất, xem có nhận ảnh tham chiếu không. Hỏi giá hoặc credit trước khi tạo |
 
-Viết prompt cho các công cụ này theo cùng nguyên tắc ở dưới (Nano Banana Pro: xem thêm skill `nano-banana-image-skill`).
+Viết prompt cho các công cụ này theo cùng nguyên tắc ở dưới (Thấy khối **BÁO HỌC VIÊN** (script SnapGen tự kiểm tài liệu docs.snapgen.ai mỗi 7 ngày) thì chuyển lại cho học viên bằng lời dễ hiểu (model nào bỏ/thêm, độ dài, giá) trước khi tạo tiếp; báo cáo đầy đủ ở `~/.tisa-video/snapgen-api-bao-cao.md`. Nano Banana: xem thêm skill `nano-banana-image-skill`).
 
 ## Bước 3. Không có công cụ tạo ảnh nào: Claude Design (cuối cùng)
 Không còn công cụ tạo ảnh thì thiết kế bằng HTML/CSS/SVG theo skill **`claude-design`**, xuất bằng `xuat.py` (PNG nét gấp 2):
