@@ -1530,6 +1530,12 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     # the model only with saving switched off. It is a behaviour contract (at most 4,000 characters), like the
     # project instructions, not a memory to retrieve.
     base += memory_control.profile_block()
+    # V4.58: luật thực thi đến đích, chung cho mọi lượt (xem tisa_thuc_thi.py: nhân CLAUDE.md không còn luật vận hành).
+    try:
+        import tisa_thuc_thi
+        base += tisa_thuc_thi.khoi_prompt()
+    except Exception:  # noqa: BLE001 - thiếu file thì lượt chạy như cũ
+        pass
     if include_memory and mem.strip():
         base += main_prompt_rendering.render_memory_block(mem, memory_cap=MEMORY_INDEX_MAX)
     if not memory_control.learning_enabled(_brain_memory_dir(brain)):
@@ -15656,7 +15662,8 @@ _AGENT_TOOLKIT_BLOCK = (
     "bài, gửi tin) thì LÀM LUÔN bằng tool; KHÔNG từ chối vì \"không phải việc của vai này\" và "
     "KHÔNG bảo chủ tự đi copy lệnh sang agent khác. Việc nền (`tisa_task`) CHỈ khi chủ bảo "
     "rõ một việc cần làm mà lượt này không làm xong được; bàn kế hoạch, nhắc tới chữ \"việc\", "
-    "hay bước tiếp theo do chính bạn nghĩ ra thì KHÔNG giao việc nền, nói ra trong câu trả lời.\n"
+    "hay bước tiếp theo do chính bạn nghĩ ra thì KHÔNG giao việc nền: nằm trong việc chủ đã giao thì làm "
+    "luôn trong lượt này, ngoài việc đó thì nói ra trong câu trả lời.\n"
     "- KHÔNG có cơ chế \"gọi agent khác\" hay \"bàn giao cho đồng nghiệp\". Chỉ được nói đã giao "
     "việc khi CHÍNH BẠN vừa gọi `tisa_task` trong lượt này và đọc được kết quả tool trả về. "
     "Tuyệt đối không bịa tên agent, không kể rằng một agent khác \"đang làm\" hay \"vừa phản "
@@ -15673,6 +15680,12 @@ _AGENT_TOOLKIT_BLOCK = (
     "Cập nhật và tự bấm nút. Không ai yêu cầu thì "
     "không tự sửa, chỉ đề xuất.\n"
 )
+# V4.58: luật thực thi đến đích nối vào khối chung của MỌI cộng sự (chat riêng, Đội Quân, bước quy trình, việc nền).
+try:
+    import tisa_thuc_thi as _THUC_THI
+    _AGENT_TOOLKIT_BLOCK += _THUC_THI.khoi_prompt().replace("# === THỰC THI ĐẾN ĐÍCH ===", "# Thực thi đến đích")
+except Exception:  # noqa: BLE001
+    pass
 # Câu "chỉ hai lối" ở trên ĐÚNG khi trợ lý chưa bật Cộng hưởng. Bật rồi thì có lối thứ ba (tisa_goal); để nguyên câu
 # cũ là bảo model rằng lối đó không tồn tại (review A1 tích hợp, P1-1). Thay đúng câu đó, chỉ trong phiên trò chuyện.
 _AGENT_HAI_LOI = ("Chỉ hai lối đúng: làm xong ngay trong lượt và trả kết quả thật, hoặc giao việc nền / nhắc hẹn rồi "
@@ -15732,7 +15745,8 @@ def _agent_chat_prompt(brain, slug, channel="dashboard", conv_sid="", skill_serv
     return (sysprompt + _agent_builder_block(brain) + _agent_identity_block(_name)
             + f"\n\n# Channel: you are talking directly with your owner {where}. "
             "Answer as in a conversation, in the language the owner is using; no task-style report unless you were "
-            "given a specific job." + phien
+            "given a specific job. When the owner gives, adjusts or confirms a job, carry it out in this turn as "
+            "\"Thực thi đến đích\" says, not just acknowledge it." + phien
             + (_DM_REACT_HINT if channel == "dashboard" and conv_sid else ""))
 
 

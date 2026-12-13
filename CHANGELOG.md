@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.107] - 2026-12-13
+### Sửa lỗi
+- **Bộ TISA V4.58: agent làm tới đích, không dừng ngang.** Trước đây TISA BOT và cộng sự hay dừng khi không thấy tư liệu, khi xong một bước trung gian, hoặc khi chủ chỉnh, chốt hướng thì chỉ trả lời "đã hiểu". Gốc lỗi ở tầng chỉ dẫn chung: TISA BOT chính không có luật vận hành, khối luật chung của cộng sự lại bảo bước tiếp theo thì "nói ra trong câu trả lời". Nay có một bộ luật **Thực thi đến đích** dùng chung cho TISA BOT, mọi cộng sự (chat riêng, Đội Quân, quy trình, việc nền) và đường tiết kiệm token: mục tiêu cuối quyết định khi nào xong, xác nhận không thay hành động, gặp trở ngại thì tự thử cách khác, chỉ dừng vì lý do chính đáng và khi dừng phải nói rõ CHƯA XONG, còn thiếu gì.
+- **Việc giao cho nhóm cộng sự không còn treo chờ duyệt.** Nhóm đã bật Tự làm trước đây vẫn tự dừng xin duyệt phương án hay việc đăng bài. Nay nhóm Tự làm tự chọn phương án và làm tới kết quả, chỉ xin duyệt khi phải xóa dữ liệu không lấy lại được, tiêu tiền, hoặc cần mật khẩu, mã xác thực, chủ đăng nhập giúp. Nhóm tạo từ bản cũ còn "cần duyệt" theo mặc định tự chuyển sang Tự làm một lần; nhóm anh chị đã tự chọn "cần duyệt" thì giữ nguyên.
+
 ## [0.631.106] - 2026-12-13
 ### Sửa lỗi
 - **Bộ TISA V4.57: Codex báo "Your workspace is out of credits" giờ được xử lý.** Lỗi này nghĩa là tài khoản ChatGPT đăng nhập Codex đang gắn với một workspace (gói Team/Business) đã hết credit, dù gói cá nhân có thể vẫn còn lượt. Trước đây TISA BOT không nhận ra, hiện nguyên câu tiếng Anh và không đổi tài khoản. Nay TISA BOT coi đó là hết lượt: tự chuyển sang tài khoản ChatGPT khác nếu máy có (chat, cộng sự, quy trình, chatbot), không có thì báo bằng tiếng Việt cách sửa (đăng nhập lại ChatGPT ở trang Models, chọn workspace Personal, hoặc nhờ chủ workspace nạp credit).

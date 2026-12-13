@@ -8,6 +8,11 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.107] - 2026-12-13
+### Fixed
+- **TISA Suite V4.58: agents carry tasks through to the end.** TISA BOT and partners used to stop when a file was missing, after an intermediate step, or after the owner adjusted or confirmed a direction, replying only "understood". The cause was the shared instruction layer: TISA BOT itself had no operating rules, and the shared partner block said to "mention the next step in the answer". One **Execution to completion** rule set now reaches TISA BOT, every partner (private chat, team, workflow, background) and the token-saving path: the final goal decides completion, a confirmation is not an action, obstacles call for alternatives, and stopping early must say plainly it is NOT done and what is left.
+- **Team jobs no longer hang waiting for approval.** Teams in Full mode still asked for approval of plans or posts. Full-mode teams now choose the approach and finish, asking only to delete unrecoverable data, spend money, or for passwords, codes or a sign-in. Teams from older versions still on the old default "approval" switch to Full once; a team the owner set to approval keeps it.
+
 ## [0.631.106] - 2026-12-13
 ### Fixed
 - **TISA Suite V4.57: Codex "Your workspace is out of credits" is now handled.** It means the ChatGPT account signed in to Codex belongs to a Team/Business workspace that ran out of credits, even if the personal plan still has quota. TISA BOT now treats it as a quota hit: it switches to another ChatGPT account when one is added (chat, partners, workflows, chatbots), otherwise it explains the fix in Vietnamese (sign in again on Models and pick the Personal workspace, or ask the workspace owner to refill).

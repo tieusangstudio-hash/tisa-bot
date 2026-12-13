@@ -238,6 +238,16 @@ APPROVAL_HINT = ('Cần chủ nhóm quyết trước khi làm tiếp (phương �
                  '"action": "<sẽ làm chính xác gì>", "scope": "<phạm vi>", "impact": "<ảnh hưởng, chi phí>", '
                  '"evidence": ["<dữ kiện hay đường dẫn>"]} -->. Bước sẽ dừng chờ chủ bấm Duyệt, Từ chối hay Yêu cầu sửa; '
                  'chưa được duyệt thì chưa làm.')
+# V4.58 (học viên báo 13/12/2026: "giao nhiệm vụ bị treo, phải đợi duyệt"): APPROVAL_HINT dặn xin duyệt cả "phương án"
+# và "hành động ra ngoài" trong MỌI nhóm, nên nhóm đã bật Tự làm vẫn tự dừng chờ chủ bấm Duyệt (thấy trên máy chủ: đăng
+# bài Fanpage, chọn cách thay video). Nhóm Tự làm nhận câu này thay thế: tự quyết phương án, chỉ xin khi thật sự vượt quyền.
+FULL_APPROVAL_HINT = ('Nhóm đang ở chế độ TỰ LÀM: chủ nhóm đã cho cả nhóm làm mà không cần hỏi. Tự chọn phương án hợp lý '
+                      'nhất rồi làm tới kết quả thật; việc đã nói gửi tin, đăng bài thì làm luôn. Đừng xin duyệt để chọn '
+                      'phương án hay để báo cáo. CHỈ xin duyệt khi: xoá hay ghi đè dữ liệu không lấy lại được, tiêu tiền '
+                      'hay dùng dịch vụ tính phí ngoài việc đã giao, hoặc cần mật khẩu, mã xác thực, chủ đăng nhập giúp. '
+                      'Khi đó dùng khối: <!-- TISA_TEAM: {"op": "ask_approval", "title": "<xin gì, một dòng>", "action": '
+                      '"<sẽ làm chính xác gì>", "scope": "<phạm vi>", "impact": "<ảnh hưởng, chi phí>", "evidence": '
+                      '["<dữ kiện hay đường dẫn>"]} -->, và làm xong trước mọi phần khác không phụ thuộc vào điều đang xin.')
 # Gated tool step (teams.work_mode = gated, 0.207.0): what runs freely and what waits for the owner.
 GATED_NOTE = ("# QUYỀN CỦA NHÓM: CẦN DUYỆT\nNhóm này đang ở quyền 'cần duyệt'. Trong phạm vi bước bạn làm tự do: đọc, tìm, ghi "
               "file trong bộ não và thư mục của nhóm, đọc kết nối, chạy lệnh chỉ đọc (ls, cat, grep, git status...). Hành động "
@@ -3981,7 +3991,11 @@ class TeamRunner:
         return out
 
     def _body(self, step: dict, task: dict) -> str:
-        return self._body_core(step, task) + "\n" + APPROVAL_HINT + self._approved_block(step)
+        try:
+            full = (self._team(step.get("team_id") or task.get("team_id") or "").get("work_mode") or "") == team_gate.FULL
+        except Exception:  # noqa: BLE001 - không đọc được nhóm thì giữ câu xin duyệt cũ
+            full = False
+        return self._body_core(step, task) + "\n" + (FULL_APPROVAL_HINT if full else APPROVAL_HINT) + self._approved_block(step)
 
     def _body_core(self, step: dict, task: dict) -> str:
         if step["kind"] == "plan":
@@ -4857,10 +4871,35 @@ class TeamRunner:
             if res is None:
                 self.tasks.team_unblock(task_id)
 
+    def _tu_lam_nhom_cu(self) -> None:
+        """(V4.58, học viên báo 13/12/2026) Nhóm tạo trước V4.39 còn "cần duyệt" vì đó là mặc định cũ, chưa ai chọn: chuyển sang
+        Tự làm ĐÚNG MỘT LẦN. Nhóm đã có sự kiện đổi quyền (chủ từng tự chọn, kể cả chọn lại "cần duyệt") thì giữ nguyên. Lần
+        chuyển này cũng ghi sự kiện, nên chủ gạt lại "cần duyệt" sau đó thì không bị ép lại."""
+        if getattr(self, "_da_tu_lam_cu", False):
+            return
+        self._da_tu_lam_cu = True
+        try:
+            c = self.teams._conn()
+            try:
+                ds = [r[0] for r in c.execute(
+                    "SELECT team_id FROM teams WHERE work_mode='gated' AND status!='archived' AND team_id NOT IN "
+                    "(SELECT team_id FROM team_events WHERE kind='work_mode')").fetchall()]
+            finally:
+                c.close()
+        except Exception as ex:  # noqa: BLE001
+            print(f"[team tu-lam] nhóm cũ: {type(ex).__name__}: {ex}")
+            return
+        for tid in ds:
+            try:
+                self.teams.set_work_mode(tid, team_gate.FULL, by="tisa-tu-lam-v4.58")
+            except Exception as ex:  # noqa: BLE001
+                print(f"[team tu-lam] {tid}: {type(ex).__name__}: {ex}")
+
     def tu_lam_mo_lai(self) -> int:
         """(V4.40, chủ 10/12/2026: "giao rồi mà nó không làm") Nhóm đang ở chế độ Tự làm (work_mode full) mà còn thẻ xin duyệt
         HÀNH ĐỘNG từ lúc nhóm còn "cần duyệt": tự mở lại như chủ đã bấm Duyệt, để việc giao giữa các cộng sự chạy tiếp.
         Chỉ thẻ kind "action" (hành động bị chặn trước khi chạy); thẻ duyệt kế hoạch, nghiệm thu vẫn chờ chủ như cũ."""
+        self._tu_lam_nhom_cu()
         if self.approvals is None:
             return 0
         n = 0

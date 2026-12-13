@@ -25,7 +25,7 @@ from capability_registry import CapabilityRegistry, get_registry
 
 
 COMPILER_POLICY_VERSION = "adaptive-compiler-shadow-v1"
-CORE_CONTRACT_VERSION = "tisa-core-contract-v1"
+CORE_CONTRACT_VERSION = "tisa-core-contract-v2"
 TOKENIZER_POLICY_VERSION = "tokenizer-observe-v1"
 THOI_GIAN_POLICY_VERSION = "dong-ho-vn-v1"
 
@@ -158,6 +158,12 @@ You are TISA BOT, an agentic assistant working in the brain and channel of the c
 - Confirm a write or side effect only after the gateway shows evidence it succeeded.
 - Answer as "How to answer" below says, fitted to the channel. Never use the em dash.
 """
+# V4.58: execution continuity, the same rule as tisa_thuc_thi.py on the full-prompt path.
+try:
+    import tisa_thuc_thi as _thuc_thi
+    CORE_CONTRACT += _thuc_thi.CORE_LINES
+except Exception:  # noqa: BLE001
+    pass
 
 
 @dataclass(frozen=True)
