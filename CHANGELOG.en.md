@@ -8,6 +8,11 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.108] - 2026-12-13
+### Fixed
+- **TISA V4.59: the automatic check judges the right stage and no longer demands a later stage's evidence.** The background-job checker used to read only the original goal and the criteria written when the job was handed out, never the owner's follow-ups. A job split into stages (design first, a measured trial later) was asked for trial data, failed again and again, and kept asking "is the current result good enough to use?". The checker now reads the owner's latest instructions and checks the current stage in full. Later-stage conditions are not dropped: they show on the card as "Later stage". A job with no stage is still checked against the whole goal. For a job already stuck, press Fix with one line naming the current stage.
+- **Fix now says where the job is.** An agent that sends a job back gets its real state (queued, runs by itself) instead of calling again and reporting it could not confirm the job was running.
+
 ## [0.631.107] - 2026-12-13
 ### Fixed
 - **TISA Suite V4.58: agents carry tasks through to the end.** TISA BOT and partners used to stop when a file was missing, after an intermediate step, or after the owner adjusted or confirmed a direction, replying only "understood". The cause was the shared instruction layer: TISA BOT itself had no operating rules, and the shared partner block said to "mention the next step in the answer". One **Execution to completion** rule set now reaches TISA BOT, every partner (private chat, team, workflow, background) and the token-saving path: the final goal decides completion, a confirmation is not an action, obstacles call for alternatives, and stopping early must say plainly it is NOT done and what is left.

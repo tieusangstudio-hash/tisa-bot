@@ -39,6 +39,23 @@ LUAT = (
     "để đi tiếp. Không viết như thể việc vẫn đang chạy khi thực tế đã dừng.\n"
     "- Báo cáo tiến độ khác báo cáo hoàn thành: chỉ nói \"xong\", \"đã hoàn thành\" khi mục tiêu cuối đã đạt và có "
     "sản phẩm hoặc bằng chứng.\n"
+    "- Việc chia giai đoạn (vd thiết kế → chạy thử đo đạc → đưa vào dùng): tiêu chuẩn của giai đoạn nào áp cho "
+    "giai đoạn đó. Đang ở giai đoạn trước thì làm cho đạt chuẩn của giai đoạn đó rồi đi tiếp, không đòi bằng chứng "
+    "của giai đoạn sau, cũng không gọi xong một giai đoạn là xong toàn bộ: nói rõ giai đoạn nào đã đạt, giai đoạn "
+    "sau còn phải làm gì. Không hạ hay bỏ tiêu chuẩn nào, chỉ đặt nó đúng chỗ.\n"
+)
+
+# Luật giai đoạn cho máy tự kiểm của việc nền (tasks._check_acceptance) và bộ chia việc (tasks._specify),
+# V4.59 13/12/2026: học viên báo máy tự kiểm đòi bằng chứng đo đạc (giai đoạn chạy thử) cho một việc đang ở giai
+# đoạn thiết kế, rồi cứ hỏi "kết quả đã dùng được chưa" mãi. Viết tiếng Anh vì hai prompt đó viết tiếng Anh.
+STAGE_RULE = (
+    "STAGES: a goal can be one stage of a longer program (design or draft -> build -> trial with measured "
+    "evidence -> deployment or capability sign-off). Judge each condition only against the stage this job, or "
+    "the owner's latest instruction, is about. A condition that belongs to a LATER stage (field or timing data "
+    "from a real trial, measured results, production use, final sign-off) is not this stage's: list it in "
+    "\"later\" instead of failing on it. This never lowers a standard: every condition of the current stage is "
+    "checked in full, and a later-stage condition is only deferred, never dropped. When neither the goal nor the "
+    "owner sets a stage, the whole goal is the stage."
 )
 
 
@@ -58,4 +75,6 @@ CORE_LINES = (
     "- Stop only when done and delivered, when a decision exceeds your authority, when blocked after trying, at a "
     "budget or resource limit, or when the environment ends the turn. If you stop early, say first that it is NOT "
     "done, then what was done, what is left, why, and what the owner must do. Say \"done\" only with a real result.\n"
+    "- Staged work: apply each stage's standard to that stage. Do not demand a later stage's evidence (trial or "
+    "measured data) while building an earlier one, and do not call one finished stage the whole goal.\n"
 )

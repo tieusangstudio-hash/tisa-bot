@@ -400,8 +400,16 @@ async def _resolve_acceptance(args, ctx, decision: str) -> str:
     if decision == "accept":
         return (f"Đã chấp nhận kết quả của việc {tid}: việc được đánh dấu "
                 + ("đã xong." if kq.get("status") == "done" else "xong, đang chờ duyệt như cũ."))
+    # V4.59: say plainly what state the job is in. "Returned to the worker" alone left agents unsure whether it was
+    # running, so they called again and again and told the owner they could not confirm it (student report 13/12).
+    st = str(kq.get("status") or "")
+    trang_thai = ("đã vào hàng đợi (ready), máy tự nhặt chạy, không cần gọi lại" if st == "ready"
+                  else f"trạng thái hiện tại: {st or 'không rõ'}")
     ra = [f"Đã trả việc {tid} về cho người làm sửa đúng chỗ máy chấm chưa đạt"
-          + (", kèm lời dặn thêm của người dùng" if note else "") + "; kết quả tự về khung chat này."]
+          + (", kèm lời dặn thêm của người dùng (lời dặn này thắng mục tiêu gốc và điều kiện cũ nếu khác, "
+             "kể cả khi nó chia việc thành giai đoạn; máy tự kiểm cũng đọc lời dặn này)" if note else "")
+          + f". Việc {trang_thai}; kết quả tự về khung chat này. Muốn xem nó đang chạy hay chưa thì gọi op=list "
+          "(cột Đang chạy), đừng gọi fix lần nữa."]
     if not _dieu_phoi_chay(kq.get("orchestration")):
         ra.append(_CANH_BAO_DIEU_PHOI.format(muc=str(kq.get("orchestration") or "off")))
     return "\n".join(ra)
@@ -484,6 +492,8 @@ def register(ctx):
         "(chép nguyên văn); việc chạy tiếp với câu trả lời đó. "
         "op=accept / op=fix: việc MÁY TỰ KIỂM CHƯA QUA đang chờ người dùng chọn -> họ bảo dùng kết quả "
         "như vậy thì accept, bảo làm lại cho đạt thì fix; truyền id, và note nếu họ dặn thêm cách sửa. "
+        "Máy chấm sai giai đoạn (đòi bằng chứng của giai đoạn sau khi việc mới ở giai đoạn trước) thì fix kèm note "
+        "nói rõ giai đoạn đang làm và chuẩn của giai đoạn đó; máy tự kiểm đọc note này. "
         "op=cancel: CHỈ khi người dùng bảo huỷ một việc cụ thể -> truyền id (lấy từ op=list), reason nếu họ "
         "nói lý do; việc đang chạy bị dừng ngay, không hoàn tác được. "
         "Chuyển cột và duyệt việc chờ phê duyệt thì làm ở trang Nhiệm vụ, tool này không có. "

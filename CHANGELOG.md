@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.108] - 2026-12-13
+### Sửa lỗi
+- **Bộ TISA V4.59: máy tự kiểm chấm đúng giai đoạn, không đòi bằng chứng của giai đoạn sau.** Trước đây máy tự kiểm của việc nền chỉ đọc mục tiêu gốc và điều kiện viết lúc giao việc, không thấy lời anh chị dặn thêm. Việc đã chia giai đoạn (vd thiết kế trước, chạy thử đo đạc sau) vẫn bị đòi dữ liệu của phép thử, trượt mãi và cứ hỏi "kết quả hiện tại đã dùng được chưa?". Nay máy tự kiểm đọc lời dặn mới nhất của anh chị và chấm đủ chuẩn của giai đoạn đang làm. Điều kiện của giai đoạn sau không bị bỏ mà hiện trên thẻ thành dòng "Giai đoạn sau". Việc không nói giai đoạn thì vẫn chấm trọn mục tiêu như cũ. Việc đang kẹt: bấm Sửa lại kèm một câu nói rõ giai đoạn đang làm.
+- **Nút Sửa lại báo rõ việc đang ở đâu.** Agent bấm sửa lại giờ nhận được trạng thái thật (đã vào hàng đợi, máy tự chạy), không còn gọi đi gọi lại rồi báo "chưa xác nhận được việc đang chạy".
+
 ## [0.631.107] - 2026-12-13
 ### Sửa lỗi
 - **Bộ TISA V4.58: agent làm tới đích, không dừng ngang.** Trước đây TISA BOT và cộng sự hay dừng khi không thấy tư liệu, khi xong một bước trung gian, hoặc khi chủ chỉnh, chốt hướng thì chỉ trả lời "đã hiểu". Gốc lỗi ở tầng chỉ dẫn chung: TISA BOT chính không có luật vận hành, khối luật chung của cộng sự lại bảo bước tiếp theo thì "nói ra trong câu trả lời". Nay có một bộ luật **Thực thi đến đích** dùng chung cho TISA BOT, mọi cộng sự (chat riêng, Đội Quân, quy trình, việc nền) và đường tiết kiệm token: mục tiêu cuối quyết định khi nào xong, xác nhận không thay hành động, gặp trở ngại thì tự thử cách khác, chỉ dừng vì lý do chính đáng và khi dừng phải nói rõ CHƯA XONG, còn thiếu gì.

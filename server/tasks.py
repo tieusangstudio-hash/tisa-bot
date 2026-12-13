@@ -179,6 +179,40 @@ def merge_handoff(old, new) -> list[str]:
     """`old` plus the lines of `new` it does not have yet, capped."""
     return clean_lines(list(old or []) + list(new or []))
 
+
+# V4.59 (13/12/2026): a student's job building a candidate skill sat in "the automatic check does not pass" again and
+# again. The owner had split the work into stages (design, then a measured trial, then deployment) in follow-ups, but
+# the checker only ever read the original goal and the criteria written when the job was first prepared, so it kept
+# asking for the trial's timing evidence while the job was still at the design stage. The checker now reads the
+# owner's instructions (follow-ups and answers, newest wins) and judges each condition against the current stage.
+LATER_PREFIX = localefmt.chu("Giai đoạn sau: ", "Later stage: ")
+
+
+def _stage_rule() -> str:
+    try:
+        import tisa_thuc_thi
+        return tisa_thuc_thi.STAGE_RULE
+    except Exception:  # noqa: BLE001 - the check must run even if the shared rules module is missing
+        return ""
+
+
+def owner_instructions(task: dict, limit: int = 6) -> list[str]:
+    """The owner's own words on a job after it was handed out: follow-ups and answers, oldest first, newest last.
+    The checker's fix reasons are not the owner's and are left out."""
+    out: list[str] = []
+    for x in ((task.get("metadata") or {}).get("qa") or []):
+        if not isinstance(x, dict) or not x.get("a") or x.get("kind") == "acceptance_fix":
+            continue
+        a = re.sub(r"\s+", " ", str(x.get("a") or "")).strip()[:800]
+        if not a:
+            continue
+        if x.get("kind") == "followup":
+            out.append(a)
+        else:
+            q = re.sub(r"\s+", " ", str(x.get("q") or "")).strip()[:300]
+            out.append(f"(Q: {q}) {a}" if q else a)
+    return out[-limit:]
+
 # #1133: a Codex worker at `auto`/`full` whose writes were refused by Codex's own sandbox (on Windows, Codex quietly
 # ran `workspace-write` as `read-only`) stopped with a [[NEEDS_INPUT]] about it, and the job sat in "waiting for your answer".
 # No answer can fix a sandbox, so such a job is blocked as an environment problem with what to change instead.
@@ -1123,6 +1157,9 @@ When unsure, "normal".
 
 acceptance: ONLY conditions the worker can both DO and CHECK by itself with what it can reach (listed above), and
 that can be checked after the run (which file must exist, what size an image is, which section must be complete).
+When the goal is one stage of a longer program (e.g. design or build a candidate before trialling it), acceptance
+covers THAT stage only; checks of a later stage (a real trial's measured or timing data, production use, final
+sign-off) go to handoff, starting with "{LATER_PREFIX.strip()}".
 A separate checker compares the result with every line, so a line the worker cannot reach fails the job forever.
 handoff: steps that are part of the goal but are not the worker's: they need a person (listening to or watching
 media to judge it, approving, signing in), go past a tool's limit (uploading a file larger than the tool allows,
@@ -1323,7 +1360,9 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
             if x.get("kind") == "acceptance_fix":
                 # 2026-11-08: the acceptance check failed the last run. The worker fixes exactly what it names.
                 dong.append(f"{i}. Lượt nghiệm thu lần trước chấm CHƯA ĐẠT: {x.get('q') or ''}\n"
-                            "   Sửa đúng chỗ này cho đạt điều kiện hoàn thành, giữ nguyên phần đã đạt.")
+                            "   Sửa đúng chỗ này cho đạt điều kiện hoàn thành, giữ nguyên phần đã đạt. Chủ dặn thêm "
+                            "ở dưới (đổi phạm vi, chia giai đoạn) thì làm theo lời chủ; chỗ chưa đạt thuộc giai đoạn "
+                            "sau thì ghi rõ là để giai đoạn sau, không bịa bằng chứng cho nó.")
                 continue
             if x.get("kind") == "followup":
                 # 0.411.0: the owner's follow-up on a stopped or finished job. It is the newest instruction, so it
@@ -1473,6 +1512,8 @@ answers and the job continues with that answer. If a done condition turns out to
 then say so plainly in the report: what is left, why you cannot do it, and the path of the file the
 owner needs. When finished, report briefly: what you did, which data/files/artifacts were created,
 and how you verified it. Write the report in the language of the goal.
+{_stage_rule()} When the work is staged, say which stage is complete and list what the later stage still needs
+(it is not yours to fake now, and not a reason to call this stage unfinished).
 """.strip()
         cfg_spec = aux_engine.read_spec(tag=getattr(cli, "tag", None) or f"dispatch:{task.get('id')}:execute")
         result, error, tool_calls = await self._query(cli, prompt)
@@ -1701,15 +1742,21 @@ and how you verified it. Write the report in the language of the goal.
             handoff = clean_lines((task.get("metadata") or {}).get(HANDOFF))
             left = ("\nALREADY LEFT FOR THE OWNER (not the worker's, do not check):\n"
                     + "\n".join("- " + x for x in handoff) + "\n") if handoff else ""
+            said = owner_instructions(task)
+            owner = ("\nTHE OWNER'S INSTRUCTIONS SINCE THE JOB WAS HANDED OUT (oldest first; the newest wins over the "
+                     "goal and the done conditions wherever it narrows, splits into stages or changes the scope):\n"
+                     + "\n".join("- " + x for x in said) + "\n") if said else ""
+            stage = _stage_rule()
             prompt = f"""
 You are the independent ACCEPTANCE CHECKER of a background job that just finished. Do not redo the job,
 do not fix anything. Compare the worker's REPORT with EVERY done condition. Where a condition names a
 file, image or data in the brain, OPEN it and check with Read/Glob/LS; do not trust the report. A worker
-that says it did not finish, skipped a step, or did only part of it has NOT passed.
+that says it did not finish, skipped a step, or did only part of the CURRENT stage has NOT passed.
+{stage}
 
 GOAL:
 {task.get('intent') or task.get('title') or ''}
-
+{owner}
 WHAT THE WORKER COULD REACH:
 {self._reach_note(task)}
 
@@ -1726,8 +1773,11 @@ file the owner needs. A condition the worker could have done but skipped, or did
 owner_only. When owner_only is true, list those steps in handoff, one short line each, in the language
 of the goal, naming the file.
 
+later: conditions that belong to a later stage than the current one, one short line each, in the language of the
+goal. "pass" is about the current stage only; [] when there is none.
+
 Return ONLY one line of JSON, no markdown:
-{{"pass": true|false, "missing": "the unmet condition and why, one short sentence", "owner_only": true|false, "handoff": []}}
+{{"pass": true|false, "missing": "the unmet condition and why, one short sentence", "owner_only": true|false, "handoff": [], "later": []}}
 """.strip()
             out, error, _ = await asyncio.wait_for(
                 self._query(cli, prompt), timeout=ACCEPTANCE_TIMEOUT_SECONDS
@@ -1741,13 +1791,15 @@ Return ONLY one line of JSON, no markdown:
                       file=sys.stderr)
             return (False, admitted, "heuristic") if admitted else (True, "", "unverified")
         why = str(verdict.get("missing") or verdict.get("reason") or "").strip()
+        # V4.59: later-stage conditions are deferred, shown on the card as the next stage, never a reason to fail.
+        later = [LATER_PREFIX + x for x in clean_lines(verdict.get("later"))]
         if verdict["pass"]:
-            return True, "", "ai"
+            return True, "\n".join(later), "ai"
         handoff = clean_lines(verdict.get(HANDOFF))
         if verdict.get("owner_only") is True and handoff:
             # Everything the worker could do is done; what is left is the owner's and the report says why and where.
             # Passing it here spares a fix run that would miss the same line again and a call to the owner.
-            return True, "\n".join(handoff), "ai"
+            return True, "\n".join(handoff + later), "ai"
         return False, why, "ai"
 
     @staticmethod
