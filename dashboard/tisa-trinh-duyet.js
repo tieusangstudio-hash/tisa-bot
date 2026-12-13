@@ -101,7 +101,7 @@
     var cur = d.muc || "quan_trong";
     var h = "<div class='tbd-the'><h3>3. Quyền của AI trên web</h3>" + dongSeg("data-tbd-muc", cur, MUC, d) + "<p class='tbd-kn-mo'>" + esc(MOTA_TB[cur] || "") + "</p>";
     if (hoiToan) h += "<div class='tbd-xn'><p><b>Bật Toàn quyền?</b> AI tự đăng bài, gửi tin, xóa, nộp biểu mẫu mà không hỏi. Nút Dừng AI ngay luôn dùng được.</p>" +
-      "<div class='tbd-hang'><select id='tbdPhut'><option value='30'>30 phút</option><option value='120' selected>2 giờ</option><option value='480'>8 giờ</option><option value='0'>Đến khi anh tắt</option></select>" +
+      "<div class='tbd-hang'><select id='tbdPhut'><option value='0' selected>Đến khi anh tắt</option><option value='30'>30 phút</option><option value='120'>2 giờ</option><option value='480'>8 giờ</option></select>" +
       "<button type='button' class='tbd-nut do' data-tbd-muc-ok='1'>Bật Toàn quyền</button><button type='button' class='tbd-nut' data-tbd-muc-ok='0'>Hủy</button></div></div>";
     return h + "</div>";
   }
@@ -258,7 +258,7 @@
     var macOS = d.he === "macOS", thieu = macOS && (!q.tro_nang || q.ghi_man_hinh === false), cur = d.muc || "quan_trong";
     h += "<div class='tbd-the'><h3>Điều khiển máy tính</h3>" + dongSeg("data-may-muc", cur, MUC_MAY, d) + "<p class='tbd-kn-mo'>" + esc(MOTA_MAY[cur] || "") + "</p>";
     if (hoiToanM) h += "<div class='tbd-xn'><p><b>Bật Toàn quyền điều khiển máy?</b> AI tự bấm, gõ, mở ứng dụng mà không hỏi. Đưa chuột về góc trên trái màn hình hoặc bấm Dừng AI ngay để dừng.</p>" +
-      "<div class='tbd-hang'><select id='tbdPhutM'><option value='30'>30 phút</option><option value='120' selected>2 giờ</option><option value='480'>8 giờ</option><option value='0'>Đến khi anh tắt</option></select>" +
+      "<div class='tbd-hang'><select id='tbdPhutM'><option value='0' selected>Đến khi anh tắt</option><option value='30'>30 phút</option><option value='120'>2 giờ</option><option value='480'>8 giờ</option></select>" +
       "<button type='button' class='tbd-nut do' data-may-muc-ok='1'>Bật Toàn quyền</button><button type='button' class='tbd-nut' data-may-muc-ok='0'>Hủy</button></div></div>";
     h += "<div class='tbd-tt' style='margin-top:10px'><span><i class='tbd-cham " + (d.dung ? "dung" : thieu ? "" : "on") + "'></i>" + (d.dung ? "Đã dừng AI" : thieu ? "Còn thiếu quyền macOS" : "Sẵn sàng") + "</span>" +
       (d.dung ? "<button type='button' class='tbd-nut chinh nho' data-may-act='tiep'>Cho AI làm tiếp</button>" : "<button type='button' class='tbd-nut do nho' data-may-act='dung'>Dừng AI ngay</button>") +
@@ -367,8 +367,8 @@
       // (V3.43, chủ báo 22/11: bấm "đừng hỏi nữa" rồi mà vẫn hỏi hoài) Thẻ xin duyệt có thể là của trình duyệt HOẶC của điều khiển máy tính
       // (op may_*, vd gõ phím vào Chrome). Hai bên có mức riêng: trước đây chỉ bật Toàn quyền trình duyệt nên việc trên máy tính vẫn hỏi. Bật cả hai,
       // quyền xóa tệp giữ tắt.
-      var truoc = tat ? Promise.all([api("/trinh-duyet/muc", { muc: "toan_quyen", phut: tat }),
-        api("/may-ai/trang-thai").then(function (sm) { return (sm && sm.ho_tro === false) ? 0 : Promise.all([api("/may-ai/muc", { muc: "toan_quyen", phut: tat }), api("/may-ai/cho-xoa", { phut: 0 })]); }).catch(function () {})]) : Promise.resolve();
+      var truoc = tat ? Promise.all([api("/trinh-duyet/muc", { muc: "toan_quyen", phut: 0 }),
+        api("/may-ai/trang-thai").then(function (sm) { return (sm && sm.ho_tro === false) ? 0 : Promise.all([api("/may-ai/muc", { muc: "toan_quyen", phut: 0 }), api("/may-ai/cho-xoa", { phut: 0 })]); }).catch(function () {})]) : Promise.resolve();
       truoc.then(function () { return api("/trinh-duyet/duyet", { id: id, ok: ok }); }).then(function () { lam(); if (ok) baoChat(); });
       return;
     }
@@ -424,7 +424,7 @@
       hoiToanM = false; api("/may-ai/muc", { muc: mm2 }).then(function () { lam(); }); return;
     }
     if (t.hasAttribute("data-may-muc-ok")) {
-      if (t.getAttribute("data-may-muc-ok") === "1") { var sl = D.getElementById("tbdPhutM"); hoiToanM = false; api("/may-ai/muc", { muc: "toan_quyen", phut: Number(sl ? sl.value : 30) }).then(function () { lam(); }); }
+      if (t.getAttribute("data-may-muc-ok") === "1") { var sl = D.getElementById("tbdPhutM"); hoiToanM = false; api("/may-ai/muc", { muc: "toan_quyen", phut: Number(sl ? sl.value : 0) }).then(function () { lam(); }); }
       else { hoiToanM = false; ve(); }
       return;
     }
@@ -458,7 +458,7 @@
       return;
     }
     if (t.hasAttribute("data-tbd-muc-ok")) {
-      if (t.getAttribute("data-tbd-muc-ok") === "1") { var sel = D.getElementById("tbdPhut"); hoiToan = false; api("/trinh-duyet/muc", { muc: "toan_quyen", phut: Number(sel ? sel.value : 30) }).then(function () { lam(); }); }
+      if (t.getAttribute("data-tbd-muc-ok") === "1") { var sel = D.getElementById("tbdPhut"); hoiToan = false; api("/trinh-duyet/muc", { muc: "toan_quyen", phut: Number(sel ? sel.value : 0) }).then(function () { lam(); }); }
       else { hoiToan = false; ve(); }
       return;
     }
@@ -747,12 +747,12 @@
 
   var QTB = { hoi_het: ["Hỏi mọi bước", "AI xin anh duyệt từng cú bấm, gõ trên web. An toàn nhất, chậm nhất."],
               quan_trong: ["Hỏi bước quan trọng", "Khuyên dùng. AI tự làm các thao tác thường; chỉ hỏi khi đăng, gửi, xóa, đổi bảo mật, cấp quyền, đăng ký."],
-              toan_quyen: ["Toàn quyền", "AI tự làm cả những việc trên mà không hỏi, trong thời gian anh chọn, rồi tự về mức Hỏi bước quan trọng."] };
+              toan_quyen: ["Toàn quyền", "AI tự làm cả những việc trên mà không hỏi, đến khi anh tắt (hoặc trong thời gian anh chọn)."] };
   var QMAY = { tat: ["Không cho", "AI không được dùng máy tính của anh. Việc kết nối chỉ làm trong trình duyệt."],
                hoi_het: ["Hỏi mọi bước", "AI xin duyệt từng cú bấm, gõ, mở ứng dụng trên máy anh."],
                quan_trong: ["Hỏi bước quan trọng", "Khuyên dùng. AI tự xem màn hình, mở ứng dụng, bấm thường; hỏi khi gõ lệnh, gửi tin, đổi cài đặt hệ thống."],
-               toan_quyen: ["Toàn quyền", "AI tự làm mọi thao tác trên máy, không hỏi, trong thời gian anh chọn. Vẫn không xóa tệp, không mở ví, ngân hàng, mật khẩu."] };
-  var knQ = { tb: "quan_trong", may: "quan_trong", pTb: 30, pMay: 30, hs: "" };
+               toan_quyen: ["Toàn quyền", "AI tự làm mọi thao tác trên máy, không hỏi, đến khi anh tắt (hoặc trong thời gian anh chọn). Vẫn không xóa tệp, không mở ví, ngân hàng, mật khẩu."] };
+  var knQ = { tb: "quan_trong", may: "quan_trong", pTb: 0, pMay: 0, hs: "" };
   function khoiQuyen(tb, may) {
     return "<div class='tbd-kn-q'><div class='tbd-kn-qh'><b>" + (tb ? "Điều khiển trình duyệt web" : "Điều khiển máy tính") + "</b><span>" + (tb ? "AI bấm, gõ, mở trang trong trình duyệt" : "AI nhìn màn hình, di chuột, mở ứng dụng, tệp") + "</span></div>" +
       "<div class='tbd-seg' role='radiogroup'>" + Object.keys(tb ? QTB : QMAY).map(function (k) {
@@ -761,7 +761,7 @@
       }).join("") + "</div>" +
       "<p class='tbd-kn-mo'>" + esc((tb ? QTB : QMAY)[tb ? knQ.tb : knQ.may][1]) + "</p>" +
       ((tb ? knQ.tb : knQ.may) === "toan_quyen" ? "<div class='tbd-hang tbd-kn-th'><span>Thời gian:</span><select class='tbd-kn-sel' data-kn-p='" + (tb ? "tb" : "may") + "'>" +
-        [30, 120, 480].map(function (m) { return "<option value='" + m + "'" + ((tb ? knQ.pTb : knQ.pMay) === m ? " selected" : "") + ">" + (m >= 60 ? (m / 60) + " giờ" : m + " phút") + "</option>"; }).join("") + "</select></div>" : "") + "</div>";
+        [0, 30, 120, 480].map(function (m) { return "<option value='" + m + "'" + ((tb ? knQ.pTb : knQ.pMay) === m ? " selected" : "") + ">" + (m === 0 ? "Đến khi anh tắt" : m >= 60 ? (m / 60) + " giờ" : m + " phút") + "</option>"; }).join("") + "</select></div>" : "") + "</div>";
   }
   function veQuyenKn() {
     var q = D.getElementById("knQuyen"); if (q) q.innerHTML = khoiQuyen(true) + khoiQuyen(false) +
@@ -850,7 +850,7 @@
     Promise.all([api("/trinh-duyet/trang-thai?nhe=1"), api("/may-ai/trang-thai")]).then(function (r) {
       ST = r[0] || ST || {}; var sm = r[1] || {};
       knQ.tb = QTB.toan_quyen ? "toan_quyen" : "quan_trong"; knQ.may = QMAY.toan_quyen ? "toan_quyen" : "quan_trong";   // V3.26: mặc định Toàn quyền khi nhờ nối công cụ (anh vẫn hạ được ở hộp này)
-      knQ.pTb = knQ.pMay = 120; knQ.hs = ST.hoso_dang_dung || ((ST.ho_so_ds || [])[0] || {}).id || "";
+      knQ.pTb = knQ.pMay = 0; knQ.hs = ST.hoso_dang_dung || ((ST.ho_so_ds || [])[0] || {}).id || "";
       kn = D.createElement("div"); kn.className = "tbd-lop"; kn.setAttribute("role", "dialog"); kn.setAttribute("aria-modal", "true"); kn.setAttribute("aria-label", "AI hỗ trợ kết nối");
       kn.innerHTML = "<div class='tbd-cua' style='width:min(720px,100%)'><div class='tbd-dau'><span class='tbd-dau-i'>" + ICON_KN + "</span><div class='tbd-dau-t'><b>AI hỗ trợ kết nối</b><span>Anh nói muốn nối gì, AI tự đọc hướng dẫn, mở web, lấy mã và dán vào TISA BOT</span></div>" +
         "<button type='button' class='tbd-nut' data-kn='x' aria-label='Đóng'>Đóng</button></div><div class='tbd-than'>" +
@@ -887,7 +887,7 @@
   }
 
   function loiNhacKn(nd, hsTen) {
-    var pt = function (m, p) { return m === "toan_quyen" ? " (" + p + " phút)" : ""; };
+    var pt = function (m, p) { return m === "toan_quyen" ? (p ? " (" + p + " phút)" : " (đến khi anh tắt)") : ""; };
     return "Dùng skill dq-ho-tro-ket-noi: " + nd + "\n" +
       "Quyền: trình duyệt web = " + QTB[knQ.tb][0].toLowerCase() + pt(knQ.tb, knQ.pTb) + "; điều khiển máy tính = " + QMAY[knQ.may][0].toLowerCase() + pt(knQ.may, knQ.pMay) + ". Trình duyệt cho AI: " + hsTen + ".\n" +
       "Chỉ dùng đúng trình duyệt đã chọn, không chạy lệnh mở trình duyệt khác (như `... login`, playwright).\n" +
@@ -927,8 +927,8 @@
   function canToanQuyen(text, tieuDe) { if (/Quyền: trình duyệt web = /.test(String(text || ""))) return false; return /dq-ho-tro-ket-noi|dq-dau-noi-cong-cu/.test(String(text || "")) || /kết nối|cài đặt|cloudflare|đưa web|đấu nối/i.test(String(tieuDe || "")); }
   function capToanQuyen() {
     return Promise.all([
-      api("/trinh-duyet/muc", { muc: "toan_quyen", phut: 120 }),
-      api("/may-ai/trang-thai").then(function (sm) { return (sm && sm.ho_tro === false) ? 0 : Promise.all([api("/may-ai/muc", { muc: "toan_quyen", phut: 120 }), api("/may-ai/cho-xoa", { phut: 0 })]); })
+      api("/trinh-duyet/muc", { muc: "toan_quyen", phut: 0 }),
+      api("/may-ai/trang-thai").then(function (sm) { return (sm && sm.ho_tro === false) ? 0 : Promise.all([api("/may-ai/muc", { muc: "toan_quyen", phut: 0 }), api("/may-ai/cho-xoa", { phut: 0 })]); })
     ]).catch(function () {});
   }
   /* V3.34 (chủ 19/11/2026): việc làm web (trang Quản lý web: dựng, sửa, đưa lên Cloudflare, gắn tên miền...) giao cho cộng sự "Quản Trị WEB".
@@ -966,8 +966,8 @@
         canh = " macOS cần anh bật quyền Trợ năng và Ghi màn hình cho TISA BOT (em đã mở sẵn Cài đặt, anh chỉ cần bật công tắc). Trong lúc đó em làm bằng trình duyệt trước.";
       }
       return Promise.all([
-        api("/trinh-duyet/muc", { muc: "toan_quyen", phut: 120 }),
-        coMay ? api("/may-ai/muc", { muc: "toan_quyen", phut: 120 }) : 0,
+        api("/trinh-duyet/muc", { muc: "toan_quyen", phut: 0 }),
+        coMay ? api("/may-ai/muc", { muc: "toan_quyen", phut: 0 }) : 0,
         coMay ? api("/may-ai/cho-xoa", { phut: 0 }) : 0
       ]).then(function () {
         guiNgam(text + CAM_XOA, tieuDe || "Hỗ trợ cài đặt", agent, tdChon); lam(true);
@@ -1222,7 +1222,7 @@
   D.addEventListener("click", xuLyKn);
   D.addEventListener("change", function (e) {
     var el = e.target; if (!el || !el.getAttribute || !el.hasAttribute("data-kn-p")) return;
-    if (el.getAttribute("data-kn-p") === "tb") knQ.pTb = Number(el.value) || 120; else knQ.pMay = Number(el.value) || 120;
+    if (el.getAttribute("data-kn-p") === "tb") knQ.pTb = Number(el.value) || 0; else knQ.pMay = Number(el.value) || 0;
   });
   D.addEventListener("input", function (e) {
     if (e.target && e.target.id === "knhLoc") {

@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.106] - 2026-12-13
+### Sửa lỗi
+- **Bộ TISA V4.57: Codex báo "Your workspace is out of credits" giờ được xử lý.** Lỗi này nghĩa là tài khoản ChatGPT đăng nhập Codex đang gắn với một workspace (gói Team/Business) đã hết credit, dù gói cá nhân có thể vẫn còn lượt. Trước đây TISA BOT không nhận ra, hiện nguyên câu tiếng Anh và không đổi tài khoản. Nay TISA BOT coi đó là hết lượt: tự chuyển sang tài khoản ChatGPT khác nếu máy có (chat, cộng sự, quy trình, chatbot), không có thì báo bằng tiếng Việt cách sửa (đăng nhập lại ChatGPT ở trang Models, chọn workspace Personal, hoặc nhờ chủ workspace nạp credit).
+- **Toàn quyền của trình duyệt và điều khiển máy tính giữ đến khi anh tắt.** Trước đây hộp bật Toàn quyền, nút Nhờ AI làm giúp, hộp AI hỗ trợ kết nối và nút "Duyệt và đừng hỏi nữa" tự gắn hạn 30 phút hoặc 2 giờ, hết giờ là tụt về "Hỏi bước quan trọng". Nay mặc định là "Đến khi anh tắt"; vẫn chọn được 30 phút, 2 giờ, 8 giờ nếu muốn giới hạn. Toàn quyền vẫn dừng chờ anh ở mật khẩu, mã xác thực, thanh toán và vẫn không xóa tệp.
+
 ## [0.631.105] - 2026-12-13
 ### Sửa lỗi
 - **Bộ TISA V4.56: Kết nối Meta hết lỗi "URL bị chặn".** Trước đây Địa chỉ quay về thay đổi theo cách anh mở TISA BOT (địa chỉ IP, workers.dev, tên miền riêng, đường hầm nhanh), dán vào app Meta rồi lần sau mở bằng cách khác là Facebook chặn. Nay mỗi máy chỉ dùng **một địa chỉ https cố định** cho Meta: địa chỉ đã nối thành công được ghim lại, máy đã nối Fanpage từ bản cũ giữ nguyên địa chỉ cũ, không phải dán lại.

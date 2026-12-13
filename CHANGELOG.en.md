@@ -8,6 +8,11 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.106] - 2026-12-13
+### Fixed
+- **TISA Suite V4.57: Codex "Your workspace is out of credits" is now handled.** It means the ChatGPT account signed in to Codex belongs to a Team/Business workspace that ran out of credits, even if the personal plan still has quota. TISA BOT now treats it as a quota hit: it switches to another ChatGPT account when one is added (chat, partners, workflows, chatbots), otherwise it explains the fix in Vietnamese (sign in again on Models and pick the Personal workspace, or ask the workspace owner to refill).
+- **Full access for the browser and computer control now lasts until you turn it off.** The Full access dialog, "Ask AI to do it", the connection helper and "Approve and don't ask again" used to set 30 minutes or 2 hours, then drop back to "Ask on important steps". The default is now "Until you turn it off"; 30 minutes, 2 hours and 8 hours remain available. Full access still stops for passwords, verification codes and payments, and still never deletes files.
+
 ## [0.631.105] - 2026-12-13
 ### Fixed
 - **TISA Suite V4.56: Meta connection no longer hits "URL blocked".** The OAuth redirect address used to follow however TISA BOT was opened (IP address, workers.dev, own domain, quick tunnel), so it changed and Facebook blocked it. Each machine now uses **one fixed https address** for Meta; the address that connected successfully is pinned, and Pages connected on older versions keep their address.

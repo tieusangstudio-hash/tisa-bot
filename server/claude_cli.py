@@ -38,7 +38,7 @@ def _looks_like_codex_resume_error(message: str) -> bool:
     Lỗi đăng nhập, hạn mức, mạng thì KHÔNG tính, kẻo bootstrap lại một lượt chắc chắn hỏng tiếp."""
     s = (message or "").lower()
     if any(x in s for x in ("unauthorized", "401", "403", "log in", "login", "sign in", "usage limit",
-                            "rate limit", "quota", "network", "timed out", "connection")):
+                            "rate limit", "quota", "out of credits", "network", "timed out", "connection")):
         return False
     subject = any(x in s for x in ("resume", "session", "thread", "rollout"))
     failure = any(x in s for x in (

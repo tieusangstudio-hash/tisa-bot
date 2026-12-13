@@ -159,7 +159,7 @@
       esc(nk && (nk.mo_ta || nk.op) ? "Vừa làm: " + (nk.mo_ta || nk.op) : "Giao việc ở ô chat, AI làm ngay trong khung này") + "</span>";
     h += gchu;
     if (hoiTQ) h += "<div class='tkd-xn'><p><b>Bật Toàn quyền?</b> AI tự bấm, gõ, đăng, gửi trong trình duyệt và trên máy tính mà không hỏi (vẫn không xóa tệp). Mật khẩu, mã OTP anh tự nhập trong khung này.</p>" +
-      "<select data-k='phut'><option value='30'>30 phút</option><option value='120' selected>2 giờ</option><option value='480'>8 giờ</option><option value='0'>Đến khi anh tắt</option></select>" +
+      "<select data-k='phut'><option value='0' selected>Đến khi anh tắt</option><option value='30'>30 phút</option><option value='120'>2 giờ</option><option value='480'>8 giờ</option></select>" +
       "<button type='button' class='tkd-nut cam' data-k='tq_ok'>Bật</button><button type='button' class='tkd-nut' data-k='tq_huy'>Hủy</button></div>";
     if (q.__sig !== h) { q.innerHTML = h; q.__sig = h; }          // như veTabs: dựng lại hai ô chọn mỗi 4 giây làm thanh quyền chớp và đóng mất danh sách đang mở
     man.classList.toggle("ai", cur === "toan_quyen" && !ST.dung);
@@ -344,7 +344,7 @@
       else if (k === "dungai") api("/trinh-duyet/dung", {}).then(taiTT);
       else if (k === "tiep") api("/trinh-duyet/tiep-tuc", {}).then(taiTT);
       else if (k === "tq_huy") { hoiTQ = false; veQuyen(); }
-      else if (k === "tq_ok") { var ph = el.querySelector("[data-k=phut]"); hoiTQ = false; datMuc("toan_quyen", +(ph ? ph.value : 120)); }
+      else if (k === "tq_ok") { var ph = el.querySelector("[data-k=phut]"); hoiTQ = false; datMuc("toan_quyen", +(ph ? ph.value : 0)); }
     });
     el.addEventListener("change", function (e) {
       if (e.target.getAttribute("data-k") === "hs") { chonHs(e.target.value); return; }

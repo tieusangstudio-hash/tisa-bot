@@ -26,7 +26,8 @@ PROVIDER = "openai-oauth"
 # Include the provider's stable usage-limit code, not generic "limit" (which
 # also appears in invalid-context and unsupported-model errors).
 _QUOTA = ("usage_limit_reached", "usage limit", "you've hit your usage limit",
-          "quota exceeded", "quota_exceeded", "out of quota", "resource_exhausted")
+          "quota exceeded", "quota_exceeded", "out of quota", "resource_exhausted",
+          "out of credits")
 _AUTH = ("unauthorized", "invalid_token", "authentication failed", "token expired")
 
 

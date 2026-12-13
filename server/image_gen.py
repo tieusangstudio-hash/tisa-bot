@@ -396,7 +396,7 @@ def _image_account_order() -> list:
 def _image_quota_error(status: int, error: Optional[str]) -> bool:
     """Only rotate for definite quota failures, never arbitrary image errors."""
     text = str(error or "").lower()
-    return status == 429 or "usage_limit_reached" in text or "quota_exceeded" in text
+    return status == 429 or "usage_limit_reached" in text or "quota_exceeded" in text or "out of credits" in text.lower()
 
 
 async def generate_chatgpt(prompt: str, aspect_ratio: str = "square", quality: str = "medium",

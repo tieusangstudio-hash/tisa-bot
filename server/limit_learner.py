@@ -302,6 +302,12 @@ _SUB_PATTERNS: tuple[tuple[str, str, str, re.Pattern], ...] = (
      re.compile(r"(you'?ve\s+)?(hit|reached)\s+your\s+(usage|plan|weekly)\s+limit", re.I)),
     ("codex_quota", "codex", "",
      re.compile(r"usage\s+limit\s+reached|quota\s+exceeded\s+for\s+your\s+plan", re.I)),
+    # V4.57: "Codex: Your workspace is out of credits. Ask your workspace owner to refill in order to continue."
+    # Tài khoản ChatGPT đăng nhập Codex đang gắn với một workspace Team/Business đã hết credit (dù workspace
+    # Personal có thể vẫn còn). Trước đây không khớp mẫu nào: không đổi sang tài khoản ChatGPT khác, và câu tiếng
+    # Anh hiện nguyên văn cho chủ máy (báo lỗi 13/12/2026, 2 máy).
+    ("codex_credits", "codex", "",
+     re.compile(r"workspace\s+is\s+out\s+of\s+credits|out\s+of\s+credits\b.{0,80}refill", re.I | re.S)),
     # "You've hit your session limit · resets 12pm (UTC)". Câu này KHÔNG tự nói nhà nào, nên
     # engine để rỗng: gọi nó là "gói ChatGPT" khi thật ra là gói Claude thì người dùng đi sửa
     # nhầm chỗ. Rỗng thì `engine_hint` của chỗ gọi quyết, không có hint thì hiện nhãn chung

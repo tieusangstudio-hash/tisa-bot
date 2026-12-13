@@ -173,6 +173,17 @@ def subscription_blocked_hint(limit, configured_providers=(), now=None) -> str:
     label = SUBSCRIPTION_LABEL.get(engine, "gói thuê bao đang dùng")
     scope = getattr(limit, "scope", "") or ""
     parts = [f"Hết lượt {label}" + (f" trong cửa sổ {scope}." if scope else ".")]
+    if getattr(limit, "source", "") == "codex_credits":
+        # Không phải cửa sổ giờ: credit của WORKSPACE hết, chờ không tự hồi. Lối ra thật là nạp credit hoặc
+        # đăng nhập lại ChatGPT chọn workspace Personal (hay tài khoản khác) ở trang Models.
+        parts = ["Tài khoản ChatGPT đang dùng cho Codex thuộc một workspace (gói Team/Business) đã hết credit, "
+                 "dù gói cá nhân có thể vẫn còn lượt.",
+                 "Cách sửa: vào trang Models, đăng xuất ChatGPT rồi đăng nhập lại, lúc OpenAI hỏi workspace thì "
+                 "chọn Personal (hoặc tài khoản còn lượt); hoặc nhờ chủ workspace nạp thêm credit."]
+        others = sorted({str(p) for p in (configured_providers or ()) if str(p).strip()})
+        if others:
+            parts.append("Trong lúc đó có thể đổi tạm sang " + ", ".join(others) + " ở trang Models - hội thoại giữ nguyên.")
+        return " ".join(parts)
 
     reset = float(getattr(limit, "reset_epoch", 0) or 0)
     ts = _time.time() if now is None else float(now)
