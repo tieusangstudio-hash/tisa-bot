@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.113] - 2026-12-14
+### Changed
+- **TISA V4.64: the Leads and Comments lists in Groups are compact and every row has links to act right away.** Each row is about half its old height: what they wrote on the left (Show all expands it), the message or AI reply on the right, inside its own scroll box. Each row has 👤 Profile, 📄 Post, 💬 Open comment (straight to that comment), ✉ Message (copies the drafted message and opens Messenger, so you only paste and send), ✓ Messaged / ✓ Replied for things you did by hand (recorded so nobody is messaged twice, not counted in TISA's daily limit), and 📋 Copy reply. Comments are grouped by post with a sticky post header, each post can be collapsed, 40 comments at a time.
+### Fixed
+- **Broken profile links for commenters.** When reading comments TISA cut the "?id=…" off profile.php links, so clicking a name did not open the right person. The full link is kept now, plus a link straight to each comment.
+
 ## [0.631.112] - 2026-12-14
 ### Fixed
 - **TISA V4.63: Read comments in Groups accepts the new post links and says clearly when it finds no post.** Facebook is moving post IDs to a mixed letters-and-digits form (pfbid…); TISA only accepted links with an all-digit ID, so it could find no post to read comments from and could not get the link of a post it had just published. Both forms are accepted now. When your posts page in a group is empty, the result no longer just says "found 0 comments": it names the groups where no post was found and the usual reasons: posted as a Page (only posts made under your personal profile can be read), still waiting for admin approval, or deleted.

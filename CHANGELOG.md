@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.113] - 2026-12-14
+### Thay đổi
+- **Bộ TISA V4.64: danh sách Khách tiềm năng và Bình luận ở Hội nhóm gọn, có link bấm vào tương tác ngay.** Mỗi người chỉ còn khoảng nửa chiều cao cũ: bên trái là bài hoặc bình luận họ viết (bấm Xem đủ để mở hết), bên phải là tin nhắn hoặc câu trả lời AI soạn. Cả danh sách nằm trong khung cuộn riêng. Mỗi dòng có nút 👤 Hồ sơ, 📄 Bài, 💬 Mở bình luận (mở thẳng đúng bình luận), ✉ Nhắn tin (chép sẵn tin rồi mở Messenger, anh chỉ việc dán và gửi), ✓ Đã nhắn / ✓ Đã trả lời khi anh tự làm tay (ghi lại để không nhắn trùng, không tính vào giới hạn mỗi ngày của TISA), 📋 Chép trả lời. Bình luận gom theo bài, thanh tên bài luôn nằm trên khi cuộn, thu gọn được từng bài, mỗi lần hiện 40 bình luận.
+### Sửa lỗi
+- **Link hồ sơ người bình luận bị hỏng.** Khi đọc bình luận, TISA cắt mất phần "?id=…" của link profile.php nên bấm tên không mở đúng người. Nay giữ đủ link, và lưu thêm link mở thẳng từng bình luận.
+
 ## [0.631.112] - 2026-12-14
 ### Sửa lỗi
 - **Bộ TISA V4.63: Đọc bình luận Hội nhóm nhận được link bài kiểu mới và báo rõ khi không thấy bài.** Facebook đang dần đổi mã bài sang dạng chữ lẫn số (pfbid…); trước đây TISA chỉ nhận link bài có mã toàn số nên có thể không mở được bài nào để đọc bình luận, và cũng không lấy được link bài vừa đăng. Nay nhận cả hai kiểu. Khi trang "bài của anh" trong nhóm trống, kết quả không còn chỉ ghi "thấy 0 bình luận" mà nói rõ nhóm nào không thấy bài và lý do thường gặp: bài đăng bằng tên một Trang (chỉ đọc được bài đăng bằng tên cá nhân), bài còn chờ quản trị viên duyệt, hoặc đã bị xoá.

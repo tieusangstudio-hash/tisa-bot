@@ -55,7 +55,7 @@ TT_TEN = {"da_tra_loi": "Đã trả lời", "cho": "Chờ", "dang": "Đang đăn
           "can_anh": "Cần anh xử lý", "dung": "Đã dừng giữa chừng",
           # Đợt 2, 3
           "moi": "Mới tìm thấy", "da_xin": "Đã xin vào", "da_vao": "Đã vào nhóm", "can_tra_loi": "Nhóm hỏi câu hỏi, anh tự trả lời", "trong_so": "Đã có trong sổ",
-          "duyet": "Đã duyệt, chờ gửi", "da_gui": "Đã gửi tin", "trung": "Đã nhắn trước đây", "khong_nhan_duoc": "Không có nút Nhắn tin", "xong": "Xong"}
+          "duyet": "Đã duyệt, chờ gửi", "da_gui": "Đã gửi tin", "trung": "Đã nhắn trước đây", "bo": "Đã bỏ", "khong_nhan_duoc": "Không có nút Nhắn tin", "xong": "Xong"}
 
 # Trạng thái chạy (trong bộ nhớ): một việc một lúc (đăng theo đợt hoặc lấy nhóm đã tham gia).
 _viec = {"loai": "", "dot": "", "buoc": "", "dung": False, "bat_dau": 0.0, "nhom": "", "nghi_den": 0.0, "duyet_dot": "", "task": None}
@@ -2791,6 +2791,16 @@ def sua_khach(yc: dict, brain="brain") -> dict:
                     x["tin_nhan"] = str(yc["tin_nhan"] or "")[:800]
                 if (yc.get("tt"), x.get("tt")) in (("bo", "moi"), ("moi", "bo")):   # bỏ người chưa nhắn, hoặc lấy lại người đã bỏ
                     x["tt"] = yc["tt"]
+                if yc.get("tt") == "tay" and x.get("tt") == "moi":   # (V4.64) anh tự nhắn bằng Messenger: chuyển sang Đã nhắn, ghi sổ để không nhắn trùng
+                    x["tt"], x["nhan_tay"], x["gui_luc"] = "da_gui", True, time.strftime("%Y-%m-%d %H:%M")
+                    if x.get("ho_so"):
+                        f = _thu_muc(brain) / "da-nhan-tin.csv"
+                        moi = not f.is_file()
+                        with f.open("a", encoding="utf-8", newline="") as fh:
+                            w = csv.writer(fh)
+                            if moi:
+                                w.writerow(["link_ca_nhan", "ten", "nhom_gap", "ngay_nhan", "chien_dich", "trang_thai", "phan_hoi"])
+                            w.writerow([x["ho_so"], x["ten"], x["nhom"], x["gui_luc"], "menu-hoi-nhom-tay", "da_gui", ""])
                 if "giai_doan" in yc and yc["giai_doan"] in GIAI_DOAN:
                     x["giai_doan"] = yc["giai_doan"]
                     x["cap_nhat_cs"] = time.strftime("%Y-%m-%d %H:%M")
@@ -2967,7 +2977,12 @@ _JS_BINH_LUAN = r"""(() => { %s
     const chu = [...a.querySelectorAll('div[dir=auto], span[dir=auto]')].map(x => (x.innerText || '').trim()).filter(x => x && x !== ten).filter((x, i, ds) => ds.indexOf(x) === i).join('\n').slice(0, 800);
     if (la_tl) { if (cuoi && tac && ten === tac) cuoi.da_tl = true; continue; }
     if (!ten || !chu || (tac && ten === tac)) { cuoi = null; continue; }
-    cuoi = {ten: ten, chu: chu, ho_so: lk ? lk.href.split('?')[0] : '', da_tl: false}; out.push(cuoi); }
+    // (V4.64) giữ id của link profile.php?id=… và /user/123 (trước cắt mất "?id=" nên link hồ sơ hỏng); lấy link mở thẳng bình luận (comment_id)
+    const h = lk ? lk.href : '', uid = (h.match(/\/user\/(\d+)/) || h.match(/[?&]id=(\d+)/) || [])[1];
+    const ho_so = uid ? 'https://www.facebook.com/profile.php?id=' + uid : (h.match(/^https:\/\/www\.facebook\.com\/(?!groups)([^/?#]+)/) || [])[0] || '';
+    const ca = a.querySelector('a[href*="comment_id="]'), cid = ca ? (ca.href.match(/comment_id=(\d+)/) || [])[1] : '';
+    const lb = location.href.split('?')[0];
+    cuoi = {ten: ten, chu: chu, ho_so: ho_so, link_bl: cid && /\/(posts|permalink)\//.test(lb) ? lb + '?comment_id=' + cid : '', da_tl: false}; out.push(cuoi); }
   return {tac: tac, ds: out.slice(0, 40)}; })()""" % _JS_BO
 
 
@@ -3117,10 +3132,10 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
                                 d["khach"].append({"id": uuid.uuid4().hex[:8], "khoa": _khoa_kh(kk), "nguon": "binh_luan", "ten": x["ten"], "ho_so": x["ho_so"], "nhom": ten_nhom,
                                                    "link_nhom": l, "link_bai": lb, "chu": x["chu"][:600], "loai": "khach", "diem": 80, "ly_do": "Bình luận dưới bài của anh: " + str(y.get("ly_do") or "")[:150],
                                                    "so_bai": 1, "tin_nhan": str(y["tin_nhan"]).strip()[:800], "tt": "trung" if x["ho_so"].rstrip("/") in _da_nhan(brain) else "moi",
-                                                   "luc": time.strftime("%Y-%m-%d %H:%M")})
+                                                   "link_bl": x.get("link_bl", ""), "luc": time.strftime("%Y-%m-%d %H:%M")})
                                 _viec.setdefault("kh_moi", []).append(d["khach"][-1]["id"])
                         d["binh_luan"].append({"id": uuid.uuid4().hex[:8], "khoa": lb + x["ten"] + x["chu"][:60], "link_bai": lb, "nhom": ten_nhom, "link_nhom": l,
-                                               "ten": x["ten"], "ho_so": x.get("ho_so", ""), "chu": x["chu"], "tra_loi": str(y.get("tra_loi") or "")[:800],
+                                               "ten": x["ten"], "ho_so": x.get("ho_so", ""), "link_bl": x.get("link_bl", ""), "chu": x["chu"], "tra_loi": str(y.get("tra_loi") or "")[:800],
                                                "ly_do": str(y.get("ly_do") or "")[:200], "tt": "moi" if y.get("nen_tra_loi", True) else "bo",
                                                "luc": time.strftime("%Y-%m-%d %H:%M")})
                         _viec.setdefault("bl_moi", []).append(d["binh_luan"][-1]["id"])
@@ -3218,6 +3233,8 @@ def sua_bl(yc: dict, brain="brain") -> dict:
                     x["tra_loi"] = str(yc["tra_loi"] or "")[:800]
                 if yc.get("tt") in ("moi", "bo"):
                     x["tt"] = yc["tt"]
+                if yc.get("tt") == "tay" and x.get("tt") in ("moi", "duyet"):   # (V4.64) anh tự trả lời trên Facebook: không tính vào giới hạn ngày của TISA
+                    x["tt"], x["tay_luc"] = "da_tra_loi", time.strftime("%Y-%m-%d %H:%M")
         _ghi_json(d, brain)
     return {"ok": True}
 

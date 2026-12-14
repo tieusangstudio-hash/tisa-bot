@@ -132,6 +132,24 @@ th { font-size: 12.5px; color: var(--mo); font-weight: 700; }
 .kh-bai summary { cursor: pointer; color: var(--mo); font-size: 13px; } .kh-bai div { white-space: pre-wrap; font-size: 13px; background: var(--nen2); padding: 8px; border-radius: 10px; margin-top: 4px; max-height: 220px; overflow: auto; }
 .kh-cs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--vien); }
 .nhan.diem.cao { background: rgba(255, 107, 53, .14); color: var(--nhan); }
+/* V4.64: danh sách Khách và Bình luận gọn, nằm trong khung cuộn, mỗi dòng có nút mở hồ sơ, bài, bình luận, Messenger */
+.ds-khung { max-height: min(780px, 78vh); overflow: auto; margin-top: 8px; padding-right: 4px; border-top: 1px solid var(--vien); }
+.kh-dong, .bl-dong2 { padding: 9px 12px; border: 1px solid var(--vien); border-radius: 12px; margin-top: 8px; background: var(--the); }
+.kh-dong.on, .bl-dong2.on { border-color: var(--nhan); background: color-mix(in srgb, var(--nhan) 5%, var(--the)); } .kh-dong.hen { border-left: 4px solid var(--do); }
+.kh-h1 { display: flex; justify-content: space-between; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.kh-ten { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; } .kh-ten a b { color: var(--fb); }
+.kh-nut { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; } .kh-nut .nut { padding: 3px 9px; font-size: 12.5px; } a.nut.lk { text-decoration: none; }
+.kh-nut .nut.nhan-fb { background: var(--fb); color: #fff; border-color: var(--fb); }
+.kh-h2 { font-size: 12px; color: var(--mo); margin: 3px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kh-h2 a { color: inherit; }
+.kh-l2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 760px) { .kh-l2 { grid-template-columns: minmax(0, 1fr); } }
+.kh-nhan-t { font-size: 11.5px; font-weight: 700; color: var(--mo); margin-bottom: 3px; }
+.kh-chu { font-size: 13px; line-height: 1.45; white-space: pre-wrap; padding: 6px 9px; border-radius: 8px; background: var(--nen2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.kh-chu.mo { display: block; } .kh-ly { font-size: 12px; margin-top: 4px; color: var(--mo); } .kh-ly b { color: var(--chu); }
+.lk-nho { background: none; border: 0; color: var(--fb); cursor: pointer; font: inherit; font-size: 12px; padding: 2px 0; }
+.kh-dong textarea, .bl-dong2 textarea { width: 100%; box-sizing: border-box; margin: 0; font-size: 13px; }
+.kh-dong .kh-cs { margin-top: 6px; padding-top: 6px; }
+.bl-dau.dinh { position: sticky; top: 0; z-index: 2; border: 1px solid var(--vien); }
 .bl-bai { margin-top: 14px; } .bl-dau { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--nen2); flex-wrap: wrap; }
 .bl-chu { white-space: pre-wrap; margin: 6px 0 2px; } .bl-tl { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--xanh); background: var(--nen2); border-radius: 0 8px 8px 0; font-size: 13px; }
 .bt-ds { max-height: 420px; overflow: auto; } .bt-dong { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-bottom: 1px solid var(--vien); cursor: pointer; }
@@ -422,6 +440,17 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     });
     return o;
   }
+  // V4.64: link Messenger từ link hồ sơ (profile.php?id=123 hoặc tên riêng), và các nút link gọn.
+  function linkNhan(hs) {
+    var m = String(hs || "").match(/[?&]id=(\d+)/); if (m) return "https://www.facebook.com/messages/t/" + m[1];
+    var u = String(hs || "").match(/^https:\/\/(?:www\.|m\.)?facebook\.com\/([A-Za-z0-9.]+)\/?$/); return u && u[1] !== "profile.php" ? "https://m.me/" + u[1] : "";
+  }
+  function nutLk(href, chu, tieu) { return href ? '<a class="nut nho lk" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(tieu || "") + '">' + chu + "</a>" : ""; }
+  function chep(chu) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(chu).then(function () { return true; }, function () { return chepCu(chu); });
+    return Promise.resolve(chepCu(chu));
+  }
+  function chepCu(chu) { var o = document.createElement("textarea"); o.value = chu; o.style.position = "fixed"; o.style.opacity = "0"; document.body.appendChild(o); o.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} o.remove(); return ok; }
   function theNoiDung(x) {
     // Họ đã viết gì (bình luận hoặc bài đăng) và vì sao AI coi là khách: hiện rõ, không phải bấm mở.
     var chu = String(x.chu || "").trim(), dai = chu.length > 400, bl = x.nguon === "binh_luan";
@@ -1244,26 +1273,37 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       ((st.d.khach || []).some(function (k) { return k.tt === "moi" && !String(k.tin_nhan || "").trim(); }) ? '<button class="nut" data-ai-soan-het>✨ AI soạn tin cho người chưa có tin</button>' : "") +
       '<button class="nut cam" data-gui-tin' + (!demK || demK > con || v.loai ? " disabled" : "") + ">Duyệt và gửi " + demK + " tin</button></div>" + choViec("nhan_tin") +
       (demK > con ? '<div class="nho" style="color:var(--do)">Hôm nay chỉ còn nhắn được ' + con + " người.</div>" : "");
-    h += hien.length ? hien.map(function (r, i) {
+    st.moKh = st.moKh || {};
+    h += hien.length ? '<div class="ds-khung" data-giu-cuon="ds-khach">' + hien.map(function (r, i) {
       var x = r.x, loai = { khach: ["xanh", "Khách đang cần"], moi_gioi: ["lam", "Môi giới, có thể hợp tác"], dang_nhieu: ["vang", "Đăng nhiều"] }[x.loai] || ["", x.loai];
-      var gd = x.giai_doan || "";
-      return '<div class="kh-the' + (st.chonKhach[x.id] ? " on" : "") + (r.n.hen ? " hen" : "") + '"><div class="hang" style="justify-content:space-between;align-items:flex-start"><div class="hang">' +
+      var gd = x.giai_doan || "", mo = !!st.moKh[x.id], chu = String(x.chu || "").trim(), bl = x.nguon === "binh_luan", nhan = linkNhan(x.ho_so);
+      return '<div class="kh-dong' + (st.chonKhach[x.id] ? " on" : "") + (r.n.hen ? " hen" : "") + '"><div class="kh-h1"><div class="kh-ten">' +
         (r.n.moi ? '<input type="checkbox" data-chon-khach="' + x.id + '"' + (st.chonKhach[x.id] ? " checked" : "") + ">" : "") + '<span class="bc-stt">' + (i + 1) + ".</span>" +
-        (x.ho_so ? '<a href="' + esc(x.ho_so) + '" target="_blank" rel="noopener"><b>' + esc(x.ten) + "</b></a>" : "<b>" + esc(x.ten) + "</b>") +
-        ' <span class="nhan ' + loai[0] + '">' + esc(loai[1]) + '</span>' + (x.nguon === "binh_luan" ? ' <span class="nhan vang">Bình luận</span>' : "") + ' <span class="nhan diem' + (x.diem >= 70 ? " cao" : "") + '">' + x.diem + " điểm</span>" + (x.so_bai > 1 ? ' <span class="mo nho">' + x.so_bai + " bài</span>" : "") +
+        (x.ho_so ? '<a href="' + esc(x.ho_so) + '" target="_blank" rel="noopener" title="Mở trang cá nhân"><b>' + esc(x.ten) + "</b></a>" : "<b>" + esc(x.ten) + "</b>") +
+        ' <span class="nhan ' + loai[0] + '">' + esc(loai[1]) + "</span>" + (bl ? ' <span class="nhan vang">Bình luận</span>' : "") + ' <span class="nhan diem' + (x.diem >= 70 ? " cao" : "") + '">' + x.diem + " điểm</span>" +
         (x.tt !== "moi" ? " " + ttNhan(x.tt) : "") + (gd ? ' <span class="nhan ' + (gd === "chot" ? "xanh" : gd === "khong_hop" ? "" : "vang") + '">' + esc(gdTen[gd] || gd) + "</span>" : "") +
         (x.hen ? ' <span class="nhan' + (r.n.hen ? " do" : "") + '">Hẹn ' + esc(x.hen.slice(8, 10) + "/" + x.hen.slice(5, 7)) + "</span>" : "") + "</div>" +
-        (x.tt === "moi" ? '<button class="nut nho" data-khach-bo="' + x.id + '">Bỏ</button>' : x.tt === "bo" ? '<button class="nut nho" data-khach-lai="' + x.id + '">Lấy lại</button>' : "") + "</div>" +
-        '<div class="mo nho" style="margin:4px 0">' + esc(x.nhom) + (x.link_bai ? ' · <a href="' + esc(x.link_bai) + '" target="_blank" rel="noopener">xem bài ↗</a>' : "") + " · quét " + esc(x.luc || "") + (x.ghi_chu ? " · " + esc(x.ghi_chu) : "") + "</div>" +
-        theNoiDung(x) +
-        (r.n.moi ? '<textarea rows="3" data-tin="' + x.id + '" style="margin-top:8px" placeholder="Tin nhắn mời (anh tự viết, hoặc bấm AI soạn tin)">' + esc(x.tin_nhan) + "</textarea>" +
-          (!String(x.tin_nhan || "").trim() ? '<button class="nut nho" style="margin-top:6px" data-ai-soan="' + x.id + '">✨ AI soạn tin cho người này</button>' : "")
-          : (x.tin_nhan ? '<div class="mo nho" style="margin-top:6px">Tin đã soạn/gửi: ' + esc(x.tin_nhan) + "</div>" : "")) +
+        '<div class="kh-nut">' + nutLk(x.ho_so, "👤 Hồ sơ", "Mở trang cá nhân của " + x.ten) +
+        (x.link_bl ? nutLk(x.link_bl, "💬 Bình luận", "Mở thẳng bình luận của " + x.ten) : "") +
+        nutLk(x.link_bai, "📄 Bài", bl ? "Mở bài có bình luận này" : "Mở bài " + x.ten + " đăng trong nhóm") +
+        (nhan ? '<button class="nut nho nhan-fb" data-kh-nhan="' + x.id + '" title="Chép sẵn tin nhắn rồi mở Messenger với ' + esc(x.ten) + ', anh chỉ cần dán và gửi">✉ Nhắn tin</button>' : "") +
+        (r.n.moi ? '<button class="nut nho" data-kh-tay="' + x.id + '" title="Anh đã tự nhắn người này: chuyển sang Đã nhắn để theo dõi chăm sóc">✓ Đã nhắn</button><button class="nut nho" data-khach-bo="' + x.id + '">Bỏ</button>'
+          : x.tt === "bo" ? '<button class="nut nho" data-khach-lai="' + x.id + '">Lấy lại</button>' : "") + "</div></div>" +
+        '<div class="kh-h2">📍 ' + (x.link_nhom ? '<a href="' + esc(x.link_nhom) + '" target="_blank" rel="noopener">' + esc(x.nhom) + "</a>" : esc(x.nhom)) +
+        " · quét " + esc(x.luc || "") + (x.gui_luc ? " · nhắn " + esc(x.gui_luc) + (x.nhan_tay ? " (anh nhắn tay)" : "") : "") + (x.ghi_chu ? " · " + esc(x.ghi_chu) : "") + "</div>" +
+        '<div class="kh-l2"><div><div class="kh-nhan-t">' + (bl ? "💬 Họ bình luận" : "📝 Họ đăng") + (x.so_bai > 1 ? " · " + x.so_bai + " bài trong nhóm" : "") + "</div>" +
+        '<div class="kh-chu' + (mo ? " mo" : "") + '">' + esc(chu || "(không đọc được nội dung)") + "</div>" +
+        (chu.length > 150 || chu.split("\n").length > 3 ? '<button class="lk-nho" data-kh-mo="' + x.id + '">' + (mo ? "Thu gọn ▴" : "Xem đủ ▾") + "</button>" : "") +
+        (bl && x.duoi_bai ? '<div class="kh-ly">dưới bài: “' + esc(String(x.duoi_bai).replace(/\s+/g, " ").slice(0, 160)) + "”</div>" : "") +
+        (x.ly_do ? '<div class="kh-ly"><b>🎯 Vì sao là khách:</b> ' + esc(x.ly_do) + "</div>" : "") + "</div><div>" +
+        (r.n.moi ? '<div class="kh-nhan-t">✉ Tin sẽ nhắn</div><textarea rows="3" data-tin="' + x.id + '" placeholder="Tin nhắn mời (anh tự viết, hoặc bấm AI soạn tin)">' + esc(x.tin_nhan) + "</textarea>" +
+          (!String(x.tin_nhan || "").trim() ? '<button class="nut nho" style="margin-top:4px" data-ai-soan="' + x.id + '">✨ AI soạn tin cho người này</button>' : "")
+          : '<div class="kh-nhan-t">✉ Tin đã soạn/gửi</div><div class="kh-chu mo">' + esc(x.tin_nhan || "(trống)") + "</div>") +
         (r.n.gui ? '<div class="kh-cs"><label class="nho">Chăm sóc ' + oChon('data-k-gd="' + x.id + '"', gd, Object.keys(gdTen).map(function (k) { return [k, gdTen[k]]; })) + "</label>" +
-          '<label class="nho">Hẹn ngày <input type="date" data-k-hen="' + x.id + '" value="' + esc(x.hen || "") + '"></label>' +
-          '<input type="text" data-k-gc="' + x.id + '" value="' + esc(x.ghi_chu_anh || "") + '" placeholder="Ghi chú của anh (khách nói gì, cần gì)…" style="flex:1;min-width:200px"></div>' : "") +
-        "</div>";
-    }).join("") : '<p class="mo">Không có ai khớp bộ lọc. ' + (d.khach.length ? 'Bấm "Tất cả" hoặc bỏ bớt điều kiện lọc.' : "Quét nhóm ở trên trước.") + "</p>";
+          '<label class="nho">Hẹn <input type="date" data-k-hen="' + x.id + '" value="' + esc(x.hen || "") + '"></label>' +
+          '<input type="text" data-k-gc="' + x.id + '" value="' + esc(x.ghi_chu_anh || "") + '" placeholder="Ghi chú (khách nói gì, cần gì)…" style="flex:1;min-width:160px"></div>' : "") +
+        "</div></div></div>";
+    }).join("") + "</div>" : '<p class="mo">Không có ai khớp bộ lọc. ' + (d.khach.length ? 'Bấm "Tất cả" hoặc bỏ bớt điều kiện lọc.' : "Quét nhóm ở trên trước.") + "</p>";
     if (ds.length > hien.length) h += '<div style="text-align:center;margin-top:10px"><button class="nut" data-kl-them>Xem thêm ' + Math.min(30, ds.length - hien.length) + " người (còn " + (ds.length - hien.length) + ")</button></div>";
     return h + "</div>";
   }
@@ -1345,23 +1385,37 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       '<span style="flex:1"></span>' + (dem ? '<button class="nut nho" data-bl-bo-loat>Bỏ ' + dem + " bình luận</button>" : "") +
       '<button class="nut cam" data-bl-gui' + (!dem || dem > con || v.loai ? " disabled" : "") + ">Duyệt và trả lời " + dem + " bình luận</button></div>" + choViec("tra_loi") +
       (dem > con ? '<div class="nho" style="color:var(--do)">Hôm nay chỉ còn trả lời được ' + con + " bình luận.</div>" : "");
-    h += bai.length ? bai.map(function (g) {
-      var moi = g.ds.filter(function (x) { return x.tt === "moi"; });
-      return '<div class="bl-bai"><div class="bl-dau"><div><b>' + esc(g.x.nhom || "") + "</b> " + (g.x.link_bai ? '<a class="nho" href="' + esc(g.x.link_bai) + '" target="_blank" rel="noopener">Xem bài ↗</a>' : "") +
-        ' <span class="mo nho">· ' + g.ds.length + " bình luận" + (moi.length ? ", " + moi.length + " chưa trả lời" : "") + "</span></div>" +
+    st.moKh = st.moKh || {}; st.thuBai = st.thuBai || {};
+    var gioiHan = L.so || 40, daHien = 0, conAn = 0;
+    var dongBl = function (x) {
+      var duoc = x.tt === "moi", mo = !!st.moKh[x.id], nhan = linkNhan(x.ho_so), chu = String(x.chu || "");
+      return '<div class="bl-dong2' + (st.chonBl[x.id] ? " on" : "") + '"><div class="kh-h1"><div class="kh-ten">' +
+        (duoc ? '<input type="checkbox" data-chon-bl="' + x.id + '"' + (st.chonBl[x.id] ? " checked" : "") + ">" : "") +
+        (x.ho_so ? '<a href="' + esc(x.ho_so) + '" target="_blank" rel="noopener" title="Mở trang cá nhân"><b>' + esc(x.ten) + "</b></a>" : "<b>" + esc(x.ten) + "</b>") +
+        ' <span class="mo nho">đọc ' + esc(x.luc) + "</span>" + (x.tt !== "moi" ? " " + ttNhan(x.tt) : "") + (x.tay_luc ? ' <span class="mo nho">(anh tự trả lời)</span>' : "") + "</div>" +
+        '<div class="kh-nut">' + (x.link_bl ? nutLk(x.link_bl, "💬 Mở bình luận", "Mở thẳng bình luận này trên Facebook để xem, thích hoặc trả lời tay")
+          : nutLk(x.link_bai, "📄 Mở bài", "Mở bài rồi tìm bình luận của " + x.ten)) + nutLk(x.ho_so, "👤 Hồ sơ", "Mở trang cá nhân của " + x.ten) +
+        (nhan ? nutLk(nhan, "✉ Nhắn riêng", "Mở Messenger với " + x.ten) : "") +
+        (String(x.tra_loi || "").trim() ? '<button class="nut nho" data-bl-chep="' + x.id + '" title="Chép câu trả lời để dán vào Facebook">📋 Chép trả lời</button>' : "") +
+        (duoc || x.tt === "duyet" ? '<button class="nut nho" data-bl-tay="' + x.id + '" title="Anh đã tự trả lời trên Facebook: chuyển sang Đã trả lời">✓ Đã trả lời</button>' : "") +
+        (duoc ? '<button class="nut nho" data-bl-bo="' + x.id + '">Bỏ</button>' : ["bo", "loi"].indexOf(x.tt) >= 0 ? '<button class="nut nho" data-bl-lai="' + x.id + '">Lấy lại</button>' : "") + "</div></div>" +
+        '<div class="kh-l2" style="margin-top:6px"><div><div class="kh-nhan-t">💬 Họ viết</div><div class="kh-chu' + (mo ? " mo" : "") + '">' + esc(chu) + "</div>" +
+        (chu.length > 150 || chu.split("\n").length > 3 ? '<button class="lk-nho" data-kh-mo="' + x.id + '">' + (mo ? "Thu gọn ▴" : "Xem đủ ▾") + "</button>" : "") +
+        (x.ly_do ? '<div class="kh-ly">AI: ' + esc(x.ly_do) + "</div>" : "") + "</div>" +
+        '<div><div class="kh-nhan-t">↳ Trả lời' + (duoc ? " (sửa được)" : "") + "</div>" +
+        (duoc ? '<textarea rows="3" data-bl-tl="' + x.id + '" placeholder="Câu trả lời">' + esc(x.tra_loi) + "</textarea>" : '<div class="kh-chu mo">' + esc(x.tra_loi || "(chưa có)") + "</div>") + "</div></div></div>";
+    };
+    h += bai.length ? '<div class="ds-khung" data-giu-cuon="ds-bl">' + bai.map(function (g) {
+      var moi = g.ds.filter(function (x) { return x.tt === "moi"; }), thu = !!st.thuBai[g.k];
+      var hienG = thu ? [] : g.ds.slice(0, Math.max(0, gioiHan - daHien));
+      daHien += hienG.length; if (!thu) conAn += g.ds.length - hienG.length;
+      if (!thu && !hienG.length) return "";
+      return '<div class="bl-bai"><div class="bl-dau dinh"><div class="kh-ten"><button class="lk-nho" data-bl-thu="' + esc(g.k) + '" title="' + (thu ? "Mở" : "Thu gọn") + ' bài này">' + (thu ? "▸" : "▾") + "</button><b>" + esc(g.x.nhom || "") + "</b>" +
+        ' <span class="mo nho">· ' + g.ds.length + " bình luận" + (moi.length ? ", " + moi.length + " chưa trả lời" : "") + "</span>" + (g.x.link_bai ? " " + nutLk(g.x.link_bai, "📄 Xem bài ↗", "Mở bài trên Facebook") : "") + "</div>" +
         (moi.length ? '<label class="hang nho"><input type="checkbox" data-bl-chon-bai="' + esc(g.k) + '"' + (moi.every(function (x) { return st.chonBl[x.id]; }) ? " checked" : "") + "> Chọn cả bài</label>" : "") + "</div>" +
-        g.ds.map(function (x) {
-          var duoc = x.tt === "moi";
-          return '<div class="bl-dong' + (st.chonBl[x.id] ? " on" : "") + '"><div class="hang" style="justify-content:space-between;align-items:flex-start"><div class="hang">' +
-            (duoc ? '<input type="checkbox" data-chon-bl="' + x.id + '"' + (st.chonBl[x.id] ? " checked" : "") + ">" : "") +
-            (x.ho_so ? '<a href="' + esc(x.ho_so) + '" target="_blank" rel="noopener"><b>' + esc(x.ten) + "</b></a>" : "<b>" + esc(x.ten) + "</b>") +
-            ' <span class="mo nho">' + esc(x.luc) + "</span>" + (x.tt !== "moi" ? " " + ttNhan(x.tt) : "") + "</div>" +
-            (x.tt === "moi" ? '<button class="nut nho" data-bl-bo="' + x.id + '">Bỏ</button>' : ["bo", "loi"].indexOf(x.tt) >= 0 ? '<button class="nut nho" data-bl-lai="' + x.id + '">Lấy lại</button>' : "") + "</div>" +
-            '<div class="bl-chu">' + esc(x.chu) + "</div>" + (x.ly_do ? '<div class="mo nho">AI: ' + esc(x.ly_do) + "</div>" : "") +
-            (duoc ? '<textarea rows="2" data-bl-tl="' + x.id + '" style="margin-top:6px" placeholder="Câu trả lời">' + esc(x.tra_loi) + "</textarea>" : (x.tra_loi ? '<div class="bl-tl">↳ ' + esc(x.tra_loi) + "</div>" : "")) +
-            "</div>";
-        }).join("") + "</div>";
-    }).join("") : '<p class="mo">Không có bình luận nào khớp. ' + (d.binh_luan.length ? 'Bấm "Tất cả" hoặc bỏ bớt điều kiện lọc.' : "Bấm Đọc bình luận ở trên trước.") + "</p>";
+        hienG.map(dongBl).join("") + "</div>";
+    }).join("") + "</div>" + (conAn ? '<div style="text-align:center;margin-top:10px"><button class="nut" data-bll-them>Xem thêm ' + Math.min(40, conAn) + " bình luận (còn " + conAn + ")</button></div>" : "")
+      : '<p class="mo">Không có bình luận nào khớp. ' + (d.binh_luan.length ? 'Bấm "Tất cả" hoặc bỏ bớt điều kiện lọc.' : "Bấm Đọc bình luận ở trên trước.") + "</p>";
     return h + "</div>";
   }
   // ---- Nhật ký
@@ -1610,6 +1664,14 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       var cn = Object.keys(st.chonBlNhom).filter(function (k) { return st.chonBlNhom[k]; });
       nutCho(t); api("binh-luan/quet", { nhom: cn }).then(function (r) { if (!r.ok) return loiBatDau(r); toast("Đang đọc bình luận…"); sauBatDau(); }).catch(loiBatDau); return;
     }
+    if (ds.blTay) { api("binh-luan/sua", { id: ds.blTay, tt: "tay" }).then(function (r) { if (r && r.ok === false) return toast(r.error, true); toast("Đã chuyển sang Đã trả lời"); nap(); }); return; }
+    if (ds.blChep) {
+      var xb = st.d.binh_luan.filter(function (y) { return y.id === ds.blChep; })[0], ob = document.querySelector('[data-bl-tl="' + ds.blChep + '"]');
+      chep(ob ? ob.value : (xb && xb.tra_loi) || "").then(function (ok) { toast(ok ? "Đã chép câu trả lời. Bấm Mở bình luận rồi dán vào ô trả lời." : "Không chép được, anh bôi đen câu trả lời để chép.", !ok); }); return;
+    }
+    if (ds.blThu) { st.thuBai = st.thuBai || {}; st.thuBai[ds.blThu] = !st.thuBai[ds.blThu]; ve(); return; }
+    if (ds.bllThem !== undefined) { st.bll.so = (st.bll.so || 40) + 40; ve(); return; }
+    if (ds.khMo) { st.moKh = st.moKh || {}; st.moKh[ds.khMo] = !st.moKh[ds.khMo]; ve(); return; }
     if (ds.blBo || ds.blLai) { api("binh-luan/sua", { id: ds.blBo || ds.blLai, tt: ds.blBo ? "bo" : "moi" }).then(nap); return; }
     if (ds.blGui !== undefined) {
       var idb = Object.keys(st.chonBl).filter(function (k) { return st.chonBl[k]; }), sua = {};
@@ -1837,6 +1899,15 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       var idl = Object.keys(st.chonBl).filter(function (k) { return st.chonBl[k]; });
       if (!xacNhan(t, "Bỏ " + idl.length + " bình luận đã chọn (không trả lời)? Xem lại ở mục Đã bỏ, bấm Lấy lại được.", { tieu_de: "Bỏ bình luận", nut: "Bỏ" })) return;
       api("binh-luan/sua", { ids: idl, tt: "bo" }).then(function (r) { if (!r.ok) return toast(r.error, true); st.chonBl = {}; nap(); }); return;
+    }
+    if (ds.khTay) { api("khach/sua", { id: ds.khTay, tt: "tay" }).then(function (r) { if (r && r.ok === false) return toast(r.error, true); toast("Đã chuyển sang Đã nhắn. Theo dõi chăm sóc ở mục Đã nhắn."); nap(); }); return; }
+    if (ds.khNhan) {
+      var xk = st.d.khach.filter(function (y) { return y.id === ds.khNhan; })[0], ok2 = document.querySelector('[data-tin="' + ds.khNhan + '"]');
+      if (!xk) return;
+      var tinK = ok2 ? ok2.value : xk.tin_nhan || "", hua = chep(tinK);   // chép trước khi mở tab mới (tab mới lấy mất quyền chép)
+      window.open(linkNhan(xk.ho_so), "_blank", "noopener");
+      hua.then(function (ok) { toast(!String(tinK).trim() ? "Đã mở Messenger. Tin nhắn đang trống, anh tự viết nhé." : ok ? "Đã chép sẵn tin nhắn. Dán vào ô chat Messenger rồi gửi, xong bấm ✓ Đã nhắn." : "Đã mở Messenger, nhưng không chép được tin: anh bôi đen tin để chép.", !ok && !!String(tinK).trim()); });
+      return;
     }
     if (ds.khachBo || ds.khachLai) { api("khach/sua", { id: ds.khachBo || ds.khachLai, tt: ds.khachBo ? "bo" : "moi" }).then(nap); return; }
     if (ds.aiSoan || ds.aiSoanHet !== undefined) {
