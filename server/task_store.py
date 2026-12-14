@@ -7,6 +7,7 @@ brain that may be synchronized by Git. A JSON snapshot is still exported by
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -26,7 +27,7 @@ VALID_STATUS = {
 # Sổ hỏi đáp của một việc (`metadata.qa`, 0.235.0): giữ ngần này lượt gần nhất, mỗi câu tối đa
 # QA_TEXT_MAX ký tự, phần "đã làm tới đâu" tối đa QA_PROGRESS_MAX. Đủ cho lần chạy sau hiểu
 # chuyện, không đủ để phình kho hay prompt.
-QA_KEEP = 8
+QA_KEEP = 12
 QA_TEXT_MAX = 1000
 QA_PROGRESS_MAX = 1500
 TERMINAL_STATUS = {"done", "cancelled", "archived"}
@@ -34,7 +35,60 @@ TERMINAL_STATUS = {"done", "cancelled", "archived"}
 # Not `needs_input`: there is no question to answer, the worker missed a criterion (owner report, 2026-11-08).
 ACCEPTANCE_FAILED = "acceptance_failed"
 # How many times a failed check sends the job straight back to its worker before the owner sees it.
-ACCEPTANCE_AUTO_FIXES = 1
+# V4.60 (14/12/2026, student report): 1 made every long job a "do one thing, stop, ask the owner" loop. The checker's
+# gaps were the worker's own work (review again, compare the full list, finish the design files), so the owner only
+# ever answered "go on". Several rounds now, stopped early when a round makes no progress (`_no_progress`).
+# Env TISA_ACCEPTANCE_AUTO_FIXES (0-10) to change it.
+def _auto_fixes() -> int:
+    try:
+        return max(0, min(10, int(os.environ.get("TISA_ACCEPTANCE_AUTO_FIXES", "") or 4)))
+    except ValueError:
+        return 4
+
+
+ACCEPTANCE_AUTO_FIXES = _auto_fixes()
+# Two fix rounds whose checker reasons and reports are this alike made no progress: the owner is asked instead.
+NO_PROGRESS_REASON = 0.85
+NO_PROGRESS_RESULT = 0.92
+# The same gap named three rounds running, whatever the reports say.
+NO_PROGRESS_SAME_GAP = 0.93
+
+
+def _alike(a: str, b: str) -> float:
+    import difflib
+    a, b = " ".join(str(a or "").lower().split()), " ".join(str(b or "").lower().split())
+    if not a or not b:
+        return 0.0
+    return difflib.SequenceMatcher(None, a[:3000], b[:3000]).ratio()
+
+
+def _no_progress(qa: list, reason: str, result: str) -> bool:
+    """The last fix round changed nothing: the checker names the same gap and the report is about the same, or the
+    same gap three rounds running. Then another round would only burn quota."""
+    fixes = [x for x in qa if isinstance(x, dict) and x.get("kind") == "acceptance_fix"]
+    if not fixes:
+        return False
+    last = fixes[-1]
+    if _alike(reason, last.get("q")) >= NO_PROGRESS_REASON and _alike(result, last.get("progress")) >= NO_PROGRESS_RESULT:
+        return True
+    return len(fixes) >= 2 and all(_alike(reason, x.get("q")) >= NO_PROGRESS_SAME_GAP for x in fixes[-2:])
+
+
+def _is_owner_entry(x: dict) -> bool:
+    return x.get("kind") == "followup" or (bool(x.get("a")) and x.get("kind") != "acceptance_fix"
+                                           and x.get("by") != "checker")
+
+
+def keep_qa(qa: list) -> list:
+    """Trim the Q&A log to QA_KEEP, dropping the checker's old fix rounds before the owner's own words.
+
+    V4.60: plain `qa[-QA_KEEP:]` let a few fix rounds push out the owner's follow-up that set the stage ("only Design
+    Readiness for now"), and the checker went back to asking for the trial's evidence. The newest entry always stays."""
+    qa = [x for x in qa if isinstance(x, dict)]
+    while len(qa) > QA_KEEP:
+        drop = next((i for i, x in enumerate(qa[:-1]) if not _is_owner_entry(x)), 0)
+        qa.pop(drop)
+    return qa
 ACTIVE_STATUS = {"triage", "todo", "ready", "running", "review", "blocked"}
 # Trạng thái của làn `team` (nhóm chat). Cố ý KHÔNG nằm trong VALID_STATUS: lệnh kéo thả
 # của bảng Việc (`move`) không thể đặt một việc Kanban vào làn nhóm hay ngược lại.
@@ -1247,7 +1301,7 @@ class TaskStore:
             "progress": (result or "").strip()[:QA_PROGRESS_MAX],
             **(qa_extra or {}),
         })
-        meta["qa"] = qa[-QA_KEEP:]
+        meta["qa"] = keep_qa(qa)
         meta.update(extra_meta or {})
         return self._finish(
             task_id, worker_id, "blocked",
@@ -1284,7 +1338,7 @@ class TaskStore:
                     qa.append({"q": str(row["block_reason"] or "")[:QA_TEXT_MAX],
                                "asked_at": float(row["updated_at"] or now())})
                 qa[-1].update({"a": text[:QA_TEXT_MAX], "answered_at": now(), "by": by})
-                meta["qa"] = qa[-QA_KEEP:]
+                meta["qa"] = keep_qa(qa)
                 meta.pop("once_pending", None)     # câu hỏi "đã gửi chưa" (0.238.0) đã có lời đáp
                 self._db.execute(
                     """UPDATE tasks SET status='ready', block_kind='', block_reason='',
@@ -1316,7 +1370,7 @@ class TaskStore:
             "progress": progress.strip()[:QA_PROGRESS_MAX],
         }
 
-    def followup(self, task_id: str, text: str, by: str = "owner") -> tuple[Optional[dict], str]:
+    def followup(self, task_id: str, text: str, by: str = "owner", stage: str = "") -> tuple[Optional[dict], str]:
         """The owner's extra instruction for a job, then back to the queue (0.411.0).
 
         Before this the only way to change a stopped or finished job was Retry, which ran it again unchanged. The
@@ -1348,12 +1402,15 @@ class TaskStore:
                 meta = _loads(row["metadata_json"], {})
                 qa = [x for x in (meta.get("qa") or []) if isinstance(x, dict)]
                 qa.append(self._followup_entry(text, by, str(row["result"] or "")))
-                meta["qa"] = qa[-QA_KEEP:]
+                meta["qa"] = keep_qa(qa)
+                if str(stage or "").strip():
+                    meta["stage"] = str(stage).strip()[:200]     # V4.60: the stage the job moves on to
                 meta.pop("once_pending", None)
                 if meta.get("acceptance_check") in ("unverified", "checking", "failed"):
                     meta.pop("acceptance_check", None)
                 # A new instruction is a new piece of work: it gets its own automatic fix round.
                 meta.pop("acceptance_fixes", None)
+                meta.pop("acceptance_stuck", None)
                 meta.pop("acceptance_from", None)
                 self._db.execute(
                     """UPDATE tasks SET status='ready', block_kind='', block_reason='', attempts=0,
@@ -1384,12 +1441,16 @@ class TaskStore:
         reason = (why or "").strip()[:QA_TEXT_MAX]
         fixes = int(meta.get("acceptance_fixes") or 0)
         meta["acceptance_from"] = "review" if needs_approval else "done"
-        if auto_fix and fixes < ACCEPTANCE_AUTO_FIXES:
-            qa = [x for x in (meta.get("qa") or []) if isinstance(x, dict)]
+        qa_now = [x for x in (meta.get("qa") or []) if isinstance(x, dict)]
+        stuck = _no_progress(qa_now, reason, result)
+        if stuck:
+            meta["acceptance_stuck"] = True
+        if auto_fix and fixes < ACCEPTANCE_AUTO_FIXES and not stuck:
+            qa = qa_now
             qa.append({"kind": "acceptance_fix", "q": reason, "a": reason, "by": "checker",
                        "asked_at": now(), "answered_at": now(),
                        "progress": (result or "").strip()[:QA_PROGRESS_MAX]})
-            meta["qa"] = qa[-QA_KEEP:]
+            meta["qa"] = keep_qa(qa)
             meta["acceptance_fixes"] = fixes + 1
             meta.pop("acceptance_check", None)
             return self._finish(
@@ -1403,7 +1464,7 @@ class TaskStore:
         )
 
     def resolve_acceptance(self, task_id: str, decision: str, by: str = "owner",
-                           note: str = "") -> tuple[Optional[dict], str]:
+                           note: str = "", stage: str = "") -> tuple[Optional[dict], str]:
         """The owner's pick on an `acceptance_failed` job: "fix" sends it back to the worker with the checker's
         reason and fresh attempts, "accept" closes it as done (or back to review when it was waiting for approval)
         with `acceptance_check: accepted`. Returns (task, "") or (None, "bad_decision" | "not_found" |
@@ -1436,9 +1497,15 @@ class TaskStore:
                                "progress": str(row["result"] or "").strip()[:QA_PROGRESS_MAX]})
                     if note:
                         qa.append(self._followup_entry(note, by, str(row["result"] or "")))
-                    meta["qa"] = qa[-QA_KEEP:]
+                    meta["qa"] = keep_qa(qa)
                     meta.pop("acceptance_check", None)
                     meta.pop("acceptance_from", None)
+                    # V4.60: the owner's "fix / go on" starts a fresh set of automatic rounds. Keeping the old count
+                    # made the very next miss stop and ask again, the loop the student reported.
+                    meta.pop("acceptance_fixes", None)
+                    meta.pop("acceptance_stuck", None)
+                    if str(stage or "").strip():
+                        meta["stage"] = str(stage).strip()[:200]
                     self._db.execute(
                         """UPDATE tasks SET status='ready', block_kind='', block_reason='', attempts=0,
                            metadata_json=?, claimed_by='', claim_expires_at=0, not_before=0,

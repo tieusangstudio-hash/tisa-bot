@@ -8,6 +8,13 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.109] - 2026-12-14
+### Fixed
+- **TISA V4.60: long jobs no longer stop after every step.** A job used to stop for the owner as soon as the automatic check failed more than once ("is the current result good enough to use?"), even when every gap was the worker's own work (review again, compare the full list, finish files). Pressing go on did not reset the count, so the next miss asked again. A job now fixes itself for up to 4 rounds, each on exactly what the check named, stops early after two rounds with no progress so quota is not wasted, and gets 4 more rounds when the owner says go on. It only stops for the owner when it really needs them: passwords, sign-in, payment, spending approval.
+- **A job's stage is no longer forgotten.** The owner's "this stage only goes up to..." used to fall out of the job's log after a few fix rounds, and the check went back to asking for a later stage's evidence. The owner's words are now kept, and each job has its own stage field.
+- **Agents carry on the same job.** The job tool can now continue a stopped or finished job (with a note or a new stage), keeping its history instead of opening a new job.
+- **Files are checked on disk.** TISA BOT itself checks each file the worker says it wrote (present, size, lines, last change) and gives that to the check, so no more "the file may not really be written" when the check could not open it. Long sources are saved whole to a file before they are compared.
+
 ## [0.631.108] - 2026-12-13
 ### Fixed
 - **TISA V4.59: the automatic check judges the right stage and no longer demands a later stage's evidence.** The background-job checker used to read only the original goal and the criteria written when the job was handed out, never the owner's follow-ups. A job split into stages (design first, a measured trial later) was asked for trial data, failed again and again, and kept asking "is the current result good enough to use?". The checker now reads the owner's latest instructions and checks the current stage in full. Later-stage conditions are not dropped: they show on the card as "Later stage". A job with no stage is still checked against the whole goal. For a job already stuck, press Fix with one line naming the current stage.

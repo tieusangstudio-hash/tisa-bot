@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.109] - 2026-12-14
+### Sửa lỗi
+- **Bộ TISA V4.60: việc dài không còn "làm một cái dừng một cái".** Trước đây máy tự kiểm trượt quá một lần là việc dừng hẳn, hỏi "kết quả hiện tại đã dùng được chưa?", dù chỗ thiếu là việc agent tự làm được (phản biện lại, đối chiếu đủ danh sách, hoàn thiện tệp). Bấm tiếp tục cũng không tính lại, nên lần trượt kế tiếp lại hỏi. Nay việc tự quay lại sửa tối đa 4 vòng, mỗi vòng sửa đúng chỗ máy tự kiểm chỉ ra. Hai vòng liền không tiến thêm thì dừng sớm để khỏi tốn hạn mức. Anh chị bấm tiếp tục thì được thêm 4 vòng. Việc chỉ dừng hỏi khi cần anh chị thật: mật khẩu, đăng nhập, thanh toán, duyệt chi.
+- **Giai đoạn của việc không còn bị quên.** Lời dặn "giai đoạn này chỉ làm tới…" trước đây bị đẩy khỏi sổ ghi nhớ sau vài vòng sửa, nên máy tự kiểm quay lại đòi bằng chứng của giai đoạn sau. Nay lời dặn của anh chị được giữ lại, và mỗi việc có ô giai đoạn riêng.
+- **Agent làm tiếp đúng việc cũ.** Công cụ giao việc có thêm lệnh làm tiếp việc đã dừng hoặc đã xong (kèm lời dặn, chuyển giai đoạn), giữ nguyên lịch sử thay vì tạo việc mới.
+- **Tệp được kiểm tra thật trên máy.** TISA BOT tự xem từng tệp agent báo đã ghi (có thật không, dung lượng, số dòng, giờ sửa) và đưa cho máy tự kiểm, không còn cảnh báo "có thể chưa ghi thật" vì máy tự kiểm không mở được tệp. Tài liệu dài cần đối chiếu được lưu nguyên văn vào tệp trước rồi mới đối chiếu.
+
 ## [0.631.108] - 2026-12-13
 ### Sửa lỗi
 - **Bộ TISA V4.59: máy tự kiểm chấm đúng giai đoạn, không đòi bằng chứng của giai đoạn sau.** Trước đây máy tự kiểm của việc nền chỉ đọc mục tiêu gốc và điều kiện viết lúc giao việc, không thấy lời anh chị dặn thêm. Việc đã chia giai đoạn (vd thiết kế trước, chạy thử đo đạc sau) vẫn bị đòi dữ liệu của phép thử, trượt mãi và cứ hỏi "kết quả hiện tại đã dùng được chưa?". Nay máy tự kiểm đọc lời dặn mới nhất của anh chị và chấm đủ chuẩn của giai đoạn đang làm. Điều kiện của giai đoạn sau không bị bỏ mà hiện trên thẻ thành dòng "Giai đoạn sau". Việc không nói giai đoạn thì vẫn chấm trọn mục tiêu như cũ. Việc đang kẹt: bấm Sửa lại kèm một câu nói rõ giai đoạn đang làm.

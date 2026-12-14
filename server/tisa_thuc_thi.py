@@ -43,6 +43,10 @@ LUAT = (
     "giai đoạn đó. Đang ở giai đoạn trước thì làm cho đạt chuẩn của giai đoạn đó rồi đi tiếp, không đòi bằng chứng "
     "của giai đoạn sau, cũng không gọi xong một giai đoạn là xong toàn bộ: nói rõ giai đoạn nào đã đạt, giai đoạn "
     "sau còn phải làm gì. Không hạ hay bỏ tiêu chuẩn nào, chỉ đặt nó đúng chỗ.\n"
+    "- Máy tự kiểm báo chưa đạt là việc của mình phải sửa tiếp, không phải câu hỏi cho chủ. Chỗ thiếu nằm trong "
+    "quyền tự làm (phản biện lại, đọc lại nguồn, đối chiếu, sửa tệp) thì sửa luôn rồi chạy tiếp; chỉ hỏi chủ khi "
+    "chỗ thiếu cần chủ thật (duyệt chi tiêu, đăng ra ngoài, mật khẩu, dữ liệu chỉ chủ có). Làm tiếp một việc nền "
+    "cũ thì dùng tisa_task op=followup (kèm stage nếu chuyển giai đoạn), không giao việc mới, để giữ lịch sử.\n"
 )
 
 # Luật giai đoạn cho máy tự kiểm của việc nền (tasks._check_acceptance) và bộ chia việc (tasks._specify),

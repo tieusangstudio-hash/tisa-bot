@@ -245,6 +245,8 @@ def _them(args, ctx) -> str:
             mode,
             "",
             **({"acceptance": acceptance} if acceptance else {}),
+            **({"stage": str((args or {}).get("stage") or "").strip()}
+               if str((args or {}).get("stage") or "").strip() else {}),
         )
     except Exception as e:
         return f"ERROR: không giao được việc ({type(e).__name__}: {e})."
@@ -394,7 +396,8 @@ async def _resolve_acceptance(args, ctx, decision: str) -> str:
         return (f"ERROR: việc {tid} không thuộc brain này hoặc không còn chờ chọn. "
                 "Gọi op=list để xem việc nào MÁY TỰ KIỂM CHƯA QUA.")
     note = str((args or {}).get("note") or "").strip() if decision == "fix" else ""
-    kq = await f.resolve_acceptance(tid, decision, note=note)
+    stage = str((args or {}).get("stage") or "").strip() if decision == "fix" else ""
+    kq = await f.resolve_acceptance(tid, decision, note=note, stage=stage)
     if not kq.get("ok"):
         return f"ERROR: {kq.get('error') or 'không ghi được lựa chọn'}."
     if decision == "accept":
@@ -410,6 +413,44 @@ async def _resolve_acceptance(args, ctx, decision: str) -> str:
              "kể cả khi nó chia việc thành giai đoạn; máy tự kiểm cũng đọc lời dặn này)" if note else "")
           + f". Việc {trang_thai}; kết quả tự về khung chat này. Muốn xem nó đang chạy hay chưa thì gọi op=list "
           "(cột Đang chạy), đừng gọi fix lần nữa."]
+    if not _dieu_phoi_chay(kq.get("orchestration")):
+        ra.append(_CANH_BAO_DIEU_PHOI.format(muc=str(kq.get("orchestration") or "off")))
+    return "\n".join(ra)
+
+
+async def _followup(args, ctx) -> str:
+    """op=followup (V4.60): carry on a job that stopped or finished, with a new instruction and/or the stage it moves
+    to. The job keeps its history and goes on from its last report. Before this an agent could only open a NEW job
+    to continue, which lost the owner's earlier instructions and the stage, and the checker started over."""
+    if not ctx.vault_root:
+        return "ERROR: chưa biết đang làm việc trên brain nào."
+    tid = str((args or {}).get("id") or "").strip()
+    note = str((args or {}).get("note") or "").strip()
+    stage = str((args or {}).get("stage") or "").strip()
+    if not tid:
+        return "ERROR: thiếu id (gọi op=list để lấy mã việc)."
+    if not note and not stage:
+        return "ERROR: thiếu note (lời dặn) hoặc stage (giai đoạn chuyển sang)."
+    f, loi = _feature()
+    if loi:
+        return loi
+    try:
+        t = f.store.get_task(tid) or {}
+        cung = t and str(t.get("brain_root") or "") == str(f._root(ctx.vault_root))
+    except Exception:
+        cung = False
+    if not cung:
+        return f"ERROR: việc {tid} không thuộc brain này. Gọi op=list để xem mã việc."
+    if not note:
+        note = f"Chuyển sang giai đoạn: {stage}"
+    kq = await f.followup(tid, note, by="chat", stage=stage)
+    if not kq.get("ok"):
+        return f"ERROR: {kq.get('error') or 'không ghi được lời dặn'}."
+    st = str(kq.get("status") or "")
+    ra = [f"Đã ghi lời dặn cho việc {tid}" + (f" (giai đoạn: {stage})" if stage else "")
+          + ". Việc chạy tiếp từ báo cáo lần trước, " + ("đã vào hàng đợi (ready), máy tự nhặt chạy, không cần gọi lại"
+                                                        if st == "ready" else f"trạng thái: {st or 'không rõ'}")
+          + "; kết quả tự về khung chat này."]
     if not _dieu_phoi_chay(kq.get("orchestration")):
         ra.append(_CANH_BAO_DIEU_PHOI.format(muc=str(kq.get("orchestration") or "off")))
     return "\n".join(ra)
@@ -494,6 +535,13 @@ def register(ctx):
         "như vậy thì accept, bảo làm lại cho đạt thì fix; truyền id, và note nếu họ dặn thêm cách sửa. "
         "Máy chấm sai giai đoạn (đòi bằng chứng của giai đoạn sau khi việc mới ở giai đoạn trước) thì fix kèm note "
         "nói rõ giai đoạn đang làm và chuẩn của giai đoạn đó; máy tự kiểm đọc note này. "
+        "op=followup: việc đã dừng hoặc đã xong mà cần làm tiếp (lời dặn mới, chuyển giai đoạn) -> truyền id, note "
+        "và/hoặc stage; việc chạy tiếp từ báo cáo cũ, giữ nguyên lịch sử. Dùng cái này thay vì giao việc mới để làm "
+        "tiếp một việc cũ. "
+        "stage (op=add/fix/followup): giai đoạn của việc trong một chương trình dài (vd Design Readiness, rồi "
+        "Empirical Readiness, rồi Deployment Readiness); máy tự kiểm chấm đủ chuẩn của giai đoạn đó, điều kiện của "
+        "giai đoạn sau ghi thành Giai đoạn sau. Máy tự kiểm chưa qua thì việc TỰ sửa vài vòng; chỉ khi các vòng "
+        "không tiến thêm mới chờ người dùng chọn. "
         "op=cancel: CHỈ khi người dùng bảo huỷ một việc cụ thể -> truyền id (lấy từ op=list), reason nếu họ "
         "nói lý do; việc đang chạy bị dừng ngay, không hoàn tác được. "
         "Chuyển cột và duyệt việc chờ phê duyệt thì làm ở trang Nhiệm vụ, tool này không có. "
@@ -503,9 +551,10 @@ def register(ctx):
         schema={
             "type": "object",
             "properties": {
-                "op": {"type": "string", "enum": ["add", "list", "answer", "accept", "fix", "cancel"]},
+                "op": {"type": "string", "enum": ["add", "list", "answer", "accept", "fix", "followup", "cancel"]},
+                "stage": {"type": "string", "description": "Giai đoạn của việc (op=add, fix, followup)"},
                 "id": {"type": "string", "description": "Mã việc (op=answer, accept, fix, cancel)"},
-                "note": {"type": "string", "description": "Lời dặn thêm của người dùng cho lần sửa (op=fix)"},
+                "note": {"type": "string", "description": "Lời dặn thêm cho lần sửa hoặc làm tiếp (op=fix, followup)"},
                 "reason": {"type": "string", "description": "Lý do huỷ, nếu người dùng nói (op=cancel)"},
                 "answer": {"type": "string", "description": "Câu trả lời nguyên văn của người dùng (op=answer)"},
                 "title": {"type": "string", "description": "Tên việc, ngắn gọn (op=add)"},
@@ -535,6 +584,8 @@ async def _chay(args, ctx) -> str:
         return await _tra_loi(args, ctx)
     if op in ("accept", "fix"):
         return await _resolve_acceptance(args, ctx, op)
+    if op == "followup":
+        return await _followup(args, ctx)
     if op == "cancel":
         return await _cancel(args, ctx)
     return ("ERROR: op phải là 'add' (giao việc), 'list' (xem việc đang có), 'answer' "
