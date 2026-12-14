@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.111] - 2026-12-14
+### Sửa lỗi
+- **Bộ TISA V4.62: đợt đăng Hội nhóm không còn đứng vì "tab không chắc thuộc hồ sơ Chrome".** Tài khoản là một hồ sơ Chrome riêng (thẻ hồ sơ Chrome ở menu Hội nhóm) trước đây mở đúng tab Facebook trong hồ sơ đó, nhưng lệnh kế tiếp lại bị kéo về hồ sơ Chrome mặc định, nên TISA dừng cả đợt để tránh đăng nhầm tài khoản. Bấm chạy lại bao nhiêu lần cũng dừng ở nhóm đầu. Nay mỗi việc giữ đúng tài khoản anh chị chọn từ đầu đến cuối: đăng bài, tìm nhóm, xin vào nhóm, quét khách, nhắn tin, đọc và trả lời bình luận, xoay tua tài khoản. Trình duyệt riêng của TISA cũng không còn bị tự chuyển sang Chrome đã ghim giữa chừng.
+- **Báo trước khi Facebook đang dùng tên Trang.** Facebook cho chuyển sang dùng tên một Trang. Đăng hoặc gửi bằng tên Trang thì TISA không lấy được link bài, Đọc bình luận không thấy bài nào. Nay lần đầu mỗi việc mở Facebook, TISA xem đang dùng tên cá nhân hay tên Trang; đang là tên Trang thì dừng ngay, chưa đăng hay gửi gì, và chỉ cách chuyển về tên cá nhân (bấm ảnh đại diện góc phải, chọn tên của anh chị).
+- **Gõ bình luận, tin nhắn trên TikTok và Facebook vào đúng ô.** Trước đây ô bình luận TikTok có thể bị hỏng khi xoá chữ cũ nên chữ gõ sau không vào, mà công cụ vẫn báo đã gõ; ô Facebook thì gõ lại bị dính chữ cũ. Nay TISA xoá bằng phím thật, gõ xong đọc lại ô, thấy sai thì báo lỗi và không gửi. Mỗi lần bấm gửi, đăng, trả lời trên mạng xã hội cách nhau 8 đến 18 giây. Nền tảng hiện thông báo hạn chế hay gửi quá nhanh thì AI dừng gửi và báo anh chị, không thử lại.
+### Thêm mới
+- **Chạy ngầm cho trình duyệt riêng của TISA.** Bật Chạy ngầm ở ô tài khoản (menu Hội nhóm) hoặc ở Cài đặt: việc Hội nhóm chạy bằng trình duyệt không cửa sổ, không bật Chrome lên trước mặt, đăng nhập giữ nguyên. Bấm Mở để đăng nhập thì vẫn hiện cửa sổ. Nút "Chạy ngầm là gì?" giải thích ngay tại chỗ; Chrome thật của anh chị không chạy ngầm được, nút "Tạo trình duyệt chạy ngầm" tạo sẵn một trình duyệt riêng để đăng nhập một lần rồi dùng. Mặc định tắt.
+### Cải thiện
+- **Menu Hội nhóm gọn theo đúng thứ tự làm.** 5 thẻ: Nhóm (tìm, xin vào, sổ nhóm), Bài viết, Đăng bài (đợt đăng và lịch), Khách (khách tiềm năng và bình luận), Nhật ký; một thanh danh mục dùng chung, tạo danh mục ngay chỗ đang làm. Việc đang chạy hiện ngay dưới nút vừa bấm (đang làm gì, nhóm nào, tiến độ), không còn chỉ báo ở đầu trang.
+- **Bảng nhóm ngắn lại.** Danh sách nhóm tìm được và Sổ nhóm mỗi bảng nằm trong một khung cuộn, tiêu đề cột và tên danh mục đứng yên khi cuộn, mỗi nhóm một dòng gọn. Trang Hội nhóm ngắn đi khoảng 4 lần; tích chọn khi đang cuộn không bị nhảy về đầu.
+
 ## [0.631.110] - 2026-12-14
 ### Sửa lỗi
 - **Bộ TISA V4.61: đo tiến triển bằng chính sản phẩm, không bằng chữ trong báo cáo.** Trước đây hai vòng sửa ảnh hay video cùng một loại lỗi bị coi là "không tiến" và việc dừng lại, dù lỗi đã nhỏ đi nhiều. Nay mỗi vòng máy tự kiểm chấm điểm 0-100, liệt kê từng chỗ còn thiếu và mở ảnh ra xem; TISA BOT tự xem tệp có thay đổi thật không. Còn tiến thì việc tự sửa tiếp, quá 4 vòng vẫn được, tối đa 8 vòng. Một vòng không tiến thì người làm được dặn đổi cách làm; sản phẩm tệ đi thì quay về bản tốt nhất. Việc chỉ dừng khi hết số vòng, đã đổi cách mà vẫn không tiến, hoặc cần thứ chỉ anh chị có (đăng nhập, tiền, duyệt, tệp riêng): lúc đó việc hỏi đúng một câu. Tin báo ghi rõ lý do dừng và điểm qua các vòng.
