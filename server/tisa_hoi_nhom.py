@@ -2951,7 +2951,7 @@ def bat_nhan_tin(yc: dict, brain="brain") -> dict:
 # ================================================================ Bình luận trên bài của anh: đọc, AI soạn trả lời, anh duyệt rồi mới gửi
 _JS_BAI_CUA_TOI = r"""(() => { const out = [];
   for (const a of document.querySelectorAll('a[href*="/groups/"]')) {
-    const m = (a.getAttribute('href') || '').match(/\/groups\/([^/?#]+)\/(posts|permalink)\/(\d+)/);
+    const m = (a.getAttribute('href') || '').match(/\/groups\/([^/?#]+)\/(posts|permalink)\/(\d+|pfbid[0-9A-Za-z]+)/);      // (V4.63) Facebook dần dùng mã bài pfbid...
     if (m) { const l = 'https://www.facebook.com/groups/' + m[1] + '/posts/' + m[3] + '/'; if (!out.includes(l)) out.push(l); } }
   return out.slice(0, 8); })()"""
 
@@ -3053,6 +3053,7 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
         nen_chung = "\n\n".join(b["noi_dung"] for b in d0["bai"][-3:])
         noi_dung_bai = {b["id"]: b.get("noi_dung", "") for b in d0["bai"]}
         them = doc = 0
+        khong_bai = []   # (V4.63) nhóm mở trang "bài của anh" mà không thấy bài nào: báo rõ, không im lặng thành "0 bình luận"
         viec = []      # [(link_nhom, [link bài] hoặc None, nội dung bài cho AI)]
         if bai:
             for x in bai:
@@ -3080,6 +3081,8 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
                     _viec["kq_lay_nhom"] = "Dừng ở nhóm %s: Facebook đòi đăng nhập, xác minh hoặc báo chặn. " % ten_nhom
                     break
                 bai_ds = (await _js(_JS_BAI_CUA_TOI) or [])[:5]
+                if not bai_ds:
+                    khong_bai.append(ten_nhom)
             else:
                 bai_ds = ds_bai
             for lb in bai_ds:
@@ -3129,6 +3132,9 @@ async def _quet_bl(nhom: list, brain="brain", bai: list = None) -> None:
                 await asyncio.sleep(random.uniform(15, 30))
         _viec["kq_lay_nhom"] = _viec.get("kq_lay_nhom", "") + "Đọc bình luận %d %s: thấy %d bình luận, thêm %d bình luận mới vào danh sách." % (
             len(viec), "bài/nhóm" if bai else "nhóm", doc, them)
+        if khong_bai:
+            _viec["kq_lay_nhom"] += (" Không thấy bài nào của anh ở %d nhóm (%s): trang \"bài của anh\" trong nhóm trống. Thường là bài đăng bằng tên một Trang (chỉ đọc được "
+                                     "bài đăng bằng tên cá nhân), bài còn chờ quản trị viên duyệt, hoặc đã bị xoá." % (len(khong_bai), ", ".join(khong_bai[:5]) + ("…" if len(khong_bai) > 5 else "")))
     except _Dung as e:
         _viec["kq_lay_nhom"] = "Đọc bình luận chưa xong: %s" % e
     except Exception as e:  # noqa: BLE001

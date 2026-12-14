@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.112] - 2026-12-14
+### Fixed
+- **TISA V4.63: Read comments in Groups accepts the new post links and says clearly when it finds no post.** Facebook is moving post IDs to a mixed letters-and-digits form (pfbid…); TISA only accepted links with an all-digit ID, so it could find no post to read comments from and could not get the link of a post it had just published. Both forms are accepted now. When your posts page in a group is empty, the result no longer just says "found 0 comments": it names the groups where no post was found and the usual reasons: posted as a Page (only posts made under your personal profile can be read), still waiting for admin approval, or deleted.
+
 ## [0.631.111] - 2026-12-14
 ### Fixed
 - **TISA V4.62: Facebook group runs no longer stall on "the tab may not belong to the chosen Chrome profile".** An account that is its own Chrome profile (a Chrome profile card in the Groups menu) opened the right Facebook tab in that profile, but the next command was pulled back to the default Chrome profile, so TISA stopped the whole run to avoid posting from the wrong account, every time at the first group. Each job now keeps the account you chose from start to end: posting, finding groups, joining, scanning for leads, messaging, reading and replying to comments, account rotation. TISA's own browsers are also no longer switched to the pinned Chrome mid-job.

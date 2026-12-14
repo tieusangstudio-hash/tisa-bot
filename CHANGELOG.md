@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.112] - 2026-12-14
+### Sửa lỗi
+- **Bộ TISA V4.63: Đọc bình luận Hội nhóm nhận được link bài kiểu mới và báo rõ khi không thấy bài.** Facebook đang dần đổi mã bài sang dạng chữ lẫn số (pfbid…); trước đây TISA chỉ nhận link bài có mã toàn số nên có thể không mở được bài nào để đọc bình luận, và cũng không lấy được link bài vừa đăng. Nay nhận cả hai kiểu. Khi trang "bài của anh" trong nhóm trống, kết quả không còn chỉ ghi "thấy 0 bình luận" mà nói rõ nhóm nào không thấy bài và lý do thường gặp: bài đăng bằng tên một Trang (chỉ đọc được bài đăng bằng tên cá nhân), bài còn chờ quản trị viên duyệt, hoặc đã bị xoá.
+
 ## [0.631.111] - 2026-12-14
 ### Sửa lỗi
 - **Bộ TISA V4.62: đợt đăng Hội nhóm không còn đứng vì "tab không chắc thuộc hồ sơ Chrome".** Tài khoản là một hồ sơ Chrome riêng (thẻ hồ sơ Chrome ở menu Hội nhóm) trước đây mở đúng tab Facebook trong hồ sơ đó, nhưng lệnh kế tiếp lại bị kéo về hồ sơ Chrome mặc định, nên TISA dừng cả đợt để tránh đăng nhầm tài khoản. Bấm chạy lại bao nhiêu lần cũng dừng ở nhóm đầu. Nay mỗi việc giữ đúng tài khoản anh chị chọn từ đầu đến cuối: đăng bài, tìm nhóm, xin vào nhóm, quét khách, nhắn tin, đọc và trả lời bình luận, xoay tua tài khoản. Trình duyệt riêng của TISA cũng không còn bị tự chuyển sang Chrome đã ghim giữa chừng.
