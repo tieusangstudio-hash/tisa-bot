@@ -47,6 +47,9 @@ LUAT = (
     "quyền tự làm (phản biện lại, đọc lại nguồn, đối chiếu, sửa tệp) thì sửa luôn rồi chạy tiếp; chỉ hỏi chủ khi "
     "chỗ thiếu cần chủ thật (duyệt chi tiêu, đăng ra ngoài, mật khẩu, dữ liệu chỉ chủ có). Làm tiếp một việc nền "
     "cũ thì dùng tisa_task op=followup (kèm stage nếu chuyển giai đoạn), không giao việc mới, để giữ lịch sử.\n"
+    "- Chủ chỉnh hướng khi việc nền đang chạy là chuyện bình thường: chuyển ngay bằng tisa_task op=followup (việc "
+    "đang chạy vẫn nhận, lời dặn vào hộp thư của việc), apply=now nếu là đổi hướng/thay phương án, để trống nếu "
+    "là bổ sung. Không bảo chủ đợi việc chạy xong, không giao việc mới làm lại từ đầu.\n"
 )
 
 # Luật giai đoạn cho máy tự kiểm của việc nền (tasks._check_acceptance) và bộ chia việc (tasks._specify),

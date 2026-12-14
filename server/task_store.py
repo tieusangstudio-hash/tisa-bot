@@ -47,6 +47,51 @@ def _auto_fixes() -> int:
 
 
 ACCEPTANCE_AUTO_FIXES = _auto_fixes()
+
+
+# V4.61 (14/12/2026, student report): rounds past ACCEPTANCE_AUTO_FIXES are allowed while each round still improves
+# the product, up to this hard budget. Env TISA_ACCEPTANCE_MAX_ROUNDS (0-20), never below ACCEPTANCE_AUTO_FIXES.
+def _max_rounds() -> int:
+    try:
+        n = int(os.environ.get("TISA_ACCEPTANCE_MAX_ROUNDS", "") or 8)
+    except ValueError:
+        n = 8
+    return max(ACCEPTANCE_AUTO_FIXES, min(20, n))
+
+
+ACCEPTANCE_MAX_ROUNDS = _max_rounds()
+# The checker's 0-100 score of the current stage: this much up is real progress, this much down is a step back.
+PROGRESS_SCORE_UP = 3
+PROGRESS_SCORE_DOWN = 10
+ROUNDS_KEPT = 12
+
+# V4.61 (14/12/2026, student report): the owner's note for a job that is RUNNING used to be refused ("wait until it
+# ends"), so a change of direction mid-way (an image job told to switch to real colour photos of people) was lost or
+# came too late. Such notes now go to the job's inbox (metadata["inbox"]): kept, shown on the card with their state,
+# handed to the running worker through a file it reads before each costly step, and folded into the next run when the
+# worker did not confirm it applied them. States: "queued" (kept, not yet passed on), "sent" (in the running worker's
+# mailbox file), "delivered" (in the next run's instructions), "applied" (the worker confirmed it, or a run that had
+# it finished).
+INBOX = "inbox"
+INBOX_MAX = 10
+NOTE_TEXT_MAX = 2000
+NOTE_APPLY = ("next", "now")
+
+
+def folded_note_ids(qa: list) -> set:
+    """Ids of inbox notes already copied into the Q&A log as follow-ups."""
+    out: set = set()
+    for x in qa or []:
+        if isinstance(x, dict):
+            if x.get("note"):
+                out.add(x["note"])
+            out.update(n for n in (x.get("notes") or []) if n)
+    return out
+
+
+def open_notes(meta: Optional[dict]) -> list:
+    """The inbox notes not applied yet, oldest first."""
+    return [x for x in ((meta or {}).get(INBOX) or []) if isinstance(x, dict) and x.get("state") != "applied"]
 # Two fix rounds whose checker reasons and reports are this alike made no progress: the owner is asked instead.
 NO_PROGRESS_REASON = 0.85
 NO_PROGRESS_RESULT = 0.92
@@ -72,6 +117,71 @@ def _no_progress(qa: list, reason: str, result: str) -> bool:
     if _alike(reason, last.get("q")) >= NO_PROGRESS_REASON and _alike(result, last.get("progress")) >= NO_PROGRESS_RESULT:
         return True
     return len(fixes) >= 2 and all(_alike(reason, x.get("q")) >= NO_PROGRESS_SAME_GAP for x in fixes[-2:])
+
+
+def _fp_digest(fp) -> str:
+    """One short digest of a product fingerprint {path: size:hash}; "" when no file was named."""
+    if not isinstance(fp, dict) or not fp:
+        return ""
+    import hashlib
+    return hashlib.sha1(json.dumps(sorted(fp.items()), ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def round_trend(prev: Optional[dict], cur: dict, qa: list, reason: str, result: str) -> str:
+    """How the product moved since the last failed check: "first", "improving", "flat" or "worse" (V4.61).
+
+    V4.60 judged progress only by how alike the checker's reason and the worker's report were, so two image rounds
+    that failed for the same kind of flaw counted as "no progress" even when the flaw got much smaller. Now, in this
+    order: the checker's score of the stage (0-100), the number of gaps it still lists, then whether the files
+    themselves changed (size and content hash, taken by the server). The old text likeness is only the last resort,
+    for a check that gave no score and a report that names no file."""
+    if not prev:
+        return "first"
+    s0, s1 = prev.get("score"), cur.get("score")
+    if isinstance(s0, int) and isinstance(s1, int):
+        if s1 >= s0 + PROGRESS_SCORE_UP:
+            return "improving"
+        if s1 <= s0 - PROGRESS_SCORE_DOWN:
+            return "worse"
+    g0, g1 = prev.get("gaps_n"), cur.get("gaps_n")
+    if isinstance(g0, int) and isinstance(g1, int) and g0 and g1 != g0:
+        if g1 < g0:
+            return "improving"
+        if not (isinstance(s0, int) and isinstance(s1, int) and s1 > s0):
+            return "worse"
+    f0, f1 = prev.get("fp") or "", cur.get("fp") or ""
+    if isinstance(s0, int) and isinstance(s1, int):
+        # Scored both times and the score did not really move: changed files alone are not progress.
+        return "flat"
+    if f1 and f0 and f1 != f0:
+        return "flat" if _alike(reason, prev.get("why")) >= NO_PROGRESS_SAME_GAP else "improving"
+    return "flat" if _no_progress(qa, reason, result) else "improving"
+
+
+def plan_round(meta: dict, cur: dict, reason: str, result: str, auto_fix: bool) -> tuple[str, str, str]:
+    """(action, strategy, trend) for a failed check. action "fix" sends the job back to its worker, "stop" waits for
+    the owner. strategy "switch" tells the worker its last way of fixing did not move the product and to try another
+    one, "revert" that the product got worse and to restart from the best version, "" to keep going.
+
+    Stops only when it has to: the hard budget (ACCEPTANCE_MAX_ROUNDS), past the soft budget (ACCEPTANCE_AUTO_FIXES)
+    without improving, two flat rounds in a row (the first one already switched approach), or two rounds in a row
+    that made it worse."""
+    rounds = [x for x in (meta.get("acceptance_rounds") or []) if isinstance(x, dict)]
+    qa = [x for x in (meta.get("qa") or []) if isinstance(x, dict)]
+    fixes = int(meta.get("acceptance_fixes") or 0)
+    trend = round_trend(rounds[-1] if rounds else None, cur, qa, reason, result)
+    if not auto_fix:
+        return "stop", "", trend
+    prev_trend = str(rounds[-1].get("trend") or "") if rounds else ""
+    if fixes >= ACCEPTANCE_MAX_ROUNDS:
+        return "stop", "", trend
+    if fixes >= ACCEPTANCE_AUTO_FIXES and trend != "improving":
+        return "stop", "", trend
+    if trend == "flat" and prev_trend == "flat":
+        return "stop", "", trend
+    if trend == "worse" and prev_trend == "worse":
+        return "stop", "", trend
+    return "fix", {"flat": "switch", "worse": "revert"}.get(trend, ""), trend
 
 
 def _is_owner_entry(x: dict) -> bool:
@@ -1127,7 +1237,7 @@ class TaskStore:
             self._tx()
             try:
                 row = self._db.execute(
-                    """SELECT current_run_id FROM tasks
+                    """SELECT current_run_id, metadata_json FROM tasks
                        WHERE id=? AND status='running' AND claimed_by=?""",
                     (task_id, worker_id),
                 ).fetchone()
@@ -1135,6 +1245,7 @@ class TaskStore:
                     self._db.rollback()
                     return None
                 run_id = str(row["current_run_id"] or "")
+                metadata = self._carry_inbox(row["metadata_json"], metadata)
                 self._db.execute(
                     """UPDATE tasks
                        SET status=?, result=?, block_kind=?, block_reason=?,
@@ -1205,7 +1316,7 @@ class TaskStore:
             self._tx()
             try:
                 row = self._db.execute(
-                    """SELECT current_run_id FROM tasks
+                    """SELECT current_run_id, metadata_json FROM tasks
                        WHERE id=? AND status='running' AND claimed_by=?""",
                     (task_id, worker_id),
                 ).fetchone()
@@ -1213,6 +1324,7 @@ class TaskStore:
                     self._db.rollback()
                     return None
                 run_id = str(row["current_run_id"] or "")
+                metadata = self._carry_inbox(row["metadata_json"], metadata)
                 self._db.execute(
                     """UPDATE tasks
                        SET status='ready', attempts=CASE WHEN attempts > 0 THEN attempts - 1 ELSE 0 END,
@@ -1355,6 +1467,95 @@ class TaskStore:
                 raise
         return self.get_task(task_id), ""
 
+    @staticmethod
+    def _carry_inbox(db_meta_json, metadata: Optional[dict]) -> Optional[dict]:
+        """The database is the only writer of a job's inbox. A run writes back the metadata it read when it was
+        claimed, which has none of the notes the owner sent while it ran: keep the database's copy."""
+        box = _loads(db_meta_json, {}).get(INBOX)
+        if not box and not (metadata or {}).get(INBOX):
+            return metadata
+        out = dict(metadata or {})
+        if box:
+            out[INBOX] = box
+        else:
+            out.pop(INBOX, None)
+        return out
+
+    def queue_note(self, task_id: str, text: str, by: str = "owner", stage: str = "",
+                   apply: str = "next") -> tuple[Optional[dict], str]:
+        """A note for a RUNNING job, kept in its inbox (V4.61). Returns (note, "") or (None, "empty" | "not_found" |
+        "not_running"). The caller hands it to the worker (mailbox file, or a restart for apply="now")."""
+        text = (text or "").strip()[:NOTE_TEXT_MAX]
+        if not text:
+            return None, "empty"
+        apply = apply if apply in NOTE_APPLY else "next"
+        with self._lock:
+            self._tx()
+            try:
+                row = self._db.execute(
+                    "SELECT status, metadata_json FROM tasks WHERE id=? AND lane<>'team'", (task_id,)
+                ).fetchone()
+                if not row:
+                    self._db.rollback()
+                    return None, "not_found"
+                if row["status"] != "running":
+                    self._db.rollback()
+                    return None, "not_running"
+                meta = _loads(row["metadata_json"], {})
+                box = [x for x in (meta.get(INBOX) or []) if isinstance(x, dict)]
+                note = {"id": "n" + uuid.uuid4().hex[:5], "text": text, "by": by, "at": now(),
+                        "apply": apply, "state": "queued"}
+                if str(stage or "").strip():
+                    note["stage"] = str(stage).strip()[:200]
+                box.append(note)
+                # Applied notes go first when the box is full; an open one is never dropped for a newer one.
+                while len(box) > INBOX_MAX:
+                    i = next((k for k, x in enumerate(box) if x.get("state") == "applied"), None)
+                    if i is None:
+                        break
+                    box.pop(i)
+                meta[INBOX] = box
+                self._db.execute("UPDATE tasks SET metadata_json=?, updated_at=? WHERE id=?",
+                                 (_json(meta), now(), task_id))
+                self._event(task_id, "note_queued", text[:500], metadata={"by": by, "apply": apply,
+                                                                          "note": note["id"]})
+                self._db.commit()
+            except Exception:
+                self._db.rollback()
+                raise
+        return note, ""
+
+    def set_note_state(self, task_id: str, ids, state: str) -> list:
+        """Move inbox notes to `state` (only forward: queued < sent < delivered < applied). Returns the notes moved."""
+        order = {"queued": 0, "sent": 1, "delivered": 2, "applied": 3}
+        ids = set(ids or [])
+        moved: list = []
+        if not ids or state not in order:
+            return moved
+        with self._lock:
+            self._tx()
+            try:
+                row = self._db.execute("SELECT metadata_json FROM tasks WHERE id=?", (task_id,)).fetchone()
+                if not row:
+                    self._db.rollback()
+                    return moved
+                meta = _loads(row["metadata_json"], {})
+                box = [x for x in (meta.get(INBOX) or []) if isinstance(x, dict)]
+                for x in box:
+                    if x.get("id") in ids and order.get(x.get("state"), 0) < order[state]:
+                        x["state"] = state
+                        x[state + "_at"] = now()
+                        moved.append(dict(x))
+                if moved:
+                    meta[INBOX] = box
+                    self._db.execute("UPDATE tasks SET metadata_json=? WHERE id=?", (_json(meta), task_id))
+                    self._event(task_id, "note_" + state, ", ".join(x["id"] for x in moved))
+                self._db.commit()
+            except Exception:
+                self._db.rollback()
+                raise
+        return moved
+
     # A follow-up can be sent to any job that is not running and not already waiting for an answer (that one goes
     # through `answer`). Finished jobs included: "make paragraph 2 shorter" on a done job is the common case.
     FOLLOWUP_STATUS = ("blocked", "review", "done", "cancelled", "triage", "todo", "ready")
@@ -1370,7 +1571,8 @@ class TaskStore:
             "progress": progress.strip()[:QA_PROGRESS_MAX],
         }
 
-    def followup(self, task_id: str, text: str, by: str = "owner", stage: str = "") -> tuple[Optional[dict], str]:
+    def followup(self, task_id: str, text: str, by: str = "owner", stage: str = "",
+                 note_ids=()) -> tuple[Optional[dict], str]:
         """The owner's extra instruction for a job, then back to the queue (0.411.0).
 
         Before this the only way to change a stopped or finished job was Retry, which ran it again unchanged. The
@@ -1401,7 +1603,10 @@ class TaskStore:
                     return None, "not_found"
                 meta = _loads(row["metadata_json"], {})
                 qa = [x for x in (meta.get("qa") or []) if isinstance(x, dict)]
-                qa.append(self._followup_entry(text, by, str(row["result"] or "")))
+                entry = self._followup_entry(text, by, str(row["result"] or ""))
+                if note_ids:
+                    entry["notes"] = [str(n) for n in note_ids if n]   # V4.61: inbox notes this entry carries
+                qa.append(entry)
                 meta["qa"] = keep_qa(qa)
                 if str(stage or "").strip():
                     meta["stage"] = str(stage).strip()[:200]     # V4.60: the stage the job moves on to
@@ -1412,6 +1617,8 @@ class TaskStore:
                 meta.pop("acceptance_fixes", None)
                 meta.pop("acceptance_stuck", None)
                 meta.pop("acceptance_from", None)
+                meta.pop("acceptance_rounds", None)
+                meta.pop("acceptance_stop", None)
                 self._db.execute(
                     """UPDATE tasks SET status='ready', block_kind='', block_reason='', attempts=0,
                        metadata_json=?, claimed_by='', claim_expires_at=0, not_before=0,
@@ -1429,7 +1636,7 @@ class TaskStore:
     def acceptance_failed(
         self, task_id: str, worker_id: str, why: str, result: str = "",
         metadata: Optional[dict] = None, artifacts: Optional[list] = None, needs_approval: bool = False,
-        auto_fix: bool = True,
+        auto_fix: bool = True, signals: Optional[dict] = None,
     ) -> Optional[dict]:
         """A run finished but the acceptance check did not pass. The first `ACCEPTANCE_AUTO_FIXES` times the job goes
         back to its worker with the checker's reason (a `acceptance_fix` entry in the Q&A log, read by the next run);
@@ -1442,14 +1649,39 @@ class TaskStore:
         fixes = int(meta.get("acceptance_fixes") or 0)
         meta["acceptance_from"] = "review" if needs_approval else "done"
         qa_now = [x for x in (meta.get("qa") or []) if isinstance(x, dict)]
-        stuck = _no_progress(qa_now, reason, result)
-        if stuck:
-            meta["acceptance_stuck"] = True
-        if auto_fix and fixes < ACCEPTANCE_AUTO_FIXES and not stuck:
+        sig = dict(signals or {})
+        score = sig.get("score")
+        score = max(0, min(100, int(score))) if isinstance(score, (int, float)) and not isinstance(score, bool) else None
+        gaps = [str(x).strip()[:200] for x in (sig.get("gaps") or []) if str(x).strip()][:8]
+        cur = {"n": fixes + 1, "score": score, "gaps_n": len(gaps) if gaps else None,
+               "fp": _fp_digest(sig.get("fp")), "files": len(sig.get("fp") or {}), "why": reason[:300], "at": now()}
+        action, strategy, trend = plan_round(meta, cur, reason, result, auto_fix)
+        cur["trend"] = trend
+        rounds = [x for x in (meta.get("acceptance_rounds") or []) if isinstance(x, dict)]
+        meta["acceptance_rounds"] = (rounds + [cur])[-ROUNDS_KEPT:]
+        best = meta.get("acceptance_best") if isinstance(meta.get("acceptance_best"), dict) else None
+        if score is not None and (not best or score > int(best.get("score") or -1)):
+            meta["acceptance_best"] = {"n": cur["n"], "score": score,
+                                       "files": sorted((sig.get("fp") or {}).keys())[:10]}
+        meta.pop("acceptance_stuck", None)
+        meta.pop("acceptance_stop", None)
+        if action == "fix":
             qa = qa_now
-            qa.append({"kind": "acceptance_fix", "q": reason, "a": reason, "by": "checker",
-                       "asked_at": now(), "answered_at": now(),
-                       "progress": (result or "").strip()[:QA_PROGRESS_MAX]})
+            entry = {"kind": "acceptance_fix", "q": reason, "a": reason, "by": "checker",
+                     "asked_at": now(), "answered_at": now(),
+                     "progress": (result or "").strip()[:QA_PROGRESS_MAX]}
+            if gaps:
+                entry["gaps"] = gaps
+            if score is not None:
+                entry["score"] = score
+            if strategy:
+                entry["strategy"] = strategy
+                prev = rounds[-1] if rounds else {}
+                entry["trend_note"] = (f"{prev.get('score')}→{score}" if isinstance(prev.get("score"), int)
+                                       and score is not None else "")
+                if strategy == "revert" and isinstance(meta.get("acceptance_best"), dict):
+                    entry["best"] = meta["acceptance_best"]
+            qa.append(entry)
             meta["qa"] = keep_qa(qa)
             meta["acceptance_fixes"] = fixes + 1
             meta.pop("acceptance_check", None)
@@ -1457,11 +1689,31 @@ class TaskStore:
                 task_id, worker_id, "ready", result=result, error=reason, metadata=meta,
                 artifacts=artifacts, event_type="acceptance_retry", keep_attempt=True,
             )
+        # Why it stops, for the owner's message: the budget, no progress after a change of approach, getting worse.
+        if not auto_fix:
+            meta["acceptance_stop"] = "worker"
+        elif fixes >= ACCEPTANCE_MAX_ROUNDS or (fixes >= ACCEPTANCE_AUTO_FIXES and trend == "first"):
+            meta["acceptance_stop"] = "budget"
+        elif trend == "worse":
+            meta["acceptance_stop"] = "worse"
+        elif trend == "flat":
+            meta["acceptance_stop"] = "stuck"
+        else:
+            meta["acceptance_stop"] = "budget"
+        if meta["acceptance_stop"] in ("stuck", "worse"):
+            meta["acceptance_stuck"] = True
         meta["acceptance_check"] = "failed"
         return self._finish(
             task_id, worker_id, "blocked", result=result, error=reason, block_kind=ACCEPTANCE_FAILED,
             block_reason=reason, metadata=meta, artifacts=artifacts, event_type="acceptance_failed",
         )
+
+    def requeue_run(self, task_id: str, worker_id: str, result: str = "", metadata: Optional[dict] = None,
+                    artifacts: Optional[list] = None, event: str = "note_requeue") -> Optional[dict]:
+        """A run that ends straight back in the queue, without using up an attempt (V4.61): the owner sent a note
+        while it ran that it did not apply, or changed direction and the run was stopped for it."""
+        return self._finish(task_id, worker_id, "ready", result=result, metadata=metadata, artifacts=artifacts,
+                            event_type=event, keep_attempt=True)
 
     def resolve_acceptance(self, task_id: str, decision: str, by: str = "owner",
                            note: str = "", stage: str = "") -> tuple[Optional[dict], str]:
@@ -1504,6 +1756,8 @@ class TaskStore:
                     # made the very next miss stop and ask again, the loop the student reported.
                     meta.pop("acceptance_fixes", None)
                     meta.pop("acceptance_stuck", None)
+                    meta.pop("acceptance_rounds", None)
+                    meta.pop("acceptance_stop", None)
                     if str(stage or "").strip():
                         meta["stage"] = str(stage).strip()[:200]
                     self._db.execute(

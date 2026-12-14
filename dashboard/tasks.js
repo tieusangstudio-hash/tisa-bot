@@ -1347,8 +1347,17 @@
     info += kv(tw("nv.k.kind"), esc(tw({ kanban: "nv.src.kanban", reminder: "nv.src.reminder", loop: "nv.src.loop", watch: "nv.src.watch" }[it.src] || "nv.src.kanban")));
     if (r) info += '<div class="nv-kv"><span>' + esc(tw("nv.k.on")) + '</span><button type="button" class="nv-sw" role="switch" aria-checked="' + r.on + '" aria-label="' + esc(tw("nv.k.on")) + '" data-act="rtog" data-id="' + esc(r.id) + '"><span></span></button></div>';
     h += '<div class="nv-sec2">' + info + "</div>";
+    // V4.61: notes the owner sent while the job ran, with how far each got.
+    var box = !isRep && it.src === "kanban" ? (((it.raw && it.raw.metadata) || {}).inbox || []).slice(-5) : [];
+    if (box.length) {
+      h += '<div class="nv-sec2"><div class="nv-cap">' + esc(tw("nv.inbox.cap")) + '</div><ul class="nv-left">'
+        + box.map(function (x) { return "<li>" + esc(x.text || "") + " <em>(" + esc(tw("nv.inbox." + (x.state || "queued"))) + ")</em></li>"; }).join("") + "</ul></div>";
+    }
     if (it.st === "done" && it.src === "kanban") {
       h += '<form class="nv-sec2 nv-answer" data-follow="' + esc(it.id) + '"><label class="nv-cap" for="nvFu">' + esc(tw("nv.follow")) + '</label><textarea id="nvFu" class="nv-ta" placeholder="' + esc(tw("nv.follow_ph")) + '" required></textarea><div class="nv-acts"><button type="submit" class="nv-btn pri">' + esc(tw("nv.send")) + "</button></div></form>";
+    } else if (it.st === "run" && it.src === "kanban") {
+      // V4.61: a running job takes a note too: an addition from the next step, or a change of direction right now.
+      h += '<form class="nv-sec2 nv-answer" data-follow="' + esc(it.id) + '"><label class="nv-cap" for="nvFu">' + esc(tw("nv.follow_run")) + '</label><textarea id="nvFu" class="nv-ta" placeholder="' + esc(tw("nv.follow_run_ph")) + '" required></textarea><div class="nv-acts"><button type="submit" class="nv-btn">' + esc(tw("nv.follow_next")) + '</button><button type="submit" class="nv-btn pri" data-apply="now">' + esc(tw("nv.follow_now")) + "</button></div></form>";
     }
     if (!phone) h += '<div class="nv-sec2"><div class="nv-acts">' + menuButtons(it) + "</div></div>";
     return h;
@@ -2473,7 +2482,7 @@
       return;
     }
     if (f.dataset.answer) { var it = find(f.dataset.answer); return act(postForm("/kanban/task/answer", { brain: b, id: it.ref, answer: f.querySelector("textarea").value }), tw("nv.ok.sent")); }
-    if (f.dataset.follow) { var it2 = find(f.dataset.follow); return act(postForm("/kanban/task/followup", { brain: b, id: it2.ref, text: f.querySelector("textarea").value }), tw("nv.ok.sent")); }
+    if (f.dataset.follow) { var it2 = find(f.dataset.follow), sub = e.submitter, ap = sub && sub.dataset && sub.dataset.apply === "now" ? "now" : "next"; return act(postForm("/kanban/task/followup", { brain: b, id: it2.ref, text: f.querySelector("textarea").value, apply: ap }), tw("nv.ok.sent")); }
   }
   function onKey(e) {
     if (!S) return;

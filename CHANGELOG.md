@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.110] - 2026-12-14
+### Sửa lỗi
+- **Bộ TISA V4.61: đo tiến triển bằng chính sản phẩm, không bằng chữ trong báo cáo.** Trước đây hai vòng sửa ảnh hay video cùng một loại lỗi bị coi là "không tiến" và việc dừng lại, dù lỗi đã nhỏ đi nhiều. Nay mỗi vòng máy tự kiểm chấm điểm 0-100, liệt kê từng chỗ còn thiếu và mở ảnh ra xem; TISA BOT tự xem tệp có thay đổi thật không. Còn tiến thì việc tự sửa tiếp, quá 4 vòng vẫn được, tối đa 8 vòng. Một vòng không tiến thì người làm được dặn đổi cách làm; sản phẩm tệ đi thì quay về bản tốt nhất. Việc chỉ dừng khi hết số vòng, đã đổi cách mà vẫn không tiến, hoặc cần thứ chỉ anh chị có (đăng nhập, tiền, duyệt, tệp riêng): lúc đó việc hỏi đúng một câu. Tin báo ghi rõ lý do dừng và điểm qua các vòng.
+- **Nhắn thêm khi việc đang chạy không còn bị từ chối.** Lời dặn vào hộp thư của việc, người làm đọc trước mỗi bước tốn kém (tạo ảnh, video, gửi, đăng) và áp dụng từ bước đó; chưa kịp áp dụng thì việc tự chạy lại ngay với lời dặn. Hai cách: Bổ sung (áp từ bước sau, phần khác chạy tiếp) và Đổi hướng ngay (dừng lần chạy cũ, làm lại theo hướng mới, đỡ phí ảnh/video theo hướng cũ; việc gửi/đăng ra ngoài thì không dừng ngang). Mỗi lời dặn hiện trạng thái: đã nhận, đã chuyển cho người làm, đã áp dụng. Thẻ việc đang chạy ở trang Nhiệm vụ có ô nhắn với hai nút này; agent điều phối cũng chuyển lời ngay, không bảo anh chị đợi.
+
 ## [0.631.109] - 2026-12-14
 ### Sửa lỗi
 - **Bộ TISA V4.60: việc dài không còn "làm một cái dừng một cái".** Trước đây máy tự kiểm trượt quá một lần là việc dừng hẳn, hỏi "kết quả hiện tại đã dùng được chưa?", dù chỗ thiếu là việc agent tự làm được (phản biện lại, đối chiếu đủ danh sách, hoàn thiện tệp). Bấm tiếp tục cũng không tính lại, nên lần trượt kế tiếp lại hỏi. Nay việc tự quay lại sửa tối đa 4 vòng, mỗi vòng sửa đúng chỗ máy tự kiểm chỉ ra. Hai vòng liền không tiến thêm thì dừng sớm để khỏi tốn hạn mức. Anh chị bấm tiếp tục thì được thêm 4 vòng. Việc chỉ dừng hỏi khi cần anh chị thật: mật khẩu, đăng nhập, thanh toán, duyệt chi.

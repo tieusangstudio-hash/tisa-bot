@@ -299,6 +299,20 @@ def _them(args, ctx) -> str:
     return "\n".join(ra)
 
 
+_NOTE_STATE = {"queued": "đã nhận, chờ chuyển", "sent": "đã chuyển vào hộp thư lần chạy đang làm",
+               "delivered": "đã đưa vào lần chạy", "applied": "đã áp dụng"}
+
+
+def _hop_thu(t: dict) -> str:
+    """V4.61: the owner's notes sent while the job ran, with how far each got."""
+    box = [x for x in (((t.get("metadata") or {}).get("inbox")) or []) if isinstance(x, dict)][-3:]
+    if not box:
+        return ""
+    return " · LỜI DẶN GIỮA CHỪNG: " + "; ".join(
+        f"{x.get('id')} {_NOTE_STATE.get(x.get('state'), x.get('state'))}: {str(x.get('text') or '')[:60]}"
+        for x in box)
+
+
 def _liet_ke(args, ctx) -> str:
     if not ctx.vault_root:
         return "ERROR: chưa biết đang làm việc trên brain nào nên không xem được danh sách việc."
@@ -325,7 +339,8 @@ def _liet_ke(args, ctx) -> str:
             dong.append(f"[{nhan}] {t.get('id', '')} · {t.get('title', '')}"
                         + (f" · CHỜ TRẢ LỜI: {hoi[:200]}" if hoi else "")
                         + (f" · MÁY TỰ KIỂM CHƯA QUA, CHỜ CHỌN (op=accept hoặc op=fix): {pick[:200]}"
-                           if pick is not None else ""))
+                           if pick is not None else "")
+                        + _hop_thu(t))
     if not dong:
         return "Chưa có việc nào trong hàng đợi."
     if con:
@@ -443,10 +458,30 @@ async def _followup(args, ctx) -> str:
         return f"ERROR: việc {tid} không thuộc brain này. Gọi op=list để xem mã việc."
     if not note:
         note = f"Chuyển sang giai đoạn: {stage}"
-    kq = await f.followup(tid, note, by="chat", stage=stage)
+    apply = "now" if str((args or {}).get("apply") or "").strip().lower() == "now" else "next"
+    kq = await f.followup(tid, note, by="chat", stage=stage, apply=apply)
     if not kq.get("ok"):
         return f"ERROR: {kq.get('error') or 'không ghi được lời dặn'}."
     st = str(kq.get("status") or "")
+    if kq.get("queued"):
+        # V4.61: the job is running; the note is kept in its inbox and handed over, never refused.
+        if kq.get("restart"):
+            ra = [f"Việc {tid} đang chạy: ĐÃ NHẬN lời dặn (mã {kq.get('note')}) và đã dừng lần chạy cũ để làm lại "
+                  "ngay theo hướng mới; tệp đã làm vẫn giữ, phần còn hợp được dùng lại. Việc tự chạy tiếp, không cần "
+                  "gọi lại."]
+        else:
+            ra = [f"Việc {tid} đang chạy: ĐÃ NHẬN lời dặn (mã {kq.get('note')}) và "
+                  + ("đã chuyển vào hộp thư của lần chạy đang làm" if kq.get("state") == "sent"
+                     else "đã lưu vào hàng đợi của việc")
+                  + ". Người làm đọc nó trước bước tốn kém tiếp theo (tạo ảnh, video, gửi, đăng); chưa áp dụng kịp "
+                  "thì việc tự chạy lại ngay với lời dặn này. Phần việc không liên quan vẫn chạy tiếp. Không cần gọi "
+                  "lại; trạng thái lời dặn (đã nhận, đã chuyển, đã áp dụng) xem bằng op=list."]
+            if kq.get("downgraded"):
+                ra.append("Việc này có gửi/đăng ra ngoài nên không dừng ngang (tránh gửi dở): lời dặn áp dụng từ "
+                          "bước tiếp theo.")
+        if not _dieu_phoi_chay(kq.get("orchestration")):
+            ra.append(_CANH_BAO_DIEU_PHOI.format(muc=str(kq.get("orchestration") or "off")))
+        return "\n".join(ra)
     ra = [f"Đã ghi lời dặn cho việc {tid}" + (f" (giai đoạn: {stage})" if stage else "")
           + ". Việc chạy tiếp từ báo cáo lần trước, " + ("đã vào hàng đợi (ready), máy tự nhặt chạy, không cần gọi lại"
                                                         if st == "ready" else f"trạng thái: {st or 'không rõ'}")
@@ -537,11 +572,17 @@ def register(ctx):
         "nói rõ giai đoạn đang làm và chuẩn của giai đoạn đó; máy tự kiểm đọc note này. "
         "op=followup: việc đã dừng hoặc đã xong mà cần làm tiếp (lời dặn mới, chuyển giai đoạn) -> truyền id, note "
         "và/hoặc stage; việc chạy tiếp từ báo cáo cũ, giữ nguyên lịch sử. Dùng cái này thay vì giao việc mới để làm "
-        "tiếp một việc cũ. "
+        "tiếp một việc cũ. Việc ĐANG CHẠY cũng nhận followup (không bị từ chối): lời dặn vào hộp thư của việc. "
+        "apply='next' (mặc định) khi là bổ sung: người làm áp dụng từ bước tiếp theo, phần khác chạy tiếp; "
+        "apply='now' khi người dùng ĐỔI HƯỚNG/thay phương án đang làm (vd đổi sang ảnh màu người thật): dừng lần "
+        "chạy cũ, làm lại ngay theo hướng mới, đỡ phí ảnh/video làm theo hướng cũ. Người dùng muốn bỏ hẳn việc thì "
+        "op=cancel, không phải followup. "
         "stage (op=add/fix/followup): giai đoạn của việc trong một chương trình dài (vd Design Readiness, rồi "
         "Empirical Readiness, rồi Deployment Readiness); máy tự kiểm chấm đủ chuẩn của giai đoạn đó, điều kiện của "
-        "giai đoạn sau ghi thành Giai đoạn sau. Máy tự kiểm chưa qua thì việc TỰ sửa vài vòng; chỉ khi các vòng "
-        "không tiến thêm mới chờ người dùng chọn. "
+        "giai đoạn sau ghi thành Giai đoạn sau. Máy tự kiểm chưa qua thì việc TỰ sửa nhiều vòng, đo tiến triển "
+        "bằng chính sản phẩm (điểm tự kiểm, số lỗi còn lại, tệp có đổi thật không); vòng không tiến thì tự đổi cách "
+        "làm, tệ đi thì quay về bản tốt nhất. Chỉ dừng chờ người dùng khi hết số vòng, không còn cách nào tiến, hoặc "
+        "cần thứ chỉ người dùng có (đăng nhập, tiền, duyệt, tệp riêng); lúc đó việc hỏi đúng một câu. "
         "op=cancel: CHỈ khi người dùng bảo huỷ một việc cụ thể -> truyền id (lấy từ op=list), reason nếu họ "
         "nói lý do; việc đang chạy bị dừng ngay, không hoàn tác được. "
         "Chuyển cột và duyệt việc chờ phê duyệt thì làm ở trang Nhiệm vụ, tool này không có. "
@@ -555,6 +596,9 @@ def register(ctx):
                 "stage": {"type": "string", "description": "Giai đoạn của việc (op=add, fix, followup)"},
                 "id": {"type": "string", "description": "Mã việc (op=answer, accept, fix, cancel)"},
                 "note": {"type": "string", "description": "Lời dặn thêm cho lần sửa hoặc làm tiếp (op=fix, followup)"},
+                "apply": {"type": "string", "enum": ["next", "now"],
+                          "description": "Việc đang chạy (op=followup): next = bổ sung, áp từ bước tiếp theo; "
+                                         "now = đổi hướng, dừng lần chạy cũ làm lại ngay"},
                 "reason": {"type": "string", "description": "Lý do huỷ, nếu người dùng nói (op=cancel)"},
                 "answer": {"type": "string", "description": "Câu trả lời nguyên văn của người dùng (op=answer)"},
                 "title": {"type": "string", "description": "Tên việc, ngắn gọn (op=add)"},
