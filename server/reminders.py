@@ -128,6 +128,81 @@ MAX_FIRE_PER_TICK = 6          # trần số nhắc bắn mỗi nhịp (chống 
 # can end that one run (a context variable, not a parameter: test stubs replace _run_task).
 _RUN_RID: contextvars.ContextVar = contextvars.ContextVar("reminder_run_id", default="")
 
+# V4.66 (chủ báo 15/12/2026, nhóm "LẤY VIDEO ZOOM EDIT"): việc hẹn giờ một lần đặt từ máy phụ M4 lại chạy ở máy giữ vai
+# "lich" (MAX64). Máy đó không có thư mục làm việc ~/tisa_work, không có đăng nhập Gmail của tài khoản Zoom, nên 6 lượt từ 3h
+# tới 6h50 đều báo "chưa xong". Việc hẹn một lần (task/script, không lặp) giờ GHIM vào máy đã đặt nó: tệp, đăng nhập và
+# công cụ của việc nằm ở đó. Việc lặp (báo cáo mỗi sáng...) vẫn chạy ở máy giữ vai lịch như cũ.
+GHIM_MAY_MODES = ("task", "script")
+# Máy đã ghim mà quá chừng này giây vẫn chưa chạy (máy đó tắt hẳn, bị gỡ khỏi Nhiều máy) thì máy giữ vai lịch làm thay.
+GHIM_MAY_NHUONG_S = float(os.environ.get("TISA_LICH_GHIM_NHUONG_S") or 12 * 3600)
+# Công cụ hẹn giờ của chính Claude CLI chỉ sống trong phiên đang chạy: lượt 06:50 dùng nó nên chuỗi tự đặt lại bị đứt.
+CONG_CU_HEN_TAM = ("CronCreate", "CronDelete", "CronList", "ScheduleWakeup", "RemoteTrigger")
+
+
+def may_nay() -> tuple:
+    """(mã máy, tên máy) trong Nhiều máy; ("", "") khi Nhiều máy tắt hay không đọc được."""
+    try:
+        import tisa_nhieu_may as nm
+        if not nm.dang_bat():
+            return "", ""
+        return str(nm.cau_hinh().get("may_id") or ""), str(nm.ten_may() or "")
+    except Exception:
+        return "", ""
+
+
+# Bản đầu tiên biết bỏ qua việc ghim vào máy khác. Máy giữ vai lịch còn chạy bản cũ hơn thì nó vẫn bắn mọi việc như trước, nên
+# máy đã ghim phải nhường (không thì một việc chạy hai lần, ví dụ tạo bài trên khóa hai lần). Đổi số này nếu bản phát hành mang
+# mã này có số khác.
+BAN_HIEU_GHIM = (0, 631, 115)
+
+
+def _ban_so(s) -> tuple:
+    try:
+        return tuple(int(x) for x in str(s or "").strip().split("."))
+    except ValueError:
+        return ()
+
+
+def may_lich_hieu_ghim() -> bool:
+    """Máy giữ vai lịch có bỏ qua việc ghim vào máy này không (để máy này tự chạy mà không trùng). Đọc từ nhịp Trạm gần
+    nhất: không ai giữ vai lịch, hay máy giữ đang tắt -> chỉ máy này chạy được, True. Chưa có nhịp -> False (an toàn)."""
+    try:
+        import tisa_nhieu_may as nm
+        n = nm._tt.get("nhip") or {}
+        if not n:
+            return False
+        giu = (((n.get("vai") or {}).get("lich")) or {}).get("may_id") or ""
+        if not giu:
+            return True
+        m = next((x for x in (n.get("may") or []) if x.get("id") == giu), None)
+        if not m or not m.get("dang_bat"):
+            return True
+        return _ban_so(m.get("ban")) >= BAN_HIEU_GHIM
+    except Exception:
+        return False
+
+
+def can_ghim_may(rem: dict) -> bool:
+    return (rem.get("mode") in GHIM_MAY_MODES and not rem.get("cron")
+            and int(float(rem.get("repeat_min") or 0)) <= 0)
+
+
+def chay_o_may_nay(rem: dict, lich_o_day: bool, ma_may: str, now: float = None, lich_hieu_ghim=None) -> bool:
+    """Máy này có được bắn nhắc `rem` không. Ghim vào máy này: được (máy không giữ vai lịch thì chỉ khi máy giữ vai đã
+    biết bỏ qua việc ghim, xem may_lich_hieu_ghim). Ghim vào máy khác: không, trừ khi đã trễ quá GHIM_MAY_NHUONG_S và máy
+    này giữ vai lịch. Không ghim: theo vai lịch như cũ."""
+    ghim = str(rem.get("may") or "")
+    if not ghim or not ma_may:
+        return lich_o_day
+    if ghim == ma_may:
+        if lich_o_day:
+            return True
+        return bool(may_lich_hieu_ghim() if lich_hieu_ghim is None else lich_hieu_ghim)
+    if not lich_o_day:
+        return False
+    now = _now() if now is None else now
+    return now - float(rem.get("due_at") or now) >= GHIM_MAY_NHUONG_S
+
 
 def _engine_tag() -> str:
     rid = _RUN_RID.get()
@@ -612,6 +687,10 @@ class RemindersFeature:
             rem["agent"] = ag
         if mode == "workflow":
             rem["workflow"] = str(workflow)
+        if can_ghim_may(rem):
+            ma, ten = may_nay()
+            if ma:
+                rem["may"], rem["ten_may"] = ma, ten
         data = self._load(brain)
         data.setdefault("reminders", []).append(rem)
         # Giữ gọn: quá trần thì bỏ bớt bản ghi đã đóng (pending luôn được giữ)
@@ -914,18 +993,25 @@ class RemindersFeature:
         return out
 
     # ── scheduler gọi mỗi nhịp ──
-    async def tick(self) -> None:
+    async def tick(self, lich_o_day: bool = True) -> None:
+        """`lich_o_day`: máy này giữ vai lịch (settings schedules_off_here tắt). Máy không giữ vai vẫn gọi tick để bắn
+        những việc hẹn một lần đã ghim vào chính nó (V4.66)."""
+        ma_may = may_nay()[0]
+        if not lich_o_day and not ma_may:
+            return
+        hieu = True if lich_o_day else may_lich_hieu_ghim()
         for brain in self._tick_brains():
             try:
-                await self._tick_brain(brain)
+                await self._tick_brain(brain, lich_o_day, ma_may, hieu)
             except Exception as e:
                 print(f"[reminders tick {brain}] {type(e).__name__}: {e}", file=sys.stderr)
 
-    async def _tick_brain(self, brain: str) -> None:
+    async def _tick_brain(self, brain: str, lich_o_day: bool = True, ma_may: str = "", hieu: bool = True) -> None:
         now = _now()
         async with self._io:
             due = [r for r in self._load(brain).get("reminders", [])
-                   if r.get("status") == "pending" and float(r.get("due_at", 0)) <= now]
+                   if r.get("status") == "pending" and float(r.get("due_at", 0)) <= now
+                   and chay_o_may_nay(r, lich_o_day, ma_may, now, hieu)]
         if not due:
             return
         due.sort(key=lambda r: float(r.get("due_at", 0)))
@@ -1510,6 +1596,13 @@ class RemindersFeature:
                 if mcpf:
                     cli.mcp_config = mcpf
                     cli.mcp_strict = True
+        # V4.66: a run that needs another turn later must book it with tisa_schedule (it outlives this run); the CLI's own
+        # timers die with the run, which is how the 06:50 run of 15/12/2026 broke the retry chain.
+        try:
+            cli.disallowed_tools = list(dict.fromkeys(list(getattr(cli, "disallowed_tools", None) or [])
+                                                      + list(CONG_CU_HEN_TAM)))
+        except Exception:
+            pass
         spec = await self._agent_model(brain, agent) if as_agent else None
         if spec:
             # The assistant's own model at its own effort first, then the usage order's fallbacks at their own settings.
@@ -1535,6 +1628,8 @@ class RemindersFeature:
                      "at this step: if you can do it, do it and report what you did; if you cannot, say plainly "
                      "it was not done and why. Never ask back and wait."),
         }[mq]
+        limits += (" If the job must continue in a later run, book that run with the tisa_schedule tool: a timer of "
+                   "your own session ends with this run.")
         # Owner, 2026-11-19 (bell redesign): the bell reads the headline this run writes, and a run that repeats and
         # found nothing new stays out of the chat (`[SILENT]`, same rule as script jobs).
         recurring = bool(_RECIPE_JOB.get())

@@ -472,6 +472,15 @@ def _turn_origin(vault_root: str) -> tuple:
         elif t.get("kenh") == "zalo" and t.get("la_chu") and str(t.get("chat_id") or "").strip():
             # V3.41: lịch đặt từ chính khung chat Zalo admin thì báo về đúng khung chat đó.
             chat = "zalo:" + str(t["chat_id"]).strip()
+        elif t.get("kenh") == "team":
+            # V4.66 (chủ báo 15/12/2026): lịch đặt trong một bước việc nhóm Đội Quân báo về khung chat nhóm đó. Trước bản
+            # này chat rỗng, kết quả chỉ vào chuông nên nhóm đứng im như chưa ai làm.
+            tid = str(t.get("chat_id") or "").strip() or str((t.get("execution") or {}).get("team_id") or "").strip()
+            if tid:
+                chat = tid if tid.startswith("team:") else "team:" + tid
+        elif t.get("kenh") == "reminder" and str(t.get("chat_id") or "").strip():
+            # V4.66: một lượt lịch tự đặt lượt kế (NỐI LƯỢT) thì lượt kế báo về cùng nơi với lượt này.
+            chat = str(t["chat_id"]).strip()
         return chat, str(t.get("assistant") or "").strip()
     try:
         import luot_dang_chay

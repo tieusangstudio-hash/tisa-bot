@@ -17963,12 +17963,47 @@ async def _bao_nhac_hen(chat_id, text, viec=None, web="", brain="", dedup="", no
     Trước bản này nhắc hẹn là thứ DUY NHẤT còn gọi thẳng Telegram - đó cũng là lý do
     reminders.py phải chặn không cho tạo khi chưa đấu bot."""
     n = notice if isinstance(notice, dict) else {}
+    cid = str(chat_id or "").strip()
+    if cid.startswith("team:"):
+        # V4.66 (chủ báo 15/12/2026): việc hẹn đặt trong một nhóm Đội Quân báo về ĐÚNG khung chat nhóm đó. Trước bản này
+        # chat_id của nó rỗng, kết quả 6 lượt chỉ nằm ở chuông và TISA Core, nhóm thì đứng im như chưa ai làm gì. Chuông
+        # và Telegram vẫn nhận như một báo cáo lịch thường (chat rỗng, quiet) để không mất dấu.
+        posted = await _bao_vao_nhom(cid[len("team:"):], (web or text) if viec else text)
+        ok, err = await _notify_owner("", text, kind="report", source="reminder", viec=viec, web=web, brain=brain,
+                                      dedup=dedup, quiet=posted, level=str(n.get("level") or ""),
+                                      group=str(n.get("group") or ""), title=str(n.get("title") or ""),
+                                      summary=str(n.get("summary") or ""), in_chat=in_chat and not posted)
+        return (True, "") if posted else (ok, err)
     # Owner, 2026-11-19: a scheduled job's run is a result ("job"), a plain reminder stays "reminder" (reminders._bell_notice).
     return await _notify_owner(chat_id, text, kind="report", source="reminder",
                                viec=viec, web=web, brain=brain, dedup=dedup,
                                level=str(n.get("level") or ""), group=str(n.get("group") or ""),
                                title=str(n.get("title") or ""), summary=str(n.get("summary") or ""),
                                in_chat=in_chat)
+
+
+async def _bao_vao_nhom(team_id, text) -> bool:
+    """V4.66: one scheduled job's report posted in its team chat, by the team leader (the one who set the job up), so
+    the team and the owner see it where the work was asked. False when the team is gone or archived: the caller then
+    files it like any reminder report (TISA Core)."""
+    text = channel_context.strip_control_blocks(str(text or "")).strip()
+    if not team_id or not text:
+        return False
+    try:
+        team = _TEAM_API.teams().get(team_id)
+        if not team or team.get("status") == "archived":
+            return False
+        runner = _TEAM_API.runner()
+        lead = team.get("leader_key") or ""
+        if lead:
+            runner._post(team, text, author_kind="agent", author_ref=lead, meta={"kind": "scheduled_report"})
+        else:
+            runner._post(team, text, author_kind="system", meta={"kind": "scheduled_report"})
+        runner._state(team_id)
+        return True
+    except Exception as e:  # noqa: BLE001 - the bell still gets the report
+        print(f"[reminders] team {team_id} report not posted: {type(e).__name__}: {e}", file=sys.stderr)
+        return False
 
 
 async def _voice_note_rel(brain, text) -> str:
@@ -19831,8 +19866,9 @@ async def _start_scheduler():
                     print(f"[kanban tick] {type(te).__name__}: {te}", file=__import__('sys').stderr)
                 # 3b) Nhắc hẹn từ chat: tới giờ → bắn Telegram (mode task: chạy engine rồi báo)
                 try:
-                    if schedules_run_here():
-                        await reminders_feature.tick()
+                    # V4.66: every machine ticks; one without the schedule role only fires the one-off jobs pinned to it
+                    # (reminders.chay_o_may_nay), the machine holding the role fires the rest as before.
+                    await reminders_feature.tick(schedules_run_here())
                     await my_tasks_feature.tick()   # habit reminders (0.424.0)
                     # 0.202.0: prompt-cache keep-warm (off unless switched on, see cache_keepwarm.py).
                     asyncio.create_task(_KEEPWARM.tick())

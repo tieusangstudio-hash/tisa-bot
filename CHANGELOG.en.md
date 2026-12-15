@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.115] - 2026-12-15
+### Fixed
+- **TISA Suite V4.66: a timed job set in an AI Team runs on the right machine and reports to that team.** With Multi-machine on, a job a team booked (for example "at 3 am fetch the Zoom recording from Gmail, edit it, post it to the course") ran on the machine holding the Schedule role, which had neither the job's work folder nor its Gmail login, so every run ended "not done". Its result only reached the bell, and the team chat stayed silent. A one-off job now runs on the machine that set it. Repeating jobs (morning reports...) still run on the Schedule machine. If the machine that set a job is off for over 12 hours, the Schedule machine runs it instead. While the Schedule machine is on an older version the other machine holds back, so a job never runs twice.
+- **The result of a team's timed job appears in that team's chat**, posted by the team leader; the bell and Telegram still get it. A run that books its next run (long editing and uploads) keeps reporting to the same team.
+- **The retry chain no longer breaks.** A scheduled run can no longer use the CLI's own session timer, which dies with the run; the next run is always booked with TISA BOT's real schedule.
+
 ## [0.631.114] - 2026-12-15
 ### Added
 - **TISA Suite V4.65: Cleanup and the TISA trash, so the AI clears its own drafts without asking for delete permission each time.** Turning on the 10-minute "file delete permission" did not stop delete commands (PowerShell, rm) being refused with "Blocked by Policy": that switch only guards desktop control, while the command is stopped by the AI engine's own safety layer, which should stay on. The AI now uses the tisa_don_dep tool: files are not deleted outright but moved to the TISA trash and kept 14 days (restorable), then removed for good. Every cleanup is logged with the real disk space freed.
