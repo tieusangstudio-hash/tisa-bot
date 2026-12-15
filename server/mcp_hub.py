@@ -205,7 +205,7 @@ def allow_patterns():
 # Its op=browser (2026-11-21) puts a sign-in into the Playwright browser; `discover_all` then also keeps that
 # browser's own tools away from a bot.
 OWNER_ONLY_TOOLS = frozenset({"tisa_reply_policy", "tisa_reply_policy_tune", "tisa_team", "tisa_memory",
-                              "tisa_watch", "tisa_login", "tisa_browser_look", "tisa_browser_do", "tisa_desktop_look", "tisa_desktop_do", "tisa_drive_do", "tisa_qc_bat_tat", "tisa_qc_ket_noi", "tisa_qc_so_lieu", "tisa_qc_canh", "tisa_qc_tai_video", "tisa_qc_tep_khach",
+                              "tisa_watch", "tisa_login", "tisa_browser_look", "tisa_browser_do", "tisa_desktop_look", "tisa_desktop_do", "tisa_drive_do", "tisa_don_dep", "tisa_qc_bat_tat", "tisa_qc_ket_noi", "tisa_qc_so_lieu", "tisa_qc_canh", "tisa_qc_tai_video", "tisa_qc_tep_khach",
                               # 0.403.0: changes which notices reach the owner. A customer must never mute the owner.
                               "tisa_notify",
                               # 2026-11-04: renames TISA Core in the owner's brain. Not a customer's call.
@@ -1562,6 +1562,11 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         tisa_desktop.dang_ky_hub(add, vault_root)
     except Exception as e:                         # noqa: BLE001
         print(f"[tisa_desktop] không đăng ký được vào hub: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        import tisa_don_dep       # V4.65: dọn tệp an toàn vào thùng rác TISA, vòng đời dữ liệu
+        tisa_don_dep.dang_ky_hub(add, vault_root)
+    except Exception as e:                         # noqa: BLE001
+        print(f"[tisa_don_dep] không đăng ký được vào hub: {type(e).__name__}: {e}", file=sys.stderr)
     try:
         import tisa_drive
         tisa_drive.dang_ky_hub(add, vault_root)

@@ -76,7 +76,8 @@ GIU_TRONG = 2 * 1024 ** 3                  # chừa lại 2GB đĩa trống
 
 # Không mang theo: thư mục (tên ở bất kỳ cấp nào) và tệp riêng của máy cũ.
 BO_THU_MUC = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "cache", "tmp", ".staging",
-              "logs", "chatbot-logs", "learn-log", "loop-log", "chuyen-may", ".Trash", ".cache"}
+              "logs", "chatbot-logs", "learn-log", "loop-log", "chuyen-may", ".Trash", ".cache",
+              "thung-rac-tisa"}   # V4.65: thùng rác TISA (tisa_don_dep) không mang theo
 BO_TEP = {"bin_paths.json", "claude-update.json", "agy-update.json", "update_state.json", "update.log",
           "mcp-stdio-pids.json", "loop_beat.json", "loop_restarts.json", "engine_down_notified.json",
           "remote-tunnel.pid", ".sessions.json", ".sessions_meta.json", "client_errors.json", ".DS_Store",

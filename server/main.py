@@ -39429,6 +39429,14 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_desktop] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Bộ TISA: dọn tệp an toàn, thùng rác TISA, vòng đời dữ liệu, cảnh báo dung lượng (server/tisa_don_dep.py, V4.65) ----
+try:
+    import tisa_don_dep
+    tisa_don_dep.gan(app)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_don_dep] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 # ---- Bộ TISA: tự tóm tắt nội dung cuộc hội thoại thành tên ô chat (server/tisa_tom_tat_chat.py) ----
 try:
     import tisa_tom_tat_chat

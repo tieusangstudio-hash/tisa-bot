@@ -1654,7 +1654,9 @@ class TaskStore:
         score = max(0, min(100, int(score))) if isinstance(score, (int, float)) and not isinstance(score, bool) else None
         gaps = [str(x).strip()[:200] for x in (sig.get("gaps") or []) if str(x).strip()][:8]
         cur = {"n": fixes + 1, "score": score, "gaps_n": len(gaps) if gaps else None,
-               "fp": _fp_digest(sig.get("fp")), "files": len(sig.get("fp") or {}), "why": reason[:300], "at": now()}
+               "fp": _fp_digest(sig.get("fp")), "files": len(sig.get("fp") or {}), "why": reason[:300], "at": now(),
+               # V4.65: the files this round named, so the cleanup after the job knows which drafts the final replaced
+               "paths": sorted((sig.get("fp") or {}).keys())[:20]}
         action, strategy, trend = plan_round(meta, cur, reason, result, auto_fix)
         cur["trend"] = trend
         rounds = [x for x in (meta.get("acceptance_rounds") or []) if isinstance(x, dict)]

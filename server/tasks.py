@@ -1856,6 +1856,10 @@ OWNER'S MAILBOX: the owner may send new instructions while you work. They land i
 instruction there wins over the goal from that point: apply it to the steps left, redo a finished part only when it
 asks for that, and keep going with the parts it does not touch. For each instruction you applied, end the report
 with a line [[APPLIED <id>]].
+FILES YOU DISCARD: never delete files with rm, del, Remove-Item or the file manager. Name every FINAL file with its full
+path in the report. For each draft, failed or replaced image/video/audio you made and do not keep, add a line
+[[BO <path>]] (or mark it with tisa_don_dep op=danh_dau loai=bo viec={task.get('id')}). When the job is done TISA BOT
+moves those to its recoverable trash; final files and the owner's source files are never touched.
 """.strip()
         cfg_spec = aux_engine.read_spec(tag=getattr(cli, "tag", None) or f"dispatch:{task.get('id')}:execute")
         result, error, tool_calls = await self._query(cli, prompt)
@@ -2584,8 +2588,20 @@ Return ONLY one line of JSON, no markdown:
             # Chỉ gộp chuỗi dòng trống dài về một dòng trống.
             ket_qua = re.sub(r"\n[ \t]*(\n[ \t]*)+", "\n\n",
                              str(task.get("result") or "").strip()).strip()
+            # V4.65: drafts and replaced versions of this job go to the recoverable TISA trash (tisa_don_dep)
+            don_dep = ""
+            if status in ("done", "review"):
+                try:
+                    import tisa_don_dep
+                    don_dep = await asyncio.to_thread(tisa_don_dep.sau_viec, task)
+                except Exception:  # noqa: BLE001 - cleanup never breaks the report
+                    don_dep = ""
+            ket_qua = re.sub(r"\[\[\s*(?:BO|BỎ|BAN_BO|DISCARD)\s+[^\]]+\]\]\s*", "", ket_qua).strip()
             parts = [dau] + ([ket_qua] if ket_qua else [])
             parts_ngan = [dau] + ([ket_qua[:240].strip()] if ket_qua else [])
+            if don_dep:
+                parts.append(don_dep)
+                parts_ngan.append(don_dep[:300])
             con_lai = clean_lines((task.get("metadata") or {}).get(HANDOFF))
             if con_lai:
                 # 2026-11-21: steps only the owner can do, set aside instead of failing the job over them.

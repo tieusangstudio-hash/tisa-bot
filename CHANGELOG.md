@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.114] - 2026-12-15
+### Thêm mới
+- **Bộ TISA V4.65: Dọn dẹp và Thùng rác TISA, AI tự dọn bản nháp mà không phải xin quyền xóa mỗi lần.** Trước đây bật "Quyền xóa tệp 10 phút" rồi mà AI xóa bằng lệnh (PowerShell, rm) vẫn bị chặn "Blocked by Policy": công tắc đó chỉ gác thao tác điều khiển máy, còn lệnh xóa bị lớp an toàn của bộ máy AI chặn, và lớp đó không nên tắt. Nay AI dùng công cụ tisa_don_dep: tệp không bị xóa thẳng mà chuyển vào Thùng rác TISA, giữ 14 ngày (khôi phục được), hết hạn mới tự xóa hẳn; mọi lần dọn đều ghi nhật ký kèm dung lượng thật đã trả lại ổ đĩa.
+- **Luật quyền rõ ràng.** Bản nháp, ảnh/video làm hỏng trong bộ não: AI dọn được, không cần bật gì. Vùng bảo vệ (tư liệu gốc, thương hiệu và logo, kỹ năng, sao lưu, sản phẩm đã chốt, dữ liệu huấn luyện/kiểm định), tệp ngoài bộ não, hoặc xóa hẳn ngay: vẫn cần chủ bật Quyền xóa tệp. Trước khi chuyển, TISA xem tệp có đang mở, còn được tài liệu khác nhắc tới, hay thư mục bên trong có thứ cần giữ không; có thì để lại và nói lý do.
+- **Dọn sau mỗi việc nền.** Người làm ghi dòng [[BO đường-dẫn]] cho bản bỏ; xong việc, TISA đưa các bản đó và phiên bản cũ rõ ràng (vd: bìa-v1 khi bản cuối là bìa-v2) vào thùng rác, sản phẩm cuối được đánh dấu giữ. Báo cáo việc có thêm một dòng 🧹 nói đã dọn gì và cách lấy lại. Việc còn chờ duyệt thì chỉ đánh dấu, duyệt xong mới dọn.
+- **Tự dọn định kỳ và cảnh báo dung lượng.** Mỗi 6 tiếng: thư mục tạm quá 7 ngày, dữ liệu làm dở (khung hình, đoạn cắt) quá 30 ngày, chỉ khi thư mục toàn ảnh/video/tệp phụ, không có ghi chú hay mã. Ổ trống dưới 15 GB hoặc bộ não quá 30 GB thì báo chủ.
+- **Trang Dọn dẹp (/tisa-don-dep/).** Xem dung lượng từng bộ não và thư mục nặng nhất, chỉnh chính sách tự dọn, quét gợi ý, khôi phục hoặc xóa hẳn từng mục, xem nhật ký. Ô Quyền xóa tệp có link sang trang này. Thùng rác TISA không được mang theo khi chuyển máy hay sao lưu lên Drive.
+
 ## [0.631.113] - 2026-12-14
 ### Thay đổi
 - **Bộ TISA V4.64: danh sách Khách tiềm năng và Bình luận ở Hội nhóm gọn, có link bấm vào tương tác ngay.** Mỗi người chỉ còn khoảng nửa chiều cao cũ: bên trái là bài hoặc bình luận họ viết (bấm Xem đủ để mở hết), bên phải là tin nhắn hoặc câu trả lời AI soạn. Cả danh sách nằm trong khung cuộn riêng. Mỗi dòng có nút 👤 Hồ sơ, 📄 Bài, 💬 Mở bình luận (mở thẳng đúng bình luận), ✉ Nhắn tin (chép sẵn tin rồi mở Messenger, anh chỉ việc dán và gửi), ✓ Đã nhắn / ✓ Đã trả lời khi anh tự làm tay (ghi lại để không nhắn trùng, không tính vào giới hạn mỗi ngày của TISA), 📋 Chép trả lời. Bình luận gom theo bài, thanh tên bài luôn nằm trên khi cuộn, thu gọn được từng bài, mỗi lần hiện 40 bình luận.

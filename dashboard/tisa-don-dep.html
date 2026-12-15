@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dọn dẹp và Thùng rác</title>
+<style>
+/* Trang Dọn dẹp và Thùng rác (/tisa-don-dep/). Phần việc: server/tisa_don_dep.py (V4.65, học viên báo 15/12/2026). */
+:root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #d92d20; --vang: #b7791f; }
+:root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nen); color: var(--chu); font: 14.5px/1.6 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 26px 24px 60px; }
+h1 { margin: 0; font-size: 26px; }
+h2 { margin: 0 0 6px; font-size: 18px; }
+p { margin: 6px 0; }
+.sub { margin: 4px 0 18px; color: var(--mo); }
+.the { padding: 20px; border: 1px solid var(--vien); border-radius: 18px; background: var(--the); margin-bottom: 16px; }
+.mo { color: var(--mo); font-size: 13.5px; }
+.hang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.nut { padding: 9px 16px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--tim), #c026d3); color: #fff; font-weight: 800; cursor: pointer; }
+.nut.phu { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
+.nut.do { background: transparent; border: 1px solid color-mix(in srgb, var(--do) 50%, var(--vien)); color: var(--do); font-weight: 700; }
+.nut.nho { padding: 5px 11px; font-size: 13px; border-radius: 9px; }
+.nut:disabled { opacity: .5; cursor: not-allowed; }
+input[type=number], textarea { padding: 8px 11px; border: 1px solid var(--vien); border-radius: 11px; background: var(--the); outline: none; }
+input[type=number] { width: 90px; }
+textarea { width: 100%; min-height: 60px; font-size: 13px; }
+.so-lieu { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+.o { padding: 12px 14px; border: 1px solid var(--vien); border-radius: 14px; }
+.o b { display: block; font-size: 20px; }
+.nhan { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--nen2); }
+.nhan.xanh { color: var(--xanh); background: color-mix(in srgb, var(--xanh) 14%, transparent); }
+.nhan.do { color: var(--do); background: color-mix(in srgb, var(--do) 12%, transparent); }
+.bao { padding: 12px 14px; border-radius: 12px; margin-top: 12px; font-size: 13.5px; }
+.bao.ok { background: color-mix(in srgb, var(--xanh) 12%, transparent); color: var(--xanh); font-weight: 600; }
+.bao.loi { background: color-mix(in srgb, var(--do) 10%, transparent); color: var(--do); font-weight: 600; }
+.bao.canh { background: color-mix(in srgb, var(--nhan) 10%, transparent); border: 1px solid color-mix(in srgb, var(--nhan) 35%, var(--vien)); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+th, td { padding: 7px 6px; border-bottom: 1px solid var(--vien); text-align: left; vertical-align: top; }
+th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
+td.duong { word-break: break-all; color: var(--mo); font-size: 12px; }
+.cs { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.toggle { position: relative; width: 46px; height: 26px; border-radius: 99px; background: var(--vien); border: 0; cursor: pointer; }
+.toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+.toggle.on { background: var(--xanh); }
+.toggle.on::after { left: 23px; }
+details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
+.an { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dọn dẹp và Thùng rác</h1>
+  <p class="sub">Bản nháp, ảnh/video làm hỏng, tệp tạm vào <b>Thùng rác TISA</b> trước, khôi phục được, hết hạn mới xóa hẳn. Tư liệu gốc, tài liệu thương hiệu, kỹ năng, sao lưu, sản phẩm đã chốt và dữ liệu huấn luyện/kiểm định không bao giờ bị tự dọn.</p>
+
+  <div class="the">
+    <h2>Dung lượng</h2>
+    <div id="dl" class="mo">Đang đọc...</div>
+    <div id="canh"></div>
+    <div class="hang"><button class="nut" id="donNgay">Dọn ngay theo chính sách</button><span class="mo" id="donKq"></span></div>
+  </div>
+
+  <div class="the">
+    <h2>Chính sách tự dọn</h2>
+    <p class="mo" id="quyen"></p>
+    <div class="cs" id="cs"></div>
+    <details><summary>Thư mục ngoài bộ não cho tự dọn, thư mục khóa hẳn</summary>
+      <p class="mo">Mỗi dòng một thư mục. Vd thư mục xuất ảnh của một phần mềm khác mà anh muốn TISA BOT tự dọn bản nháp.</p>
+      <p><b>Cho tự dọn thêm</b></p><textarea id="vungDon"></textarea>
+      <p><b>Khóa hẳn (không bao giờ dọn)</b></p><textarea id="vungKhoa"></textarea>
+    </details>
+    <div class="hang"><button class="nut" id="luuCs">Lưu chính sách</button><span class="mo" id="csKq"></span></div>
+  </div>
+
+  <div class="the">
+    <h2>Quét tìm tệp dọn được</h2>
+    <p class="mo">Chỉ liệt kê, chưa chuyển gì. Anh chọn tệp rồi bấm Đưa vào thùng rác.</p>
+    <div class="hang"><button class="nut phu" id="quet">Quét bộ não</button><span class="mo" id="quetTt"></span></div>
+    <div id="quetKq"></div>
+  </div>
+
+  <div class="the">
+    <h2>Thùng rác TISA <span class="nhan" id="racNhan"></span></h2>
+    <div id="rac" class="mo">Đang đọc...</div>
+  </div>
+
+  <div class="the">
+    <h2>Nhật ký dọn dẹp</h2>
+    <div id="nk" class="mo">Đang đọc...</div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  (function () {
+    var cha = null;
+    try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
+    function theo() { document.documentElement.classList.toggle("toi", cha ? cha.getAttribute("data-theme") !== "light" : matchMedia("(prefers-color-scheme: dark)").matches); }
+    theo();
+    if (cha) new MutationObserver(theo).observe(cha, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+  function hoi(text) {
+    try { if (window.parent !== window && window.parent.TISAHoi) return Promise.resolve(window.parent.TISAHoi(text)).then(function (x) { return !!x; }); } catch (e) {}
+    return Promise.resolve(window.confirm(text));
+  }
+  function api(url, body) {
+    var o = { method: body === undefined ? "GET" : "POST", credentials: "same-origin", headers: {} };
+    if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+    return fetch(url, o).then(function (r) { return r.json().catch(function () { return { ok: false, error: "Máy chủ trả lời lạ (" + r.status + ")" }; }); })
+      .catch(function () { return { ok: false, error: "Không nối được TISA BOT" }; });
+  }
+  function dl(b) { b = +b || 0; return b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : b >= 1e3 ? Math.round(b / 1e3) + " KB" : b + " B"; }
+  function gio(t) { if (!t) return ""; return new Date(t * 1000).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }); }
+  var ST = null, CS = {};
+  var TEN_CS = [
+    ["tu_don", "Tự dọn định kỳ (6 giờ một lần)", "bool"],
+    ["don_sau_viec", "Việc nền xong thì đưa bản nháp, bản bị thay vào thùng rác", "bool"],
+    ["giu_thung_rac_ngay", "Giữ trong thùng rác bao nhiêu ngày rồi xóa hẳn", "so"],
+    ["tam_sau_ngay", "Tệp tạm, thư mục _tam quá bao nhiêu ngày thì dọn", "so"],
+    ["lam_tiep_sau_ngay", "Thư mục làm dở (work, frames, chunks, asr) quá bao nhiêu ngày thì dọn (0 = không dọn)", "so"],
+    ["canh_bao_dia_trong_gb", "Báo khi ổ đĩa còn trống dưới (GB)", "so"],
+    ["canh_bao_nao_gb", "Báo khi một bộ não nặng hơn (GB)", "so"]
+  ];
+  var HD = { dua_vao_rac: "Đưa vào thùng rác", khoi_phuc: "Khôi phục", xoa_han: "Xóa hẳn", het_han: "Hết hạn, xóa hẳn", chinh_sach: "Đổi chính sách" };
+
+  function veDl(d) {
+    var h = "<div class='so-lieu'>";
+    (d.nao || []).forEach(function (n) {
+      h += "<div class='o'><span class='mo'>Bộ não " + esc(n.duong.split(/[\\/]/).pop()) + "</span><b>" + dl(n.tong) + "</b><span class='mo'>ảnh, video, âm thanh " + dl(n.anh_video_am) + "</span></div>";
+    });
+    if (d.o_dia) h += "<div class='o'><span class='mo'>Ổ đĩa còn trống</span><b>" + dl(d.o_dia.trong) + "</b><span class='mo'>trên " + dl(d.o_dia.tong) + "</span></div>";
+    h += "<div class='o'><span class='mo'>Thùng rác TISA</span><b>" + dl(d.thung_rac.dung_luong) + "</b><span class='mo'>" + d.thung_rac.so_muc + " mục</span></div>";
+    h += "<div class='o'><span class='mo'>Đã giải phóng 30 ngày</span><b>" + dl(d.da_giai_phong_30_ngay) + "</b></div></div>";
+    (d.nao || []).forEach(function (n) {
+      if (!n.thu_muc_lon || !n.thu_muc_lon.length) return;
+      h += "<details><summary>Thư mục nặng nhất của " + esc(n.duong.split(/[\\/]/).pop()) + "</summary><table>" + n.thu_muc_lon.map(function (x) { return "<tr><td>" + esc(x.ten) + "</td><td>" + dl(x.kich_thuoc) + "</td></tr>"; }).join("") + "</table></details>";
+    });
+    $("dl").innerHTML = h;
+    $("canh").innerHTML = (d.canh_bao || []).map(function (x) { return "<div class='bao canh'>⚠️ " + esc(x) + "</div>"; }).join("");
+  }
+  function veCs() {
+    $("cs").innerHTML = TEN_CS.map(function (t) {
+      var v = CS[t[0]];
+      return "<span>" + esc(t[1]) + "</span>" + (t[2] === "bool" ? "<button type='button' class='toggle" + (v ? " on" : "") + "' data-cs='" + t[0] + "'></button>" : "<input type='number' min='0' max='3650' data-cs='" + t[0] + "' value='" + esc(v) + "'>");
+    }).join("");
+    $("vungDon").value = (CS.vung_don_them || []).join("\n");
+    $("vungKhoa").value = (CS.vung_bao_ve_them || []).join("\n");
+  }
+  function veRac(tr) {
+    $("racNhan").textContent = tr.so_muc + " mục · " + dl(tr.dung_luong);
+    if (!tr.muc.length) { $("rac").innerHTML = "Thùng rác trống."; return; }
+    var bay = Date.now() / 1000;
+    $("rac").innerHTML = "<table><tr><th>Tệp</th><th>Dung lượng</th><th>Lý do</th><th>Còn</th><th></th></tr>" + tr.muc.slice(0, 300).map(function (m) {
+      var con = Math.max(0, Math.round((m.het_han - bay) / 86400));
+      return "<tr><td><b>" + esc(m.ten) + "</b>" + (m.la_thu_muc ? " <span class='nhan'>thư mục</span>" : "") + "<div class='mo' style='word-break:break-all;font-size:12px'>" + esc(m.goc) + "</div><span class='mo' style='font-size:12px'>" + gio(m.t) + " · " + esc(m.boi || "") + "</span></td><td>" + dl(m.kich_thuoc) + "</td><td>" + esc(m.ly_do || "") + "</td><td>" + con + " ngày</td>" +
+        "<td><button class='nut phu nho' data-kp='" + esc(m.id) + "'>Khôi phục</button> <button class='nut do nho' data-xh='" + esc(m.id) + "'>Xóa hẳn</button></td></tr>";
+    }).join("") + "</table><div class='hang'><button class='nut do' id='xoaHet'>Dọn sạch thùng rác (" + dl(tr.dung_luong) + ")</button></div>";
+  }
+  function veNk(ds) {
+    if (!ds.length) { $("nk").innerHTML = "Chưa có gì."; return; }
+    $("nk").innerHTML = "<table><tr><th>Lúc</th><th>Việc</th><th>Tệp</th><th>Dung lượng</th><th>Bởi</th></tr>" + ds.map(function (x) {
+      return "<tr><td>" + gio(x.t) + "</td><td>" + esc(HD[x.hanh_dong] || x.hanh_dong) + "</td><td class='duong'>" + esc(x.duong || x.mo_ta || "") + (x.ly_do ? "<div>" + esc(x.ly_do) + "</div>" : "") + "</td><td>" + (x.kich_thuoc ? dl(x.kich_thuoc) : "") + "</td><td>" + esc(x.boi || "") + "</td></tr>";
+    }).join("") + "</table>";
+  }
+  function tai() {
+    return api("/tisa-don-dep/api/trang-thai").then(function (d) {
+      if (!d || d.ok === false) { $("dl").textContent = (d && d.error) || "Không đọc được"; return; }
+      ST = d; CS = d.chinh_sach || {};
+      veDl(d.dung_luong || {}); veCs(); veRac(d.thung_rac || { muc: [], so_muc: 0, dung_luong: 0 }); veNk(d.nhat_ky || []);
+      var q = d.quyen_xoa_giay || 0;
+      $("quyen").innerHTML = q ? "<span class='nhan do'>Quyền xóa tệp đang BẬT, còn " + Math.ceil(q / 60) + " phút</span> AI dọn được cả vùng bảo vệ và xóa hẳn ngay." :
+        "<span class='nhan xanh'>Quyền xóa tệp đang tắt</span> AI vẫn đưa bản nháp, tệp hỏng trong bộ não vào thùng rác được. Bật Quyền xóa (Điều khiển của AI → Máy tính) chỉ khi cần dọn vùng bảo vệ hoặc xóa hẳn ngay.";
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.classList.contains("toggle") && t.dataset.cs) { t.classList.toggle("on"); return; }
+    if (t.dataset.kp) { api("/tisa-don-dep/api/khoi-phuc", { id: [t.dataset.kp] }).then(tai); return; }
+    if (t.dataset.xh) { hoi("Xóa hẳn mục này? Không khôi phục được nữa.").then(function (ok) { if (ok) api("/tisa-don-dep/api/xoa-han", { id: [t.dataset.xh] }).then(tai); }); return; }
+    if (t.id === "xoaHet") { hoi("Xóa hẳn TOÀN BỘ thùng rác TISA? Không khôi phục được nữa.").then(function (ok) { if (ok) api("/tisa-don-dep/api/xoa-han", { tat_ca: true }).then(tai); }); return; }
+    if (t.id === "luuCs") {
+      var moi = {};
+      document.querySelectorAll("[data-cs]").forEach(function (el) { moi[el.dataset.cs] = el.tagName === "BUTTON" ? el.classList.contains("on") : +el.value; });
+      moi.vung_don_them = $("vungDon").value.split("\n").filter(function (x) { return x.trim(); });
+      moi.vung_bao_ve_them = $("vungKhoa").value.split("\n").filter(function (x) { return x.trim(); });
+      api("/tisa-don-dep/api/chinh-sach", moi).then(function (r) { $("csKq").textContent = r && r.ok ? "Đã lưu." : (r && r.error) || "Lỗi"; tai(); });
+      return;
+    }
+    if (t.id === "donNgay") {
+      t.disabled = true; $("donKq").textContent = "Đang dọn...";
+      api("/tisa-don-dep/api/don-ngay", {}).then(function (r) {
+        t.disabled = false;
+        var n = (r.tam || []).length + (r.lam_tiep || []).length + (r.trung_gian_viec || []).length, h = (r.het_han && r.het_han.xong || []).length;
+        $("donKq").textContent = "Đưa " + n + " mục vào thùng rác, xóa hẳn " + h + " mục hết hạn" + (r.het_han && r.het_han.giai_phong ? " (giải phóng " + dl(r.het_han.giai_phong) + ")" : "") + ".";
+        tai();
+      });
+      return;
+    }
+    if (t.id === "quet") {
+      $("quetTt").textContent = "Đang quét..."; t.disabled = true;
+      api("/tisa-don-dep/api/quet", {}).then(function (r) {
+        t.disabled = false; $("quetTt").textContent = "";
+        if (!r || !r.ok) { $("quetKq").innerHTML = "<div class='bao loi'>" + esc((r && (r.loi || r.error)) || "Không quét được") + "</div>"; return; }
+        var h = "<p class='mo'>Vùng bảo vệ (không liệt kê): " + dl(r.bao_ve_dung_luong) + "</p>", co = 0;
+        Object.keys(r.nhom).forEach(function (k) {
+          var g = r.nhom[k];
+          h += "<details" + (k === "bo" || k === "tam" ? " open" : "") + "><summary>" + esc(g.ten) + ": " + g.so_tep + " mục, " + dl(g.dung_luong) + "</summary><table>" + g.tep.map(function (x) {
+            co++;
+            return "<tr><td><input type='checkbox' data-chon='" + esc(x.duong) + "'></td><td class='duong'>" + esc(x.duong) + "</td><td>" + dl(x.kich_thuoc) + "</td><td>" + esc(x.ly_do) + "</td><td>" + x.tuoi_ngay + " ngày</td></tr>";
+          }).join("") + "</table></details>";
+        });
+        h += co ? "<div class='hang'><button class='nut' id='donChon'>Đưa mục đã chọn vào thùng rác</button><span class='mo' id='donChonKq'></span></div>" : "<p>Không thấy tệp nào cần dọn.</p>";
+        $("quetKq").innerHTML = h;
+      });
+      return;
+    }
+    if (t.id === "donChon") {
+      var ds = []; document.querySelectorAll("[data-chon]:checked").forEach(function (el) { ds.push(el.dataset.chon); });
+      if (!ds.length) { $("donChonKq").textContent = "Chưa chọn tệp nào."; return; }
+      api("/tisa-don-dep/api/don", { duong: ds }).then(function (r) {
+        var bo = (r.bo_qua || []);
+        $("donChonKq").innerHTML = "Đã đưa " + (r.xong || []).length + " mục (" + dl(r.tong) + ") vào thùng rác." + (bo.length ? " Để lại " + bo.length + ": " + bo.slice(0, 3).map(function (x) { return esc(x.ly_do); }).join("; ") : "");
+        tai();
+      });
+    }
+  });
+  tai();
+})();
+</script>
+</body>
+</html>

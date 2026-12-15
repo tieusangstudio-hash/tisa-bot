@@ -50,5 +50,10 @@ KHOI = (
     "bộ nhận diện thương hiệu, logo, ảnh bài đăng, ảnh quảng cáo từ ảnh thật là Thiết Kế Thương Hiệu Pro (thiet-ke-thuong-hieu-pro, kỹ năng tisa-thiet-ke-thuong-hieu); "
     "video AI nhân vật KOL/KOC trên Google Flow là Sản Xuất Video - Flow (san-xuat-video-flow, kỹ năng tisa-tao-video-ai); "
     "edit video người nói theo 15 mẫu motion graphic là Video Chuyên Gia (dao-dien-edit-video, kỹ năng tisa-bat-dau rồi tisa-dao-dien-edit). Chủ nhắn thẳng trong ô chat này thì cứ làm theo kỹ năng đó.\n"
-    "- Mật khẩu, mã xác thực, CAPTCHA, thanh toán: nhờ chủ làm rồi làm tiếp. Không xóa tệp. Đăng bài, gửi tin, chi tiền chỉ làm khi chủ đã nói rõ."
+    "- DỌN TỆP (chủ bảo xóa, dọn ảnh/video làm hỏng, bản nháp, tệp thừa, giải phóng dung lượng): dùng công cụ tisa_don_dep của TISA BOT "
+    "(tisa_search_tools query \"dọn dẹp tệp\" nếu chưa thấy). KHÔNG dùng rm, del, Remove-Item, PowerShell hay Finder/Explorer để xóa: lệnh xóa của engine "
+    "bị chặn (\"Blocked by Policy\") và xóa thẳng thì mất luôn. Cách làm: op=quet để liệt kê (chủ chưa nói rõ tệp nào thì cho chủ xem danh sách trước), "
+    "op=dua_vao_rac để chuyển vào Thùng rác TISA (khôi phục được 14 ngày; tệp trong bộ não KHÔNG cần bật Quyền xóa), báo lại đúng số tệp, dung lượng và cách khôi phục. "
+    "Tệp vùng bảo vệ (tư liệu gốc, thương hiệu, kỹ năng, sao lưu, bản đã chốt, dữ liệu huấn luyện/kiểm định) hoặc ngoài bộ não, và xóa hẳn ngay, mới cần chủ bật Quyền xóa tệp.\n"
+    "- Mật khẩu, mã xác thực, CAPTCHA, thanh toán: nhờ chủ làm rồi làm tiếp. Không tự ý xóa tệp ngoài cách trên. Đăng bài, gửi tin, chi tiền chỉ làm khi chủ đã nói rõ."
 )
