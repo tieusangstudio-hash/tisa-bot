@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.117] - 2026-12-15
+### Fixed
+- **TISA V4.68: Groups now records the real outcome of a join request.** After clicking Join, TISA used to guess from the "Write something" box, so groups still waiting for approval were marked "Joined". Any dialog with a text field or a choice (a Messenger chat box, a hidden dialog, the "join as your profile or your Page" prompt) was treated as membership questions, so groups that asked nothing still said "answer the questions yourself". TISA now reloads the group page before and after clicking and reads the button Facebook shows: "Cancel request" means sent and waiting for approval, "Joined" means joined, and a remaining "Join group" button is reported as not accepted by Facebook. Only dialogs that really belong to the join flow are handled: the identity prompt picks the personal profile, a rules dialog gets Agree, real questions are answered by AI.
+### Added
+- **🔄 Re-check joined groups button.** In the Groups tab, where you pick groups to join, TISA reopens each requested group (read-only, no clicks) and corrects statuses recorded wrongly before. Groups not joined go back to "Newly found" so they can be requested again. Groups that ended in an error can be selected again too.
+
 ## [0.631.116] - 2026-12-15
 ### Fixed
 - **TISA Suite V4.67: HeyGen, SnapGen, Apify... no longer keep dropping with Multi-machine.** Their logins used to be copied from the main machine to the others, then two machines renewed the same token chain and the provider revoked it, so you had to reconnect. Now only Google and Meta logins are shared between machines. Connections you added yourself (HeyGen, SnapGen, Apify, Canva...) stay on the machine where you signed in. After updating, sign in once to each such connection on each machine that uses it.

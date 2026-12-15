@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.117] - 2026-12-15
+### Sửa lỗi
+- **Bộ TISA V4.68: Hội nhóm xin vào nhóm ghi đúng tình trạng.** Trước đây sau khi bấm Tham gia, TISA đoán theo ô "Bạn viết gì đi" nên nhóm còn đang chờ duyệt vẫn bị ghi "Đã vào nhóm". Hộp nào có ô gõ chữ hay ô chọn (ô chat Messenger, hộp ẩn, hộp hỏi tham gia bằng tên cá nhân hay Trang) cũng bị coi là câu hỏi tham gia, nên nhóm không hỏi gì vẫn báo anh tự trả lời. Nay trước và sau khi bấm, TISA tải lại trang nhóm và đọc nút Facebook đang hiện: "Hủy yêu cầu" là Đã gửi yêu cầu, chờ duyệt; "Đã tham gia" là Đã vào nhóm; vẫn còn "Tham gia nhóm" thì báo rõ Facebook chưa nhận. Chỉ xét hộp thật sự hiện ra khi tham gia: hộp chọn tên thì chọn tên cá nhân, hộp nội quy thì bấm Đồng ý, hộp câu hỏi thật thì AI trả lời.
+### Thêm mới
+- **Nút 🔄 Kiểm tra lại nhóm đã xin.** Ở thẻ Nhóm, phần chọn nhóm để xin vào: TISA mở lại từng nhóm đã xin (chỉ đọc, không bấm gì) để sửa các tình trạng ghi sai trước đây. Nhóm chưa vào được trả về Mới tìm thấy để xin lại. Nhóm báo lỗi cũng chọn để xin lại được.
+
 ## [0.631.116] - 2026-12-15
 ### Sửa lỗi
 - **Bộ TISA V4.67: HeyGen, SnapGen, Apify... không còn hay văng khi dùng Nhiều máy.** Trước đây đăng nhập của các kết nối này được chép từ máy chủ sang máy kia, rồi hai máy cùng gia hạn một chuỗi token nên nhà cung cấp thu hồi, anh phải nối lại. Nay chỉ đăng nhập Google và Meta mới dùng chung giữa các máy. Các kết nối tự thêm (HeyGen, SnapGen, Apify, Canva...) ở lại đúng máy đã đăng nhập. Sau khi cập nhật, máy nào dùng kết nối nào thì đăng nhập kết nối đó một lần trên máy ấy.

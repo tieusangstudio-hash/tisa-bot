@@ -54,7 +54,7 @@ TT_TEN = {"da_tra_loi": "Đã trả lời", "cho": "Chờ", "dang": "Đang đăn
           "chua_tham_gia": "Chưa tham gia nhóm", "khong_xem": "Không xem được nhóm", "bi_chan": "Facebook chặn/hạn chế", "loi": "Lỗi", "bo_qua": "Bỏ qua",
           "can_anh": "Cần anh xử lý", "dung": "Đã dừng giữa chừng",
           # Đợt 2, 3
-          "moi": "Mới tìm thấy", "da_xin": "Đã xin vào", "da_vao": "Đã vào nhóm", "can_tra_loi": "Nhóm hỏi câu hỏi, anh tự trả lời", "trong_so": "Đã có trong sổ",
+          "moi": "Mới tìm thấy", "da_xin": "Đã gửi yêu cầu, chờ duyệt", "da_vao": "Đã vào nhóm", "can_tra_loi": "Cần anh xem nhóm này", "trong_so": "Đã có trong sổ",
           "duyet": "Đã duyệt, chờ gửi", "da_gui": "Đã gửi tin", "trung": "Đã nhắn trước đây", "bo": "Đã bỏ", "khong_nhan_duoc": "Không có nút Nhắn tin", "xong": "Xong"}
 
 # Trạng thái chạy (trong bộ nhớ): một việc một lúc (đăng theo đợt hoặc lấy nhóm đã tham gia).
@@ -2172,7 +2172,7 @@ async def _tim_nhom(tu_khoa: str, so: int, brain="brain", danh_muc_ten: str = ""
 
 
 # ---- Tiến độ từng việc cho người dùng xem: danh sách các lượt (nhóm/tin/bình luận), lượt nào xong, đang làm, còn chờ, ước tính còn bao lâu
-_UOC = {"xin_vao": (30, 105), "dang": (120, 0), "nhan_tin": (45, 0), "quet": (90, 0), "quet_bl": (60, 0), "tra_loi": (45, 60)}
+_UOC = {"xin_vao": (30, 105), "kiem_lai_xin": (8, 10), "dang": (120, 0), "nhan_tin": (45, 0), "quet": (90, 0), "quet_bl": (60, 0), "tra_loi": (45, 60)}
 
 
 def _hang_bd(ten_ds: list) -> None:
@@ -2271,9 +2271,61 @@ def sua_nhom_tim(link: str, tt: str, brain="brain") -> dict:
 _JS_NUT_THAM_GIA = r"""[...document.querySelectorAll('[role=button],[aria-label]')].find(e => /^(tham gia nhom|join group)$/.test(bo(e.getAttribute('aria-label') || e.innerText).trim()))"""
 
 
-_JS_HOP_HOI = r"""(() => { %s
-  const coO = d => d.querySelector('textarea, input[type=text], [role=textbox][contenteditable=true], input[type=radio], [role=radio], input[type=checkbox], [role=checkbox]');
-  const dlg = [...document.querySelectorAll('[role=dialog]')].reverse().find(coO);
+# (V4.68) Chỉ xét hộp thoại ĐANG HIỆN của việc tham gia. Trước đây mọi [role=dialog] có ô gõ chữ / ô chọn đều bị coi là "câu hỏi tham gia"
+# (ô chat Messenger, hộp "Tham gia với tư cách" cá nhân hay Trang, hộp nội quy...), nên nhóm không hỏi gì vẫn báo "anh tự trả lời".
+_JS_DLG = r"""const hienE = e => { if (!e || e.closest('[aria-hidden=true]')) return false; const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+    return r.width > 40 && r.height > 40 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const laChat = d => /nhan tin|tin nhan|messenger|chat|message|tro chuyen/.test(bo(d.getAttribute('aria-label') || '')) || !!d.querySelector('a[href*="/messages/"], [aria-label*="Messenger"]');
+  const dlgs = () => [...document.querySelectorAll('[role=dialog]')].filter(d => hienE(d) && !laChat(d));
+  const nutTrong = (d, re) => [...d.querySelectorAll('[role=button], button, [aria-label]')].reverse().find(e => re.test(bo(e.getAttribute('aria-label') || e.innerText).trim().replace(/\s+/g, ' ')) && e.getAttribute('aria-disabled') !== 'true' && hienE2(e));
+  const hienE2 = e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
+  const oHoi = d => [...d.querySelectorAll('textarea, input[type=text], [role=textbox][contenteditable=true], input[type=radio], [role=radio], input[type=checkbox], [role=checkbox]')].filter(e => hienE2(e) || e.type === 'radio' || e.type === 'checkbox');"""
+
+# Hộp thoại đang mở sau khi bấm Tham gia: loại gì.
+#   tu_cach: Facebook hỏi tham gia bằng trang cá nhân hay bằng Trang anh quản lý  -> chọn trang cá nhân
+#   quy_tac: hộp nội quy chỉ có nút Đồng ý                                        -> bấm Đồng ý
+#   hoi:     câu hỏi tham gia thật (có ô trả lời + nút Gửi hoặc chữ "câu hỏi")
+_JS_LOAI_HOP = r"""(() => { %s %s
+  for (const d of dlgs().reverse()) {
+    const t = bo(d.innerText || '').replace(/\s+/g, ' ');
+    const o = oHoi(d);
+    if (/tham gia (nhom )?(voi|bang) tu cach|join (this group |group )?as|chon (cach|tu cach) tham gia|tham gia voi ten/.test(t) && d.querySelector('input[type=radio], [role=radio]'))
+      return {loai: 'tu_cach', chu: t.slice(0, 300)};
+    if (o.length && (/cau hoi|tra loi|answer|question|quy tac|rules|noi quy/.test(t) || nutTrong(d, /^(gui|submit|gui cau tra loi|submit answers|gui yeu cau)$/)))
+      return {loai: 'hoi', chu: t.slice(0, 300), so_o: o.length};
+    if (!o.filter(e => !/checkbox/.test(e.type || e.getAttribute('role') || '')).length && nutTrong(d, /^(toi dong y|dong y|i agree|agree|dong y va tiep tuc|tiep tuc|continue)$/)
+        && /quy tac|noi quy|rules|nhom|group/.test(t))
+      return {loai: 'quy_tac', chu: t.slice(0, 300)};
+  }
+  return null; })()"""
+
+_JS_NUT_TU_CACH = r"""(() => { %s %s
+  const d = dlgs().reverse().find(d => /tham gia (nhom )?(voi|bang) tu cach|join (this group |group )?as|chon (cach|tu cach) tham gia|tham gia voi ten/.test(bo(d.innerText || '').replace(/\s+/g, ' ')));
+  if (!d) return null;
+  if (window.__tisaBuoc === 'chon') { const r = [...d.querySelectorAll('input[type=radio], [role=radio]')]; return r[0] || null; }
+  return nutTrong(d, /^(tham gia nhom|tham gia|join group|join|tiep|tiep tuc|next|continue|gui|submit|xong|done)$/) || null; })()"""
+
+_JS_NUT_DONG_Y = r"""(() => { %s %s
+  for (const d of dlgs().reverse()) { const n = nutTrong(d, /^(toi dong y|dong y|i agree|agree|dong y va tiep tuc|tiep tuc|continue)$/); if (n) return n; }
+  return null; })()"""
+
+# (V4.68) Tình trạng thành viên của ANH ở nhóm đang mở, đọc theo nút ở đầu trang nhóm (không đoán theo ô "Bạn viết gì đi").
+_JS_TT_NHOM = r"""(() => { %s
+  const nut = [...document.querySelectorAll('[role=main] [role=button], [role=main] [aria-label], [role=button], [aria-label]')];
+  const chuNut = e => bo(e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\s+/g, ' ');
+  const hien = e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
+  const co = re => nut.some(e => hien(e) && re.test(chuNut(e)));
+  const t = bo(document.body ? document.body.innerText : '').slice(0, 30000);
+  return {
+    cho: co(/^(huy yeu cau|cancel request|da gui yeu cau|request sent|dang cho( phe)?( duyet)?|pending|da yeu cau|requested)$/)
+         || /yeu cau tham gia cua ban dang (cho|duoc)|your request to join (is pending|has been sent)|da gui yeu cau tham gia|cho quan tri vien (phe )?duyet yeu cau/.test(t),
+    vao: co(/^(da tham gia|joined|thanh vien|ban la thanh vien)$/),
+    tham_gia: co(/^(tham gia nhom|join group)$/),
+    composer: [...document.querySelectorAll('[role=button]')].some(e => /ban viet gi di|viet gi do|write something|ban dang nghi gi/.test(bo(e.innerText))),
+    url: location.href }; })()"""
+
+_JS_HOP_HOI = r"""(() => { %s %s
+  const dlg = dlgs().reverse().find(d => oHoi(d).length);
   if (!dlg) return null;
   const hien = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return (r.width > 2 && r.height > 2 && s.visibility !== 'hidden') || e.type === 'radio' || e.type === 'checkbox'; };
   const nhan = e => { const a = (e.getAttribute('aria-label') || e.getAttribute('placeholder') || '').trim(); if (a && !/^(viet cau tra loi|write an answer|nhap cau tra loi)/.test(bo(a))) return a;
@@ -2291,8 +2343,8 @@ _JS_HOP_HOI = r"""(() => { %s
     window.__tisaHoi.push(e); ds.push({i: window.__tisaHoi.length - 1, loai: 'tick', hoi: nhanChon(e).slice(0, 300) || nhan(e), da: !!(e.checked || e.getAttribute('aria-checked') === 'true')}); }
   return {ds: ds, chu: (dlg.innerText || '').slice(0, 3500)}; })()"""
 
-_JS_NUT_GUI_HOI = r"""(() => { const coO = d => d.querySelector('textarea, input[type=text], [role=textbox], input[type=radio], [role=radio], input[type=checkbox], [role=checkbox]');
-  const dlg = [...document.querySelectorAll('[role=dialog]')].reverse().find(coO); if (!dlg) return null;
+_JS_NUT_GUI_HOI = r"""(() => { %s %s
+  const dlg = dlgs().reverse().find(d => oHoi(d).length); if (!dlg) return null;
   return [...dlg.querySelectorAll('[role=button], button')].reverse().find(e => /^(gui|submit|gui cau tra loi|submit answers|tham gia nhom|join group|xong|done)$/.test(bo(e.getAttribute('aria-label') || e.innerText).trim())
     && e.getAttribute('aria-disabled') !== 'true') || null; })()"""
 
@@ -2337,7 +2389,7 @@ async def _ai_tra_loi_nhom(hop: dict, ten_nhom: str, brain="brain") -> list:
 
 async def _tra_loi_hop_hoi(ten_nhom: str, brain="brain") -> tuple:
     """Hộp câu hỏi tham gia đang mở: đọc câu hỏi, AI soạn trả lời, điền từng ô như người thật, bấm Gửi. Trả (tt, ghi_chú)."""
-    hop = await _js(_JS_HOP_HOI % _JS_BO)
+    hop = await _js(_JS_HOP_HOI % (_JS_BO, _JS_DLG))
     if not hop or not hop.get("ds"):
         return "can_tra_loi", "Thấy hộp câu hỏi nhưng không đọc được ô trả lời."
     _viec["buoc"] = "AI soạn câu trả lời câu hỏi tham gia"
@@ -2376,15 +2428,109 @@ async def _tra_loi_hop_hoi(ten_nhom: str, brain="brain") -> tuple:
         return "can_tra_loi", "AI chưa điền được câu trả lời nào."
     _viec["buoc"] = "Gửi câu trả lời"
     await asyncio.sleep(random.uniform(1.5, 3))
-    if not await _danh_dau(_js_voi_bo(_JS_NUT_GUI_HOI)):
+    if not await _danh_dau(_JS_NUT_GUI_HOI % (_JS_BO, _JS_DLG)):
         return "can_tra_loi", "Đã điền %d ô nhưng không thấy nút Gửi." % da_dien
     await _lam("click", {"id": 1})
     await asyncio.sleep(random.uniform(3, 5))
-    con = await _js(_js_voi_bo("""[...document.querySelectorAll('[role=dialog]')].some(d => /bat buoc|required|vui long tra loi|please answer/.test(bo(d.innerText)) && d.querySelector('textarea, input, [role=textbox], [role=radio], [role=checkbox]'))"""))
+    con = await _js("(() => { %s %s return dlgs().some(d => /bat buoc|required|vui long tra loi|please answer/.test(bo(d.innerText)) && oHoi(d).length); })()" % (_JS_BO, _JS_DLG))
     if con:
         await _lam("press", {"key": "Escape"})
         return "can_tra_loi", "Đã điền nhưng nhóm còn câu bắt buộc chưa nhận, anh xem lại nhóm này."
     return "da_xin", "AI đã tự trả lời %d câu hỏi tham gia và gửi yêu cầu." % da_dien
+
+
+async def _doc_tt_nhom() -> dict:
+    return await _js(_JS_TT_NHOM % _JS_BO) or {}
+
+
+def _tt_tu_trang(t: dict) -> str:
+    """vao / cho / chua (còn nút Tham gia nhóm) / "" (chưa rõ)."""
+    if t.get("cho"):
+        return "cho"
+    if t.get("vao"):
+        return "vao"
+    if t.get("tham_gia"):
+        return "chua"
+    return ""
+
+
+async def _bam(bieu: str) -> bool:
+    if not await _danh_dau(bieu):
+        return False
+    await _lam("click", {"id": 1})
+    return True
+
+
+async def _xin_mot_nhom(l: str, ten: str, d: dict, brain="brain") -> tuple:
+    """(V4.68) Xin vào MỘT nhóm. Kết quả lấy theo nút Facebook hiện ở đầu trang nhóm SAU KHI TẢI LẠI trang ("Hủy yêu cầu" = đã gửi, chờ duyệt;
+    "Đã tham gia" = đã vào; còn "Tham gia nhóm" = Facebook chưa nhận), không đoán theo ô viết bài như trước (báo "đã vào" mà thật ra đang chờ duyệt)."""
+    await _lam("open", {"url": l})
+    await asyncio.sleep(random.uniform(3, 5))
+    t = await _js(_JS_TRANG)
+    if t.get("dang_nhap") or t.get("chan") or t.get("captcha"):
+        return ("bi_chan", "Facebook báo chặn hoặc hạn chế.") if t.get("chan") else ("can_anh", "Facebook đòi đăng nhập hoặc xác minh.")
+    if t.get("khong_xem"):
+        return "loi", "Facebook báo nhóm này không xem được (nhóm đã ẩn, bị xoá, hoặc anh bị chặn khỏi nhóm)."
+    tt0 = _tt_tu_trang(await _doc_tt_nhom())
+    if tt0 == "cho":
+        return "da_xin", "Đã gửi yêu cầu từ trước, đang chờ quản trị viên duyệt."
+    if tt0 == "vao":
+        return "da_vao", "Anh đã ở trong nhóm."
+    if tt0 != "chua" or not await _danh_dau(_JS_NUT_THAM_GIA):
+        return "loi", "Không thấy nút Tham gia nhóm (trang nhóm chưa tải xong hoặc Facebook đổi giao diện)."
+    _viec["buoc"] = "Bấm Tham gia nhóm"
+    await _lam("click", {"id": 1})
+    da_tl, ghi_hoi = 0, ""
+    # Sau khi bấm: Facebook có thể mở lần lượt vài hộp (tham gia bằng tên nào, nội quy, câu hỏi). Xử lý từng hộp, tối đa 4 lần.
+    for _ in range(4):
+        hop = None
+        for _ in range(6):                     # chờ hộp hiện (tối đa ~9 giây), không có hộp thì thôi
+            await asyncio.sleep(1.5)
+            hop = await _js(_JS_LOAI_HOP % (_JS_BO, _JS_DLG))
+            if hop:
+                break
+            if _tt_tu_trang(await _doc_tt_nhom()) in ("cho", "vao"):
+                break
+        if not hop:
+            break
+        _dau_vet("hop tham gia: %s" % hop.get("loai"))
+        if hop["loai"] == "tu_cach":
+            _viec["buoc"] = "Chọn tham gia bằng trang cá nhân"
+            await _js("window.__tisaBuoc = 'chon'")
+            await _bam(_JS_NUT_TU_CACH % (_JS_BO, _JS_DLG))
+            await asyncio.sleep(random.uniform(0.8, 1.5))
+            await _js("window.__tisaBuoc = ''")
+            if not await _bam(_JS_NUT_TU_CACH % (_JS_BO, _JS_DLG)):
+                await _lam("press", {"key": "Escape"})
+                return "can_tra_loi", "Facebook hỏi tham gia bằng trang cá nhân hay bằng Trang, TISA không bấm được. Anh mở nhóm chọn trang cá nhân rồi bấm Tham gia."
+        elif hop["loai"] == "quy_tac":
+            _viec["buoc"] = "Đồng ý nội quy nhóm"
+            await asyncio.sleep(random.uniform(1, 2))
+            await _bam(_JS_NUT_DONG_Y % (_JS_BO, _JS_DLG))
+        else:
+            if d["cai_dat"].get("tu_tra_loi", "co") == "khong":
+                await _lam("press", {"key": "Escape"})
+                return "can_tra_loi", "Nhóm hỏi câu hỏi tham gia (đang tắt tự trả lời ở Cài đặt): anh mở nhóm trả lời rồi gửi."
+            tt_h, ghi_hoi = await _tra_loi_hop_hoi(ten, brain)
+            if tt_h != "da_xin":
+                return tt_h, ghi_hoi
+            da_tl += 1
+    # Tải lại trang nhóm, đọc nút ở đầu trang để biết chắc.
+    _viec["buoc"] = "Kiểm tra lại tình trạng trong nhóm"
+    await asyncio.sleep(random.uniform(2, 3))
+    await _lam("open", {"url": l})
+    await asyncio.sleep(random.uniform(3, 4.5))
+    t = await _js(_JS_TRANG)
+    if t.get("chan"):
+        return "bi_chan", "Facebook báo chặn hoặc hạn chế khi xin vào nhóm."
+    tt1 = _tt_tu_trang(await _doc_tt_nhom())
+    if tt1 == "cho":
+        return "da_xin", (ghi_hoi + " " if ghi_hoi else "") + "Facebook hiện \"Hủy yêu cầu\": đã gửi, chờ quản trị viên duyệt."
+    if tt1 == "vao":
+        return "da_vao", (ghi_hoi + " " if ghi_hoi else "") + "Facebook hiện \"Đã tham gia\"."
+    if tt1 == "chua":
+        return "loi", "Đã bấm Tham gia nhưng Facebook chưa nhận: trang nhóm vẫn còn nút Tham gia nhóm. Anh mở nhóm xem có hộp nào cần bấm không."
+    return "da_xin", (ghi_hoi + " " if ghi_hoi else "") + "Không còn nút Tham gia nhóm nhưng chưa đọc được chữ xác nhận, anh bấm Kiểm tra lại sau."
 
 
 async def _xin_vao(links: list, brain="brain") -> None:
@@ -2406,36 +2552,7 @@ async def _xin_vao(links: list, brain="brain") -> None:
             _hang_toi(k, len(links), x.get("ten", l), l)
             tt, ghi = "loi", ""
             try:
-                await _lam("open", {"url": l})
-                await asyncio.sleep(random.uniform(3, 5))
-                t = await _js(_JS_TRANG)
-                if t.get("dang_nhap") or t.get("chan") or t.get("captcha"):
-                    tt, ghi = ("bi_chan", "Facebook báo chặn hoặc hạn chế.") if t.get("chan") else ("can_anh", "Facebook đòi đăng nhập hoặc xác minh.")
-                elif t.get("composer") and not t.get("tham_gia"):
-                    tt, ghi = "da_vao", "Anh đã ở trong nhóm."
-                elif not await _danh_dau(_JS_NUT_THAM_GIA):
-                    tt, ghi = "loi", "Không thấy nút Tham gia nhóm."
-                else:
-                    _viec["buoc"] = "Bấm Tham gia nhóm"
-                    await _lam("click", {"id": 1})
-                    await asyncio.sleep(random.uniform(3, 5))
-                    hoi = await _js(_js_voi_bo("""[...document.querySelectorAll('[role=dialog]')].some(d => d.querySelector('textarea, input[type=text], input[type=radio], input[type=checkbox]')
-                        || /tra loi cau hoi|answer questions|cau hoi tham gia|membership questions/.test(bo(d.innerText)))"""))
-                    t = await _js(_JS_TRANG)
-                    chu = await _js(_js_voi_bo("bo(document.body.innerText.slice(0, 20000))"))
-                    if hoi and d["cai_dat"].get("tu_tra_loi", "co") != "khong":
-                        tt, ghi = await _tra_loi_hop_hoi(x.get("ten", l), brain)
-                    elif hoi:
-                        tt, ghi = "can_tra_loi", "Nhóm hỏi câu hỏi tham gia (đang tắt tự trả lời ở Cài đặt): anh mở nhóm trả lời rồi gửi."
-                        await _lam("press", {"key": "Escape"})
-                    elif t.get("chan"):
-                        tt, ghi = "bi_chan", "Facebook báo chặn hoặc hạn chế khi xin vào nhóm."
-                    elif re.search(r"da gui yeu cau|huy yeu cau|cancel request|request sent|dang cho phe duyet", chu or ""):
-                        tt = "da_xin"
-                    elif t.get("composer"):
-                        tt = "da_vao"
-                    else:
-                        tt, ghi = "da_xin", "Đã bấm Tham gia, chưa thấy chữ xác nhận."
+                tt, ghi = await _xin_mot_nhom(l, x.get("ten", l), d, brain)
             except _Dung:
                 break
             except Exception as e:  # noqa: BLE001
@@ -2476,6 +2593,83 @@ async def _xin_vao(links: list, brain="brain") -> None:
             _viec["kq_lay_nhom"] = "Xin vào nhóm xong lượt này. Xem kết quả ở thẻ Tìm nhóm."
     finally:
         _xong_viec()
+
+
+_TT_KIEM_LAI = ("da_xin", "da_vao", "can_tra_loi", "loi")
+
+
+async def _kiem_lai_xin(links: list, brain="brain") -> None:
+    """(V4.68) Mở lại từng nhóm đã xin (chỉ đọc, không bấm gì), đọc nút ở đầu trang nhóm rồi sửa tình trạng cho đúng: đang chờ duyệt, đã vào,
+    hay chưa vào (Facebook không nhận / quản trị viên từ chối: trả về "Mới tìm thấy" để chọn xin lại). Sổ nhóm cập nhật theo."""
+    d0 = _doc_json(brain)
+    _hang_bd([(next((y.get("ten") for y in d0["nhom_tim"] if y["link"] == l), l), l) for l in links])
+    dem = {"da_vao": 0, "da_xin": 0, "moi": 0, "khac": 0}
+    try:
+        await _dat_tk(_tk_dung(_viec.get("tk", ""), brain))
+        for k, l in enumerate(links):
+            if _viec["dung"]:
+                break
+            x = next((y for y in _doc_json(brain)["nhom_tim"] if y["link"] == l), {"ten": l})
+            _viec["nhom"] = x.get("ten", l)
+            _viec["tien_do"] = "%d/%d" % (k + 1, len(links))
+            _viec["buoc"] = "Mở nhóm, đọc tình trạng"
+            _hang_toi(k, len(links), x.get("ten", l), l)
+            try:
+                await _lam("open", {"url": l})
+                await asyncio.sleep(random.uniform(3, 5))
+                t = await _js(_JS_TRANG)
+                if t.get("dang_nhap") or t.get("chan") or t.get("captcha"):
+                    _hang_kq("can_anh", "Facebook đòi đăng nhập, xác minh hoặc báo hạn chế: dừng kiểm tra.")
+                    _viec["kq_lay_nhom"] = "Dừng: Facebook đòi đăng nhập, xác minh hoặc báo hạn chế."
+                    break
+                tt = _tt_tu_trang(await _doc_tt_nhom())
+            except _Dung:
+                break
+            except Exception as e:  # noqa: BLE001
+                _hang_kq("loi", str(e)[:200])
+                dem["khac"] += 1
+                continue
+            moi, ghi, so = {"cho": ("da_xin", "Kiểm tra lại %s: Facebook hiện \"Hủy yêu cầu\", đang chờ quản trị viên duyệt." % _hom_nay(), "da_xin"),
+                            "vao": ("da_vao", "Kiểm tra lại %s: đã ở trong nhóm." % _hom_nay(), "co"),
+                            "chua": ("moi", "Kiểm tra lại %s: chưa vào và không có yêu cầu nào đang chờ (Facebook chưa nhận hoặc quản trị viên đã từ chối). Chọn để xin lại." % _hom_nay(), "khong")
+                            }.get(tt, (None, "Kiểm tra lại %s: chưa đọc được tình trạng." % _hom_nay(), None))
+            dem[moi if moi else "khac"] += 1
+            _hang_kq(moi or "loi", ghi)
+            with _khoa:
+                d = _doc_json(brain)
+                for y in d["nhom_tim"]:
+                    if y["link"] == l:
+                        if moi:
+                            y["tt"] = moi
+                        y["ghi_chu"] = ghi
+                _ghi_json(d, brain)
+                if so:
+                    ds = _doc_nhom(brain)
+                    r = next((y for y in ds if y["link_nhom"] == l), None)
+                    if r is not None and r.get("da_tham_gia") != so:
+                        r["da_tham_gia"] = so
+                        r["cap_nhat"] = _hom_nay()
+                        _ghi_nhom(ds, brain)
+            if k < len(links) - 1:
+                _viec["buoc"] = "Nghỉ trước nhóm kế tiếp"
+                _viec["nghi_den"] = time.time() + random.uniform(6, 14)
+                while time.time() < _viec["nghi_den"] and not _viec["dung"]:
+                    await asyncio.sleep(1)
+                _viec["nghi_den"] = 0.0
+        if not _viec.get("kq_lay_nhom"):
+            _viec["kq_lay_nhom"] = "Kiểm tra lại xong: %d nhóm đã vào, %d nhóm đang chờ duyệt, %d nhóm chưa vào (đã trả về Mới tìm thấy để xin lại)%s." % (
+                dem["da_vao"], dem["da_xin"], dem["moi"], ", %d nhóm chưa đọc được" % dem["khac"] if dem["khac"] else "")
+    finally:
+        _xong_viec()
+
+
+def bat_kiem_lai_xin(links: list, brain="brain") -> dict:
+    d = _doc_json(brain)
+    co = {x["link"] for x in d["nhom_tim"] if x.get("tt") in _TT_KIEM_LAI}
+    links = [l for l in dict.fromkeys(_chuan_link(x) for x in links or []) if l and l in co][:40]
+    if not links:
+        raise ValueError("Không có nhóm đã xin nào để kiểm tra lại.")
+    return _bat("kiem_lai_xin", _kiem_lai_xin(links, brain))
 
 
 def bat_xin_vao(links: list, brain="brain", danh_muc_ten: str = "") -> dict:
@@ -3681,6 +3875,14 @@ def gan(app, **deps) -> None:
     async def _tns(request: Request):
         y = await request.json()
         return await _goi(sua_nhom_tim, y.get("link", ""), y.get("tt", ""))
+
+    @app.post("/tisa-hoi-nhom/api/xin-vao/kiem-lai")
+    async def _xvkl(request: Request):
+        try:
+            y = await request.json()
+            return bat_kiem_lai_xin(y.get("nhom") or [], "brain")
+        except ValueError as e:
+            return _loi(e)
 
     @app.post("/tisa-hoi-nhom/api/xin-vao")
     async def _xv(request: Request):
