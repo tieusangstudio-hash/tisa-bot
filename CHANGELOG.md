@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.118] - 2026-12-15
+### Thêm mới
+- **Bộ TISA V4.69: Dọn dẹp chỉ cách ly khi được duyệt đúng thẩm quyền.** Theo bản yêu cầu "Quản trị và dọn dẹp dữ liệu dư thừa trong Second Brain". AI không còn tự quyết dọn: mục khớp **luật anh duyệt sẵn** (tệp tạm quá hạn, dữ liệu làm dở bỏ lâu, bản nháp của việc đã xong) mới tự vào Thùng rác TISA; mọi thứ khác AI xin dọn thành **Đề xuất chờ duyệt** ở trang Dọn dẹp, ghi đường dẫn, dung lượng, lý do, anh bấm Duyệt hoặc Giữ lại. Luật chỉ có hiệu lực sau khi anh bấm "Duyệt và lưu luật" lần đầu; AI không duyệt thay, không đổi luật được, lệnh gọi thẳng vào nút duyệt từ ngoài trang bị chặn. Bật công tắc Quyền xóa thì AI dọn ngay như trước.
+- **Sổ bản chính thức và kiểm tra trước khi dùng lại tệp cũ.** Sản phẩm của việc đã xong ghi là bản chính thức; việc còn chờ duyệt ghi "chờ duyệt", anh duyệt xong mới thành chính thức (việc bị xóa khỏi bảng không tính là duyệt). Trước khi lấy ảnh, video, tài liệu cũ làm nguồn, AI tra `kiem_tra`: không dùng bản bị loại, bản chờ dọn hay đã vào thùng rác, và được chỉ sang bản chính thức mới hơn nếu có.
+- **Rà định kỳ chỉ đề xuất:** bản nháp cũ rõ theo tên (nháp, thử, cũ, phiên bản thấp hơn cùng thư mục), bản người làm ghi bỏ còn sót, tệp trùng nội dung hoàn toàn (giữ bản được bảo vệ hoặc bản gốc, bỏ qua bản đang được trang/tài liệu khác dùng và ảnh đính kèm hội thoại).
+- **Trạng thái mới:** chờ duyệt, dữ liệu huấn luyện, dữ liệu kiểm định, bằng chứng thực nghiệm đều được bảo vệ; tệp chưa rõ trạng thái giữ nguyên.
+- **Việc Đội Quân xong cũng dọn bản nháp** như việc Kanban và báo một dòng vào khung chat nhóm. Tệp có từ trước khi việc bắt đầu không bao giờ tự dọn, chỉ thành đề xuất.
+### Cải thiện
+- Mỗi mục vào thùng rác được kiểm khôi phục được (dung lượng khớp). Mục hết hạn 14 ngày chờ anh duyệt xóa hẳn (có thể bật luật tự xóa). Duyệt một đề xuất mà tệp đã đổi sau khi đề xuất, hoặc bản giữ lại không còn giống hệt, thì không chuyển. Một bộ não lỗi không làm dừng cả lượt rà.
+
 ## [0.631.117] - 2026-12-15
 ### Sửa lỗi
 - **Bộ TISA V4.68: Hội nhóm xin vào nhóm ghi đúng tình trạng.** Trước đây sau khi bấm Tham gia, TISA đoán theo ô "Bạn viết gì đi" nên nhóm còn đang chờ duyệt vẫn bị ghi "Đã vào nhóm". Hộp nào có ô gõ chữ hay ô chọn (ô chat Messenger, hộp ẩn, hộp hỏi tham gia bằng tên cá nhân hay Trang) cũng bị coi là câu hỏi tham gia, nên nhóm không hỏi gì vẫn báo anh tự trả lời. Nay trước và sau khi bấm, TISA tải lại trang nhóm và đọc nút Facebook đang hiện: "Hủy yêu cầu" là Đã gửi yêu cầu, chờ duyệt; "Đã tham gia" là Đã vào nhóm; vẫn còn "Tham gia nhóm" thì báo rõ Facebook chưa nhận. Chỉ xét hộp thật sự hiện ra khi tham gia: hộp chọn tên thì chọn tên cá nhân, hộp nội quy thì bấm Đồng ý, hộp câu hỏi thật thì AI trả lời.

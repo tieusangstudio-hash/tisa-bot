@@ -22,10 +22,27 @@ Nguyên tắc
 4. Tự dọn (theo chính sách chủ duyệt, bật mặc định, tắt được): bản nháp/bản bị thay của một việc đã XONG, tệp tạm và
    cache quá hạn, dữ liệu làm dở quá lâu. Chỉ đụng tệp ảnh, video, âm thanh, tệp tạm; tệp chữ không bao giờ tự dọn.
 5. Trước khi dọn: kiểm tệp có đang mở, vừa sửa, hay còn được tệp khác nhắc tới (dự án dựng video, trang web, báo cáo).
+
+V4.69 (chủ duyệt bản yêu cầu "Quản trị và dọn dẹp dữ liệu dư thừa trong Second Brain", 15/12/2026)
+==================================================================================================
+6. Chỉ cách ly/xóa sau khi được duyệt ĐÚNG THẨM QUYỀN. Hai cách duyệt:
+   - LUẬT DUYỆT SẴN: chủ duyệt một lần trên trang Dọn dẹp (tệp tạm quá hạn, dữ liệu làm dở quá hạn, bản bỏ của việc đã
+     xong). Mục khớp luật được tự cách ly vào thùng rác. Chế độ "Duyệt tay hết" tắt mọi luật.
+   - ĐỀ XUẤT CHỜ DUYỆT: mọi thứ khác (AI muốn dọn, bản nháp theo tên, tệp trùng lặp hoàn toàn) chỉ vào danh sách đề xuất
+     kèm đường dẫn, dung lượng, lý do; chủ bấm Duyệt hoặc Giữ lại. AI KHÔNG tự duyệt được (trang Dọn dẹp chỉ chủ vào,
+     nhân viên bị chặn; công cụ hub không có op duyệt). Công tắc Quyền xóa tệp là quyền có thời hạn chủ cấp: còn bật thì
+     AI làm ngay.
+7. XÓA HẲN khỏi ổ đĩa luôn chờ chủ duyệt (mục hết hạn giữ chỉ được liệt kê), trừ khi chủ bật luật tự xóa khi hết hạn.
+8. SỔ BẢN CHÍNH THỨC: sản phẩm cuối của việc đã xong là chinh_thuc, việc còn chờ duyệt là cho_duyet. AI tra op=kiem_tra
+   trước khi dùng lại tệp cũ: bản bị loại, chờ dọn, đã vào thùng rác thì không dùng làm tham chiếu; có bản chính thức
+   mới hơn thì dùng bản đó.
+9. Trạng thái: gốc, chính thức, chờ duyệt, trung gian, bị loại, huấn luyện, kiểm định, bằng chứng, tạm, hệ thống, chưa xác
+   định (giữ nguyên). Cách ly xong thì so dung lượng bản trong thùng rác với bản gốc (kiểm khôi phục được).
 """
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -52,6 +69,8 @@ TEP_VONG_DOI = DIR / "vong-doi.json"
 TEP_NK = DIR / "nhat-ky.jsonl"
 RAC = STATE_DIR / "thung-rac-tisa"          # tisa_chuyen_may.BO_THU_MUC bỏ thư mục này khỏi gói sao lưu
 TEP_SO_RAC = RAC / "so.json"
+TEP_DE_XUAT = DIR / "de-xuat.json"          # đề xuất dọn chờ chủ duyệt + mục chủ bảo giữ lại
+TEP_BAM = DIR / "bam.json"                  # dấu nội dung tệp (tìm tệp trùng), khóa theo đường dẫn + cỡ + giờ sửa
 
 MAC_DINH = {
     "tu_don": True,                 # công tắc tổng của việc tự dọn định kỳ
@@ -63,7 +82,18 @@ MAC_DINH = {
     "canh_bao_nao_gb": 30,          # một bộ não nặng hơn mức này thì báo
     "vung_don_them": [],            # thư mục ngoài bộ não chủ cho tự dọn (vd thư mục xuất ảnh của Họa)
     "vung_bao_ve_them": [],         # thư mục chủ muốn khóa hẳn
+    # V4.69: luật duyệt sẵn. che_do "luat": mục khớp luật đang bật được tự cách ly; "duyet_tay": mọi thứ chờ chủ duyệt.
+    "che_do": "luat",
+    "luat_tam": True,               # tệp/thư mục tạm quá tam_sau_ngay
+    "luat_lam_tiep": True,          # thư mục làm dở quá lam_tiep_sau_ngay
+    "xoa_han_khi_het_han": False,   # tắt: mục hết hạn giữ trong thùng rác chờ chủ duyệt xóa hẳn
+    "de_xuat_dinh_ky": True,        # vòng định kỳ rà bản nháp, tệp trùng, bản bị loại và lập danh sách đề xuất
+    "luat_duyet": "",               # ai duyệt bộ luật, lúc nào (hệ thống ghi khi chủ lưu)
 }
+LUAT_KHOA = ("che_do", "tu_don", "don_sau_viec", "luat_tam", "luat_lam_tiep", "xoa_han_khi_het_han")
+DE_XUAT_TOI_DA = 3000
+TRUNG_TOI_THIEU = 100_000           # tệp nhỏ hơn mức này không tìm trùng
+TRUNG_GIAY = 60.0
 VONG_GIAY = 6 * 3600
 DANG_DUNG_GIAY = 10 * 60            # tệp vừa sửa trong 10 phút: coi như đang dùng, tự dọn bỏ qua
 VONG_DOI_TOI_DA = 20000
@@ -87,12 +117,15 @@ LOAI = {
     "chinh_thuc": "Sản phẩm đã chốt (lưu chính thức)",
     "trung_gian": "Sản phẩm trung gian (lưu tạm khi đang làm)",
     "bo": "Bản lỗi, không chọn hoặc đã bị thay (dọn được)",
-    "nghien_cuu": "Dữ liệu huấn luyện, kiểm định, bằng chứng (lưu riêng)",
+    "cho_duyet": "Sản phẩm chờ chủ duyệt (giữ nguyên tới khi duyệt)",
+    "huan_luyen": "Dữ liệu huấn luyện (lưu riêng)",
+    "kiem_dinh": "Dữ liệu và hồ sơ kiểm định (lưu riêng)",
+    "nghien_cuu": "Bằng chứng thực nghiệm, nghiên cứu (lưu riêng)",
     "tam": "Cache, tệp tạm (theo thời hạn)",
     "he_thong": "Tệp hệ thống, kỹ năng, bộ nhớ, sao lưu (bảo toàn)",
-    "khac": "Chưa phân loại",
+    "khac": "Chưa xác định (giữ nguyên)",
 }
-BAO_VE = ("goc", "chinh_thuc", "nghien_cuu", "he_thong")
+BAO_VE = ("goc", "chinh_thuc", "cho_duyet", "huan_luyen", "kiem_dinh", "nghien_cuu", "he_thong")
 
 
 # ---------------------------------------------------------------- tiện ích
@@ -184,11 +217,15 @@ def chinh_sach() -> dict:
     return out
 
 
-def dat_chinh_sach(moi: dict) -> dict:
+def dat_chinh_sach(moi: dict, boi: str = "chủ") -> dict:
     with _khoa:
         cs = chinh_sach()
         for k, v in (moi or {}).items():
-            if k not in MAC_DINH:
+            if k not in MAC_DINH or k == "luat_duyet":
+                continue
+            if k == "che_do":
+                if str(v) in ("luat", "duyet_tay"):
+                    cs[k] = str(v)
                 continue
             if isinstance(MAC_DINH[k], bool):
                 cs[k] = bool(v) if not isinstance(v, str) else v.strip().lower() in ("1", "true", "bat", "bật", "on", "co", "có")
@@ -202,9 +239,17 @@ def dat_chinh_sach(moi: dict) -> dict:
                 cs[k] = [str(Path(str(x).strip()).expanduser()) for x in ds if str(x).strip()][:30]
         if cs["giu_thung_rac_ngay"] < 1:
             cs["giu_thung_rac_ngay"] = 1
+        if any(k in LUAT_KHOA for k in (moi or {})):
+            cs["luat_duyet"] = "%s, %s" % (str(boi or "chủ")[:40], time.strftime("%H:%M %d/%m/%Y"))
         _ghi_json(TEP_CS, cs)
     _nk({"hanh_dong": "chinh_sach", "mo_ta": "Đổi chính sách dọn dẹp: " + ", ".join(sorted((moi or {}).keys()))[:200]})
     return cs
+
+
+def _luat(ten: str, cs: dict | None = None) -> bool:
+    """Luật duyệt sẵn `ten` đang có hiệu lực (chế độ luật, công tắc tổng bật, luật đó bật)."""
+    cs = cs or chinh_sach()
+    return bool(cs.get("luat_duyet")) and cs.get("che_do") == "luat" and bool(cs.get("tu_don")) and bool(cs.get(ten))
 
 
 def _quyen_xoa_giay() -> int:
@@ -322,6 +367,19 @@ _GOC_RE = re.compile(r"(^|-)(goc|original|originals|raw|nguon|brand|brandkit|thu
                      r"tai-lieu-tho|ho-so|kien-thuc|attachments?|uploads?|anh-khach|tep-khach)(-|$)")
 _NC_RE = re.compile(r"(^|-)(huan-luyen|training|train|dataset|datasets|du-lieu-hoc|kiem-dinh|validation|thuc-nghiem|"
                     r"experiment|experiments|bang-chung|evidence|nghien-cuu|research|benchmark|eval|evals)(-|$)")
+_HL_RE = re.compile(r"(^|-)(huan-luyen|training|train|dataset|datasets|du-lieu-hoc|fine-tune|finetune|lora)(-|$)")
+_KD_RE = re.compile(r"(^|-)(kiem-dinh|validation|validate|val|eval|evals|evaluation|benchmark|test-set|testset|ho-so-kiem-dinh)(-|$)")
+
+
+def _loai_nc(a: str) -> tuple:
+    """(loai, tên) của dữ liệu huấn luyện / kiểm định / bằng chứng theo tên đã bỏ dấu, ("", "") nếu không phải."""
+    if _HL_RE.search(a):
+        return "huan_luyen", "dữ liệu huấn luyện"
+    if _KD_RE.search(a):
+        return "kiem_dinh", "dữ liệu hoặc hồ sơ kiểm định"
+    if _NC_RE.search(a):
+        return "nghien_cuu", "bằng chứng thực nghiệm hoặc nghiên cứu"
+    return "", ""
 _CHOT_RE = re.compile(r"(^|-)(final|chot|ban-chot|da-chot|thanh-pham|ban-cuoi|xuat-ban|published|da-dang)(-|$)")
 _NHAP_RE = re.compile(r"(^|-)(v\d{1,3}|draft|drafts|test|tmp|temp|old|reject|rejected|copy|preview)$")
 # Chữ Việt so CÓ DẤU: bỏ dấu thì "nhập" (đăng nhập, nhập số liệu) trùng "nháp", "bàn cũ" trùng "bản cũ".
@@ -370,7 +428,8 @@ def phan_loai(p, vd: dict | None = None, de_duyet: bool = False) -> dict:
     cha = k
     while True:
         m = vd.get(cha)
-        if m and m.get("loai") in LOAI:
+        # dấu AI tự ghi chỉ được BẢO VỆ thêm, không bao giờ làm tệp thành "dọn được" (chống AI tự mở đường dọn)
+        if m and m.get("loai") in LOAI and (m["loai"] in BAO_VE or not _dau_cua_ai(m)):
             lo = m["loai"]
             if lo in BAO_VE or cha == k:
                 return {"loai": lo, "bao_ve": lo in BAO_VE, "ly_do": "đã đánh dấu: " + LOAI[lo]}
@@ -407,8 +466,9 @@ def phan_loai(p, vd: dict | None = None, de_duyet: bool = False) -> dict:
         a = _ascii(x)
         if a in _HE_THONG_TEN or x.lower() in ("_backup", "_xung-dot", ".git"):
             return {"loai": "he_thong", "bao_ve": True, "ly_do": "kỹ năng, bộ nhớ, sao lưu hoặc nhật ký (%s)" % x}
-        if _NC_RE.search(a):
-            return {"loai": "nghien_cuu", "bao_ve": True, "ly_do": "dữ liệu huấn luyện, kiểm định hoặc bằng chứng (%s)" % x}
+        lnc, tnc = _loai_nc(a)
+        if lnc:
+            return {"loai": lnc, "bao_ve": True, "ly_do": "%s (%s)" % (tnc, x)}
         if _GOC_RE.search(a):
             return {"loai": "goc", "bao_ve": True, "ly_do": "tư liệu gốc, hồ sơ hoặc tài liệu thương hiệu (%s)" % x}
         if _CHOT_RE.search(a):
@@ -422,8 +482,9 @@ def phan_loai(p, vd: dict | None = None, de_duyet: bool = False) -> dict:
         return {"loai": "he_thong", "bao_ve": True, "ly_do": "tệp ẩn của hệ thống"}
     if ten.lower().endswith((".skill", "skill.md")) or ten in ("CLAUDE.md", "AGENTS.md", "GEMINI.md"):
         return {"loai": "he_thong", "bao_ve": True, "ly_do": "kỹ năng hoặc lời dặn của bộ não"}
-    if _NC_RE.search(goc_ten):
-        return {"loai": "nghien_cuu", "bao_ve": True, "ly_do": "tên tệp là dữ liệu huấn luyện, kiểm định hoặc bằng chứng"}
+    lnc, tnc = _loai_nc(goc_ten)
+    if lnc:
+        return {"loai": lnc, "bao_ve": True, "ly_do": "tên tệp là " + tnc}
     if _GOC_RE.search(goc_ten):
         return {"loai": "goc", "bao_ve": True, "ly_do": "tên tệp là tư liệu gốc hoặc tài liệu thương hiệu"}
     if _CHOT_RE.search(goc_ten):
@@ -440,7 +501,15 @@ def phan_loai(p, vd: dict | None = None, de_duyet: bool = False) -> dict:
     return {"loai": "khac", "bao_ve": False, "ly_do": ""}
 
 
-def danh_dau(duong: list, loai: str, viec: str = "", boi: str = "") -> dict:
+def _dau_cua_ai(m: dict) -> bool:
+    """Dấu vòng đời do AI tự ghi (op=danh_dau). Dấu cũ chưa có nguồn: của hệ thống nếu do một việc hoặc chủ ghi."""
+    n = m.get("nguon")
+    if n:
+        return n == "ai"
+    return not str(m.get("boi") or "").startswith(("việc ", "chủ"))
+
+
+def danh_dau(duong: list, loai: str, viec: str = "", boi: str = "", nguon: str = "he_thong") -> dict:
     if loai not in LOAI or loai == "khac":
         return {"ok": False, "loi": "loai phải là một trong: " + ", ".join(k for k in LOAI if k != "khac")}
     xong, bo = [], []
@@ -451,13 +520,22 @@ def danh_dau(duong: list, loai: str, viec: str = "", boi: str = "") -> dict:
             if not os.path.exists(k):
                 bo.append({"duong": str(d), "ly_do": "không có trên đĩa"})
                 continue
-            vd[k] = {"loai": loai, "viec": str(viec or "")[:40], "boi": str(boi or "")[:60], "t": time.time()}
+            vd[k] = {"loai": loai, "viec": str(viec or "")[:40], "boi": str(boi or "")[:60], "t": time.time(),
+                     "nguon": nguon if nguon in ("he_thong", "ai", "chu") else "ai"}
             xong.append(k)
         if len(vd) > VONG_DOI_TOI_DA:
             for k in sorted(vd, key=lambda x: float(vd[x].get("t") or 0))[: len(vd) - VONG_DOI_TOI_DA]:
                 vd.pop(k, None)
         _ghi_json(TEP_VONG_DOI, vd)
     return {"ok": True, "da_danh_dau": xong, "bo_qua": bo, "loai": loai}
+
+
+def _bo_dau(ds: list) -> None:
+    with _khoa:
+        vd = _vong_doi()
+        for k in ds:
+            vd.pop(_khoa_duong(k), None)
+        _ghi_json(TEP_VONG_DOI, vd)
 
 
 def _bao_ve_ben_trong(k: str, vd: dict, toi_da: int = 50000) -> str:
@@ -500,6 +578,9 @@ def _bo_qua_tham_chieu(rel_parts: list) -> bool:
     return any(x.endswith("-log") or x in ("nhan-them", "xung-dot") for x in a) or any(x.startswith(".") for x in rel_parts)
 
 
+_TU_TEN = re.compile(r"[^\s\"'<>()\[\]{}\\/|`=,;:?#&*]+")
+
+
 def phu_thuoc(ung_vien: list, nao: str, giay: float = PHU_THUOC_GIAY) -> tuple:
     """({khoá ứng viên: tệp nhắc tới nó}, kiểm_hết?). Tìm tên tệp của ứng viên trong tệp chữ của bộ não (dự án dựng,
     trang web, báo cáo, phụ đề...). Tên quá ngắn (dưới 6 ký tự) thì tìm cả đường dẫn tương đối để khỏi khớp nhầm."""
@@ -511,7 +592,11 @@ def phu_thuoc(ung_vien: list, nao: str, giay: float = PHU_THUOC_GIAY) -> tuple:
         if len(ten) < 6:
             ten = os.path.relpath(k, nao).replace("\\", "/")
         tim.setdefault(ten, []).append(k)
-    mau = re.compile("|".join(re.escape(t) for t in sorted(tim, key=len, reverse=True)))
+    # tên không có dấu cách/dấu ngăn: tách từ trong tài liệu rồi tra bảng (nhanh với hàng trăm ứng viên); tên có dấu cách
+    # hoặc đường dẫn tương đối: so bằng mẫu
+    don = {t for t in tim if _TU_TEN.fullmatch(t)}
+    kho = [t for t in tim if t not in don]
+    mau = re.compile("|".join(re.escape(t) for t in sorted(kho, key=len, reverse=True))) if kho else None
     bo = {_khoa_duong(x) for x in ung_vien}
     ket: dict = {}
     het = True
@@ -538,7 +623,10 @@ def phu_thuoc(ung_vien: list, nao: str, giay: float = PHU_THUOC_GIAY) -> tuple:
                     noi = fh.read()
             except OSError:
                 continue
-            for m in set(mau.findall(noi)):
+            gap = {t for t in _TU_TEN.findall(noi) if t in don} if don else set()
+            if mau is not None:
+                gap |= set(mau.findall(noi))
+            for m in gap:
                 for k in tim.get(m, []):
                     ket.setdefault(k, os.path.relpath(p, nao))
     return ket, het
@@ -696,8 +784,10 @@ def _chi_phuong_tien(k: str, toi_da: int = 50000) -> bool:
 
 
 def dua_vao_rac(duong: list, ly_do: str = "", boi: str = "", vault_root: str = "", tu_dong: bool = False,
-                bo_qua_phu_thuoc: bool = False, viec: str = "", xoa_han_luon: bool = False) -> dict:
+                bo_qua_phu_thuoc: bool = False, viec: str = "", xoa_han_luon: bool = False, chi_kiem: bool = False,
+                ly_do_theo: dict | None = None, phu_thuoc_giay: float = PHU_THUOC_GIAY, can_kiem_het: bool = False) -> dict:
     """Chuyển tệp/thư mục vào thùng rác TISA. Trả {ok, xong:[...], bo_qua:[...], tong}.
+    chi_kiem=True: chạy đủ mọi kiểm tra rồi dừng, trả {se_chuyen:[...], bo_qua, thong_tin} (không chuyển gì).
 
     Luật quyền:
       - Tệp trong một bộ não, không thuộc vùng bảo vệ: dọn được, không cần bật Quyền xóa (khôi phục được).
@@ -795,18 +885,20 @@ def dua_vao_rac(duong: list, ly_do: str = "", boi: str = "", vault_root: str = "
         het = True
         for nao, ds in theo_nao.items():
             if nao:
-                r, h = phu_thuoc(ds, nao)
+                r, h = phu_thuoc(ds, nao, giay=phu_thuoc_giay)
                 dung.update(r)
                 het = het and h
         moi = []
         for k in con:
             if k in dung:
                 bo.append({"duong": k, "ly_do": "còn được nhắc trong %s (có thể đang dùng). Chủ xác nhận vẫn dọn thì gọi lại với bo_qua_phu_thuoc=true" % dung[k]})
-            elif tu_dong and not het and os.path.isfile(k):
+            elif (tu_dong or can_kiem_het) and not het and os.path.isfile(k):
                 bo.append({"duong": k, "ly_do": "bộ não quá lớn, chưa kiểm hết chỗ nhắc tới tệp; để lại cho an toàn"})
             else:
                 moi.append(k)
         con = moi
+    if chi_kiem:
+        return {"ok": True, "se_chuyen": con, "bo_qua": bo, "thong_tin": {k: thong_tin[k][0] for k in con}}
     # chuyển vào thùng rác: ghi .muc.json và sổ TRƯỚC, chuyển, rồi đánh dấu xong
     giu = max(1, int(cs["giu_thung_rac_ngay"]))
     for k in con:
@@ -817,7 +909,7 @@ def dua_vao_rac(duong: list, ly_do: str = "", boi: str = "", vault_root: str = "
         kt = _kich_thuoc(Path(that))
         la_tm = os.path.isdir(that) and not os.path.islink(that)
         muc = {"id": ma, "goc": that, "noi": dich, "ten": os.path.basename(that), "kich_thuoc": kt, "la_thu_muc": la_tm,
-               "loai": pl["loai"], "ly_do": str(ly_do or pl["ly_do"] or "")[:300], "boi": str(boi or "")[:60],
+               "loai": pl["loai"], "ly_do": str((ly_do_theo or {}).get(k) or ly_do or pl["ly_do"] or "")[:300], "boi": str(boi or "")[:60],
                "viec": str(viec or "")[:40], "nao": nao, "t": time.time(), "het_han": time.time() + giu * 86400,
                "tu_dong": bool(tu_dong), "trang_thai": "dang_chuyen"}
         with _giu_khoa():
@@ -837,6 +929,11 @@ def dua_vao_rac(duong: list, ly_do: str = "", boi: str = "", vault_root: str = "
                     bo.append({"duong": k, "ly_do": "hệ điều hành không cho chuyển (%s): có thể tệp đang mở hoặc ổ đầy" % type(e).__name__})
                     continue
             muc["trang_thai"] = "xong"
+            # kiểm khôi phục được: bản trong thùng rác phải đủ như bản gốc lúc chuyển
+            kt_moi = _kich_thuoc(Path(dich)) if os.path.lexists(dich) else -1
+            muc["kiem_khoi_phuc"] = "ok" if kt_moi == kt else "lệch dung lượng (%s / %s)" % (kt_moi, kt)
+            if muc["kiem_khoi_phuc"] != "ok":
+                _nk({"hanh_dong": "canh_bao", "duong": that, "mo_ta": "bản trong thùng rác lệch dung lượng với bản gốc", "id": ma})
             _ghi_json(o / TEP_MUC, muc)
             so = [m for m in _so_rac() if m.get("id") != ma] + [muc]
             _luu_so_rac(so)
@@ -924,6 +1021,303 @@ def thung_rac() -> dict:
     so = _so_rac()
     return {"so_muc": len(so), "dung_luong": sum(int(m.get("kich_thuoc") or 0) for m in so),
             "muc": sorted(so, key=lambda m: -float(m.get("t") or 0))}
+
+
+# ---------------------------------------------------------------- đề xuất chờ duyệt (V4.69)
+def _doc_dx() -> dict:
+    d = _doc_json(TEP_DE_XUAT, {})
+    if not isinstance(d, dict):
+        d = {}
+    if not isinstance(d.get("cho"), list):
+        d["cho"] = []
+    if not isinstance(d.get("giu"), dict):
+        d["giu"] = {}
+    return d
+
+
+def de_xuat(muc: list, nguon: str, boi: str = "", viec: str = "") -> dict:
+    """Thêm đề xuất dọn chờ chủ duyệt. muc: [(đường dẫn, lý do)]. Bỏ qua tệp không còn, vùng cấm, vùng bảo vệ, và tệp chủ
+    đã bảo giữ lại. Không chuyển gì."""
+    them, tong_moi = 0, 0
+    vd = _vong_doi()
+    with _giu_khoa():
+        d = _doc_dx()
+        theo = {x.get("duong"): x for x in d["cho"]}
+        for mm in muc or []:
+            duong, ly_do = mm[0], mm[1]
+            giu_ban = _khoa_duong(mm[2]) if len(mm) > 2 and mm[2] else ""
+            k = _khoa_duong(duong)
+            if not os.path.lexists(k) or k in d["giu"] or _cam(k):
+                continue
+            pl = phan_loai(k, vd)
+            if pl["bao_ve"]:
+                continue
+            kt = _kich_thuoc(Path(k))
+            if k in theo:
+                theo[k].update({"ly_do": str(ly_do or theo[k].get("ly_do") or "")[:300], "kich_thuoc": kt,
+                                "sua": _moi_nhat(Path(k)), "giu": giu_ban or theo[k].get("giu") or ""})
+                continue
+            x = {"id": uuid.uuid4().hex[:10], "duong": k, "ten": os.path.basename(k), "kich_thuoc": kt,
+                 "thu_muc": os.path.isdir(k) and not os.path.islink(k), "loai": pl["loai"],
+                 "ly_do": str(ly_do or pl["ly_do"] or "")[:300], "nguon": nguon, "boi": str(boi or "")[:60],
+                 "viec": str(viec or "")[:40], "nao": nao_cua(k), "t": time.time(), "sua": _moi_nhat(Path(k)), "giu": giu_ban}
+            d["cho"].append(x)
+            theo[k] = x
+            them += 1
+            tong_moi += kt
+        d["cho"] = d["cho"][-DE_XUAT_TOI_DA:]
+        _ghi_json(TEP_DE_XUAT, d)
+        tong = len(d["cho"])
+    if them:
+        _nk({"hanh_dong": "de_xuat", "mo_ta": "%d đề xuất dọn mới (%s), nguồn %s" % (them, _dl(tong_moi), nguon),
+             "kich_thuoc": tong_moi, "boi": boi, "viec": viec})
+    return {"them": them, "dung_luong_moi": tong_moi, "tong": tong}
+
+
+def ds_de_xuat() -> list:
+    """Đề xuất còn chờ (bỏ những tệp đã không còn trên đĩa)."""
+    with _giu_khoa():
+        d = _doc_dx()
+        con = [x for x in d["cho"] if os.path.lexists(str(x.get("duong") or ""))]
+        if len(con) != len(d["cho"]):
+            d["cho"] = con
+            _ghi_json(TEP_DE_XUAT, d)
+    return con
+
+
+def duyet_de_xuat(ids, boi: str = "chủ") -> dict:
+    """Chủ duyệt: đưa các đề xuất (ids hoặc "tat_ca") vào thùng rác TISA. Chạy lại đủ kiểm tra an toàn lúc duyệt, một lượt
+    chung cho cả đợt; chưa kiểm hết chỗ còn dùng tệp thì để lại tệp đó."""
+    ds = ds_de_xuat()
+    chon_ma = None if ids == "tat_ca" else {str(x) for x in ids or [] if str(x or "").strip()}
+    chon = [x for x in ds if chon_ma is None or x["id"] in chon_ma]
+    xong, bo = [], []
+    theo_viec: dict = {}
+    for x in chon:
+        # tệp đã đổi sau khi đề xuất (vd bản cuối mới ghi đè đúng chỗ đó), hoặc bản giữ không còn giống: không chuyển
+        k = x["duong"]
+        doi = ""
+        if "sua" in x and (_kich_thuoc(Path(k)) != int(x.get("kich_thuoc") or 0) or abs(_moi_nhat(Path(k)) - float(x["sua"] or 0)) > 2):
+            doi = "tệp đã đổi sau khi đề xuất, không chuyển (lần rà sau sẽ đề xuất lại nếu vẫn thừa)"
+        elif x.get("giu"):
+            try:
+                if not os.path.isfile(x["giu"]) or _bam_tep(x["giu"]) != _bam_tep(k):
+                    doi = "bản giữ lại không còn hoặc không còn giống hệt, không chuyển"
+            except OSError:
+                doi = "không đọc được để so với bản giữ lại, không chuyển"
+        if doi:
+            bo.append({"id": x["id"], "duong": k, "ly_do": doi})
+            continue
+        theo_viec.setdefault(str(x.get("viec") or ""), []).append(x)
+    for viec, nhom in theo_viec.items():
+        theo_duong = {_khoa_duong(x["duong"]): x for x in nhom}
+        kq = dua_vao_rac([x["duong"] for x in nhom], boi=boi, viec=viec, phu_thuoc_giay=180, can_kiem_het=True,
+                         ly_do_theo={k: "chủ duyệt đề xuất: " + str(x.get("ly_do") or "") for k, x in theo_duong.items()})
+        for m in kq.get("xong") or []:
+            x = theo_duong.get(_khoa_duong(m["goc"]))
+            xong.append(dict(m, de_xuat=x["id"] if x else ""))
+        for b in kq.get("bo_qua") or []:
+            x = theo_duong.get(_khoa_duong(b.get("duong") or ""))
+            if x:
+                bo.append({"id": x["id"], "duong": x["duong"], "ly_do": b.get("ly_do") or "không chuyển được"})
+    da = {m["de_xuat"] for m in xong}
+    loi = {b["id"]: b["ly_do"] for b in bo}
+    with _giu_khoa():
+        d = _doc_dx()
+        moi = []
+        for x in d["cho"]:
+            if x.get("id") in da:
+                continue
+            if x.get("id") in loi:
+                x["loi_lan_duyet"] = str(loi[x["id"]])[:200]
+            moi.append(x)
+        d["cho"] = moi
+        _ghi_json(TEP_DE_XUAT, d)
+    if chon:
+        _nk({"hanh_dong": "duyet_de_xuat", "mo_ta": "duyệt %d đề xuất: %d vào thùng rác, %d để lại" % (len(chon), len(xong), len(bo)),
+             "kich_thuoc": sum(int(m.get("kich_thuoc") or 0) for m in xong), "boi": boi})
+    return {"ok": True, "xong": xong, "bo_qua": bo, "tong": sum(int(m.get("kich_thuoc") or 0) for m in xong)}
+
+
+def giu_lai(ids, boi: str = "chủ") -> dict:
+    """Chủ bảo giữ lại: bỏ khỏi đề xuất và không đề xuất lại tệp đó nữa."""
+    chon_ma = {str(x) for x in ids or [] if str(x or "").strip()}
+    n = 0
+    with _giu_khoa():
+        d = _doc_dx()
+        moi = []
+        for x in d["cho"]:
+            if x.get("id") in chon_ma:
+                d["giu"][x["duong"]] = time.time()
+                n += 1
+            else:
+                moi.append(x)
+        d["cho"] = moi
+        if len(d["giu"]) > 20000:
+            for k in sorted(d["giu"], key=lambda z: d["giu"][z])[: len(d["giu"]) - 20000]:
+                d["giu"].pop(k, None)
+        _ghi_json(TEP_DE_XUAT, d)
+    if n:
+        _nk({"hanh_dong": "giu_lai", "mo_ta": "chủ giữ lại %d mục, không đề xuất lại" % n, "boi": boi})
+    return {"ok": True, "giu": n}
+
+
+def cho_xoa_han() -> list:
+    """Mục thùng rác đã hết hạn giữ mà chưa được duyệt xóa hẳn."""
+    bay_gio = time.time()
+    return [m for m in _so_rac() if float(m.get("het_han") or 0) <= bay_gio]
+
+
+# ---------------------------------------------------------------- tệp trùng lặp hoàn toàn (V4.69)
+def _bam_tep(k: str) -> str:
+    h = hashlib.blake2b(digest_size=20)
+    with open(k, "rb") as fh:
+        while True:
+            b = fh.read(1 << 20)
+            if not b:
+                break
+            h.update(b)
+    return h.hexdigest()
+
+
+def trung_lap(nao: str, giay: float = TRUNG_GIAY) -> list:
+    """[(bản trùng, bản giữ)] của ảnh/video/âm thanh trùng NỘI DUNG hoàn toàn trong một bộ não. Bản giữ: bản trong vùng
+    bảo vệ, rồi bản đã chốt, rồi bản cũ nhất. Bản trong vùng bảo vệ không bao giờ là bản trùng để dọn."""
+    het = time.time() + giay
+    theo_co: dict = {}
+    for dp, dn, fn in os.walk(nao):
+        dn[:] = [d for d in dn if not d.startswith(".")]
+        for f in fn:
+            if not f.lower().endswith(DUOI_PHUONG_TIEN):
+                continue
+            k = os.path.join(dp, f)
+            try:
+                st = os.lstat(k)
+            except OSError:
+                continue
+            if os.path.islink(k) or st.st_size < TRUNG_TOI_THIEU or st.st_size > 4e9:
+                continue
+            if any(re.fullmatch(r"(\d+-)?attachments?", _ascii(x)) for x in re.split(r"[\\/]+", os.path.relpath(dp, nao))):
+                continue    # ảnh đính kèm của hội thoại: lịch sử chat còn trỏ tới, không tìm trùng ở đây
+            theo_co.setdefault(st.st_size, []).append((_khoa_duong(k), st.st_mtime))
+    bam_cu = _doc_json(TEP_BAM, {})
+    bam_cu = bam_cu if isinstance(bam_cu, dict) else {}
+    bam_moi: dict = {}
+    theo_bam: dict = {}
+    for co, ds in theo_co.items():
+        if len(ds) < 2:
+            continue
+        for k, mt in ds:
+            khoa = "%s|%d|%d" % (k, co, int(mt))
+            h = bam_cu.get(khoa)
+            if not h:
+                if time.time() > het:
+                    continue
+                try:
+                    h = _bam_tep(k)
+                except OSError:
+                    continue
+            bam_moi[khoa] = h
+            theo_bam.setdefault(h, []).append((k, mt))
+    try:
+        _ghi_json(TEP_BAM, dict(list({**{x: y for x, y in bam_cu.items() if not x.startswith(_khoa_duong(nao))}, **bam_moi}.items())[-60000:]))
+    except OSError:
+        pass
+    vd = _vong_doi()
+    out = []
+    for h, ds in theo_bam.items():
+        if len(ds) < 2:
+            continue
+        pl = {k: phan_loai(k, vd) for k, _mt in ds}
+        xep = sorted(ds, key=lambda x: (not pl[x[0]]["bao_ve"], pl[x[0]]["loai"] in ("tam", "trung_gian", "bo"), x[1]))
+        giu = xep[0][0]
+        if pl[giu]["loai"] in ("tam", "trung_gian", "bo"):
+            continue        # bản giữ cũng là nháp/tạm: không đề xuất bản nào, kẻo mất cả hai
+        for k, _mt in xep[1:]:
+            if not pl[k]["bao_ve"]:
+                out.append((k, giu))
+    return out
+
+
+# ---------------------------------------------------------------- sổ bản chính thức, kiểm tra trước khi dùng (V4.69)
+def danh_dau_trang_thai(k: str, vd: dict, so_rac: list | None = None, dx: list | None = None) -> dict:
+    """Trạng thái một tệp để AI biết có được dùng làm nguồn/tham chiếu không."""
+    if not os.path.lexists(k):
+        for m in so_rac if so_rac is not None else _so_rac():
+            if _khoa_duong(m.get("goc") or "") == k:
+                return {"trang_thai": "da_loai", "dung_duoc": False,
+                        "ghi_chu": "đã vào Thùng rác TISA ngày %s (%s): bản bị loại, không dùng làm tham chiếu"
+                                   % (time.strftime("%d/%m", time.localtime(float(m.get("t") or 0))), m.get("ly_do") or "")}
+        return {"trang_thai": "khong_co", "dung_duoc": False, "ghi_chu": "không có trên đĩa"}
+    for x in dx if dx is not None else ds_de_xuat():
+        if x.get("duong") == k:
+            return {"trang_thai": "cho_don", "dung_duoc": False,
+                    "ghi_chu": "đang trong danh sách đề xuất dọn (%s): không dùng làm tham chiếu" % (x.get("ly_do") or "")}
+    m = vd.get(k) or {}
+    pl = phan_loai(k, vd)
+    lo = pl["loai"]
+    if m.get("loai") == "bo":
+        return {"trang_thai": "bi_loai", "dung_duoc": False, "ghi_chu": "người làm đã ghi là bản bỏ: không dùng"}
+    if lo == "chinh_thuc":
+        return {"trang_thai": "chinh_thuc", "dung_duoc": True, "ghi_chu": "bản chính thức đã duyệt"}
+    if lo == "cho_duyet":
+        return {"trang_thai": "cho_duyet", "dung_duoc": False,
+                "ghi_chu": "sản phẩm còn chờ chủ duyệt: chỉ dùng khi chủ cho phép hoặc khi đang làm tiếp đúng việc đó"}
+    if lo == "trung_gian":
+        return {"trang_thai": "trung_gian", "dung_duoc": False, "ghi_chu": "bản trung gian/nháp (%s): không dùng làm bản chính" % pl["ly_do"]}
+    if lo == "tam":
+        return {"trang_thai": "tam", "dung_duoc": False, "ghi_chu": "tệp tạm: không dùng làm nguồn"}
+    if lo in ("goc", "he_thong", "huan_luyen", "kiem_dinh", "nghien_cuu"):
+        return {"trang_thai": lo, "dung_duoc": True, "ghi_chu": LOAI[lo]}
+    return {"trang_thai": "chua_xac_dinh", "dung_duoc": None, "ghi_chu": "chưa xác định trạng thái: hỏi chủ nếu định dùng làm bản chính"}
+
+
+def kiem_tra(duong: list, vault_root: str = "") -> list:
+    """Trước khi dùng lại tệp cũ: trạng thái từng tệp + bản chính thức mới hơn cùng tên gốc (nếu có)."""
+    vd = _vong_doi()
+    so, dx = _so_rac(), ds_de_xuat()
+    out = []
+    for d in duong or []:
+        p = Path(str(d).strip()).expanduser()
+        if not p.is_absolute() and vault_root:
+            p = Path(vault_root) / p
+        k = _khoa_duong(p)
+        tt = danh_dau_trang_thai(k, vd, so, dx)
+        # bản chính thức mới hơn của cùng một món (cùng thư mục, cùng đuôi, cùng tên gốc khi bỏ đuôi phiên bản)
+        g = _goc_phien_ban(os.path.basename(k)) or os.path.splitext(os.path.basename(k))[0].lower()
+        thu_muc, duoi = os.path.dirname(k), os.path.splitext(k)[1].lower()
+        moi = []
+        for x, m in vd.items():
+            if m.get("loai") == "chinh_thuc" and x != k and os.path.dirname(x) == thu_muc and \
+                    os.path.splitext(x)[1].lower() == duoi and os.path.exists(x):
+                gx = _goc_phien_ban(os.path.basename(x)) or os.path.splitext(os.path.basename(x))[0].lower()
+                if gx == g:
+                    moi.append((float(m.get("t") or 0), x))
+        if moi:
+            tt["ban_chinh_thuc_moi"] = sorted(moi)[-1][1]
+            if tt["trang_thai"] != "chinh_thuc" or sorted(moi)[-1][0] > float((vd.get(k) or {}).get("t") or 0):
+                tt["ghi_chu"] += "; có bản chính thức khác của cùng món: dùng %s" % tt["ban_chinh_thuc_moi"]
+        out.append(dict(tt, duong=k))
+    return out
+
+
+def ban_chinh_thuc(tim: str = "", vault_root: str = "", gioi_han: int = 100) -> list:
+    """Sổ bản chính thức (và bản chờ duyệt) trong bộ não, lọc theo từ khóa trong đường dẫn."""
+    vd = _vong_doi()
+    nao = _khoa_duong(vault_root) if vault_root else ""
+    tu = _ascii(str(tim or "")).lower().strip()
+    out = []
+    for k, m in vd.items():
+        if m.get("loai") not in ("chinh_thuc", "cho_duyet") or not os.path.exists(k):
+            continue
+        if nao and not _trong(k, nao):
+            continue
+        if tu and tu not in _ascii(k).lower():
+            continue
+        out.append({"duong": k, "trang_thai": m["loai"], "viec": m.get("viec") or "", "boi": m.get("boi") or "",
+                    "luc": time.strftime("%d/%m/%Y", time.localtime(float(m.get("t") or 0)))})
+    out.sort(key=lambda x: x["duong"])
+    return out[: max(1, int(gioi_han or 100))]
 
 
 # ---------------------------------------------------------------- quét gợi ý
@@ -1064,6 +1458,22 @@ def _goc_phien_ban(ten: str) -> str:
     return goc.lower() if goc != stem and goc else ""
 
 
+def _thoi_diem(v):
+    """Giờ (giây) từ số hoặc chuỗi ISO; None nếu không đọc được."""
+    if v in (None, ""):
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        pass
+    try:
+        from datetime import datetime
+        d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+        return d.timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
 def sau_viec(task: dict) -> str:
     """Việc nền vừa XONG: đánh dấu sản phẩm cuối, dọn những bản mà người làm TỰ GHI là bản bỏ ([[BO ...]] hoặc
     tisa_don_dep op=danh_dau loai=bo) và những phiên bản cũ RÕ RÀNG của một tệp cuối (spa-v1 khi bản cuối là spa-v2).
@@ -1113,8 +1523,12 @@ def _sau_viec(task: dict) -> str:
                 bo.setdefault(k, "phiên bản cũ của vòng tự sửa trước, đã thay bằng bản cuối")
     # sản phẩm cuối được giữ cho các lần dọn sau
     if cuoi:
-        danh_dau(sorted(k for k in cuoi if os.path.isfile(k) and k.lower().endswith(DUOI_PHUONG_TIEN)), "chinh_thuc",
-                 viec=tid, boi="việc " + tid)
+        vd0 = _vong_doi()
+        ds_cuoi = sorted(k for k in cuoi if os.path.isfile(k) and k.lower().endswith(DUOI_PHUONG_TIEN))
+        if status == "done":
+            danh_dau(ds_cuoi, "chinh_thuc", viec=tid, boi="việc " + tid)
+        else:   # việc chờ duyệt: không hạ bản đã chính thức xuống "chờ duyệt"
+            danh_dau([k for k in ds_cuoi if (vd0.get(k) or {}).get("loai") != "chinh_thuc"], "cho_duyet", viec=tid, boi="việc " + tid)
     # chỉ ảnh, video, âm thanh, tệp tạm (và thư mục người làm tự ghi là bản bỏ); tên còn nhắc trong báo cáo thì giữ
     bo = {k: v for k, v in bo.items()
           if k not in cuoi and os.path.lexists(k)
@@ -1124,14 +1538,30 @@ def _sau_viec(task: dict) -> str:
     bo = {k: v for k, v in bo.items() if not phan_loai(k, vd)["bao_ve"]}   # bản đã chốt, tư liệu gốc: bỏ qua lặng lẽ
     if not bo:
         return ""
-    if status == "review" or not (cs["tu_don"] and cs["don_sau_viec"]):
+    # tệp có từ trước khi việc bắt đầu (vd tệp của chủ bị ghi nhầm vào [[BO ...]]) không bao giờ tự dọn: chỉ đề xuất
+    bd = _thoi_diem(task.get("created_at"))
+    khac_nguon = {k: v for k, v in bo.items() if bd is None or _moi_nhat(Path(k)) < bd - 5}
+    bo = {k: v for k, v in bo.items() if k not in khac_nguon}
+    if khac_nguon:
+        de_xuat([(k, v + " (tệp có từ trước việc này nên chờ anh duyệt)") for k, v in sorted(khac_nguon.items())],
+                 "sau_viec", boi="việc " + tid, viec=tid)
+    if not bo:
+        if khac_nguon:
+            return ("🧹 Có %d tệp người làm ghi là bản bỏ nhưng có từ trước việc này (%s): đã đưa vào đề xuất chờ anh duyệt ở trang "
+                    "Dọn dẹp, chưa chuyển gì." % (len(khac_nguon), _dl(sum(_kich_thuoc(Path(k)) for k in khac_nguon))))
+        return ""
+    tong = sum(_kich_thuoc(Path(k)) for k in bo)
+    if status == "review":
         danh_dau(sorted(bo), "trung_gian", viec=tid, boi="việc " + tid)
-        tong = sum(_kich_thuoc(Path(k)) for k in bo)
-        if status == "review":
-            return ("🧹 Có %d tệp nháp/bản bị thay (%s). Anh duyệt xong, TISA BOT tự đưa chúng vào Thùng rác TISA (khôi phục được %d ngày)."
-                    % (len(bo), _dl(tong), cs["giu_thung_rac_ngay"]))
-        return ("🧹 Có %d tệp nháp/bản bị thay (%s) chưa dọn vì anh đang tắt tự dọn sau việc. Bảo em \"dọn tệp nháp của việc %s\" là xong."
-                % (len(bo), _dl(tong), tid))
+        if _luat("don_sau_viec", cs):
+            return ("🧹 Có %d tệp nháp/bản bị thay (%s). Anh duyệt việc xong, TISA BOT đưa chúng vào Thùng rác TISA theo luật anh "
+                    "đã duyệt sẵn (khôi phục được %d ngày)." % (len(bo), _dl(tong), cs["giu_thung_rac_ngay"]))
+        return ("🧹 Có %d tệp nháp/bản bị thay (%s). Anh duyệt việc xong, chúng vào danh sách đề xuất dọn ở trang Dọn dẹp để anh duyệt."
+                % (len(bo), _dl(tong)))
+    if not _luat("don_sau_viec", cs):
+        de_xuat(sorted(bo.items()), "sau_viec", boi="việc " + tid, viec=tid)
+        return ("🧹 Có %d tệp nháp/bản bị thay (%s) chờ anh duyệt dọn ở trang Dọn dẹp (/tisa-don-dep/ → Đề xuất chờ duyệt)."
+                % (len(bo), _dl(tong)))
     nhom: dict = {}
     for k, v in bo.items():
         nhom.setdefault(v, []).append(k)
@@ -1143,8 +1573,9 @@ def _sau_viec(task: dict) -> str:
     if not xong:
         return ""
     tong = sum(x["kich_thuoc"] for x in xong)
-    dong = ("🧹 Đã đưa %d tệp nháp/bản bị thay (%s) vào Thùng rác TISA, giữ %d ngày rồi tự xóa hẳn. Sản phẩm cuối giữ nguyên."
-            % (len(xong), _dl(tong), cs["giu_thung_rac_ngay"]))
+    dong = ("🧹 Theo luật anh đã duyệt, đã đưa %d tệp nháp/bản bị thay (%s) vào Thùng rác TISA, giữ %d ngày%s. Sản phẩm cuối giữ "
+            "nguyên và đã ghi vào sổ bản chính thức." % (len(xong), _dl(tong), cs["giu_thung_rac_ngay"],
+                                                       " rồi tự xóa hẳn" if _luat("xoa_han_khi_het_han", cs) else ", hết hạn thì chờ anh duyệt xóa hẳn"))
     if bo_qua:
         dong += " Để lại %d tệp vì còn được dùng hoặc thuộc vùng bảo vệ." % len(bo_qua)
     dong += " Cần lấy lại: nhắn \"khôi phục tệp đã dọn của việc %s\" hoặc mở trang Dọn dẹp." % tid
@@ -1152,84 +1583,202 @@ def _sau_viec(task: dict) -> str:
 
 
 # ---------------------------------------------------------------- vòng tự dọn định kỳ
-def vong_don(chi_xem: bool = False) -> dict:
-    """Một lượt dọn định kỳ: xóa hẳn mục quá hạn trong thùng rác, dọn tệp tạm và dữ liệu làm dở quá hạn, dọn bản trung gian
-    của việc đã xong, kiểm dung lượng. Trả tóm tắt; chi_xem=True thì chỉ đếm, không chuyển gì."""
-    cs = chinh_sach()
-    tom = {"het_han": {}, "tam": [], "lam_tiep": [], "trung_gian_viec": [], "canh_bao": [], "bo_qua": 0}
-    if not chi_xem:
-        tom["het_han"] = xoa_han(None, boi="tự dọn định kỳ", het_han=True)
-    if cs["tu_don"]:
-        bay_gio = time.time()
-        for nao in cac_nao():
-            if not os.path.isdir(nao):
+def _ap_luat_hay_de_xuat(ds: list, luat: str, ly_do: str, tom_khoa: str, tom: dict, cs: dict, viec: str = "") -> None:
+    """Mục khớp luật đang bật: cách ly ngay (tự động). Luật tắt hoặc chế độ duyệt tay: vào đề xuất chờ chủ duyệt."""
+    if not ds:
+        return
+    if _luat(luat, cs):
+        kq = dua_vao_rac(ds, ly_do=ly_do, boi="tự dọn theo luật đã duyệt", tu_dong=True, viec=viec)
+        tom[tom_khoa] += kq["xong"]
+        tom["bo_qua"] += len(kq["bo_qua"])
+    else:
+        tom["de_xuat_moi"] += de_xuat([(k, ly_do) for k in ds], "dinh_ky", boi="rà định kỳ", viec=viec)["them"]
+
+
+_NHAP_RO_RE = re.compile(r"(^|-)(draft|drafts|test|old|reject|rejected|preview)(-|$)")   # chữ Việt so CÓ DẤU (_NHAP_VN_RE)
+
+
+def _nhap_ro_rang(nao: str, cs: dict) -> list:
+    """[(đường dẫn, lý do)] ảnh/video/âm thanh rõ là bản nháp, đã cũ hơn tam_sau_ngay: tên có chữ nháp/thử/cũ/lỗi, hoặc là
+    phiên bản vN khi cùng thư mục có phiên bản cao hơn của cùng món. Tài liệu (zip, pptx, pdf...) không đề xuất theo tên."""
+    out = []
+    vd = _vong_doi()
+    moc = time.time() - cs["tam_sau_ngay"] * 86400
+    for dp, dn, fn in os.walk(nao):
+        dn[:] = [d for d in dn if not d.startswith(".")]
+        if _khoa_duong(dp) != _khoa_duong(nao) and phan_loai(dp, vd, de_duyet=True)["bao_ve"]:
+            dn[:] = []
+            continue
+        ban: dict = {}
+        for f in fn:
+            m = re.search(r"(?:^|[-_ .])v(\d{1,3})$", os.path.splitext(f)[0], re.I)
+            if m and f.lower().endswith(DUOI_PHUONG_TIEN):
+                g = (_goc_phien_ban(f), os.path.splitext(f)[1].lower())
+                ban.setdefault(g, []).append((int(m.group(1)), f))
+        for f in fn:
+            if not f.lower().endswith(DUOI_PHUONG_TIEN):
                 continue
-            vd = _vong_doi()
-            ung_tam, ung_lt = [], []
-            for c in Path(nao).iterdir():
-                if (c.name.startswith(("_tam-", "_tam_")) or c.name == ".playwright-mcp") and \
-                        bay_gio - _moi_nhat(c) > cs["tam_sau_ngay"] * 86400:
-                    ung_tam.append(str(c))
-            for dp, dn, fn in os.walk(nao):
-                rel = os.path.relpath(dp, nao)
-                dn[:] = [d for d in dn if not d.startswith(".") and not (rel == "." and d.startswith("_tam"))]
-                if rel != "." and phan_loai(dp, vd, de_duyet=True)["bao_ve"]:
-                    dn[:] = []
-                    continue
-                for d in list(dn):
-                    if d.lower() in _TAM_THU_MUC or d.startswith(("_tam-", "_tam_")):
-                        k = os.path.join(dp, d)
-                        if bay_gio - _moi_nhat(Path(k)) > cs["tam_sau_ngay"] * 86400:
-                            ung_tam.append(k)
-                        dn.remove(d)
-                        continue
-                    if d.lower() in _LAM_TIEP and cs["lam_tiep_sau_ngay"]:
-                        k = os.path.join(dp, d)
-                        if bay_gio - _moi_nhat(Path(k)) > cs["lam_tiep_sau_ngay"] * 86400:
-                            ung_lt.append(k)
-                        dn.remove(d)
-                for f in fn:
-                    if f.lower().endswith(DUOI_TAM) or f.startswith("~$"):
-                        k = os.path.join(dp, f)
-                        try:
-                            if bay_gio - os.stat(k).st_mtime > max(2, cs["tam_sau_ngay"]) * 86400:
-                                ung_tam.append(k)
-                        except OSError:
-                            pass
-            if chi_xem:
-                tom["tam"] += ung_tam
-                tom["lam_tiep"] += ung_lt
-                continue
-            if ung_tam:
-                kq = dua_vao_rac(ung_tam, ly_do="tệp tạm quá %d ngày" % cs["tam_sau_ngay"], boi="tự dọn định kỳ", tu_dong=True)
-                tom["tam"] += kq["xong"]
-                tom["bo_qua"] += len(kq["bo_qua"])
-            if ung_lt:
-                kq = dua_vao_rac(ung_lt, ly_do="dữ liệu làm dở không đụng tới quá %d ngày" % cs["lam_tiep_sau_ngay"],
-                                 boi="tự dọn định kỳ", tu_dong=True)
-                tom["lam_tiep"] += kq["xong"]
-                tom["bo_qua"] += len(kq["bo_qua"])
-        # bản trung gian của việc nền: chủ đã duyệt xong (done/archived) thì dọn
-        if cs["don_sau_viec"] and not chi_xem:
+            k = os.path.join(dp, f)
             try:
-                import tasks as _tasks
-                tf = _tasks.current()
+                if os.stat(k).st_mtime > moc:
+                    continue
+            except OSError:
+                continue
+            pl = phan_loai(k, vd)
+            if pl["bao_ve"]:
+                continue
+            stem = os.path.splitext(f)[0]
+            ten_vn = re.sub(r"[-_.]+", " ", unicodedata.normalize("NFC", stem.lower()))
+            if _NHAP_RO_RE.search(_ascii(stem)) or _NHAP_VN_RE.search(ten_vn):
+                out.append((k, "tên tệp là bản nháp, bản thử hoặc bản cũ"))
+                continue
+            m = re.search(r"(?:^|[-_ .])v(\d{1,3})$", stem, re.I)
+            if m:
+                cung = ban.get((_goc_phien_ban(f), os.path.splitext(f)[1].lower())) or []
+                cao = max(cung)
+                if cao[0] > int(m.group(1)):
+                    out.append((k, "phiên bản cũ, cùng thư mục đã có %s" % cao[1]))
+    return out
+
+
+def _vong_mot_nao(nao: str, cs: dict, tom: dict, bay_gio: float, chi_xem: bool) -> None:
+    if not os.path.isdir(nao):
+        return
+    vd = _vong_doi()
+    ung_tam, ung_lt = [], []
+    for c in Path(nao).iterdir():
+        if (c.name.startswith(("_tam-", "_tam_")) or c.name == ".playwright-mcp") and \
+                bay_gio - _moi_nhat(c) > cs["tam_sau_ngay"] * 86400:
+            ung_tam.append(str(c))
+    for dp, dn, fn in os.walk(nao):
+        rel = os.path.relpath(dp, nao)
+        dn[:] = [d for d in dn if not d.startswith(".") and not (rel == "." and d.startswith("_tam"))]
+        if rel != "." and phan_loai(dp, vd, de_duyet=True)["bao_ve"]:
+            dn[:] = []
+            continue
+        for d in list(dn):
+            if d.lower() in _TAM_THU_MUC or d.startswith(("_tam-", "_tam_")):
+                k = os.path.join(dp, d)
+                if bay_gio - _moi_nhat(Path(k)) > cs["tam_sau_ngay"] * 86400:
+                    ung_tam.append(k)
+                dn.remove(d)
+                continue
+            if d.lower() in _LAM_TIEP and cs["lam_tiep_sau_ngay"]:
+                k = os.path.join(dp, d)
+                if bay_gio - _moi_nhat(Path(k)) > cs["lam_tiep_sau_ngay"] * 86400:
+                    ung_lt.append(k)
+                dn.remove(d)
+        for f in fn:
+            if f.lower().endswith(DUOI_TAM) or f.startswith("~$"):
+                k = os.path.join(dp, f)
+                try:
+                    if bay_gio - os.stat(k).st_mtime > max(2, cs["tam_sau_ngay"]) * 86400:
+                        ung_tam.append(k)
+                except OSError:
+                    pass
+    if chi_xem:
+        tom["tam"] += ung_tam
+        tom["lam_tiep"] += ung_lt
+        return
+    _ap_luat_hay_de_xuat(ung_tam, "luat_tam", "tệp tạm quá %d ngày" % cs["tam_sau_ngay"], "tam", tom, cs)
+    _ap_luat_hay_de_xuat(ung_lt, "luat_lam_tiep", "dữ liệu làm dở không đụng tới quá %d ngày" % cs["lam_tiep_sau_ngay"],
+                         "lam_tiep", tom, cs)
+    # rà định kỳ, CHỈ lập đề xuất: bản nháp theo tên đã cũ, bản người làm ghi bỏ còn sót, tệp trùng hoàn toàn
+    if cs["de_xuat_dinh_ky"]:
+        nhap_ds: list = []
+        try:
+            nhap_ds = _nhap_ro_rang(nao, cs)
+            tom["de_xuat_moi"] += de_xuat(nhap_ds, "dinh_ky", boi="rà định kỳ")["them"]
+        except Exception as e:  # noqa: BLE001
+            print("[tisa_don_dep] rà bản nháp: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        bo_sot = [(k, "người làm đã ghi là bản bỏ") for k, m in _vong_doi().items()
+                  if m.get("loai") == "bo" and _trong(k, nao) and os.path.lexists(k)
+                  and bay_gio - float(m.get("t") or bay_gio) > 86400]
+        tom["de_xuat_moi"] += de_xuat(bo_sot, "dinh_ky", boi="rà định kỳ")["them"]
+        try:
+            tl = trung_lap(nao)
+            # bản chép đang được trang/tài liệu của một dự án dùng thì không đề xuất (dọn đi là hỏng dự án đó)
+            dung, het = phu_thuoc([k for k, _g in tl], nao, giay=180) if tl else ({}, True)
+            tl = [(k, g) for k, g in tl if k not in dung] if het else []   # chưa kiểm hết chỗ dùng: lượt này không đề xuất
+            dang_dx = {x["duong"] for x in ds_de_xuat()} | {_khoa_duong(k) for k, _l in nhap_ds}
+            tl = [(k, g) for k, g in tl if g not in dang_dx]                 # bản giữ đang chờ dọn: không đề xuất bản kia
+            tom["trung_lap"] += len(tl)
+            tom["de_xuat_moi"] += de_xuat([(k, "trùng nội dung hoàn toàn với " + os.path.relpath(g, nao), g) for k, g in tl],
+                                          "trung_lap", boi="rà định kỳ")["them"]
+        except Exception as e:  # noqa: BLE001
+            print("[tisa_don_dep] tìm trùng: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+
+
+def _vong_viec(tf, cs: dict, tom: dict) -> None:
+    if tf is None:
+        return
+    theo_viec: dict = {}
+    len_chot: list = []
+    for k, m in _vong_doi().items():
+        if not m.get("viec") or not os.path.exists(k):
+            continue
+        if m.get("loai") == "trung_gian" and not _dau_cua_ai(m):   # chỉ dấu do sau_viec ghi
+            theo_viec.setdefault(m["viec"], []).append(k)
+        elif m.get("loai") == "cho_duyet":
+            len_chot.append((m["viec"], k))
+    trang: dict = {}
+
+    def tt(tid):
+        if tid not in trang:
+            try:
+                t = tf.store.get(tid)
             except Exception:  # noqa: BLE001
-                tf = None
-            if tf is not None:
-                theo_viec: dict = {}
-                for k, m in _vong_doi().items():
-                    if m.get("loai") == "trung_gian" and m.get("viec") and os.path.exists(k):
-                        theo_viec.setdefault(m["viec"], []).append(k)
-                for tid, ds in theo_viec.items():
-                    try:
-                        t = tf.store.get(tid)
-                    except Exception:  # noqa: BLE001
-                        t = None
-                    if t and str(t.get("status") or "") in ("done", "archived"):
-                        kq = dua_vao_rac(ds, ly_do="bản nháp của việc đã duyệt xong", boi="tự dọn định kỳ", tu_dong=True, viec=tid)
-                        tom["trung_gian_viec"] += kq["xong"]
-                        tom["bo_qua"] += len(kq["bo_qua"])
+                t = None
+            trang[tid] = str((t or {}).get("status") or "")
+        return trang[tid]
+    for tid, ds in theo_viec.items():
+        if tt(tid) == "done":
+            _ap_luat_hay_de_xuat(ds, "don_sau_viec", "bản nháp của việc đã duyệt xong", "trung_gian_viec", tom, cs, viec=tid)
+        elif tt(tid) == "archived":     # việc bị xóa: không coi là đã duyệt, chủ quyết từng tệp
+            tom["de_xuat_moi"] += de_xuat([(k, "bản nháp của việc đã bị xóa khỏi bảng việc") for k in ds], "dinh_ky",
+                                          boi="rà định kỳ", viec=tid)["them"]
+            _bo_dau(ds)
+    chot, huy = {}, []
+    for tid, k in len_chot:
+        if tt(tid) == "done":
+            chot.setdefault(tid, []).append(k)
+        elif tt(tid) == "archived":
+            huy.append(k)
+    for tid, ds in chot.items():
+        danh_dau(ds, "chinh_thuc", viec=tid, boi="việc %s được duyệt" % tid)
+    if huy:
+        _bo_dau(huy)        # sản phẩm của việc bị xóa: không thành chính thức, trạng thái chưa xác định
+
+
+def vong_don(chi_xem: bool = False) -> dict:
+    """Một lượt rà định kỳ: mục khớp luật duyệt sẵn thì cách ly vào thùng rác, còn lại lập đề xuất chờ chủ duyệt (bản nháp
+    theo tên, bản bị loại, tệp trùng hoàn toàn); xóa hẳn mục hết hạn chỉ khi chủ bật luật đó; kiểm dung lượng.
+    chi_xem=True thì chỉ liệt kê ứng viên của luật tạm/làm dở, không chuyển, không đề xuất gì."""
+    cs = chinh_sach()
+    tom = {"het_han": {}, "tam": [], "lam_tiep": [], "trung_gian_viec": [], "canh_bao": [], "bo_qua": 0,
+           "de_xuat_moi": 0, "cho_xoa_han": [], "trung_lap": 0}
+    if not chi_xem:
+        if _luat("xoa_han_khi_het_han", cs):
+            tom["het_han"] = xoa_han(None, boi="tự xóa hẳn theo luật đã duyệt", het_han=True)
+        else:
+            tom["cho_xoa_han"] = [m["id"] for m in cho_xoa_han()]
+    bay_gio = time.time()
+    for nao in cac_nao():
+        try:
+            _vong_mot_nao(nao, cs, tom, bay_gio, chi_xem)
+        except Exception as e:  # noqa: BLE001  một bộ não lỗi (đĩa đầy, quyền...) không làm dừng cả lượt
+            print("[tisa_don_dep] rà %s: %s: %s" % (nao, type(e).__name__, e), file=sys.stderr)
+    # việc nền: chủ đã duyệt xong (done/archived) thì bản trung gian theo luật hoặc vào đề xuất; bản chờ duyệt thành chính thức
+    if not chi_xem:
+        try:
+            import tasks as _tasks
+            tf = _tasks.current()
+        except Exception:  # noqa: BLE001
+            tf = None
+        try:
+            _vong_viec(tf, cs, tom)
+        except Exception as e:  # noqa: BLE001
+            print("[tisa_don_dep] rà việc: %s: %s" % (type(e).__name__, e), file=sys.stderr)
     # bỏ dấu vòng đời của tệp không còn
     with _khoa:
         vd = _vong_doi()
@@ -1283,6 +1832,16 @@ async def vong_nen() -> None:
             for cb in tom.get("canh_bao") or []:
                 await _bao("⚠️ " + cb + " Mở Dọn dẹp và Thùng rác (/tisa-don-dep/) để xem thư mục nào nặng, hoặc bảo em quét dọn.",
                            "don-dep-canh-bao:%s:%s" % (ngay, cb[:40]), level="warn")
+            dx = ds_de_xuat()
+            if tom.get("de_xuat_moi") and dx:
+                await _bao("📋 Có %d đề xuất dọn dẹp chờ anh duyệt (%s): bản nháp cũ, bản bị loại, tệp trùng. Mở Dọn dẹp và Thùng rác "
+                           "(/tisa-don-dep/) → Đề xuất chờ duyệt để xem đường dẫn, lý do rồi bấm Duyệt hoặc Giữ lại."
+                           % (len(dx), _dl(sum(int(x.get("kich_thuoc") or 0) for x in dx))), "don-dep-de-xuat:%s" % ngay)
+            hh = cho_xoa_han()
+            if hh:
+                await _bao("🗑️ %d mục trong Thùng rác TISA đã hết hạn giữ (%s), chờ anh duyệt xóa hẳn để trả dung lượng ổ đĩa. "
+                           "Mở Dọn dẹp và Thùng rác (/tisa-don-dep/)." % (len(hh), _dl(sum(int(m.get("kich_thuoc") or 0) for m in hh))),
+                           "don-dep-het-han:%s" % ngay)
         except Exception as e:  # noqa: BLE001
             print("[tisa_don_dep] vòng dọn: %s: %s" % (type(e).__name__, e), file=sys.stderr)
         await asyncio.sleep(VONG_GIAY)
@@ -1290,23 +1849,24 @@ async def vong_nen() -> None:
 
 # ---------------------------------------------------------------- công cụ hub
 MO_TA = (
-    "Dọn tệp an toàn và quản lý dung lượng (thùng rác TISA, khôi phục được). DÙNG CÔNG CỤ NÀY mỗi khi chủ bảo xóa, dọn, "
-    "bỏ tệp (ảnh, video làm hỏng, bản nháp, tệp thừa): KHÔNG dùng rm, del, Remove-Item, Delete trong Finder/Explorer "
-    "(lệnh xóa của engine bị chặn \"Blocked by Policy\", và xóa thẳng thì không khôi phục được). "
-    "op=quet [duong]: liệt kê tệp dọn được theo loại (bản nháp, tệp tạm, làm dở...) kèm dung lượng, không chuyển gì; "
-    "đưa danh sách cho chủ xem trước khi dọn nếu chủ chưa nói rõ tệp nào. "
-    "op=dua_vao_rac duong=[...] ly_do=...: chuyển tệp/thư mục vào thùng rác TISA (giữ 14 ngày rồi tự xóa hẳn). Tệp trong "
-    "bộ não KHÔNG cần bật Quyền xóa; vùng bảo vệ (tư liệu gốc, thương hiệu, kỹ năng, sao lưu, bản đã chốt, dữ liệu huấn "
-    "luyện/kiểm định) và tệp ngoài bộ não cần chủ bật Quyền xóa tệp. Công cụ tự bỏ qua tệp đang mở hoặc còn được tệp khác "
-    "nhắc tới và nói lý do; chủ xác nhận vẫn dọn thì gọi lại với bo_qua_phu_thuoc=true. xoa_han_luon=true để xóa hẳn ngay "
-    "(cần Quyền xóa đang bật). "
-    "op=thung_rac: xem thùng rác. op=khoi_phuc id=[...] (mã mục hoặc mã việc): trả tệp về chỗ cũ. "
-    "op=xoa_han id=[...] hoặc tat_ca=true: xóa hẳn khỏi thùng rác, cần Quyền xóa đang bật. "
-    "op=danh_dau duong=[...] loai=goc|chinh_thuc|trung_gian|bo|nghien_cuu|tam|he_thong: ghi vòng đời tệp. Người làm việc "
-    "nền đánh dấu bản nháp/bản bỏ là loai=bo (truyền viec=<mã việc>), sản phẩm chốt là chinh_thuc; việc xong TISA BOT tự "
-    "dọn bản bỏ. op=dung_luong: dung lượng bộ não, ảnh/video, ổ đĩa còn trống, thùng rác, đã giải phóng. "
-    "op=chinh_sach [dat={...}]: xem hoặc đổi chính sách tự dọn (chỉ đổi khi chủ bảo). op=nhat_ky: tệp đã dọn, khôi phục, "
-    "xóa hẳn. Báo chủ con số thật công cụ trả về (số tệp, dung lượng, chỗ khôi phục)."
+    "Dọn tệp an toàn, sổ bản chính thức và dung lượng (thùng rác TISA, khôi phục được). DÙNG CÔNG CỤ NÀY mỗi khi chủ bảo "
+    "xóa, dọn, bỏ tệp: KHÔNG dùng rm, del, Remove-Item, Delete trong Finder/Explorer (bị chặn \"Blocked by Policy\", và "
+    "xóa thẳng thì không khôi phục được). "
+    "TRƯỚC KHI DÙNG LẠI ảnh/video/tài liệu của việc cũ làm nguồn hay tham chiếu: op=kiem_tra duong=[...]. Chỉ dùng tệp "
+    "dung_duoc=true; có ban_chinh_thuc_moi thì dùng bản đó; bản bị loại, chờ dọn, đã vào thùng rác thì KHÔNG dùng; chưa "
+    "xác định thì hỏi chủ. op=ban_chinh_thuc [tim=từ khóa]: sổ sản phẩm chính thức đã duyệt và bản chờ duyệt. "
+    "op=quet [duong]: liệt kê tệp dọn được theo loại kèm dung lượng, không chuyển gì. "
+    "op=dua_vao_rac duong=[...] ly_do=...: nếu chủ đang bật Quyền xóa tệp thì chuyển ngay vào thùng rác TISA; nếu không, tệp "
+    "tạm khớp luật chủ đã duyệt sẵn được chuyển, còn lại vào DANH SÁCH ĐỀ XUẤT chờ chủ duyệt (trang Dọn dẹp /tisa-don-dep/). "
+    "Báo chủ đúng kết quả: đã chuyển gì, đã gửi đề xuất gì, cần chủ bấm Duyệt ở đâu. AI không tự duyệt được. Vùng bảo vệ "
+    "(tư liệu gốc, thương hiệu, kỹ năng, bộ nhớ, sao lưu, bản chính thức, bản chờ duyệt, dữ liệu huấn luyện/kiểm định) và "
+    "tệp ngoài bộ não cần chủ bật Quyền xóa. Tệp đang mở hoặc còn được tệp khác nhắc tới thì bị bỏ qua kèm lý do. "
+    "op=de_xuat: xem đề xuất đang chờ duyệt. op=thung_rac: xem thùng rác. op=khoi_phuc id=[...] (mã mục hoặc mã việc): "
+    "trả tệp về chỗ cũ. op=xoa_han id=[...]|tat_ca=true: xóa hẳn, cần Quyền xóa đang bật. "
+    "op=danh_dau duong=[...] loai=goc|chinh_thuc|cho_duyet|trung_gian|bo|huan_luyen|kiem_dinh|nghien_cuu|tam|he_thong "
+    "[viec=<mã việc>]: ghi trạng thái tệp. Bản nháp/bản bỏ của việc nền đánh dấu loai=bo (hoặc ghi [[BO <đường dẫn>]] "
+    "trong báo cáo), sản phẩm cuối nêu rõ đường dẫn trong báo cáo. op=dung_luong, op=nhat_ky. op=chinh_sach: xem luật "
+    "dọn dẹp (đổi luật chỉ chủ làm trên trang, hoặc khi chủ đang bật Quyền xóa tệp). Báo chủ con số thật công cụ trả về."
 )
 
 
@@ -1331,7 +1891,7 @@ def chay(a: dict, vault_root: str = "") -> str:
             v = [x for x in re.split(r"[\n]+", v) if x.strip()]
         return [str(x) for x in (v or [])]
 
-    boi = str(a.get("boi") or "AI theo lời chủ")[:60]
+    boi = ("AI (%s)" % str(a.get("boi"))[:40]) if a.get("boi") else "AI"     # AI không tự ghi được "chủ ..."
     if op == "quet":
         kq = quet(str(a.get("duong") or ""), vault_root, int(a.get("gioi_han") or 80))
         if kq.get("ok"):
@@ -1341,6 +1901,36 @@ def chay(a: dict, vault_root: str = "") -> str:
                     t["kich_thuoc"] = _dl(t["kich_thuoc"])
             kq["bao_ve_dung_luong"] = _dl(kq["bao_ve_dung_luong"])
         return json.dumps(kq, ensure_ascii=False)[:14000]
+    if op in ("dua_vao_rac", "don", "xoa") and _quyen_xoa_giay() <= 0:
+        # V4.69: không có quyền chủ cấp lúc này thì AI không tự quyết: tệp tạm khớp luật đã duyệt thì chuyển, còn lại đề xuất
+        duong = ds("duong") or ds("paths")
+        if not duong:
+            return "LOI: cần duong=[đường dẫn tệp hoặc thư mục]."
+        if a.get("xoa_han_luon"):
+            return "LOI: Xóa hẳn ngay cần chủ bật Quyền xóa tệp (Điều khiển của AI → Máy tính → Quyền xóa tệp)."
+        kt = dua_vao_rac(duong, vault_root=vault_root, bo_qua_phu_thuoc=bool(a.get("bo_qua_phu_thuoc")), chi_kiem=True)
+        ly = str(a.get("ly_do") or "")
+        moc_tam = time.time() - chinh_sach()["tam_sau_ngay"] * 86400
+        tam = [k for k in kt.get("se_chuyen") or [] if _luat("luat_tam") and phan_loai(k, {})["loai"] == "tam"
+               and _moi_nhat(Path(k)) < moc_tam]
+        con = [k for k in kt.get("se_chuyen") or [] if k not in tam]
+        kq_tam = dua_vao_rac(tam, ly_do=ly or "tệp tạm quá hạn (luật chủ đã duyệt)", boi=boi, vault_root=vault_root,
+                             tu_dong=True) if tam else {"xong": [], "bo_qua": []}
+        # tệp tạm luật chưa cho cách ly (vd vừa sửa) thì cũng thành đề xuất, không rơi mất
+        da = {_khoa_duong(x["goc"]) for x in kq_tam["xong"]}
+        con += [k for k in tam if k not in da and os.path.lexists(k)]
+        kq_tam["bo_qua"] = []
+        dx = de_xuat([(k, ly or kt["thong_tin"][k]["ly_do"]) for k in con], "ai", boi=boi, viec=str(a.get("viec") or ""))
+        tong_dx = sum(_kich_thuoc(Path(k)) for k in con)
+        return json.dumps({
+            "ok": True,
+            "da_chuyen_vao_thung_rac": [{"ten": x["ten"], "kich_thuoc": _dl(x["kich_thuoc"]), "id": x["id"]} for x in kq_tam["xong"]],
+            "da_gui_de_xuat": len(con), "dung_luong_de_xuat": _dl(tong_dx),
+            "bo_qua": (kt.get("bo_qua") or []) + (kq_tam.get("bo_qua") or []),
+            "huong_dan": ("Đã gửi %d mục (%s) vào danh sách đề xuất dọn dẹp, CHƯA chuyển. Báo chủ: mở Dọn dẹp và Thùng rác "
+                          "(/tisa-don-dep/) → Đề xuất chờ duyệt, bấm Duyệt (vào thùng rác, khôi phục được) hoặc Giữ lại; hoặc "
+                          "chủ bật Quyền xóa tệp rồi bảo AI làm lại. Không tự xóa bằng cách khác." % (len(con), _dl(tong_dx)))
+            if con else "Không có mục nào cần chủ duyệt."}, ensure_ascii=False)[:12000]
     if op in ("dua_vao_rac", "don", "xoa"):
         duong = ds("duong") or ds("paths")
         if not duong:
@@ -1349,8 +1939,9 @@ def chay(a: dict, vault_root: str = "") -> str:
                          bo_qua_phu_thuoc=bool(a.get("bo_qua_phu_thuoc")), viec=str(a.get("viec") or ""),
                          xoa_han_luon=bool(a.get("xoa_han_luon")))
         if kq.get("ok"):
-            kq["huong_dan"] = ("Đã vào Thùng rác TISA, khôi phục được trong %d ngày (op=khoi_phuc). Dung lượng ổ đĩa chỉ giải "
-                               "phóng thật khi xóa hẳn (hết hạn, hoặc op=xoa_han khi chủ bật Quyền xóa)." % kq.get("giu_ngay", 14))
+            kq["huong_dan"] = ("Chủ đang bật Quyền xóa tệp nên đã chuyển ngay vào Thùng rác TISA, khôi phục được (op=khoi_phuc). "
+                               "Dung lượng ổ đĩa chỉ giải phóng thật khi xóa hẳn (op=xoa_han khi Quyền xóa còn bật, hoặc chủ duyệt "
+                               "trên trang Dọn dẹp).")
         return _gon_kq(kq) if kq.get("ok") else "LOI: " + kq.get("loi", "")
     if op == "khoi_phuc":
         ids = ds("id") or ds("ids")
@@ -1374,8 +1965,8 @@ def chay(a: dict, vault_root: str = "") -> str:
         kq = xoa_han(ids, boi=boi, ly_do=str(a.get("ly_do") or "chủ bảo xóa hẳn"))
         return json.dumps({"ok": True, "da_xoa": len(kq["xong"]), "giai_phong": _dl(kq["giai_phong"])}, ensure_ascii=False)
     if op == "danh_dau":
-        return json.dumps(danh_dau(ds("duong") or ds("paths"), str(a.get("loai") or ""), viec=str(a.get("viec") or ""), boi=boi),
-                          ensure_ascii=False)[:6000]
+        return json.dumps(danh_dau(ds("duong") or ds("paths"), str(a.get("loai") or ""), viec=str(a.get("viec") or ""), boi=boi,
+                                   nguon="ai"), ensure_ascii=False)[:6000]
     if op == "dung_luong":
         kq = dung_luong(vault_root)
         for n in kq["nao"]:
@@ -1386,6 +1977,20 @@ def chay(a: dict, vault_root: str = "") -> str:
         kq["thung_rac"]["dung_luong"] = _dl(kq["thung_rac"]["dung_luong"])
         kq["da_giai_phong_30_ngay"] = _dl(kq["da_giai_phong_30_ngay"])
         return json.dumps(kq, ensure_ascii=False)[:8000]
+    if op == "kiem_tra":
+        duong = ds("duong") or ds("paths")
+        if not duong:
+            return "LOI: cần duong=[các tệp định dùng lại]."
+        return json.dumps({"tep": kiem_tra(duong, vault_root)}, ensure_ascii=False)[:12000]
+    if op == "ban_chinh_thuc":
+        return json.dumps({"ban": ban_chinh_thuc(str(a.get("tim") or ""), vault_root, int(a.get("gioi_han") or 100))},
+                          ensure_ascii=False)[:12000]
+    if op == "de_xuat":
+        dx = ds_de_xuat()
+        return json.dumps({"so_muc": len(dx), "dung_luong": _dl(sum(int(x.get("kich_thuoc") or 0) for x in dx)),
+                           "muc": [{"ten": x["ten"], "duong": x["duong"], "kich_thuoc": _dl(x.get("kich_thuoc")),
+                                    "ly_do": x.get("ly_do")} for x in dx[-80:]],
+                           "ghi_chu": "Chỉ chủ duyệt được, ở trang Dọn dẹp và Thùng rác (/tisa-don-dep/)."}, ensure_ascii=False)[:12000]
     if op == "chinh_sach":
         dat = a.get("dat")
         if isinstance(dat, str):
@@ -1393,9 +1998,16 @@ def chay(a: dict, vault_root: str = "") -> str:
                 dat = json.loads(dat)
             except ValueError:
                 dat = None
-        cs = dat_chinh_sach(dat) if isinstance(dat, dict) and dat else chinh_sach()
+        if isinstance(dat, dict) and dat and _quyen_xoa_giay() <= 0:
+            return ("LOI: Luật dọn dẹp do chủ duyệt: chủ đổi ở trang Dọn dẹp và Thùng rác (/tisa-don-dep/), hoặc bật Quyền xóa tệp "
+                    "rồi bảo AI đổi.")
+        cs = dat_chinh_sach(dat, boi="AI khi chủ bật Quyền xóa") if isinstance(dat, dict) and dat else chinh_sach()
         return json.dumps({"chinh_sach": cs, "quyen_xoa_con_giay": _quyen_xoa_giay(),
-                           "giai_thich": {"tu_don": "bật/tắt tự dọn định kỳ", "don_sau_viec": "việc nền xong thì dọn bản nháp",
+                           "giai_thich": {"che_do": "luat = mục khớp luật duyệt sẵn tự cách ly, duyet_tay = mọi thứ chờ chủ duyệt",
+                                          "luat_tam": "luật: tệp tạm quá hạn", "luat_lam_tiep": "luật: dữ liệu làm dở quá hạn",
+                                          "xoa_han_khi_het_han": "luật: tự xóa hẳn mục hết hạn giữ (tắt = chờ chủ duyệt)",
+                                          "de_xuat_dinh_ky": "rà định kỳ và lập đề xuất", "luat_duyet": "ai duyệt luật, lúc nào",
+                                          "tu_don": "công tắc tổng của luật duyệt sẵn", "don_sau_viec": "luật: bản bỏ của việc nền đã xong",
                                           "giu_thung_rac_ngay": "số ngày giữ trong thùng rác", "tam_sau_ngay": "tệp tạm quá bao nhiêu ngày thì dọn",
                                           "lam_tiep_sau_ngay": "thư mục làm dở quá bao nhiêu ngày thì dọn",
                                           "vung_don_them": "thư mục ngoài bộ não chủ cho dọn",
@@ -1407,7 +2019,8 @@ def chay(a: dict, vault_root: str = "") -> str:
                                      "hanh_dong": x.get("hanh_dong"), "duong": x.get("duong") or x.get("mo_ta"),
                                      "kich_thuoc": _dl(x.get("kich_thuoc")), "ly_do": x.get("ly_do"), "boi": x.get("boi")}
                                     for x in nk]}, ensure_ascii=False)[:12000]
-    return "LOI: op của tisa_don_dep: quet, dua_vao_rac, thung_rac, khoi_phuc, xoa_han, danh_dau, dung_luong, chinh_sach, nhat_ky."
+    return ("LOI: op của tisa_don_dep: kiem_tra, ban_chinh_thuc, quet, dua_vao_rac, de_xuat, thung_rac, khoi_phuc, xoa_han, "
+            "danh_dau, dung_luong, chinh_sach, nhat_ky.")
 
 
 def dang_ky_hub(add, vault_root=None) -> None:
@@ -1417,12 +2030,13 @@ def dang_ky_hub(add, vault_root=None) -> None:
         return await asyncio.to_thread(chay, args or {}, str(vault_root or ""))
 
     add("tisa_don_dep", MO_TA, {
-        "op": {"type": "string", "description": "quet | dua_vao_rac | thung_rac | khoi_phuc | xoa_han | danh_dau | dung_luong | chinh_sach | nhat_ky"},
+        "op": {"type": "string", "description": "kiem_tra | ban_chinh_thuc | quet | dua_vao_rac | de_xuat | thung_rac | khoi_phuc | xoa_han | danh_dau | dung_luong | chinh_sach | nhat_ky"},
+        "tim": {"type": "string", "description": "op=ban_chinh_thuc: từ khóa trong đường dẫn"},
         "duong": {"type": "array", "items": {"type": "string"}, "description": "đường dẫn tệp/thư mục (tuyệt đối, hoặc tương đối với bộ não); op=quet: một thư mục"},
         "ly_do": {"type": "string", "description": "vì sao dọn (ghi vào nhật ký)"},
         "id": {"type": "array", "items": {"type": "string"}, "description": "mã mục thùng rác hoặc mã việc nền (op=khoi_phuc, xoa_han)"},
         "tat_ca": {"type": "boolean", "description": "op=xoa_han: dọn sạch thùng rác"},
-        "loai": {"type": "string", "description": "op=danh_dau: goc | chinh_thuc | trung_gian | bo | nghien_cuu | tam | he_thong"},
+        "loai": {"type": "string", "description": "op=danh_dau: goc | chinh_thuc | cho_duyet | trung_gian | bo | huan_luyen | kiem_dinh | nghien_cuu | tam | he_thong"},
         "viec": {"type": "string", "description": "mã việc nền liên quan"},
         "bo_qua_phu_thuoc": {"type": "boolean", "description": "chủ đã xác nhận dọn dù tệp còn được nhắc ở nơi khác"},
         "xoa_han_luon": {"type": "boolean", "description": "xóa hẳn ngay, cần Quyền xóa đang bật"},
@@ -1456,12 +2070,53 @@ def gan(app) -> None:
     async def _tt():
         def lam():
             return {"ok": True, "chinh_sach": chinh_sach(), "quyen_xoa_giay": _quyen_xoa_giay(), "thung_rac": thung_rac(),
-                    "dung_luong": dung_luong(), "nhat_ky": list(reversed(nhat_ky(60))), "loai": LOAI}
+                    "dung_luong": dung_luong(), "nhat_ky": list(reversed(nhat_ky(60))), "loai": LOAI,
+                    "de_xuat": list(reversed(ds_de_xuat())), "cho_xoa_han": [m["id"] for m in cho_xoa_han()],
+                    "ban_chinh_thuc": ban_chinh_thuc("", "", 300)}
         return JSONResponse(await asyncio.to_thread(lam))
 
     @app.post("/tisa-don-dep/api/chinh-sach")
     async def _cs(request: Request):
-        return JSONResponse({"ok": True, "chinh_sach": dat_chinh_sach(await body(request))})
+        return JSONResponse({"ok": True, "chinh_sach": dat_chinh_sach(await body(request), boi="chủ trên trang Dọn dẹp")})
+
+    @app.middleware("http")
+    async def _chi_tu_trang(request: Request, call_next):
+        # Nút ghi của trang Dọn dẹp chỉ nhận lời gọi từ chính trang trong trình duyệt (có Origin trùng máy chủ). Lệnh
+        # curl/script của AI không gửi Origin nên bị chặn: AI xin dọn qua op=de_xuat, không tự bấm duyệt thay chủ.
+        if request.method == "POST" and request.scope.get("path", "").startswith("/tisa-don-dep/api/"):
+            o = request.headers.get("origin") or ""
+            h = request.headers.get("host") or ""
+            hop = False
+            if o and o != "null":
+                try:
+                    import web_security as _ws      # cùng luật Origin của cổng CSRF chung (kể cả link Cloudflare, proxy)
+                    hop = _ws.host_only(o) == _ws.host_only(h) or _ws.host_only(o) in _ws.allowed_web_hosts()
+                except Exception:  # noqa: BLE001
+                    hop = o.split("://", 1)[-1].rstrip("/") == h
+            if not hop:
+                return JSONResponse({"ok": False, "loi": "Chỉ bấm được từ trang Dọn dẹp trong trình duyệt."}, status_code=403)
+        return await call_next(request)
+
+    @app.post("/tisa-don-dep/api/duyet")
+    async def _duyet(request: Request):
+        b = await body(request)
+        ids = "tat_ca" if b.get("tat_ca") else [str(x) for x in b.get("id") or []]
+        return JSONResponse(await asyncio.to_thread(duyet_de_xuat, ids, "chủ duyệt trên trang"))
+
+    @app.post("/tisa-don-dep/api/giu-lai")
+    async def _giu(request: Request):
+        b = await body(request)
+        return JSONResponse(await asyncio.to_thread(giu_lai, [str(x) for x in b.get("id") or []], "chủ trên trang"))
+
+    @app.post("/tisa-don-dep/api/xoa-het-han")
+    async def _xhh():
+        return JSONResponse(await asyncio.to_thread(xoa_han, None, "chủ duyệt trên trang", "chủ duyệt xóa hẳn mục hết hạn", True))
+
+    @app.post("/tisa-don-dep/api/danh-dau")
+    async def _dd(request: Request):
+        b = await body(request)
+        return JSONResponse(await asyncio.to_thread(danh_dau, [str(x) for x in b.get("duong") or []], str(b.get("loai") or ""),
+                                                    "", "chủ trên trang", "chu"))
 
     @app.post("/tisa-don-dep/api/khoi-phuc")
     async def _kp(request: Request):

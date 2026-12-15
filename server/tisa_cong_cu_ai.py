@@ -53,7 +53,10 @@ KHOI = (
     "- DỌN TỆP (chủ bảo xóa, dọn ảnh/video làm hỏng, bản nháp, tệp thừa, giải phóng dung lượng): dùng công cụ tisa_don_dep của TISA BOT "
     "(tisa_search_tools query \"dọn dẹp tệp\" nếu chưa thấy). KHÔNG dùng rm, del, Remove-Item, PowerShell hay Finder/Explorer để xóa: lệnh xóa của engine "
     "bị chặn (\"Blocked by Policy\") và xóa thẳng thì mất luôn. Cách làm: op=quet để liệt kê (chủ chưa nói rõ tệp nào thì cho chủ xem danh sách trước), "
-    "op=dua_vao_rac để chuyển vào Thùng rác TISA (khôi phục được 14 ngày; tệp trong bộ não KHÔNG cần bật Quyền xóa), báo lại đúng số tệp, dung lượng và cách khôi phục. "
-    "Tệp vùng bảo vệ (tư liệu gốc, thương hiệu, kỹ năng, sao lưu, bản đã chốt, dữ liệu huấn luyện/kiểm định) hoặc ngoài bộ não, và xóa hẳn ngay, mới cần chủ bật Quyền xóa tệp.\n"
+    "op=dua_vao_rac: chủ đang bật Quyền xóa tệp thì chuyển ngay vào Thùng rác TISA (khôi phục được); chưa bật thì tệp tạm khớp luật chủ duyệt sẵn được chuyển, "
+    "còn lại vào danh sách ĐỀ XUẤT chờ chủ duyệt ở trang Dọn dẹp (/tisa-don-dep/). Báo đúng kết quả công cụ trả về: đã chuyển gì, đã đề xuất gì, chủ bấm Duyệt ở đâu; AI không tự duyệt. "
+    "Tệp vùng bảo vệ (tư liệu gốc, thương hiệu, kỹ năng, sao lưu, bản chính thức, bản chờ duyệt, dữ liệu huấn luyện/kiểm định) hoặc ngoài bộ não, và xóa hẳn, cần chủ bật Quyền xóa tệp.\n"
+    "- DÙNG LẠI TỆP CŨ (ảnh, video, tài liệu của việc trước làm nguồn hay tham chiếu): tra tisa_don_dep op=kiem_tra trước. Chỉ dùng tệp dung_duoc=true, có bản chính thức mới hơn thì dùng bản đó; "
+    "bản bị loại, chờ dọn, đã vào thùng rác thì không dùng; chưa xác định thì hỏi chủ. Sổ bản chính thức: op=ban_chinh_thuc.\n"
     "- Mật khẩu, mã xác thực, CAPTCHA, thanh toán: nhờ chủ làm rồi làm tiếp. Không tự ý xóa tệp ngoài cách trên. Đăng bài, gửi tin, chi tiền chỉ làm khi chủ đã nói rõ."
 )

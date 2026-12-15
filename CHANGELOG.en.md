@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.118] - 2026-12-15
+### Added
+- **TISA kit V4.69: cleanup only quarantines with proper approval.** Following the owner's "managing and cleaning redundant data in the Second Brain" spec. The AI no longer decides on its own: only items matching **rules the owner approved** (expired temp files, long-abandoned work data, drafts of finished jobs) go to the TISA trash automatically; everything else the AI asks to clean becomes a **proposal waiting for approval** on the Cleanup page with path, size and reason, where the owner clicks Approve or Keep. Rules take effect only after the owner first clicks "Approve and save rules"; the AI cannot approve or change rules, and calls to the approve buttons from outside the page are refused. With the Delete permission switch on, the AI cleans immediately as before.
+- **Official-version register and a check before reusing old files.** Outputs of finished jobs are recorded as official; jobs still in review are "awaiting approval" and become official only once approved (a job deleted from the board does not count). Before reusing an old image, video or document as a source, the AI checks it with `kiem_tra`: rejected, pending-cleanup or trashed files are not used, and a newer official version is pointed out when one exists.
+- **The periodic sweep only proposes:** clearly named old drafts, leftover discarded files, and exact duplicates (keeping the protected or original copy, skipping copies still used by a page or document and chat attachments).
+- **New statuses:** awaiting approval, training data, validation data and experiment evidence are all protected; files of unknown status are left alone.
+- **Finished Team (Đội Quân) jobs clean their drafts too**, like board jobs, and post one line in the team chat. Files that existed before the job started are never cleaned automatically, only proposed.
+### Improved
+- Every trashed item is checked to be restorable (size matches). Items past 14 days wait for the owner to approve permanent deletion (an auto-delete rule can be turned on). Approving a proposal whose file changed after it was proposed, or whose kept copy is no longer identical, moves nothing. One failing brain no longer stops the whole sweep.
+
 ## [0.631.117] - 2026-12-15
 ### Fixed
 - **TISA V4.68: Groups now records the real outcome of a join request.** After clicking Join, TISA used to guess from the "Write something" box, so groups still waiting for approval were marked "Joined". Any dialog with a text field or a choice (a Messenger chat box, a hidden dialog, the "join as your profile or your Page" prompt) was treated as membership questions, so groups that asked nothing still said "answer the questions yourself". TISA now reloads the group page before and after clicking and reads the button Facebook shows: "Cancel request" means sent and waiting for approval, "Joined" means joined, and a remaining "Join group" button is reported as not accepted by Facebook. Only dialogs that really belong to the join flow are handled: the identity prompt picks the personal profile, a rules dialog gets Agree, real questions are answered by AI.

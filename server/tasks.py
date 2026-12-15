@@ -1860,6 +1860,9 @@ FILES YOU DISCARD: never delete files with rm, del, Remove-Item or the file mana
 path in the report. For each draft, failed or replaced image/video/audio you made and do not keep, add a line
 [[BO <path>]] (or mark it with tisa_don_dep op=danh_dau loai=bo viec={task.get('id')}). When the job is done TISA BOT
 moves those to its recoverable trash; final files and the owner's source files are never touched.
+REUSING OLD FILES: before you reuse an image, video or document from earlier work as a source or reference, check it
+with tisa_don_dep op=kiem_tra duong=[...]. Use only files it marks usable; if it names a newer official version, use
+that one; never build on a file marked rejected, waiting for cleanup or already in the TISA trash.
 """.strip()
         cfg_spec = aux_engine.read_spec(tag=getattr(cli, "tag", None) or f"dispatch:{task.get('id')}:execute")
         result, error, tool_calls = await self._query(cli, prompt)

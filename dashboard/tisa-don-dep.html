@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dọn dẹp và Thùng rác</title>
 <style>
-/* Trang Dọn dẹp và Thùng rác (/tisa-don-dep/). Phần việc: server/tisa_don_dep.py (V4.65, học viên báo 15/12/2026). */
+/* Trang Dọn dẹp và Thùng rác (/tisa-don-dep/). Phần việc: server/tisa_don_dep.py (V4.65, V4.69 luật duyệt sẵn + đề xuất chờ duyệt). */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #d92d20; --vang: #b7791f; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; }
 * { box-sizing: border-box; }
@@ -48,30 +48,45 @@ td.duong { word-break: break-all; color: var(--mo); font-size: 12px; }
 .toggle.on::after { left: 23px; }
 details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
 .an { display: none; }
+.che-do { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.che-do label { padding: 8px 12px; border: 1px solid var(--vien); border-radius: 12px; cursor: pointer; font-size: 13.5px; }
+.che-do input { margin-right: 6px; }
+tr.het td { background: color-mix(in srgb, var(--do) 6%, transparent); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Dọn dẹp và Thùng rác</h1>
-  <p class="sub">Bản nháp, ảnh/video làm hỏng, tệp tạm vào <b>Thùng rác TISA</b> trước, khôi phục được, hết hạn mới xóa hẳn. Tư liệu gốc, tài liệu thương hiệu, kỹ năng, sao lưu, sản phẩm đã chốt và dữ liệu huấn luyện/kiểm định không bao giờ bị tự dọn.</p>
+  <p class="sub">Chỉ cách ly khi được duyệt: mục khớp <b>luật anh duyệt sẵn</b> tự vào <b>Thùng rác TISA</b> (khôi phục được), mọi thứ khác chờ anh duyệt ở <b>Đề xuất chờ duyệt</b>. Xóa hẳn khỏi ổ đĩa luôn chờ anh. Tư liệu gốc, thương hiệu, kỹ năng, bộ nhớ, sao lưu, bản chính thức, bản chờ duyệt, dữ liệu huấn luyện/kiểm định và tệp chưa xác định không bao giờ bị tự dọn.</p>
 
   <div class="the">
     <h2>Dung lượng</h2>
     <div id="dl" class="mo">Đang đọc...</div>
     <div id="canh"></div>
-    <div class="hang"><button class="nut" id="donNgay">Dọn ngay theo chính sách</button><span class="mo" id="donKq"></span></div>
+    <div class="hang"><button class="nut" id="donNgay">Rà ngay theo luật</button><span class="mo" id="donKq"></span></div>
   </div>
 
   <div class="the">
-    <h2>Chính sách tự dọn</h2>
+    <h2>Đề xuất chờ duyệt <span class="nhan" id="dxNhan"></span></h2>
+    <p class="mo">AI và vòng rà định kỳ chỉ đề xuất, chưa chuyển gì: bản nháp cũ, bản bị loại, tệp trùng nội dung hoàn toàn, tệp AI xin dọn. Duyệt thì mục vào Thùng rác TISA (khôi phục được); Giữ lại thì không bị đề xuất lại.</p>
+    <div id="dx" class="mo">Đang đọc...</div>
+  </div>
+
+  <div class="the">
+    <h2>Luật duyệt sẵn</h2>
     <p class="mo" id="quyen"></p>
+    <div class="che-do">
+      <label><input type="radio" name="cheDo" value="luat">Luật duyệt sẵn: mục khớp luật đang bật tự vào thùng rác, còn lại chờ duyệt</label>
+      <label><input type="radio" name="cheDo" value="duyet_tay">Duyệt tay hết: mọi thứ chờ anh duyệt</label>
+    </div>
+    <p class="mo" id="luatDuyet"></p>
     <div class="cs" id="cs"></div>
     <details><summary>Thư mục ngoài bộ não cho tự dọn, thư mục khóa hẳn</summary>
       <p class="mo">Mỗi dòng một thư mục. Vd thư mục xuất ảnh của một phần mềm khác mà anh muốn TISA BOT tự dọn bản nháp.</p>
       <p><b>Cho tự dọn thêm</b></p><textarea id="vungDon"></textarea>
       <p><b>Khóa hẳn (không bao giờ dọn)</b></p><textarea id="vungKhoa"></textarea>
     </details>
-    <div class="hang"><button class="nut" id="luuCs">Lưu chính sách</button><span class="mo" id="csKq"></span></div>
+    <div class="hang"><button class="nut" id="luuCs">Duyệt và lưu luật</button><span class="mo" id="csKq"></span></div>
   </div>
 
   <div class="the">
@@ -84,6 +99,12 @@ details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
   <div class="the">
     <h2>Thùng rác TISA <span class="nhan" id="racNhan"></span></h2>
     <div id="rac" class="mo">Đang đọc...</div>
+  </div>
+
+  <div class="the">
+    <h2>Sổ bản chính thức <span class="nhan" id="bctNhan"></span></h2>
+    <p class="mo">Sản phẩm cuối của việc đã xong (chính thức) và việc còn chờ anh duyệt. AI tra sổ này trước khi dùng lại tệp cũ, để không dùng nhầm bản lỗi hay bản cũ.</p>
+    <div id="bct" class="mo">Đang đọc...</div>
   </div>
 
   <div class="the">
@@ -117,15 +138,40 @@ details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
   function gio(t) { if (!t) return ""; return new Date(t * 1000).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }); }
   var ST = null, CS = {};
   var TEN_CS = [
-    ["tu_don", "Tự dọn định kỳ (6 giờ một lần)", "bool"],
-    ["don_sau_viec", "Việc nền xong thì đưa bản nháp, bản bị thay vào thùng rác", "bool"],
-    ["giu_thung_rac_ngay", "Giữ trong thùng rác bao nhiêu ngày rồi xóa hẳn", "so"],
-    ["tam_sau_ngay", "Tệp tạm, thư mục _tam quá bao nhiêu ngày thì dọn", "so"],
-    ["lam_tiep_sau_ngay", "Thư mục làm dở (work, frames, chunks, asr) quá bao nhiêu ngày thì dọn (0 = không dọn)", "so"],
+    ["tu_don", "Áp dụng luật duyệt sẵn (tắt = mọi thứ thành đề xuất chờ duyệt)", "bool"],
+    ["luat_tam", "Luật: tệp tạm, thư mục _tam, cache quá hạn tự vào thùng rác", "bool"],
+    ["luat_lam_tiep", "Luật: dữ liệu làm dở (work, frames, chunks, asr) quá hạn tự vào thùng rác", "bool"],
+    ["don_sau_viec", "Luật: việc xong thì bản người làm ghi bỏ và phiên bản cũ rõ ràng tự vào thùng rác", "bool"],
+    ["xoa_han_khi_het_han", "Luật: mục hết hạn giữ trong thùng rác tự xóa hẳn (tắt = chờ anh duyệt xóa hẳn)", "bool"],
+    ["de_xuat_dinh_ky", "Rà định kỳ 6 giờ một lần và lập đề xuất (bản nháp cũ, bản bị loại, tệp trùng)", "bool"],
+    ["giu_thung_rac_ngay", "Giữ trong thùng rác bao nhiêu ngày", "so"],
+    ["tam_sau_ngay", "Tệp tạm quá bao nhiêu ngày thì tính là quá hạn", "so"],
+    ["lam_tiep_sau_ngay", "Dữ liệu làm dở quá bao nhiêu ngày thì tính là quá hạn (0 = không bao giờ)", "so"],
     ["canh_bao_dia_trong_gb", "Báo khi ổ đĩa còn trống dưới (GB)", "so"],
     ["canh_bao_nao_gb", "Báo khi một bộ não nặng hơn (GB)", "so"]
   ];
-  var HD = { dua_vao_rac: "Đưa vào thùng rác", khoi_phuc: "Khôi phục", xoa_han: "Xóa hẳn", het_han: "Hết hạn, xóa hẳn", chinh_sach: "Đổi chính sách" };
+  var HD = { dua_vao_rac: "Đưa vào thùng rác", khoi_phuc: "Khôi phục", xoa_han: "Xóa hẳn", het_han: "Hết hạn, xóa hẳn", chinh_sach: "Đổi luật",
+    de_xuat: "Đề xuất mới", duyet_de_xuat: "Duyệt đề xuất", giu_lai: "Giữ lại", canh_bao: "Cảnh báo" };
+  var NGUON = { ai: "AI xin dọn", sau_viec: "sau một việc", dinh_ky: "rà định kỳ", trung_lap: "tệp trùng" };
+  var dxHien = [];
+  function veDx(ds) {
+    dxHien = ds.slice(0, 500).map(function (x) { return x.id; });   // "Duyệt tất cả" chỉ duyệt đúng các mục đang hiện
+    var tong = ds.reduce(function (a, x) { return a + (+x.kich_thuoc || 0); }, 0);
+    $("dxNhan").textContent = ds.length + " mục · " + dl(tong);
+    if (!ds.length) { $("dx").innerHTML = "Không có đề xuất nào đang chờ."; return; }
+    $("dx").innerHTML = "<table><tr><th><input type='checkbox' id='dxTatCa'></th><th>Tệp</th><th>Dung lượng</th><th>Lý do</th><th>Nguồn</th></tr>" + ds.slice(0, 500).map(function (x) {
+      return "<tr><td><input type='checkbox' data-dx='" + esc(x.id) + "'></td><td><b>" + esc(x.ten) + "</b>" + (x.thu_muc ? " <span class='nhan'>thư mục</span>" : "") +
+        "<div class='mo' style='word-break:break-all;font-size:12px'>" + esc(x.duong) + "</div>" + (x.loi_lan_duyet ? "<div class='bao loi' style='margin-top:4px;padding:6px 9px'>Lần duyệt trước để lại: " + esc(x.loi_lan_duyet) + "</div>" : "") + "</td><td>" + dl(x.kich_thuoc) + "</td><td>" + esc(x.ly_do || "") + "</td><td>" + esc(NGUON[x.nguon] || x.nguon || "") + "<div class='mo' style='font-size:12px'>" + gio(x.t) + (x.boi ? " · " + esc(x.boi) : "") + "</div></td></tr>";
+    }).join("") + "</table><div class='hang'><button class='nut' id='dxDuyet'>Duyệt mục đã chọn</button><button class='nut phu' id='dxGiu'>Giữ lại mục đã chọn</button>" +
+      "<button class='nut phu' id='dxDuyetHet'>Duyệt tất cả " + (ds.length > 500 ? "500 mục đang hiện" : "(" + ds.length + " mục, " + dl(tong) + ")") + "</button><span class='mo' id='dxKq'></span></div>";
+  }
+  function veBct(ds) {
+    $("bctNhan").textContent = ds.length + " tệp";
+    if (!ds.length) { $("bct").innerHTML = "Chưa có. Việc nền xong, sản phẩm cuối được ghi vào đây."; return; }
+    $("bct").innerHTML = "<table><tr><th>Tệp</th><th>Trạng thái</th><th>Việc</th><th>Ghi lúc</th></tr>" + ds.map(function (x) {
+      return "<tr><td class='duong'>" + esc(x.duong) + "</td><td>" + (x.trang_thai === "chinh_thuc" ? "<span class='nhan xanh'>chính thức</span>" : "<span class='nhan'>chờ duyệt</span>") + "</td><td>" + esc(x.viec) + "</td><td>" + esc(x.luc) + "</td></tr>";
+    }).join("") + "</table>";
+  }
 
   function veDl(d) {
     var h = "<div class='so-lieu'>";
@@ -153,10 +199,13 @@ details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
   function veRac(tr) {
     $("racNhan").textContent = tr.so_muc + " mục · " + dl(tr.dung_luong);
     if (!tr.muc.length) { $("rac").innerHTML = "Thùng rác trống."; return; }
-    var bay = Date.now() / 1000;
-    $("rac").innerHTML = "<table><tr><th>Tệp</th><th>Dung lượng</th><th>Lý do</th><th>Còn</th><th></th></tr>" + tr.muc.slice(0, 300).map(function (m) {
+    var bay = Date.now() / 1000, het = tr.muc.filter(function (m) { return m.het_han <= bay; });
+    var tongHet = het.reduce(function (a, m) { return a + (+m.kich_thuoc || 0); }, 0);
+    $("rac").innerHTML = (het.length ? "<div class='bao canh'>🗑️ " + het.length + " mục đã hết hạn giữ (" + dl(tongHet) + "), chờ anh duyệt xóa hẳn để trả dung lượng ổ đĩa. <button class='nut do nho' id='xoaHetHan'>Duyệt xóa hẳn " + het.length + " mục hết hạn</button></div>" : "") +
+      "<table><tr><th>Tệp</th><th>Dung lượng</th><th>Lý do</th><th>Còn</th><th></th></tr>" + tr.muc.slice(0, 300).map(function (m) {
       var con = Math.max(0, Math.round((m.het_han - bay) / 86400));
-      return "<tr><td><b>" + esc(m.ten) + "</b>" + (m.la_thu_muc ? " <span class='nhan'>thư mục</span>" : "") + "<div class='mo' style='word-break:break-all;font-size:12px'>" + esc(m.goc) + "</div><span class='mo' style='font-size:12px'>" + gio(m.t) + " · " + esc(m.boi || "") + "</span></td><td>" + dl(m.kich_thuoc) + "</td><td>" + esc(m.ly_do || "") + "</td><td>" + con + " ngày</td>" +
+      var kiem = m.kiem_khoi_phuc ? (m.kiem_khoi_phuc === "ok" ? " <span class='nhan xanh'>khôi phục được</span>" : " <span class='nhan do'>" + esc(m.kiem_khoi_phuc) + "</span>") : "";
+      return "<tr class='" + (m.het_han <= bay ? "het" : "") + "'><td><b>" + esc(m.ten) + "</b>" + (m.la_thu_muc ? " <span class='nhan'>thư mục</span>" : "") + kiem + "<div class='mo' style='word-break:break-all;font-size:12px'>" + esc(m.goc) + "</div><span class='mo' style='font-size:12px'>" + gio(m.t) + " · " + esc(m.boi || "") + "</span></td><td>" + dl(m.kich_thuoc) + "</td><td>" + esc(m.ly_do || "") + "</td><td>" + (m.het_han <= bay ? "hết hạn" : con + " ngày") + "</td>" +
         "<td><button class='nut phu nho' data-kp='" + esc(m.id) + "'>Khôi phục</button> <button class='nut do nho' data-xh='" + esc(m.id) + "'>Xóa hẳn</button></td></tr>";
     }).join("") + "</table><div class='hang'><button class='nut do' id='xoaHet'>Dọn sạch thùng rác (" + dl(tr.dung_luong) + ")</button></div>";
   }
@@ -171,9 +220,13 @@ details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
       if (!d || d.ok === false) { $("dl").textContent = (d && d.error) || "Không đọc được"; return; }
       ST = d; CS = d.chinh_sach || {};
       veDl(d.dung_luong || {}); veCs(); veRac(d.thung_rac || { muc: [], so_muc: 0, dung_luong: 0 }); veNk(d.nhat_ky || []);
+      veDx(d.de_xuat || []); veBct(d.ban_chinh_thuc || []);
+      document.querySelectorAll("input[name=cheDo]").forEach(function (el) { el.checked = el.value === (CS.che_do || "luat"); });
+      $("luatDuyet").textContent = CS.luat_duyet ? "Bộ luật được duyệt lần cuối: " + CS.luat_duyet + "." : "Luật CHƯA có hiệu lực vì anh chưa duyệt lần nào: hiện mọi thứ chỉ thành đề xuất chờ anh duyệt. Anh xem các luật bên dưới rồi bấm Duyệt và lưu luật để bật.";
+      $("luatDuyet").className = CS.luat_duyet ? "mo" : "bao loi";
       var q = d.quyen_xoa_giay || 0;
-      $("quyen").innerHTML = q ? "<span class='nhan do'>Quyền xóa tệp đang BẬT, còn " + Math.ceil(q / 60) + " phút</span> AI dọn được cả vùng bảo vệ và xóa hẳn ngay." :
-        "<span class='nhan xanh'>Quyền xóa tệp đang tắt</span> AI vẫn đưa bản nháp, tệp hỏng trong bộ não vào thùng rác được. Bật Quyền xóa (Điều khiển của AI → Máy tính) chỉ khi cần dọn vùng bảo vệ hoặc xóa hẳn ngay.";
+      $("quyen").innerHTML = q ? "<span class='nhan do'>Quyền xóa tệp đang BẬT, còn " + Math.ceil(q / 60) + " phút</span> Trong lúc này AI dọn ngay không cần đề xuất, dọn được cả vùng bảo vệ và xóa hẳn." :
+        "<span class='nhan xanh'>Quyền xóa tệp đang tắt</span> AI chỉ cách ly mục khớp luật bên dưới; mọi thứ khác AI xin dọn đều thành đề xuất chờ anh duyệt. AI không tự duyệt và không tự đổi luật.";
     });
   }
   document.addEventListener("click", function (e) {
@@ -181,12 +234,32 @@ details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
     if (t.classList.contains("toggle") && t.dataset.cs) { t.classList.toggle("on"); return; }
     if (t.dataset.kp) { api("/tisa-don-dep/api/khoi-phuc", { id: [t.dataset.kp] }).then(tai); return; }
     if (t.dataset.xh) { hoi("Xóa hẳn mục này? Không khôi phục được nữa.").then(function (ok) { if (ok) api("/tisa-don-dep/api/xoa-han", { id: [t.dataset.xh] }).then(tai); }); return; }
+    if (t.id === "dxTatCa") { document.querySelectorAll("[data-dx]").forEach(function (el) { el.checked = t.checked; }); return; }
+    if (t.id === "dxDuyet" || t.id === "dxGiu" || t.id === "dxDuyetHet") {
+      var chon = []; document.querySelectorAll("[data-dx]:checked").forEach(function (el) { chon.push(el.dataset.dx); });
+      if (t.id !== "dxDuyetHet" && !chon.length) { $("dxKq").textContent = "Chưa chọn mục nào."; return; }
+      if (t.id === "dxGiu") { api("/tisa-don-dep/api/giu-lai", { id: chon }).then(function (r) { $("dxKq").textContent = "Đã giữ lại " + (r.giu || 0) + " mục."; tai(); }); return; }
+      var hoiTxt = t.id === "dxDuyetHet" ? "Duyệt tất cả " + dxHien.length + " đề xuất đang hiện trên trang? Các mục vào Thùng rác TISA, vẫn khôi phục được." : "Duyệt " + chon.length + " mục đã chọn? Các mục vào Thùng rác TISA, vẫn khôi phục được.";
+      hoi(hoiTxt).then(function (ok) {
+        if (!ok) return;
+        t.disabled = true; $("dxKq").textContent = "Đang kiểm tra và chuyển...";
+        api("/tisa-don-dep/api/duyet", { id: t.id === "dxDuyetHet" ? dxHien : chon }).then(function (r) {
+          t.disabled = false;
+          var bo = r.bo_qua || [];
+          $("dxKq").textContent = "Đã đưa " + (r.xong || []).length + " mục (" + dl(r.tong) + ") vào thùng rác." + (bo.length ? " Để lại " + bo.length + " mục (lý do ghi ở từng dòng)." : "");
+          tai();
+        });
+      });
+      return;
+    }
+    if (t.id === "xoaHetHan") { hoi("Xóa hẳn các mục đã hết hạn giữ trong thùng rác? Không khôi phục được nữa.").then(function (ok) { if (ok) api("/tisa-don-dep/api/xoa-het-han", {}).then(tai); }); return; }
     if (t.id === "xoaHet") { hoi("Xóa hẳn TOÀN BỘ thùng rác TISA? Không khôi phục được nữa.").then(function (ok) { if (ok) api("/tisa-don-dep/api/xoa-han", { tat_ca: true }).then(tai); }); return; }
     if (t.id === "luuCs") {
       var moi = {};
       document.querySelectorAll("[data-cs]").forEach(function (el) { moi[el.dataset.cs] = el.tagName === "BUTTON" ? el.classList.contains("on") : +el.value; });
       moi.vung_don_them = $("vungDon").value.split("\n").filter(function (x) { return x.trim(); });
       moi.vung_bao_ve_them = $("vungKhoa").value.split("\n").filter(function (x) { return x.trim(); });
+      var cd = document.querySelector("input[name=cheDo]:checked"); if (cd) moi.che_do = cd.value;
       api("/tisa-don-dep/api/chinh-sach", moi).then(function (r) { $("csKq").textContent = r && r.ok ? "Đã lưu." : (r && r.error) || "Lỗi"; tai(); });
       return;
     }
@@ -195,7 +268,7 @@ details summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
       api("/tisa-don-dep/api/don-ngay", {}).then(function (r) {
         t.disabled = false;
         var n = (r.tam || []).length + (r.lam_tiep || []).length + (r.trung_gian_viec || []).length, h = (r.het_han && r.het_han.xong || []).length;
-        $("donKq").textContent = "Đưa " + n + " mục vào thùng rác, xóa hẳn " + h + " mục hết hạn" + (r.het_han && r.het_han.giai_phong ? " (giải phóng " + dl(r.het_han.giai_phong) + ")" : "") + ".";
+        $("donKq").textContent = "Theo luật: đưa " + n + " mục vào thùng rác" + (h ? ", xóa hẳn " + h + " mục hết hạn" : "") + ". Đề xuất mới chờ duyệt: " + (r.de_xuat_moi || 0) + (r.trung_lap ? " (có " + r.trung_lap + " tệp trùng)" : "") + "." + ((r.cho_xoa_han || []).length ? " " + r.cho_xoa_han.length + " mục hết hạn chờ duyệt xóa hẳn." : "");
         tai();
       });
       return;

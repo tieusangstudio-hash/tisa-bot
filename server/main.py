@@ -37490,6 +37490,28 @@ def _team_job_done(team, task):
         t.add_done_callback(_PUSH_TASKS.discard)
     except Exception as e:  # noqa: BLE001
         print(f"[team github after job] {type(e).__name__}: {e}", file=sys.stderr)
+    # V4.69: việc Đội Quân xong cũng dọn bản nháp/bản bỏ như việc Kanban (luật chủ duyệt sẵn hoặc đề xuất chờ duyệt),
+    # rồi báo một dòng vào khung chat nhóm.
+    try:
+        t2 = asyncio.get_running_loop().create_task(_team_don_dep(dict(team), dict(task or {})))
+        _PUSH_TASKS.add(t2)
+        t2.add_done_callback(_PUSH_TASKS.discard)
+    except Exception as e:  # noqa: BLE001
+        print(f"[team cleanup after job] {type(e).__name__}: {e}", file=sys.stderr)
+
+
+async def _team_don_dep(team, task):
+    try:
+        import tisa_don_dep
+        viec = {"id": str(task.get("id") or ""), "brain_root": str(_brain_root(team.get("brain_id") or "brain")),
+                "status": "done", "result": str(task.get("result") or ""), "metadata": {},
+                "created_at": task.get("created_at"), "updated_at": task.get("updated_at")}
+        dong = await asyncio.to_thread(tisa_don_dep.sau_viec, viec)
+        if dong and _TEAM_API.exists():
+            _TEAM_API.runner()._post(team, dong, author_kind="system", meta={"kind": "cleanup"})
+            _TEAM_API.runner()._state(team.get("team_id") or "")
+    except Exception as e:  # noqa: BLE001 - dọn dẹp không được làm hỏng việc nhóm
+        print(f"[team cleanup after job] {type(e).__name__}: {e}", file=sys.stderr)
 
 
 def _team_skill_block(team, slugs):
