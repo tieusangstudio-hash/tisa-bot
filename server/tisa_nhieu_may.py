@@ -90,17 +90,26 @@ TIEN_TO_CAU_HINH = "_cau-hinh/"
 # cùng gia hạn một chuỗi token và thay nhau làm văng. oauth_mcp đánh dấu "xoay" khi thấy token đổi; máy chủ không gửi các mục đó, máy
 # nhận giữ đăng nhập của chính mình. Mỗi máy đăng nhập riêng các kết nối này. Token không xoay (Google...) vẫn đi chung như cũ.
 TOKEN_XOAY = "xoay"
+# (V4.67, chủ báo 14/12/2026 "HeyGen, Apify... hay văng phải nối lại") Dấu "xoay" chỉ có SAU lần gia hạn đầu, nên một đăng nhập
+# HeyGen/SnapGen mới tinh vẫn lọt sang máy kia trước khi kịp đánh dấu, rồi hai máy lại cùng gia hạn một chuỗi token. Từ bản này chỉ
+# đăng nhập Google và Meta (nhà cung cấp dựng sẵn, token không xoay) mới đi chung. Mọi đăng nhập MCP tự thêm (HeyGen, SnapGen, Apify,
+# Canva...) ở lại đúng máy đã đăng nhập, máy nào dùng thì đăng nhập riêng một lần.
+OAUTH_DI_CHUNG = ("google", "meta")
+
+
+def _oauth_di_chung(v) -> bool:
+    return isinstance(v, dict) and not v.get(TOKEN_XOAY) and (v.get("provider") or "") in OAUTH_DI_CHUNG
 
 
 def _oauth_bo_xoay(d: dict) -> dict:
-    """Bản .oauth_mcp.json máy chủ gửi đi: bỏ các đăng nhập token xoay."""
-    return {k: v for k, v in (d or {}).items() if not (isinstance(v, dict) and v.get(TOKEN_XOAY))}
+    """Bản .oauth_mcp.json máy chủ gửi đi: chỉ giữ đăng nhập Google/Meta, bỏ token xoay và đăng nhập MCP tự thêm."""
+    return {k: v for k, v in (d or {}).items() if _oauth_di_chung(v)}
 
 
 def _oauth_gop(cu: dict, moi: dict) -> dict:
-    """Áp .oauth_mcp.json máy chủ gửi về mà không đè đăng nhập của máy này: giữ mục của máy này khi máy chủ không có, khi nó là
-    token xoay, hoặc khi nó còn hạn lâu hơn (mới gia hạn hơn)."""
-    ra = dict(moi or {})
+    """Áp .oauth_mcp.json máy chủ gửi về mà không đè đăng nhập của máy này: chỉ nhận mục Google/Meta (máy chủ bản cũ có thể vẫn gửi
+    HeyGen...), và giữ mục của máy này khi máy chủ không có, khi nó là token xoay, hoặc khi nó còn hạn lâu hơn (mới gia hạn hơn)."""
+    ra = {k: v for k, v in (moi or {}).items() if _oauth_di_chung(v)}
     for k, v in (cu or {}).items():
         if not isinstance(v, dict):
             continue

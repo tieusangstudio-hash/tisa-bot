@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.116] - 2026-12-15
+### Sửa lỗi
+- **Bộ TISA V4.67: HeyGen, SnapGen, Apify... không còn hay văng khi dùng Nhiều máy.** Trước đây đăng nhập của các kết nối này được chép từ máy chủ sang máy kia, rồi hai máy cùng gia hạn một chuỗi token nên nhà cung cấp thu hồi, anh phải nối lại. Nay chỉ đăng nhập Google và Meta mới dùng chung giữa các máy. Các kết nối tự thêm (HeyGen, SnapGen, Apify, Canva...) ở lại đúng máy đã đăng nhập. Sau khi cập nhật, máy nào dùng kết nối nào thì đăng nhập kết nối đó một lần trên máy ấy.
+
 ## [0.631.115] - 2026-12-15
 ### Sửa lỗi
 - **Bộ TISA V4.66: việc hẹn giờ giao trong nhóm Đội Quân chạy đúng máy và báo về đúng nhóm.** Trước đây khi dùng Nhiều máy, việc nhóm hẹn (ví dụ "3h sáng vào Gmail lấy video Zoom, dựng, đăng lên khóa") lại chạy ở máy giữ vai Lịch, là máy không có thư mục làm việc và đăng nhập Gmail của việc đó, nên lượt nào cũng báo "chưa xong". Kết quả lại chỉ vào chuông, khung chat nhóm im lặng như chưa ai làm. Nay việc hẹn chạy một lần sẽ chạy trên đúng máy đã đặt nó. Việc lặp lại (báo cáo mỗi sáng...) vẫn chạy ở máy giữ vai Lịch như cũ. Máy đã đặt việc tắt quá 12 tiếng thì máy giữ vai Lịch làm thay. Máy giữ vai Lịch còn bản cũ thì máy kia nhường, để một việc không bao giờ chạy hai lần.

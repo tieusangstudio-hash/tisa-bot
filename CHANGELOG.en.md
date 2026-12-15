@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.116] - 2026-12-15
+### Fixed
+- **TISA Suite V4.67: HeyGen, SnapGen, Apify... no longer keep dropping with Multi-machine.** Their logins used to be copied from the main machine to the others, then two machines renewed the same token chain and the provider revoked it, so you had to reconnect. Now only Google and Meta logins are shared between machines. Connections you added yourself (HeyGen, SnapGen, Apify, Canva...) stay on the machine where you signed in. After updating, sign in once to each such connection on each machine that uses it.
+
 ## [0.631.115] - 2026-12-15
 ### Fixed
 - **TISA Suite V4.66: a timed job set in an AI Team runs on the right machine and reports to that team.** With Multi-machine on, a job a team booked (for example "at 3 am fetch the Zoom recording from Gmail, edit it, post it to the course") ran on the machine holding the Schedule role, which had neither the job's work folder nor its Gmail login, so every run ended "not done". Its result only reached the bell, and the team chat stayed silent. A one-off job now runs on the machine that set it. Repeating jobs (morning reports...) still run on the Schedule machine. If the machine that set a job is off for over 12 hours, the Schedule machine runs it instead. While the Schedule machine is on an older version the other machine holds back, so a job never runs twice.
