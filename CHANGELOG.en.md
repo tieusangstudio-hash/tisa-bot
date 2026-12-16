@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.122] - 2026-12-16
+### Added
+- **TISA Suite V4.73: three social channel care collaborators.** **YouTube Care**, **TikTok Care** and **Facebook Live Desk** (Pages, profiles, Messenger). Each asks what you want and explains its plan before working, and runs every account in its own background TISA browser. Shared `tisa-cham-kenh` kit: channel handbook, per-platform safety rules, reply templates.
+- **Channel setup**: suggests name, handle and bio from the Brain, generates avatar and cover at the right sizes, and applies them. Sign-in, verification codes and account creation stay with you.
+- **Live desk** for YouTube, TikTok and Facebook: `op=doc_live` reads new comments grouped as order / DM request / question / complaint / greeting / spam with phone numbers masked; `op=gui_live` replies through an approval card; `op=tong_ket_live` writes a session summary with the buyer list.
+- **Official YouTube API** (`tisa_youtube_do`, owner only): read, reply to and moderate comments; send live chat and ban disruptive users; channel analytics; edit video title, description, tags; channel description; banner. Reuses the Google Drive OAuth client, one consent per channel, tokens in Keychain, tracks the 10,000-unit daily quota and caps 150 replies per channel per day.
+### Security
+- Social posting is capped (60/hour, 300/day per platform) with human-like pacing and stops at the first restriction warning. Background board jobs may only read via the YouTube API; replies need Full access.
+
 ## [0.631.121] - 2026-12-16
 ### Fixed
 - **TISA kit V4.72: two Claude accounts no longer lock each other until the later reset.** Claude account 1 reset at 02:30 and account 2 at 05:00: from 02:30 TISA still treated Claude as out of quota until 05:00, its own background work stayed paused, the team (Linh, Họa, Dũng...) and Kanban jobs were scheduled to run again at 05:00, and the notice said to switch to ChatGPT. Each Claude account now keeps its own "out of quota" mark (account 2's mark used to be written on account 1), and every wait (the card lock, the notice, the chat auto-resume, team steps, Kanban jobs) waits for the EARLIEST account back. Routing: the main account while it has quota, the second when the main one is out, ChatGPT only when both are out, and back to Claude by itself as soon as one account resets. Applies to every plan card with two or more accounts (Claude, ChatGPT, Grok, Antigravity); a machine with one account and API-key cards behave as before.

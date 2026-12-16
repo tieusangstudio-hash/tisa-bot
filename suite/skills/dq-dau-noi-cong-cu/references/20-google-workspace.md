@@ -41,6 +41,14 @@ Nguyên tắc: bắt đầu bằng scope chỉ đọc, chỉ nâng lên ghi khi 
 - Xin quyền offline (`access_type=offline`, `prompt=consent`) kẻo phải đăng nhập lại mỗi giờ (token tĩnh chỉ sống 1 giờ).
 - Service account có domain-wide delegation và client mặc định của Apps Script không dùng được cờ agent.
 
+## YouTube API (V4.73, công cụ `tisa_youtube_do`)
+- Dùng chung dự án Google Cloud và OAuth client Desktop của Drive (`tisa-bot-drive-client`) là nhanh nhất; muốn tách thì cất client riêng ở `tisa-bot-youtube-client`.
+- Bật thêm 2 API trong Library: **YouTube Data API v3**, **YouTube Analytics API**. Scope công cụ xin: `youtube.force-ssl`, `yt-analytics.readonly` (để thử nghiệm thì không cần khai trước trên màn hình đồng ý).
+- Nối: `tisa_youtube_do op=dang_nhap` → mở địa chỉ bằng Trình duyệt TISA đã đăng nhập đúng tài khoản Google của kênh → anh chọn kênh, Cho phép → `op=dang_nhap_xem`. Mỗi kênh một lần; tài khoản Google có nhiều kênh (Brand Account) thì Google hỏi chọn kênh.
+- Kiểm tra chỉ đọc: `op=trang_thai`, rồi `op=binh_luan so=5`.
+- Lỗi: `accessNotConfigured` / `SERVICE_DISABLED` = chưa bật API; `insufficientPermissions` = lúc Cho phép chưa tick đủ ô, nối lại; `LOI_DANG_NHAP invalid_grant` = quyền thử nghiệm hết 7 ngày hoặc anh đã thu hồi, nối lại; `quotaExceeded` = hết 10.000 điểm hôm nay, chờ Google đặt lại (khoảng 14-15 giờ chiều giờ Việt Nam).
+- Thu hồi: `op=bo_kenh kenh=<tên>` (gỡ khỏi TISA BOT) và myaccount.google.com/permissions (thu hồi hẳn).
+
 ## Lỗi hay gặp và cách xử
 - **"Ứng dụng chưa được xác minh" / access_blocked**: (1) email chưa nằm trong Test users -> thêm; (2) quản trị Workspace chặn ứng dụng bên thứ ba (Admin Console > Security > API controls) -> nhờ quản trị cho phép; (3) ứng dụng đã in production nhưng chưa xác minh, giới hạn 100 người mới (https://support.google.com/cloud/answer/7454865).
 - **Token hết hạn sau 7 ngày**: dự án External ở trạng thái **Testing** thì refresh token chỉ sống 7 ngày (trừ khi chỉ xin scope name/email/profile). Cách xử: (a) chấp nhận đăng nhập lại mỗi tuần; (b) chuyển "Publish app" sang In production (vẫn hiện cảnh báo chưa xác minh nhưng token không còn hạn 7 ngày; chưa kiểm trong đợt này, cần xác minh); (c) tài khoản Workspace dùng Internal. Nguồn: https://developers.google.com/identity/protocols/oauth2

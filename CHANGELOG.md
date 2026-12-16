@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.122] - 2026-12-16
+### Thêm mới
+- **Bộ TISA V4.73: Ba cộng sự chăm kênh mạng xã hội.** **Chăm Sóc YouTube**, **Chăm Sóc TikTok**, **Trực Live Facebook** (Fanpage, trang cá nhân, Messenger). Trước khi làm, cộng sự hỏi anh muốn gì và giới thiệu việc sẽ làm. Mỗi tài khoản một Trình duyệt TISA riêng chạy ngầm (`op=tao_trinh_duyet`, `op=chay_ngam`). Bộ chung `tisa-cham-kenh` có sổ tay kênh, luật an toàn từng nền tảng, câu trả lời mẫu.
+- **Dựng kênh tự động**: cộng sự tư vấn tên, ID/handle, tiểu sử (đọc Bộ Não), tạo ảnh đại diện và ảnh bìa đúng kích thước nếu chưa có, rồi gắn lên YouTube, TikTok, Facebook, Fanpage. Bước đăng nhập, mã xác minh, tạo tài khoản vẫn do anh làm.
+- **Trực live** YouTube, TikTok, Facebook: `op=doc_live` đọc bình luận mới, xếp nhóm Chốt đơn / Xin nhắn riêng / Hỏi / Chê / Chào / Rác, che số điện thoại; `op=gui_live` gửi trả lời qua thẻ duyệt; `op=tong_ket_live` ghi tệp tổng kết buổi live với danh sách khách chốt. Không trả lời trùng, nhận ra câu của chính mình, giới hạn độ dài theo nền tảng.
+- **YouTube API chính thức** (công cụ `tisa_youtube_do`, chỉ chủ dùng): đọc, trả lời, kiểm duyệt bình luận; gửi chat live, chặn người quấy rối; số liệu kênh; sửa tiêu đề, mô tả, thẻ video; mô tả kênh; ảnh bìa. Dùng lại OAuth client Google Drive, mỗi kênh bấm Cho phép một lần, khóa nằm trong Keychain. Tự đếm hạn mức 10.000 điểm/ngày (giữ dư 1.000), tối đa 150 câu trả lời mỗi kênh mỗi ngày. Hướng dẫn nối cho Đạt Đấu Nối trong `dq-ho-tro-ket-noi`.
+### Bảo mật
+- Gửi trên mạng xã hội có trần (60 lần/giờ, 300 lần/ngày mỗi nền tảng) và giãn cách như người thật; nền tảng hiện cảnh báo hạn chế là dừng ngay. Việc nền trên bảng chỉ được đọc YouTube API, trả lời chỉ khi anh để Toàn quyền.
+
 ## [0.631.121] - 2026-12-16
 ### Sửa lỗi
 - **Bộ TISA V4.72: Hai tài khoản Claude không còn khóa nhau theo giờ mở lại muộn nhất.** Tài khoản Claude 1 mở lại lúc 02:30, tài khoản 2 lúc 05:00: từ 02:30 TISA vẫn coi Claude hết lượt tới 05:00, việc tự làm dừng, Đội Quân (Linh, Họa, Dũng...) và việc Kanban hẹn chạy lại 05:00, câu báo bảo đổi sang ChatGPT. Nay mỗi tài khoản Claude giữ vạch "hết lượt" riêng (trước đây vạch của tài khoản 2 bị ghi nhầm vào tài khoản 1), và mọi chỗ chờ (khóa chung, câu báo, tự chạy lại lượt chat, bước Đội Quân, việc Kanban) chờ tới lúc tài khoản mở lại SỚM NHẤT. Điều phối: còn tài khoản chính thì dùng chính, chính hết thì dùng phụ, chỉ khi cả hai hết mới sang ChatGPT, một tài khoản mở lại là tự quay về Claude. Áp dụng cho mọi gói có từ 2 tài khoản (Claude, ChatGPT, Grok, Antigravity); máy chỉ có 1 tài khoản và thẻ dùng API key giữ nguyên như cũ.
