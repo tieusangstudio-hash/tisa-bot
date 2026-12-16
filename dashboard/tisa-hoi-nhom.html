@@ -685,7 +685,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     var demChon = function (t) { return d.nhom.filter(function (x) { return st.chonNhom[x.link_nhom] && dmKhop(x, t); }).length; };
     // Chip danh mục ngay trong bước 2 (cùng thanh danh mục phía trên), danh mục của bài đứng đầu và có nhãn "bài này".
     var thuTu = dmB ? [dmB].concat(dmDs.filter(function (t) { return t !== dmB; })) : dmDs.slice();
-    var chipDm = function (gt, ten, n) { return '<button class="dm-chip' + ((st.dm || "") === gt ? " on" : "") + '" data-dm-chung="' + esc(gt) + '">' + (gt && gt !== "_chua" ? "📁 " : "") + esc(ten) + " <small>" + n + "</small>" + (gt && gt === dmB ? '<span class="bai-tag">· ' + (doan ? "hợp với bài" : "bài này") + "</span>" : "") + "</button>"; };
+    var chipDm = function (gt, ten, n) { if (gt) n = soDm(gt); return '<button class="dm-chip' + ((st.dm || "") === gt ? " on" : "") + '" data-dm-chung="' + esc(gt) + '">' + (gt && gt !== "_chua" ? "📁 " : "") + esc(ten) + " <small>" + n + "</small>" + (gt && gt === dmB ? '<span class="bai-tag">· ' + (doan ? "hợp với bài" : "bài này") + "</span>" : "") + "</button>"; };
     var hChip = dmDs.length ? '<div class="dm-chips dot">' + thuTu.map(function (t) { return chipDm(t, t, demDm(t)); }).join("") + (demDm("_chua") ? chipDm("_chua", "Chưa phân loại", demDm("_chua")) : "") + chipDm("", "Tất cả", d.nhom.filter(function (x) { return !x.bo_qua; }).length) + "</div>" : "";
     var hGhi;
     if (!dmDs.length) hGhi = '<div class="cb nho">Mẹo: bấm <b>＋ Tạo danh mục</b> ở thanh phía trên (vd "Cho thuê văn phòng", "Máy ảnh Fuji") để chọn nhóm theo công việc, không bị lẫn.</div>';
@@ -838,6 +838,8 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   }
   // ---- Nhóm
   // ---- Danh mục nhóm theo công việc (vd "Cho thuê văn phòng", "Máy ảnh Fuji"): lọc, gán, chọn cả danh mục khi tạo đợt.
+  function dmDuoc(ten) { return st.d.nhom.filter(function (x) { return dangDuoc(x) && (ten === "_chua" ? !x.danh_muc : x.danh_muc === ten); }).length; }
+  function soDm(ten) { var a = dmDuoc(ten), b = dmDem(ten); return a === b ? b + "" : a + "/" + b; }
   function dmDem(ten) { return st.d.nhom.filter(function (x) { return ten === "_chua" ? !x.danh_muc : x.danh_muc === ten; }).length; }
   function dmChips(attr, cur, coChua) {
     var dm = st.d.danh_muc || [], chua = dmDem("_chua");
@@ -1097,14 +1099,23 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       buoc(1, "Đăng bài nào") + baiHtml + vietHtml +
       buoc(2, "Đăng vào nhóm nào") +
       ((d.danh_muc || []).length ? '<div class="mo nho">Danh mục nhóm: lịch chỉ đăng vào nhóm của danh mục này (bấm lại "Mọi danh mục" để bỏ)</div><div class="dm-chips">' +
-        '<button class="dm-chip' + (!L.danh_muc ? " on" : "") + '" data-l-dm="">Mọi danh mục</button>' + d.danh_muc.map(function (t) { return '<button class="dm-chip' + (L.danh_muc === t ? " on" : "") + '" data-l-dm="' + esc(t) + '">📁 ' + esc(t) + " <small>" + dmDem(t) + "</small></button>"; }).join("") + "</div>" : "") +
+        '<button class="dm-chip' + (!L.danh_muc ? " on" : "") + '" data-l-dm="">Mọi danh mục</button>' + d.danh_muc.map(function (t) { return '<button class="dm-chip' + (L.danh_muc === t ? " on" : "") + '" data-l-dm="' + esc(t) + '" title="' + dmDuoc(t) + " nhóm đăng được trên " + dmDem(t) + ' nhóm của danh mục">📁 ' + esc(t) + " <small>" + soDm(t) + "</small></button>"; }).join("") + "</div>" +
+        '<div class="mo nho" style="margin:-4px 0 8px">Số trên nút: nhóm đăng được / tổng nhóm của danh mục. Nhóm chưa vào, đang chờ duyệt hoặc không xem được thì lịch bỏ qua.</div>' : "") +
       '<label class="mo nho">Chỉ nhóm có tên hoặc chủ đề chứa (cách nhau dấu phẩy, bỏ trống là mọi nhóm đã tham gia)</label><input type="text" data-l="loc" value="' + esc(L.loc || "") + '" style="width:100%" placeholder="văn phòng, Tân Bình">' +
       '<div class="mo nho" data-l-khop style="margin-top:4px"></div>' +
       '<div class="mo nho" style="margin:10px 0 4px">Hoặc đánh dấu từng nhóm (đã đánh dấu thì chỉ xoay vòng trong các nhóm này, bỏ qua bộ lọc)</div>' +
-      '<div class="chon-nhom" style="max-height:220px">' + (d.nhom.filter(function (x) { return dangDuoc(x) && (!L.danh_muc || x.danh_muc === L.danh_muc); }).map(function (x) {
-        return '<label><input type="checkbox" data-l-nhom="' + esc(x.link_nhom) + '"' + ((L.nhom_chon || []).indexOf(x.link_nhom) >= 0 ? " checked" : "") + "><div><b>" + esc(x.ten_nhom || x.link_nhom) + "</b> " + thamGia(x.da_tham_gia) +
-          '<div class="mo nho">' + esc(x.chu_de || "") + "</div></div></label>";
-      }).join("") || '<div style="padding:10px" class="mo">Sổ nhóm trống. Sang thẻ Nhóm để lấy nhóm đã tham gia.</div>') + "</div>" +
+      '<div class="chon-nhom" style="max-height:260px">' + (function () {
+        var tron = d.nhom.filter(function (x) { return !x.bo_qua && (!L.danh_muc || x.danh_muc === L.danh_muc); });
+        var duoc = tron.filter(dangDuoc), khong = tron.filter(function (x) { return !dangDuoc(x); });
+        if (!tron.length) return '<div style="padding:10px" class="mo">' + (L.danh_muc ? "Danh mục này chưa có nhóm." : "Sổ nhóm trống. Sang thẻ Nhóm để lấy nhóm đã tham gia.") + "</div>";
+        return duoc.map(function (x) {
+          return '<label><input type="checkbox" data-l-nhom="' + esc(x.link_nhom) + '"' + ((L.nhom_chon || []).indexOf(x.link_nhom) >= 0 ? " checked" : "") + "><div><b>" + esc(x.ten_nhom || x.link_nhom) + "</b> " + thamGia(x.da_tham_gia) +
+            '<div class="mo nho">' + esc(x.chu_de || "") + "</div></div></label>";
+        }).join("") + (khong.length ? '<div class="cn-ngan">Chưa đăng được, lịch bỏ qua: ' + khong.length + " nhóm (vào được nhóm thì tự đăng được)</div>" + khong.map(function (x) {
+          return '<label style="opacity:.6;cursor:default"><input type="checkbox" disabled><div><b>' + esc(x.ten_nhom || x.link_nhom) + "</b> " + thamGia(x.da_tham_gia) + (x.tt_cuoi && ["chua_tham_gia", "khong_xem"].indexOf(x.tt_cuoi) >= 0 ? " " + ttNhan(x.tt_cuoi) : "") +
+            '<div class="mo nho">' + esc(x.chu_de || "") + "</div></div></label>";
+        }).join("") : "");
+      })() + "</div>" +
       buoc(3, "Giờ đăng và số nhóm mỗi lần") +
       '<div class="l2"><div><label class="mo nho">Giờ đăng mỗi ngày (tối đa 4, vd: 7:00, 11h30, 20h)</label><input type="text" data-l="gio" value="' + esc((L.gio || ["09:00"]).join(", ")) + '" style="width:100%"></div>' +
       '<div><label class="mo nho">Số nhóm mỗi lần (tối đa ' + luotMax(L.tk) + ")</label><input type=\"number\" min=\"1\" max=\"" + luotMax(L.tk) + '" data-l="so_nhom" value="' + (L.so_nhom || 5) + '" style="width:100%"></div></div>' +

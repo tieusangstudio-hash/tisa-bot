@@ -220,6 +220,7 @@ def ds_nhom(brain="brain") -> list:
         r["lan_cuoi"] = x.get("lan_cuoi", "")
         r["so_lan"] = int(x.get("so_lan") or 0)
         r["tt_cuoi"] = x.get("tt_cuoi", "")
+        r["da_tham_gia"] = _tg_that(r, x)
         r["bo_qua"] = bool(x.get("bo_qua"))
         r["danh_muc"] = x.get("danh_muc", "") if x.get("danh_muc", "") in d["danh_muc"] else ""
     return ds
@@ -1832,7 +1833,11 @@ async def _lay_nhom(brain="brain") -> None:
                     them += 1
             if len(gom) >= 5:
                 thay = {"https://www.facebook.com/groups/%s/" % k for k in gom}
+                tt_them = _doc_json(brain)["nhom_them"]
                 for x in ds:
+                    # nhóm vừa đăng lên được thì chắc chắn đã tham gia, danh sách đọc thiếu không hạ xuống "không thấy"
+                    if (tt_them.get(x["link_nhom"]) or {}).get("tt_cuoi") in ("da_dang", "cho_duyet"):
+                        continue
                     if x["link_nhom"] not in thay and x.get("da_tham_gia") == "co":
                         x["da_tham_gia"] = "khong_thay"
             _ghi_nhom(ds, brain)
@@ -1877,9 +1882,17 @@ def _bo_dau(s: str) -> str:
     return "".join(c for c in s if unicodedata.category(c) != "Mn").lower()
 
 
+def _tg_that(r: dict, x: dict) -> str:
+    """(V4.71, chủ 16/12) Tình trạng tham gia dùng để quyết: "Không thấy trong nhóm đã tham gia" chỉ là đọc danh sách chưa đủ
+    (danh sách Facebook tải dở, hoặc nhóm do tài khoản khác trong xoay tua tham gia). Lần đăng gần nhất đã lên / chờ QTV duyệt
+    là bằng chứng chắc hơn nên tính là đã tham gia; lần đăng sau nếu thật sự đã rời nhóm thì TISA tự ghi chưa tham gia."""
+    tg = r.get("da_tham_gia") or ""
+    return "co" if tg == "khong_thay" and x.get("tt_cuoi") in ("da_dang", "cho_duyet") else tg
+
+
 def _dang_duoc(r: dict, x: dict) -> bool:
     """Nhóm còn đăng được: không ghi chắc là chưa tham gia, không bị anh bỏ qua, lần trước không báo chưa tham gia / không xem được."""
-    return r.get("da_tham_gia") not in ("khong", "khong_thay", "da_xin") and not x.get("bo_qua") and x.get("tt_cuoi") not in ("chua_tham_gia", "khong_xem")
+    return _tg_that(r, x) not in ("khong", "khong_thay", "da_xin") and not x.get("bo_qua") and x.get("tt_cuoi") not in ("chua_tham_gia", "khong_xem")
 
 
 def _chon_nhom_xoay(d: dict, ds: list, loc: str, n: int, chon=None, danh_muc: str = "") -> list:

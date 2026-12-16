@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.120] - 2026-12-16
+### Fixed
+- **TISA kit V4.71: Facebook Groups no longer drops groups it already posted to.** When "Get joined groups" read an incomplete Facebook list (the list stopped loading, or the group was joined by another account in the rotation), groups were marked "not found among joined groups", so Scheduled posting and posting rounds dropped even groups that had just been posted to: a category showed 14 groups but the schedule kept only 3. Groups whose last post went up or is waiting for admin approval now count as joined, and a later list read no longer downgrades them; if the owner really left a group, the next post records it as not joined.
+### Improved
+- Category buttons in Scheduled posting and the Posting tab show **postable groups / total groups** (e.g. 10/14). The schedule's group list also shows groups that cannot be posted to yet (not joined, pending approval, not visible), greyed out at the bottom and marked as skipped.
+
 ## [0.631.119] - 2026-12-16
 ### Improved
 - **TISA kit V4.70: Facebook Groups picks groups to post in by the post's category.** Step 2 of the Posting tab used to filter only by the category bar at the top, so a post without a category listed every group in the book. Choosing a post now switches to that post's category; for an uncategorized post TISA guesses the category from the words in its title and text, with a "Put post in ..." button so it no longer has to guess. Step 2 has its own category buttons (the post's category first) and warns when another category is being viewed. In "All" view groups are split by category, with the post's section open and the others collapsed. Groups that cannot be posted to yet (not joined, pending approval, not visible) sit apart at the bottom. "Pick 10 groups to post" picks from the post's category and says so when the category has fewer groups. The post selector is grouped by category.

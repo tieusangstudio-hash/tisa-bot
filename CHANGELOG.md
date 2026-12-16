@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.120] - 2026-12-16
+### Sửa lỗi
+- **Bộ TISA V4.71: Hội nhóm không còn bỏ sót nhóm đã đăng được.** Lần "Lấy nhóm đã tham gia" đọc thiếu danh sách Facebook (danh sách tải dở, hoặc nhóm do tài khoản khác trong xoay tua tham gia) ghi nhóm là "Không thấy trong nhóm đã tham gia", nên Lịch tự đăng và đợt đăng loại luôn cả nhóm vừa đăng lên được: danh mục báo 14 nhóm mà lịch chỉ còn 3. Nay nhóm có lần đăng gần nhất đã lên hoặc đang chờ quản trị viên duyệt được tính là đã tham gia, lần đọc danh sách sau không hạ xuống nữa; nếu anh thật sự rời nhóm, lần đăng sau TISA tự ghi chưa tham gia.
+### Cải thiện
+- Nút danh mục ở Lịch tự đăng và thẻ Đăng bài ghi rõ **số nhóm đăng được / tổng nhóm** (vd 10/14). Danh sách nhóm trong lịch hiện cả nhóm chưa đăng được (chưa vào, chờ duyệt, không xem được) mờ ở cuối, ghi "lịch bỏ qua".
+
 ## [0.631.119] - 2026-12-16
 ### Cải thiện
 - **Bộ TISA V4.70: Hội nhóm chọn nhóm để đăng theo đúng danh mục của bài.** Trước đây ở thẻ Đăng bài, bước 2 chỉ lọc theo thanh danh mục phía trên; bài chưa xếp danh mục thì đổ ra toàn bộ nhóm trong sổ. Nay chọn bài là TISA tự chuyển sang danh mục của bài; bài chưa xếp danh mục thì TISA đoán theo chữ trong tên và nội dung bài, kèm nút "Xếp bài vào ..." để lần sau khỏi đoán. Bước 2 có nút danh mục riêng (danh mục của bài đứng đầu), báo khi đang xem nhầm danh mục khác. Xem "Tất cả" thì nhóm chia theo từng danh mục, mục của bài mở sẵn, các mục khác gập lại. Nhóm chưa đăng được (chưa vào, chờ duyệt, không xem được) nằm riêng phía dưới. Nút "Chọn 10 nhóm nên đăng" lấy trong danh mục của bài và báo rõ khi danh mục không đủ nhóm. Ô chọn bài chia theo danh mục.
