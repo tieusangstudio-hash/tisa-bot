@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.119] - 2026-12-16
+### Cải thiện
+- **Bộ TISA V4.70: Hội nhóm chọn nhóm để đăng theo đúng danh mục của bài.** Trước đây ở thẻ Đăng bài, bước 2 chỉ lọc theo thanh danh mục phía trên; bài chưa xếp danh mục thì đổ ra toàn bộ nhóm trong sổ. Nay chọn bài là TISA tự chuyển sang danh mục của bài; bài chưa xếp danh mục thì TISA đoán theo chữ trong tên và nội dung bài, kèm nút "Xếp bài vào ..." để lần sau khỏi đoán. Bước 2 có nút danh mục riêng (danh mục của bài đứng đầu), báo khi đang xem nhầm danh mục khác. Xem "Tất cả" thì nhóm chia theo từng danh mục, mục của bài mở sẵn, các mục khác gập lại. Nhóm chưa đăng được (chưa vào, chờ duyệt, không xem được) nằm riêng phía dưới. Nút "Chọn 10 nhóm nên đăng" lấy trong danh mục của bài và báo rõ khi danh mục không đủ nhóm. Ô chọn bài chia theo danh mục.
+
 ## [0.631.118] - 2026-12-15
 ### Thêm mới
 - **Bộ TISA V4.69: Dọn dẹp chỉ cách ly khi được duyệt đúng thẩm quyền.** Theo bản yêu cầu "Quản trị và dọn dẹp dữ liệu dư thừa trong Second Brain". AI không còn tự quyết dọn: mục khớp **luật anh duyệt sẵn** (tệp tạm quá hạn, dữ liệu làm dở bỏ lâu, bản nháp của việc đã xong) mới tự vào Thùng rác TISA; mọi thứ khác AI xin dọn thành **Đề xuất chờ duyệt** ở trang Dọn dẹp, ghi đường dẫn, dung lượng, lý do, anh bấm Duyệt hoặc Giữ lại. Luật chỉ có hiệu lực sau khi anh bấm "Duyệt và lưu luật" lần đầu; AI không duyệt thay, không đổi luật được, lệnh gọi thẳng vào nút duyệt từ ngoài trang bị chặn. Bật công tắc Quyền xóa thì AI dọn ngay như trước.
