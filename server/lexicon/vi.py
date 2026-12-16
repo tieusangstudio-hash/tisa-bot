@@ -201,7 +201,10 @@ PROMISE = (
 # what really changed in the brain's memory; a claim with no change gets one line of fact under the answer.
 # Narrow on purpose: "em nhớ là anh nói..." (recalling) must not match, only "đã/sẽ ghi nhớ", "đã quên ... ghi nhớ".
 MEMORY_CLAIM = (
-    ("da_nho", re.compile(r"\b(em|minh|toi|tisa)\s+(da|se|vua)\s+(ghi nho|nho ky|luu lai|ghi lai)\b")),
+    # V4.72: "lưu lại / ghi lại" bỏ khỏi mẫu này. Câu thật hôm 16/12: "Em sẽ ghi lại ở bước bàn giao", "Em đã ghi lại
+    # link bài vào 04-ket-qua/...", "đã ghi lại đủ 10 dòng" vào một sổ: là ghi TỆP, không phải nhận đã ghi nhớ, mà vẫn bị
+    # cảnh báo "trí nhớ không đổi". Lưu vào trí nhớ/bộ nhớ vẫn bắt ở `da_luu_tri_nho`.
+    ("da_nho", re.compile(r"\b(em|minh|toi|tisa)\s+(da|se|vua)\s+(ghi nho|nho ky)\b")),
     ("da_nho_ngan", re.compile(r"\b(em|minh|toi)\s+(da|vua)\s+nho\s+(roi|nhe|a|nha|dieu|chuyen|viec)\b")),
     ("da_quen", re.compile(
         r"\b(da|vua)\s+(quen|xoa|go bo|go|thu hoi)\b[^.!?\n]{0,60}?\b(ghi nho|tri nho|bai hoc|bo nho)\b"

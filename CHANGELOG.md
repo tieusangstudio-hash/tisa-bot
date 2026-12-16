@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.121] - 2026-12-16
+### Sửa lỗi
+- **Bộ TISA V4.72: Hai tài khoản Claude không còn khóa nhau theo giờ mở lại muộn nhất.** Tài khoản Claude 1 mở lại lúc 02:30, tài khoản 2 lúc 05:00: từ 02:30 TISA vẫn coi Claude hết lượt tới 05:00, việc tự làm dừng, Đội Quân (Linh, Họa, Dũng...) và việc Kanban hẹn chạy lại 05:00, câu báo bảo đổi sang ChatGPT. Nay mỗi tài khoản Claude giữ vạch "hết lượt" riêng (trước đây vạch của tài khoản 2 bị ghi nhầm vào tài khoản 1), và mọi chỗ chờ (khóa chung, câu báo, tự chạy lại lượt chat, bước Đội Quân, việc Kanban) chờ tới lúc tài khoản mở lại SỚM NHẤT. Điều phối: còn tài khoản chính thì dùng chính, chính hết thì dùng phụ, chỉ khi cả hai hết mới sang ChatGPT, một tài khoản mở lại là tự quay về Claude. Áp dụng cho mọi gói có từ 2 tài khoản (Claude, ChatGPT, Grok, Antigravity); máy chỉ có 1 tài khoản và thẻ dùng API key giữ nguyên như cũ.
+- Việc nền chạy trên một tài khoản gói bị báo "You've hit your limit" nay cho đúng tài khoản đó nghỉ tới giờ nhà cung cấp báo (trước đây không nghỉ, lần sau vẫn chạy vào tài khoản đã hết).
+- **Hết cảnh báo nhầm "trí nhớ của brain này không đổi gì".** Cộng sự ghi điều học được vào sổ tay trong Bộ Não (ví dụ `02-kien-thuc/cong-thuc/so-tay-hieu-nguoi-dung.md`) rồi báo "📝 Em đã ghi nhớ" vẫn bị cảnh báo, vì TISA chỉ nhìn thư mục `memory/`; các câu ghi tệp như "em đã ghi lại link vào...", "em sẽ ghi lại ở bước bàn giao" cũng bị tính là nhận đã nhớ. Nay lượt nào có lưu tệp vào Bộ Não thì không cảnh báo, và chỉ câu nói đã/sẽ ghi nhớ, đã lưu vào trí nhớ mới bị đối chiếu.
+
 ## [0.631.120] - 2026-12-16
 ### Sửa lỗi
 - **Bộ TISA V4.71: Hội nhóm không còn bỏ sót nhóm đã đăng được.** Lần "Lấy nhóm đã tham gia" đọc thiếu danh sách Facebook (danh sách tải dở, hoặc nhóm do tài khoản khác trong xoay tua tham gia) ghi nhóm là "Không thấy trong nhóm đã tham gia", nên Lịch tự đăng và đợt đăng loại luôn cả nhóm vừa đăng lên được: danh mục báo 14 nhóm mà lịch chỉ còn 3. Nay nhóm có lần đăng gần nhất đã lên hoặc đang chờ quản trị viên duyệt được tính là đã tham gia, lần đọc danh sách sau không hạ xuống nữa; nếu anh thật sự rời nhóm, lần đăng sau TISA tự ghi chưa tham gia.

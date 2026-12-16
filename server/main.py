@@ -4238,6 +4238,7 @@ def _note_pin_limit(engine_hint: str, reset_epoch: float = 0.0, now: float = Non
     # 0.353.0: the account that ran out rests; while another account of the same plan can run, the plan is not
     # out of quota and nothing is pinned away from it. `account` is the account the failing turn ran on; without
     # it the last account any turn picked stands in (another chat may have picked a different one since).
+    card_until = until
     try:
         aid = account or _PLAN_ACCOUNT_LAST.get(prov, plan_accounts.MAIN)
         model_routing.mark_rest(prov, aid, until=until, persist=True)
@@ -4245,9 +4246,12 @@ def _note_pin_limit(engine_hint: str, reset_epoch: float = 0.0, now: float = Non
             m = cfgmod.read_settings().get("model") or {}
             if plan_accounts.has_extra(m, prov) and plan_accounts.usable(m, prov, now):
                 return
+            # V4.72: the card is back when its FIRST account is back, never at the last refusal's reset (account 1
+            # 02:30 and account 2 05:00 kept every assistant on ChatGPT until 05:00).
+            card_until = plan_accounts.card_back_at(prov, until, account=aid, now=now, m=m) or until
     except Exception as e:  # noqa: BLE001
         print(f"[plan accounts] rest {prov}: {type(e).__name__}: {e}", file=sys.stderr)
-    _PIN_LIMITED[prov] = until
+    _PIN_LIMITED[prov] = card_until
 
 
 def _plan_main_signed_in(provider: str) -> None:
@@ -23987,10 +23991,15 @@ async def _chat_socket(ws):
                     _CONTEXT_RUNTIME.record_runtime_event(
                         runtime_trace, "subscription.limit_reached",
                         {"engine": engine_hint, "model": model or ""})
-                    _limit_state.update(notice=noi, limit=lim, quota=True)
                     # A chat pinned to this plan runs on the main model until it resets (0.285.0).
-                    _note_pin_limit(lim.engine or engine_hint, float(lim.reset_epoch or 0),
-                                    account=_turn_acc.get(_LIMIT_ENGINE_PROVIDER.get(lim.engine or engine_hint, "")))
+                    _acc_ran = _turn_acc.get(_LIMIT_ENGINE_PROVIDER.get(lim.engine or engine_hint, ""))
+                    _own_reset = float(lim.reset_epoch or 0)
+                    _note_pin_limit(lim.engine or engine_hint, _own_reset, account=_acc_ran)
+                    # V4.72: the wait, the notice and the auto-resume follow the card's FIRST account back, not the
+                    # reset of the account that just ran out (02:30 vs 05:00: everything waited for 05:00).
+                    lim, noi = _card_limit(lim, noi, raw, engine_hint, _acc_ran)
+                    frame["content"] = noi
+                    _limit_state.update(notice=noi, limit=lim, quota=True)
                     frame["limit"] = {"engine": lim.engine, "scope": lim.scope,
                                       "reset_epoch": float(lim.reset_epoch or 0)}
                 # 0.329.0: the plan usage ring turns red. Grok and Antigravity print no fixed sentence for
@@ -23998,7 +24007,8 @@ async def _chat_socket(ws):
                 try:
                     import plan_limits
                     if noi:
-                        plan_limits.ghi_het(engine_hint, float(lim.reset_epoch or 0), model=model or "")
+                        # V4.72: the red mark belongs to the account that was refused, with ITS reset time.
+                        plan_limits.ghi_het(engine_hint, _own_reset, model=model or "", acc=_acc_ran or "")
                     elif engine_hint in ("grok-cli", "antigravity-cli") and plan_limits.la_het_han_muc(raw):
                         plan_limits.ghi_het(engine_hint, model=model or "")
                         _limit_state["quota"] = True   # 0.354.0: the next route may take over
@@ -25461,7 +25471,8 @@ async def _chat_socket(ws):
                     try:
                         import plan_limits
                         _ok_model = api_model or (mcfg.get("claude_model") if prov == "anthropic-cli" else "")
-                        await asyncio.to_thread(plan_limits.lift_het, prov, str(_ok_model or ""), _turn_t0)
+                        await asyncio.to_thread(plan_limits.lift_het, prov, str(_ok_model or ""), _turn_t0,
+                                                _turn_acc.get(prov) or "")
                     except Exception as _e:  # noqa: BLE001 - a meter must never break a turn
                         print(f"[plan limits] lift: {type(_e).__name__}: {_e}", file=sys.stderr)
                 if _limit_state.get("quota") and not ws.untouched():
@@ -25489,7 +25500,7 @@ async def _chat_socket(ws):
                                            nho=memory_receipt.receipt_block(_nho, _brain_key(brain)))
                     elif (memory_receipt.detect_claim(final_text)
                           and not await asyncio.to_thread(memory_receipt.changed, _mem_snap,
-                                                         _brain_memory_dir(brain))):
+                                                         _brain_memory_dir(brain), _brain_root(brain))):
                         await push_to_chat(conv_sid, memory_receipt.claim_note())
                 except Exception as _e:  # noqa: BLE001
                     print(f"[memory receipt] {type(_e).__name__}: {_e}", file=sys.stderr)
@@ -29515,6 +29526,26 @@ def _subscription_limit_event(raw: str, engine_hint: str):
             hit, _fallback_brain_labels(getattr(hit, "engine", "") or engine_hint)), hit
     except Exception:   # noqa: BLE001 - không được để câu báo lỗi tự nó nổ
         return "", None
+
+
+def _card_limit(lim, noi: str, raw: str, engine_hint: str, account: str = None):
+    """(lim, notice) with the reset moved to the card's FIRST account back (V4.72, plan_accounts.card_back_at).
+
+    Called after the refused account was put to rest. A card with one account, or no earlier account, keeps the
+    provider's own reset and sentence. The provider's words ("resets 5am") are dropped when the time moved, since they
+    name the other account's reset. Never raises: on any doubt the original pair comes back."""
+    try:
+        own = float(getattr(lim, "reset_epoch", 0) or 0)
+        eng = getattr(lim, "engine", "") or engine_hint
+        back = plan_accounts.card_back_at(eng, own, account=account)
+        if not back or (own and back >= own) or back <= time.time():
+            return lim, noi
+        import dataclasses
+        moved = dataclasses.replace(lim, reset_epoch=float(back), reset_text="")
+        return moved, model_limits.subscription_blocked_hint(moved, _fallback_brain_labels(eng)) or noi
+    except Exception as e:  # noqa: BLE001
+        print(f"[plan accounts] card limit: {type(e).__name__}: {e}", file=sys.stderr)
+        return lim, noi
 
 
 # Nhà chạy agent (AGENT_PROVIDERS) -> tên engine mà limit_learner hiểu. Nhà không có trong

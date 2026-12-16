@@ -51,6 +51,17 @@ TRANSIENT_RE = re.compile(
 PLAN_NAMES = {"claude-code": "Claude", "codex": "ChatGPT", "grok-cli": "SuperGrok", "antigravity-cli": "Google"}
 
 
+def card_back(engine: str, reset: float, now: float) -> float:
+    """V4.72: the step waits for the card's FIRST account back (plan_accounts.card_back_at), not for the reset of the
+    account that ran out: Claude account 1 back at 02:30 and account 2 at 05:00 kept every member waiting for 05:00.
+    The refused account is already resting here (main._team_quota_next runs first). Never raises."""
+    try:
+        import plan_accounts
+        return float(plan_accounts.card_back_at(engine, reset, now=now) or reset)
+    except Exception:  # noqa: BLE001 - the provider's own reset, as before
+        return reset
+
+
 def max_retries() -> int:
     try:
         return max(0, min(10, int(os.environ.get("TISA_TEAM_AUTO_RETRIES", str(DEFAULT_MAX_RETRIES)))))
@@ -88,7 +99,7 @@ def plan(out: dict, *, role: str, tool_roles: tuple, failures: int, provider: st
         hit = None
     base = {"attempt": failures + 1, "of": limit + 1}
     if hit is not None:
-        reset = float(getattr(hit, "reset_epoch", 0) or 0)
+        reset = card_back(str(getattr(hit, "engine", "") or hint), float(getattr(hit, "reset_epoch", 0) or 0), ts)
         at = reset + LIMIT_GRACE_S if reset > ts else ts + LIMIT_UNKNOWN_WAIT_S
         if at - ts > LIMIT_MAX_WAIT_S:
             return None

@@ -301,6 +301,57 @@ def fallback(m: dict, provider: str):
     return next((a for a in accounts(m, provider) if a["enabled"] and signed_in(provider, a["id"])), None)
 
 
+# Engine names (limit_learner, the CLIs' own words) -> provider ids of the Models page.
+_ENGINE_PROVIDER = {"claude-code": "anthropic-cli", "codex": "openai-oauth", "grok-cli": "grok-cli",
+                    "antigravity-cli": "antigravity-cli"}
+
+
+def card_back_at(provider: str, reset_epoch: float = 0.0, account: str = None, now: float = None, m: dict = None) -> float:
+    """When the CARD can run again after one of its accounts was refused for quota (V4.72, owner's report 16/12/2026).
+
+    The refusal names the reset of the account that ran out (`reset_epoch`), but the card runs again as soon as ANY of
+    its switched-on, signed-in accounts comes back. Claude account 1 reset at 02:30, account 2 at 05:00: the plan, the
+    team steps, the Kanban jobs and the chat's auto-resume all waited for 05:00 (the last refusal) and every assistant
+    was sent to ChatGPT meanwhile. This returns the EARLIEST time an account of the card is back: `now` when one can
+    run already, `reset_epoch` unchanged for a card with one account, or when nothing better is known.
+
+    `account` is the account that was refused, when the caller knows it: its own time is `reset_epoch`. Without it,
+    an account that is not resting yet may be that very account (its rest not marked yet), so the answer only uses
+    accounts that ARE resting and keeps `reset_epoch` while any account is not."""
+    prov = _ENGINE_PROVIDER.get(str(provider or ""), str(provider or ""))
+    reset = float(reset_epoch or 0)
+    now = time.time() if now is None else float(now)
+    try:
+        if not in_use(prov):
+            return reset
+        m = m if m is not None else (cfgmod.read_settings().get("model") or {})
+        if not has_extra(m, prov):
+            return reset
+        times = []
+        for a in accounts(m, prov):
+            if not a["enabled"] or not signed_in(prov, a["id"]):
+                continue
+            rest = model_routing.resting_until(prov, a["id"], now)
+            if account and a["id"] == account:
+                t = max(rest, reset) if reset > now else (rest or now)
+            elif rest > now:
+                t = rest
+            elif account:
+                t = now            # another account can run right now
+            else:
+                return reset       # this one may be the refused account, its rest not marked yet: no proof
+            times.append(t)
+        if not times:
+            return reset
+        best = min(times)
+        if reset > now and best >= reset:
+            return reset
+        return max(best, now)
+    except Exception as e:  # noqa: BLE001 - an unknown answer keeps the provider's own reset, as before
+        print(f"[plan accounts] card back {prov}: {type(e).__name__}: {e}", file=sys.stderr)
+        return reset
+
+
 def save(m: dict, provider: str, items: list, removed=None) -> None:
     """Write the account list (order, label, on/off). Only accounts named in `removed` are deleted (with their login
     folder); one merely missing from `items`, as from a page drawn before it signed in, stays at the end of the list.

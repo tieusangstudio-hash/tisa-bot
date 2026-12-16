@@ -119,8 +119,47 @@ def facts_diff(snap: Optional[dict], mem_dir, chat: str = "") -> List[dict]:
     return out[:MAX_ITEMS]
 
 
-def changed(snap: Optional[dict], mem_dir) -> bool:
-    """Anything in the brain's memory changed during the turn (files, or a write noted by the memory tools)."""
+# V4.72: folders of the brain that change on their own every turn or hold no knowledge: never proof of a save.
+_BRAIN_SKIP = {"memory", "conversations", "runs", "TISA", "node_modules", "__pycache__", "cache", "tmp", "temp",
+               "trash", "_trash", "thung-rac"}
+_BRAIN_SKIP_LOW = {d.lower() for d in _BRAIN_SKIP}
+_BRAIN_EXT = (".md", ".json", ".jsonl", ".txt", ".csv", ".yaml", ".yml", ".html")
+_BRAIN_MAX_FILES = 20000
+_BRAIN_MAX_S = 2.0
+
+
+def brain_saved_since(brain_root, t0: float) -> bool:
+    """A knowledge file of the brain OUTSIDE `memory/` was written since `t0` (V4.72).
+
+    Owner's screenshot, 16/12/2026: the Content Phễu partner keeps what it learns about the owner in the brain's own
+    notebook (`02-kien-thuc/cong-thuc/so-tay-hieu-nguoi-dung.md`) and says "📝 Em đã ghi nhớ: ...", as its skill tells
+    it to. Only `memory/` was checked, so every such answer got "trí nhớ của brain này không đổi gì" (9 times in one
+    Coach session). A save into the brain is a real save. Bounded walk (file count and time): on a doubt, True, so
+    nobody is accused of an empty claim."""
+    root = Path(brain_root) if brain_root else None
+    if not root or not root.is_dir():
+        return False
+    t_ns = int(float(t0 or 0) * 1e9)
+    seen, start = 0, time.time()
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".") and d.lower() not in _BRAIN_SKIP_LOW]
+        for name in filenames:
+            if not name.endswith(_BRAIN_EXT):
+                continue
+            seen += 1
+            if seen > _BRAIN_MAX_FILES or time.time() - start > _BRAIN_MAX_S:
+                return True
+            try:
+                if os.stat(os.path.join(dirpath, name)).st_mtime_ns >= t_ns:
+                    return True
+            except OSError:
+                continue
+    return False
+
+
+def changed(snap: Optional[dict], mem_dir, brain_root=None) -> bool:
+    """Anything in the brain's memory changed during the turn (files, or a write noted by the memory tools), or, with
+    `brain_root` (V4.72), a knowledge file of the brain was saved during the turn."""
     if not snap:
         return True        # no snapshot: cannot tell, so never accuse
     mem = Path(mem_dir)
@@ -132,7 +171,14 @@ def changed(snap: Optional[dict], mem_dir) -> bool:
             continue
     if now != snap.get("files", {}):
         return True
-    return MC.changed_since(mem, float(snap.get("t0") or 0))
+    if MC.changed_since(mem, float(snap.get("t0") or 0)):
+        return True
+    if brain_root is not None:
+        try:
+            return brain_saved_since(brain_root, float(snap.get("t0") or 0))
+        except Exception:  # noqa: BLE001 - cannot tell: never accuse
+            return True
+    return False
 
 
 # ── the receipt ───────────────────────────────────────────────────────────────

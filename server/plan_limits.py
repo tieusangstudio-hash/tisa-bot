@@ -190,6 +190,13 @@ def ghi(brain: str, snap: dict, now: float = None, acc: str = ""):
         h = moi.get("het")
         if isinstance(h, dict) and int(now) > int(h.get("at") or 0) and _usable_again(snap, moi, now):
             moi.pop("het", None)
+        if brain == "claude":
+            # V4.72: the refusal mark of THIS account (each Claude account keeps its own).
+            tk = dict(d.get(HET_TK) or {})
+            h2 = tk.get(_acc_key(acc or moi.get("acc")))
+            if isinstance(h2, dict) and int(now) > int(h2.get("at") or 0) and _usable_again(snap, moi, now):
+                tk.pop(_acc_key(acc or moi.get("acc")), None)
+                d[HET_TK] = tk
         d[brain] = moi
         _ghi_file(d)
 
@@ -198,27 +205,62 @@ def la_het_han_muc(loi: str) -> bool:
     return bool(_HET_RE.search(str(loi or "")))
 
 
-def ghi_het(engine: str, reset_epoch: float = 0.0, now: float = None, model: str = ""):
+def ghi_het(engine: str, reset_epoch: float = 0.0, now: float = None, model: str = "", acc: str = ""):
     """The CLI just refused a turn for plan quota: the ring turns red until the reset (or an hour).
-    `model`: the model the refused turn ran on, "" when unknown."""
+    `model`: the model the refused turn ran on, "" when unknown.
+
+    V4.72 (owner's report 16/12/2026): for Claude the mark belongs to the ACCOUNT that was refused (`acc`). Before, it
+    went to whichever account `plan_accounts.current` named at that moment: account 2 refused with "resets 5am" after
+    account 1 (back at 02:30) had run out, `current` fell back to account 1, and account 1 carried a 05:00 mark. From
+    02:30 the ring stayed red and TISA BOT's own work stayed paused until 05:00 while account 1 had quota again. It also
+    wiped the meters of the account on record. Now each Claude account keeps its own mark in `claude_het`."""
     brain = BRAIN_THEO_ENGINE.get(str(engine or ""), "")
     if not brain:
         return
     now = time.time() if now is None else now
     reset = float(reset_epoch or 0)
     reset = reset if reset > now else 0.0
-    acc = claude_account_now() if brain == "claude" else ""
+    mark = {"at": int(now), "reset": int(reset), "until": int(reset or now + HET_MAC_DINH_S),
+            "model": str(model or "").strip()}
     with _lock:
         d = _doc_file()
+        if brain == "claude":
+            key = _acc_key(acc or claude_account_now())
+            tk = dict(d.get(HET_TK) or {})
+            tk[key] = mark
+            d[HET_TK] = {k: v for k, v in tk.items() if isinstance(v, dict) and int(v.get("until") or 0) > now}
+            b = d.get("claude")
+            if isinstance(b, dict) and "het" in b:     # the old single mark (before V4.72) goes
+                b = dict(b)
+                b.pop("het", None)
+                d["claude"] = b
+            _ghi_file(d)
+            return
         b = dict(d.get(brain) if isinstance(d.get(brain), dict) else {})
-        if acc and b.get("acc") and b.get("acc") != acc:
-            b = {}
-        if acc:
-            b["acc"] = acc
-        b["het"] = {"at": int(now), "reset": int(reset), "until": int(reset or now + HET_MAC_DINH_S),
-                    "model": str(model or "").strip()}
+        b["het"] = mark
         d[brain] = b
         _ghi_file(d)
+
+
+# V4.72: Claude's refusal marks, one per plan account ({account id: mark}); "main" is account 1.
+HET_TK = "claude_het"
+
+
+def _acc_key(acc) -> str:
+    return str(acc or "").strip() or "main"
+
+
+def _claude_het(d: dict, key: str):
+    """The live refusal mark of one Claude account, or None. The single mark of older versions counts for the account
+    it was written under."""
+    h = (d.get(HET_TK) or {}).get(key)
+    if isinstance(h, dict):
+        return h
+    b = d.get("claude") if isinstance(d.get("claude"), dict) else {}
+    h = b.get("het")
+    if isinstance(h, dict) and _acc_key(b.get("acc")) == key:
+        return h
+    return None
 
 
 def model_key(model: str) -> str:
@@ -254,16 +296,20 @@ def clear_het(name: str) -> bool:
     with _lock:
         d = _doc_file()
         b = d.get(brain)
-        if not (isinstance(b, dict) and "het" in b):
+        had_tk = brain == "claude" and bool(d.get(HET_TK))
+        if not (isinstance(b, dict) and "het" in b) and not had_tk:
             return False
-        b = dict(b)
-        b.pop("het", None)
-        d[brain] = b
+        if isinstance(b, dict) and "het" in b:
+            b = dict(b)
+            b.pop("het", None)
+            d[brain] = b
+        if had_tk:
+            d[HET_TK] = {}
         _ghi_file(d)
     return True
 
 
-def lift_het(name: str, model: str = "", since: float = 0.0) -> str:
+def lift_het(name: str, model: str = "", since: float = 0.0, acc: str = "") -> str:
     """A turn of this brain that STARTED at `since` just answered on `model`: the plan takes requests.
 
     A refusal on the same model (or one whose model is unknown) goes. A refusal on another model stays, marked
@@ -275,6 +321,29 @@ def lift_het(name: str, model: str = "", since: float = 0.0) -> str:
         return ""
     with _lock:
         d = _doc_file()
+        if brain == "claude":
+            # V4.72: `acc` is the Claude account that answered; its own mark is the one in question.
+            key = _acc_key(acc or claude_account_now())
+            h = _claude_het(d, key)
+            if not isinstance(h, dict) or (since and int(h.get("at") or 0) >= int(since)):
+                return ""
+            tk = dict(d.get(HET_TK) or {})
+            b = d.get("claude")
+            if isinstance(b, dict) and "het" in b:
+                b = dict(b)
+                b.pop("het", None)
+                d["claude"] = b
+            if same_model(h.get("model") or "", model):
+                tk.pop(key, None)
+                out = "lifted"
+            elif h.get("scoped"):
+                return "scoped"
+            else:
+                tk[key] = dict(h, scoped=True)
+                out = "scoped"
+            d[HET_TK] = tk
+            _ghi_file(d)
+            return out
         b = d.get(brain)
         h = b.get("het") if isinstance(b, dict) else None
         if not isinstance(h, dict) or (since and int(h.get("at") or 0) >= int(since)):
@@ -439,13 +508,23 @@ def doc(now: float = None) -> dict:
     out = {}
     cl = d.get("claude")
     acc_now = claude_account_now() if isinstance(cl, dict) and cl.get("acc") else ""
+    # V4.72: the refusal mark shown is the one of the Claude account that runs now (each account keeps its own).
+    het_claude = _claude_het(d, _acc_key(claude_account_now())) if (d.get(HET_TK) or (
+        isinstance(cl, dict) and cl.get("het"))) else None
     for brain in BRAINS:
         b = d.get(brain)
+        if brain == "claude":
+            if not isinstance(b, dict) or (acc_now and b.get("acc") != acc_now):
+                b = {}             # measured on another Claude account than the one that runs now
+            b = dict(b)
+            b.pop("het", None)
+            if het_claude:
+                b["het"] = het_claude
+            if not b:
+                out[brain] = None
+                continue
         if not isinstance(b, dict):
             out[brain] = None
-            continue
-        if brain == "claude" and acc_now and b.get("acc") != acc_now:
-            out[brain] = None      # measured on another Claude account than the one that runs now
             continue
         r = {"at": int(b.get("at") or 0), "status": str(b.get("status") or ""), "goi": str(b.get("goi") or "")}
         for k in (NAM_GIO, TUAN):

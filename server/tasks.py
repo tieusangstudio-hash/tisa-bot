@@ -1952,6 +1952,17 @@ that one; never build on a file marked rejected, waiting for cleanup or already 
         chạy lại, không bắn thông báo vì chưa có gì cần người dùng làm."""
         ts = time.time()
         moc_nha = float(getattr(hit, "reset_epoch", 0) or 0)
+        # V4.72: chờ tới lúc tài khoản ĐẦU TIÊN của thẻ mở lại (Claude 1 mở 02:30, Claude 2 mở 05:00 thì chạy lại
+        # 02:30), không chờ mốc của tài khoản vừa hết lượt.
+        try:
+            import plan_accounts
+            moi = float(plan_accounts.card_back_at(str(getattr(hit, "engine", "") or ""), moc_nha, now=ts) or 0)
+            if moi > ts and (not moc_nha or moi < moc_nha):
+                moc_nha = moi
+                hit = limit_learner.SubscriptionLimit(engine=hit.engine, source=hit.source, reset_epoch=moi,
+                                                      reset_text="", scope=hit.scope)
+        except Exception as e:  # noqa: BLE001 - mốc của nhà cung cấp, như trước
+            print(f"[kanban] mốc mở lại: {type(e).__name__}: {e}", file=sys.stderr)
         biet_moc = moc_nha > ts
         moc = (moc_nha + LIMIT_GRACE_SECONDS) if biet_moc else (ts + LIMIT_UNKNOWN_WAIT_SECONDS)
         ten = _ten_goi_het_luot(str(getattr(hit, "engine", "") or ""))

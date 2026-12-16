@@ -769,7 +769,7 @@ def _cool_key(e) -> str:
 _PLAN_CLASS_PROVIDER = {"ClaudeSDK": CLAUDE, "CodexCLI": CODEX, "GrokCLI": GROK_CLI, "AntigravityCLI": ANTIGRAVITY}
 
 
-def _note_plan_limit(e, error) -> None:
+def _note_plan_limit(e, error) -> float:
     """A plan link was refused for running out of plan quota: the usage ring turns red and TISA BOT's own work waits,
     exactly as after a refused chat turn (the chat path does this in main._limit_frame). Before, only chat recorded
     it, so background work could run a plan dry while the ring stayed green. Same detector as chat: the plan's own
@@ -781,17 +781,22 @@ def _note_plan_limit(e, error) -> None:
         import limit_learner
         hint = limit_learner.ENGINE_HINT_BY_PROVIDER.get(prov, "")
         if not hint:
-            return                      # an API key has no plan to run out of
+            return 0.0                  # an API key has no plan to run out of
         import plan_limits
         hit = limit_learner.parse_subscription_limit(str(error or ""), engine_hint=hint)
         model = getattr(e, "model", "")
         model = model if isinstance(model, str) else ""
+        # V4.72: the mark belongs to the account this link ran on, not to whichever account runs "now".
+        acc = getattr(e, "account_id", "")
+        acc = acc if isinstance(acc, str) else ""
         if hit is not None:
-            plan_limits.ghi_het(hint, float(hit.reset_epoch or 0), model=model)
+            plan_limits.ghi_het(hint, float(hit.reset_epoch or 0), model=model, acc=acc)
+            return float(hit.reset_epoch or 0)
         elif hint in ("grok-cli", "antigravity-cli") and plan_limits.la_het_han_muc(error):
-            plan_limits.ghi_het(hint, model=model)
+            plan_limits.ghi_het(hint, model=model, acc=acc)
     except Exception as exc:  # noqa: BLE001 - a meter must never break the routing
         print(f"[aux router] plan limit: {type(exc).__name__}: {exc}", file=sys.stderr)
+    return 0.0
 
 
 def _resting(e, now: float) -> float:
@@ -886,8 +891,18 @@ class _FallbackChain:
 
     @staticmethod
     def _rest(e, error) -> None:
-        _note_plan_limit(e, error)
+        reset = _note_plan_limit(e, error)
         key, secs = _cool_key(e), cooldown_for(error)
+        acc0, plan0 = getattr(e, "account_id", ""), getattr(e, "account_provider", None)
+        if reset > time.time() and isinstance(plan0, str) and plan0 and isinstance(acc0, str) and acc0:
+            # V4.72: the plan said "out of quota" and when THIS account resets ("You've hit your limit · resets 5am",
+            # words `cooldown_for` does not count as quota, so this account never rested before): it rests until
+            # then, as after a chat turn. The card's other account takes the next turns, and the time the first
+            # account is back is known to every wait (plan_accounts.card_back_at).
+            if key:
+                _COOLDOWN[key] = time.monotonic() + min(COOLDOWN_MAX_S, reset - time.time())
+            model_routing.mark_rest(plan0, acc0, until=reset, persist=True)
+            return
         if key and secs:
             _COOLDOWN[key] = time.monotonic() + secs
             # A quota error on one API key rests that ACCOUNT for chat too (model_routing), so the next chat turn and
