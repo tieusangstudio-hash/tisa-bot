@@ -65,11 +65,16 @@ def _doc(p: Path, mac_dinh=None):
         return mac_dinh
 
 
+_DOI_MAY = [0.0]   # lúc may.json đổi lần cuối: cổng bỏ bộ nhớ đệm, vào/khoá có hiệu lực ngay
+
+
 def _ghi(p: Path, d) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(p.suffix + ".tmp")
     tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     os.replace(tmp, p)
+    if p.name == "may.json":
+        _DOI_MAY[0] = time.time()
 
 
 def _bam(s: str) -> str:
@@ -1197,13 +1202,15 @@ def _vong_nen() -> None:
                     lan_gh = now
                     _lay_github()
                 s = trang_thai_may()
-                if (s.get("cho_gui") or s.get("ma_ky")) and not s.get("token") and now - lan_gl > 1800:
+                if (s.get("cho_gui") or s.get("ma_ky")) and not s.get("token") and now - lan_gl > 600:
                     lan_gl = now
                     if s.get("ma_ky"):
                         _bao_ma_ky()
                     else:
                         _gui_lai()
-                if s.get("token") and now - lan_kt > 6 * 3600 and now - float(s.get("kiem_tra_luc") or 0) > 6 * 3600:
+                # Hỏi máy chủ mỗi 10 phút và ngay khi khởi động: Admin khoá/mở có hiệu lực nhanh.
+                # Mất kết nối thì kiem_tra() giữ nguyên trạng thái, không khoá oan.
+                if s.get("token") and now - lan_kt > 600:
                     lan_kt = now
                     kiem_tra()
         except Exception:  # noqa: BLE001
@@ -1412,7 +1419,7 @@ class CongKichHoat:
 
     def _ok(self) -> bool:
         t, v = self._cache
-        if time.time() - t < 3:
+        if time.time() - t < 3 and t > _DOI_MAY[0]:
             return v
         try:
             v = da_kich_hoat()
@@ -1449,7 +1456,10 @@ class CongKichHoat:
             accept = ""
         if scope.get("method") == "GET" and (path == "/" or "text/html" in accept):
             from starlette.responses import RedirectResponse
-            return await RedirectResponse("/tisa-kich-hoat/", status_code=302)(scope, receive, send)
+            from urllib.parse import quote
+            tiep = path if (path.startswith("/") and not path.startswith("//") and not path.startswith("/tisa-kich-hoat")) else "/"
+            return await RedirectResponse("/tisa-kich-hoat/" + ("?tiep=" + quote(tiep, safe="/") if tiep != "/" else ""),
+                                          status_code=302)(scope, receive, send)
         from starlette.responses import JSONResponse
         return await JSONResponse({"error": "TISA BOT cần nhập thông tin để tiếp tục sử dụng.", "kich_hoat": True},
                                   status_code=403)(scope, receive, send)

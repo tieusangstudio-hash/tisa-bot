@@ -613,9 +613,19 @@
   function datZalo() { ["#z-nut", "#k-nut"].forEach(function (s) { $(s).href = "https://zalo.me/" + ZALO; }); $("#z-so").textContent = ZALO; $("#k-so").textContent = ZALO; }
 
   // ===================== HỌC VIÊN =====================
+  // Xác nhận xong: tự vào TISA BOT, không bắt học viên mở lại trang.
+  function diTiep() {
+    var t = "/"; try { t = new URLSearchParams(location.search).get("tiep") || "/"; } catch (e) { /* bỏ qua */ }
+    if (t.charAt(0) !== "/" || t.charAt(1) === "/" || t.indexOf("/tisa-kich-hoat") === 0) t = "/";
+    location.replace(t);
+  }
   function veHocVien() {
     var m = TT.may || {};
     datZalo(); $("#pb").textContent = "TISA BOT " + (TT.phien_ban || "");
+    if (TT.da_kich_hoat && !TT.may_chu && (/[?&]tiep=/.test(location.search) || sessionStorage.getItem("tisa-kh-cho") === "1")) {
+      try { sessionStorage.removeItem("tisa-kh-cho"); } catch (e) { /* bỏ qua */ }
+      return diTiep();
+    }
     if (TT.da_kich_hoat) {
       $("#da-nd").innerHTML = m.co_token ?
         "<div style='display:flex;gap:14px;align-items:center;margin-bottom:16px'>" + av(m.ten) + "<div><b style='font-size:16px'>" + esc(m.ten) + "</b><div class='nho'>Học viên Học Viện TISA</div></div><span class='tt dang_dung' style='margin-left:auto'>Đã kích hoạt</span></div>" +
@@ -623,11 +633,17 @@
         : "<p class='nho'>TISA BOT trên máy này đang dùng bình thường.</p>";
       return hien("m-da");
     }
+    try { sessionStorage.setItem("tisa-kh-cho", "1"); } catch (e) { /* bỏ qua */ }
     if (m.khoa && m.co_token) { $("#k-ly-do").textContent = (m.ly_do ? m.ly_do + " " : "") + "Vui lòng nhắn Admin để được hỗ trợ."; return hien("m-khoa"); }
     if (m.cho_duyet) { $("#z-ten").textContent = m.cho_duyet.ten || "anh/chị"; return hien("m-zalo"); }
     hien("m-dien");
   }
-  function xong(ten) { $("#x-ten").textContent = ten || ""; hien("m-xong"); }
+  function xong(ten) {
+    $("#x-ten").textContent = ten || ""; hien("m-xong");
+    try { sessionStorage.removeItem("tisa-kh-cho"); } catch (e) { /* bỏ qua */ }
+    var n = $("#m-xong .nut-chinh"); if (n) { n.textContent = "Đang vào TISA BOT..."; n.onclick = diTiep; }
+    setTimeout(diTiep, 1200);
+  }
   $("#f-dien").addEventListener("submit", function (e) {
     e.preventDefault();
     var b = {}; new FormData(e.target).forEach(function (v, k) { b[k] = String(v).trim(); });
@@ -660,12 +676,14 @@
   };
   $("#k-lai").onclick = function (e) {
     e.preventDefault(); bao($("#bao-khoa"), "Đang kiểm tra...", "tot");
-    api("kiem-tra", {}).then(function (j) { if (j.da_kich_hoat) return location.href = "/"; bao($("#bao-khoa"), "Vẫn đang tạm dừng. Anh/chị nhắn Admin qua Zalo nhé."); });
+    api("kiem-tra", {}).then(function (j) { if (j.da_kich_hoat) return diTiep(); bao($("#bao-khoa"), "Vẫn đang tạm dừng. Anh/chị nhắn Admin qua Zalo nhé."); });
   };
   setInterval(function () {
     var c = (TT.may || {}).cho_duyet;
     if (!$("#m-zalo").classList.contains("an") && c && c.sdt) api("dang-ky", c).then(function (j) { if (j.ok && j.kich_hoat) xong(j.ten); });
-  }, 120000);
+    // Màn tạm dừng: Admin mở lại thì tự vào, không cần bấm.
+    if (!$("#m-khoa").classList.contains("an")) api("kiem-tra", {}).then(function (j) { if (j.da_kich_hoat) diTiep(); });
+  }, 30000);
 
   // ===================== MÁY CHỦ =====================
   $$(".tabs button").forEach(function (b) {

@@ -122,6 +122,14 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.ok) khCo(j.may_chu); })
       .catch(function () { /* bỏ qua */ });
+    // Máy học viên đang mở TISA BOT mà Admin tạm dừng: chuyển sang màn thông báo trong ~1 phút, không đợi tải lại trang.
+    setInterval(function () {
+      if (window.TISA_KH_CHU || document.hidden) return;
+      fetch("/tisa-kich-hoat/api/trang-thai", { credentials: "same-origin", cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.ok && !j.may_chu && j.da_kich_hoat === false) location.href = "/tisa-kich-hoat/?tiep=" + encodeURIComponent(location.pathname); })
+        .catch(function () { /* bỏ qua */ });
+    }, 60000);
   }
   window.TISA_DQ_TRANG = {};
   DQ.forEach(function (x) { window.TISA_DQ_TRANG[x[0]] = x[3]; });
