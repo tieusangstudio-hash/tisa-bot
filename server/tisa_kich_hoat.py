@@ -50,7 +50,7 @@ TT_NHAN = {"da_dong_tien": "Đã đăng ký, chưa cài", "cho_duyet": "Chờ du
            "dang_dung": "Đang dùng", "khoa": "Đã khoá"}
 COT = ("id", "ten", "sdt", "email", "khoa", "trang_thai", "may_id", "may_ten", "token_hash", "ma_hash", "ma_hien",
        "ma_loai", "ma_het", "kich_hoat_luc", "lan_cuoi", "phien_ban", "ghi_chu", "tao_luc", "sua_luc", "xoa", "token_cu", "nguon", "hoc_phi", "nghe", "tu_dang_ky",
-       "may2_id", "may2_ten", "token2_hash", "may2_luc", "may2_cuoi")
+       "may2_id", "may2_ten", "token2_hash", "may2_luc", "may2_cuoi", "khoa_luc")
 SO_MAY = 2   # mỗi học viên dùng chung 1 mã trên tối đa 2 máy (máy chính + máy phụ)
 
 _khoa_ghi = threading.Lock()
@@ -402,7 +402,7 @@ def _db() -> sqlite3.Connection:
     # may2_*/token2_hash: máy thứ hai của cùng học viên (chung 1 mã, không khoá máy thứ nhất)
     # nghe: ngành nghề học viên tự điền. tu_dang_ky=1: khách tự đăng ký, chưa đối chiếu danh sách đóng tiền
     for cot, kieu in (("token_cu", "TEXT"), ("nguon", "TEXT"), ("hoc_phi", "REAL"), ("nghe", "TEXT"), ("tu_dang_ky", "INTEGER"), ("may2_id", "TEXT"), ("may2_ten", "TEXT"),
-                      ("token2_hash", "TEXT"), ("may2_luc", "REAL"), ("may2_cuoi", "REAL")):
+                      ("token2_hash", "TEXT"), ("may2_luc", "REAL"), ("may2_cuoi", "REAL"), ("khoa_luc", "REAL")):
         try:
             c.execute("ALTER TABLE hv ADD COLUMN %s %s" % (cot, kieu))
         except sqlite3.OperationalError:
@@ -635,15 +635,16 @@ def hub_nhap_ma(b: dict) -> dict:
         r = _mot(c, "SELECT * FROM hv WHERE ma_hash=? AND xoa=0", (_bam(ma),)) if ma else None
         if r and r.get("ma_het") and float(r["ma_het"]) < time.time():
             r = None
+        qua_ma, p_ky = bool(r), None
         if not r and ky:
-            p = doc_ma_ky(ky, gia_han=(90 * 86400 if bao_lai else 0))
+            p = p_ky = doc_ma_ky(ky, gia_han=(90 * 86400 if bao_lai else 0))
             if p:
                 r = _mot(c, "SELECT * FROM hv WHERE id=? AND xoa=0", (p["i"],))
                 if not r:
                     return {"ok": False, "go": True, "error": "Tài khoản đã bị gỡ. Nhắn Admin để được hỗ trợ."}
         if not r:
             return {"ok": False, "error": "Mã không đúng hoặc đã hết hạn. Nhắn Admin để nhận mã mới."}
-        if r["trang_thai"] == "khoa":
+        if r["trang_thai"] == "khoa" and not _ma_sau_khoa(r, qua_ma, p_ky):
             return {"ok": False, "khoa": True, "error": "Tài khoản đang tạm dừng. Nhắn Admin để được hỗ trợ."}
         tk = _vao_may(c, r, may, re.sub(r"[^\w .\-]", "", str(b.get("may_ten") or ""))[:60], str(b.get("phien_ban") or "")[:20], ep=True)
         for cd in c.execute("SELECT * FROM hv WHERE sdt=? AND trang_thai='cho_duyet' AND xoa=0 AND id!=?", (r.get("sdt"), r["id"])).fetchall():
@@ -651,6 +652,21 @@ def hub_nhap_ma(b: dict) -> dict:
             cd["xoa"] = 1
             _luu(c, cd)
     return {"ok": True, "kich_hoat": True, "token": tk, "hv": {"id": r["id"], "ten": r["ten"]}}
+
+
+HAN_MA = 7 * 86400   # mã Admin cấp dùng được 7 ngày (cap_ma)
+
+
+def _ma_sau_khoa(r: dict, qua_ma: bool, p_ky: Optional[dict]) -> bool:
+    """V4.81: học viên đang khoá mà Admin cấp mã MỚI (sau lúc khoá) thì nhập mã đó là mở khoá luôn.
+    Mã cấp trước lúc khoá đã bị xoá khi khoá (dat_khoa), nên mã ngắn còn khớp chắc chắn là mã mới.
+    Mã có chữ ký (dùng khi máy chủ kia chưa kịp đồng bộ): so giờ cấp (hết hạn - 7 ngày) với giờ khoá."""
+    if qua_ma:
+        return True
+    khoa_luc = float(r.get("khoa_luc") or 0)
+    if not p_ky or not khoa_luc:
+        return False
+    return float(p_ky.get("e") or 0) - HAN_MA > khoa_luc
 
 
 def hub_kiem_tra(b: dict) -> dict:
@@ -692,7 +708,7 @@ def cap_ma(hid: str, loai: str = "kich_hoat") -> dict:
         if not r:
             return {"ok": False, "error": "Không tìm thấy học viên."}
         ma = tao_ma()
-        r.update(ma_hash=_bam(ma), ma_hien=ma, ma_loai=loai, ma_het=time.time() + 7 * 86400)
+        r.update(ma_hash=_bam(ma), ma_hien=ma, ma_loai=loai, ma_het=time.time() + HAN_MA)
         if r["trang_thai"] in ("cho_duyet", "da_dong_tien"):
             r["trang_thai"] = "da_cap_ma" if r["trang_thai"] == "da_dong_tien" else "cho_duyet"
         _luu(c, r)
@@ -706,6 +722,8 @@ def dat_khoa(hid: str, khoa: bool) -> dict:
             return {"ok": False, "error": "Không tìm thấy học viên."}
         if khoa:
             r["trang_thai"] = "khoa"
+            # Mã gửi trước lúc khoá hết hiệu lực; muốn mở lại thì bấm Mở khoá hoặc cấp mã mới.
+            r.update(khoa_luc=time.time(), ma_hash=None, ma_hien=None, ma_loai=None, ma_het=None)
         else:
             r["trang_thai"] = "dang_dung" if r.get("token_hash") else "da_dong_tien"
         _luu(c, r)

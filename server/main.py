@@ -9913,7 +9913,13 @@ async def _fetch_provider_models(provider, m):
         # Đường 2 là thứ thay cho việc mượn token OAuth đã gỡ ở 0.26.17: từ đó tới nay gói
         # thuê bao không có nguồn live nào, nên máy nào lỡ nhớ một catalog cũ là kẹt ở đó
         # vĩnh viễn - nâng cấp TISA BOT cũng không thấy dòng model mới (Fable 5.1).
-        ids = await claude_models.fetch_models(m.get("anthropic_api_key") or "")
+        # V4.81: khoá API hỏng (401, hết hạn) không được chặn đường 2. Trước đây lỗi này bay thẳng ra ngoài, danh sách
+        # rơi về bản mặc định, không được nhớ, nên MỖI lần mở trang lại gọi Anthropic và chờ ~0,4 giây.
+        try:
+            ids = await claude_models.fetch_models(m.get("anthropic_api_key") or "")
+        except Exception as e:  # noqa: BLE001
+            print(f"[provider models] anthropic-cli: khoá API không dùng được ({type(e).__name__}), dùng danh mục của Claude Code", file=sys.stderr)
+            ids = None
         if ids:
             return ids
         # Chạy ở worker: quét file binary ~200MB, cỡ 0,3 giây lần đầu rồi nhớ theo mtime.
