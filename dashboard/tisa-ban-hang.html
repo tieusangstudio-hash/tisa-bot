@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bán hàng · TISA BOT</title>
+<style>
+  :root { --c1:#5b5bf6; --c1-nhat:#eef0ff; --nen:#f6f7fb; --chu:#151a30; --mo:#6b7287; --mo2:#9aa0b4; --vien:#e6e8f0; --vien2:#f0f1f6;
+          --xanh:#12a150; --xanh-nhat:#e7f7ee; --do:#e0383e; --do-nhat:#fdeced; --cam:#d97706; --cam-nhat:#fff4e2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif; background: var(--nen); color: var(--chu); font-size: 15px; -webkit-font-smoothing: antialiased; }
+  .an { display:none !important; }
+  .dau { background: linear-gradient(135deg, #4f46e5, #8b5cf6); color:#fff; padding: 22px 18px 64px; }
+  .dau .logo { display:flex; align-items:center; gap: 10px; font-weight: 800; }
+  .dau .logo i { width: 34px; height: 34px; border-radius: 10px; background:#ffffff26; display:grid; place-items:center; font-style: normal; }
+  .dau h1 { font-size: 21px; margin: 18px 0 4px; }
+  .dau p { margin: 0; color: #e4e2ff; font-size: 14px; }
+  .vo { max-width: 640px; margin: -46px auto 0; padding: 0 14px 40px; }
+  .the { background:#fff; border: 1px solid var(--vien); border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px #151a300d; margin-bottom: 14px; }
+  .so { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .so div { background:#fff; border: 1px solid var(--vien); border-radius: 14px; padding: 12px; box-shadow: 0 8px 24px #151a300d; }
+  .so b { display:block; font-size: 19px; margin-top: 4px; }
+  .so span { font-size: 12px; color: var(--mo); }
+  h2 { font-size: 17px; margin: 0 0 14px; }
+  label { display:block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #2b3150; }
+  label em { font-style: normal; color: var(--mo2); font-weight: 500; }
+  input, textarea, select { font: inherit; width: 100%; padding: 11px 12px; border: 1px solid var(--vien); border-radius: 11px; background:#fff; color: var(--chu); outline: none; }
+  input:focus, textarea:focus { border-color: var(--c1); box-shadow: 0 0 0 4px #5b5bf61a; }
+  .hai { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 13px 16px; background: var(--c1); color:#fff; font-weight: 700; width: 100%; margin-top: 16px; }
+  button:disabled { opacity: .5; }
+  .anh { margin-top: 6px; border: 2px dashed var(--vien); border-radius: 14px; padding: 16px; text-align:center; color: var(--mo); cursor: pointer; font-size: 14px; }
+  .anh img { max-width: 100%; max-height: 260px; border-radius: 10px; display:block; margin: 0 auto; }
+  .bao { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .bao.loi { background: var(--do-nhat); color: var(--do); }
+  .bao.tot { background: var(--xanh-nhat); color: var(--xanh); }
+  .don { border-top: 1px solid var(--vien2); padding: 12px 0; display:flex; gap: 12px; align-items: flex-start; }
+  .don:first-of-type { border-top: 0; }
+  .don .tien { margin-left:auto; text-align:right; white-space: nowrap; font-weight: 700; }
+  .nho { font-size: 13px; color: var(--mo); }
+  .tt { display:inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; margin-top: 4px; }
+  .tt.cho { background: var(--cam-nhat); color: var(--cam); }
+  .tt.da_nhan { background: var(--xanh-nhat); color: var(--xanh); }
+  .tt.tra_lai { background: var(--do-nhat); color: var(--do); }
+  .tt.huy { background: #f1f2f6; color: var(--mo); }
+  .huy-nut { background: none; color: var(--mo); padding: 0; width: auto; margin: 6px 0 0; font-weight: 600; font-size: 13px; text-decoration: underline; }
+  .chua { text-align:center; padding: 60px 20px; color: var(--mo); }
+  .luu-y { font-size: 13px; color: var(--mo); background: var(--c1-nhat); border-radius: 12px; padding: 10px 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="khong" class="chua an"><h2>Link không còn dùng được</h2><p>Anh/chị nhờ Admin gửi lại link bán hàng mới nhé.</p></div>
+<div id="vao" class="an">
+  <div class="dau">
+    <div class="logo"><i>T</i> TISA BOT · Bán hàng</div>
+    <h1>Xin chào, <span id="ten"></span></h1>
+    <p>Tạo đơn khi khách đã chuyển khoản. Admin xác nhận tiền vào là khách tự dùng được TISA BOT.</p>
+  </div>
+  <div class="vo">
+    <div class="so">
+      <div><span>Chờ xác nhận</span><b id="s-cho">0</b></div>
+      <div><span>Đã nhận tiền</span><b id="s-nhan">0</b></div>
+      <div><span>Doanh số tháng này</span><b id="s-ds">0</b></div>
+    </div>
+    <div class="the" style="margin-top:14px">
+      <h2>Tạo đơn mới</h2>
+      <form id="f">
+        <label>Tên khách</label><input name="ten" placeholder="Nguyễn Văn A" required>
+        <div class="hai">
+          <div><label>Số điện thoại</label><input name="sdt" inputmode="tel" placeholder="09xx xxx xxx" required></div>
+          <div><label>Email <em>(nếu có)</em></label><input name="email" type="email"></div>
+        </div>
+        <div class="hai">
+          <div><label>Khoá học</label><input name="khoa" list="dl-khoa" placeholder="K01" required><datalist id="dl-khoa"></datalist></div>
+          <div><label>Số tiền đã chuyển</label><input name="so_tien" inputmode="numeric" placeholder="Ví dụ: 3.990.000" required></div>
+        </div>
+        <label>Ảnh chụp chuyển khoản</label>
+        <div class="anh" id="anh"><span id="anh-chu">Bấm để chọn ảnh hoặc chụp màn hình chuyển khoản</span><img id="anh-xem" class="an"></div>
+        <input type="file" id="anh-tep" accept="image/*" class="an">
+        <label>Ghi chú <em>(nếu có)</em></label><textarea name="ghi_chu" rows="2"></textarea>
+        <button id="gui" type="submit">Gửi đơn cho Admin xác nhận</button>
+        <div id="bao" class="bao an"></div>
+      </form>
+      <div class="luu-y" style="margin-top:14px">Khách không cần mã kích hoạt. Sau khi Admin xác nhận đã nhận tiền, khách mở TISA BOT điền đúng tên, số điện thoại, khoá học là dùng được ngay.</div>
+    </div>
+    <div class="the"><h2>Đơn của tôi</h2><div id="ds"></div></div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var q = new URLSearchParams(location.search), TK = q.get("k") || localStorage.getItem("tisa_ban_k") || "", ANH = "";
+  if (q.get("k")) { localStorage.setItem("tisa_ban_k", q.get("k")); history.replaceState(null, "", location.pathname); }
+  function api(d, b) {
+    return fetch("/tisa-kich-hoat/ban/api/" + d, { method: b ? "POST" : "GET", headers: { "content-type": "application/json", "x-tisa-ban": TK }, body: b ? JSON.stringify(b) : undefined })
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: "Mất kết nối, thử lại." }; });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function tien(n) { return Math.round(n || 0).toLocaleString("vi-VN") + "đ"; }
+  function gon(n) { n = n || 0; return n >= 1e9 ? (n / 1e9).toFixed(1).replace(".0", "") + " tỷ" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "") + " tr" : tien(n); }
+  function ngay(t) { var d = new Date(t * 1000); return d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); }
+  function tai() {
+    api("toi").then(function (j) {
+      if (!j.ok) { $("#khong").classList.remove("an"); $("#vao").classList.add("an"); return; }
+      $("#vao").classList.remove("an"); $("#ten").textContent = j.ten;
+      $("#dl-khoa").innerHTML = (j.khoa_hoc || []).map(function (k) { return "<option value='" + esc(k) + "'>"; }).join("");
+      var ds = j.don || [], dauThang = new Date(); dauThang.setDate(1); dauThang.setHours(0, 0, 0, 0);
+      $("#s-cho").textContent = ds.filter(function (d) { return d.trang_thai === "cho"; }).length;
+      $("#s-nhan").textContent = ds.filter(function (d) { return d.trang_thai === "da_nhan"; }).length;
+      $("#s-ds").textContent = gon(ds.filter(function (d) { return d.trang_thai === "da_nhan" && d.xu_ly_luc * 1000 >= dauThang; }).reduce(function (a, d) { return a + d.so_tien; }, 0));
+      $("#ds").innerHTML = ds.map(function (d) {
+        return "<div class='don'><div><b>" + esc(d.ten) + "</b><div class='nho'>" + esc(d.sdt) + " · " + esc(d.khoa) + " · " + ngay(d.tao_luc) + "</div>" +
+          "<span class='tt " + d.trang_thai + "'>" + esc(d.nhan) + "</span>" + (d.ly_do && d.trang_thai === "tra_lai" ? "<div class='nho' style='color:#e0383e'>Lý do: " + esc(d.ly_do) + "</div>" : "") +
+          (d.trang_thai === "cho" ? "<div><button class='huy-nut' data-huy='" + d.id + "'>Huỷ đơn</button></div>" : "") +
+          "</div><div class='tien'>" + tien(d.so_tien) + "</div></div>";
+      }).join("") || "<div class='nho'>Chưa có đơn nào.</div>";
+    });
+  }
+  $("#ds").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-huy]"); if (!b || !confirm("Huỷ đơn này?")) return;
+    api("huy", { id: b.dataset.huy }).then(tai);
+  });
+  $("#anh").onclick = function () { $("#anh-tep").click(); };
+  $("#anh-tep").onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var s = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      ANH = c.toDataURL("image/jpeg", 0.75); $("#anh-xem").src = ANH; $("#anh-xem").classList.remove("an"); $("#anh-chu").classList.add("an");
+    };
+    img.src = url;
+  };
+  $("#f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var b = { anh: ANH }; new FormData(e.target).forEach(function (v, k) { b[k] = String(v).trim(); });
+    $("#gui").disabled = true;
+    api("don", b).then(function (j) {
+      $("#gui").disabled = false;
+      var el = $("#bao"); el.className = "bao " + (j.ok ? "tot" : "loi"); el.textContent = j.ok ? "Đã gửi đơn. Admin xác nhận tiền vào là khách dùng được." : (j.error || "Chưa gửi được.");
+      if (j.ok) { e.target.reset(); ANH = ""; $("#anh-xem").classList.add("an"); $("#anh-chu").classList.remove("an"); tai(); }
+    });
+  });
+  if (!TK) { $("#khong").classList.remove("an"); } else tai();
+  setInterval(function () { if (TK && !document.hidden) tai(); }, 60000);
+})();
+</script>
+</body>
+</html>

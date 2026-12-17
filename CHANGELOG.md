@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.124] - 2026-12-17
+### Cải thiện
+- **Bộ TISA V4.75: Cải thiện và bổ sung hệ thống.** Tối ưu phần đăng ký thông tin tài khoản và nâng cao độ ổn định khi sử dụng.
+
 ## [0.631.123] - 2026-12-17
 ### Cải thiện
 - **Bộ TISA V4.74: Giảm token ngữ cảnh khởi động, học viên đỡ tốn hạn mức gói Claude.** Mỗi lần gọi model, Claude Code gửi lại danh sách công cụ và danh sách skill; một việc agentic gọi model vài chục lần là trả bấy nhiêu lần. Đo trên máy chủ (Brain Default):

@@ -39403,6 +39403,13 @@ try:
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_coach] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
+# ---- Bộ TISA: kích hoạt học viên (server/tisa_kich_hoat.py). Gắn SAU phân quyền để cổng này chạy ngoài cùng. ----
+try:
+    import tisa_kich_hoat
+    tisa_kich_hoat.gan(app, chu=_coach_chu, dang_nhap=_coach_chu, ask=_qc_ask, xem_anh=_coach_xem_anh)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_kich_hoat] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
 # ---- V4.43: trang xem 15 mẫu edit (/tisa-video/mau-edit/), graphic chạy HTML, có trên mọi máy (server/tisa_mau_edit.py) ----
 try:
     import tisa_mau_edit
