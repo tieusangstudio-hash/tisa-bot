@@ -341,12 +341,12 @@
       <p class="phu-de">Hệ thống đã nhận thông tin của <b id="z-ten"></b>.</p>
       <div class="buoc">
         <div><span>1</span>Bấm nút bên dưới để nhắn Zalo cho Admin</div>
-        <div><span>2</span>Nhận mã kích hoạt dạng TS-XXXX-XXXX</div>
-        <div><span>3</span>Nhập mã vào ô bên dưới và bấm Kích hoạt</div>
+        <div><span>2</span>Nhận tin nhắn có mã kích hoạt từ Admin</div>
+        <div><span>3</span>Dán nguyên tin nhắn (hoặc mã) vào ô bên dưới, bấm Kích hoạt</div>
       </div>
       <a class="zalo" id="z-nut" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg> Nhắn Zalo Admin <b id="z-so"></b></a>
       <label class="nhan" style="margin-top:22px">Mã kích hoạt</label>
-      <div class="ma-o"><input id="z-ma" placeholder="TS-XXXX-XXXX" maxlength="14"><button id="z-nhap">Kích hoạt</button></div>
+      <div class="ma-o"><input id="z-ma" placeholder="Dán mã hoặc cả tin nhắn Admin gửi" maxlength="3000" autocomplete="off"><button id="z-nhap">Kích hoạt</button></div>
       <div id="bao-zalo" class="bao an"></div>
       <div class="chan-phai"><a href="#" id="z-sua">← Sửa thông tin</a><a href="#" id="z-lai">Kiểm tra lại</a></div>
     </div>
@@ -368,7 +368,7 @@
       <p class="phu-de" id="k-ly-do">Vui lòng liên hệ Admin để được hỗ trợ.</p>
       <a class="zalo" id="k-nut" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg> Nhắn Zalo Admin <b id="k-so"></b></a>
       <label class="nhan" style="margin-top:22px">Mã kích hoạt</label>
-      <div class="ma-o"><input id="k-ma" placeholder="TS-XXXX-XXXX" maxlength="14"><button id="k-nhap">Kích hoạt</button></div>
+      <div class="ma-o"><input id="k-ma" placeholder="Dán mã hoặc cả tin nhắn Admin gửi" maxlength="3000" autocomplete="off"><button id="k-nhap">Kích hoạt</button></div>
       <div id="bao-khoa" class="bao an"></div>
       <div class="chan-phai"><span></span><a href="#" id="k-lai">Kiểm tra lại</a></div>
     </div>
@@ -847,13 +847,17 @@
     });
   }
   function hienMa(j, doiMay) {
-    var h = j.hv || {}, tin = "Chào " + (h.ten || "anh/chị") + ", mã kích hoạt TISA BOT của anh/chị là: " + j.ma + "\nAnh/chị mở TISA BOT" + (doiMay ? " trên máy mới" : "") + ", bấm \"Nhập mã\" và dán mã này vào nhé (mã dùng trong 7 ngày).";
+    var h = j.hv || {}, tin = "Chào " + (h.ten || "anh/chị") + ", mã kích hoạt TISA BOT của anh/chị là: " + j.ma + "\nAnh/chị mở TISA BOT" + (doiMay ? " trên máy mới" : "") + ", bấm \"Nhập mã\" rồi dán NGUYÊN tin nhắn này vào ô mã nhé (mã dùng trong 7 ngày)." + (j.ma_ky ? "\nMã đầy đủ: " + j.ma_ky : "");
     hopThoai("<h3>" + (doiMay ? "Mã đổi máy" : "Mã kích hoạt") + " cho " + esc(h.ten) + "</h3>" +
       "<div style='text-align:center;padding:16px;background:#f7f7ff;border-radius:14px'><span class='ma-chip' style='font-size:24px;padding:8px 16px;letter-spacing:2px'>" + esc(j.ma) + "</span><div class='nho' style='margin-top:8px'>Dùng trong 7 ngày · dùng chung máy chính + máy phụ</div></div>" +
       "<div><label class='nhan'>Tin nhắn gửi qua Zalo</label><textarea id='tin-zalo' rows='4'>" + esc(tin) + "</textarea></div>" +
       (doiMay ? "<div class='nho'>Khi học viên nhập mã trên máy mới, máy cũ sẽ tự dừng ở lần có mạng tiếp theo.</div>" : "") +
       "<div class='hang-nut' style='justify-content:flex-end'><button class='nut-phu' data-dong>Đóng</button><a class='nut' style='background:#0068ff' target='_blank' href='https://zalo.me/" + esc(h.sdt) + "'>" + ic("chat") + " Mở Zalo học viên</a><button id='chep-tin'>" + ic("copy") + " Chép tin nhắn</button></div>");
-    $("#chep-tin").onclick = function () { navigator.clipboard.writeText($("#tin-zalo").value).then(function () { toast("Đã chép tin nhắn"); }); };
+    $("#chep-tin").onclick = function () { chepChu($("#tin-zalo").value, "Đã chép tin nhắn"); };
+  }
+  function chepChu(chu, bao) {
+    function cu() { var o = document.createElement("textarea"); o.value = chu; o.style.position = "fixed"; o.style.opacity = "0"; document.body.appendChild(o); o.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} o.remove(); toast(ok ? bao : "Chưa chép được, anh bôi đen rồi chép tay nhé"); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(chu).then(function () { toast(bao); }, cu); else cu();
   }
   function dsNguon() { var m = {}; m[TISA] = 1; DS.forEach(function (h) { if (h.nguon) m[h.nguon] = 1; }); return "<datalist id='dl-nguon'>" + Object.keys(m).map(function (x) { return "<option value='" + esc(x) + "'>"; }).join("") + "</datalist>"; }
   function dsKhoa() { var m = {}; DS.forEach(function (h) { if (h.khoa) m[h.khoa] = 1; }); return "<datalist id='dl-khoa'>" + Object.keys(m).map(function (x) { return "<option value='" + esc(x) + "'>"; }).join("") + "</datalist>"; }
@@ -885,13 +889,14 @@
           "<div><span>Máy chính</span><span>" + esc(h.may_ten || "—") + "</span></div>" +
           "<div><span>Máy phụ (chung mã)</span><span>" + (h.may2_ten ? esc(h.may2_ten) + "<div class='nho'>online " + (h.may2_cuoi ? truoc(h.may2_cuoi) : "—") + " · <a href='#' id='s-go2' style='color:var(--do)'>Gỡ máy này</a></div>" : "<span class='nho'>Chưa có. Học viên điền đúng thông tin trên máy phụ là tự mở.</span>") + "</span></div>" +
           "<div><span>Phiên bản</span><span>" + esc(h.phien_ban || "—") + "</span></div>" +
-          "<div><span>Mã đang chờ nhập</span><span>" + (h.ma_hien ? "<span class='ma-chip'>" + esc(h.ma_hien) + "</span>" + (h.ma_het ? "<div class='nho'>hết hạn " + ngay(h.ma_het) + "</div>" : "") : "—") + "</span></div>" +
+          "<div><span>Mã đang chờ nhập</span><span>" + (h.ma_hien ? "<span class='ma-chip'>" + esc(h.ma_hien) + "</span>" + (h.ma_het ? "<div class='nho'>hết hạn " + ngay(h.ma_het) + " · <a href='#' id='s-chep-ma'>Tin nhắn gửi học viên</a></div>" : "") : "—") + "</span></div>" +
         "</div>" +
         "<div class='hang-nut' id='s-nut'>" + nut.join("") + "</div>" + lichSuThu(h) +
       "</div>" +
       "<div class='ngan-chan'><button class='nut-do' data-a='xoa' style='margin-right:auto'>Xoá</button><button class='nut-phu' data-dong>Đóng</button><button id='s-luu'>Lưu thay đổi</button></div></div>";
     $$("#noi-phu [data-dong]").forEach(function (x) { x.onclick = dongPhu; });
     $$("#noi-phu [data-a]").forEach(function (x) { x.onclick = function () { hanhDong(x.dataset.a, h.id); }; });
+    if ($("#s-chep-ma")) $("#s-chep-ma").onclick = function (e) { e.preventDefault(); hienMa({ ma: h.ma_hien, ma_ky: h.ma_ky, hv: h }, h.ma_loai === "doi_may"); };
     if ($("#s-go2")) $("#s-go2").onclick = function (e) {
       e.preventDefault();
       hoi("Gỡ máy " + h.may2_ten + "?", "Máy phụ này sẽ dừng ở lần có mạng tiếp theo. Máy chính vẫn dùng bình thường.", "Gỡ máy", true).then(function (ok) {
@@ -1013,7 +1018,7 @@
         api("nvb", { viec: v, id: n.id }).then(function (j) { if (!j.ok) return toast(j.error); taiDon().then(function () { moNvb(v === "link_moi" ? hienLink(n.ten, j.token) : ""); }); });
       };
     });
-    $$("#ht [data-chep]").forEach(function (b) { b.onclick = function () { navigator.clipboard.writeText(b.dataset.chep).then(function () { toast("Đã chép link kèm lời nhắn"); }); }; });
+    $$("#ht [data-chep]").forEach(function (b) { b.onclick = function () { chepChu(b.dataset.chep, "Đã chép link kèm lời nhắn"); }; });
   }
   $("#nut-nvb").onclick = function () { moNvb(); };
 

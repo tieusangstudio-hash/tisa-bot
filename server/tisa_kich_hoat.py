@@ -41,6 +41,7 @@ TEP_MAY_CHU = THU_MUC / "may_chu.json"    # có tệp này = máy chủ cấp m�
 TEP_DB = THU_MUC / "hoc_vien.db"
 TEP_DS_CACHE = THU_MUC / "dia_chi.json"   # danh sách máy chủ đã biết (từ GitHub, từ máy chủ trả về)
 TEP_CAU_HINH = Path(__file__).parent / "tisa_kich_hoat.json"
+TEP_KHOA_KY = THU_MUC / "khoa_ky.json"    # khoá ký mã (chỉ máy chủ). Khoá công khai nằm trong tisa_kich_hoat.json
 URL_GITHUB = "https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/server/tisa_kich_hoat.json"
 UA = "TISA-BOT-kich-hoat"
 ZALO_MAC_DINH = "0768068994"
@@ -130,6 +131,97 @@ def chuan_ma(s) -> str:
     return f"TS-{m.group(1)}-{m.group(2)}" if m else ""
 
 
+MA_KY_RE = re.compile(r"TSK1\.[A-Za-z0-9_-]{8,400}\.[A-Za-z0-9_-]{80,90}")
+
+
+def _b64e(b: bytes) -> str:
+    import base64
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
+def _b64d(t: str) -> bytes:
+    import base64
+    return base64.urlsafe_b64decode(t + "=" * (-len(t) % 4))
+
+
+def _khoa_rieng(tao: bool = False):
+    """Khoá ký Ed25519 của máy chủ. tao=True: chưa có thì tạo (chỉ trên máy chủ)."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        d = _doc(TEP_KHOA_KY, {}) or {}
+        if d.get("rieng"):
+            return Ed25519PrivateKey.from_private_bytes(_b64d(d["rieng"]))
+        if not tao or not la_may_chu():
+            return None
+        from cryptography.hazmat.primitives import serialization as se
+        k = Ed25519PrivateKey.generate()
+        rieng = k.private_bytes(se.Encoding.Raw, se.PrivateFormat.Raw, se.NoEncryption())
+        cong = k.public_key().public_bytes(se.Encoding.Raw, se.PublicFormat.Raw)
+        THU_MUC.mkdir(parents=True, exist_ok=True)
+        _ghi(TEP_KHOA_KY, {"rieng": _b64e(rieng), "cong": _b64e(cong), "tao_luc": time.time()})
+        try:
+            os.chmod(TEP_KHOA_KY, 0o600)
+        except OSError:
+            pass
+        return k
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def khoa_cong_ds() -> list:
+    goc = _doc(TEP_CAU_HINH, {}) or {}
+    gh = (_doc(TEP_DS_CACHE, {}) or {}).get("github") or {}
+    ds = [str(x) for x in list(goc.get("khoa_cong") or []) + list(gh.get("khoa_cong") or []) if x]
+    cong = (_doc(TEP_KHOA_KY, {}) or {}).get("cong")
+    if cong:
+        ds.append(cong)
+    return list(dict.fromkeys(ds))
+
+
+def ky_ma(hid: str, het: float, loai: str = "kich_hoat", tao: bool = False) -> str:
+    k = _khoa_rieng(tao)
+    if not k or not hid:
+        return ""
+    tai = json.dumps({"i": hid, "e": int(het or 0), "l": "d" if loai == "doi_may" else "k"}, separators=(",", ":")).encode()
+    return "TSK1." + _b64e(tai) + "." + _b64e(k.sign(tai))
+
+
+def tach_ma_ky(chu) -> str:
+    m = MA_KY_RE.search(str(chu or ""))
+    return m.group(0) if m else ""
+
+
+_ma_ky_dung: dict = {}
+
+
+def doc_ma_ky(ma_ky: str, gia_han: float = 0) -> Optional[dict]:
+    """Kiểm chữ ký bằng khoá công khai (không cần mạng). Trả {"i","e","l"} hoặc None."""
+    ma_ky = tach_ma_ky(ma_ky)
+    if not ma_ky:
+        return None
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        _, a, b = ma_ky.split(".")
+        tai, ky = _b64d(a), _b64d(b)
+        p = _ma_ky_dung.get(ma_ky)
+        if p is None:
+            for cong in khoa_cong_ds():
+                try:
+                    Ed25519PublicKey.from_public_bytes(_b64d(cong)).verify(ky, tai)
+                    p = json.loads(tai)
+                    break
+                except Exception:  # noqa: BLE001
+                    continue
+            if not isinstance(p, dict) or not p.get("i"):
+                return None
+            _ma_ky_dung[ma_ky] = p
+        if float(p.get("e") or 0) + gia_han < time.time():
+            return None
+        return p
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def phien_ban() -> str:
     d = _doc(ROOT / "TISA_BAN.json", {}) or {}
     return "V" + str(d.get("hien_tai") or "?")
@@ -146,7 +238,19 @@ def may_id() -> str:
         return _may_id_cache
     goc = ""
     try:
-        if sys.platform == "darwin":
+        if Path("/.dockerenv").exists() or os.getenv("TISA_KICH_HOAT_MA_TEP"):
+            # Docker/VPS: machine-id thường không có, địa chỉ card mạng đổi khi dựng lại container (mỗi lần cập nhật
+            # image). Dùng mã ngẫu nhiên lưu trên ổ dữ liệu, ổ này giữ nguyên qua các lần cập nhật.
+            tep = THU_MUC / "may_goc.txt"
+            try:
+                goc = tep.read_text().strip() if tep.exists() else ""
+                if not goc:
+                    THU_MUC.mkdir(parents=True, exist_ok=True)
+                    goc = "vps-" + uuid.uuid4().hex
+                    tep.write_text(goc)
+            except OSError:
+                goc = ""
+        elif sys.platform == "darwin":
             out = subprocess.run(["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"], capture_output=True, text=True, timeout=5).stdout
             m = re.search(r'IOPlatformUUID"\s*=\s*"([^"]+)"', out)
             goc = m.group(1) if m else ""
@@ -181,7 +285,8 @@ def cau_hinh() -> dict:
     goc = _doc(TEP_CAU_HINH, {}) or {}
     cache = _doc(TEP_DS_CACHE, {}) or {}
     gh = cache.get("github") or {}
-    bat = bool(gh.get("bat", goc.get("bat", False))) if gh else bool(goc.get("bat", False))
+    # Công tắc là "bat_v2": máy còn bản cũ (V4.75) chỉ đọc "bat" (luôn để false) nên không bao giờ bị cổng chặn.
+    bat = bool(gh.get("bat_v2", goc.get("bat_v2", False))) if gh else bool(goc.get("bat_v2", False))
     ds: list = []
     env = [x.strip().rstrip("/") for x in os.getenv("TISA_KICH_HOAT_MAY_CHU", "").split(",") if x.strip()]
     if env:
@@ -246,7 +351,14 @@ def da_kich_hoat() -> bool:
     if not cau_hinh()["bat"]:
         return True
     s = trang_thai_may()
-    return bool(s.get("token")) and s.get("may_id") == may_id() and not s.get("khoa")
+    if s.get("khoa") or s.get("may_id") != may_id():
+        return False
+    if s.get("token"):
+        return True
+    cg = s.get("cho_gui")
+    if isinstance(cg, dict) and cg.get("mo", True):
+        return True
+    return bool(s.get("ma_ky")) and doc_ma_ky(s["ma_ky"], gia_han=3650 * 86400) is not None
 
 
 # ------------------------------------------------------------------ kho học viên (máy chủ)
@@ -336,7 +448,8 @@ def _cong_khai(r: dict) -> dict:
     return {k: r.get(k) for k in ("id", "ten", "sdt", "email", "khoa", "trang_thai", "may_ten", "ma_hien", "ma_loai",
                                   "ma_het", "kich_hoat_luc", "lan_cuoi", "phien_ban", "ghi_chu", "tao_luc", "nguon", "hoc_phi", "nghe", "tu_dang_ky",
                                   "may2_ten", "may2_luc", "may2_cuoi")} | {"so_may": (1 if r.get("token_hash") else 0) + (1 if r.get("token2_hash") else 0),
-        "nhan": TT_NHAN.get(r.get("trang_thai"), r.get("trang_thai"))}
+        "nhan": TT_NHAN.get(r.get("trang_thai"), r.get("trang_thai")),
+        "ma_ky": ky_ma(r.get("id"), r.get("ma_het"), r.get("ma_loai") or "kich_hoat") if r.get("ma_hien") and r.get("ma_het") else ""}
 
 
 def them_hoc_vien(ds: list) -> dict:
@@ -485,16 +598,26 @@ def _cho_duyet(c, ten, sdt, email, khoa, may, tm, pb, gioi_thieu, nghe, ghi) -> 
 
 
 def hub_nhap_ma(b: dict) -> dict:
+    ky = tach_ma_ky(b.get("ma_ky"))
     ma = chuan_ma(b.get("ma"))
     may = str(b.get("may_id") or "")[:40]
-    if not ma or not may:
+    bao_lai = bool(b.get("bao_lai"))   # máy đã mở bằng mã có chữ ký lúc máy chủ tắt, nay báo về
+    if (not ma and not ky) or not may:
         return {"ok": False, "error": "Mã không đúng dạng. Mã có dạng TS-XXXX-XXXX."}
     with _khoa_ghi, _db() as c:
-        r = _mot(c, "SELECT * FROM hv WHERE ma_hash=? AND xoa=0", (_bam(ma),))
-        if not r or (r.get("ma_het") and float(r["ma_het"]) < time.time()):
+        r = _mot(c, "SELECT * FROM hv WHERE ma_hash=? AND xoa=0", (_bam(ma),)) if ma else None
+        if r and r.get("ma_het") and float(r["ma_het"]) < time.time():
+            r = None
+        if not r and ky:
+            p = doc_ma_ky(ky, gia_han=(90 * 86400 if bao_lai else 0))
+            if p:
+                r = _mot(c, "SELECT * FROM hv WHERE id=? AND xoa=0", (p["i"],))
+                if not r:
+                    return {"ok": False, "go": True, "error": "Tài khoản đã bị gỡ. Nhắn Admin để được hỗ trợ."}
+        if not r:
             return {"ok": False, "error": "Mã không đúng hoặc đã hết hạn. Nhắn Admin để nhận mã mới."}
         if r["trang_thai"] == "khoa":
-            return {"ok": False, "error": "Tài khoản đang tạm dừng. Nhắn Admin để được hỗ trợ."}
+            return {"ok": False, "khoa": True, "error": "Tài khoản đang tạm dừng. Nhắn Admin để được hỗ trợ."}
         tk = _vao_may(c, r, may, re.sub(r"[^\w .\-]", "", str(b.get("may_ten") or ""))[:60], str(b.get("phien_ban") or "")[:20], ep=True)
         for cd in c.execute("SELECT * FROM hv WHERE sdt=? AND trang_thai='cho_duyet' AND xoa=0 AND id!=?", (r.get("sdt"), r["id"])).fetchall():
             cd = dict(cd)
@@ -546,7 +669,7 @@ def cap_ma(hid: str, loai: str = "kich_hoat") -> dict:
         if r["trang_thai"] in ("cho_duyet", "da_dong_tien"):
             r["trang_thai"] = "da_cap_ma" if r["trang_thai"] == "da_dong_tien" else "cho_duyet"
         _luu(c, r)
-    return {"ok": True, "ma": ma, "hv": _cong_khai(r)}
+    return {"ok": True, "ma": ma, "ma_ky": ky_ma(r["id"], r["ma_het"], loai, tao=True), "hv": _cong_khai(r)}
 
 
 def dat_khoa(hid: str, khoa: bool) -> dict:
@@ -914,21 +1037,94 @@ def dang_ky(b: dict) -> dict:
         return {"ok": True, "kich_hoat": True, "ten": (j.get("hv") or {}).get("ten")}
     if j.get("ok"):
         s = trang_thai_may()
+        s.pop("cho_gui", None)
         s["cho_duyet"] = dict(tt, luc=time.time())
+        _ghi(TEP_MAY, s)
+        return {"ok": True, "kich_hoat": False, "cho_duyet": True, "zalo": cau_hinh()["zalo"]}
+    if j.get("mat_ket_noi") and may_da_dung():
+        # Máy đã cài từ trước, máy chủ đang tắt/mất mạng: cho dùng tiếp, giữ thông tin, vòng nền tự gửi lại.
+        s = trang_thai_may()
+        s.update(cho_gui=dict(tt, luc=time.time(), mo=True), may_id=may_id(), thong_tin=tt)
+        _ghi(TEP_MAY, s)
+        return {"ok": True, "kich_hoat": True, "ten": tt["ten"], "tam": True}
+    if j.get("mat_ket_noi"):
+        # Máy mới cài, máy chủ đang tắt: giữ thông tin, hiện màn nhắn Zalo lấy mã. Vòng nền tự gửi thông tin về sau.
+        s = trang_thai_may()
+        s.update(cho_gui=dict(tt, luc=time.time(), mo=False), cho_duyet=dict(tt, luc=time.time()))
         _ghi(TEP_MAY, s)
         return {"ok": True, "kich_hoat": False, "cho_duyet": True, "zalo": cau_hinh()["zalo"]}
     return j
 
 
+def _gui_lai() -> None:
+    """Gửi lại thông tin đã điền lúc máy chủ tắt. Mất kết nối thì để lần sau, không bao giờ chặn oan."""
+    s = trang_thai_may()
+    tt = s.get("cho_gui")
+    if not isinstance(tt, dict) or s.get("token"):
+        return
+    mo = bool(tt.get("mo", True))
+    tt = {k: tt.get(k, "") for k in ("ten", "sdt", "email", "khoa", "nguon", "nghe")}
+    j = _goi_may_chu("/tisa-kich-hoat/hub/dang-ky", dict(tt, may_id=may_id(), may_ten=ten_may(), phien_ban=phien_ban(), cu=mo or may_da_dung()))
+    if j.get("ok") and j.get("kich_hoat") and j.get("token"):
+        _luu_kich_hoat(j, tt)
+        s = trang_thai_may()
+        s.pop("cho_gui", None)
+        _ghi(TEP_MAY, s)
+    elif j.get("ok"):
+        s = trang_thai_may()
+        s.pop("cho_gui", None)
+        s["cho_duyet"] = dict(tt, luc=time.time())
+        _ghi(TEP_MAY, s)
+
+
 def nhap_ma(b: dict) -> dict:
-    ma = chuan_ma(b.get("ma"))
-    if not ma:
-        return {"ok": False, "error": "Mã có dạng TS-XXXX-XXXX."}
-    j = _goi_may_chu("/tisa-kich-hoat/hub/nhap-ma", {"ma": ma, "may_id": may_id(), "may_ten": ten_may(), "phien_ban": phien_ban()})
+    chu = str(b.get("ma") or "")[:3000]
+    ky = tach_ma_ky(chu)
+    ma = chuan_ma(chu.replace(ky, " ") if ky else chu)
+    if not ma and not ky:
+        return {"ok": False, "error": "Chưa thấy mã. Anh/chị dán nguyên tin nhắn Admin gửi (hoặc mã dạng TS-XXXX-XXXX)."}
+    j = _goi_may_chu("/tisa-kich-hoat/hub/nhap-ma", {"ma": ma, "ma_ky": ky, "may_id": may_id(), "may_ten": ten_may(), "phien_ban": phien_ban()})
     if j.get("ok") and j.get("token"):
         _luu_kich_hoat(j, (trang_thai_may().get("cho_duyet") or {}))
+        s = trang_thai_may()
+        for k in ("ma_ky", "cho_gui", "cho_duyet"):
+            s.pop(k, None)
+        _ghi(TEP_MAY, s)
         return {"ok": True, "kich_hoat": True, "ten": (j.get("hv") or {}).get("ten")}
+    if j.get("mat_ket_noi"):
+        if not ky:
+            return {"ok": False, "error": "Máy chủ TISA đang nghỉ. Anh/chị dán NGUYÊN tin nhắn Admin gửi (có dòng mã đầy đủ TSK1...) để kích hoạt ngay."}
+        if not doc_ma_ky(ky):
+            return {"ok": False, "error": "Mã không đúng hoặc đã hết hạn. Nhắn Admin để nhận mã mới."}
+        # Mã có chữ ký hợp lệ: mở ngay, không cần máy chủ. Vòng nền tự báo về khi máy chủ mở lại.
+        s = trang_thai_may()
+        tt = s.get("cho_duyet") or s.get("thong_tin") or {}
+        s.update(ma_ky=ky, ma_ky_luc=time.time(), may_id=may_id(), khoa=False, ly_do="", thong_tin=tt)
+        s.pop("cho_duyet", None)
+        _ghi(TEP_MAY, s)
+        return {"ok": True, "kich_hoat": True, "ten": tt.get("ten") or "", "tam": True}
     return j
+
+
+def _bao_ma_ky() -> None:
+    """Máy đã mở bằng mã có chữ ký lúc máy chủ tắt: báo về để Admin thấy và khoá được. Mất kết nối thì để lần sau."""
+    s = trang_thai_may()
+    ky = s.get("ma_ky")
+    if not ky or s.get("token"):
+        return
+    j = _goi_may_chu("/tisa-kich-hoat/hub/nhap-ma", {"ma_ky": ky, "bao_lai": True, "may_id": may_id(), "may_ten": ten_may(), "phien_ban": phien_ban()})
+    if j.get("ok") and j.get("token"):
+        _luu_kich_hoat(j, s.get("thong_tin") or {})
+        s = trang_thai_may()
+        for k in ("ma_ky", "cho_gui"):
+            s.pop(k, None)
+        _ghi(TEP_MAY, s)
+    elif j.get("khoa") or j.get("go"):
+        s = trang_thai_may()
+        s.update(khoa=True, ly_do=str(j.get("error") or ""))
+        s.pop("ma_ky", None)
+        _ghi(TEP_MAY, s)
+    # lỗi khác (vd máy chủ dự phòng chưa có khoá): giữ nguyên, không bao giờ khoá oan
 
 
 def kiem_tra() -> dict:
@@ -954,7 +1150,8 @@ def _lay_github() -> None:
             j = r.json()
             if isinstance(j, dict):
                 cache = _doc(TEP_DS_CACHE, {}) or {}
-                cache["github"] = {"bat": bool(j.get("bat")), "may_chu": list(j.get("may_chu") or [])[:6], "zalo": j.get("zalo"), "luc": time.time()}
+                cache["github"] = {"bat_v2": bool(j.get("bat_v2")), "may_chu": list(j.get("may_chu") or [])[:6], "zalo": j.get("zalo"),
+                                   "khoa_cong": [str(x) for x in (j.get("khoa_cong") or [])][:4], "luc": time.time()}
                 _ghi(TEP_DS_CACHE, cache)
     except Exception:  # noqa: BLE001
         pass
@@ -962,7 +1159,7 @@ def _lay_github() -> None:
 
 def _vong_nen() -> None:
     time.sleep(20)
-    lan_gh = lan_kt = 0.0
+    lan_gh = lan_kt = lan_gl = 0.0
     while True:
         try:
             now = time.time()
@@ -973,6 +1170,12 @@ def _vong_nen() -> None:
                     lan_gh = now
                     _lay_github()
                 s = trang_thai_may()
+                if (s.get("cho_gui") or s.get("ma_ky")) and not s.get("token") and now - lan_gl > 1800:
+                    lan_gl = now
+                    if s.get("ma_ky"):
+                        _bao_ma_ky()
+                    else:
+                        _gui_lai()
                 if s.get("token") and now - lan_kt > 6 * 3600 and now - float(s.get("kiem_tra_luc") or 0) > 6 * 3600:
                     lan_kt = now
                     kiem_tra()
@@ -1166,6 +1369,10 @@ async def cong_su_doc(text: str, khoa_chung: str = "", nguon_chung: str = "", te
 # ------------------------------------------------------------------ cổng chặn (ASGI)
 _CHO_QUA = ("/tisa-kich-hoat/", "/auth/", "/update", "/version", "/health", "/static/", "/brand-", "/favicon.ico",
             "/pet-icon", "/robots.txt", "/tls-check")
+# Đường máy gọi máy / khách bên ngoài gọi vào. Máy chỉ CHƯA ĐIỀN thông tin (không bị khoá) thì vẫn cho chạy, để tự trả
+# lời Messenger, đồng bộ Nhiều máy, form web của học viên không đứt và Meta không tự tắt webhook. Bị khoá thì chặn hết.
+_CHO_QUA_NEN = ("/hooks/", "/tisa-nhieu-may/nhan/", "/tisa-web/thu/", "/tisa-web/trang/", "/tisa-web/crm-form/", "/s/",
+                "/tisa-coach/")
 
 
 class CongKichHoat:
@@ -1193,6 +1400,13 @@ class CongKichHoat:
         path = scope.get("path") or ""
         if path.startswith(_CHO_QUA) or path == "/auth":
             return await self.app(scope, receive, send)
+        if path.startswith(_CHO_QUA_NEN):
+            try:
+                bi_khoa = bool(trang_thai_may().get("khoa"))
+            except Exception:  # noqa: BLE001
+                bi_khoa = False
+            if not bi_khoa:
+                return await self.app(scope, receive, send)
         if scope["type"] == "websocket":
             await send({"type": "websocket.close", "code": 4403})
             return
