@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.133] - 2026-12-17
+### Thêm mới
+- **Bộ TISA V4.84: Cộng sự mới Thợ Ảnh Spa.** Tạo ảnh spa gội đầu, thư giãn trông như chụp máy cơ, đặt trong đúng không gian tiệm thật của học viên: giữ nguyên ảnh nền tiệm, cố định 1 kỹ thuật viên, mỗi ảnh một khách khác.
+  - Gõ **bắt đầu**: cộng sự dẫn chụp và nộp ảnh tiệm theo 6 bước (thông tin tiệm, ảnh từng góc máy, ảnh chuẩn tỷ lệ, kỹ thuật viên thật hoặc ảo, kiểm ảnh, lịch đăng). Gõ **test**: dựng phòng ảo để xem thử khi chưa chụp ảnh tiệm.
+  - Mỗi ảnh tự kiểm lỗi (nền có bị vẽ lại không, tỷ lệ người, bàn tay, ánh sáng, chất ảnh) rồi mới giao, kèm caption gợi ý. Báo lỗi thì sửa đúng chỗ đó, góp ý lâu dài được ghi nhớ cho các lần sau.
+  - Tạo ảnh bằng ChatGPT Image; chưa gắn ChatGPT thì dùng API SnapGen; không có cả hai thì dùng khóa Gemini. Không cần cài thêm gì.
+  - Ảnh và dữ liệu tiệm lưu trong Bộ Não (`04-ket-qua/tho-anh-spa/`), xem ngay trong khung chat. Tâm Tổng Quản tự giao việc ảnh spa cho Thợ Ảnh Spa.
+
 ## [0.631.132] - 2026-12-17
 ### Sửa lỗi
 - **Bộ TISA V4.83: Hết bị đẩy ra màn đăng nhập.** Sau bản V4.82, đăng nhập xong trang tải xong lại tự quay về màn đăng nhập. Nay đăng nhập một lần là vào dùng bình thường.

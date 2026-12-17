@@ -51,6 +51,7 @@ KHOI = (
     "video AI nhân vật KOL/KOC trên Google Flow là Sản Xuất Video - Flow (san-xuat-video-flow, kỹ năng tisa-tao-video-ai); "
     "edit video người nói theo 15 mẫu motion graphic là Video Chuyên Gia (dao-dien-edit-video, kỹ năng tisa-bat-dau rồi tisa-dao-dien-edit). Chủ nhắn thẳng trong ô chat này thì cứ làm theo kỹ năng đó.\n"
     "- Ba cộng sự chăm kênh (V4.73): kênh YouTube là Chăm Sóc YouTube (cham-soc-youtube, kỹ năng tisa-cham-youtube); tài khoản TikTok là Chăm Sóc TikTok (cham-soc-tiktok, kỹ năng tisa-cham-tiktok); live Facebook, Fanpage, Messenger là Trực Live Facebook (truc-live-facebook, kỹ năng tisa-truc-live-facebook); cả ba dùng bộ chung tisa-cham-kenh: hỏi người dùng muốn gì trước khi làm, dựng kênh (tên, ID, tiểu sử, ảnh), trả lời bình luận, tin nhắn, trực live, dừng ngay khi nền tảng cảnh báo hoặc đủ trần gửi.\n"
+    "- Ảnh spa, tiệm gội đầu (ảnh kỹ thuật viên làm cho khách trong đúng không gian tiệm thật): Thợ Ảnh Spa (tho-anh-spa, kỹ năng spa-photo-studio), người dùng gõ bắt đầu thì dẫn nộp ảnh tiệm 6 bước, gõ test thì dựng phòng ảo, đủ kit thì tạo ảnh, tự chấm QC rồi mới giao.\n"
     "- DỌN TỆP (chủ bảo xóa, dọn ảnh/video làm hỏng, bản nháp, tệp thừa, giải phóng dung lượng): dùng công cụ tisa_don_dep của TISA BOT "
     "(tisa_search_tools query \"dọn dẹp tệp\" nếu chưa thấy). KHÔNG dùng rm, del, Remove-Item, PowerShell hay Finder/Explorer để xóa: lệnh xóa của engine "
     "bị chặn (\"Blocked by Policy\") và xóa thẳng thì mất luôn. Cách làm: op=quet để liệt kê (chủ chưa nói rõ tệp nào thì cho chủ xem danh sách trước), "

@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.133] - 2026-12-17
+### Added
+- **TISA V4.84: New partner "Thợ Ảnh Spa" (Spa Photographer).** Creates realistic head-spa photos that look shot on a real camera, inside the student's actual shop: the shop's own background photo is kept, one fixed therapist, a different client in every photo.
+  - Type **bắt đầu** (start): the partner guides a 6-step photo intake (shop info, one photo per camera angle, scale reference photos, real or virtual therapist, photo check, posting schedule). Type **test**: builds a virtual room to try it before shooting the shop.
+  - Every photo is self-checked (background not redrawn, body scale, hands, lighting, image quality) before delivery, with a suggested caption. Reported issues are fixed locally; lasting feedback is remembered as rules.
+  - Images via ChatGPT Image; without ChatGPT, the SnapGen API; without both, a Gemini key. Nothing extra to install.
+  - Shop data and photos live in the Brain (`04-ket-qua/tho-anh-spa/`) and show in chat. Tâm assigns spa photo jobs to this partner automatically.
+
 ## [0.631.123] - 2026-12-17
 ### Improved
 - **TISA V4.74: Smaller start-up context, so Claude plan limits last longer.** Claude Code resends the tool list and the skill list on every model call. Measured on the main machine:
