@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.131] - 2026-12-17
+### Cải thiện
+- **Bộ TISA V4.82: Mở trang và trang Team nhanh hơn.** Danh sách kỹ năng đọc nhanh gấp 3 lần nhờ nhớ sẵn, không đọc lại hàng trăm tệp mỗi lần mở. Dữ liệu lúc mở trang được nén, nhẹ hơn khoảng 80% khi dùng TISA BOT qua mạng (VPS, link riêng, điện thoại).
+
 ## [0.631.130] - 2026-12-17
 ### Sửa lỗi
 - **Bộ TISA V4.81: Mở lại tài khoản bằng mã mới.** Tài khoản đang tạm dừng, Admin gửi mã mới thì dán vào là dùng lại được ngay. Mã gửi trước lúc tạm dừng không còn dùng được.

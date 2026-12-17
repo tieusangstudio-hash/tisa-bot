@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import zlib
 
 import httpx
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -117,5 +118,20 @@ async def handle(app, request):
                 for j in jobs:
                     j.cancel()
 
-    return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    # V4.82: nén gzip từng sự kiện (Z_SYNC_FLUSH sau mỗi cái, nên câu trả lời nhanh vẫn tới ngay, không chờ cả gói).
+    # Gói lúc mở app ~856 KB JSON thô -> ~150 KB; chỉ lợi khi mở qua mạng (VPS, link Cloudflare, điện thoại), máy
+    # tự chạy localhost thì gần như không đổi. NenPhanHoi không đụng text/event-stream nên không nén hai lần.
+    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    if "gzip" not in (request.headers.get("accept-encoding") or "").lower():
+        return StreamingResponse(stream(), media_type="text/event-stream", headers=headers)
+
+    async def nen():
+        co = zlib.compressobj(5, zlib.DEFLATED, 31)
+        async for chunk in stream():
+            data = co.compress(chunk.encode("utf-8")) + co.flush(zlib.Z_SYNC_FLUSH)
+            if data:
+                yield data
+        yield co.flush()
+
+    headers.update({"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+    return StreamingResponse(nen(), media_type="text/event-stream", headers=headers)

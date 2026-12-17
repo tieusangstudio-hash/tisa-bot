@@ -289,9 +289,26 @@ def _frontmatter_header(raw: bytes) -> tuple[dict, str]:
     ).hexdigest()
 
 
+# V4.82: nhớ kết quả bóc từng SKILL.md theo (đường dẫn, ngôn ngữ) + (giờ sửa, cỡ tệp). Bộ não có vài trăm skill, mỗi
+# lần mở trang/Team/lượt chat trước đây đọc và phân tích YAML lại tất cả (Mac ~100 ms, Windows chậm hơn nhiều). Tệp
+# đổi (sửa, cài lại, đổi ngôn ngữ) thì giờ sửa hoặc cỡ đổi nên đọc lại ngay; kết quả chỉ phụ thuộc nội dung tệp + lang.
+_META_NHO: dict = {}
+_META_NHO_TOI_DA = 20000
+
+
 def _meta_of(smd: Path, lang: str = "") -> dict:
     """Bóc {name, description, group} từ 1 file SKILL.md (description rỗng → lấy dòng đầu body).
     lang: chọn bản `description_<lang>` / `name_<lang>` nếu skill có, rơi về bản gốc nếu không."""
+    khoa = (str(smd), lang or "")
+    try:
+        st = smd.stat()
+        dau = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        dau = None
+    if dau is not None:
+        hit = _META_NHO.get(khoa)
+        if hit is not None and hit[0] == dau:
+            return dict(hit[1])
     try:
         text = smd.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -300,19 +317,30 @@ def _meta_of(smd: Path, lang: str = "") -> dict:
     body = (body or "").strip()
     desc = theo_ngon_ngu(meta, "description", lang) or (
         body.split("\n")[0][:SKILL_SUMMARY_MAX] if body else "")
-    return {"name": theo_ngon_ngu(meta, "name", lang) or smd.parent.name,
-            "description": desc,
-            "group": meta.get("group") or "Chung"}
+    m = {"name": theo_ngon_ngu(meta, "name", lang) or smd.parent.name,
+         "description": desc,
+         "group": meta.get("group") or "Chung"}
+    if dau is not None:
+        if len(_META_NHO) >= _META_NHO_TOI_DA:
+            _META_NHO.clear()
+        _META_NHO[khoa] = (dau, dict(m))
+    return m
 
 
 def _iter_skill_dirs(base: Path):
     """Yield các thư mục skill (có SKILL.md) trong base, bỏ .disabled."""
+    # V4.82: os.scandir biết sẵn mục nào là thư mục (không stat thêm), chỉ còn một lần kiểm SKILL.md mỗi skill.
     try:
-        for d in sorted(base.iterdir()):
-            if d.is_dir() and d.name != ".disabled" and (d / "SKILL.md").is_file():
-                yield d
+        with os.scandir(base) as it:
+            ds = sorted(base / e.name for e in it if e.name != ".disabled" and e.is_dir())   # thứ tự như sorted(iterdir())
     except OSError:
         return
+    for d in ds:
+        try:
+            if (d / "SKILL.md").is_file():
+                yield d
+        except OSError:
+            continue
 
 
 def _task_metadata(root, lang):
@@ -353,21 +381,19 @@ def list_skills(root, lang: str = "") -> list:
 
     def scan_base(base_rel: str):
         base = root / base_rel
+        dis = base / ".disabled"
+        # V4.82: đọc danh sách skill TẮT một lần (trước: hỏi ổ đĩa .disabled/<slug>/SKILL.md cho từng skill bật).
+        try:
+            tat = list(_iter_skill_dirs(dis)) if dis.is_dir() else []
+        except OSError:
+            tat = []
+        ten_tat = {d.name for d in tat}
         for d in _iter_skill_dirs(base):        # BẬT
-            try:
-                if (base / ".disabled" / d.name / "SKILL.md").is_file():
-                    continue
-            except OSError:
+            if d.name in ten_tat:
                 continue
             add(d, base_rel, True)
-        dis = base / ".disabled"                # TẮT
-        try:
-            if dis.is_dir():
-                for d in sorted(p for p in dis.iterdir()
-                                if p.is_dir() and (p / "SKILL.md").is_file()):
-                    add(d, base_rel, False)
-        except OSError:
-            pass
+        for d in tat:                           # TẮT
+            add(d, base_rel, False)
 
     scan_base("skills")           # canonical: quyết định trạng thái, thắng mọi fallback
     scan_base(".claude/skills")   # legacy / mirror
