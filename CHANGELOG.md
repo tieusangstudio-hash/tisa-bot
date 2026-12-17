@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.126] - 2026-12-17
+### Cải thiện
+- **Bộ TISA V4.77: Cập nhật cấu hình tài khoản.** Bật phần đăng ký thông tin tài khoản, kết nối máy chủ TISA ổn định.
+
 ## [0.631.125] - 2026-12-17
 ### Cải thiện
 - **Bộ TISA V4.76: Ổn định phần đăng ký thông tin tài khoản.** Vẫn dùng bình thường khi mạng hoặc máy chủ phản hồi chậm (thông tin tự gửi lại sau), nhập mã tiện hơn (dán nguyên tin nhắn là được), giữ đúng thông tin máy trên VPS sau mỗi lần cập nhật, các phần chạy tự động (tin nhắn Messenger, đồng bộ Nhiều máy, form web) không bị gián đoạn.

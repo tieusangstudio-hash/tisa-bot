@@ -1,8 +1,10 @@
 {
   "bat": false,
-  "may_chu": [],
+  "may_chu": [
+    "https://kichhoat.hocvientisa.com"
+  ],
   "zalo": "0768068994",
-  "bat_v2": false,
+  "bat_v2": true,
   "khoa_cong": [
     "_1e_jw9tXY-fFnuBIMJ2UlaNtG_fKT-DT7zHLUdm-K8"
   ]
