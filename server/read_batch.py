@@ -121,9 +121,11 @@ async def handle(app, request):
     # V4.82: nén gzip từng sự kiện (Z_SYNC_FLUSH sau mỗi cái, nên câu trả lời nhanh vẫn tới ngay, không chờ cả gói).
     # Gói lúc mở app ~856 KB JSON thô -> ~150 KB; chỉ lợi khi mở qua mạng (VPS, link Cloudflare, điện thoại), máy
     # tự chạy localhost thì gần như không đổi. NenPhanHoi không đụng text/event-stream nên không nén hai lần.
-    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    # Tên riêng cho header TRẢ VỀ: stream() chạy sau khi hàm này trả lời và đọc biến `headers` (cookie của người gọi)
+    # lúc đó. V4.82 dùng lại tên `headers` ở đây nên mọi lượt đọc bên trong mất cookie -> 401, trang hiện đăng nhập.
+    tra_ve = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
     if "gzip" not in (request.headers.get("accept-encoding") or "").lower():
-        return StreamingResponse(stream(), media_type="text/event-stream", headers=headers)
+        return StreamingResponse(stream(), media_type="text/event-stream", headers=tra_ve)
 
     async def nen():
         co = zlib.compressobj(5, zlib.DEFLATED, 31)
@@ -133,5 +135,5 @@ async def handle(app, request):
                 yield data
         yield co.flush()
 
-    headers.update({"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
-    return StreamingResponse(nen(), media_type="text/event-stream", headers=headers)
+    tra_ve.update({"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+    return StreamingResponse(nen(), media_type="text/event-stream", headers=tra_ve)
