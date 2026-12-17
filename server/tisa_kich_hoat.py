@@ -175,7 +175,29 @@ def khoa_cong_ds() -> list:
     cong = (_doc(TEP_KHOA_KY, {}) or {}).get("cong")
     if cong:
         ds.append(cong)
+    ds += [str(x) for x in ((_doc(TEP_MAY_CHU, {}) or {}).get("khoa_cong_ban") or []) if x]
     return list(dict.fromkeys(ds))
+
+
+def _cong_cua_toi() -> str:
+    """Khoá công khai của máy chủ này (tạo khoá ký nếu chưa có)."""
+    _khoa_rieng(tao=True)
+    return str((_doc(TEP_KHOA_KY, {}) or {}).get("cong") or "")
+
+
+def _nhan_khoa_ban(cong) -> None:
+    """Lưu khoá công khai của máy chủ đã ghép (32 byte), để kiểm mã do máy kia cấp."""
+    try:
+        cong = str(cong or "")
+        if len(_b64d(cong)) != 32:
+            return
+    except Exception:  # noqa: BLE001
+        return
+    d = _doc(TEP_MAY_CHU, {}) or {}
+    ds = list(d.get("khoa_cong_ban") or [])
+    if cong not in ds and cong != (_doc(TEP_KHOA_KY, {}) or {}).get("cong"):
+        d["khoa_cong_ban"] = (ds + [cong])[-6:]
+        _ghi(TEP_MAY_CHU, d)
 
 
 def ky_ma(hid: str, het: float, loai: str = "kich_hoat", tao: bool = False) -> str:
@@ -897,6 +919,7 @@ def hub_dong_bo(b: dict) -> dict:
     if not la_may_chu() or not khoa or not secrets.compare_digest(_bam(khoa), _bam(mc().get("khoa_dong_bo") or "-")):
         return {"ok": False, "error": "Sai khoá đồng bộ."}
     tu = float(b.get("tu") or 0)
+    _nhan_khoa_ban(b.get("khoa_cong"))
     nhan = b.get("hang") or []
     if nhan:
         tron(nhan)
@@ -904,7 +927,7 @@ def hub_dong_bo(b: dict) -> dict:
     with _db() as c:
         hang = [dict(x) for x in c.execute("SELECT * FROM hv WHERE sua_luc>?", (tu,)).fetchall()]
         bang = {t: [dict(x) for x in c.execute("SELECT * FROM %s WHERE sua_luc>?" % t, (tu,)).fetchall()] for t in BANG}
-    return {"ok": True, "hang": hang, "bang": bang, "luc": time.time(), "dia_chi": mc().get("dia_chi") or []}
+    return {"ok": True, "hang": hang, "bang": bang, "luc": time.time(), "dia_chi": mc().get("dia_chi") or [], "khoa_cong": _cong_cua_toi()}
 
 
 def tron_bang(bang: dict) -> None:
@@ -950,10 +973,11 @@ def _dong_bo_mot_lan() -> None:
             with _db() as c:
                 gui = [dict(x) for x in c.execute("SELECT * FROM hv WHERE sua_luc>?", (mg,)).fetchall()]
                 gui_bang = {t: [dict(x) for x in c.execute("SELECT * FROM %s WHERE sua_luc>?" % t, (mg,)).fetchall()] for t in BANG}
-            r = httpx.post(url.rstrip("/") + "/tisa-kich-hoat/hub/dong-bo", json={"khoa": d.get("khoa_dong_bo"), "tu": tu, "hang": gui, "bang": gui_bang},
+            r = httpx.post(url.rstrip("/") + "/tisa-kich-hoat/hub/dong-bo", json={"khoa": d.get("khoa_dong_bo"), "tu": tu, "hang": gui, "bang": gui_bang, "khoa_cong": _cong_cua_toi()},
                            headers={"user-agent": UA}, timeout=30)
             j = r.json()
             if j.get("ok"):
+                _nhan_khoa_ban(j.get("khoa_cong"))
                 tron(j.get("hang") or [])
                 tron_bang(j.get("bang") or {})
                 d2 = mc()
@@ -1003,6 +1027,9 @@ def _goi_may_chu(duong: str, b: dict, timeout: float = 12) -> dict:
     for url in cau_hinh()["may_chu"]:
         try:
             r = httpx.post(url.rstrip("/") + duong, json=b, headers={"user-agent": UA}, timeout=timeout)
+            if r.status_code in (401, 403, 404, 405) or r.status_code >= 500:
+                loi = "HTTP %s" % r.status_code
+                continue
             j = r.json()
             if isinstance(j, dict):
                 j["_may_chu"] = url
@@ -1771,6 +1798,8 @@ def gan(app, **deps) -> None:
         if not g or float(g.get("het") or 0) < time.time() or not secrets.compare_digest(_bam(str(b.get("ma") or "").upper()), g.get("hash") or ""):
             return loi("Mã ghép sai hoặc đã hết hạn.")
         d.pop("ma_ghep", None)
+        if not d.get("khoa_dong_bo"):
+            d["khoa_dong_bo"] = secrets.token_urlsafe(32)
         u = str(b.get("url") or "").strip().rstrip("/")
         if u.startswith("http"):
             d["ban"] = sorted(set((d.get("ban") or []) + [u]))
