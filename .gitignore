@@ -131,6 +131,8 @@ server/update_state.json
 server/logs/
 server/brain-trash/
 server/tmp/
+# V4.74: bản lịch sử chat đầy đủ ghi khi mồi lại mạch mới (compaction.ghi_lich_su_day_du)
+server/lich-su-chat/
 server/_selfupdate.bat
 # Bổ sung 0.12.4: kho bot Telegram của trang Chatbot (0.19.0) và nhật ký hội thoại của
 # chúng. Cả hai là dữ liệu chạy trong STATE_DIR (chatbot_store.py, chatbot_log.py) và

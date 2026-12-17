@@ -1379,6 +1379,7 @@ class LearnFeature:
         gcli.mcp_config = mcpf
         gcli.mcp_strict = True
         gcli.disallowed_tools = ["Bash", "WebFetch", "WebSearch", "Task"]
+        gcli.tisa_chi_doc_tim = True    # V4.74: chỉ Read/Glob/Grep, không danh sách skill (tisa_gon_khoi_dong.py)
         gcli.max_wall_s = 240
         # Model việc nền toàn cục (có thể là Codex / API rẻ). Riêng khi trang Tự học đặt
         # aux_model riêng thì tôn trọng lựa chọn hẹp đó, không đổi engine.

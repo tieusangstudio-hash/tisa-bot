@@ -1217,6 +1217,16 @@ class TasksFeature:
         )
         cli.tisa_vault = root
         cli.tisa_mode = mode
+        try:
+            # V4.74 (đặt trước khi đổi engine dự phòng; bản sao copy.copy mang theo): danh sách skill của Claude Code chỉ
+            # còn skill việc chỉ định, skill có tên trong lời việc và skill khớp chữ (tisa_gon_khoi_dong.py).
+            import tisa_gon_khoi_dong
+            _meta = task.get("metadata") or {}
+            cli.tisa_skills_chon = tisa_gon_khoi_dong.chon_skill(
+                root, str(task.get("title") or ""), str(task.get("intent") or ""), persona or "",
+                bat_buoc=list(_meta.get("skills") or []) if isinstance(_meta.get("skills"), list) else [])
+        except Exception:
+            pass
         if self.deps.apply_mcp and mode in ("auto", "full"):
             try:
                 self.deps.apply_mcp(cli, mode=mode, brain=root)

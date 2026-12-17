@@ -1523,6 +1523,13 @@ def claude_engine(system_prompt=None, cwd=None, tag="chat", allowed_tools=None, 
     except Exception as e:  # noqa: BLE001 - reported, never a broken turn
         print(f"[result reuse] Claude hook not installed: {type(e).__name__}: {e}", file=sys.stderr)
     try:
+        # V4.74: bớt công cụ không dùng và skill không hợp việc khỏi phần khởi động (tisa_gon_khoi_dong.py). Installed
+        # BEFORE the secret hook, which must stay the outermost wrapper of _options.
+        import tisa_gon_khoi_dong
+        tisa_gon_khoi_dong.install()
+    except Exception as e:  # noqa: BLE001 - reported, never a broken turn
+        print(f"[gon khoi dong] not installed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
         # 2026-11-09 (owner incident): every Claude turn refuses tool calls on TISA BOT' secret files (secret_guard.py).
         import claude_secret_hook
         claude_secret_hook.install()

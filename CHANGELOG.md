@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.123] - 2026-12-17
+### Cải thiện
+- **Bộ TISA V4.74: Giảm token ngữ cảnh khởi động, học viên đỡ tốn hạn mức gói Claude.** Mỗi lần gọi model, Claude Code gửi lại danh sách công cụ và danh sách skill; một việc agentic gọi model vài chục lần là trả bấy nhiêu lần. Đo trên máy chủ (Brain Default):
+  - Công cụ Claude Code TISA không dùng (hẹn giờ trong phiên, worktree, Workflow...) bị bỏ ở mọi phiên. Bộ Artifact (12.200 token) chỉ giữ ở chat của chủ, Telegram và bot.
+  - **Vòng học** chỉ còn công cụ đọc/tìm, không kèm danh sách skill: lượt đầu ~90k → ~56k token (−37%).
+  - **Việc Kanban và Đội Quân** chỉ thấy skill việc chỉ định, skill có tên trong lời việc, skill khớp với việc và skill của plugin đang bật (lời dặn của TISA vẫn có đủ danh sách skill và cách nạp `tisa_use_skill`): bớt ~24.000 token mỗi lần gọi model, lượt đầu Đội Quân ~66k → ~42k (−37%).
+- **Chat dài gói thuê bao mồi lại gọn hơn.** Chat Claude Code/Codex nay cũng có tóm tắt nền (Haiku cùng gói, không công cụ) như chat API. Khi mở mạch mới, TISA dán tóm tắt + các lượt gần nhất trong 30.000 ký tự (trước 120.000), bản đầy đủ ghi ra tệp để AI đọc khi cần. Thử trên 5 chat dài thật: phần lịch sử 119k → 20-22k ký tự (71-74k → 12,5-14k token).
+- Tắt được: `settings.json` mục `toi_uu_token` (`{"bat": false}` tắt hết; `tom_tat_chat`, `gon_cong_cu`, `skill_theo_viec`, `giu_artifact`, `artifact_doi_quan`, `khoi_phuc_ky_tu`), hoặc biến môi trường `TISA_TOI_UU_TOKEN=0`.
+
 ## [0.631.122] - 2026-12-16
 ### Thêm mới
 - **Bộ TISA V4.73: Ba cộng sự chăm kênh mạng xã hội.** **Chăm Sóc YouTube**, **Chăm Sóc TikTok**, **Trực Live Facebook** (Fanpage, trang cá nhân, Messenger). Trước khi làm, cộng sự hỏi anh muốn gì và giới thiệu việc sẽ làm. Mỗi tài khoản một Trình duyệt TISA riêng chạy ngầm (`op=tao_trinh_duyet`, `op=chay_ngam`). Bộ chung `tisa-cham-kenh` có sổ tay kênh, luật an toàn từng nền tảng, câu trả lời mẫu.

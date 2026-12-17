@@ -230,7 +230,7 @@ def cold_cache_rotates(context_tokens, idle_seconds, transcript_chars, msg_count
         return False
     if ctx <= 0 or chars <= 0 or ttl <= 0 or idle <= ttl:
         return False
-    fresh = COLD_FIXED_TOKENS + min(chars, CODEX_BOOTSTRAP_MAX_CHARS) / COLD_CHARS_PER_TOKEN
+    fresh = COLD_FIXED_TOKENS + min(chars, ngan_sach_khoi_phuc()) / COLD_CHARS_PER_TOKEN
     if fresh > ctx * COLD_MAX_FRESH_SHARE:
         return False
     try:
@@ -244,7 +244,7 @@ def cold_cache_rotates(context_tokens, idle_seconds, transcript_chars, msg_count
 def cold_cache_saving(context_tokens, transcript_chars) -> int:
     """Tokens the fresh thread is expected to save on the turn that rotates, for the line shown in the chat."""
     try:
-        fresh = COLD_FIXED_TOKENS + min(int(transcript_chars or 0), CODEX_BOOTSTRAP_MAX_CHARS) / COLD_CHARS_PER_TOKEN
+        fresh = COLD_FIXED_TOKENS + min(int(transcript_chars or 0), ngan_sach_khoi_phuc()) / COLD_CHARS_PER_TOKEN
         return max(0, int(int(context_tokens or 0) - fresh))
     except (TypeError, ValueError):
         return 0
@@ -254,9 +254,107 @@ SUMMARY_HEADER = ("[Tóm tắt phần đầu hội thoại - đã nén để ti�
                   "Coi đây là ký ức về những gì hai bên đã trao đổi trước đó:]\n")
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# V4.74 (chủ duyệt bản yêu cầu "Giảm token ngữ cảnh khởi động", 17/12/2026). Đo trên máy chủ 07-16/12: 4 lần mồi lại
+# chat dài dán 99.895-120.021 ký tự lịch sử, lượt đầu 121k-133k token. Giờ chat gói thuê bao cũng có tóm tắt nền như
+# chat API (`maybe_compact_thue_bao`), và bản mồi lại = tóm tắt + các lượt gần nhất trong ngân sách đặt được (mặc định
+# 30.000 ký tự). Bản đầy đủ ghi ra tệp và lời mồi nói đường dẫn, AI đọc khi cần chi tiết cũ.
+# Công tắc: settings.json `toi_uu_token` {"tom_tat_chat": false} hoặc env TISA_TOI_UU_TOKEN=0 -> về như cũ
+# (không tóm tắt, ngân sách CODEX_BOOTSTRAP_MAX_CHARS). `khoi_phuc_ky_tu` đặt ngân sách (8.000 - 300.000).
+KHOI_PHUC_KY_TU_MAC_DINH = 30_000
+# Tóm tắt nền chạy khi phần CHƯA tóm tắt dài hơn ngân sách; giữ lại nguyên văn chừng này ký tự cuối (đủ chỗ trong
+# ngân sách cho tóm tắt, lời dặn và câu hỏi hiện tại).
+TOM_TAT_GIU_KY_TU_PHAN = 0.6
+TOM_TAT_KHUC_TOI_DA = 80     # số tin mỗi lần gửi đi tóm tắt (tin dài bị cắt _MSG_CLIP), gộp dần nếu dài hơn
+# Chat dài sẵn từ trước (lần tóm tắt đầu): chỉ tóm tắt chừng này tin gần nhất của phần cũ, phần xa hơn nữa vẫn nằm
+# nguyên văn trong tệp lịch sử đầy đủ. Không thì một chat 2.000 tin tốn hai chục lượt gọi model liền nhau.
+TOM_TAT_TON_TOI_DA = 3 * TOM_TAT_KHUC_TOI_DA
+# Phần lịch sử luôn được giữ dù câu hỏi hiện tại dài (dán tài liệu, tệp đính kèm): tỉ lệ của ngân sách.
+KHOI_PHUC_LICH_SU_TOI_THIEU = 0.4
+LICH_SU_GIU_NGAY = 14
+
+
+def cai_dat_khoi_phuc() -> dict:
+    """{"bat": bool, "ky_tu": int} - đọc settings.json `toi_uu_token`, lỗi thì mặc định (bật, 30.000)."""
+    out = {"bat": True, "ky_tu": KHOI_PHUC_KY_TU_MAC_DINH}
+    import os
+    if str(os.environ.get("TISA_TOI_UU_TOKEN") or "").strip() == "0":
+        out["bat"] = False
+        return out
+    try:
+        import config
+        t = (config.read_settings() or {}).get("toi_uu_token") or {}
+        if isinstance(t, dict):
+            if t.get("bat") is False or t.get("tom_tat_chat") is False:
+                out["bat"] = False
+            if t.get("khoi_phuc_ky_tu"):
+                out["ky_tu"] = max(8_000, min(300_000, int(t["khoi_phuc_ky_tu"])))
+    except Exception:  # noqa: BLE001 - đọc hỏng thì mặc định
+        pass
+    return out
+
+
+def ngan_sach_khoi_phuc() -> int:
+    c = cai_dat_khoi_phuc()
+    return c["ky_tu"] if c["bat"] else CODEX_BOOTSTRAP_MAX_CHARS
+
+
+_LICH_SU_DON_LUC = 0.0
+
+
+def _thu_muc_lich_su():
+    from pathlib import Path
+    try:
+        import config
+        return Path(config.STATE_DIR) / "lich-su-chat"
+    except Exception:  # noqa: BLE001
+        return Path(__file__).parent / "lich-su-chat"
+
+
+def ghi_lich_su_day_du(conv_sid: str, msgs) -> str:
+    """Ghi nguyên văn lịch sử (đến trước câu hỏi hiện tại) ra STATE_DIR/lich-su-chat/<phiên>.md. Trả đường dẫn, "" nếu
+    lỗi. Tệp cũ hơn LICH_SU_GIU_NGAY ngày được xoá. Không bao giờ raise."""
+    import re
+    import time
+    try:
+        ten = re.sub(r"[^A-Za-z0-9_.-]", "_", str(conv_sid or ""))[:120]
+        if not ten:
+            return ""
+        global _LICH_SU_DON_LUC
+        d = _thu_muc_lich_su()
+        d.mkdir(parents=True, exist_ok=True)
+        if time.time() - _LICH_SU_DON_LUC > 3600:
+            _LICH_SU_DON_LUC = time.time()
+            han = time.time() - LICH_SU_GIU_NGAY * 86400
+            for f in d.glob("*.md"):
+                try:
+                    if f.stat().st_mtime < han:
+                        f.unlink()
+                except OSError:
+                    pass
+        phan = ["# Lịch sử đầy đủ của cuộc chat (TISA BOT ghi khi mồi lại mạch mới)\n"]
+        for i, m in enumerate(msgs or [], 1):
+            who = "User" if m.get("role") == "user" else "TISA"
+            phan.append(f"\n## {i}. {who}\n\n{m.get('content') or ''}\n")
+        data = "".join(phan).encode("utf-8")
+        f = d / f"{ten}.md"
+        try:
+            if f.stat().st_size == len(data):
+                return str(f)        # không đổi từ lần ghi trước (Antigravity mồi lại mỗi lượt)
+        except OSError:
+            pass
+        tmp = f.with_suffix(".tmp")
+        tmp.write_bytes(data)
+        tmp.replace(f)
+        return str(f)
+    except Exception as e:  # noqa: BLE001
+        print(f"[khoi phuc] ghi lich su: {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
+
+
 def bootstrap_prompt(raw_msgs, current_prompt: str,
-                     max_chars: int = CODEX_BOOTSTRAP_MAX_CHARS,
-                     summary: str = "") -> str:
+                     max_chars: int = None,
+                     summary: str = "", covered: int = 0, conv_sid: str = "") -> str:
     """Gói transcript trong SQLite thành MỘT prompt để mồi lại một mạch hội thoại mới.
 
     Dùng cho mọi engine tự quản mạch (Codex, Claude Code), ở ba tình huống: phiên cũ chưa có
@@ -277,6 +375,19 @@ def bootstrap_prompt(raw_msgs, current_prompt: str,
     tom_tat = str(summary or "").strip()
     if not usable:
         return current_prompt
+    _bat = cai_dat_khoi_phuc()["bat"]
+    if max_chars is None:
+        max_chars = ngan_sach_khoi_phuc()     # V4.74: ngân sách đặt được (mặc định 30.000)
+    day_du = usable
+    try:
+        covered = int(covered or 0)
+    except (TypeError, ValueError):
+        covered = 0
+    if not _bat:
+        covered, conv_sid = 0, ""             # công tắc tắt: mồi lại y như trước V4.74
+    if tom_tat and covered > 0:
+        # V4.74: tóm tắt đã thay cho `covered` tin đầu (cùng cách đếm với compact_count), khỏi dán lại chúng.
+        usable = usable[min(covered, len(usable)):]
 
     # The bracketed markers stay as they are: usage_index.CHAT_RESUME_MARKER and antigravity_cli look for them,
     # and SUMMARY_HEADER is how a stored summary is told apart. Only the sentence for the model is English (2026-11-15).
@@ -290,6 +401,18 @@ def bootstrap_prompt(raw_msgs, current_prompt: str,
         header += SUMMARY_HEADER + tom_tat + "\n"
     footer = "\n[HẾT LỊCH SỬ]\n\n" + CURRENT_REQUEST_MARKER + "\n"
     budget = max(1000, int(max_chars)) - len(header) - len(footer) - len(current_prompt)
+    if _bat:
+        # V4.74: câu hỏi dài không được nuốt hết chỗ của lịch sử (mạch mới tay không là mất sạch ngữ cảnh).
+        budget = max(budget, int(int(max_chars) * KHOI_PHUC_LICH_SU_TOI_THIEU))
+    if conv_sid and (len(usable) < len(day_du) or
+                     sum(len(m.get("content") or "") + 20 for m in usable) > budget):
+        # V4.74: một phần lịch sử không được dán: ghi bản đầy đủ ra tệp, nói cho AI biết chỗ đọc.
+        duong = ghi_lich_su_day_du(conv_sid, day_du)
+        if duong:
+            them = ("[Full verbatim history of this conversation, including the parts not pasted here: " + duong +
+                    " . Read or Grep it only when the user refers to an earlier detail that is not below.]\n")
+            header += them
+            budget -= len(them)
     blocks = []
     truncated = False
     for m in reversed(usable):
@@ -437,6 +560,63 @@ def _split_mem(msgs):
     convo = [m for m in msgs[i:]
              if m.get("role") in ("user", "assistant") and (m.get("content") or "").strip()]
     return head, prev_summary, convo
+
+
+async def maybe_compact_thue_bao(store, conv_sid, prov, api_key, model, api_stream) -> bool:
+    """V4.74: tóm tắt NỀN cho chat gói thuê bao (Claude Code, Codex...), chạy sau một lượt.
+
+    Chỉ chạy khi phần chưa tóm tắt dài hơn ngân sách mồi lại: gấp phần cũ vào tóm tắt, giữ nguyên văn khoảng
+    TOM_TAT_GIU_KY_TU_PHAN ngân sách ở cuối. Phần cũ quá dài thì gộp dần từng khúc TOM_TAT_KHUC_TOI_DA tin. Tóm tắt
+    lưu cùng chỗ với chat API (compact_summary / compact_count), nên đổi qua lại hai loại engine vẫn dùng chung.
+    Không bao giờ raise, lỗi thì lượt sau vẫn mồi lại bằng các lượt gần nhất như cũ."""
+    try:
+        cd = cai_dat_khoi_phuc()
+        if not cd["bat"]:
+            return False
+        import asyncio
+
+        def _doc():
+            ms = [m for m in store.get_messages(conv_sid)
+                  if m.get("role") in ("user", "assistant") and (m.get("content") or "").strip()]
+            ss = store.get_session(conv_sid) or {}
+            return ms, int(ss.get("compact_count") or 0), (ss.get("compact_summary") or "").strip()
+        msgs, count0, old = await asyncio.to_thread(_doc)
+        count = min(count0, len(msgs))
+        con = msgs[count:]
+        if sum(len(m["content"]) for m in con) <= cd["ky_tu"]:
+            return False
+        giu = int(cd["ky_tu"] * TOM_TAT_GIU_KY_TU_PHAN)
+        cut, tong = len(msgs), 0
+        while cut > count and tong + len(msgs[cut - 1]["content"]) <= giu:
+            cut -= 1
+            tong += len(msgs[cut]["content"])
+        if cut == len(msgs):
+            cut = len(msgs) - 1          # tin cuối một mình đã dài hơn phần giữ: vẫn giữ nó nguyên văn
+        if cut <= count:
+            return False
+        moc = max(count, cut - TOM_TAT_TON_TOI_DA)     # phần quá xa của chat cũ: chỉ còn trong tệp lịch sử
+        if moc > count and old:
+            old += "\n- (Một đoạn hội thoại giữa phần trên và phần dưới không được tóm tắt; nó còn trong lịch sử đầy đủ.)"
+        while moc < cut:
+            den = min(cut, moc + TOM_TAT_KHUC_TOI_DA)
+            text = await _summarize(old, msgs[moc:den], prov, api_key, model, api_stream)
+            if not text:
+                return moc > count
+            # Trong lúc chờ model, chủ có thể tua lại (xoá tin) hay bộ nén khác đã ghi: kiểm lại rồi mới ghi, kẻo
+            # compact_count trỏ quá cuối chat và tóm tắt mang theo các lượt đã xoá.
+            ms2, c2, _o2 = await asyncio.to_thread(_doc)
+            if (c2 != count0 or len(ms2) < den or ms2[den - 1].get("content") != msgs[den - 1].get("content")):
+                print(f"[compact thue bao] {conv_sid}: chat doi trong luc tom tat, bo", file=sys.stderr)
+                return False
+            old = text
+            store.set_compact(conv_sid, old, den)
+            count0 = den
+            moc = den
+        print(f"[compact thue bao] {conv_sid}: tom tat den tin {cut}, giu {len(msgs) - cut} tin cuoi", file=sys.stderr)
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"[compact thue bao] {type(e).__name__}: {e}", file=sys.stderr)
+        return False
 
 
 async def compact_mem(msgs, prov, api_key, model, api_stream,

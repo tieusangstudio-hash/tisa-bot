@@ -5223,8 +5223,9 @@ def _claude_sub_tach(messages):
     if not conv:
         return sys_txt, "(tiếp tục)"
     if conv[-1]["role"] == "user":
-        return sys_txt, compaction.bootstrap_prompt(conv[:-1], conv[-1]["content"])
-    return sys_txt, compaction.bootstrap_prompt(conv, "(tiếp tục)")
+        return sys_txt, compaction.bootstrap_prompt(conv[:-1], conv[-1]["content"],
+                                                    max_chars=compaction.CODEX_BOOTSTRAP_MAX_CHARS)
+    return sys_txt, compaction.bootstrap_prompt(conv, "(tiếp tục)", max_chars=compaction.CODEX_BOOTSTRAP_MAX_CHARS)
 
 
 async def _claude_sub_doc(cli, prompt, model):
@@ -5536,6 +5537,8 @@ def _api_stream_goc(prov, key, model, messages, reasoning="off"):
 # resend TOÀN BỘ history → phiên dài phình vô hạn. Cửa sổ + logic nén nằm ở compaction.py:
 # phần cũ rơi khỏi cửa sổ được TÓM TẮT (chạy nền) thay vì cắt bỏ mất trí nhớ như trước.
 _trim_history = compaction.trim_history
+# V4.74: phiên đang chạy tóm tắt nền gói thuê bao (mỗi phiên một lần một lúc).
+_TOM_TAT_DANG_CHAY: set = set()
 
 
 def _hub_enabled():
@@ -24349,7 +24352,8 @@ async def _chat_socket(ws):
                               for _m in (await asyncio.to_thread(store.get_messages, conv_sid))[:-1]
                               if _m["role"] in ("user", "assistant") and _m.get("content")]
                     _k_prompt = (_k_cur if _k_mach else compaction.bootstrap_prompt(
-                        _k_raw, _k_cur, summary=_row0.get("compact_summary") or ""))
+                        _k_raw, _k_cur, summary=_row0.get("compact_summary") or "",
+                        covered=_row0.get("compact_count") or 0, conv_sid=conv_sid))
                     _CONTEXT_RUNTIME.observe_payload(
                         runtime_trace,
                         [{"role": "system", "content": sysprompt},
@@ -24463,7 +24467,8 @@ async def _chat_socket(ws):
                     # it into a context file the model must read itself.
                     _a_prompt = compaction.bootstrap_prompt(
                         _a_raw, _a_cur, max_chars=compaction.AGY_BOOTSTRAP_MAX_CHARS,
-                        summary=_row0.get("compact_summary") or "")
+                        summary=_row0.get("compact_summary") or "",
+                        covered=_row0.get("compact_count") or 0, conv_sid=conv_sid)
                     if _a_stable:
                         # First message of a thread: every per-turn fact plus the plan's turn context (#1329).
                         _a_head = "\n".join(x for x in (
@@ -24643,7 +24648,8 @@ async def _chat_socket(ws):
                     _codex_prompt = (_codex_current if stored_codex_thread else
                                      compaction.bootstrap_prompt(
                                          _codex_raw, _codex_current,
-                                         summary=_row0.get("compact_summary") or ""))
+                                         summary=_row0.get("compact_summary") or "",
+                        covered=_row0.get("compact_count") or 0, conv_sid=conv_sid))
                     _codex_err = [False]   # an error was shown this turn (25/11/2026: no silent empty answer)
 
                     async def _consume_codex(prompt, suppress_resume_error=False):
@@ -24740,7 +24746,8 @@ async def _chat_socket(ws):
                         _first_out["lost"] = True
                         _fallback = compaction.bootstrap_prompt(
                             _codex_raw, _codex_current,
-                            summary=_row0.get("compact_summary") or "")
+                            summary=_row0.get("compact_summary") or "",
+                        covered=_row0.get("compact_count") or 0, conv_sid=conv_sid)
                         await _consume_codex(_fallback)
                     if not final_text and not _codex_err[0] and not ws.said.strip() and ccli.session_id:
                         # 25/11/2026 (field report: GPT-6 astra after Claude ran out): Codex ended the turn cleanly
@@ -25227,7 +25234,8 @@ async def _chat_socket(ws):
                                 if _m["role"] in ("user", "assistant") and _m.get("content")]
                     _cli_prompt = compaction.bootstrap_prompt(
                         _cli_raw, _cli_prompt,
-                        summary=_row0.get("compact_summary") or "")
+                        summary=_row0.get("compact_summary") or "",
+                        covered=_row0.get("compact_count") or 0, conv_sid=conv_sid)
                 _CONTEXT_RUNTIME.observe_payload(
                     runtime_trace,
                     [{"role": "system", "content": sysprompt},
@@ -25328,7 +25336,8 @@ async def _chat_socket(ws):
                                  for _m in (await asyncio.to_thread(store.get_messages, conv_sid))[:-1]
                                  if _m["role"] in ("user", "assistant") and _m.get("content")]
                     await _consume_claude(compaction.bootstrap_prompt(
-                        _cli_raw2, _cli_prompt, summary=_row0.get("compact_summary") or ""))
+                        _cli_raw2, _cli_prompt, summary=_row0.get("compact_summary") or "",
+                        covered=_row0.get("compact_count") or 0, conv_sid=conv_sid))
                 if not (final_text or _streamed) and _cli_sid and not _cli_err and not _limit_state.get("notice"):
                     # Claude Code ended the turn cleanly without writing a single word (owner report 26/10/2026: a
                     # plain question answered with "(không có nội dung trả về)"). The model sometimes stops after its
@@ -25574,6 +25583,27 @@ async def _chat_socket(ws):
                             store, conv_sid, prov, api_key, api_model, _api_stream)))
                     except Exception as _e:
                         print(f"[compact hook] {_e}", file=__import__('sys').stderr)
+                elif not used_fast_path and kind != "api":
+                    # V4.74: chat gói thuê bao cũng có tóm tắt nền (compaction.maybe_compact_thue_bao), để lần mồi lại
+                    # mạch mới chỉ dán tóm tắt + các lượt gần nhất. Claude Code tóm tắt bằng Haiku cùng gói, không tool.
+                    try:
+                        _tt_prov, _tt_model = (("anthropic-cli", "haiku") if prov == "anthropic-cli"
+                                               else (prov, api_model))
+                        if _tt_prov in ("anthropic-cli", "openai-oauth") and conv_sid not in _TOM_TAT_DANG_CHAY:
+
+                            async def _tom_tat_nen(_sid=conv_sid, _p=_tt_prov, _k=api_key, _m=_tt_model):
+                                try:
+                                    await compaction.maybe_compact_thue_bao(store, _sid, _p, _k, _m, _api_stream)
+                                finally:
+                                    _TOM_TAT_DANG_CHAY.discard(_sid)
+                            _TOM_TAT_DANG_CHAY.add(conv_sid)
+                            try:
+                                asyncio.create_task(fast_mode.normal(_tom_tat_nen()))
+                            except Exception:
+                                _TOM_TAT_DANG_CHAY.discard(conv_sid)
+                                raise
+                    except Exception as _e:
+                        print(f"[compact thue bao hook] {_e}", file=__import__('sys').stderr)
             elif _dm_react_box and _persona and _persona[0] == "agent":
                 # Only the emoji, no words (a person may just press on a message): put it, nothing to save.
                 await _dm_agent_react(store, conv_sid, brain, _persona[1], user_mid, 0, _dm_react_box[0])
@@ -30571,6 +30601,16 @@ def _tg_lich_su_kho(store, conv_sid, text):
     return msgs, tom_tat
 
 
+def _tom_tat_cho(store, conv_sid) -> dict:
+    """V4.74: summary/covered/conv_sid của phiên cho compaction.bootstrap_prompt; lỗi thì {} (mồi như cũ)."""
+    try:
+        _ss = (store.get_session(conv_sid) or {}) if (store is not None and conv_sid) else {}
+        # Không kèm conv_sid: kênh Telegram có thể là bot của khách, không ghi tệp lịch sử đầy đủ cho nó (V4.74).
+        return {"summary": _ss.get("compact_summary") or "", "covered": int(_ss.get("compact_count") or 0)}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def _tg_quota_out(out: str, prov: str, kind: str, api_key: str, mcfg, account: str = None) -> bool:
     """Whether a channel turn's error string says the route ran out of quota (0.354.0). When it does, the account
     that ran out rests, as on the web chat, so the next route and the next turns skip it."""
@@ -31849,7 +31889,8 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             # đầu) thì mồi transcript đã lưu vào ĐÚNG MỘT lượt, y như dashboard vẫn làm. Có mạch
             # rồi thì engine tự nhớ, gửi lại là tốn token vô ích.
             _raw_cu, _tom_cu = _tg_lich_su_kho(store, conv_sid, text)
-            _hoi = compaction.bootstrap_prompt(_raw_cu, _hoi, summary=_tom_cu)
+            _hoi = compaction.bootstrap_prompt(_raw_cu, _hoi, summary=_tom_cu,
+                covered=_tom_tat_cho(store, conv_sid).get("covered", 0))
         out, loi = "", []
         async for ev in kcli.query(_hoi):
             et = ev.get("type")
@@ -31895,7 +31936,8 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             # đầu) thì mồi transcript đã lưu vào ĐÚNG MỘT lượt, y như dashboard vẫn làm. Có mạch
             # rồi thì engine tự nhớ, gửi lại là tốn token vô ích.
             _raw_cu, _tom_cu = _tg_lich_su_kho(store, conv_sid, text)
-            _hoi = compaction.bootstrap_prompt(_raw_cu, _hoi, summary=_tom_cu)
+            _hoi = compaction.bootstrap_prompt(_raw_cu, _hoi, summary=_tom_cu,
+                covered=_tom_tat_cho(store, conv_sid).get("covered", 0))
         out, loi = "", []
         async for ev in acli.query(_hoi):
             et = ev.get("type")
@@ -32037,7 +32079,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         # Chưa có thread (phiên mới, hoặc vừa bị xoá liên kết vì provider khác chen vào) thì
         # seed transcript đúng một lượt; có thread rồi thì resume native, khỏi gửi lại lịch sử.
         _resume_hong = await _nuot_codex(
-            _hien_tai if thread_cu else compaction.codex_bootstrap_prompt(_raw, _hien_tai),
+            _hien_tai if thread_cu else compaction.codex_bootstrap_prompt(_raw, _hien_tai, **_tom_tat_cho(store, conv_sid)),
             bo_qua_loi_resume=bool(thread_cu))
         if thread_cu and _resume_hong and not out:
             # Rollout local có thể bị dọn/mất sau nâng cấp máy. Trước đây Telegram bỏ luôn lượt
@@ -32046,7 +32088,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             await _p("Phiên Codex cũ không còn trên máy - đang khôi phục ngữ cảnh từ lịch sử đã lưu.")
             ccli.session_id = None
             loi.clear()
-            await _nuot_codex(compaction.codex_bootstrap_prompt(_raw, _hien_tai))
+            await _nuot_codex(compaction.codex_bootstrap_prompt(_raw, _hien_tai, **_tom_tat_cho(store, conv_sid)))
         if not out:
             return "⚠ " + (loi[0] if loi else "Codex không trả về nội dung nào.")
         # A dedicated bot at "full" gathers no files (issue #1785), in a customer's chat or the owner's own: the turn's
@@ -32170,7 +32212,8 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             # đầu) thì mồi transcript đã lưu vào ĐÚNG MỘT lượt, y như dashboard vẫn làm. Có mạch
             # rồi thì engine tự nhớ, gửi lại là tốn token vô ích.
             _raw_cu, _tom_cu = _tg_lich_su_kho(store, conv_sid, text)
-            _cli_prompt = compaction.bootstrap_prompt(_raw_cu, _cli_prompt, summary=_tom_cu)
+            _cli_prompt = compaction.bootstrap_prompt(_raw_cu, _cli_prompt, summary=_tom_cu,
+                covered=_tom_tat_cho(store, conv_sid).get("covered", 0))
         _CONTEXT_RUNTIME.observe_payload(
             runtime_trace,
             [{"role": "system", "content": sysprompt},
@@ -32229,7 +32272,8 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             await _p("↻ Phiên Claude cũ không còn trên máy - đang khôi phục ngữ cảnh từ lịch sử đã lưu…")
             cli.session_id = None
             _raw_cu2, _tom_cu2 = _tg_lich_su_kho(store, conv_sid, text)
-            await _chay_claude(compaction.bootstrap_prompt(_raw_cu2, _cli_prompt, summary=_tom_cu2))
+            await _chay_claude(compaction.bootstrap_prompt(_raw_cu2, _cli_prompt, summary=_tom_cu2,
+                covered=_tom_tat_cho(store, conv_sid).get("covered", 0)))
         out = out or _streamed
         if not out:
             return "⚠ " + (loi[0] if loi else "Engine không trả về nội dung nào.")
@@ -36747,6 +36791,12 @@ def _team_engine_for(team, agent_key, role):
             cwd = str(Path(vault) / "teams" / str(team["team_id"]))
             Path(cwd).mkdir(parents=True, exist_ok=True)
         base = claude_engine(system_prompt=system, cwd=cwd or vault, tag=tag)
+        try:
+            # V4.74: danh sách skill của Claude Code chỉ còn skill có tên trong lời việc/vai và skill khớp chữ.
+            import tisa_gon_khoi_dong
+            base.tisa_skills_chon = tisa_gon_khoi_dong.chon_skill(vault, system)
+        except Exception:  # noqa: BLE001 - không lọc thì chạy như cũ
+            pass
         _apply_mcp(base, mode=hub_mode, brain=root)
         if gate_id:
             base.team_gate = gate_id

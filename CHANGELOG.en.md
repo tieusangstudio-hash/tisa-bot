@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.123] - 2026-12-17
+### Improved
+- **TISA V4.74: Smaller start-up context, so Claude plan limits last longer.** Claude Code resends the tool list and the skill list on every model call. Measured on the main machine:
+  - Claude Code tools TISA never uses (in-session timers, worktrees, Workflow...) are removed from every session. The Artifact tools (12,200 tokens) stay only in the owner's chat, Telegram and bots.
+  - The **learning loop** keeps only read/search tools and no skill list: first turn ~90k → ~56k tokens (−37%).
+  - **Kanban jobs and Team steps** only see the skills the job names, skills matching the job and enabled plugin skills (TISA's own prompt still lists every skill and how to load it with `tisa_use_skill`): ~24,000 fewer tokens per model call, Team first turn ~66k → ~42k (−37%).
+- **Long subscription chats restart lighter.** Claude Code/Codex chats now get a background summary (Haiku on the same plan, no tools), like API chats. A new thread is seeded with the summary plus the latest turns within 30,000 characters (was 120,000); the full history is written to a file the model can read when needed. On 5 real long chats: history 119k → 20-22k characters (71-74k → 12.5-14k tokens).
+- Switch off with `toi_uu_token` in `settings.json` (`{"bat": false}` turns everything off; also `tom_tat_chat`, `gon_cong_cu`, `skill_theo_viec`, `giu_artifact`, `artifact_doi_quan`, `khoi_phuc_ky_tu`) or the environment variable `TISA_TOI_UU_TOKEN=0`.
+
 ## [0.631.122] - 2026-12-16
 ### Added
 - **TISA Suite V4.73: three social channel care collaborators.** **YouTube Care**, **TikTok Care** and **Facebook Live Desk** (Pages, profiles, Messenger). Each asks what you want and explains its plan before working, and runs every account in its own background TISA browser. Shared `tisa-cham-kenh` kit: channel handbook, per-platform safety rules, reply templates.
