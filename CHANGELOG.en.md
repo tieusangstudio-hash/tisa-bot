@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.134] - 2026-12-17
+### Fixed
+- **TISA V4.85: An assistant calling a teammate by "@Name" in a Team now gets an answer and the work done right away.** Before, when one assistant wrote "@Name" to ask a teammate for help, the teammate often stayed silent and did nothing.
+  - The called teammate answers right after the message, without the extra AI check on whether to speak, so it is faster. The chat shows "answering"; an error has a Try again button.
+  - Asked to actually do work, the teammate takes the job itself and starts working with its full tools, without waiting for the leader to plan. A plain question just gets an answer.
+  - Full names, short names and names typed without Vietnamese accents all work (e.g. "@Dũng", "@dat"). Emails, quoted lines and "@Chủ nhóm" never call an assistant by mistake.
+  - Only work within what the team owner assigned is taken on. Assistants calling each other stop after 6 messages in a row; the owner writes again to continue.
+
 ## [0.631.133] - 2026-12-17
 ### Added
 - **TISA V4.84: New partner "Thợ Ảnh Spa" (Spa Photographer).** Creates realistic head-spa photos that look shot on a real camera, inside the student's actual shop: the shop's own background photo is kept, one fixed therapist, a different client in every photo.

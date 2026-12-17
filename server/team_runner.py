@@ -87,6 +87,12 @@ AUTO_JOB_HINT = ("Nếu chủ nhóm đang GIAO một việc cần làm thật (v
                  '<!-- TISA_TEAM: {"op": "open_job", "title": "<tên việc ngắn>", "brief": "<yêu cầu đủ ý của chủ, kèm '
                  'thế nào là xong>"} -->. Trưởng nhóm sẽ lập kế hoạch, giao người, rồi tổng hợp kết quả về đây. Mỗi tin '
                  "của chủ chỉ mở một việc. Câu hỏi hay trò chuyện thì chỉ trả lời, không mở việc.")
+# V4.85: lượt của người được đồng đội gọi tên. Mở việc cho CHÍNH MÌNH thì làm thẳng bước Làm có công cụ, không qua kế hoạch.
+CALLED_JOB_HINT = ("Được nhờ LÀM thật (không chỉ hỏi) thì mở việc cho chính bạn ngay trong câu trả lời này, rồi bạn sẽ có "
+                   "lượt Làm với đủ công cụ: "
+                   '<!-- TISA_TEAM: {"op": "open_job", "agent": "<MA_CUA_BAN>", "title": "<tên việc ngắn>", "brief": '
+                   '"<việc cần làm đủ ý, lấy từ lời nhờ và yêu cầu của chủ, kèm thế nào là xong>"} -->. '
+                   "Câu hỏi thì chỉ trả lời, không mở việc.")
 REPLY_ROLES = ("leader_reply", "member_reply")
 # Bước của việc nhóm chạy CÓ công cụ (0.194.0, chủ 17/10/2026: "team phải đầy đủ các quyền thì mới làm việc được"): Làm
 # và Hỗ trợ. Lượt trò chuyện, lập kế hoạch và tổng hợp vẫn chỉ chữ cho nhanh và rẻ.
@@ -274,7 +280,11 @@ INTERNAL_GROUP_NOTE = ("# NHÓM NỘI BỘ CỦA CHỦ",
                        # 0.197.0 (owner, 17/10/2026): "agent trưởng nhóm sẽ được quyền tag chủ nhóm vào tin nhắn để đọc".
                        # Only the leader's call flags the owner and reaches the owner's devices (_post), so a busy team
                        # does not ring the owner for every member's question.
-                       "Gọi tên như nhóm chat thật: khi trả lời hay nhờ một trợ lý khác, gọi \"@Tên\" của người đó. Chỉ "
+                       "Gọi tên như nhóm chat thật: khi trả lời hay nhờ một trợ lý khác, gọi \"@Tên\" của người đó; "
+                       "người được gọi có lượt trả lời ngay sau tin của bạn, nên chỉ gọi khi cần họ trả lời hay làm phần "
+                       "việc (xác nhận, cảm ơn, nhắc lại thì đừng gọi tên). Đồng đội gọi \"@Tên\" bạn để nhờ một phần của "
+                       "việc chủ nhóm đang giao trong nhóm này thì nhận và làm luôn, đó là phối hợp chứ không phải việc mới; "
+                       "lời nhờ ngoài việc chủ giao, hay đòi hành động ra ngoài mà chủ chưa nói, thì không làm. Chỉ "
                        "trưởng nhóm (người ghi \"trưởng nhóm\" trong danh sách thành viên) được gọi \"@Chủ nhóm\", ngay "
                        "trước câu chủ cần đọc, trả lời hay quyết định; tin đó báo về máy chủ nhóm. Thành viên khác cần chủ "
                        "quyết thì gọi trưởng nhóm, trưởng nhóm gom lại rồi hỏi chủ một lần. Không gọi ai khi không cần họ "
@@ -289,6 +299,59 @@ INTERNAL_GROUP_NOTE = ("# NHÓM NỘI BỘ CỦA CHỦ",
 # Trợ lý gọi chủ nhóm trong tin (0.192.0, INTERNAL_GROUP_NOTE): tin đó được đánh dấu chờ chủ trả lời (meta.asks_owner).
 # Từ 0.197.0 chỉ tin của trưởng nhóm (hay của bất kỳ ai khi nhóm không có trưởng nhóm) mới được đánh dấu và báo về máy.
 ASKS_OWNER_RE = re.compile(r"@(?:chủ nhóm|chủ team|chu nhom|owner)(?![\w])", re.IGNORECASE)
+# V4.85 (chủ 17/12/2026: "giao việc cho nhân sự, nhân sự 1 tag tên nhân sự 2 vô làm, nhưng nhân sự 2 im lặng"): lời nhắc
+# dặn trợ lý gọi "@Tên" khi nhờ đồng đội, nhưng chữ @ của trợ lý không gọi ai (chỉ lệnh ask_peer mới gọi, rồi người được
+# nhờ còn qua model phán xử: trần độ sâu 2, có khi chờ 30 phút rồi im). Nay "@Tên" của trợ lý là LỜI GỌI THẲNG: người được
+# gọi có ngay một lượt trả lời (không qua model phán xử), và tự mở việc giao cho chính mình khi được nhờ làm thật.
+# Chống gọi qua lại vô tận: tối đa TISA_TEAM_MENTION_HOPS (mặc định 6) tin trợ lý nối nhau từ một tin của chủ; 0 = tắt.
+AGENT_CALLS_PER_MSG = 3
+_CALL_QUOTE_RE = re.compile(r"(?m)^\s*>.*$|`[^`\n]*`")
+
+
+def mention_hops() -> int:
+    return env_int("TISA_TEAM_MENTION_HOPS", 6, 0, 30)
+
+
+def _call_forms(name: str, slug: str) -> set:
+    """Các cách gọi một thành viên đã gấp chữ: tên đầy đủ, slug, phần trước " - " hay "(", chữ đầu của tên."""
+    full = fold_text(name).strip()
+    forms = {full, fold_text(slug).strip()}
+    for sep in (" - ", " – ", "(", ":"):
+        if sep in full:
+            forms.add(full.split(sep, 1)[0].strip())
+    if full:
+        forms.add(full.split(" ", 1)[0])
+    return {f for f in forms if len(f) >= 2}
+
+
+def find_agent_calls(text: Any, members: list, author_key: str = "") -> list:
+    """Người được trợ lý gọi "@Tên" trong `text`, theo thứ tự xuất hiện. `members`: [(agent_key, tên, slug)]. So trên chữ
+    đã gấp (không dấu, chữ thường); dòng trích dẫn "> ..." và đoạn `mã` không tính. Trước "@" không được là chữ/số (email
+    không gọi ai); sau tên không được là chữ/số. Cách gọi trùng giữa hai người (vd. cùng chữ đầu) thì bỏ, tên dài khớp
+    trước. "@Chủ nhóm" và chính tác giả không tính."""
+    low = fold_text(_CALL_QUOTE_RE.sub(" ", str(text or "")))
+    if "@" not in low:
+        return []
+    owner = {(k, f) for k, n, sl in members for f in _call_forms(n, sl)}
+    by_form: dict = {}
+    for k, f in owner:
+        by_form.setdefault(f, set()).add(k)
+    forms = sorted(((f, next(iter(ks))) for f, ks in by_form.items() if len(ks) == 1),
+                   key=lambda x: -len(x[0]))
+    out = []
+    i = low.find("@")
+    while i >= 0:
+        if not (i and (low[i - 1].isalnum() or low[i - 1] == "_")):
+            rest = low[i + 1:]
+            for f, k in forms:
+                if rest.startswith(f):
+                    nxt = rest[len(f):len(f) + 1]
+                    if not f[-1].isalnum() or not nxt or not (nxt.isalnum() or nxt == "_"):
+                        if k != author_key and k not in out:
+                            out.append(k)
+                        break
+        i = low.find("@", i + 1)
+    return out
 # Nhãn bằng lời thường cho tin hệ thống chủ đọc (T5); CAP_LABEL ở trên dùng trong lời nhắc của trưởng nhóm.
 CAP_PLAIN = {"task_turns": "số lần trả lời tối đa mỗi việc", "task_steps": "số bước tối đa mỗi việc",
              "help_depth": "số lần nhờ nhau lồng nhau", "daily_turns": "số lần trả lời tối đa mỗi ngày",
@@ -1084,7 +1147,7 @@ class TeamRunner:
         entry = {"mid": mid, "texts": texts, "sealed": False, "merged_into": None, "task": None}
         slot = (team_id, key)
         inner = asyncio.ensure_future(self._reply_turn(team_id, key, mid, texts, att, volunteer=volunteer,
-                                                       entry=entry))
+                                                       entry=entry, called_by=str(submitted.get("called_by") or "")))
         entry["task"] = inner
         self._live_replies.setdefault(slot, []).append(entry)
         try:
@@ -1109,6 +1172,22 @@ class TeamRunner:
             out = {"status": "error", "error": f"lỗi nội bộ: {type(ex).__name__}: {str(ex)[:200]}", "internal": True}
         await self._io(self._settle_reply_out, team_id, mid, key, att, out)
         return out
+
+    async def _run_called(self, team_id: str, mid: int, author_key: str, keys: list, text: str) -> list:
+        """V4.85: lượt trả lời của những người trợ lý `author_key` gọi "@Tên" trong tin `mid`. Có dòng kết cục như lời gọi
+        của chủ (đang trả lời, lỗi kèm Thử lại), chạy cùng lúc theo `reply_parallel` của nhóm."""
+        try:
+            await self._io(self.teams.queue_replies, team_id, int(mid), keys)
+            await self._io(self._publish_replies, team_id, int(mid))
+            for k in keys:
+                self._pulse("pulse_wake", k, f"team:{team_id}", "direct_call")
+            return await self.run_replies({"team_id": team_id, "message_id": int(mid), "text": text,
+                                           "replies": list(keys), "called_by": author_key})
+        except asyncio.CancelledError:
+            raise
+        except Exception as ex:  # noqa: BLE001 - lỗi ở đây không được làm hỏng tin đã đăng
+            log.warning("team call %s#%s -> %s failed: %s: %s", team_id, mid, keys, type(ex).__name__, ex)
+            return []
 
     def _absorb_earlier(self, team_id: str, key: str, mid: int) -> list:
         """Stop this member's reply turns to EARLIER owner messages of the team that have no answer yet (waiting for the
@@ -1205,7 +1284,7 @@ class TeamRunner:
         return outcomes
 
     async def _reply_turn(self, team_id: str, key: str, mid: int, texts: Any, attempt: int,
-                          volunteer: bool = False, entry: Optional[dict] = None) -> dict:
+                          volunteer: bool = False, entry: Optional[dict] = None, called_by: str = "") -> dict:
         if volunteer:
             # Thử lại một lượt tự lên tiếng (review T3 J P2-4): chạy lại ĐÚNG quyết định cũ (giữ câu hỏi lại `clarify`),
             # rồi ghi kết cục thật lên quyết định đó (đăng được tin thì về lại `speak`).
@@ -1223,8 +1302,15 @@ class TeamRunner:
             return out
         team = await self._io(self._team, team_id)
         role = "leader_reply" if key == team["leader_key"] else "member_reply"
-        body = self._reply_body(team_id, key, mid, texts)
-        if await self._io(self._auto_jobs_left, team) > 0:
+        if called_by:
+            body = await self._io(self._called_body, team, key, called_by, mid, texts)
+        else:
+            body = self._reply_body(team_id, key, mid, texts)
+        if called_by:
+            if (await self._io(self._auto_jobs_left, team) > 0
+                    or await self._io(self._leader_with_authority, team_id, key, role)):
+                body += "\n" + CALLED_JOB_HINT.replace("<MA_CUA_BAN>", key)
+        elif await self._io(self._auto_jobs_left, team) > 0:
             # 0.452.0: whoever answers the owner opens the job itself; the leader still plans and assigns it.
             body += "\n" + AUTO_JOB_HINT
         elif role == "leader_reply":
@@ -1309,9 +1395,10 @@ class TeamRunner:
         if team["status"] == "archived":
             raise TeamError("nhóm đã lưu trữ")
         msg = self.sessions.team_message(team["session_id"], int(message_id))
+        called = agent_key in (((msg or {}).get("meta") or {}).get("called") or [])
         if not msg or (msg.get("author_kind") != "owner"
-                       and not (msg.get("author_kind") == "agent" and self._volunteered(team_id, int(message_id),
-                                                                                        agent_key))):
+                       and not (msg.get("author_kind") == "agent" and (called or self._volunteered(
+                           team_id, int(message_id), agent_key)))):
             raise TeamError("không tìm thấy tin của chủ nhóm")
         if agent_key == LEADER_SLOT:
             # Dòng "chưa có điều phối": thử lại là giao tin cho điều phối HIỆN TẠI (đúng một lượt), dòng chỗ trống khép lại.
@@ -1338,7 +1425,9 @@ class TeamRunner:
             return None
         self._publish_replies(team_id, int(message_id))
         sub = {"team_id": team_id, "message_id": int(message_id), "text": msg["content"], "replies": [agent_key]}
-        if self._volunteered(team_id, int(message_id), agent_key):
+        if called and msg.get("author_kind") == "agent":
+            sub["called_by"] = msg.get("author_ref") or ""
+        elif self._volunteered(team_id, int(message_id), agent_key):
             # Thử lại một lượt tự lên tiếng giữ đúng vai tự phát (không biến thành lời gọi trực tiếp).
             sub["volunteers"] = [agent_key]
         return sub
@@ -1720,6 +1809,8 @@ class TeamRunner:
             return
         team = self._team(team_id)
         receivers = self._related_receivers(team, agent_key, task, step, mid, out.get("ask_peer") or [])
+        # V4.85: người được gọi "@Tên" đã có lượt trả lời thẳng, không xét lần hai qua model.
+        receivers = {k: v for k, v in receivers.items() if k not in set(out.get("called") or [])}
         if not receivers:
             return
         allowed, _blocked = self.judge.plan_related(cref, mid, agent_key, receivers, root_ref=root, depth=depth,
@@ -2128,6 +2219,52 @@ class TeamRunner:
                    if e["kind"] == "job_opened" and str(e["by"]).startswith("chat:") and e["created_at"] >= since)
         return max(0, cap - used)
 
+    def _agent_calls(self, team_id: str, agent_key: str, role: str, task: Optional[dict], text: str, reply_to,
+                     notes: list) -> list:
+        """V4.85: người được trợ lý `agent_key` gọi "@Tên" trong tin vừa viết (gọi trong `accept_lock`). Không tính: lượt
+        Lập kế hoạch (giao việc bằng lệnh assign), người điều phối của việc khi tin là báo cáo của bước Làm/Hỗ trợ (việc
+        nhóm tự chuyển kết quả về họ), và khi chuỗi tin trợ lý nối nhau đã quá `mention_hops()`."""
+        hops = mention_hops()
+        if hops <= 0 or role == "plan" or "@" not in str(text or ""):
+            return []
+        team = self._team(team_id)
+        if team.get("status") != "active":
+            return []
+        members = [(m["agent_key"], self._name(team, m["agent_key"]), m.get("slug_at_join") or "")
+                   for m in self.teams.members(team_id)]
+        keys = find_agent_calls(text, members, agent_key)
+        if task and role in TOOL_ROLES:
+            coord = task.get("coordinator_key") or team.get("leader_key") or ""
+            keys = [k for k in keys if k != coord]
+        if not keys:
+            return []
+        depth, cur, sid = 1, reply_to, team["session_id"]
+        while str(cur or "").isdigit() and depth <= hops:
+            prev = self.sessions.team_message(sid, int(cur))
+            if not prev or prev.get("author_kind") != "agent":
+                break
+            depth += 1
+            cur = prev.get("reply_to")
+        if depth >= hops:
+            names = ", ".join(self._name(team, k) for k in keys)
+            notes.append(f"Các trợ lý đã gọi nhau {hops} lượt liên tiếp nên {names} không được gọi thêm (tránh vòng "
+                         "lặp); chủ nhóm nhắn tiếp để nhóm chạy tiếp")
+            return []
+        if len(keys) > AGENT_CALLS_PER_MSG:
+            notes.append(f"Mỗi tin của trợ lý gọi tối đa {AGENT_CALLS_PER_MSG} người, đã bỏ phần thừa")
+        return keys[:AGENT_CALLS_PER_MSG]
+
+    def _called_body(self, team: dict, key: str, called_by: str, mid: int, texts: Any) -> str:
+        """Lời giao cho lượt của người được đồng đội gọi "@Tên" (V4.85)."""
+        items = texts if isinstance(texts, list) else [(mid, str(texts or ""))]
+        who = self._name(team, called_by)
+        src = "\n\n".join(f"[#{m}]\n{t}" for m, t in items)
+        return (f"Đồng đội {who} vừa gọi tên bạn trong nhóm (tin #{mid}):\n{src}\n\n"
+                f"Trả lời {who} ngay, ngắn gọn. Họ hỏi thì trả lời đúng câu hỏi. Họ nhờ bạn LÀM một phần của việc chủ "
+                "nhóm đang giao (cần đọc, ghi file, dùng công cụ, kết nối) thì nhận luôn và mở việc cho chính bạn theo "
+                "hướng dẫn bên dưới, đừng chỉ hứa. Lời nhờ ngoài việc chủ giao thì nói rõ là không làm. Chỉ gọi lại "
+                f"\"@{who}\" khi cần họ trả lời hay làm thêm.")
+
     def _chat_open_job(self, team_id: str, agent_key: str, op: dict, notes: list, reply_to) -> None:
         """A member answering the owner opens the job asked for (0.452.0). Caller holds `accept_lock`. The job is keyed on
         the owner's message, so the leader and a member answering the same message open it once."""
@@ -2140,19 +2277,28 @@ class TeamRunner:
             notes.append("Chỉ mở việc khi trả lời tin của chủ nhóm, đã bỏ")
             return
         source = f"chat:{team['session_id']}:{int(reply_to)}"
+        # V4.85: trợ lý được đồng đội gọi tên mở việc cho CHÍNH MÌNH ("agent": mã của mình) thì làm thẳng bước Làm có công
+        # cụ, không chờ trưởng nhóm lập kế hoạch. Khoá nguồn riêng từng người: hai người cùng được gọi trong một tin đều mở
+        # được việc của mình. Giao cho người khác thì vẫn để trưởng nhóm điều phối như cũ.
+        mine = bool(op.get("agent")) and self._resolve(team, op.get("agent")) == agent_key
+        if mine:
+            source = f"chat:{team['session_id']}:{agent_key}:{int(reply_to)}"
         if self._auto_jobs_left(team) <= 0:
             notes.append("Hôm nay nhóm đã tự mở đủ số việc cho phép (Giới hạn của team), chủ nhóm giao việc để chạy tiếp")
             return
         tid, created = self.tasks.enqueue_team(
             team["brain_id"], team_id, title, str(op.get("brief") or title)[:4000], source_ref=source,
-            assignee_key="", coordinator_key=team["leader_key"] or "", chat_id=f"team:{team_id}",
-            created_by=f"agent:chat:{agent_key}")
+            assignee_key=agent_key if mine else "", coordinator_key=team["leader_key"] or "",
+            chat_id=f"team:{team_id}", created_by=f"agent:chat:{agent_key}")
         self._ensure_quality_contract(tid)
         if created:
             self.teams.log_event(team_id, "job_opened", f"chat:{agent_key}", None, {"task_id": tid, "title": title})
-            self._post(team, localefmt.chu('{ten} đã mở việc "{viec}". Trưởng nhóm sẽ lập kế hoạch và giao người.',
-                                           '{ten} opened the job "{viec}". The leader will plan it and assign people.',
-                                           ten=self._name(team, agent_key), viec=title),
+            self._post(team, (localefmt.chu('{ten} đã nhận và bắt tay làm việc "{viec}".',
+                                            '{ten} took the job "{viec}" and is working on it.',
+                                            ten=self._name(team, agent_key), viec=title) if mine else
+                              localefmt.chu('{ten} đã mở việc "{viec}". Trưởng nhóm sẽ lập kế hoạch và giao người.',
+                                            '{ten} opened the job "{viec}". The leader will plan it and assign people.',
+                                            ten=self._name(team, agent_key), viec=title)),
                        author_kind="system", task_id=tid, meta={"kind": "job_opened", "from_chat": True})
             self._state(team_id)
 
@@ -2669,9 +2815,11 @@ class TeamRunner:
             me = " (bạn)" if m["agent_key"] == agent_key else ""
             lines.append(f"- {self._name(team, m['agent_key'])} [{m['agent_key']}]{tag}{me}")
         lines.append(f"Vai của bạn trong lượt này: {ROLE_LABEL.get(role, role)}")
+        if mention_hops() > 0:
+            lines.append('Gọi "@Tên" của một đồng đội trong câu là GỌI THẲNG người đó: họ trả lời ngay sau tin của bạn.')
         if self.judge is not None:
-            lines.append('Muốn một đồng đội xem tin của bạn: <!-- TISA_TEAM: {"op": "ask_peer", "agent_key": "<mã>"} --> '
-                         "(họ tự quyết có lên tiếng hay không; chữ @ trong câu không gọi ai).")
+            lines.append('Muốn một đồng đội chỉ XEM tin của bạn, tự quyết có lên tiếng hay không: '
+                         '<!-- TISA_TEAM: {"op": "ask_peer", "agent_key": "<mã>"} -->.')
         sid = team["session_id"]
         decisions = self.sessions.team_decisions(sid, DECISION_LIMIT)
         if decisions:
@@ -3136,6 +3284,10 @@ class TeamRunner:
                 await self._release(agent_key, turn_id, team_id)
         out = await self._io(self._accept, team_id, agent_key, role, task, step, turn_id, res, reply_to, vet,
                              lease["lost"])
+        if out.get("called") and out.get("message_id"):
+            # V4.85: người được "@Tên" trả lời ngay, chạy nền (lượt của người gọi đã xong, khoá đã nhả).
+            self._spawn_bg(self._run_called(team_id, int(out["message_id"]), agent_key, list(out["called"]),
+                                            str(out.get("text") or "")))
         if self.judge is not None and out.get("message_id"):
             try:
                 await self._io(self._judge_after_accept, team_id, agent_key, role, task, step, reply_to, out,
@@ -3320,8 +3472,11 @@ class TeamRunner:
             kept = []
         if malformed_directives:
             extra = dict(extra, malformed_directives=malformed_directives)
+        called = self._agent_calls(team_id, agent_key, role, task, clean, reply_to, notes) if applied else []
         meta = {"role": role, "status": status, "applied": applied, "turn_id": turn_id, "notes": notes,
                 "sha": _sha(raw)}
+        if called:
+            meta["called"] = called
         if status == "lease_lost":
             meta["lease_lost"] = lease_lost
             notes.append("Lượt này mất quyền giữ trợ lý hoặc việc giữa chừng nên kết quả không được áp dụng")
@@ -3352,6 +3507,7 @@ class TeamRunner:
                                    "message": self.message_view(team_now, m_r)})
         return {"status": status, "applied": applied, "ops": kept, "notes": notes, "message_id": mid,
                 "text": clean, "sha": meta["sha"], "turn_id": turn_id, "extra": extra, "ask_peer": asked,
+                "called": called,
                 "commit": commit if applied and step is not None else None, "lessons": held,
                 "lease_lost": lease_lost if status == "lease_lost" else None, "gate": res.get("gate")}
 

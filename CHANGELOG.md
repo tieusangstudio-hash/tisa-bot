@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.134] - 2026-12-17
+### Sửa lỗi
+- **Bộ TISA V4.85: Trợ lý gọi tên đồng đội trong Team thì người đó trả lời và vào làm ngay.** Trước đây một trợ lý nhắn "@Tên" nhờ đồng đội làm, người được gọi thường im lặng, không trả lời, không làm.
+  - Người được gọi "@Tên" có lượt trả lời ngay sau tin, không còn qua vòng AI xét có nên lên tiếng nên nhanh hơn. Khung chat hiện "đang trả lời", lỗi thì có nút Thử lại.
+  - Được nhờ làm thật thì trợ lý tự nhận việc và làm luôn với đủ công cụ, không chờ trưởng nhóm lập kế hoạch. Chỉ hỏi thì chỉ trả lời.
+  - Nhận cả tên đầy đủ, tên ngắn và gõ không dấu (vd. "@Dũng", "@dat"). Email, dòng trích dẫn, "@Chủ nhóm" không gọi nhầm trợ lý.
+  - Chỉ nhận phần việc nằm trong việc chủ nhóm đang giao. Các trợ lý gọi qua lại tối đa 6 tin liên tiếp rồi dừng, chủ nhóm nhắn tiếp để chạy tiếp.
+
 ## [0.631.133] - 2026-12-17
 ### Thêm mới
 - **Bộ TISA V4.84: Cộng sự mới Thợ Ảnh Spa.** Tạo ảnh spa gội đầu, thư giãn trông như chụp máy cơ, đặt trong đúng không gian tiệm thật của học viên: giữ nguyên ảnh nền tiệm, cố định 1 kỹ thuật viên, mỗi ảnh một khách khác.
