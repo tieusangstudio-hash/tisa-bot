@@ -6,6 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.136] - 2026-12-19
+### Thêm mới
+- **Bộ TISA V4.87: Nâng cấp bộ Đạo Diễn Edit Video.** Cộng sự xem video trước rồi mới hỏi như một editor: tối đa 8 câu chọn A/B/C, gõ `ok` là nhận hết gợi ý.
+  - Hỏi có tăng tốc giọng nói không, kèm tệp nghe thử 3 tốc độ. Chọn nhạc nền từ kho 94 bài dùng thương mại được, kèm tệp nghe thử 3 bài.
+  - Sáu dạng video: người nói, chèn B-roll gửi kèm, hình minh họa từ mạng (giấy phép mở), ghép 20-30 clip theo nhịp nhạc, lồng tiếng, làm giống video mẫu.
+  - Lồng tiếng tiếng Việt bằng VieNeu: nhân bản giọng của chính người dùng hoặc chọn 1 trong 25 giọng mẫu. Lần đầu dùng máy tự tải bộ giọng nên hơi lâu.
+  - Ảnh bìa tự nhiên như ảnh chụp thật, đủ khổ TikTok, Facebook, YouTube, gắn vào khung đầu video. Tạo bìa bằng AI chỉ chạy khi người dùng đồng ý dùng credit.
+  - Gửi video kèm mô tả và hashtag chuẩn SEO cho 3 nền tảng.
+
+### Cải thiện
+- **Vào clip là nói ngay.** Tự bỏ khoảng im lặng trước câu đầu tiên. Dò khoảng lặng đúng cả khi quay ở lớp học, quán hay ngoài đường, trước đây chỗ ồn thì không cắt được.
+- **Kết mềm hơn.** Nói trọn câu cuối, hình chậm lại rồi tối dần, nhạc nhỏ dần, không còn mất tiếng đột ngột.
+- **Nhạc nền rõ hơn, hiệu ứng âm thanh đều hơn.** Nhạc tự nhỏ lại khi có giọng nói.
+
 ## [0.631.134] - 2026-12-17
 ### Sửa lỗi
 - **Bộ TISA V4.85: Trợ lý gọi tên đồng đội trong Team thì người đó trả lời và vào làm ngay.** Trước đây một trợ lý nhắn "@Tên" nhờ đồng đội làm, người được gọi thường im lặng, không trả lời, không làm.

@@ -1,0 +1,955 @@
+{
+"ghi_chu": "94 bài nhạc nền không lời CC0 (FreePD): dùng thương mại được, không cần ghi nguồn. Thư mục Drive công khai của Học Viện TISA. bpm/nang_luong do máy đo (0 êm .. 1 sôi động).",
+"thu_muc_drive": "1CWjIeteGLn9qb4uD9Jq8v_VaLvQ27w_x",
+"nhom": {
+"vlog": "Vui, đời thường, vlog, review nhẹ",
+"kien-thuc": "Giải thích, chia sẻ kiến thức, tập trung",
+"sang-trong": "Sang trọng, jazz: bất động sản, spa cao cấp, thời trang",
+"san-pham": "Sôi động, quảng cáo sản phẩm, khuyến mãi",
+"soi-dong": "Năng lượng cao, kêu gọi hành động, hook mạnh",
+"cam-xuc": "Cảm xúc, kể chuyện, truyền cảm hứng",
+"chill": "Thư giãn, cafe, spa, thiền, nhẹ nhàng"
+},
+"bai": [
+{
+"tep": "01-vlog-funshine.mp3",
+"ten": "Vlog - Funshine",
+"nhom": "vlog",
+"dai": 165.1,
+"bpm": 96,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "1N_A4EtblYrzHdsh6A71zgmGo9p5Ntm4f"
+},
+{
+"tep": "02-vlog-happy-whistling-ukulele.mp3",
+"ten": "Vlog - Happy Whistling Ukulele",
+"nhom": "vlog",
+"dai": 123.2,
+"bpm": 129,
+"nang_luong": 0.54,
+"quyen": "cc0",
+"drive_id": "1s6XvfhBlJM-eWakRVYb020Jt--stBjWT"
+},
+{
+"tep": "03-vlog-ukulele-song.mp3",
+"ten": "Vlog - Ukulele Song",
+"nhom": "vlog",
+"dai": 138.6,
+"bpm": 89,
+"nang_luong": 0.59,
+"quyen": "cc0",
+"drive_id": "1LCQhte940JtV05UqX0frz3uYpBpUGrzg"
+},
+{
+"tep": "04-vlog-city-sunshine.mp3",
+"ten": "Vlog - City Sunshine",
+"nhom": "vlog",
+"dai": 185.0,
+"bpm": 86,
+"nang_luong": 0.76,
+"quyen": "cc0",
+"drive_id": "1nWamTU7B8mBIO0q6KNCUFl8BGUNjly_2"
+},
+{
+"tep": "05-vlog-pickled-pink.mp3",
+"ten": "Vlog - Pickled Pink",
+"nhom": "vlog",
+"dai": 175.3,
+"bpm": 99,
+"nang_luong": 0.69,
+"quyen": "cc0",
+"drive_id": "1F49YleIgTpPfTmAun0DgHkz0WSh2su2u"
+},
+{
+"tep": "06-vlog-and-just-like-that.mp3",
+"ten": "Vlog - And Just Like That",
+"nhom": "vlog",
+"dai": 114.3,
+"bpm": 123,
+"nang_luong": 0.63,
+"quyen": "cc0",
+"drive_id": "1xP9-n1jAmZmclbf8J0kuyZCCgInCFsmk"
+},
+{
+"tep": "07-vlog-motions.mp3",
+"ten": "Vlog - Motions",
+"nhom": "vlog",
+"dai": 116.9,
+"bpm": 117,
+"nang_luong": 0.56,
+"quyen": "cc0",
+"drive_id": "1KiosKmh3VQWy5ylLbtEbCQMm3xj-8UkH"
+},
+{
+"tep": "08-vlog-trip-up-north.mp3",
+"ten": "Vlog - Trip Up North",
+"nhom": "vlog",
+"dai": 167.8,
+"bpm": 76,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "1UHtbGOg4UtxmZT6I3Y2lOswi17ZmCYpg"
+},
+{
+"tep": "09-vlog-wisdom-in-the-sun.mp3",
+"ten": "Vlog - Wisdom in the Sun",
+"nhom": "vlog",
+"dai": 154.7,
+"bpm": 129,
+"nang_luong": 0.44,
+"quyen": "cc0",
+"drive_id": "1dUeAE_s4xYfX2HkIHcTYaJ4EI_ggRiz6"
+},
+{
+"tep": "10-vlog-gotta-keep-on-movin.mp3",
+"ten": "Vlog - Gotta Keep On Movin",
+"nhom": "vlog",
+"dai": 144.1,
+"bpm": 74,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "1JCQKoNsNVU8fyLQNK2NT-Hw_8lxkWJtM"
+},
+{
+"tep": "11-vlog-burning-trapezoid-of-fire.mp3",
+"ten": "Vlog - Burning Trapezoid of Fire",
+"nhom": "vlog",
+"dai": 241.2,
+"bpm": 103,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "19kD-NBqre2aVug8xYc9SGGEiQoYRnKI4"
+},
+{
+"tep": "12-vlog-river-meditation.mp3",
+"ten": "Vlog - River Meditation",
+"nhom": "chill",
+"dai": 167.1,
+"bpm": 89,
+"nang_luong": 0.65,
+"quyen": "cc0",
+"drive_id": "1AdfdeSSbpo6__LzekjX-Olx6gUlpUD4m"
+},
+{
+"tep": "13-vlog-pond.mp3",
+"ten": "Vlog - Pond",
+"nhom": "chill",
+"dai": 152.3,
+"bpm": 81,
+"nang_luong": 0.48,
+"quyen": "cc0",
+"drive_id": "14_QppGCy8Hbsc-Jy-NIEy1w4Q4HBwxEQ"
+},
+{
+"tep": "14-kien-thuc-inspiration.mp3",
+"ten": "Kien thuc - Inspiration",
+"nhom": "kien-thuc",
+"dai": 138.2,
+"bpm": 81,
+"nang_luong": 0.67,
+"quyen": "cc0",
+"drive_id": "1ZT_T6rdv_IIfjcwUpUeMSTkbaikLhaKS"
+},
+{
+"tep": "15-kien-thuc-from-page-to-practice.mp3",
+"ten": "Kien thuc - From Page to Practice",
+"nhom": "kien-thuc",
+"dai": 136.6,
+"bpm": 161,
+"nang_luong": 0.6,
+"quyen": "cc0",
+"drive_id": "1MgN5LV6vN3q9M6Yw3r-mYrdAQEF5pXGx"
+},
+{
+"tep": "16-kien-thuc-inventing-flight.mp3",
+"ten": "Kien thuc - Inventing Flight",
+"nhom": "kien-thuc",
+"dai": 141.9,
+"bpm": 144,
+"nang_luong": 0.69,
+"quyen": "cc0",
+"drive_id": "1MLQyTthePYnZLiLVNGJTSs2NgzHN1HUk"
+},
+{
+"tep": "17-kien-thuc-screen-saver.mp3",
+"ten": "Kien thuc - Screen Saver",
+"nhom": "kien-thuc",
+"dai": 182.1,
+"bpm": 81,
+"nang_luong": 0.55,
+"quyen": "cc0",
+"drive_id": "1ZamH4DP2zAiVKsANfxGpLUgpjS8SOIGe"
+},
+{
+"tep": "18-kien-thuc-study-and-relax.mp3",
+"ten": "Kien thuc - Study and Relax",
+"nhom": "chill",
+"dai": 223.4,
+"bpm": 144,
+"nang_luong": 0.54,
+"quyen": "cc0",
+"drive_id": "1Mle8B210rflTvG6wYsY1Z5SDigCZ_pWe"
+},
+{
+"tep": "19-kien-thuc-slice-of-life.mp3",
+"ten": "Kien thuc - Slice of Life",
+"nhom": "kien-thuc",
+"dai": 140.8,
+"bpm": 144,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "1OguxDQD01rEa8HmBijXWkpJkLmY9b_9a"
+},
+{
+"tep": "20-kien-thuc-infinite-wonder.mp3",
+"ten": "Kien thuc - Infinite Wonder",
+"nhom": "kien-thuc",
+"dai": 190.1,
+"bpm": 129,
+"nang_luong": 0.38,
+"quyen": "cc0",
+"drive_id": "1OMDyNSzH8aLQM597mfQBl0tvfUakgGRJ"
+},
+{
+"tep": "21-kien-thuc-arpent.mp3",
+"ten": "Kien thuc - Arpent",
+"nhom": "kien-thuc",
+"dai": 162.1,
+"bpm": 96,
+"nang_luong": 0.68,
+"quyen": "cc0",
+"drive_id": "1DfCRXHl5V2Oe0RKN-WIL4mPGbcR4lBnC"
+},
+{
+"tep": "22-kien-thuc-meditating-beat.mp3",
+"ten": "Kien thuc - Meditating Beat",
+"nhom": "chill",
+"dai": 157.2,
+"bpm": 92,
+"nang_luong": 0.57,
+"quyen": "cc0",
+"drive_id": "1PVxJIWE0iWx_V1-x-4ZsE5DkcWMSER7T"
+},
+{
+"tep": "23-kien-thuc-goodnightmare.mp3",
+"ten": "Kien thuc - Goodnightmare",
+"nhom": "kien-thuc",
+"dai": 240.1,
+"bpm": 129,
+"nang_luong": 0.75,
+"quyen": "cc0",
+"drive_id": "1zGGhGzEHnrquPrwyrxZB0n7CC1C9-XEe"
+},
+{
+"tep": "24-kien-thuc-fresh-focus.mp3",
+"ten": "Kien thuc - Fresh Focus",
+"nhom": "kien-thuc",
+"dai": 124.1,
+"bpm": 103,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "1BXp_E0B2JGXN38I9tMd7uVmnKUErN47z"
+},
+{
+"tep": "25-kien-thuc-natural-vibes.mp3",
+"ten": "Kien thuc - Natural Vibes",
+"nhom": "chill",
+"dai": 129.1,
+"bpm": 99,
+"nang_luong": 0.69,
+"quyen": "cc0",
+"drive_id": "1NMvU1WYMCptwdN_aVdDCR4Zbwnu9rrrD"
+},
+{
+"tep": "26-bds-martini-sunset.mp3",
+"ten": "BDS - Martini Sunset",
+"nhom": "sang-trong",
+"dai": 174.1,
+"bpm": 92,
+"nang_luong": 0.58,
+"quyen": "cc0",
+"drive_id": "142pqiVH9dwto-0OcpdTAcKevDF8UcgUD"
+},
+{
+"tep": "27-bds-lucky-break.mp3",
+"ten": "BDS - Lucky Break",
+"nhom": "sang-trong",
+"dai": 286.1,
+"bpm": 129,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "1yh6SfEhIh8e47jbkLGq5-1u8RNntIBVX"
+},
+{
+"tep": "28-bds-romantic-inspiration.mp3",
+"ten": "BDS - Romantic Inspiration",
+"nhom": "sang-trong",
+"dai": 149.7,
+"bpm": 99,
+"nang_luong": 0.44,
+"quyen": "cc0",
+"drive_id": "16qKllkSZunc7nbSLQAeMI39-gVxdEVuP"
+},
+{
+"tep": "29-bds-flutey-jazz.mp3",
+"ten": "BDS - Flutey Jazz",
+"nhom": "sang-trong",
+"dai": 247.3,
+"bpm": 99,
+"nang_luong": 0.53,
+"quyen": "cc0",
+"drive_id": "1q4BlENTy0aMgLM9vq7-uNNzKvf0krsM1"
+},
+{
+"tep": "30-bds-compy-jazz.mp3",
+"ten": "BDS - Compy Jazz",
+"nhom": "sang-trong",
+"dai": 247.3,
+"bpm": 99,
+"nang_luong": 0.54,
+"quyen": "cc0",
+"drive_id": "1lvKfFwBd58_VfDaeQ9cJutzacMZA7IvE"
+},
+{
+"tep": "31-bds-bass-meant-jazz.mp3",
+"ten": "BDS - Bass Meant Jazz",
+"nhom": "sang-trong",
+"dai": 279.7,
+"bpm": 123,
+"nang_luong": 0.67,
+"quyen": "cc0",
+"drive_id": "1PHwLSIw3AFHnF4HrCJgnCKjuDs_TIwhW"
+},
+{
+"tep": "32-bds-fake-it-til-you-fake-it.mp3",
+"ten": "BDS - Fake It Til You Fake It",
+"nhom": "sang-trong",
+"dai": 173.6,
+"bpm": 136,
+"nang_luong": 0.53,
+"quyen": "cc0",
+"drive_id": "1sKzsVTqyUXFUrzBx9fnwTv_D-SXoX2rU"
+},
+{
+"tep": "33-bds-a-good-bass-for-gambling.mp3",
+"ten": "BDS - A Good Bass for Gambling",
+"nhom": "sang-trong",
+"dai": 156.0,
+"bpm": 123,
+"nang_luong": 0.62,
+"quyen": "cc0",
+"drive_id": "1P6toUZElXjdVgFQfghPJcuqzkE5gkTq0"
+},
+{
+"tep": "34-bds-la-citadelle.mp3",
+"ten": "BDS - La Citadelle",
+"nhom": "sang-trong",
+"dai": 161.9,
+"bpm": 129,
+"nang_luong": 0.6,
+"quyen": "cc0",
+"drive_id": "1TkMsz7ibwa8DRvlEBpd2Hx5KDHK55x9X"
+},
+{
+"tep": "35-bds-3-am-west-end.mp3",
+"ten": "BDS - 3 am West End",
+"nhom": "sang-trong",
+"dai": 291.1,
+"bpm": 92,
+"nang_luong": 0.53,
+"quyen": "cc0",
+"drive_id": "1x6Fb0QJKwMrW-TEyI4fQ92KjSM5vpPTz"
+},
+{
+"tep": "36-bds-night-in-venice.mp3",
+"ten": "BDS - Night in Venice",
+"nhom": "sang-trong",
+"dai": 218.2,
+"bpm": 112,
+"nang_luong": 0.67,
+"quyen": "cc0",
+"drive_id": "18YtY3rNSPnI3ICYc9p2-55LZFygk2Rnm"
+},
+{
+"tep": "37-bds-finally-see-the-light.mp3",
+"ten": "BDS - Finally See The Light",
+"nhom": "sang-trong",
+"dai": 200.6,
+"bpm": 92,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1IfXaR3ZRjYOSXd2_1MdHCvnAalkWzOhI"
+},
+{
+"tep": "38-san-pham-advertime.mp3",
+"ten": "San pham - Advertime",
+"nhom": "san-pham",
+"dai": 134.0,
+"bpm": 117,
+"nang_luong": 0.67,
+"quyen": "cc0",
+"drive_id": "1bGdd-0ntfzkeuj5cIdZj0ldXAtC29s73"
+},
+{
+"tep": "39-san-pham-funkeriffic.mp3",
+"ten": "San pham - Funkeriffic",
+"nhom": "san-pham",
+"dai": 210.1,
+"bpm": 112,
+"nang_luong": 0.69,
+"quyen": "cc0",
+"drive_id": "1zuXnkPPsbHqQsIIv8HqUAbNQvQQz11RM"
+},
+{
+"tep": "40-san-pham-funky-energy-loop.mp3",
+"ten": "San pham - Funky Energy Loop",
+"nhom": "san-pham",
+"dai": 202.5,
+"bpm": 76,
+"nang_luong": 0.55,
+"quyen": "cc0",
+"drive_id": "1ER3yO9X1huF7umcCtyj8f7hlYZfaW6gz"
+},
+{
+"tep": "41-san-pham-energizing.mp3",
+"ten": "San pham - Energizing",
+"nhom": "san-pham",
+"dai": 133.4,
+"bpm": 89,
+"nang_luong": 0.31,
+"quyen": "cc0",
+"drive_id": "1HTT7Enhes0H-BgRE1p55yQP8WvtGbiPW"
+},
+{
+"tep": "42-san-pham-downtown-boogie.mp3",
+"ten": "San pham - Downtown Boogie",
+"nhom": "san-pham",
+"dai": 147.4,
+"bpm": 83,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1l3yRvE4yTRoyZbVXxIFI7lnjyUclr_IY"
+},
+{
+"tep": "43-san-pham-groovin.mp3",
+"ten": "San pham - Groovin",
+"nhom": "san-pham",
+"dai": 240.1,
+"bpm": 81,
+"nang_luong": 0.63,
+"quyen": "cc0",
+"drive_id": "1vzTRn8fkBw6lirBo54TUVZoFNQKm8pdX"
+},
+{
+"tep": "44-san-pham-drop-point.mp3",
+"ten": "San pham - Drop Point",
+"nhom": "san-pham",
+"dai": 184.2,
+"bpm": 152,
+"nang_luong": 0.76,
+"quyen": "cc0",
+"drive_id": "1Nd_pxpQTb9Pnn49fagdSG1_dTZnhMdm_"
+},
+{
+"tep": "45-san-pham-hold-on-a-sec.mp3",
+"ten": "San pham - Hold on a Sec",
+"nhom": "san-pham",
+"dai": 125.5,
+"bpm": 76,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "1AKvXgvQSS6kFiXDDY1kYlcZooeGpiCOr"
+},
+{
+"tep": "46-san-pham-patron-saint-of-heists.mp3",
+"ten": "San pham - Patron Saint of Heists",
+"nhom": "san-pham",
+"dai": 186.9,
+"bpm": 172,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "157VjpmJV3YVa3uIQVdPrSweyQAdqP3pR"
+},
+{
+"tep": "47-san-pham-swing-maching.mp3",
+"ten": "San pham - Swing Maching",
+"nhom": "san-pham",
+"dai": 134.6,
+"bpm": 117,
+"nang_luong": 0.71,
+"quyen": "cc0",
+"drive_id": "1yioVlZM4O8MMsc33IPVp_s8GSJsmkNny"
+},
+{
+"tep": "48-san-pham-stompin-at-midnight.mp3",
+"ten": "San pham - Stompin at Midnight",
+"nhom": "san-pham",
+"dai": 117.4,
+"bpm": 99,
+"nang_luong": 0.75,
+"quyen": "cc0",
+"drive_id": "1ZQidYHPhw9WKHadUnYqfhTa9Ts0zzoKr"
+},
+{
+"tep": "49-san-pham-blippy-trance.mp3",
+"ten": "San pham - Blippy Trance",
+"nhom": "san-pham",
+"dai": 120.0,
+"bpm": 99,
+"nang_luong": 0.66,
+"quyen": "cc0",
+"drive_id": "1Lsn8BB8qlKEqCu7FLIJnwNix1sRflXZ1"
+},
+{
+"tep": "50-san-pham-soundtrack-from-the-starcourt-mall.mp3",
+"ten": "San pham - Soundtrack From the Starcourt Mall",
+"nhom": "san-pham",
+"dai": 217.5,
+"bpm": 103,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1S_gl9iPI_xsh5hq5GVWm5R8FxKi3qHTe"
+},
+{
+"tep": "breeze-house.mp3",
+"ten": "Breeze House",
+"nhom": "vlog",
+"dai": 140.3,
+"bpm": 83,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1hfGgfbuLHrYkLFM3Njl1qlSvJ88YRFB4"
+},
+{
+"tep": "breeze-house-2.mp3",
+"ten": "Breeze House",
+"nhom": "vlog",
+"dai": 207.9,
+"bpm": 83,
+"nang_luong": 0.74,
+"quyen": "cc0",
+"drive_id": "12-Y4hPuX7_czcIi9VW5sURMPmd0yuMCO"
+},
+{
+"tep": "cafe-morning-pages.mp3",
+"ten": "Café Morning Pages",
+"nhom": "chill",
+"dai": 285.0,
+"bpm": 81,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "13kihMP-o8VJbJtG8m4C9q2er6gPmgIqP"
+},
+{
+"tep": "cafe-morning-pages-2.mp3",
+"ten": "Café Morning Pages",
+"nhom": "chill",
+"dai": 267.6,
+"bpm": 81,
+"nang_luong": 0.68,
+"quyen": "cc0",
+"drive_id": "1HSIrXAps6rx-mC6EeTwArksCGpMHqrzp"
+},
+{
+"tep": "elite-property-experience.mp3",
+"ten": "Elite Property Experience",
+"nhom": "sang-trong",
+"dai": 130.3,
+"bpm": 103,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "17ZfrHWCFMmcEtB7OsRIgt14X5KapTCTP"
+},
+{
+"tep": "elite-property-experience-2.mp3",
+"ten": "Elite Property Experience",
+"nhom": "sang-trong",
+"dai": 240.0,
+"bpm": 103,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1eUaPOoq1ZcW1cpLScZ0hl3tUMxI3n1QX"
+},
+{
+"tep": "elite-property-experience-3.mp3",
+"ten": "Elite Property Experience",
+"nhom": "sang-trong",
+"dai": 60.0,
+"bpm": 108,
+"nang_luong": 0.71,
+"quyen": "cc0",
+"drive_id": "1KkxuEMiN1hIwDAqklisexko-GHmiCvOF"
+},
+{
+"tep": "elite-property-experience-4.mp3",
+"ten": "Elite Property Experience",
+"nhom": "sang-trong",
+"dai": 60.0,
+"bpm": 103,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "1FusAU2TU-ZCd8he3yOZt9yxEeRv6RgUq"
+},
+{
+"tep": "golden-hour-hustle.mp3",
+"ten": "Golden Hour Hustle",
+"nhom": "soi-dong",
+"dai": 153.6,
+"bpm": 136,
+"nang_luong": 0.71,
+"quyen": "cc0",
+"drive_id": "1-9IFboa2M58fUyDMAWQfNX_qS711LGOJ"
+},
+{
+"tep": "golden-hour-hustle-2.mp3",
+"ten": "Golden Hour Hustle",
+"nhom": "soi-dong",
+"dai": 95.9,
+"bpm": 99,
+"nang_luong": 0.68,
+"quyen": "cc0",
+"drive_id": "148XDwodyEacdIbIORJp3BA7DC4_wXb2d"
+},
+{
+"tep": "golden-keys.mp3",
+"ten": "Golden Keys",
+"nhom": "sang-trong",
+"dai": 213.8,
+"bpm": 129,
+"nang_luong": 0.67,
+"quyen": "cc0",
+"drive_id": "1raX2loAXFOz3cE9HWnpJoUIPHBWNcQM7"
+},
+{
+"tep": "golden-keys-2.mp3",
+"ten": "Golden Keys",
+"nhom": "sang-trong",
+"dai": 169.3,
+"bpm": 129,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1EClCPN94LbKbuVyH2fthFQTJd_rl_Wio"
+},
+{
+"tep": "happy-product-review-groove.mp3",
+"ten": "Happy Product Review Groove",
+"nhom": "san-pham",
+"dai": 139.4,
+"bpm": 108,
+"nang_luong": 0.69,
+"quyen": "cc0",
+"drive_id": "1mQSTfvDXsDYnVMwGuiUEad3Y8jZd1UFx"
+},
+{
+"tep": "happy-product-review-groove-2.mp3",
+"ten": "Happy Product Review Groove",
+"nhom": "san-pham",
+"dai": 134.4,
+"bpm": 74,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "17kaO1gwRH5LLWNA7fYs7nvDl3dww20io"
+},
+{
+"tep": "happy-product-review-groove-3.mp3",
+"ten": "Happy Product Review Groove",
+"nhom": "san-pham",
+"dai": 10.2,
+"bpm": null,
+"nang_luong": null,
+"quyen": "cc0",
+"drive_id": "1H9cPV0q77u7lBDY2o1eL3cfySQ94SxSr"
+},
+{
+"tep": "happy-product-review-groove-4.mp3",
+"ten": "Happy Product Review Groove",
+"nhom": "san-pham",
+"dai": 11.1,
+"bpm": null,
+"nang_luong": null,
+"quyen": "cc0",
+"drive_id": "1OAKbwfh0zOxk9jVqqTEveLX5d3hGkQ9b"
+},
+{
+"tep": "knowledge-flow.mp3",
+"ten": "Knowledge Flow",
+"nhom": "kien-thuc",
+"dai": 175.7,
+"bpm": 103,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "1_COSfqyFtG28yaQ3T0XDxvbxkCD63LC_"
+},
+{
+"tep": "knowledge-flow-2.mp3",
+"ten": "Knowledge Flow",
+"nhom": "kien-thuc",
+"dai": 198.8,
+"bpm": 103,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "1Ttn7Y2iGz8Cooa_OI0HvCBVKDnpuOg_Y"
+},
+{
+"tep": "lantern-path.mp3",
+"ten": "Lantern Path",
+"nhom": "cam-xuc",
+"dai": 267.7,
+"bpm": 86,
+"nang_luong": 0.65,
+"quyen": "cc0",
+"drive_id": "1txlAR0oxHevaLbwzfHt84f1pWiPTQ1tA"
+},
+{
+"tep": "lantern-path-2.mp3",
+"ten": "Lantern Path",
+"nhom": "cam-xuc",
+"dai": 210.5,
+"bpm": 172,
+"nang_luong": 0.55,
+"quyen": "cc0",
+"drive_id": "1iV7h2xs9So4WqjF8dAxpNahjYGONXahF"
+},
+{
+"tep": "linen-and-espresso.mp3",
+"ten": "Linen and Espresso",
+"nhom": "chill",
+"dai": 195.0,
+"bpm": 83,
+"nang_luong": 0.66,
+"quyen": "cc0",
+"drive_id": "1F8-GZH17MoCZXahBLG7n9nGbX2wxKUbU"
+},
+{
+"tep": "linen-and-espresso-2.mp3",
+"ten": "Linen and Espresso",
+"nhom": "chill",
+"dai": 232.8,
+"bpm": 83,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "12ZIaa2Z7lYQnTX6hKuOnGCrcrkCbc1MU"
+},
+{
+"tep": "luxury-walkthrough.mp3",
+"ten": "Luxury Walkthrough",
+"nhom": "sang-trong",
+"dai": 176.8,
+"bpm": 123,
+"nang_luong": 0.74,
+"quyen": "cc0",
+"drive_id": "1Yl1hrk4pPMxC8PRycR7G-Q_kIbpMe3T8"
+},
+{
+"tep": "luxury-walkthrough-2.mp3",
+"ten": "Luxury Walkthrough",
+"nhom": "sang-trong",
+"dai": 160.0,
+"bpm": 123,
+"nang_luong": 0.71,
+"quyen": "cc0",
+"drive_id": "17jppMyYrQV9AmpHqNQ3fC_r8339GlgRP"
+},
+{
+"tep": "maison-lumiere.mp3",
+"ten": "Maison Lumière",
+"nhom": "sang-trong",
+"dai": 195.0,
+"bpm": 96,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "15h7qqnVuW2Urv-Dx_Hr5unU0j2KxKvWn"
+},
+{
+"tep": "maison-lumiere-2.mp3",
+"ten": "Maison Lumière",
+"nhom": "sang-trong",
+"dai": 217.7,
+"bpm": 96,
+"nang_luong": 0.74,
+"quyen": "cc0",
+"drive_id": "1al78-29ppLNHVBww_BDY4TOqAcZwOkRz"
+},
+{
+"tep": "open-door-new-life.mp3",
+"ten": "Open Door New Life",
+"nhom": "cam-xuc",
+"dai": 146.3,
+"bpm": 99,
+"nang_luong": 0.68,
+"quyen": "cc0",
+"drive_id": "1bGcq18iO4yGo84dulD-AaAIJniTm0py0"
+},
+{
+"tep": "open-door-new-life-2.mp3",
+"ten": "Open Door New Life",
+"nhom": "cam-xuc",
+"dai": 208.3,
+"bpm": 99,
+"nang_luong": 0.68,
+"quyen": "cc0",
+"drive_id": "1VXunekUUrck7f7OsgOQhgYiC78oLfZls"
+},
+{
+"tep": "open-road-whistles.mp3",
+"ten": "Open Road Whistles",
+"nhom": "vlog",
+"dai": 180.0,
+"bpm": 112,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1z9BsEHZPkTmlV32Nsj7vy-xKy8amz9dO"
+},
+{
+"tep": "open-road-whistles-2.mp3",
+"ten": "Open Road Whistles",
+"nhom": "vlog",
+"dai": 190.0,
+"bpm": 112,
+"nang_luong": 0.69,
+"quyen": "cc0",
+"drive_id": "1g_OijlVYCJM2wI6Bz2oAwxX03qiLjXTP"
+},
+{
+"tep": "pulse-for-action.mp3",
+"ten": "Pulse for Action",
+"nhom": "soi-dong",
+"dai": 167.9,
+"bpm": 76,
+"nang_luong": 0.75,
+"quyen": "cc0",
+"drive_id": "1TX3UmbmtWaZs4ln6Ta6jhf3VbWbtyidj"
+},
+{
+"tep": "pulse-for-action-2.mp3",
+"ten": "Pulse for Action",
+"nhom": "soi-dong",
+"dai": 157.2,
+"bpm": 152,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "1idf_HgukZ2IeXZOKv2PB8r-XE6qZJZ2G"
+},
+{
+"tep": "snap-pop-showcase.mp3",
+"ten": "Snap Pop Showcase",
+"nhom": "san-pham",
+"dai": 166.1,
+"bpm": 108,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "1nyKok_lTTbxLMF9tTlEE3XgxjrCqEDwr"
+},
+{
+"tep": "snap-pop-showcase-2.mp3",
+"ten": "Snap Pop Showcase",
+"nhom": "san-pham",
+"dai": 198.8,
+"bpm": 108,
+"nang_luong": 0.69,
+"quyen": "cc0",
+"drive_id": "1uHfTrGgvxd0mQDPhbC7mwLbAjKpjthtM"
+},
+{
+"tep": "sunday-pocket-groove.mp3",
+"ten": "Sunday Pocket Groove",
+"nhom": "vlog",
+"dai": 152.4,
+"bpm": 83,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "17Mt2fPjQlA0Jw15CvEEi09Toa7NVjdf8"
+},
+{
+"tep": "sunday-pocket-groove-2.mp3",
+"ten": "Sunday Pocket Groove",
+"nhom": "vlog",
+"dai": 220.4,
+"bpm": 108,
+"nang_luong": 0.72,
+"quyen": "cc0",
+"drive_id": "18oLtFDMKvpLvPv40g4s_tYszRzHvwX6d"
+},
+{
+"tep": "sunny-lesson-path.mp3",
+"ten": "Sunny Lesson Path",
+"nhom": "kien-thuc",
+"dai": 229.9,
+"bpm": 108,
+"nang_luong": 0.66,
+"quyen": "cc0",
+"drive_id": "1zTCVvq3OwJl-UVvfinhgRJLHinOrDYYH"
+},
+{
+"tep": "sunny-lesson-path-2.mp3",
+"ten": "Sunny Lesson Path",
+"nhom": "kien-thuc",
+"dai": 211.0,
+"bpm": 103,
+"nang_luong": 0.7,
+"quyen": "cc0",
+"drive_id": "17kgpKiGszuIHb-QIKka8oETvbNrc87Vs"
+},
+{
+"tep": "sunny-park-walk.mp3",
+"ten": "Sunny Park Walk",
+"nhom": "vlog",
+"dai": 159.2,
+"bpm": 108,
+"nang_luong": 0.67,
+"quyen": "cc0",
+"drive_id": "1z9DvEygz-k9csI8lBlfns8N0vN-oc7cQ"
+},
+{
+"tep": "sunny-park-walk-2.mp3",
+"ten": "Sunny Park Walk",
+"nhom": "vlog",
+"dai": 140.5,
+"bpm": 108,
+"nang_luong": 0.73,
+"quyen": "cc0",
+"drive_id": "1EMAieLyDql6yX1BiLwMNEg-Dag_mAC2C"
+},
+{
+"tep": "sunny-porch-loop.mp3",
+"ten": "Sunny Porch Loop",
+"nhom": "chill",
+"dai": 216.8,
+"bpm": 108,
+"nang_luong": 0.67,
+"quyen": "cc0",
+"drive_id": "1weICyXSSyUeasyz4W2ThoMjNb9zvhFF9"
+},
+{
+"tep": "sunny-porch-loop-2.mp3",
+"ten": "Sunny Porch Loop",
+"nhom": "chill",
+"dai": 182.4,
+"bpm": 108,
+"nang_luong": 0.65,
+"quyen": "cc0",
+"drive_id": "1GBf0seI6SlXaje8C6ltCu2D67eUnBp8O"
+},
+{
+"tep": "the-moment-you-realize.mp3",
+"ten": "The Moment You Realize",
+"nhom": "cam-xuc",
+"dai": 154.0,
+"bpm": 152,
+"nang_luong": 0.61,
+"quyen": "cc0",
+"drive_id": "1kP2F4rsy4L_d5e_TWGDjXlXotKCKok9p"
+},
+{
+"tep": "the-moment-you-realize-2.mp3",
+"ten": "The Moment You Realize",
+"nhom": "cam-xuc",
+"dai": 142.8,
+"bpm": 152,
+"nang_luong": 0.6,
+"quyen": "cc0",
+"drive_id": "12EhgMpaV4lRrzn4Pvu7TzmxyVFi3iD7J"
+}
+]
+}
