@@ -13,7 +13,7 @@
  "bo_cuc_uu_tien": ["thuong", "nen-thay (ảnh chụp màn hình sau người)"],
  "mau_do_hoa_uu_tien": ["chu-sau-nguoi", "buoc", "tu-khoa", "mui-ten", "the-anh"],
  "nen_full": [],
- "nhac": {"nhom": "kien-thuc", "muc": -14},
+ "nhac": {"nhom": "kien-thuc", "muc": -24},
  "sfx": {"mo_ta": "thưa, chủ yếu ting lấp lánh khi chữ hiện", "uu_tien": ["ting-lap-lanh", "ting"]},
  "bia": {"mau": "so-lon"},
  "quy_tac": [

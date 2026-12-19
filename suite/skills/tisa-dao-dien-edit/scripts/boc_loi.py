@@ -13,7 +13,7 @@ import argparse, json, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from chung import doc_am, ghi_json, lang_noi, thong_tin  # noqa: E402
+from chung import doc_am, ghi_json, khoang_lang, thong_tin  # noqa: E402
 
 
 def am_tiet(chu):
@@ -65,7 +65,7 @@ def tu_loi(vao, p):
     """Căn lời viết sẵn theo các đoạn có tiếng (giữa các khoảng lặng)."""
     cau = [c.strip() for c in open(p, encoding="utf-8").read().splitlines() if c.strip()]
     T = thong_tin(vao)["thoi_luong"]
-    lang = lang_noi(vao, 0.25)
+    lang = khoang_lang(vao, -38, 0.25)
     doan, cur = [], 0.0
     for a, b in lang:
         if a - cur > 0.15: doan.append([cur, a])

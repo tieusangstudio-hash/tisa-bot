@@ -139,32 +139,6 @@ def khoang_lang(path, nguong=-40, toi_thieu=0.2, ss=None, t=None):
     return [(round(max(0, a) + off, 3), round(b + off, 3)) for a, b in zip(st, en)]
 
 
-def lang_noi(path, toi_thieu=0.2):
-    """Khoảng KHÔNG CÓ TIẾNG NÓI [(đầu, cuối)], ngưỡng tự chỉnh theo độ ồn của chính video.
-    (Ngưỡng cố định -40 dB bỏ sót hết khi quay ở lớp học, quán, ngoài đường.) Tiếng và nền quá sát nhau
-    (vd có nhạc sẵn) thì trả [] vì không dò chắc được."""
-    a = doc_am(path, sr=16000, kenh=1); h = 320
-    if len(a) < h * 25: return []
-    r = 20 * np.log10(np.sqrt((a[:len(a) // h * h].reshape(-1, h) ** 2).mean(1)) + 1e-9)
-    r = np.convolve(np.pad(r, 1, mode="edge"), np.ones(3) / 3, "valid")
-    nen, to = max(float(np.percentile(r, 4)), -70.0), float(np.percentile(r, 90))
-    if to - nen < 14 or to < -55: return []
-    noi = r > min(max(nen + 0.4 * (to - nen), to - 24), to - 14)
-    doan, i = [], 0
-    while i < len(noi):  # gom thành đoạn cùng loại
-        j = i
-        while j < len(noi) and noi[j] == noi[i]: j += 1
-        doan.append([bool(noi[i]), i, j]); i = j
-    ra = []
-    for co, i, j in doan:
-        if co and (j - i) * 0.02 < 0.08: co = False  # tiếng lách cách ngắn, không phải lời
-        if co: continue
-        if ra and i * 0.02 - ra[-1][1] < 0.021 + (0.08 if ra[-1][2] == i else 0): ra[-1][1] = j * 0.02
-        else: ra.append([i * 0.02, j * 0.02, 0])
-        ra[-1][2] = j
-    return [(round(x, 2), round(y, 2)) for x, y, _ in ra if y - x >= toi_thieu]
-
-
 # ---------------- phong cách ----------------
 MAC_DINH = {
     "ten": "Đen Đỏ Trắng",

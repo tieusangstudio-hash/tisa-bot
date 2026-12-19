@@ -6,10 +6,8 @@ Lời của Tiêu Sang giữ nguyên ý; phần **Làm thế nào** là thông s
 
 ## A. CẮT GỌT LỜI THOẠI
 
-**0. Vào clip là nói ngay.** Không để người đứng im ở đầu video. `dung.py` tự bỏ im lặng trước chữ đầu tiên (chừa 0,06 s). Chỉ giữ khi người dùng muốn: `"mo_dau": {"cat_lang": false}`. Mốc chữ đầu của Whisper hay ghi 0,0 dù chưa nói, nên tin mức âm, không tin mốc đó.
-
 **1. Cắt im lặng lâu và từ đệm (à, ừm, ờ…).**
-Làm thế nào: dò im lặng bằng mốc từ Whisper + mức âm (`phan_tich.py` tự chỉnh ngưỡng theo độ ồn của chính video: lớp học, quán, ngoài đường vẫn dò được). Khoảng lặng > 0,35 s thì rút còn 0,12–0,20 s (giữ hơi thở tự nhiên). Từ đệm: à, ừ, ừm, ờ, ơ, ờm, hừm, "thì là", "kiểu như là" khi đứng đệm không mang nghĩa. Mỗi chỗ cắt phải nằm **giữa hai chữ**, không cắt đôi một chữ.
+Làm thế nào: dò im lặng bằng mốc từ Whisper + mức âm (dưới −40 dBFS). Khoảng lặng > 0,35 s thì rút còn 0,12–0,20 s (giữ hơi thở tự nhiên). Từ đệm: à, ừ, ừm, ờ, ơ, ờm, hừm, "thì là", "kiểu như là" khi đứng đệm không mang nghĩa. Mỗi chỗ cắt phải nằm **giữa hai chữ**, không cắt đôi một chữ.
 
 **2. Cắt đoạn vấp, nói lặp — lặp 3 lần thì chọn lần cuối.**
 Làm thế nào: so các cụm 3–8 chữ liên tiếp giống nhau ≥ 70% trong cửa sổ 20 s → là nói lại. Giữ **lần cuối cùng nói trọn câu**; nếu lần cuối bị vấp mà lần trước trọn thì giữ lần trọn và ghi chú trong bảng ý tưởng để người dùng duyệt.
@@ -134,7 +132,6 @@ Chỉ dùng font đã kiểm đủ dấu tiếng Việt (xem kho data). Trước
 ## DANH SÁCH TỰ KIỂM TRƯỚC KHI GỬI (bắt buộc)
 
 - [ ] Đọc lại lời thoại sau cắt: trọn nghĩa, không mất số/phủ định.
-- [ ] Vào clip là có tiếng nói ngay (dưới 0,3 s).
 - [ ] Không còn khoảng lặng > 0,4 s, không còn à/ừm/ờ nghe rõ.
 - [ ] Nghe mọi điểm cắt: không "tách", không hơi thở đứt.
 - [ ] Giọng không đổi tone, không méo, không rè (so 10 s với gốc).

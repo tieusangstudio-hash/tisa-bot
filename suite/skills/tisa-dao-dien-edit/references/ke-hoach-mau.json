@@ -33,6 +33,6 @@
      {"chu": "Kịch bản", "tu": 27.15}, {"chu": "Cắt gọn", "tu": 28.15}, {"chu": "Phụ đề", "tu": 29.05}]}}
  ],
  "phu_de": {"tu_toi_da": 4, "sua": {"bảng": "bản", "fanpage": "Fanpage"}},
- "nhac": {"file": "kien-thuc", "muc": -12},
- "ket": {"slowmo": 2.0, "mo_ve": "den", "duoi": 0.35}
+ "nhac": {"file": "kien-thuc", "muc": -18},
+ "ket": {"slowmo": 1.7, "mo_ve": "den"}
 }

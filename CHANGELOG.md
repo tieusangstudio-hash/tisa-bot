@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.137] - 2026-12-19
+### Cải thiện
+- **Bộ TISA V4.88: Gỡ phần nâng cấp của bản 4.87.** Bộ Đạo Diễn Edit Video trở lại như bản 4.85, không mất dữ liệu hay cài đặt nào.
+
 ## [0.631.136] - 2026-12-19
 ### Thêm mới
 - **Bộ TISA V4.87: Nâng cấp bộ Đạo Diễn Edit Video.** Cộng sự xem video trước rồi mới hỏi như một editor: tối đa 8 câu chọn A/B/C, gõ `ok` là nhận hết gợi ý.

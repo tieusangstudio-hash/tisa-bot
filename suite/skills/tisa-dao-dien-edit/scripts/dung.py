@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from chung import (ASSETS, SR, PhongCach, chay, doc_am, doc_json, doc_khung, do_loudness, ffmpeg, font, ghep_an_toan, lang_noi,  # noqa
+from chung import (ASSETS, SR, PhongCach, chay, doc_am, doc_json, doc_khung, do_loudness, ffmpeg, font, ghep_an_toan,  # noqa
                    ghi_json, ghi_wav, tham_so_video, thong_tin)
 from do_hoa import MAU, ease_back, ease_out, kep, ve_nen  # noqa: E402
 import chuyen_dong as cd  # noqa: E402
@@ -69,66 +69,15 @@ class KeHoach:
             if x > cur: giu.append((cur, x))
             cur = max(cur, y)
         if cur < b: giu.append((cur, b))
-        giu = self.cat_dau(giu)
         self.giu = [(self.q(x), self.q(y)) for x, y in giu if self.q(y) - self.q(x) >= self.FR]
-        self.cuoi_noi = self.giu[-1][1] if self.giu else b  # mốc hết lời trước khi thêm đuôi hơi thở
-        self.them_duoi()
         self.cum = []; c = 0
         for x, y in self.giu: self.cum.append(c); c += y - x
         self.cuoi_goc = self.giu[-1][1]
         self.loi_out = c / self.toc
-        ket = kh.get("ket") or {"slowmo": 2.0}
+        ket = kh.get("ket", {"slowmo": 1.7})
         self.ket = float(ket.get("slowmo", 0) or 0); self.mo_ve = ket.get("mo_ve", "den")
         self.tong = self.loi_out + self.ket
         self.so_khung = int(round(self.tong * self.fps))
-
-    def cat_dau(self, giu):
-        """Vào clip là nói ngay: bỏ im lặng trước chữ đầu tiên (chừa 0,06 s). Chỉ làm khi video có lời (loi.json).
-        Cố ý muốn giữ khoảng lặng mở đầu: "mo_dau": {"cat_lang": false}."""
-        self.lang, self.dau_lang = [], None
-        lp = self.duong(self.kh.get("loi", "loi.json")); md = self.kh.get("mo_dau") or {}
-        if not giu or not os.path.exists(lp) or not any(sg.get("w") for sg in doc_json(lp)): return giu
-        self.lang = lang_noi(self.nguon)
-        if md.get("cat_lang") is False: return giu
-        dau = giu[0][0]
-        while giu:
-            x, y = giu[0]
-            hit = next((l for l in self.lang if l[0] <= x + 0.1 < l[1]), None)
-            if not hit: break
-            moi = hit[1] - 0.06
-            if moi >= y - 0.1 and len(giu) > 1: giu = giu[1:]; continue  # cả đoạn đầu không có lời
-            if moi - x > 0.1 and moi < y - 0.1: giu = [(moi, y)] + giu[1:]
-            break
-        if giu[0][0] - dau > 0.1:
-            self.dau_lang = (dau, giu[0][0]); print(f"   Mở đầu: bỏ {giu[0][0] - dau:.2f} giây im lặng, vào là nói ngay")
-        return giu
-
-    def moc_chu(self, b, e):
-        """Mốc chữ sau khi cắt. Chữ rơi vào chỗ đã cắt: nếu chỗ đó là im lặng (máy bóc lời ghi mốc lệch) hoặc chữ còn
-        kéo sang đoạn giữ thì dời tới đầu đoạn kế; chữ nằm trong đoạn cố ý bỏ (nói vấp) thì trả None."""
-        if any(x - 0.02 <= b < y for x, y in self.giu): return b
-        ke = next((x for x, _ in self.giu if x > b), None)
-        if ke is None: return None
-        if self.dau_lang and self.dau_lang[0] - 0.02 <= b < self.dau_lang[1]: return ke
-        truoc = max([y for _, y in self.giu if y <= b] or [self.giu[0][0]])
-        if ke <= truoc: return None
-        im = sum(max(0.0, min(ke, l[1]) - max(truoc, l[0])) for l in self.lang)
-        return ke if im >= 0.8 * (ke - truoc) or e > ke + 0.05 else None
-
-    def them_duoi(self):
-        """Kết mềm: giữ thêm hơi thở sau chữ cuối (mặc định 0,35 s) để giọng không bị cắt cụt; không lấn sang chữ kế tiếp."""
-        ket = self.kh.get("ket") or {}
-        duoi = float(ket.get("duoi", 0.35)) if isinstance(ket, dict) else 0.35
-        if not self.giu or duoi <= 0: return
-        x, y = self.giu[-1]; them = min(duoi, self.info["thoi_luong"] - 0.04 - y)
-        lp = self.duong(self.kh.get("loi", "loi.json"))
-        if them > 0 and lp and os.path.exists(lp):
-            try:
-                sau = [w[0] for sg in doc_json(lp) for w in sg.get("w", []) if w[0] > y + 0.01]
-                if sau: them = min(them, min(sau) - y - 0.05)
-            except Exception:
-                pass
-        if them > self.FR: self.giu[-1] = (x, self.q(y + them))
 
     def duong(self, p):
         return p if (p is None or os.path.isabs(p)) else os.path.join(self.du_an, p)
@@ -158,8 +107,7 @@ def dung_nen(k, tam):
     kh = k.kh; fc = []; n = len(k.giu)
     for i, (x, y) in enumerate(k.giu):
         fc.append(f"[0:v]trim={x:.4f}:{y:.4f},setpts=PTS-STARTPTS[v{i}]")
-        dr = min(0.25, (y - x) / 2) if i == n - 1 else 0.02  # câu cuối: giọng nhỏ dần 0,25 s, không tắt cụt
-        fc.append(f"[0:a]atrim={x:.4f}:{y:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={max(0, y - x - dr):.4f}:d={dr:.3f}[a{i}]")
+        fc.append(f"[0:a]atrim={x:.4f}:{y:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={max(0, y - x - 0.02):.4f}:d=0.02[a{i}]")
     fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]")
     vf = f"[v]setpts=PTS/{k.toc},fps={k.fps},scale={k.W}:{k.H}:force_original_aspect_ratio=increase:flags=lanczos,crop={k.W}:{k.H}[vo]"
     giong = kh.get("giong", {})
@@ -174,12 +122,10 @@ def dung_nen(k, tam):
     chay([ffmpeg(), "-v", "error", "-y", "-i", os.path.join(tam, "nen.mov"), "-vn", "-ac", "2", "-ar", str(SR), os.path.join(tam, "giong.wav")])
     if k.ket > 0:
         con = max(0.0, k.info["thoi_luong"] - k.cuoi_goc - 0.05)
-        doan, ss = min(0.4, con), k.cuoi_goc
-        if doan < 0.12:  # quay dừng ngay sau câu cuối: lấy 0,4 s cuối (lúc đã nói xong) làm chậm, không để hình đứng im
-            ss = max(k.giu[-1][0], k.cuoi_goc - 0.4); doan = k.cuoi_goc - ss
+        doan = min(0.4, con)
         if doan >= 0.12:
             he = k.ket / doan
-            chay([ffmpeg(), "-v", "error", "-y", "-ss", f"{ss:.3f}", "-t", f"{doan:.3f}", "-i", k.nguon, "-an", "-vf",
+            chay([ffmpeg(), "-v", "error", "-y", "-ss", f"{k.cuoi_goc:.3f}", "-t", f"{doan:.3f}", "-i", k.nguon, "-an", "-vf",
                   f"setpts=PTS*{he:.3f},minterpolate=fps={k.fps}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,"
                   f"scale={k.W}:{k.H}:force_original_aspect_ratio=increase,crop={k.W}:{k.H}"] + tham_so_video(12, nhanh=True)
                  + [os.path.join(tam, "ket.mov")])
@@ -262,10 +208,9 @@ class TrinhDung:
         for i, g in enumerate(kh.get("do_hoa", [])):
             if g.get("mau") not in MAU and not str(g.get("mau", "")).startswith("goc:"):
                 print("! bỏ mẫu không có:", g.get("mau")); continue
-            if g["tu"] >= k.cuoi_noi - 0.1: print("! bỏ graphic nằm sau câu cuối:", g.get("mau"), g["tu"]); continue
             gg = dict(g); gg["id"] = i
             gg["tu_out"] = k.O(g["tu"]); gg["den_out"] = k.O(g.get("den", g["tu"] + 3))
-            if g.get("den", 0) >= k.cuoi_noi - 0.5: gg["den_out"] = k.tong + 1  # sát câu cuối: giữ đến hết
+            if g.get("den", 0) >= k.cuoi_goc - 0.01: gg["den_out"] = k.tong + 1
             gg["nd"] = k.doi_moc(g.get("noi_dung", {}))
             if g["mau"] in ("tieu-de", "tu-khoa") and "kieu" not in gg["nd"] and k.pc.d.get("kieu_the"):
                 gg["nd"]["kieu"] = k.pc.d["kieu_the"]
@@ -273,7 +218,6 @@ class TrinhDung:
             self.gr.append(gg)
         self.br = []
         for b in kh.get("broll", []):
-            if b["tu"] >= k.cuoi_noi - 0.1: continue
             bb = dict(b); bb["tu_out"] = k.O(b["tu"]); bb["den_out"] = k.O(b["den"])
             if bb["den_out"] - bb["tu_out"] < 1.99: print(f"! B-roll {b['file']} ngắn hơn 2 giây (nguyên tắc 13)")
             kieu = b.get("kieu", "the")
@@ -282,8 +226,7 @@ class TrinhDung:
             bb["doc"] = BRoll(k, bb, w, h); self.br.append(bb)
         self.bc = []
         for b in kh.get("bo_cuc", []):
-            if b["tu"] >= k.cuoi_noi - 0.1: continue
-            bb = dict(b); bb["tu_out"] = k.O(b["tu"]); bb["den_out"] = k.O(b["den"]) if b.get("den", 0) < k.cuoi_noi - 0.5 else k.tong + 1
+            bb = dict(b); bb["tu_out"] = k.O(b["tu"]); bb["den_out"] = k.O(b["den"]) if b.get("den", 0) < k.cuoi_goc - 0.01 else k.tong + 1
             if str(bb.get("nen", "")).startswith("broll:"):
                 bb["br"] = BRoll(k, {"file": bb["nen"][6:], "tu_out": bb["tu_out"], "den_out": bb["den_out"], "bat_dau": b.get("bat_dau", 0)}, W, H if bb.get("kieu") != "chia-doi" else H / 2)
             self.bc.append(bb)
@@ -348,18 +291,9 @@ class TrinhDung:
         ws = []
         for sg in doc_json(p):
             for b, e, w in sg["w"]:
-                b = k.moc_chu(b, e)
-                if b is not None:
+                if any(x - 0.02 <= b < y for x, y in k.giu):
                     w = w.strip(); w = sua.get(w, sua.get(w.rstrip(",.?!"), w) + (w[-1] if w[-1:] in ",.?!" and w.rstrip(",.?!") in sua else "")) if sua else w
                     if w: ws.append([k.O(b), w])
-        i = 0
-        while i < len(ws):  # nhiều chữ dồn cùng một mốc: trải đều tới chữ kế tiếp
-            j = i + 1
-            while j < len(ws) and ws[j][0] <= ws[i][0] + 1e-6: j += 1
-            if j - i > 1:
-                het = min(ws[j][0] if j < len(ws) else k.loi_out, ws[i][0] + 0.3 * (j - i))
-                for n_, m in enumerate(range(i, j)): ws[m][0] = ws[m][0] + (het - ws[i][0]) * n_ / (j - i) if m > i else ws[m][0]
-            i = j
         nhom, g = [], []
         for i, x in enumerate(ws):
             g.append(x)
@@ -1007,11 +941,9 @@ class TrinhDung:
         if t < k.loi_out and not self.bo_lop:
             self.ve_phu_de(img, t)
         out = img.convert("RGB")
-        dm = min(1.8, k.ket + 0.2) if k.ket > 0 else 0  # tối dần mềm, bắt đầu ngay sau câu cuối
-        if dm and t > k.tong - dm:
+        if t > k.tong - 1.0 and k.ket > 0:
             mau = (0, 0, 0) if self.mo_ve() == "den" else (255, 255, 255)
-            p = kep((k.tong - t) / dm); p = p * p * (3 - 2 * p)
-            out = Image.blend(Image.new("RGB", (W, H), mau), out, p)
+            out = Image.blend(Image.new("RGB", (W, H), mau), out, kep((k.tong - t) / 1.0))
         return out
 
     def mo_ve(self):
@@ -1028,84 +960,13 @@ class TrinhDung:
 
 
 # ======================================================================
-def bao_nhac(k, giong, N, nh):
-    """Đường âm lượng nhạc nền: hạ nhẹ khi đang nói, lên lại khi ngừng >= 0,6 s, mở đầu vào 0,5 s;
-    hết lời thì nhạc lên nhẹ rồi nhỏ dần đến đúng lúc hình tối hẳn."""
-    hop = int(0.05 * SR); n = N // hop + 1; th = np.arange(n) * 0.05
-    g = giong[:, 0] if giong.ndim > 1 else giong
-    g = np.concatenate([g[:n * hop], np.zeros(max(0, n * hop - len(g)), np.float32)])
-    rms = np.sqrt((g.reshape(n, hop) ** 2).mean(1))
-    co = rms[rms > 1e-5]
-    noi = rms > (np.percentile(co, 90) * 10 ** (-26 / 20) if len(co) else 1)
-    i = 0
-    while i < n:  # khoảng lặng ngắn (< 0,6 s) vẫn tính là đang nói
-        if not noi[i]:
-            j = i
-            while j < n and not noi[j]: j += 1
-            if 0 < i and j < n and (j - i) * 0.05 < 0.6: noi[i:j] = True
-            i = j
-        else: i += 1
-    duc = 10 ** (-float(nh.get("ha_khi_noi", 3.5)) / 20)
-    muc = np.where(noi, duc, 1.0).astype(np.float32)
-    L, T = k.loi_out, k.tong
-    muc[th >= L] = 10 ** (float(nh.get("len_khi_ket", 2)) / 20) if k.ket > 0 else 1.0
-    w = np.ones(7) / 7; muc = np.convolve(np.pad(muc, 3, mode="edge"), w, "valid")  # lên xuống mượt ~0,35 s
-    muc *= np.clip(th / 0.5, 0, 1)
-    if k.ket > 0:
-        giu = L + min(0.5, k.ket * 0.25); x = np.clip((th - giu) / max(0.3, T - giu), 0, 1)
-    else:
-        x = np.clip((th - (L - 0.3)) / max(0.3, T + 0.1 - (L - 0.3)), 0, 1)
-    muc *= 0.5 * (1 + np.cos(np.pi * x))
-    return np.interp(np.arange(N) / SR, th, muc).astype(np.float32)
-
-
-def gioi_han(mix, tran=0.89):
-    """Chặn đỉnh từng đoạn ngắn (thay cho hạ nhỏ cả bài khi có 1 tiếng động to)."""
-    b = int(0.01 * SR); n = (len(mix) + b - 1) // b
-    x = np.abs(np.pad(mix, ((0, n * b - len(mix)), (0, 0)))).max(1).reshape(n, b).max(1)
-    gg = np.minimum(1.0, tran / np.maximum(x, 1e-9))
-    if gg.min() >= 1.0: return mix
-    gg = np.min(np.stack([np.roll(gg, s) for s in range(-3, 4)]), 0)  # đón trước/nhả sau 30 ms
-    gg = np.convolve(np.pad(gg, 2, mode="edge"), np.ones(5) / 5, "valid")
-    gg = np.minimum(gg, np.min(np.stack([np.roll(gg, s) for s in range(-1, 2)]), 0))
-    return mix * np.repeat(gg, b)[:len(mix), None]
-
-
-def them_sfx_lien_tuc(k, td, ev):
-    """Tiếng động liên tục: zoom, B-roll toàn màn hình, vào đoạn kết, vút lên trước lời kêu gọi;
-    đoạn nào > 4 s không có tiếng thì thêm tiếng nhẹ ở đầu câu phụ đề."""
-    for (a, za), (b, zb) in zip(td.zk, td.zk[1:]):
-        if zb - za >= 0.03 and a < k.loi_out - 0.3: ev.append(("vut", a + 0.05, -9))
-    for b in td.br:
-        if b.get("kieu") == "full":
-            ev.append(("vut-sau", b["tu_out"], -4))
-            if b["den_out"] < k.loi_out - 0.3: ev.append(("vut", b["den_out"], -8))
-    for g in td.gr:
-        if g["mau"] == "nut-cta" and g["tu_out"] > 1.5: ev.append(("tang", g["tu_out"], -8))
-    if k.ket > 0: ev.append(("vut-sau", k.loi_out + 0.05, -7))
-    if k.kh.get("sfx_lap_cho_trong", True):
-        moc = sorted(t for _, t, _ in ev if 0 <= t <= k.loi_out)
-        cau = [st for st, _, _ in td.phu_de]
-        bien = [0.4] + moc + [k.loi_out - 0.3]; luan = 0
-        for a, b in zip(bien, bien[1:]):
-            if b - a <= 4.0: continue
-            last = a
-            for st in cau:
-                if st - last >= 2.5 and b - st >= 1.5:
-                    ev.append((("vut", "pop")[luan % 2], st, -11)); luan += 1; last = st
-    return ev
-
-
 def tron_am(k, td, tam, tach=False):
     """tach=True (xuất lớp): ghi thêm nhac.wav, sfx.json (từng tiếng: tệp, giây, độ lớn) để Trình dựng sửa từng lớp."""
     giong = doc_am(os.path.join(tam, "giong.wav"))
     N = int((k.tong + 0.1) * SR); mix = np.zeros((N, 2), np.float32); mix[:min(N, len(giong))] += giong[:N]
-    nh = k.kh.get("nhac", {"file": "kien-thuc", "muc": -12})
+    nh = k.kh.get("nhac", {"file": "kien-thuc", "muc": -18})
     if nh and nh.get("file"):
         f = nh["file"]; f = os.path.join(ASSETS, "nhac", NHAC[f]) if f in NHAC else k.duong(f)
-        if not os.path.exists(f):  # tên bài trong kho nhạc 94 bài (assets/nhac/kho-nhac.json): tự tìm / tải
-            import nhac as kho_nhac
-            f = kho_nhac.lay(nh["file"]) or os.path.join(ASSETS, "nhac", NHAC["kien-thuc"])
         lu = do_loudness(f, t=60)["lufs"] or -14
         muc_giong = k.kh.get("giong", {}).get("lufs", -14)
         g = 10 ** ((muc_giong + nh.get("muc", -18) - lu) / 20)
@@ -1115,7 +976,8 @@ def tron_am(k, td, tam, tach=False):
             while len(m) < N:  # nối vòng có hòa âm 1.5 s
                 xf = int(1.5 * SR); w = np.linspace(0, 1, xf)[:, None]
                 m = np.concatenate([m[:-xf], m[-xf:] * (1 - w) + m[:xf] * w, m[xf:]])
-            m = m[:N] * g; env = bao_nhac(k, giong, N, nh)
+            m = m[:N] * g; env = np.ones(N, np.float32); fi = int(0.5 * SR); env[:fi] = np.linspace(0, 1, fi)
+            f0 = int(max(0, k.loi_out - 0.15) * SR); env[f0:] = np.linspace(1, 0, N - f0) ** 1.5
             mix += m * env[:, None]
             if tach: ghi_wav(os.path.join(tam, "nhac.wav"), np.clip(m * env[:, None], -1, 1))
     # SFX — ưu tiên KHO chọn lọc (assets/sfx/kho.json): canh "đỉnh" tiếng trùng lúc graphic chạm chỗ
@@ -1137,7 +999,6 @@ def tron_am(k, td, tam, tach=False):
     for b in td.br:
         if b.get("kieu") != "full": ev.append((b.get("sfx", "vut" if nhom else "vut-nhe"), b["tu_out"] + .15, -2))
     for s_ in k.kh.get("sfx_them", []): ev.append((s_["ten"], k.O(s_["tu"]), s_.get("db", 0)))
-    if nhom: them_sfx_lien_tuc(k, td, ev)
     ev.sort(key=lambda x: x[1]); dem = {}; cuoi = {}; ds_sfx = []
     CU_SANG_KHO = {"vut-nhe": "vut", "pop-vut": "vut", "dap-manh": "dap", "bam-chuot": "click", "ting-lap-lanh": "lap-lanh",
                    "phep-mau": "lap-lanh", "xu": "tien", "sai": "canh-bao", "chup-anh": "chup", "ve-but": "giay",
@@ -1164,12 +1025,7 @@ def tron_am(k, td, tam, tach=False):
         i0 = int(t0 * SR); i1 = min(N, i0 + len(a))
         if i0 < N: mix[i0:i1] += a[:i1 - i0]
     pk = np.abs(mix).max()
-    if not tach:
-        mix = gioi_han(mix)
-        tg = sorted(t for _, t, _ in ev if 0 <= t <= k.loi_out)
-        trong = max([b - a for a, b in zip([0.0] + tg, tg + [k.loi_out])] or [0])
-        print(f"   Tiếng động: {len(ds_sfx) if tach else len(tg)} tiếng, khoảng trống dài nhất {trong:.1f} giây", flush=True)
-    elif pk > 0.89: mix *= 0.89 / pk
+    if pk > 0.89: mix *= 0.89 / pk
     if tach:
         ghi_json(os.path.join(tam, "sfx.json"), {"he_so": round(float(min(1.0, 0.89 / pk)) if pk > 0 else 1.0, 4), "ds": ds_sfx}); return
     ghi_wav(os.path.join(tam, "tron.wav"), mix)
