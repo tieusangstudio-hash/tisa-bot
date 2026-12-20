@@ -194,6 +194,56 @@ def _wait_http(url, seconds):
     return False
 
 
+def _da_kich_hoat():
+    """Máy mới cài chưa kích hoạt thì cổng kích hoạt chặn API của TISA BOT (403)."""
+    try:
+        import tisa_kich_hoat
+        return tisa_kich_hoat.da_kich_hoat()
+    except Exception:       # noqa: BLE001 - không đọc được thì coi như không có cổng, giống chính cổng đó
+        return True
+
+
+def _chay_setup(env):
+    token = ""
+    try:
+        import config as cfgmod
+        token = cfgmod.new_session()
+    except Exception as e:      # noqa: BLE001
+        _log("Không tạo được phiên nội bộ: %s" % e)
+    try:
+        r = subprocess.run([sys.executable, str(SUITE / "setup_suite.py")], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=600, cwd=str(SUITE),
+                           env=dict(env, TISA_SUITE_SESSION=token), creationflags=_flags())
+        _log("setup_suite xong (mã %s)\n%s%s" % (r.returncode, r.stdout[-3000:], r.stderr[-3000:]))
+    except (OSError, subprocess.SubprocessError) as e:
+        _log("setup_suite lỗi: %s" % e)
+    finally:
+        if token:
+            try:
+                cfgmod.drop_session(token)
+            except Exception:   # noqa: BLE001
+                pass
+
+
+def _cho_kich_hoat(env):
+    """V4.90: máy mới chưa kích hoạt thì lần cài đầu không tạo được webhook nhận việc, nhóm Đội Quân AI và kết nối sẵn
+    có. Trước đây phải khởi động lại TISA BOT mới có; nay vừa kích hoạt xong là cài nốt."""
+    while not _da_kich_hoat():
+        if _stop.wait(5):
+            return
+    if _stop.wait(4):       # cổng kích hoạt nhớ trạng thái vài giây
+        return
+    _log("Máy vừa kích hoạt: cài nốt webhook, nhóm và kết nối")
+    _chay_setup(env)
+    # Cầu nối chỉ đọc mã webhook lúc khởi động: dừng để _supervise bật lại với mã vừa tạo.
+    p = _procs.get("bridge")
+    if p and p.poll() is None:
+        try:
+            p.terminate()
+        except OSError:
+            pass
+
+
 def _run():
     DATA.mkdir(parents=True, exist_ok=True)
     da_bao = False
@@ -225,25 +275,10 @@ def _run():
 
     # Chờ TISA BOT mở cổng rồi mới cài webhook và nhóm: các bước đó gọi chính TISA BOT.
     _wait_http(env["TISA_BOT_URL"] + "/health", 120)
-    token = ""
-    try:
-        import config as cfgmod
-        token = cfgmod.new_session()
-    except Exception as e:      # noqa: BLE001
-        _log("Không tạo được phiên nội bộ: %s" % e)
-    try:
-        r = subprocess.run([sys.executable, str(SUITE / "setup_suite.py")], capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=600, cwd=str(SUITE),
-                           env=dict(env, TISA_SUITE_SESSION=token), creationflags=_flags())
-        _log("setup_suite xong (mã %s)\n%s%s" % (r.returncode, r.stdout[-3000:], r.stderr[-3000:]))
-    except (OSError, subprocess.SubprocessError) as e:
-        _log("setup_suite lỗi: %s" % e)
-    finally:
-        if token:
-            try:
-                cfgmod.drop_session(token)
-            except Exception:   # noqa: BLE001
-                pass
+    bi_chan = not _da_kich_hoat()
+    _chay_setup(env)
+    if bi_chan:
+        threading.Thread(target=_cho_kich_hoat, args=(env,), name="tisa-cho-kich-hoat", daemon=True).start()
 
     if node:
         threading.Thread(target=_supervise, args=("bridge", [sys.executable, str(SUITE / "bridge" / "bang.py"), "cau-noi"], env),

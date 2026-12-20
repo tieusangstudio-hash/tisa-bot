@@ -16,6 +16,8 @@ on:
       - "packaging/**"
       - "suite/**"
       - "server/tisa_suite.py"
+      - "server/tisa_kich_hoat.py"
+      - "server/tisa_chat_sync.py"
       - "install.ps1"
       - "install.sh"
       - "open-tisa.vbs"
@@ -28,6 +30,8 @@ on:
       - "packaging/**"
       - "suite/**"
       - "server/tisa_suite.py"
+      - "server/tisa_kich_hoat.py"
+      - "server/tisa_chat_sync.py"
       - "install.ps1"
       - "install.sh"
       - "open-tisa.vbs"
@@ -36,6 +40,12 @@ on:
       - "bin/tisa-autostart.sh"
       - ".github/workflows/desktop-installers.yml"
   workflow_dispatch:
+
+# A fresh machine is stopped by the activation gate (server/tisa_kich_hoat.py). smoke_test.py goes
+# through it like a new student, against a throwaway activation server on the runner itself, so a
+# test run never sends anything to the real ones.
+env:
+  TISA_KICH_HOAT_MAY_CHU: http://127.0.0.1:7799
 
 concurrency:
   group: desktop-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -226,6 +236,7 @@ jobs:
         run: |
           set -e
           git branch -f smoke-install HEAD
+          launchctl setenv TISA_KICH_HOAT_MAY_CHU "$TISA_KICH_HOAT_MAY_CHU"   # TISA BOT is started by launchd
           export TISA_HOME="$RUNNER_TEMP/TISABot" TISA_REPO="file://$GITHUB_WORKSPACE" TISA_BRANCH=smoke-install
           bash packaging/macos/bootstrap.sh < /dev/null
           export PATH="$HOME/.local/bin:$HOME/.tisa/node/bin:$PATH"
@@ -359,6 +370,7 @@ jobs:
       - name: One-line install on macOS
         if: runner.os == 'macOS'
         run: |
+          launchctl setenv TISA_KICH_HOAT_MAY_CHU "$TISA_KICH_HOAT_MAY_CHU"
           curl -fsSL https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/macos/get-tisa-bot.sh | bash
           "$HOME/TISABot/.venv/bin/python" "$HOME/TISABot/suite/smoke_test.py" --mac-dinh
       - name: One-line install on Windows

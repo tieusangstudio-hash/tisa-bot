@@ -8,6 +8,13 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.139] - 2026-12-20
+### Fixed
+- **TISA V4.90: On a newly installed computer, the AI team works fully right after activation, with no restart.**
+  - Before, job intake, the "Đội Quân AI" team and the ready-made connections could not be installed while the computer was not activated yet, and stayed missing after activation until TISA BOT was reopened. They are now installed as soon as activation is done.
+  - Messages typed in a partner's chat in TISA BOT show up on the team board right after activation.
+  - Nothing changes on computers that were already working.
+
 ## [0.631.138] - 2026-12-20
 ### Fixed
 - **TISA V4.89: Four problems reported by students: the external Chrome panel, Teams waiting while Claude is out of quota, the gpt-5.5 model error, and error 1033 on custom-domain links.**

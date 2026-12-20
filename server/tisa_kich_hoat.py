@@ -1537,6 +1537,7 @@ def gan(app, **deps) -> None:
         ch = cau_hinh()
         out = {"ok": True, "may_chu": la_may_chu(), "da_kich_hoat": da_kich_hoat(), "bat": ch["bat"], "zalo": ch["zalo"],
                "phien_ban": phien_ban(), "ten_may": ten_may(),
+               "thu": bool(os.getenv("TISA_KICH_HOAT_MAY_CHU")),   # đang trỏ sang máy chủ cấp mã để thử
                "may": {"ten": s.get("ten"), "kich_hoat_luc": s.get("kich_hoat_luc"), "khoa": bool(s.get("khoa")),
                        "ly_do": s.get("ly_do"), "cho_duyet": s.get("cho_duyet"), "co_token": bool(s.get("token")),
                        "dung_may": s.get("may_id") == may_id() if s.get("token") else None}}

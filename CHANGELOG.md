@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.139] - 2026-12-20
+### Sửa lỗi
+- **Bộ TISA V4.90: Máy mới cài, kích hoạt xong là Đội Quân AI chạy đủ ngay, không cần khởi động lại.**
+  - Trước đây trên máy mới, lúc chưa kích hoạt thì phần nhận việc, nhóm Đội Quân AI và các kết nối sẵn có chưa cài được, kích hoạt xong vẫn thiếu cho tới khi mở lại TISA BOT. Nay kích hoạt xong máy tự cài nốt.
+  - Tin gõ ở khung chat cộng sự bên TISA BOT hiện sang bảng Đội Quân AI ngay sau khi kích hoạt.
+  - Máy đã dùng bình thường từ trước không thay đổi gì.
+
 ## [0.631.138] - 2026-12-20
 ### Sửa lỗi
 - **Bộ TISA V4.89: Sửa 4 lỗi học viên báo: khung Chrome ngoài, Team đứng chờ khi Claude hết lượt, lỗi model gpt-5.5, link tên miền báo lỗi 1033.**

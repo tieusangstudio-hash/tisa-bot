@@ -377,13 +377,18 @@ class ChatSync:
         self._save()
 
     def loop_back(self):
-        try:
-            self._moc_dau()
-        except Exception as e:      # noqa: BLE001
-            self.log("Chat: chưa đặt được mốc đầu: %s" % e)
-            self.stop.wait(5)
-            if not self.state_path.exists():
-                return
+        da_bao = False
+        while not self.stop.is_set():
+            # V4.90: thử tới khi được. Trước đây lỗi lần đầu (máy mới chưa kích hoạt bị cổng trả 403) là thôi hẳn, kích hoạt
+            # xong tin gõ bên TISA BOT vẫn không lên bảng cho tới khi khởi động lại.
+            try:
+                self._moc_dau()
+                break
+            except Exception as e:      # noqa: BLE001
+                if not da_bao:
+                    self.log("Chat: chưa đặt được mốc đầu, sẽ thử lại: %s" % e)
+                    da_bao = True
+                self.stop.wait(5)
         while not self.stop.is_set():
             try:
                 rows = self.bot_call("/agents?brain=brain&prompt=0").get("agents") or []

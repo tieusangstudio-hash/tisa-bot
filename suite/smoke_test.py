@@ -61,11 +61,68 @@ def show_log():
         pass
 
 
+def thu_kich_hoat():
+    """Máy mới phải bị cổng kích hoạt chặn, điền thông tin, nhận mã rồi mới vào được, đúng như học viên mới.
+    Chỉ chạy khi TISA BOT đang trỏ sang máy chủ cấp mã tạm (TISA_KICH_HOAT_MAY_CHU): không gửi gì về máy chủ thật.
+    Trả True nếu máy vừa được kích hoạt ở đây."""
+    import urllib.parse
+    bot_url = (os.environ.get("TISA_BOT_URL") or "http://127.0.0.1:7777").rstrip("/")
+
+    def goi(goc, method, path, body=None, cookie="", form=None):
+        data = urllib.parse.urlencode(form).encode() if form is not None else (json.dumps(body).encode() if body is not None else None)
+        req = urllib.request.Request(goc + path, data=data, method=method, headers={"Cookie": cookie, "Origin": goc})
+        if body is not None:
+            req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status, json.loads(r.read().decode("utf-8") or "{}"), r.headers
+        except urllib.error.HTTPError as e:
+            return e.code, {}, e.headers
+
+    ma, _, dau = goi(bot_url, "POST", "/auth/login", form={"username": "admin", "password": "123456"})
+    cookie = (dau.get("Set-Cookie") or "").split(";")[0]
+    _, tt, _ = goi(bot_url, "GET", "/tisa-kich-hoat/api/trang-thai", cookie=cookie)
+    if tt.get("da_kich_hoat"):
+        return False
+    check("Máy mới cài bị cổng kích hoạt chặn", goi(bot_url, "GET", "/agents?brain=brain", cookie=cookie)[0] == 403)
+    noi = os.environ.get("TISA_KICH_HOAT_MAY_CHU", "")
+    if not (tt.get("thu") and noi.startswith("http://127.0.0.1:")):
+        check("Kích hoạt thử", False, "TISA BOT chưa trỏ sang máy chủ cấp mã tạm (TISA_KICH_HOAT_MAY_CHU)")
+        sys.exit(1)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
+        hub = subprocess.Popen([sys.executable, str(SUITE / "thu_may_chu_ma.py"), noi.rsplit(":", 1)[1], tam])
+        try:
+            def len_chua():
+                try:
+                    return goi(noi, "GET", "/tisa-kich-hoat/api/trang-thai")[1].get("may_chu")
+                except OSError:
+                    return False
+            check("Máy chủ cấp mã tạm đã lên", wait(len_chua, 60, 1))
+            _, j, _ = goi(bot_url, "POST", "/tisa-kich-hoat/api/dang-ky", {"ten": "Máy Thử", "sdt": "0900000000", "khoa": "Thử bộ cài"}, cookie)
+            check("Điền thông tin: chờ Admin cấp mã", j.get("cho_duyet") is True and not j.get("kich_hoat"), j)
+            _, j, _ = goi(bot_url, "POST", "/tisa-kich-hoat/api/nhap-ma", {"ma": "TS-AAAA-AAAA"}, cookie)
+            check("Mã sai không vào được", not j.get("ok"), j.get("error", ""))
+            ds = goi(noi, "GET", "/tisa-kich-hoat/api/ds")[1].get("hoc_vien") or []
+            _, j, _ = goi(noi, "POST", "/tisa-kich-hoat/api/cap-ma", {"id": ds[0]["id"] if ds else ""})
+            _, j, _ = goi(bot_url, "POST", "/tisa-kich-hoat/api/nhap-ma", {"ma": j.get("ma", "")}, cookie)
+            check("Nhập mã đúng: kích hoạt xong", j.get("kich_hoat") is True, j.get("error", ""))
+            check("Kích hoạt xong là vào được", wait(lambda: goi(bot_url, "GET", "/agents?brain=brain", cookie=cookie)[0] == 200, 30))
+        finally:
+            hub.terminate()
+            hub.wait(20)
+    return True
+
+
 st = wait(status_file, 300)
 check("Bộ cài đã chạy xong", bool(st))
 if not st:
     show_log()
     sys.exit(1)
+if "--mac-dinh" in sys.argv and thu_kich_hoat():
+    # Vừa kích hoạt: TISA BOT tự cài nốt phần bị cổng chặn, không cần khởi động lại.
+    xong = wait(lambda: (lambda s: s if s and all(v.get("ok") for v in s["buoc"].values()) else None)(status_file()), 420)
+    check("Kích hoạt xong tự cài nốt, không cần khởi động lại", bool(xong))
+    st = xong or status_file()
 for step, v in st["buoc"].items():
     check(step, v.get("ok"), v.get("chi_tiet", ""))
 
