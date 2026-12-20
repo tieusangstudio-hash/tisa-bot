@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.138] - 2026-12-20
+### Fixed
+- **TISA V4.89: Four problems reported by students: the external Chrome panel, Teams waiting while Claude is out of quota, the gpt-5.5 model error, and error 1033 on custom-domain links.**
+  - **Browser panel, ② external Chrome:** when it cannot connect, the panel shows the real reason (Chrome not enabled, nobody pressed Allow, login expired...) with a **Reconnect now** button (Nối lại ngay). Before, it only said the browser connection was lost and retried every second.
+  - **Teams when the Claude plan is out of quota:** if another card can run (ChatGPT, an API...), the partner carries on there at once and the message says so. With no other card, or when the step has already used a tool, it waits for the quota to reset as before.
+  - **"The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account":** when the ChatGPT plan does not carry the chosen model, TISA BOT switches to another model of that same account. Applies to chat, Teams, workflows and background jobs.
+  - **Custom-domain links (Cloudflare):** one failed read of the settings used to end the tunnel's supervision, so the link could later show error 1033 until TISA BOT was reopened. It now keeps watching and reconnects by itself. A computer that is off or asleep still cannot be reached.
+
 ## [0.631.134] - 2026-12-17
 ### Fixed
 - **TISA V4.85: An assistant calling a teammate by "@Name" in a Team now gets an answer and the work done right away.** Before, when one assistant wrote "@Name" to ask a teammate for help, the teammate often stayed silent and did nothing.

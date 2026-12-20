@@ -191,6 +191,13 @@ class KetNoi:
             if not f.done():
                 f.set_exception(RuntimeError("mất kết nối với trình duyệt của anh"))
         self.cho.clear()
+        # 20/12/2026: Chrome tắt hẳn (hay ngắt gỡ lỗi) thì báo cho mọi khung đang xem; trước đây khung không hay biết và đứng hình.
+        nghe, self.su_kien = list(self.su_kien.values()), {}
+        for h in nghe:
+            try:
+                h("__dong__", {})
+            except Exception:  # noqa: BLE001
+                pass
 
     async def gui(self, method: str, params: dict | None = None, session: str = "", timeout: float = 20.0):
         if self.ws is None:
@@ -336,6 +343,10 @@ def loi_de_hieu(k: KetNoi) -> str:
     if k.loi == "CHUA_BAT":
         return ("CHUA_BAT_CHROME: %s của anh chưa bật cho AI điều khiển. Nhờ anh mở trang chrome://inspect/#remote-debugging trong %s, "
                 "bật ô \"Allow remote debugging for this browser instance\", rồi bấm Nối ở bảng Điều khiển của AI." % (ten, ten))
+    if k.loi == "CHUA_CHO_PHEP" and sys.platform != "darwin":
+        # Bấm hộ hộp này từ xa chỉ có trên máy Mac (tisa_hop_thoai). Windows, Linux: phải bấm ngay trên cửa sổ Chrome của máy chủ.
+        return ("CHUA_CHO_PHEP: %s trên máy chủ đang hỏi \"Cho phép gỡ lỗi từ xa?\" (Allow remote debugging) mà chưa ai bấm. Nhờ anh mở cửa sổ %s "
+                "trên máy chạy TISA BOT, bấm \"Cho phép\" (Allow), rồi nối lại. KHÔNG tự bấm hộp này bằng tisa_desktop_do." % (ten, ten))
     if k.loi == "CHUA_CHO_PHEP":
         return ("CHUA_CHO_PHEP: %s trên máy chủ đang hỏi \"Cho phép gỡ lỗi từ xa?\" mà chưa ai bấm. Anh bấm \"Cho phép\" ở khung Trình duyệt bên phải ô chat "
                 "(bấm được từ bất kỳ máy nào đang mở TISA BOT, không cần ngồi máy chủ), hoặc bật Toàn quyền để TISA BOT tự bấm; rồi gọi lại. "

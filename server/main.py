@@ -36452,7 +36452,32 @@ def _agent_spec_available(spec: dict, settings: dict = None) -> tuple:
     return aux_engine.availability(spec, settings)
 
 
-def _team_main(settings, tools: bool = False) -> dict:
+def _team_spec_ready(spec: dict, settings: dict, tools: bool = False, gated: bool = False) -> tuple:
+    """`_agent_spec_available` cho lượt Team, thêm một luật (20/12/2026, học viên báo việc nhóm đứng chờ tới giờ Claude có lại dù
+    máy còn gói ChatGPT): model riêng của trợ lý nằm ở gói ĐANG HẾT LƯỢT thì coi như chưa dùng được, nhưng CHỈ khi có thẻ khác
+    chạy được ngay. Không có thẻ nào khác thì giữ nguyên model của trợ lý và chờ giờ có lại như trước."""
+    ok, why = _agent_spec_available(spec, settings)
+    if not ok:
+        return ok, why
+    prov = str((spec or {}).get("provider") or "")
+    try:
+        until = _pin_limited_until(prov)
+        if until:
+            m = (settings or {}).get("model") or {}
+            other = _team_main(settings, tools=tools, gated=gated)
+            if other["provider"] != prov and _route_ready(m, other["provider"]):
+                return False, f"{_route_name(prov)} hết lượt tới {team_retry_clock(until)}"
+    except Exception as e:  # noqa: BLE001 - không xét được thì chạy model của trợ lý như trước
+        print(f"[team] card out of quota: {type(e).__name__}: {e}", file=sys.stderr)
+    return True, ""
+
+
+def team_retry_clock(at: float) -> str:
+    import team_retry
+    return team_retry.clock_text(at)
+
+
+def _team_main(settings, tools: bool = False, gated: bool = False) -> dict:
     """The main model a team turn falls back to when the assistant's own model cannot run: MAIN while it can run,
     else the first card of the usage order that can, among those this kind of turn supports (2026-11-22).
 
@@ -36467,6 +36492,8 @@ def _team_main(settings, tools: bool = False) -> dict:
             return em
         connected = _routing_connected_ids(settings or {})
         fits = team_engine.tools_supported if tools else team_engine.text_only_supported
+        if tools and gated:      # nhóm có cổng duyệt: chỉ chuyển sang thẻ mà TISA BOT chặn được công cụ trước khi chạy
+            fits = lambda p: team_engine.tools_supported(p) and bool(_team_gate_support(p)["ok"])  # noqa: E731
         for cand in _routing_order(m, connected):
             if cand != em["provider"] and cand in connected and fits(cand) and _route_ready(m, cand):
                 return {"provider": cand, "model": model_routing.profile(m, cand).get("model") or ""}
@@ -36766,12 +36793,19 @@ def _team_engine_for(team, agent_key, role):
     root = team["brain_id"]
     info = _team_agent_info(root, agent_key) or {}
     settings = cfgmod.read_settings() or {}
-    spec = team_engine.choose_spec(
-        info.get("model") or "", info.get("model_provider") or "", _team_main(settings),
-        _agent_model_provider, lambda sp: _agent_spec_available(sp, settings))
-    tool_spec = team_engine.choose_spec(
-        info.get("model") or "", info.get("model_provider") or "", _team_main(settings, tools=True),
-        _agent_model_provider, lambda sp: _agent_spec_available(sp, settings), tools=True)
+    gated_team = (team.get("work_mode") or team_gate.GATED) != team_gate.FULL
+
+    def _choose(cfg, tools):
+        got = team_engine.choose_spec(
+            info.get("model") or "", info.get("model_provider") or "", _team_main(cfg, tools=tools, gated=gated_team),
+            _agent_model_provider, lambda sp: _team_spec_ready(sp, cfg, tools, gated_team), tools=tools)
+        if got.get("note") and got["source"] == "main" and got["provider"] != _effective_main(cfg)["provider"]:
+            # Thẻ thay thế không phải model chính: nói đúng tên thẻ đang chạy.
+            got["note"] = got["note"].replace("chạy bằng model chính", f"chạy bằng {_route_name(got['provider'])}")
+        return got
+
+    spec = _choose(settings, False)
+    tool_spec = _choose(settings, True)
 
     def _build_tools(system, tag, gate_id=""):
         # 0.194.0: a Work/Help step of a job runs like a private chat with this member: cwd is the team's working folder
@@ -36857,7 +36891,25 @@ def _team_engine_for(team, agent_key, role):
             raise team_runner.EngineUnavailable(f"engine {spec['provider']} chưa sẵn sàng (kiểm tra trang Models)")
         return eng
 
+    def _other_card(prov, failed, tools_on):
+        """Gói của lượt này vừa hết lượt: spec trên thẻ khác chạy được ngay, hoặc None (chờ giờ có lại như trước)."""
+        if not isinstance(failed, team_runner.EngineOutcomeError) or failed.kind not in ("final_error", "error_event") \
+                or not _step_limit_hit(prov, failed.detail)[0]:
+            return None
+        try:
+            cfg = cfgmod.read_settings() or {}
+            new = _choose(cfg, tools_on)
+            if new["provider"] == prov or not _route_ready(cfg.get("model") or {}, new["provider"]):
+                return None
+            if not new.get("note"):
+                new["note"] = f"{_route_name(prov)} hết lượt. Lượt này chạy bằng {_route_name(new['provider'])}."
+            return new
+        except Exception as e:  # noqa: BLE001
+            print(f"[team] other card after {prov}: {type(e).__name__}: {e}", file=sys.stderr)
+            return None
+
     async def execute(req):
+        nonlocal spec, tool_spec
         # Tag riêng cho TỪNG lượt (0.142.0): lượt bị huỷ hay quá trần thời gian (team_runner.TURN_TIMEOUT_S) thì giết đúng
         # tiến trình engine của lượt này TRƯỚC khi khoá bận được nhả, để Thử lại không chạy song song với một tiến trình
         # cũ còn sống (review 0.142.0, #2).
@@ -36868,15 +36920,21 @@ def _team_engine_for(team, agent_key, role):
         # 10/11/2026: a plan account out of quota rests and the turn runs again at once on the card's next account, as
         # a chat turn does (spec 6.4). `moved` is the line the message carries when that happened.
         hops, moved = 0, ""
+        out_of_quota = None      # lỗi hết lượt của thẻ đầu tiên, khi lượt đã chuyển sang thẻ khác (20/12/2026)
         if tools_on and req.get("steer_sid"):
             # 18/11/2026: the owner's messages to this member reach the step at its next tool call (Claude Code hook by
             # tag; the API engines read the turn's inbox from the context).
             steer_inbox.INBOX.attach_tag(str(req["steer_sid"]), tag)
         while True:
-            if tools_on:
-                eng = await asyncio.to_thread(_build_tools, req["system"], tag, str(req.get("team_gate") or ""))
-            else:
-                eng = await asyncio.to_thread(_build, req["system"], tag)
+            try:
+                if tools_on:
+                    eng = await asyncio.to_thread(_build_tools, req["system"], tag, str(req.get("team_gate") or ""))
+                else:
+                    eng = await asyncio.to_thread(_build, req["system"], tag)
+            except team_runner.EngineUnavailable:
+                if out_of_quota is not None:
+                    raise out_of_quota      # thẻ thay thế không dựng được: báo lỗi gốc để bộ chạy hẹn đúng giờ gói có lại
+                raise
             prompt = _team_reasoning(eng, _team_turn_level(info, used, settings), req["prompt"], prov)
             if tools_on:
                 # The tool spec can differ from the text one (Grok Build, Antigravity run tool turns): mark the real engine.
@@ -36928,7 +36986,24 @@ def _team_engine_for(team, agent_key, role):
             # The account that ran out rests whatever happens next. The turn itself runs again only when it called no
             # tool (a refusal comes before any work; running a step twice could send or post something twice).
             nxt = await asyncio.to_thread(_team_quota_next, prov, eng, failed)
-            if not nxt or hops >= REROUTE_MAX_HOPS or int(getattr(outcome, "tool_calls", 0) or 0):
+            acted = int(getattr(outcome, "tool_calls", 0) or 0)
+            if not nxt and not acted and hops < REROUTE_MAX_HOPS:
+                # 20/12/2026: cả gói hết lượt mà máy còn thẻ khác chạy được (ChatGPT, API...): làm tiếp ngay trên thẻ đó
+                # như khung chat, thay vì để việc nhóm đứng tới giờ gói có lại.
+                other = await asyncio.to_thread(_other_card, prov, failed, tools_on)
+                if other is not None:
+                    out_of_quota = out_of_quota or failed
+                    if tools_on:
+                        tool_spec = other
+                    else:
+                        spec = other
+                    print(f"[plan accounts] team {tag}: {prov} out of quota, running on {other['provider']}", file=sys.stderr)
+                    used, prov, moved = other, str(other.get("provider") or aux_engine.CLAUDE), ""
+                    hops += 1
+                    continue
+            if not nxt or hops >= REROUTE_MAX_HOPS or acted:
+                if out_of_quota is not None and not acted:
+                    raise out_of_quota
                 raise failed
             hops += 1
             moved = nxt["status"]

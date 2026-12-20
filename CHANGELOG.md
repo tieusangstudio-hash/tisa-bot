@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.138] - 2026-12-20
+### Sửa lỗi
+- **Bộ TISA V4.89: Sửa 4 lỗi học viên báo: khung Chrome ngoài, Team đứng chờ khi Claude hết lượt, lỗi model gpt-5.5, link tên miền báo lỗi 1033.**
+  - **Khung Trình duyệt, ② Chrome ngoài:** khi không nối được, khung hiện đúng lý do (Chrome chưa bật quyền, chưa ai bấm Cho phép, hết phiên đăng nhập...) kèm nút **Nối lại ngay**. Trước đây chỉ hiện "Mất kết nối trình duyệt" và nối lại mỗi giây.
+  - **Team khi gói Claude hết lượt:** máy còn gói khác chạy được (ChatGPT, API...) thì cộng sự làm tiếp ngay trên gói đó và ghi rõ trong tin. Không có gói nào khác, hoặc bước đó đã bắt đầu thao tác, thì vẫn chờ tới giờ có lượt như trước.
+  - **Lỗi "The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account":** gói ChatGPT không có model đã chọn thì tự đổi sang model khác của chính tài khoản đó. Áp dụng cho chat, Team, quy trình và việc chạy nền.
+  - **Link tên miền riêng (Cloudflare):** một lần không đọc được cài đặt từng làm TISA BOT thôi canh đường nối, sau đó link có thể báo lỗi 1033 tới khi mở lại. Nay tự canh và tự nối lại. Máy tắt hoặc ngủ thì link vẫn không vào được.
+
 ## [0.631.137] - 2026-12-19
 ### Cải thiện
 - **Bộ TISA V4.88: Gỡ phần nâng cấp của bản 4.87.** Bộ Đạo Diễn Edit Video trở lại như bản 4.85, không mất dữ liệu hay cài đặt nào.

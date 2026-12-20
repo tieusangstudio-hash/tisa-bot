@@ -220,6 +220,16 @@ def tab_truoc_chrome(hs: str) -> str:
     return ""
 
 
+# ------------------------------------------------------------------ báo lỗi cho khung
+def goi_loi(chu: str) -> dict:
+    """Gói báo lỗi cho khung: câu cho người đọc (bỏ mã ở đầu) kèm mã và cờ `tay`. tay=True: nối lại là Chrome lại bật hộp hỏi,
+    nên khung KHÔNG tự nối nữa mà hiện nút cho anh bấm. Còn lại khung tự nối lại, giãn dần."""
+    m = re.match(r"^([A-Z][A-Z_]{3,}):\s*(.*)$", str(chu or ""), re.S)
+    ma, cau = (m.group(1), m.group(2)) if m else ("", str(chu or ""))
+    cau = cau.split(" KHÔNG tự bấm hộp này", 1)[0]          # câu này dặn AI, không phải dặn người xem
+    return {"t": "loi", "ma": ma, "chu": (cau.strip() or "Không mở được trình duyệt.")[:420], "tay": ma in ("CHUA_CHO_PHEP", "KHONG_NOI_DUOC")}
+
+
 # ------------------------------------------------------------------ một phiên xem của một khung
 class Khung:
     def __init__(self, gui_len, hs: str, chat: str = ""):
@@ -240,6 +250,7 @@ class Khung:
         self.luc_chon = 0.0
         self.da_dua_len = False
         self.thong_tin = {}
+        self.dong_ws = None             # async fn(): đóng đường của khung để trang tự nối lại từ đầu
 
     # ---- sự kiện từ tab
     def _su_kien(self, me: str, p: dict):
@@ -264,9 +275,17 @@ class Khung:
         await asyncio.sleep(1.0)
         self.ket = None
         try:
+            if B._ngoai(self.hs) and not B._kn(self.hs).song:      # anh vừa tắt Chrome: đừng tự mở Chrome lên lại, chỉ báo rồi chờ
+                import tisa_browser_ngoai as N
+                k = B._kn(self.hs)
+                if not await asyncio.to_thread(N.doc_cong, k.trinh):
+                    k.loi = "CHUA_BAT"
+                raise RuntimeError(N.loi_de_hieu(k))
             await self.chon_tab("")
         except Exception as e:  # noqa: BLE001
-            await self.gui_len({"t": "loi", "chu": str(e)[:200]})
+            await self.gui_len(goi_loi(str(e)))
+            if self.dong_ws:            # đóng để trang tự nối lại; để mở thì khung đứng mãi ở câu lỗi
+                await self._an(self.dong_ws())
 
     @staticmethod
     async def _an(co):
@@ -572,7 +591,8 @@ def gan(app) -> None:
         try:
             import config as cfgmod
             if cfgmod.gate_active() and not cfgmod.valid_session(ws.cookies.get("tisa_session", "")):
-                await ws.close(code=1008)
+                await ws.accept()               # nhận rồi mới đóng: từ chối ngay từ đầu thì trang chỉ thấy "mất kết nối", không biết là hết phiên
+                await ws.close(code=4401)
                 return
         except ImportError:
             pass
@@ -610,16 +630,21 @@ def gan(app) -> None:
             if not gan_khung and not ban:
                 await gui_len({"t": "cho", "chu": "Đang chờ TISA BOT mở trang web. Khung hiện ngay khi bot bắt đầu làm."})
             else:
-                await gui_len({"t": "bao", "chu": "Đang mở trình duyệt..."})
-                kq = await B.mo_trinh_duyet("", hs)
+                await gui_len({"t": "bao", "giu": True, "chu": ("Đang nối Chrome của anh. Nếu Chrome trên máy chủ hỏi \"Cho phép gỡ lỗi từ xa?\" thì bấm Cho phép."
+                                                                if B._ngoai(hs) else "Đang mở trình duyệt...")})
+                try:
+                    kq = await B.mo_trinh_duyet("", hs)
+                except Exception as e:  # noqa: BLE001 - trước đây lỗi ở đây làm đứt đường mà khung không biết vì sao
+                    kq = {"ok": False, "loi": str(e)[:300] or type(e).__name__}
                 if not kq.get("ok"):
-                    await gui_len({"t": "loi", "chu": kq.get("loi") or "Không mở được trình duyệt."})
+                    await gui_len(goi_loi(kq.get("loi") or ""))
                     await ws.close()
                     return
         if chat and gan_khung:
             B.gan_hs_chat(chat, hs)          # từ giờ AI của ô chat này làm trong trình duyệt của khung
         kh = Khung(gui_len, hs, chat)
         kh.cho_ai = not gan_khung and not ban
+        kh.dong_ws = ws.close
         try:
             d = json.loads(await asyncio.wait_for(ws.receive_text(), 10))
             if d.get("t") == "kt":
@@ -634,7 +659,7 @@ def gan(app) -> None:
                 await kh.chon_tab("")
         except Exception as e:  # noqa: BLE001
             try:          # khung đã đóng giữa chừng thì thôi (trước đây gửi tiếp làm lỗi "after sending websocket.close" trong nhật ký)
-                await gui_len({"t": "loi", "chu": str(e)[:300]})
+                await gui_len(goi_loi(str(e)))
                 await ws.close()
             except Exception:  # noqa: BLE001
                 pass

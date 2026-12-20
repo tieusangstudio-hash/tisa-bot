@@ -99,8 +99,25 @@
   function gui(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
   function bao(chu, giu) {
     if (!el) return; var b = el.querySelector(".tkd-bao"); if (!b) return;
-    b.textContent = chu || ""; b.hidden = !chu; clearTimeout(bao.t);
+    b.textContent = chu || ""; b.hidden = !chu; clearTimeout(bao.t); clearInterval(demNoi);
     if (chu && !giu) bao.t = setTimeout(function () { b.hidden = true; }, 3500);
+  }
+
+  // 20/12/2026: mất đường thì nói ĐÚNG lý do máy chủ vừa báo (Chrome chưa bật, chưa bấm Cho phép...) kèm nút Nối lại. Trước đây câu
+  // "Mất kết nối trình duyệt" đè mất lý do, và khung nối lại mỗi giây làm Chrome bật hộp hỏi liên tục.
+  var demNoi = null, loiCuoi = null;
+  function baoMat(chu, giay) {
+    if (!el) return; var b = el.querySelector(".tkd-bao"); if (!b) return;
+    bao(chu, true);
+    var p = D.createElement("div"), s = D.createElement("small"), n = D.createElement("button");
+    p.style.cssText = "margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:auto";
+    n.type = "button"; n.className = "tkd-nut cam"; n.textContent = "Nối lại ngay";
+    n.onclick = function (e) { e.stopPropagation(); thu = 0; noi(); };
+    if (giay > 0) {
+      var con = giay; s.textContent = "Tự nối lại sau " + con + " giây"; p.appendChild(s);
+      demNoi = setInterval(function () { con--; if (con < 1) { clearInterval(demNoi); return; } s.textContent = "Tự nối lại sau " + con + " giây"; }, 1000);
+    }
+    p.appendChild(n); b.appendChild(p);
   }
 
   /* ------------------------------------------------------------ dựng khung */
@@ -254,28 +271,34 @@
     bao("Đang nối trình duyệt...", true);
     if (ws) { var cu = ws; ws = null; try { cu.close(); } catch (e) {} }      // chỉ giữ MỘT kết nối: kết nối cũ còn sống sẽ vẽ tab của ô chat khác
     try { ws = new WebSocket(u); } catch (e) { henNoi = setTimeout(noi, 3000); return; }
-    var w = ws;
-    w.onopen = function () { thu = 0; w.send(JSON.stringify(kichThuoc())); };
+    var w = ws; loiCuoi = null;
+    w.onopen = function () { w.send(JSON.stringify(kichThuoc())); };      // chưa đặt thu = 0 ở đây: mở được đường chưa phải là nối được trình duyệt
     w.onmessage = function (e) {
       if (w !== ws) return;          // tin của kết nối đã bỏ (ô chat trước): không vẽ
       var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (d.t === "hinh" || d.t === "san_sang" || d.t === "cho") { thu = 0; loiCuoi = null; }
       if (d.t === "hinh") {
         if (d.m) meta = { w: d.m.w || meta.w, h: d.m.h || meta.h };
         veHinh(d.d);
       } else if (d.t === "trang") { TT = d; veTabs(); }
       else if (d.t === "san_sang") { bao(NGOAI || d.ngoai ? "Đang xem tab TISA BOT mở trong Chrome của anh (chỉ tab của việc này)" : ""); NGOAI = !!d.ngoai; veTabs(); }
       else if (d.t === "cho") { TT = {}; veTabs(); bao(d.chu, true); }
-      else if (d.t === "bao") bao(d.chu);
-      else if (d.t === "loi") bao(d.chu, true);
+      else if (d.t === "bao") bao(d.chu, !!d.giu);
+      else if (d.t === "loi") { loiCuoi = d; bao(d.chu, true); }
       else if (d.t === "hop") { hop = d; veHop(); }
       else if (d.t === "chep") { if (d.s && navigator.clipboard) navigator.clipboard.writeText(d.s).then(function () { bao("Đã chép"); }, function () {}); }
     };
-    w.onclose = function () {
+    w.onclose = function (ev) {
       if (ws !== w) return;          // mình tự đóng (đổi ô chat, nối lại): không hẹn nối thêm
       ws = null;
       if (!mo) return;
-      thu++; bao("Mất kết nối trình duyệt, đang nối lại...", true);
-      henNoi = setTimeout(noi, Math.min(10000, 1000 * thu));
+      if (ev && ev.code === 4401) { bao("Phiên đăng nhập TISA BOT đã hết. Anh tải lại trang rồi đăng nhập lại.", true); return; }
+      thu++;
+      var l = loiCuoi; loiCuoi = null;
+      if (l && l.tay) { baoMat(l.chu, 0); return; }          // cần anh bấm Cho phép trên Chrome: chờ anh bấm Nối lại, không tự nối để khỏi bật hộp hỏi liên tục
+      var giay = Math.min(30, l ? 5 * thu : thu);
+      baoMat(l ? l.chu : "Mất kết nối với máy chủ TISA BOT.", giay);
+      henNoi = setTimeout(noi, 1000 * giay);
     };
   }
 
@@ -584,7 +607,7 @@
   function dong() {
     if (CHAT) { try { sessionStorage.setItem(LS + "tat:" + CHAT, "1"); } catch (e) {} }      // anh tự đóng: không tự mở lại cho ô chat này
     mo = false; CHO = false; luu("mo", "0");
-    clearTimeout(henNoi); clearInterval(henTt); clearInterval(henChat); clearTimeout(henMay); MAY = false;
+    clearTimeout(henNoi); clearInterval(demNoi); clearInterval(henTt); clearInterval(henChat); clearTimeout(henMay); MAY = false;
     if (mayUrl) { URL.revokeObjectURL(mayUrl); mayUrl = ""; }
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
     if (el) { el.remove(); el = null; man = img = go = mayImg = null; }

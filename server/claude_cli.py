@@ -2295,6 +2295,65 @@ def codex_is_text_only(cc) -> bool:
     return all(c in want for c in cfg if c.startswith(("mcp_servers", "features.", "web_search")))
 
 
+# 20/12/2026 (học viên báo: Team trả lời "The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account"):
+# model đã lưu ở trang Models hay ở trợ lý có thể không còn trong gói ChatGPT đang đăng nhập (OpenAI rút model, đổi gói, đổi tài
+# khoản). Codex từ chối ngay, chưa viết chữ nào, nên chạy lại bằng model khác của CHÍNH tài khoản đó là an toàn. Làm ở đây để chat,
+# Team, quy trình, việc nền và Telegram cùng có. Nhớ theo tài khoản trong vài giờ để lượt sau khỏi tốn một lần bị từ chối.
+CODEX_MODEL_REJECT_RE = re.compile(
+    r"model['\"`]?\s+is not supported when using codex"
+    r"|requested model ['\"`]?[\w.:-]+['\"`]? (?:does not exist|is not available|was not found)"
+    r"|model ['\"`]?[\w.:-]+['\"`]? (?:does not exist|is not available)[^.]{0,60}(?:account|plan|access|$)"
+    r"|['\"]?model_not_found['\"]?", re.I)
+CODEX_MODEL_REJECT_S = 6 * 3600
+CODEX_MODEL_TRIES = 4
+_CODEX_REJECTED: dict = {}      # (thư mục đăng nhập, model) -> lúc bị từ chối
+
+
+def codex_model_rejected(text) -> bool:
+    """Codex nói gói ChatGPT này không chạy được model đó (đổi model là chạy), không phải hết lượt hay lỗi mạng."""
+    return bool(CODEX_MODEL_REJECT_RE.search(str(text or "")))
+
+
+def _codex_is_rejected(home, model) -> bool:
+    at = _CODEX_REJECTED.get((str(home or ""), str(model or "")))
+    return bool(at and time.time() - at < CODEX_MODEL_REJECT_S)
+
+
+def codex_other_model(model, home=None, tried=()) -> Optional[str]:
+    """Model kế tiếp để thử khi `model` bị từ chối: theo thứ tự danh mục đã lấy từ tài khoản, bỏ model vừa bị từ chối.
+    "" = để Codex tự chọn mặc định của nó (hết danh mục). None = không còn gì để thử."""
+    try:
+        import config
+        cat = (((config.read_settings().get("model") or {}).get("catalog") or {}).get("openai-oauth")) or []
+    except Exception:  # noqa: BLE001 - không đọc được danh mục thì còn mặc định của Codex
+        cat = []
+    for m in [str(x or "").strip() for x in cat] + [""]:
+        if m in tried or m == (model or "") or m == "chatgpt-web" or (m and _codex_is_rejected(home, m)):
+            continue
+        return m
+    return None
+
+
+def _codex_use_model(cli, model: str) -> None:
+    """Đổi model của một CodexCLI, bỏ mức suy nghĩ và tốc độ mà model mới không khai (gửi mức lạ là hỏng cả lượt)."""
+    cli.model = model or None
+    try:
+        import codex_models
+        levels, tiers = codex_models.efforts_for(model), codex_models.tiers_for(model)
+    except Exception:  # noqa: BLE001
+        levels, tiers = [], []
+    keep = []
+    for c in (cli.extra_config or []):
+        k, _, v = str(c).partition("=")
+        v = v.strip().strip('"')
+        if k == "model_reasoning_effort" and v not in levels:
+            continue
+        if k == "service_tier" and v != "default" and v not in tiers:
+            continue
+        keep.append(c)
+    cli.extra_config = keep
+
+
 class CodexCLI:
     def __init__(self, cwd: Optional[str] = None, tag: str = "chat", model: Optional[str] = None,
                  instructions: Optional[str] = None):
@@ -2371,6 +2430,41 @@ class CodexCLI:
         return args
 
     async def query(self, prompt: str) -> AsyncIterator[dict]:
+        """Một lượt Codex. Model bị gói ChatGPT từ chối trước khi viết chữ nào thì chạy lại ngay bằng model khác của tài khoản."""
+        home, thread = getattr(self, "codex_home", None), self.session_id
+        tried: list = []
+        if self.model and _codex_is_rejected(home, self.model):
+            alt = codex_other_model(self.model, home, (self.model,))
+            if alt is not None:
+                tried.append(self.model)
+                _codex_use_model(self, alt)
+        while True:
+            acted, refused, stream = False, False, self._query_model(prompt)
+            try:
+                async for ev in stream:
+                    kind = (ev or {}).get("type")
+                    if kind in ("text", "tool_call", "progress", "item", "final"):
+                        acted = True
+                    elif kind == "error" and not acted and len(tried) < CODEX_MODEL_TRIES \
+                            and codex_model_rejected(ev.get("content")):
+                        bad = self.model or ""
+                        tried.append(bad)
+                        _CODEX_REJECTED[(str(home or ""), bad)] = time.time()
+                        alt = codex_other_model(bad, home, tuple(tried))
+                        if alt is not None:
+                            refused = True
+                            break
+                    yield ev
+            finally:
+                await stream.aclose()
+            if not refused:
+                return
+            print(f"[codex] gói ChatGPT không chạy được model {bad or '(mặc định)'}, chạy lại bằng "
+                  f"{alt or 'model mặc định của Codex'}", file=sys.stderr)
+            self.session_id = thread        # mạch của lượt bị từ chối không có gì để nối
+            _codex_use_model(self, alt)
+
+    async def _query_model(self, prompt: str) -> AsyncIterator[dict]:
         if self.cli_path:
             import codex_steer
             if codex_steer.wanted(self):

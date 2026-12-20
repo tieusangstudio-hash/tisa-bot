@@ -64,6 +64,10 @@ PASSWORD_CHECK_EVERY = 5
 # endpoint and restart it after HEALTH_FAILS bad answers in a row (about two minutes).
 HEALTH_EVERY = 30
 HEALTH_FAILS = 4
+# Settings that stay unreadable this long stop the tunnel (is a password still set? nobody can tell). It comes back by
+# itself as soon as they can be read again.
+UNREADABLE_MAX = 60
+RECHECK_EVERY = 5
 METRICS_RE = re.compile(r"Starting metrics server on (127\.0\.0\.1:\d+)")
 
 
@@ -95,6 +99,21 @@ def section(cfg=None) -> dict:
 
 def enabled(cfg=None) -> bool:
     return bool(section(cfg).get("enabled"))
+
+
+def read_state():
+    """(the remote_tunnel block, password set) or None when settings.json cannot be read right now.
+
+    2026-12-20 (a customer's fixed domain answered Cloudflare error 1033 until TISA BOT was restarted): on Windows a
+    settings file locked for a moment (antivirus, a save in progress) made `read_settings` raise. `section` then said
+    "switched off" and `auth_enabled` threw inside the supervisor thread, so one bad read ended the tunnel for good.
+    "Cannot read" is neither "off" nor "no password", and the supervisor must tell them apart."""
+    try:
+        cfg = cfgmod.read_settings()
+        return section(cfg), cfgmod.auth_enabled(cfg)
+    except Exception as e:  # noqa: BLE001
+        print(f"[remote tunnel] settings unreadable for now: {type(e).__name__}", file=sys.stderr)
+        return None
 
 
 # ---------------------------------------------------------------- token
@@ -480,6 +499,7 @@ class TunnelManager:
         self._thread = None
         self._stop = threading.Event()
         self._proc = None
+        self._unreadable_at = 0.0
         self.metrics = ""
         self.log = deque(maxlen=200)
         self._reset_state("off")
@@ -502,7 +522,7 @@ class TunnelManager:
             self.stop()
             self._stop = threading.Event()
             self._reset_state("starting")
-            self._thread = threading.Thread(target=self._run, args=(self._stop,), name="remote-tunnel", daemon=True)
+            self._thread = threading.Thread(target=self._guard, args=(self._stop,), name="remote-tunnel", daemon=True)
             self._thread.start()
 
     def stop(self, wait: float = 8.0, keep_serve: bool = False):
@@ -522,7 +542,8 @@ class TunnelManager:
 
     def autostart(self):
         kill_stray()
-        if enabled():
+        st = read_state()
+        if st is None or st[0].get("enabled"):      # unreadable at boot: the supervisor waits until it can tell
             self.start()
 
     def tailscale_binary(self) -> str:
@@ -632,23 +653,62 @@ class TunnelManager:
         """Sleep, waking early on stop. True when asked to stop."""
         return stop.wait(seconds)
 
+    def _guard(self, stop: threading.Event):
+        """Run the supervisor and start it again if it ever breaks: nothing else brings the owner's link back."""
+        n = 0
+        while not stop.is_set():
+            began = time.time()
+            try:
+                self._run(stop)
+                return
+            except Exception as e:  # noqa: BLE001
+                print(f"[remote tunnel] supervisor: {type(e).__name__}: {e}", file=sys.stderr)
+                self._kill_proc()
+                self.state = "waiting"
+                self.error = localefmt.chu(f"Đường hầm gặp lỗi ({type(e).__name__}), TISA BOT đang mở lại.",
+                                           f"The tunnel hit an error ({type(e).__name__}); TISA BOT is reopening it.")
+                n = 0 if time.time() - began > STABLE_AFTER else n + 1
+                if self._wait(stop, BACKOFF[min(n, len(BACKOFF) - 1)]):
+                    return
+
+    def _may_run(self, mode: str = "") -> bool:
+        """Whether a running tunnel may stay up: switched on, password set (and still in `mode`). A settings file that
+        cannot be read keeps it up for UNREADABLE_MAX seconds at most."""
+        st = read_state()
+        if st is None:
+            self._unreadable_at = self._unreadable_at or time.time()
+            return time.time() - self._unreadable_at < UNREADABLE_MAX
+        self._unreadable_at = 0.0
+        sec, password = st
+        return bool(sec.get("enabled")) and password and (not mode or sec.get("mode") == mode)
+
     def _run(self, stop: threading.Event):
         fails = 0
         while not stop.is_set():
-            sec = section()
+            st = read_state()
+            if st is None:
+                self.state = "waiting"
+                self.error = localefmt.chu("Chưa đọc được cài đặt của TISA BOT, đang thử lại.",
+                                           "TISA BOT's settings cannot be read yet; trying again.")
+                if self._wait(stop, RECHECK_EVERY):
+                    break
+                continue
+            self._unreadable_at = 0.0
+            sec, password = st
             if not sec.get("enabled"):
                 break
             self.mode = sec.get("mode") if sec.get("mode") in MODES else "quick"
-            if not cfgmod.auth_enabled():
+            if not password:
+                # No tunnel without a password. Wait for one instead of giving up, so the link comes back by itself.
                 self.state = "error"
                 self.error = localefmt.chu("Cần đặt mật khẩu đăng nhập trước khi mở TISA BOT ra Internet.",
                                            "Set a login password before opening TISA BOT to the Internet.")
-                return
+                if self._wait(stop, RECHECK_EVERY):
+                    return
+                continue
             if self.mode == "tailscale":
                 self._run_tailscale(stop)
-                if stop.is_set() or not enabled():
-                    break
-                continue  # password gone: the top of the loop reports it
+                continue  # the top of the loop decides: stopped, switched off, or password gone
             if self.mode == "token" and not token_info(str(sec.get("token") or "")):
                 self.state = "error"
                 self.error = localefmt.chu("Chưa có token Cloudflare hợp lệ.", "No valid Cloudflare token saved.")
@@ -698,7 +758,7 @@ class TunnelManager:
                     break
                 if time.time() - last_check >= PASSWORD_CHECK_EVERY:
                     last_check = time.time()
-                    if not cfgmod.auth_enabled() or not enabled():
+                    if not self._may_run():
                         break
                 if time.time() - last_health >= HEALTH_EVERY:
                     last_health = time.time()
@@ -716,10 +776,8 @@ class TunnelManager:
                 pass
             if stop.is_set():
                 break
-            if not cfgmod.auth_enabled():
-                continue  # the top of the loop reports the missing password and stops
-            if not enabled():
-                break
+            if not self._may_run():
+                continue  # the top of the loop reports why (password gone, unreadable settings) or ends when switched off
             fails = 0 if time.time() - started > STABLE_AFTER else fails + 1
             self.state = "waiting"
             if not self.error:
@@ -733,8 +791,7 @@ class TunnelManager:
             self.state = "off"
 
     def _still_allowed(self) -> bool:
-        sec = section()
-        return bool(sec.get("enabled")) and sec.get("mode") == "tailscale" and cfgmod.auth_enabled()
+        return self._may_run("tailscale")
 
     def _run_tailscale(self, stop: threading.Event):
         """Switch `tailscale serve` on and watch it. Returns on stop, or when it may no longer run (then it is off)."""
