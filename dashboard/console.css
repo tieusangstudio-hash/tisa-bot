@@ -3715,6 +3715,8 @@ body.kb-open .tm-composer { padding-bottom: 8px; }
   .tm-save, .tm-caps-save, .tm-create-save, .tm-new, .tm-more-teams, .tm-older, .tm-rs, .tm-radio { min-height: 44px; }
   .tm-back, .tm-close, .tm-search-btn { min-width: 44px; justify-content: center; }
   .tm-gear { min-width: 44px; }
+  /* V4.93: nút Ô chat mới cùng đội nhường chỗ cho tên nhóm trên điện thoại; menu của nhóm ở danh sách vẫn có. */
+  .tm-chat-head .tm-clone-btn { display: none; }
   .tm-plus, .tm-mic, .tm-send { width: 44px; height: 44px; }
   .tm-bar-x { min-width: 44px; min-height: 44px; }
   .tm-plus-menu button { min-height: 48px; }

@@ -657,6 +657,115 @@ class TeamOps:
             print(f"[team] new team {tid}: per-job caps kept at their defaults ({type(ex).__name__}: {ex})", file=sys.stderr)
         return {"team": team, "duplicate": False}
 
+    CLONE_SEP = " · ô "
+
+    def clone_name(self, root: str, source: dict) -> str:
+        """Tên mặc định của ô mới: "<tên gốc> · ô N", N kế tiếp các ô đã có của cùng tên gốc (kể cả ô đã lưu trữ)."""
+        base = re.sub(r"\s·\sô\s\d+$", "", str(source.get("name") or "").strip()) or "Nhóm"
+        used = {1}
+        pat = re.compile(re.escape(base + self.CLONE_SEP) + r"(\d+)$")
+        try:
+            rows = self.api.teams().list_teams(root, limit=200, include_archived=True)
+        except Exception:  # noqa: BLE001 - a name is still made, it may only repeat a number
+            rows = []
+        for t in rows:
+            m = pat.match(str(t.get("name") or ""))
+            if m:
+                used.add(int(m.group(1)))
+        n = 2
+        while n in used:
+            n += 1
+        return f"{base}{self.CLONE_SEP}{n}"[:120]
+
+    def clone(self, brain: str, root: str, team_id: str, name: str = "", client_req_id: str = "") -> dict:
+        """V4.93 (21/12/2026, chủ: "tạo thêm 1 ô chat giao 1 nhiệm vụ khác"): một ô chat MỚI cùng đội hình với nhóm
+        `team_id`: cùng thành viên, trưởng nhóm, mô tả, quyền làm việc, giới hạn, nhãn, ảnh, thư mục đã ghim và các quyết
+        định đã ghim. Lịch sử chat và việc của nhóm gốc KHÔNG mang sang. Hai ô chạy song song: khoá bận theo người + nhóm,
+        nên cùng một trợ lý làm việc ở hai ô cùng lúc. Trả {"team", "duplicate", "skipped", "decisions"}."""
+        src = self.team(root, team_id)
+        teams = self.api.teams()
+        rs = self.deps.resonance_store()
+        have = self.slugs(root)
+
+        def slug_of(agent_key: str, fallback: str) -> str:
+            try:
+                reg = rs.agent_by_key(root, agent_key) or {}
+            except Exception:  # noqa: BLE001 - registry unreadable: the slug the member joined with
+                reg = {}
+            return str((reg.get("slug") if reg.get("status") in (None, "active") else "") or fallback or "")
+
+        slugs, skipped, leader = [], [], ""
+        for m in teams.members(team_id):
+            s = slug_of(m["agent_key"], m.get("slug_at_join") or "")
+            if s in have:
+                if s not in slugs:
+                    slugs.append(s)
+                if m["agent_key"] == src.get("leader_key"):
+                    leader = s
+            else:
+                skipped.append(s or m["agent_key"])
+        if not slugs:
+            raise OpError(400, "Nhóm này không còn trợ lý nào để mang sang ô mới",
+                          "This team has no assistant left to bring to the new chat")
+        got = self.create(brain, root, str(name or "").strip() or self.clone_name(root, src), slugs, leader,
+                          src.get("description") or "", client_req_id)
+        if got["duplicate"]:
+            return dict(got, skipped=skipped, decisions=0)
+        new = got["team"]
+        nid, nsid = new["team_id"], new["session_id"]
+        notes = []
+        mode = src.get("work_mode") or "gated"
+        if mode != (new.get("work_mode") or "gated"):
+            try:
+                teams.set_work_mode(nid, mode)
+            except Exception as ex:  # noqa: BLE001 - the new chat keeps the default level, and says so
+                notes.append(f"quyền làm việc ({type(ex).__name__})")
+        caps = {k: v for k, v in (src.get("caps") or {}).items()
+                if k in team_store.OWNER_CAPS and k not in team_store.FIXED_CAPS and k not in team_store.RETIRED_CAPS}
+        if caps:
+            try:
+                teams.set_caps(nid, caps, by="owner")
+            except Exception as ex:  # noqa: BLE001 - keeps the caps of a new team
+                notes.append(f"giới hạn ({type(ex).__name__})")
+        extra = {k: src[k] for k in ("tags", "avatar_image") if src.get(k)}
+        if extra:
+            try:
+                teams.update(nid, by="owner", **extra)
+            except Exception as ex:  # noqa: BLE001
+                notes.append(f"nhãn/ảnh ({type(ex).__name__})")
+        try:
+            import coding_store
+            rb = coding_store.rang_buoc(src.get("session_id") or "")
+            ids = rb.get("thu_mucs") if isinstance(rb.get("thu_mucs"), list) else (
+                [rb["thu_muc"]] if rb.get("thu_muc") else [])
+            if ids:
+                coding_store.dat_rang_buoc(nsid, thu_muc_ids=list(ids), muc_quyen=rb.get("muc_quyen") or None)
+        except Exception as ex:  # noqa: BLE001 - no folder: the new chat works in the brain, like most teams
+            notes.append(f"thư mục ({type(ex).__name__})")
+        ss = self.deps.session_store()
+        copied = 0
+        try:
+            for d in ss.team_decisions(src.get("session_id") or "", 50):
+                ss.append_team_message(nsid, "user", str(d.get("content") or ""), author_kind="owner",
+                                       meta={"decision": True, "from_team": team_id, "from_message": d.get("id")})
+                copied += 1
+        except Exception as ex:  # noqa: BLE001
+            notes.append(f"quyết định đã ghim ({type(ex).__name__})")
+        runner = self.api.runner()
+        text = (f"Ô chat mới tách từ nhóm \"{src.get('name') or ''}\": cùng {len(slugs)} thành viên, trưởng nhóm, quyền làm "
+                f"việc và giới hạn" + (f", {copied} quyết định đã ghim" if copied else "") + ". Lịch sử chat và việc của "
+                "nhóm gốc không mang sang. Giao việc ở đây thì chạy song song với nhóm gốc.")
+        if skipped:
+            text += f" Không mang sang (trợ lý không còn): {', '.join(skipped)}."
+        if notes:
+            text += f" Chưa chép được: {', '.join(notes)}."
+        try:
+            runner._post(teams.get(nid), text, author_kind="system", meta={"kind": "clone", "from_team": team_id})
+        except Exception:  # noqa: BLE001 - the note is a courtesy, the team is made
+            pass
+        runner._state(nid)
+        return {"team": teams.get(nid), "duplicate": False, "skipped": skipped, "decisions": copied}
+
     def update(self, root: str, team_id: str, **fields) -> dict:
         """Đổi tên, mô tả, ảnh nhóm, trạng thái (`active`/`paused`/`archived`). Lưu trữ huỷ việc đang chờ hay bị chặn;
         mở lại thì chạy tiếp. Trả dòng nhóm sau khi đổi."""
@@ -848,6 +957,24 @@ def register(app, deps: TeamApiDeps) -> TeamApi:
                 # the team already made (duplicate) and adds nothing twice. A document that cannot be added never
                 # undoes the team: the answer says how many were asked and how many went in.
                 out["documents"] = _add_documents(got["team"], body.get("attachments"), body.get("links"))
+            return out
+        return await api.io(_do)
+
+    @app.post("/teams/{team_id}/clone")
+    async def teams_clone(team_id: str, request: Request, brain: str = "brain"):
+        """V4.93: ô chat mới cùng đội hình (TeamOps.clone). Body {name?, client_req_id?}."""
+        body = await _body(request)
+
+        def _do():
+            try:
+                root = ops.root(brain)
+                got = ops.clone(brain, root, team_id, body.get("name") or "", body.get("client_req_id") or "")
+            except (OpError, TeamError) as ex:
+                return _op_err(ex)
+            out = {"ok": True, "team": api.view(got["team"]), "skipped": got.get("skipped") or [],
+                   "decisions": int(got.get("decisions") or 0)}
+            if got.get("duplicate"):
+                out["duplicate"] = True
             return out
         return await api.io(_do)
 

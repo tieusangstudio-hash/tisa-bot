@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.142] - 2026-12-22
+### Cải thiện
+- **Bộ TISA V4.93: Team làm việc nhanh hơn, và mở thêm ô chat cùng đội để giao việc khác song song.**
+  - Nhắn cho một cộng sự đang làm một bước (ví dụ đang dựng video) thì người đó trả lời NGAY, nói rõ đang làm bước nào; trước đây phải chờ bước đó xong, có lần hơn một tiếng. Lời dặn vẫn được chuyển vào bước đang chạy, bước đó không bị cắt ngang.
+  - Lượt trả lời chat có làn riêng, không xếp hàng sau các bước dài (dựng, xuất video) đang chiếm chỗ gọi model.
+  - Trưởng nhóm lập kế hoạch cho các phần không cần nhau chạy CÙNG LÚC (viết caption, mô tả, ảnh bìa trong lúc máy dựng video), giao cho người khác nhau; chỉ bắt chờ khi thật sự cần sản phẩm của phần trước.
+  - Mỗi bước của một việc chỉ đọc tin của chính việc đó và tin trò chuyện chung, không lẫn kết quả của việc khác trong nhóm: đỡ token, đỡ nhầm.
+### Thêm mới
+- **Nút "Ô chat mới cùng đội"** (nút + ở đầu khung chat nhóm, và mục đầu tiên trong menu của nhóm): mở một nhóm mới cùng thành viên, trưởng nhóm, quyền làm việc, giới hạn, nhãn và các quyết định đã ghim; lịch sử chat và việc cũ không mang sang. Tên mặc định "Tên nhóm · ô 2", bấm vào tên để đổi. Việc ở các ô chạy song song, cùng một cộng sự làm được ở nhiều ô cùng lúc.
+
 ## [0.631.141] - 2026-12-21
 ### Thêm mới
 - **Bộ TISA V4.92: "Nói là làm", ra lệnh bằng giọng nói là máy làm ngay.**

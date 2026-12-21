@@ -109,6 +109,42 @@ def restart_resume_on() -> bool:
     return str(os.environ.get("TISA_RESUME_AFTER_RESTART", "1")).strip().lower() not in ("0", "false", "off", "no")
 
 
+def _env_on(name: str) -> bool:
+    return str(os.environ.get(name, "1")).strip().lower() not in ("0", "false", "off", "no")
+
+
+# V4.93 (21/12/2026, chủ: "tăng tốc độ làm việc ở chế độ team"). Đo 30 ngày trên máy chủ: tin chủ nhắn cho một người
+# đang làm bước có công cụ phải chờ bước đó xong mới được trả lời (có lần 61-73 phút), dù lượt trả lời chỉ chạy 6-9 giây.
+# Lượt trả lời là lượt CHỈ CHỮ, engine mới mỗi lượt (không nối phiên CLI), không đụng tệp nên chạy song song với bước đó
+# được: không lấy khoá bận của người đó (khoá vẫn thuộc bước). TISA_TEAM_SIDE_REPLY=0 về như cũ (chờ bước xong).
+def side_reply_on() -> bool:
+    return _env_on("TISA_TEAM_SIDE_REPLY")
+
+
+# V4.93: bước của một việc chỉ đọc tin của CHÍNH việc đó và tin trò chuyện chung trong khối lịch sử; kết quả, kế hoạch,
+# tổng hợp của việc KHÁC cùng nhóm không trộn vào (đỡ token, đỡ lẫn). TISA_TEAM_JOB_HISTORY=0 về như cũ.
+def job_history_on() -> bool:
+    return _env_on("TISA_TEAM_JOB_HISTORY")
+
+
+SIDE_REPLY_NOTE = (
+    "\nRight now you are ALSO doing a step of a job in this team, in another process: job \"{title}\", your step: "
+    "\"{brief}\" (started {mins} min ago). This reply runs at once instead of waiting for that step to end. You cannot "
+    "see that step's progress from here and you must not redo its work in this reply. {steer}Answer as the busy "
+    "teammate you are: say you got the message and what you are working on; if the owner asks something you can "
+    "answer now, answer it. Do not open a new job for the work you are already doing.")
+# V4.93: đo 30 ngày, mọi việc nhiều bước trên máy chủ đều thành chuỗi dọc a -> b -> c -> d (trưởng nhóm tự ghi "after"
+# phần ngay trên), nên 3 bước cùng lúc (JOB_PARALLEL) chưa lần nào được dùng; việc video mất 2-3 giờ chỉ vì nối đuôi.
+PLAN_PARALLEL_HINT = (
+    "Để việc xong NHANH: chỉ ghi \"after\" khi phần đó thật sự cần SẢN PHẨM (tệp, link, số liệu, quyết định) của phần "
+    "kia mới bắt đầu được; đừng xếp hàng dọc a -> b -> c chỉ vì đó là thứ tự kể trong yêu cầu. Phần chuẩn bị không cần "
+    "sản phẩm của phần trước (viết nội dung, caption, tiêu đề, mô tả, ảnh bìa, nghiên cứu, kiểm tra lịch, đọc tài liệu) "
+    "thì chạy CÙNG LÚC với phần dài (tải, dựng, xuất video); phần cuối cần tất cả (ghép, đăng) mới ghi \"after\" các phần "
+    "đó. Mỗi người chỉ làm một phần một lúc trong nhóm, nên các phần chạy cùng lúc giao cho NGƯỜI KHÁC NHAU khi có thể. ")
+SIDE_REPLY_STEERED = ("The owner's message was also passed to that step, which reads it at its next action and applies "
+                      "it there: say so if the message changes how that work is done. ")
+
+
 def once_key(task_id: str, step: dict) -> str:
     """Key of the once-only record of outside actions (once_ledger.py) for one job step AND every retry of it: a retry
     is a new step with the same kind, member, brief and job revision (team_retry.chain_failures uses the same four).
@@ -662,6 +698,9 @@ class TeamRunner:
         # 18/11/2026: tool steps running now by (team_id, agent_key) -> steer_inbox key, so an owner message for that
         # member reaches the running step at its next tool call (`_steer_into_step`). Reads mark the reply here.
         self._steer_turns: dict = {}
+        # V4.93: (team_id, agent_key) -> bước có công cụ đang giữ người đó trong nhóm (turn_id, việc, nội dung bước, lúc
+        # bắt đầu), để lượt trả lời chạy song song biết người đó đang làm gì.
+        self._tool_holds: dict = {}
         self._steer_pending: dict = {}
         self._steer_read: set = set()
         self._lease_requeues: dict = {}   # step_id -> số lần chạy lại vì mất quyền giữ (review T1 vòng 2 #4)
@@ -1143,9 +1182,11 @@ class TeamRunner:
         # this turn answers them together, so the newest instruction is in the context at once.
         texts = ([] if volunteer or not submitted.get("merge") else self._absorb_earlier(team_id, key, mid))
         texts.append((mid, str(submitted["text"] or "")))
+        steered = False
         if not volunteer and submitted.get("merge"):
-            self._steer_into_step(team_id, key, mid, str(submitted["text"] or ""))
-        entry = {"mid": mid, "texts": texts, "sealed": False, "merged_into": None, "task": None}
+            steered = self._steer_into_step(team_id, key, mid, str(submitted["text"] or ""))
+        entry = {"mid": mid, "texts": texts, "sealed": False, "merged_into": None, "task": None,
+                 "steered": bool(steered)}
         slot = (team_id, key)
         inner = asyncio.ensure_future(self._reply_turn(team_id, key, mid, texts, att, volunteer=volunteer,
                                                        entry=entry, called_by=str(submitted.get("called_by") or "")))
@@ -1317,6 +1358,13 @@ class TeamRunner:
         elif role == "leader_reply":
             body += ("\nNếu trao đổi này nên thành một việc nhóm, bạn có thể ĐỀ XUẤT (chủ nhóm bấm mới thành việc): "
                      '<!-- TISA_TEAM: {"op": "propose_job", "title": "...", "brief": "..."} -->')
+        # V4.93: người này đang làm một bước có công cụ trong nhóm: trả lời NGAY, song song với bước đó.
+        hold = dict(self._tool_holds.get((team_id, key)) or {}) if side_reply_on() else {}
+        if hold:
+            body += SIDE_REPLY_NOTE.format(
+                title=hold.get("title") or "?", brief=" ".join(str(hold.get("brief") or "").split())[:300] or "?",
+                mins=max(1, int((time.time() - float(hold.get("since") or time.time())) // 60)),
+                steer=SIDE_REPLY_STEERED if (entry or {}).get("steered") else "")
 
         async def started(engine: str, model: str) -> None:
             await self._io(self.teams.settle_reply, team_id, mid, key, "running", attempt=attempt,
@@ -1339,7 +1387,7 @@ class TeamRunner:
 
         try:
             return await self._turn(team, key, role, body, reply_to=mid, vet=self._vet_reply, on_engine=started,
-                                    on_wait=waiting, on_result=answered)
+                                    on_wait=waiting, on_result=answered, side=bool(hold))
         finally:
             for m, _t in (texts if isinstance(texts, list) else [(mid, texts)]):
                 self._steer_read.discard((team_id, int(m), key))
@@ -2830,7 +2878,14 @@ class TeamRunner:
         # prompt: cửa sổ tin GẦN NHẤT của chính phiên nhóm này, gồm cả tin cũ của chủ và câu trả lời trước của các
         # thành viên (kể cả của bạn), có trần số tin và số ký tự (review T1, R2). Tin sau lượt trước của bạn có nhãn "mới".
         after = self.sessions.last_message_id_by(sid, agent_key)
-        recent = self.sessions.team_messages_after(sid, 0, NEW_MSG_LIMIT)
+        only_job = bool(task) and job_history_on()
+        if only_job:
+            # V4.93: bước của một việc không đọc kết quả, kế hoạch, tổng hợp của việc KHÁC cùng nhóm (tin có task_id khác);
+            # tin trò chuyện chung (không gắn việc) vẫn giữ vì có thể là lời dặn của chủ. Lấy rộng rồi lọc, cùng trần.
+            recent = [m for m in self.sessions.team_messages_after(sid, 0, NEW_MSG_LIMIT * 4)
+                      if not m.get("task_id") or str(m.get("task_id")) == str(task["id"])][-NEW_MSG_LIMIT:]
+        else:
+            recent = self.sessions.team_messages_after(sid, 0, NEW_MSG_LIMIT)
         # 0.436.0: a message that is also an input of this step is written once, in the Inputs part below (it used to be
         # in the prompt twice, in full here). Only when the Inputs copy loses nothing: it fits the input cap, or the
         # step's report stands in for it.
@@ -2860,7 +2915,9 @@ class TeamRunner:
         lines.extend(self._older_summary(team, len(rendered), agent_key, (task or {}).get("id") or "", feedback_shown))
         if rendered:
             lines.append(f"\n## Lịch sử gần đây của nhóm (tối đa {NEW_MSG_LIMIT} tin, cũ trước; "
-                         "\"mới\" là tin sau lượt trước của bạn)")
+                         "\"mới\" là tin sau lượt trước của bạn"
+                         + ("; chỉ tin của việc này và tin trò chuyện chung, tin của việc khác đã lược" if only_job else "")
+                         + ")")
             lines.extend(reversed(rendered))
         auth = self.teams.active_authority(team["team_id"]) if agent_key == team.get("leader_key") else None
         if auth and authority_pin is not _UNPINNED and auth["id"] != authority_pin:
@@ -3114,7 +3171,7 @@ class TeamRunner:
 
     async def _turn(self, team: dict, agent_key: str, role: str, body: str, *, task: Optional[dict] = None,
                     step: Optional[dict] = None, reply_to=None, vet=None, on_engine=None, on_wait=None,
-                    judge_meta: Optional[dict] = None, on_result=None) -> dict:
+                    judge_meta: Optional[dict] = None, on_result=None, side: bool = False) -> dict:
         """Một lượt của thành viên (spec 9.1): giữ chỗ (kèm kiểm trần), khoá bận, kiểm, dựng engine, mốc gọi engine,
         gọi, kiểm kết cục, chấp nhận đầu ra (kiểm muộn + ghi bài học), đăng tin. Mọi I/O chặn chạy ở luồng phụ (R5).
 
@@ -3136,9 +3193,12 @@ class TeamRunner:
         lease = {"lost": None, "busy_ok": time.monotonic(), "job_ok": time.monotonic()}
         # Bước của việc nhóm: hạn giữ việc được gia hạn NGAY trong lúc chờ khoá bận (chờ có thể tới busy_wait_s), nhưng
         # chưa đụng khoá agent vì lượt chưa sở hữu nó.
+        # V4.93: lượt trả lời chỉ chữ chạy song song với bước có công cụ của CHÍNH người đó (side_reply_on): không lấy
+        # khoá bận, không gia hạn, không nhả (khoá vẫn thuộc bước). Chỉ lượt trả lời, không bao giờ là bước của việc.
+        side = bool(side) and role in REPLY_ROLES and not task_id and not step_id
         job_keeper = (asyncio.ensure_future(self._keep_job_lease(task_id, lease)) if task_id else None)
         try:
-            got = await self._acquire(team, agent_key, turn_id, on_wait=on_wait)
+            got = True if side else await self._acquire(team, agent_key, turn_id, on_wait=on_wait)
         except BaseException:
             if job_keeper is not None:
                 job_keeper.cancel()
@@ -3159,9 +3219,17 @@ class TeamRunner:
         marked = False
         lease["busy_ok"] = time.monotonic()
         # Gia hạn khoá bận và hạn giữ việc suốt lượt (GOAL T1): lời gọi engine của một bước có thể dài hơn cả hai hạn.
-        renewer = asyncio.ensure_future(self._keep_leases(agent_key, turn_id, task_id, lease))
-        self._lease_tasks.add(renewer)
-        renewer.add_done_callback(self._lease_tasks.discard)
+        renewer = None
+        if not side:
+            renewer = asyncio.ensure_future(self._keep_leases(agent_key, turn_id, task_id, lease))
+            self._lease_tasks.add(renewer)
+            renewer.add_done_callback(self._lease_tasks.discard)
+        hold_slot = (team_id, agent_key)
+        if role in TOOL_ROLES and step is not None:
+            # V4.93: bước có công cụ đang giữ người này; lượt trả lời song song đọc dòng này để nói đúng việc đang làm.
+            self._tool_holds[hold_slot] = {"turn_id": turn_id, "task_id": task_id or "",
+                                           "title": str((task or {}).get("title") or ""),
+                                           "brief": str(step.get("brief") or ""), "since": time.time()}
         try:
             try:
                 prep = await self._io(self._prepare, team_id, agent_key, role, task, step, body, turn_id)
@@ -3218,7 +3286,13 @@ class TeamRunner:
                     # 0.257.0: then a call slot of the engine, taken AFTER the tool lock so a turn queued behind the
                     # lock does not sit on a slot that a text turn could use. Neither wait counts against the turn's
                     # time limit; the leases keep renewing meanwhile.
-                    await held.enter_async_context(self._engine_slot(prep["engine"]))
+                    if role in REPLY_ROLES and side_reply_on():
+                        # V4.93: lượt trả lời chỉ chữ (6-9 giây) có làn riêng cùng cỡ, không xếp sau các bước có công cụ
+                        # đang giữ chỗ của engine hàng giờ (dựng video). Số tiến trình dài cùng lúc không đổi.
+                        await held.enter_async_context(self._slot("reply:" + str(prep["engine"] or ""),
+                                                                  self.slots_for(prep["engine"])))
+                    else:
+                        await held.enter_async_context(self._engine_slot(prep["engine"]))
                     if req.get("tool_turn"):
                         # 18/11/2026: the owner's messages to this member reach the step while it runs.
                         held.enter_context(self._steer_open(team_id, agent_key, req))
@@ -3272,23 +3346,28 @@ class TeamRunner:
             await self._io(self._settle_turn, turn_id, "ok", res.get("tokens_in"), res.get("tokens_out"),
                            res.get("cost_usd"))
         finally:
+            if (self._tool_holds.get(hold_slot) or {}).get("turn_id") == turn_id:
+                self._tool_holds.pop(hold_slot, None)
             # Dừng gia hạn TRƯỚC khi nhả khoá. Một lần gia hạn đang chạy dở ở luồng phụ chỉ UPDATE đúng dòng của lượt này,
             # nên sau khi khoá đã nhả nó không tạo lại dòng nào (renew_busy không giành khoá).
-            renewer.cancel()
+            if renewer is not None:
+                renewer.cancel()
             # Kiểm lần cuối, trước khi nhả: dòng khoá vẫn là của lượt này chưa (lượt khác có thể đã lấy sau khi hạn hết
             # trong lúc kho lỗi kéo dài). Kho lỗi ngay lúc này thì giữ kết luận của nhịp gia hạn.
             # Nhả khoá nằm trong `finally` của chính lần kiểm: một lần huỷ nữa giữa lúc đọc kho (CancelledError không phải
             # Exception) vẫn nhả cả dòng khoá lẫn khoá trong tiến trình (review T1 vòng 2 #1).
-            try:
-                if lease["lost"] is None:
-                    try:
-                        holder = await self._io(self.teams.busy_turn, agent_key, team_id)
-                        if holder != turn_id:
-                            self._lease_lost(lease, "busy_taken", agent_key, turn_id)
-                    except Exception:  # noqa: BLE001
-                        pass
-            finally:
-                await self._release(agent_key, turn_id, team_id)
+            # V4.93: lượt song song không giữ khoá nào, nên không kiểm và không nhả (nhả là cướp khoá của bước đang chạy).
+            if not side:
+                try:
+                    if lease["lost"] is None:
+                        try:
+                            holder = await self._io(self.teams.busy_turn, agent_key, team_id)
+                            if holder != turn_id:
+                                self._lease_lost(lease, "busy_taken", agent_key, turn_id)
+                        except Exception:  # noqa: BLE001
+                            pass
+                finally:
+                    await self._release(agent_key, turn_id, team_id)
         out = await self._io(self._accept, team_id, agent_key, role, task, step, turn_id, res, reply_to, vet,
                              lease["lost"])
         if out.get("called") and out.get("message_id"):
@@ -4166,7 +4245,7 @@ class TeamRunner:
                     'khối: <!-- TISA_TEAM: {"op": "assign", "id": "<tên ngắn của phần, vd a>", "agent": "<mã thành '
                     'viên>", "brief": "..."} -->\n'
                     "Mỗi bước của yêu cầu là một khối riêng, kể cả khi cùng một người làm hai bước. Các phần không phụ "
-                    "thuộc nhau chạy cùng lúc. Phần nào cần kết quả của phần khác thì thêm "
+                    "thuộc nhau chạy cùng lúc. " + PLAN_PARALLEL_HINT + "Phần nào cần kết quả của phần khác thì thêm "
                     '"after": ["<id của phần đó>", ...], chỉ được nêu phần đứng TRÊN nó: phần đó chạy ngay khi đúng các '
                     "phần nó cần đã xong, nhận kết quả của chúng, không chờ phần không liên quan. Phần phải chờ MỌI phần "
                     'trước thì ghi "wait": true.\n'

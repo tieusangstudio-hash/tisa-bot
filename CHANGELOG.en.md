@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.142] - 2026-12-22
+### Improved
+- **TISA suite V4.93: faster teams, and one more chat with the same team to run another job side by side.**
+  - Message a partner who is busy with a step (say, rendering a video) and they answer AT ONCE, saying which step they are on; before, the reply waited until that step was done, sometimes over an hour. Your instruction still reaches the running step, which is not interrupted.
+  - Chat replies have their own lane and no longer queue behind long steps (editing, exporting video) that hold the model slots.
+  - The leader plans parts that do not need each other to run AT THE SAME TIME (caption, description, cover while the video renders), given to different partners; a part waits only when it really needs another part's output.
+  - Each step of a job reads only that job's messages and the general chat, not the results of the team's other jobs: fewer tokens, fewer mix-ups.
+### Added
+- **"New chat, same team" button** (the + button at the top of a team chat, and the first item of a team's menu): opens a new team with the same members, leader, work mode, limits, tags and pinned decisions; chat history and old jobs stay behind. Default name "Team · ô 2", press it to rename. Jobs in the chats run side by side, and one partner can work in several chats at once.
+
 ## [0.631.141] - 2026-12-21
 ### Added
 - **TISA suite V4.92: "Nói là làm" (say it, it's done) voice control of the computer.**

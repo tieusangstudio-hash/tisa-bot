@@ -606,6 +606,8 @@
       var menu = !open ? "" : picker ? '<div class="tm-row-menu tm-tag-menu" role="menu" aria-label="' + esc(tw("ws.tag_menu")) + '">' +
         // Suggestions come from EVERY team, not only those the filter shows.
         picker.pickerHtml(tagPickRows(t, (S && S.teams && S.teams.length ? S.teams : teams))) + "</div>" : '<div class="tm-row-menu" role="menu" aria-label="' + esc(tw("teams.row_menu")) + '">' +
+        // V4.93: a new chat with the same line-up, for another job at the same time.
+        '<button type="button" role="menuitem" data-clone-team="' + id + '">' + ic("plus") + esc(tw("teams.clone_team")) + "</button>" +
         '<button type="button" role="menuitem" data-pin-team="' + id + '" data-on="' + (pinned ? "0" : "1") + '">' + ic("pin") +
         esc(tw(pinned ? "teams.unpin_team" : "teams.pin_team")) + "</button>" +
         '<button type="button" role="menuitem" data-tag-team="' + id + '">' + ic("tag") + esc(tw("ws.tag_menu")) + "</button>" +
@@ -2485,6 +2487,9 @@
       head.innerHTML = back + '<button type="button" class="tm-ava-btn" data-team-info="1" aria-label="' + esc(tw("teams.info_open")) +
         '" title="' + esc(tw("teams.info_open")) + '">' + teamAvatarHtml(t, 36) + "</button>" + title +
         jobsChipHtml(S.queue, S.side && S.tab === "jobs") +
+        // V4.93 (owner 21/12/2026): open one more chat with this team's line-up to give it another job in parallel.
+        '<button type="button" class="ws-btn tm-icon tm-clone-btn" data-clone-team="' + esc(t.team_id) + '" aria-label="' +
+        esc(tw("teams.clone_team")) + '" title="' + esc(tw("teams.clone_team")) + '">' + ic("plus") + "</button>" +
         '<button type="button" class="ws-btn tm-icon tm-search-btn" aria-label="' + esc(tw("teams.search")) + '" title="' +
         esc(tw("teams.search")) + '"' + (S.searchOpen ? ' aria-expanded="true"' : ' aria-expanded="false"') + ">" + ic("search") +
         "</button>" +
@@ -5283,6 +5288,33 @@
     }, ".zip,application/zip");
   }
 
+  // V4.93 (21/12/2026, owner: "tạo thêm 1 ô chat giao 1 nhiệm vụ khác"): a NEW chat with the same members, leader, work
+  // mode, limits and pinned decisions (POST /teams/{id}/clone). Its jobs run side by side with the first chat's: a member
+  // works in both at once. The name is "<team> · ô N"; press it in the header to rename.
+  function cloneTeam(id, btn) {
+    var t = teamById(id) || (S.team && S.team.team_id === id ? S.team : null);
+    return hoi(tw("teams.clone_confirm", { name: t ? t.name : "" })).then(function (ok) {
+      if (!ok) return;
+      if (btn) btn.disabled = true;
+      var req = "clone-" + id + "-" + Date.now();
+      var again = function () { return cloneTeam(id, null); };
+      return call("POST", "/teams/" + q(id) + "/clone", { client_req_id: req }).then(function (r) {
+        if (btn) btn.disabled = false;
+        if (r.code !== 200 || !r.j || !r.j.ok) {
+          setNote(tw("teams.err", { e: (r.j && r.j.error) || r.code || "?" }), again);
+          return;
+        }
+        var nt = r.j.team || {};
+        setNote(tw("teams.cloned", { name: nt.name || "" }));
+        loadTeams(false);
+        if (nt.team_id) openTeam(nt.team_id);
+      }, function () {
+        if (btn) btn.disabled = false;
+        setNote(tw("teams.err_network"), again);
+      });
+    });
+  }
+
   function muteTeam(id, on, btn) {
     return pinTeamWith(id, on, btn, {
       post: function (want) { return call("POST", "/teams/" + q(id) + "/mute", { on: want }); },
@@ -5739,6 +5771,10 @@
     if (d.shareTeam) {
       if (S.rowMenu) closeRowMenu();
       return shareTeam(d.shareTeam);
+    }
+    if (d.cloneTeam) {
+      if (S.rowMenu) closeRowMenu();
+      return cloneTeam(d.cloneTeam, S.el.contains(t) ? t : null);
     }
     if (d.team) return openTeam(d.team);
     if (t.classList.contains("tm-scrim")) return closeSide();
