@@ -3,7 +3,7 @@
    Vấn đề: bấm "Kết nối tự động" thì TISA BOT tự mở trang Kết nối và hộp nhập mã, che mất khung chat nên anh không thấy AI nói gì,
    không ra lệnh được, không bật mic được. Cửa sổ này nổi trên MỌI trang và hộp thoại:
      - báo AI đang làm tới đâu (câu mới nhất của AI, các việc vừa làm trong trình duyệt);
-     - hiện thẻ "Anh cần làm" khi AI chờ anh (đăng nhập, bấm Cho phép...) kèm nút "Em làm xong rồi";
+     - hiện thẻ "Anh cần làm" khi AI chờ anh (đăng nhập, bấm Cho phép...) kèm nút "Tôi làm xong rồi" (lời của người dùng, 21/12 chủ sửa);
      - ô chat để gõ với AI, và nút GỌI: dùng đúng tính năng gọi điện nói chuyện qua lại của khung chat (#voiceBtn), không có mic hay đọc to riêng;
      - nút Dừng AI ngay, thu nhỏ, kéo đi chỗ khác.
    V3.05: khi đang gọi, cửa sổ này đưa lời báo của phần đang làm, việc anh cần làm và việc xin duyệt cho GIỌNG GỌI đọc (keDoc), nên chỉ có một giọng hướng dẫn.
@@ -15,6 +15,8 @@
   var lanCuoi = { text: "", luc: 0, nk: "", steps: "" }, goiTuDay = false;
   var daDoc = "", daDocNguoi = "", daDocDuyet = {}, daChao = false, canNguoi = false, dungNow = false;
   var vt = null;      // vị trí đã kéo
+  // (21/12/2026, chủ: "bấm Kết nối tự động là có AI chào, vừa nói vừa có chữ, biết tới đâu, trao đổi qua lại với Đạt")
+  var buoc = [], buocHt = 0, buocHet = false, choGoi = false, choGoiLuc = 0, loiChao = "", daChaoTts = false;
 
   var CSS = [
     ".tln{position:fixed;right:16px;bottom:16px;z-index:2147483200;width:min(560px,calc(100vw - 24px));height:min(860px,calc(100vh - 24px));max-height:calc(100vh - 24px);display:flex;flex-direction:column;border-radius:18px;background:var(--mm-base,#fff);color:var(--mm-ink,#172033);border:1px solid var(--mm-line2,rgba(23,47,114,.18));box-shadow:0 24px 70px -18px rgba(8,16,48,.55);font:14px/1.5 inherit;overflow:hidden}",
@@ -48,6 +50,17 @@
     ".tln-tt{padding:0 12px 8px;font-size:12.5px;color:var(--mm-muted,#5b6478)}.tln-tt.loi{color:#d93025}",
     ".tln-pill{position:fixed;right:16px;bottom:16px;z-index:2147483200;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--tisa-nhan,#ff6b35),var(--tisa-chinh,#172f72));color:#fff;font:700 13.5px/1 inherit;cursor:pointer;box-shadow:0 14px 40px -12px rgba(8,16,48,.6)}",
     ".tln-pill[hidden]{display:none}",
+    /* (21/12/2026) bảng các bước kết nối: xong có dấu tích, đang làm nhấp nháy, bước cần anh tô vàng */
+    ".tln-buoc{display:grid;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--mm-line,rgba(23,47,114,.12));background:var(--mm-base,#fff)}.tln-buoc[hidden]{display:none}",
+    ".tln-buoc>b{font-size:12.5px;color:var(--mm-muted,#5b6478)}",
+    ".tln-b{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 6px;border-radius:8px;color:var(--mm-muted,#5b6478)}",
+    ".tln-b i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 inherit;font-style:normal;background:var(--mm-soft,#eef1f8);color:var(--mm-muted,#5b6478)}",
+    ".tln-b.xong{color:inherit}.tln-b.xong i{background:#16a34a;color:#fff}",
+    ".tln-b.dang{color:inherit;font-weight:700;background:rgba(255,107,53,.08)}.tln-b.dang i{background:var(--tisa-nhan,#ff6b35);color:#fff;animation:tlnNhip 1.4s infinite}",
+    ".tln-b.can{color:#92400e;font-weight:700;background:rgba(245,158,11,.16)}.tln-b.can i{background:#f59e0b;color:#fff}",
+    ".tln-b small{margin-left:auto;font-size:11.5px;font-weight:700}",
+    ".tln-buoc.het{border-color:#16a34a;background:rgba(22,163,74,.07)}",
+    ".tln-nut-dau.tat{opacity:.55}",
     ".tln-pill.cho{animation:tlnPill 1s infinite alternate}@keyframes tlnPill{to{transform:scale(1.06)}}",
     "@media (prefers-reduced-motion:reduce){.tln-cham.lam,.tln-pill.cho{animation:none}}",
     "@media (max-width:640px){.tln{right:8px;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:min(80vh,calc(100dvh - 24px))}",
@@ -64,7 +77,7 @@
   }
   /* V3.20 (chủ báo 18/11/2026): cửa sổ nổi không được tự mất khi anh qua trang khác hay tải lại trang lúc đang trao đổi, vì anh còn cần nó để trao đổi, bấm gọi hoặc tắt.
      Trạng thái (đang mở, đang thu nhỏ, tên) được nhớ trong trình duyệt và khôi phục khi trang nạp lại; chỉ biến mất khi anh bấm ✕. */
-  function nhoTrangThai() { luu("st", JSON.stringify({ mo: mo, thu: thu, ten: tieuDe, luc: Date.now() })); }
+  function nhoTrangThai() { luu("st", JSON.stringify({ mo: mo, thu: thu, ten: tieuDe, luc: Date.now(), buoc: buoc, buocHt: buocHt, buocHet: buocHet })); }
   function luu(k, v) { try { W.localStorage.setItem("tln_" + k, v); } catch (e) {} }
   function doc(k) { try { return W.localStorage.getItem("tln_" + k); } catch (e) { return null; } }
 
@@ -73,9 +86,9 @@
     var st = D.createElement("style"); st.id = "tln-css"; st.textContent = CSS; (D.head || D.documentElement).appendChild(st);
     el = D.createElement("div"); el.className = "tln"; el.id = "tisaTroLyNoi"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Trợ lý hỗ trợ cài đặt"); el.hidden = true;
     el.innerHTML = "<div class='tln-dau' id='tlnDau'><i class='tln-cham' id='tlnCham'></i><b><span id='tlnTieu'></span><small id='tlnTrang'>Đang chờ</small></b>" +
-      "<button type='button' class='tln-nut-dau to' data-tln='cd' title='Cài đặt mô hình và mức nỗ lực của trợ lý đấu nối' aria-label='Cài đặt trợ lý'>⚙</button><button type='button' class='tln-nut-dau to' data-tln='to' id='tlnTo' title='Phóng to / thu về' aria-label='Phóng to'>⤢</button><button type='button' class='tln-nut-dau' data-tln='thu' title='Thu nhỏ' aria-label='Thu nhỏ'>–</button><button type='button' class='tln-nut-dau' data-tln='dong' title='Đóng' aria-label='Đóng'>✕</button></div>" +
+      "<button type='button' class='tln-nut-dau to' data-tln='cd' title='Cài đặt mô hình và mức nỗ lực của trợ lý đấu nối' aria-label='Cài đặt trợ lý'>⚙</button><button type='button' class='tln-nut-dau to' data-tln='noi' id='tlnNoi' title='Bật/tắt: tự gọi và nói khi kết nối' aria-label='Bật tắt giọng nói'>🔊</button><button type='button' class='tln-nut-dau to' data-tln='to' id='tlnTo' title='Phóng to / thu về' aria-label='Phóng to'>⤢</button><button type='button' class='tln-nut-dau' data-tln='thu' title='Thu nhỏ' aria-label='Thu nhỏ'>–</button><button type='button' class='tln-nut-dau' data-tln='dong' title='Đóng' aria-label='Đóng'>✕</button></div>" +
       "<div class='tln-chrome' id='tlnChrome'><span id='tlnChromeT'>Chrome: đang kiểm tra...</span><button type='button' data-tln='chrome'>Đổi</button></div>" +
-      "<div class='tln-than'><div id='tlnNguoi'></div><div class='tln-anh' id='tlnAnh' hidden></div><div class='tln-ai' id='tlnAi'><small>TISA BOT nói</small><span id='tlnAiText'>Em đang bắt đầu, anh chờ em một chút nhé.</span></div><div class='tln-nk' id='tlnNk'></div></div>" +
+      "<div class='tln-than'><div class='tln-buoc' id='tlnBuoc' hidden></div><div id='tlnNguoi'></div><div class='tln-anh' id='tlnAnh' hidden></div><div class='tln-ai' id='tlnAi'><small>TISA BOT nói</small><span id='tlnAiText'>Em đang bắt đầu, anh chờ em một chút nhé.</span></div><div class='tln-nk' id='tlnNk'></div></div>" +
       "<div class='tln-tt' id='tlnTt'></div>" +
       "<div class='tln-tep' id='tlnTep' hidden></div><div class='tln-chat'><button type='button' class='tln-nut tln-clip' data-tln='anh' title='Đính kèm hình hoặc tệp (cũng dán được bằng Ctrl+V, hoặc kéo thả vào đây)' aria-label='Đính kèm hình'>📎</button>" +
       "<input type='text' id='tlnIn' placeholder='Gõ hoặc dán hình (Ctrl+V)...' autocomplete='off'><button type='button' class='tln-nut chinh' data-tln='gui'>Gửi</button></div>" +
@@ -215,16 +228,45 @@
     var c = t.slice(0, 420), k = Math.max(c.lastIndexOf(". "), c.lastIndexOf("! "), c.lastIndexOf("? "));
     return (k > 120 ? c.slice(0, k + 1) : c) ;
   }
+  /* ---------- (21/12/2026) giọng nói + bảng các bước khi kết nối ---------- */
+  function noiBat() { return doc("noi") !== "0"; }
+  function veNutNoi() { var n = D.getElementById("tlnNoi"); if (!n) return; var b = noiBat(); n.textContent = b ? "🔊" : "🔇"; n.classList.toggle("tat", !b); n.title = b ? "Đang bật: tự gọi và nói khi kết nối. Bấm để tắt (chỉ hiện chữ)." : "Đang tắt giọng nói. Bấm để bật: tự gọi và nói khi kết nối."; }
+  // Chưa nối được cuộc gọi thì đọc bằng giọng tiếng Việt của máy, để anh vẫn nghe lời chào.
+  function noiMay(t) {
+    try {
+      var ss = W.speechSynthesis; if (!ss || !t) return;
+      var u = new SpeechSynthesisUtterance(String(t)); u.lang = "vi-VN"; u.rate = 1.08;
+      var vs = ss.getVoices().filter(function (v) { return /^vi/i.test(v.lang || ""); }); if (vs.length) u.voice = vs[0];
+      ss.cancel(); ss.speak(u);
+    } catch (e) {}
+  }
+  function liveDangBat() { try { return !!(W.TISAVoiceLive && W.TISAVoiceLive.isOn && W.TISAVoiceLive.isOn()); } catch (e) { return false; } }
+  function veBuoc(text, can) {
+    var o = D.getElementById("tlnBuoc"); if (!o) return;
+    if (!buoc.length) { o.hidden = true; return; }
+    var t = String(text || ""), m, re = /Bước\s*(\d)\s*\/\s*\d/gi, so = 0;
+    while ((m = re.exec(t))) so = Number(m[1]);
+    if (so > 0 && so - 1 > buocHt) buocHt = Math.min(so - 1, buoc.length - 1);       // chỉ đi tới, không lùi
+    if (/ĐÃ NỐI XONG|đã nối xong|kết nối thành công|nối thành công/i.test(t)) buocHet = true;
+    var h = "<b>" + (buocHet ? "✅ Đã nối xong" : "Các bước · đang ở bước " + (buocHt + 1) + "/" + buoc.length) + "</b>" + buoc.map(function (x, i) {
+      var c = buocHet || i < buocHt ? "xong" : i === buocHt ? (can ? "can" : "dang") : "";
+      return "<div class='tln-b " + c + "'><i>" + (c === "xong" ? "✓" : i + 1) + "</i><span>" + esc(x) + "</span>" + (c === "can" ? "<small>Anh làm bước này</small>" : c === "dang" ? "<small>Em đang làm</small>" : "") + "</div>";
+    }).join("");
+    o.hidden = false; o.classList.toggle("het", buocHet);
+    if (o.getAttribute("data-k") !== h) { o.innerHTML = h; o.setAttribute("data-k", h); }
+  }
   function cuoiDoan(t) { var p = String(t || "").split(/\n\s*\n/).filter(function (x) { return x.trim(); }); return p.length ? p[p.length - 1] : String(t || ""); }
   function keDoc(s, text, now) {
-    var doc = W.docQuaLive;
-    if (typeof doc !== "function") return;
+    // (21/12/2026) docQuaLive của app.js cũ không còn: đọc thẳng bằng giọng cuộc gọi (TISAVoiceLive.read), không thì cửa sổ này câm.
+    var doc = typeof W.docQuaLive === "function" ? W.docQuaLive : (W.TISAVoiceLive && typeof W.TISAVoiceLive.read === "function" ? function (t) { return W.TISAVoiceLive.read(t); } : null);
+    if (!doc) return;
     var cn = s && s.cho_nguoi, ly = cn ? String(cn.ly_do || "") : "";
     if (!daChao) {
       var live = W.TISAVoiceLive && W.TISAVoiceLive.isOn && W.TISAVoiceLive.isOn();
       if (!live) return;                       // chờ cuộc gọi nối xong rồi mới chào
       daChao = true; daDocNguoi = ly; daDoc = text || "";
-      var v = "Em đang giúp anh việc: " + tieuDe + ".";
+      var v = loiChao && !daChaoTts ? loiChao : loiChao ? "Em nghe máy rồi anh, cứ nói với em nhé." : "Em đang giúp anh việc: " + tieuDe + ".";
+      daChaoTts = true; try { W.speechSynthesis.cancel(); } catch (e) {}
       if (ly) v += " Giờ anh cần làm: " + ngan(ly);
       else if (text) v += " Vừa rồi em báo: " + ngan(cuoiDoan(text));
       doc(v);
@@ -268,7 +310,7 @@
     var cn = s && s.cho_nguoi, cd = (s && s.cho_duyet) || [];
     dungNow = !!(s && s.dung);
     if (dungNow) h += "<div class='tln-nguoi'><b>⏸ Anh đã bấm Dừng</b>AI đang bị khóa nên chưa làm được gì. Bấm nút dưới đây để cho AI làm tiếp.<div class='tln-hang'><button type='button' class='tln-nut chinh' data-tln='tiep'>▶ Cho AI làm tiếp</button></div></div>";
-    if (cn) h += "<div class='tln-nguoi'><b>👉 Anh cần làm</b>" + esc(cn.ly_do || "") + "<div class='tln-hang'><button type='button' class='tln-nut chinh' data-tln='xong'>Em làm xong rồi</button></div></div>";
+    if (cn) h += "<div class='tln-nguoi'><b>👉 Anh cần làm</b>" + esc(cn.ly_do || "") + "<div class='tln-hang'><button type='button' class='tln-nut chinh' data-tln='xong'>✓ Tôi làm xong rồi</button></div></div>";
     cd.forEach(function (x) {
       h += "<div class='tln-nguoi'><b>AI xin duyệt</b>" + esc(x.mo_ta || "") + (x.ten ? " · nút " + esc(x.ten) : "") + "<div class='tln-hang'><button type='button' class='tln-nut chinh' data-tln='duyet' data-id='" + esc(x.id) + "'>Duyệt</button><button type='button' class='tln-nut' data-tln='tuchoi' data-id='" + esc(x.id) + "'>Không</button></div></div>";
     });
@@ -299,6 +341,9 @@
       ch.className = "tln-cham" + (can ? " cho" : lamDang ? " lam" : "");
       pill.classList.toggle("cho", can); D.getElementById("tlnPillT").textContent = can ? "Trợ lý đang chờ anh" : "Trợ lý đang hỗ trợ";
       goiVe();
+      veBuoc(text, can);
+      if (buocHet && !can) { tr.textContent = "Đã nối xong"; ch.className = "tln-cham"; }
+      if (loiChao && !daChaoTts && noiBat() && !liveDangBat() && now - choGoiLuc > 9000) { daChaoTts = true; noiMay(loiChao); }   // cuộc gọi chưa nối được: máy đọc lời chào
       if (dangGoi()) keDoc(s || {}, text, now); else daChao = false;
       hienTheoTrang();
     });
@@ -329,7 +374,8 @@
     var t = e.target.closest && e.target.closest("[data-tln]");
     if (!t) return;
     var k = t.getAttribute("data-tln");
-    if (k === "dong") { mo = false; ep = false; nhoTrangThai(); if (goiTuDay && dangGoi()) { try { D.getElementById("voiceBtn").click(); } catch (x) {} } goiTuDay = false; hienTheoTrang(); clearInterval(tim); tim = null; }
+    if (k === "dong") { try { W.speechSynthesis.cancel(); } catch (x) {} choGoi = false; mo = false; ep = false; nhoTrangThai(); if (goiTuDay && dangGoi()) { try { D.getElementById("voiceBtn").click(); } catch (x) {} } goiTuDay = false; hienTheoTrang(); clearInterval(tim); tim = null; }
+    else if (k === "noi") { luu("noi", noiBat() ? "0" : "1"); veNutNoi(); if (!noiBat()) { try { W.speechSynthesis.cancel(); } catch (x) {} } tt(noiBat() ? "Đã bật giọng nói: lần kết nối sau em tự gọi và nói với anh." : "Đã tắt giọng nói: em chỉ hiện chữ. Muốn nói chuyện thì bấm Gọi.", false); }
     else if (k === "cd") { try { W.TISADauNoi.moCaiDat(); } catch (x) {} }
     else if (k === "to") { var b = el.classList.toggle("to"); luu("to", b ? "1" : "0"); try { datViTri(); } catch (x) {} }
     else if (k === "thu") { thu = true; ep = false; nhoTrangThai(); hienTheoTrang(); }
@@ -346,17 +392,27 @@
   }
 
   /* ---------- gọi từ ngoài ---------- */
-  function bat(ten, khoiPhuc) {
-    dungKhung();
-    tieuDe = String(ten || "Hỗ trợ cài đặt").slice(0, 60);
+  /* o (21/12/2026, nút Kết nối tự động): {buoc: [tên các bước], chao: lời chào hiện chữ + đọc to, goi: true = tự gọi khi phiên Đạt mở}.
+     Lần gọi bat() thứ hai (guiNgam, sau khi mở phiên Đạt) không có o: giữ bảng bước và lời chào, rồi tự bật cuộc gọi nếu đang chờ. */
+  function bat(ten, khoiPhuc, o) {
+    dungKhung(); veNutNoi();
+    var tenMoi = String(ten || "Hỗ trợ cài đặt").slice(0, 60), cungViec = mo && tenMoi === tieuDe && (buoc.length || loiChao);
+    if (o) { buoc = (o.buoc || []).slice(0, 8); buocHt = 0; buocHet = false; loiChao = String(o.chao || ""); daChaoTts = false; choGoi = !!o.goi && noiBat(); choGoiLuc = Date.now(); }
+    else if (!cungViec && !khoiPhuc) { buoc = []; loiChao = ""; choGoi = false; }
+    if (!o && cungViec && choGoi && !khoiPhuc) {
+      choGoi = false;
+      setTimeout(function () { if (mo && !dangGoi()) goi(); }, 900);       // phiên Đạt đã mở: bật cuộc gọi để Đạt chào bằng giọng và anh nói qua lại
+    }
+    if (choGoi && Date.now() - choGoiLuc > 120000) choGoi = false;
+    tieuDe = tenMoi;
     D.getElementById("tlnTieu").textContent = "TISA BOT hỗ trợ: " + tieuDe;
     mo = true; thu = false; lanCuoi = { text: "", luc: Date.now(), nk: "", steps: "", goc: "" }; daDoc = ""; daDocNguoi = ""; daDocDuyet = {}; daChao = false;
     var a = bongAi(); lanCuoi.goc = a ? chuanVb(a.innerText) : "";
     var h0 = bongHienThi(); lanCuoi.gocHt = h0 ? chuanVb(h0.innerText) : ""; lanCuoi.ht = lanCuoi.gocHt;
     lanCuoi.gocAnh = tinAnh().text; lanCuoi.anh = lanCuoi.gocAnh;   // câu cũ của cuộc trò chuyện trước không tính là "AI vừa nói"
-    if (!khoiPhuc) D.getElementById("tlnAiText").textContent = "Em đang bắt đầu, anh chờ em một chút nhé.";
+    if (!khoiPhuc) D.getElementById("tlnAiText").textContent = loiChao || "Em đang bắt đầu, anh chờ em một chút nhé.";
     else if (h0) D.getElementById("tlnAiText").textContent = chuanVb(h0.innerText).slice(-900);
-    tt("", false); nhoTrangThai(); hien();
+    tt(loiChao && choGoi ? "Em đang bật cuộc gọi để nói chuyện với anh..." : "", false); nhoTrangThai(); hien(); veBuoc("", false);
     if (!tim) tim = setInterval(lam, 1500);
     if (!bat.theoDoi) { bat.theoDoi = true; setInterval(function () { if (mo && el) { hienTheoTrang(); veTep(); } }, 800); }
   }
@@ -365,6 +421,7 @@
     try { j = JSON.parse(doc("st") || "null"); } catch (e) {}
     if (!j || !j.mo || Date.now() - (j.luc || 0) > 12 * 3600 * 1000) return;
     bat(j.ten || "Hỗ trợ cài đặt", true);
+    if (j.buoc && j.buoc.length) { buoc = j.buoc; buocHt = j.buocHt || 0; buocHet = !!j.buocHet; daChaoTts = true; veBuoc("", false); }
     thu = !!j.thu; hienTheoTrang();
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { setTimeout(khoiPhuc, 400); });

@@ -74,7 +74,9 @@ ASK_TISA_TOOL = {
     "name": "ask_tisa",
     "description": ("Hỏi bộ não chính của TISA BOT khi cần dữ liệu thật (số liệu kinh doanh, lịch, email, file, "
                     "ghi chú, ký ức), giao việc, nhắc hẹn, mở trang hay app, hoặc bất cứ hành động nào ra "
-                    "ngoài. Truyền yêu cầu đầy đủ bằng ngôn ngữ người dùng. Kết quả trả về là chữ, hãy "
+                    "ngoài. Truyền yêu cầu đầy đủ bằng ngôn ngữ người dùng, viết ĐÚNG chính tả tiếng Việt có dấu "
+                    "và viết đúng tên riêng, tên tiếng Anh (YouTube, Facebook, Google Drive, QuickTime, Finder, CapCut, Shopee...) "
+                    "dù người dùng phát âm lơ lớ; giữ nguyên ý, không thêm việc. Kết quả trả về là chữ, hãy "
                     "thuật lại ngắn gọn."),
     "parameters": {"type": "object", "properties": {"request": {"type": "string"}}, "required": ["request"]},
 }
@@ -888,7 +890,15 @@ CHATGPT_LIVE_PROMPT = (
     "giao việc bằng đúng thứ tiếng người dùng đang nói. Trong lúc "
     "đang chờ kết quả mà người dùng chỉ nói kiểu 'ok', 'xong thì báo anh nhé', 'cảm ơn' thì KHÔNG giao "
     "việc lần nữa, chỉ đáp một câu ngắn là đang làm. Khi hệ thống trả kết quả, đọc lại tự nhiên, ngắn "
-    "gọn, không thêm số liệu (bản đầy đủ đã hiện trên màn hình). Bị chen ngang thì dừng ngay và nghe."
+    "gọn, không thêm số liệu (bản đầy đủ đã hiện trên màn hình). Bị chen ngang thì dừng ngay và nghe. "
+    # (21/12/2026, chủ: "kêu nó thì nó hỏi xác nhận lại... kêu gì làm đó cho nhanh")
+    "Lệnh điều khiển máy (mở trang hay app, tìm trên trang, bấm, cuộn, gõ, mở nhạc, quay lại...): nghe là "
+    "giao việc NGAY trong lượt đó, KHÔNG hỏi lại để xác nhận, KHÔNG nhắc lại lời người dùng thành câu hỏi "
+    "(kiểu 'Shopee đúng không anh?'); câu đệm là câu kể ngắn, không phải câu hỏi. Kết quả về mở đầu "
+    "'Đã làm xong' là việc đã xong thật trên máy: báo đúng một câu ngắn việc đã làm, không làm lại, không hỏi thêm "
+    "'anh muốn làm gì tiếp'. Kết quả mở đầu 'Cần anh cho phép trước' thì hỏi anh đúng câu đó; anh đồng ý thì giao lại "
+    "đúng lời anh nói. Kết quả 'Em đã chuyển lời anh cho Đạt' là Đạt đang làm việc kết nối: nói lại ngắn phần sau "
+    "(việc anh cần làm, nếu có), không giao lại cùng câu."
 )
 SPEAK_MAX = 600          # kết quả bộ não đọc ra loa: phần đầu, đủ ý; bản đầy đủ hiện thành bong bóng
 HANDOFF_SHORT_WORDS = 3  # yêu cầu giao việc ngắn hơn thì ghép câu người dùng vừa nói

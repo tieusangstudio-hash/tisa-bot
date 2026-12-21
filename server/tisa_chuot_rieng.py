@@ -194,6 +194,8 @@ def tim_cua_so(ten: str):
     """Cửa sổ của ứng dụng HOẶC có tiêu đề chứa `ten` (không phân biệt hoa thường), lớp 0. Khớp theo TIÊU ĐỀ được ưu tiên (vd "Facebook" chọn đúng cửa sổ
     Chrome đang mở Facebook), rồi tới cửa sổ lớn nhất. Cửa sổ bị che vẫn tìm thấy."""
     ten = (ten or "").strip().lower()
+    if ten.startswith("#id:"):          # đúng một cửa sổ theo mã: "Máy tính" còn khớp cả cửa sổ khác có chữ đó trong tiêu đề
+        return next((w for w in liet_ke_cua_so() if str(w["id"]) == ten[4:]), None)
     if not ten:
         return None
     ds = [w for w in liet_ke_cua_so() if w["lop"] == 0 and w["w"] > 80 and w["h"] > 80
@@ -315,12 +317,12 @@ def bam(w: dict, x: float, y: float, nut: str = "left", lan: int = 1, uu_tien_ax
     k = 1 if nut == "right" else 0
     xuong, len_ = (3, 4) if nut == "right" else (1, 2)
     _chuot(w["pid"], w["id"], 5, x, y)
-    time.sleep(0.05)
+    time.sleep(0.02)                    # (21/12/2026) nhịp bấm ngắn lại: 0,15 giây còn 0,07 giây
     for i in range(1, lan + 1):
         _chuot(w["pid"], w["id"], xuong, x, y, k, i)
-        time.sleep(0.04)
+        time.sleep(0.025)
         _chuot(w["pid"], w["id"], len_, x, y, k, i)
-        time.sleep(0.06)
+        time.sleep(0.03 if i < lan else 0.02)
     return "sự kiện chuột gửi thẳng vào %s" % (w.get("ung_dung") or "cửa sổ")
 
 
@@ -334,16 +336,63 @@ def keo(w: dict, x: float, y: float, x2: float, y2: float) -> None:
         xi, yi = x + (x2 - x) * i / 8, y + (y2 - y) * i / 8
         _chuot(w["pid"], w["id"], 6, xi, yi, 0, 1)
         hien_con_tro(xi, yi, "keo")
-        time.sleep(0.03)
+        time.sleep(0.018)
     _chuot(w["pid"], w["id"], 2, x2, y2, 0, 1)
 
 
+def _cho_ho(w: dict, x: float, y: float):
+    """Điểm trong cửa sổ `w` đang hiện ra thật (không bị cửa sổ nào che, kể cả khung nổi): ưu tiên (x, y). None nếu bị che hết."""
+    tren = []
+    for v in liet_ke_cua_so():
+        if v["id"] == w["id"]:
+            break
+        phu = v["lop"] > 0 and v["x"] <= w["x"] and v["y"] <= w["y"] and v["x"] + v["w"] >= w["x"] + w["w"] and v["y"] + v["h"] >= w["y"] + w["h"]
+        if v["alpha"] > 0.05 and v["w"] > 1 and v["h"] > 1 and not phu and v.get("ung_dung") != "osascript":
+            tren.append(v)      # lớp phủ trong suốt cả màn hình (viền cam của TISA BOT, máy quay) không tính là che: chuột xuyên qua nó
+    else:
+        return None
+    for gx, gy in ((x, y), *((w["x"] + w["w"] * a, w["y"] + w["h"] * b) for b in (0.5, 0.7, 0.35) for a in (0.5, 0.35, 0.65, 0.2, 0.8))):
+        if w["x"] <= gx < w["x"] + w["w"] and w["y"] <= gy < w["y"] + w["h"] and not any(v["x"] <= gx < v["x"] + v["w"] and v["y"] <= gy < v["y"] + v["h"] for v in tren):
+            return gx, gy
+    return None
+
+
+def _vi_tri_that():
+    """Chỗ con trỏ thật của người dùng đang đứng."""
+    ag = _P["ag"]
+    ag.CGEventCreate.argtypes, ag.CGEventCreate.restype = [ctypes.c_void_p], ctypes.c_void_p
+    ag.CGEventGetLocation.argtypes, ag.CGEventGetLocation.restype = [ctypes.c_void_p], _P["Pt"]
+    e = ag.CGEventCreate(None)
+    if not e:
+        return None
+    q = ag.CGEventGetLocation(e)
+    _P["cf"].CFRelease(e)
+    return q.x, q.y
+
+
 def cuon(w: dict, x: float, y: float, dy: int) -> None:
+    """Cuộn trong cửa sổ `w`. Cửa sổ đang hiện thì gửi qua hệ thống, vì Chrome chỉ nhận cách này (gửi thẳng vào tiến trình thì
+    Chrome lờ đi mà không báo lỗi, đo 20/12/2026). Con trỏ thật đang nằm sẵn trong cửa sổ thì dùng luôn chỗ đó; không thì hệ thống kéo nó tới, xong trả về chỗ cũ. Cửa sổ bị che thì gửi thẳng vào tiến trình như cũ."""
     nho_muc_tieu(w)
+    cu = _vi_tri_that()
+    ho = _cho_ho(w, *(cu or (x, y)))
+    if ho and cu and ho != cu:
+        ho = _cho_ho(w, x, y)
+    if ho:
+        x, y = ho
     hien_con_tro(x, y, "cuon")
     ag = _P["ag"]
     e = ag.CGEventCreateScrollWheelEvent2(None, 1, 1, int(-dy), 0, 0)
     ag.CGEventSetLocation(e, _P["Pt"](x, y))
+    if ho:
+        ag.CGEventPost.argtypes = [ctypes.c_uint32, ctypes.c_void_p]
+        ag.CGEventPost(1, e)
+        _P["cf"].CFRelease(e)
+        if cu and ho != cu:
+            time.sleep(0.04)
+            ag.CGWarpMouseCursorPosition.argtypes = [_P["Pt"]]
+            ag.CGWarpMouseCursorPosition(_P["Pt"](*cu))
+        return
     ag.CGEventSetIntegerValueField(e, KCG_WINDOW_ID, w["id"])
     ag.CGEventSetIntegerValueField(e, KCG_WINDOW_ID_CAN_HANDLE, w["id"])
     _gui(w["pid"], e)
@@ -410,19 +459,62 @@ for (var i = 0; i < N; i++) {
   }
 }
 vienWin.setContentView(vv); vienWin.setAlphaValue(0);
-// ---- con trỏ chuột cam của TISA BOT: chỉ một mũi tên cam (không chữ)
-var W = 40, H = 40;
+// ---- (21/12/2026, chủ: "icon con chuột đẹp và hiện đại hơn") con trỏ TISA BOT: mũi tên gradient cam -> hồng, viền trắng, quầng sáng;
+//      nhãn nhỏ "Đang bấm / Đang kéo / Đang gõ" cạnh con trỏ; vòng gợn lan ra mỗi lần bấm.
+var W = 46, H = 46, TX = 7, TY = 7;                      // mũi nhọn nằm ở (TX, TY) tính từ góc trên trái cửa sổ
+function veMui() {
+  var img = $.NSImage.alloc.initWithSize($.NSMakeSize(W, H));
+  img.lockFocus;
+  var P = [[0, 0], [0, 25.5], [6.6, 19.6], [10.9, 29.2], [15.2, 27.4], [10.9, 18.0], [19.6, 18.0]], k = 1.08;
+  function d(i) { return $.NSMakePoint(TX + P[i][0] * k, H - TY - P[i][1] * k); }
+  var path = $.NSBezierPath.bezierPath; path.moveToPoint(d(0));
+  for (var i = 1; i < P.length; i++) path.lineToPoint(d(i));
+  path.closePath; path.setLineJoinStyle($.NSLineJoinStyleRound);
+  $.NSGraphicsContext.saveGraphicsState;
+  var bong = $.NSShadow.alloc.init; bong.setShadowBlurRadius(9); bong.setShadowOffset($.NSMakeSize(0, -2));
+  bong.setShadowColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(1, 0.36, 0.12, 0.75)); bong.set;     // quầng sáng cam
+  $.NSColor.whiteColor.setFill; path.fill;
+  $.NSGraphicsContext.restoreGraphicsState;
+  var g = $.NSGradient.alloc.initWithStartingColorEndingColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(1, 0.62, 0.18, 1), $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.96, 0.2, 0.42, 1));
+  g.drawInBezierPathAngle(path, -70);
+  $.NSColor.colorWithSRGBRedGreenBlueAlpha(1, 1, 1, 0.98).setStroke; path.setLineWidth(1.7); path.stroke;
+  var bong2 = $.NSBezierPath.bezierPath; bong2.moveToPoint(d(0)); bong2.lineToPoint($.NSMakePoint(TX + 1.6, H - TY - 13)); bong2.lineToPoint($.NSMakePoint(TX + 6.5, H - TY - 9));
+  bong2.closePath; $.NSColor.colorWithSRGBRedGreenBlueAlpha(1, 1, 1, 0.35).setFill; bong2.fill;          // vệt bóng kính trên cạnh trái
+  img.unlockFocus; return img;
+}
 var cur = cuaSo($.NSMakeRect(0, 0, W, H));
-var cv = $.NSView.alloc.initWithFrame($.NSMakeRect(0, 0, W, H)); cv.setWantsLayer(true);
-var mui = $.NSImage.imageWithSystemSymbolNameAccessibilityDescription("cursorarrow", "TISA BOT");
-var iv = $.NSImageView.alloc.initWithFrame($.NSMakeRect(0, 2, 36, 36));
-if (mui) { iv.setImage(mui); iv.setContentTintColor(CAM); iv.setImageScaling($.NSImageScaleProportionallyUpOrDown); iv.setSymbolConfiguration($.NSImageSymbolConfiguration.configurationWithPointSizeWeight(30, 7)); }
-cv.addSubview(iv); cur.setContentView(cv); cur.setAlphaValue(0);
-var cx = -300, cy = -300, mx = -300, my = -300, hien = 0, luc = 0, aVien = 0, aCur = 0, t0 = Date.now();
+var iv = $.NSImageView.alloc.initWithFrame($.NSMakeRect(0, 0, W, H)); iv.setImage(veMui()); iv.setImageScaling($.NSImageScaleNone);
+cur.setContentView(iv); cur.setAlphaValue(0);
+// nhãn nhỏ: chấm cam + chữ trắng trên nền tối mờ, bo tròn
+var LW = 150, LH = 24;
+var nhanWin = cuaSo($.NSMakeRect(0, 0, LW, LH));
+var nv = $.NSView.alloc.initWithFrame($.NSMakeRect(0, 0, LW, LH)); nv.setWantsLayer(true);
+var nen = $.CALayer.layer; nen.setFrame($.NSMakeRect(0, 0, 90, LH)); nen.setCornerRadius(LH / 2);
+nen.setBackgroundColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(0.07, 0.08, 0.13, 0.86).CGColor);
+nen.setBorderWidth(1); nen.setBorderColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(1, 0.5, 0.25, 0.55).CGColor); nv.layer.addSublayer(nen);
+var cham = $.CALayer.layer; cham.setFrame($.NSMakeRect(9, LH / 2 - 3.5, 7, 7)); cham.setCornerRadius(3.5); cham.setBackgroundColor(cam(1).CGColor); nv.layer.addSublayer(cham);
+var tf = $.NSTextField.labelWithString("TISA BOT"); tf.setFont($.NSFont.systemFontOfSizeWeight(11.5, 0.3)); tf.setTextColor($.NSColor.whiteColor);
+tf.setFrame($.NSMakeRect(21, 4, LW - 26, 16)); nv.addSubview(tf); nhanWin.setContentView(nv); nhanWin.setAlphaValue(0);
+var CHU = { bam: "Đang bấm", keo: "Đang kéo", go: "Đang gõ", cuon: "Đang cuộn", di: "Đang di chuột" }, chuCu = "";
+function datChu(t) {
+  if (t === chuCu) return; chuCu = t; tf.setStringValue(t);
+  var r = $.NSString.alloc.initWithString(t).sizeWithAttributes($.NSDictionary.dictionaryWithObjectForKey(tf.font, $.NSFontAttributeName));
+  $.CATransaction.begin; $.CATransaction.setDisableActions(true); nen.setFrame($.NSMakeRect(0, 0, Math.min(LW, 30 + r.width), LH)); $.CATransaction.commit;
+}
+datChu("TISA BOT");
+// vòng gợn khi bấm
+var RW = 90;
+var gonWin = cuaSo($.NSMakeRect(0, 0, RW, RW));
+var gv = $.NSView.alloc.initWithFrame($.NSMakeRect(0, 0, RW, RW)); gv.setWantsLayer(true);
+var vong = $.CALayer.layer; vong.setBorderWidth(2.5); vong.setBorderColor(cam(1).CGColor); gv.layer.addSublayer(vong);
+var loi = $.CALayer.layer; loi.setBackgroundColor(cam(0.35).CGColor); gv.layer.addSublayer(loi);
+gonWin.setContentView(gv); gonWin.setAlphaValue(0);
+var gonT = -1, gonX = 0, gonY = 0;
+var cx = -300, cy = -300, mx = -300, my = -300, hien = 0, luc = 0, kieu = "", lucCu = 0, aVien = 0, aCur = 0, t0 = Date.now();
 function doc() {
   try {
     var s = $.NSString.stringWithContentsOfFileEncodingError(VT, $.NSUTF8StringEncoding, null);
-    if (s && s.length) { var j = JSON.parse(ObjC.unwrap(s)); mx = j.x; my = j.y; hien = j.hien; luc = j.luc || 0; }
+    if (s && s.length) { var j = JSON.parse(ObjC.unwrap(s)); mx = j.x; my = j.y; hien = j.hien; luc = j.luc || 0; kieu = j.kieu || ""; }
   } catch (e) {}
 }
 $.NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(0.016, true, function (t) {
@@ -432,13 +524,31 @@ $.NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(0.016, true, function (t) {
   var tuoi = Date.now() / 1000 - luc;
   var bat = hien > 0 && tuoi < 10;                       // TISA BOT vừa thao tác trong 10 giây qua
   aVien += ((bat ? 1 : 0) - aVien) * 0.08;
-  aCur += ((hien > 0 && tuoi < 6 ? 1 : 0) - aCur) * 0.2;
+  aCur += ((hien > 0 && tuoi < 6 ? 1 : 0) - aCur) * 0.25;
   var nhip = 0.82 + 0.18 * Math.sin((Date.now() - t0) / 450);          // thở nhẹ cho biết đang hoạt động
   vienWin.setAlphaValue(aVien * nhip);
   if (aVien > 0.02) { vienWin.orderFrontRegardless; } else { vienWin.orderOut(null); }
-  cx += (mx - cx) * 0.35; cy += (my - cy) * 0.35;
-  cur.setAlphaValue(aCur);
-  if (aCur > 0.02) { cur.setFrameOrigin($.NSMakePoint(sf.origin.x + cx - 6, sf.origin.y + SH - cy - 36)); cur.orderFrontRegardless; } else { cur.orderOut(null); }
+  if (luc !== lucCu) {                                   // một thao tác mới
+    lucCu = luc;
+    if (cx < -200) { cx = mx; cy = my; }                 // lần đầu hiện: đặt thẳng tại chỗ, khỏi bay từ ngoài màn hình vào
+    if (kieu === "bam") { gonT = 0; gonX = mx; gonY = my; }
+  }
+  cx += (mx - cx) * 0.5; cy += (my - cy) * 0.5;          // bay nhanh hơn (0.35 -> 0.5)
+  cur.setAlphaValue(aCur); nhanWin.setAlphaValue(aCur * (tuoi < 2.5 ? 1 : Math.max(0, 1 - (tuoi - 2.5) / 0.6)));
+  if (aCur > 0.02) {
+    cur.setFrameOrigin($.NSMakePoint(sf.origin.x + cx - TX, sf.origin.y + SH - cy - (H - TY))); cur.orderFrontRegardless;
+    datChu(CHU[kieu] || "TISA BOT");
+    nhanWin.setFrameOrigin($.NSMakePoint(sf.origin.x + cx + 20, sf.origin.y + SH - cy - 38)); nhanWin.orderFrontRegardless;
+  } else { cur.orderOut(null); nhanWin.orderOut(null); }
+  if (gonT >= 0) {                                       // vòng gợn: lan từ 8 ra 70 điểm trong ~0,45 giây, mờ dần
+    gonT += 0.016 / 0.45; var p = Math.min(1, gonT), e = 1 - Math.pow(1 - p, 3), dk = 8 + 62 * e, dl = 6 + 16 * e;
+    $.CATransaction.begin; $.CATransaction.setDisableActions(true);
+    vong.setFrame($.NSMakeRect(RW / 2 - dk / 2, RW / 2 - dk / 2, dk, dk)); vong.setCornerRadius(dk / 2); vong.setOpacity(1 - p);
+    loi.setFrame($.NSMakeRect(RW / 2 - dl / 2, RW / 2 - dl / 2, dl, dl)); loi.setCornerRadius(dl / 2); loi.setOpacity(0.8 * (1 - p));
+    $.CATransaction.commit;
+    gonWin.setFrameOrigin($.NSMakePoint(sf.origin.x + gonX - RW / 2, sf.origin.y + SH - gonY - RW / 2)); gonWin.setAlphaValue(1); gonWin.orderFrontRegardless;
+    if (p >= 1) { gonT = -1; gonWin.orderOut(null); }
+  }
 });
 doc(); app.run;
 """
@@ -460,15 +570,30 @@ def _con_tro_dang_chay() -> bool:
 def _tao_con_tro() -> bool:
     if not MAC:
         return False
+    ma = _JXA.replace("__VT__", str(TEP_VI_TRI)).replace("__DONG__", str(TEP_DONG))
+    tep = DIR / "chuot-ai.js"
     if _con_tro_dang_chay():
-        return True
+        try:
+            cu = tep.read_text(encoding="utf-8")
+        except OSError:
+            cu = ma
+        if cu == ma:
+            return True
+        # (21/12/2026) con trỏ đang chạy là bản vẽ cũ (từ trước khi cập nhật): tắt nó để bật bản mới
+        try:
+            TEP_DONG.write_text("1", encoding="utf-8")
+        except OSError:
+            pass
+        for _ in range(20):
+            time.sleep(0.05)
+            if not _con_tro_dang_chay():
+                break
+        _cursor["proc"] = None
     DIR.mkdir(parents=True, exist_ok=True)
     try:
         TEP_DONG.unlink()
     except OSError:
         pass
-    ma = _JXA.replace("__VT__", str(TEP_VI_TRI)).replace("__DONG__", str(TEP_DONG))
-    tep = DIR / "chuot-ai.js"
     tep.write_text(ma, encoding="utf-8")
     try:
         _cursor["proc"] = subprocess.Popen(["/usr/bin/osascript", "-l", "JavaScript", str(tep)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -484,7 +609,7 @@ def hien_con_tro(x: float, y: float, nhan: str = "") -> None:
     try:
         if not _tao_con_tro():
             return
-        TEP_VI_TRI.write_text(json.dumps({"x": float(x), "y": float(y), "hien": 1, "nhan": NHAN, "luc": time.time()}), encoding="utf-8")
+        TEP_VI_TRI.write_text(json.dumps({"x": float(x), "y": float(y), "hien": 1, "nhan": NHAN, "kieu": str(nhan or ""), "luc": time.time()}), encoding="utf-8")
     except (OSError, ValueError):
         pass
 

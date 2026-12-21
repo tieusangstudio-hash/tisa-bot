@@ -6,6 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.141] - 2026-12-21
+### Thêm mới
+- **Bộ TISA V4.92: "Nói là làm", ra lệnh bằng giọng nói là máy làm ngay.**
+  - Nút micro cạnh ô chat mở khung nổi: nói "mở Shopee tìm giày", "bấm vô cái thứ hai", "chọn màu đen size 2XL", "kéo cửa sổ qua trái", "mở thư mục video"... Lệnh quen chạy ngay không qua AI; câu tự do do AI nhanh nghĩ khoảng 2 giây; việc lớn (email, số liệu, viết bài) giao bộ não chính làm nền.
+  - Nghe hai đường (Chrome + ChatGPT Live), tự sửa chữ nghe nhầm (YouTube, Facebook, CapCut, Canva...), học chữ khi anh nói "không phải X mà là Y". Hiện dòng "Em hiểu: ..." trước khi làm.
+  - Nhìn ngữ cảnh: biết cửa sổ đang ở trên cùng (kể cả Xem nhanh), nhớ 5 lượt gần nhất. Con trỏ cam riêng, không giành chuột của anh.
+  - Rào an toàn giữ nguyên: gửi, đăng, xóa tệp trên máy luôn hỏi trước; cắt, xóa trong CapCut làm luôn; trang ngân hàng, ví không đọc, không bấm.
+- **Đạt Đấu Nối nhanh hơn.** Dịch vụ chỉ cần đăng nhập hoặc dùng lại khóa thì nối một chạm không cần AI; Google: nút "Lấy tệp vừa tải về", "Bật API cho dự án này"; Cloudflare: "Tạo token sẵn quyền". Bấm Kết nối tự động là có Đạt chào bằng giọng nói, bảng 5 bước biết đang tới đâu.
+
+### Sửa lỗi
+- Cộng sự tự làm tiếp sau khi cập nhật hoặc khởi động lại: việc chạy nền xong sau khi khởi động lại giờ tự mở lượt làm tiếp (trước đây chỉ báo "Nhắn làm tiếp"); lời hẹn "xong việc này em sẽ..." được gắn vào việc nền đang chạy và giữ qua khởi động lại.
+- Chọn màu, size trên Shopee bấm xong lại tự bỏ chọn (máy tưởng chưa ăn nên bấm thêm lần nữa). Ô đã chọn sẵn thì không bấm lại.
+- Nút "Tôi làm xong rồi" ở cửa sổ trợ lý (trước ghi nhầm "Em làm xong rồi").
+
 ## [0.631.140] - 2026-12-21
 ### Sửa lỗi
 - **Bộ TISA V4.91: Team tự bàn giao khi gói hết lượt giữa bước, làm tiếp tới khi xong.**

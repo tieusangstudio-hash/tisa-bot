@@ -6687,8 +6687,13 @@
     // CHỈ nhóm Google: Facebook/Meta cũng đặt tên field client_id/client_secret (nhãn App ID)
     // nhưng không hề có file JSON để tải - từng mọc nhầm ô "tải từ Google" sang form Facebook.
     // The Google key family, not the display group: Ads, Analytics and Tag Manager download the same JSON.
-    if (!hasClientFields(con) || con.key_family !== "google") return "";
-    return '<div class="json-drop" id="jsonDrop"><span id="jdMsg">' + ic("file-code") + ' ' + esc(window.t("cs.cn_jsondrop")) + '</span>'
+    // (21/12) Cả thẻ Service account (Sheets, Search Console) cũng nhận tệp JSON. Nút "Lấy tệp vừa tải về" nạp tệp khóa Google mới tải
+    // (Download JSON ở trang Google) mà không phải kéo thả: Đạt Đấu Nối bấm được bằng ui_tisa, khóa không đi qua AI.
+    const sa = ((con.fields || []).some(f => f.key === "service_account"));
+    if (con.key_family !== "google" || !(hasClientFields(con) || sa)) return "";
+    return '<div class="json-drop" id="jsonDrop" data-loai="' + (hasClientFields(con) ? "client" : "service_account") + '"><span id="jdMsg">' + ic("file-code") + ' '
+      + esc(hasClientFields(con) ? window.t("cs.cn_jsondrop") : "Kéo thả tệp Service account JSON vào đây, hoặc bấm để chọn tệp") + '</span>'
+      + ' <button type="button" class="mp-btn" id="jdTai">Lấy tệp vừa tải về</button>'
       + '<input type="file" accept=".json,application/json" style="display:none"></div>';
   }
   function wireJsonDrop(m) {
@@ -6699,7 +6704,14 @@
     const fill = (txt) => {
       let c = null;
       try { const d = JSON.parse(txt); c = d.web || d.installed || d; } catch (e) {}
-      if (!c || !c.client_id) {
+      const saI = m.querySelector('[data-f="service_account"]');
+      if (saI && c && c.type === "service_account" && c.private_key) {
+        saI.value = txt.trim();
+        z.classList.remove("bad"); z.classList.add("ok");
+        msg.innerHTML = CHECK_ICON + " Đã nạp tệp Service account: " + esc(String(c.client_email || "")) + ". Nhớ chia sẻ quyền cho email này.";
+        return;
+      }
+      if (!c || !c.client_id || !m.querySelector('[data-f="client_id"]')) {
         z.classList.remove("ok"); z.classList.add("bad");
         msg.innerHTML = WARN_ICON + " " + esc(window.t("cs.cn_json_bad"));
         return;
@@ -6711,7 +6723,17 @@
       msg.innerHTML = CHECK_ICON + " " + esc(window.t("cs.cn_json_ok")) + " (" + esc((c.client_id || "").slice(0, 28)) + "…)"
         + (c.client_secret ? "" : " " + esc(window.t("cs.cn_json_nosecret")));
     };
-    z.onclick = () => file.click();
+    z.onclick = (e) => { if (e.target.closest && e.target.closest("#jdTai")) return; file.click(); };
+    const tai = z.querySelector("#jdTai");
+    if (tai) tai.onclick = async (e) => {
+      e.stopPropagation(); tai.disabled = true;
+      try {
+        const r = await (await fetch("/tisa-dau-noi/tep-vua-tai?loai=" + encodeURIComponent(z.dataset.loai || "client"), { cache: "no-store" })).json();
+        if (r && r.ok && r.noi_dung) fill(r.noi_dung);
+        else { z.classList.remove("ok"); z.classList.add("bad"); msg.innerHTML = WARN_ICON + " " + esc((r && r.loi) || "Chưa thấy tệp khóa vừa tải về."); }
+      } catch (x) { msg.innerHTML = WARN_ICON + " Không đọc được thư mục tải về."; }
+      tai.disabled = false;
+    };
     file.onchange = () => { if (file.files[0]) file.files[0].text().then(fill); };
     z.ondragover = (e) => { e.preventDefault(); z.classList.add("over"); };
     z.ondragleave = () => z.classList.remove("over");
@@ -6769,6 +6791,18 @@
         });
       });
       btn.innerHTML = CHECK_ICON + " " + esc(window.t("cs.cn_reuse_ok")); btn.disabled = true;
+      // (21/12) Dùng lại khóa Google cho Ads, Analytics, Search Console: dự án của khóa đó còn phải BẬT API của dịch vụ mới.
+      // Hiện sẵn link bật đúng API trong đúng dự án (số dự án ở đầu Client ID), một chạm là xong.
+      fetch("/tisa-dau-noi/bat-api?the=" + encodeURIComponent((con && con.id) || "") + "&conn=" + encodeURIComponent(m._reuseFrom || ""), { cache: "no-store" })
+        .then(r => r.json()).then(r => {
+          if (!r || !r.url || m.querySelector("#batApi")) return;
+          const a = document.createElement("a");
+          a.id = "batApi"; a.className = "mp-btn"; a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = "Bật API cho dự án này ↗";
+          a.title = "Mở trang Google bật đúng API dịch vụ này trong dự án của khóa đang dùng lại. Anh bấm Bật (Enable) là xong.";
+          btn.parentNode.appendChild(a);
+          m._batApi = r.url;
+        }).catch(() => {});
     };
   }
   // Field client_id/secret coi như ĐÃ CÓ khi user chọn dùng lại key
@@ -7323,6 +7357,16 @@
     _healthTimer = setInterval(() => refreshConnHealth(el, conns, byId), 60000);
     const isFirst = conns.length === 0;
     const ctx = { conns: conns, byId: byId };   // cho flow biết tài khoản sẵn có (dùng lại key, đếm đã nối)
+    // (21/12, chủ) Nút "⚡ Kết nối tự động" hỏi trước: dịch vụ này nối nhanh được không (không cần AI)?
+    // nhanh: đăng nhập web hoặc quét QR, không phải điền gì; dung_lai: các ô bắt buộc đều mượn được khóa của tài khoản đã nối (Google).
+    window.TISAConnNhanh = function (id) {
+      const con = byId[id]; if (!con) return null;
+      const can = (con.fields || []).filter(f => !f.optional).map(f => f.key);
+      const donors = reuseDonors(con, ctx);
+      const muon = donors.length ? (donors.map(d => sharedReuseKeys(con, byId[d.connector_id] || {})).reduce((a, x) => a.concat(x), [])) : [];
+      const thieu = can.filter(k => muon.indexOf(k) < 0);
+      return { id: id, loai: con.auth_type, can: can, thieu: thieu, nhanh: (con.auth_type === "qr" || con.auth_type === "oauth") && !thieu.length, dung_lai: donors.length > 0 && !thieu.length && can.length > 0 };
+    };
     el.querySelectorAll("[data-connect]").forEach(b => b.onclick = () => openAddFlow(el, byId[b.dataset.connect], isFirst, ctx));
     el.querySelectorAll("[data-addacc]").forEach(b => b.onclick = () => openAddFlow(el, byId[b.dataset.addacc], false, ctx));
     el.querySelectorAll("[data-groupopen]").forEach(b => b.onclick = () =>

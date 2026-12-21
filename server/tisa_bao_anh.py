@@ -3,7 +3,7 @@
   bao(noi_dung, loop)            gửi MỘT tin ngắn tới anh: chuông và khung chat TISA Core trên dashboard (+ Telegram của chủ nếu có), và Zalo của anh nếu đã khai
                                   trong dieu-khien-may/mo-khoa-cau-hinh.json (zalo_ids). Luôn ghi dieu-khien-may/bao-anh.jsonl. Trùng nội dung trong 10 phút chỉ gửi một lần.
   cho_nguoi_that(het_chan, ...)  tạm dừng đúng chỗ: chờ tới khi het_chan() trả True (anh đã làm xong), nhắc lại sau mỗi 10 phút, tối đa N phút; anh bấm
-                                  "Em làm xong rồi" (cờ nguoi_xong của Trình duyệt TISA) hoặc "Dừng AI ngay" thì thoát ngay.
+                                  "Tôi làm xong rồi" (cờ nguoi_xong của Trình duyệt TISA) hoặc "Dừng AI ngay" thì thoát ngay.
 
 Tin báo CHỈ chứa lý do (ví dụ "Máy hiện hộp Touch ID, anh xác thực giúp em"). Không bao giờ chứa mật khẩu, mã, khóa.
 """

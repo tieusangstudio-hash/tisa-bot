@@ -28,7 +28,7 @@ except Exception:  # noqa: BLE001
 SLUG = "tisa-dau-noi"
 TEN = "Đạt Đấu Nối"
 MUC_NO_LUC = ("off", "low", "medium", "high", "xhigh", "ultra")
-MAC_DINH = {"model_provider": "anthropic-cli", "model": "claude-opus-5-5", "reasoning": "high"}
+MAC_DINH = {"model_provider": "anthropic-cli", "model": "claude-opus-5-5", "reasoning": "medium"}
 KHOA = ("model_provider", "model", "reasoning")
 _RE_GT = re.compile(r"^[A-Za-z0-9._:/@+-]{1,120}$")
 _khoa = threading.RLock()
@@ -218,7 +218,145 @@ def trang_thai() -> dict:
             "muc_no_luc": list(MUC_NO_LUC), "trinh_duyet": doc_trinh_duyet()}
 
 
+# ---------------------------------------------------------------- (21/12) kết nối khó cho nhanh
+# Chủ: "nâng cấp các phần đấu nối khó, phức tạp cho nhanh và đơn giản". Hai việc máy làm thay người:
+# ① tạo đường link bật đúng API Google trong ĐÚNG dự án của khóa đã nối (số dự án nằm ở đầu Client ID), khỏi chọn dự án, khỏi tìm API;
+# ② lấy tệp khóa vừa tải về (OAuth client JSON hoặc Service account JSON) để nạp vào ô của thẻ, khỏi kéo thả, AI không cần đọc khóa.
+API_GOOGLE = {
+    "ads": ["googleads.googleapis.com"],
+    "analytics": ["analyticsdata.googleapis.com", "analyticsadmin.googleapis.com"],
+    "search_console": ["searchconsole.googleapis.com"],
+    "sheets": ["sheets.googleapis.com", "drive.googleapis.com"],
+    "workspace": ["gmailmcp.googleapis.com", "drivemcp.googleapis.com", "docsmcp.googleapis.com", "sheetsmcp.googleapis.com",
+                  "slidesmcp.googleapis.com", "calendarmcp.googleapis.com", "chatmcp.googleapis.com", "tasksmcp.googleapis.com",
+                  "people.googleapis.com"],
+}
+_THE_API = {"google-ads": "ads", "google-analytics": "analytics", "google-search-console": "search_console", "google-sheets": "sheets",
+            "google-workspace-official": "workspace"}
+_RE_DU_AN = re.compile(r"^(\d{6,20})-[a-z0-9]+\.apps\.googleusercontent\.com$")
+
+
+def du_an_cua_ket_noi(cid: str) -> str:
+    """Số (hoặc mã) dự án Google Cloud của khóa trong một kết nối: đầu Client ID, hoặc project_id của Service account. Rỗng nếu không biết."""
+    try:
+        import mcp_store
+        s = mcp_store.connection_secrets(cid) or {}
+    except Exception:  # noqa: BLE001
+        return ""
+    m = _RE_DU_AN.match(str(s.get("client_id") or "").strip())
+    if m:
+        return m.group(1)
+    try:
+        sa = json.loads(s.get("service_account") or "{}")
+        pid = str(sa.get("project_id") or "")
+        return pid if re.fullmatch(r"[a-z][a-z0-9-]{4,40}", pid) else ""
+    except (ValueError, TypeError, AttributeError):
+        return ""
+
+
+def link_bat_api(the: str, cid: str = "") -> str:
+    """Link một trang bật các API mà thẻ `the` cần, kèm đúng dự án của kết nối `cid` (nếu có). Rỗng nếu thẻ không cần bật API."""
+    nhom = _THE_API.get(the) or (the if the in API_GOOGLE else "")
+    if not nhom:
+        return ""
+    url = "https://console.cloud.google.com/flows/enableapi?apiid=" + ",".join(API_GOOGLE[nhom])
+    du_an = du_an_cua_ket_noi(cid) if cid else ""
+    return url + ("&project=" + du_an if du_an else "")
+
+
+def _thu_muc_tai() -> list:
+    # Chrome ngoài và trình duyệt riêng (Chrome với hồ sơ trinh-duyet/ho-so) tải về ~/Downloads; khung trình duyệt bảng phụ tải về browser-panel/downloads-*.
+    ds = [Path.home() / "Downloads"]
+    try:
+        ds += [p for p in (ROOT / "server" / "browser-panel").glob("downloads-*") if p.is_dir()]
+    except OSError:
+        pass
+    return ds
+
+
+def tep_vua_tai(loai: str, phut: int = 20) -> dict:
+    """Tệp khóa Google vừa tải trong `phut` phút gần nhất. loai = "client" (OAuth client JSON: web/installed) hoặc "service_account".
+    Nhận theo NỘI DUNG chứ không theo tên (trình duyệt riêng đặt tên tệp tải về bằng mã ngẫu nhiên). Trả {"ok", "noi_dung", "ten", "thong_tin"}."""
+    import time
+    moc = time.time() - max(1, phut) * 60
+    ung = []
+    for d in _thu_muc_tai():
+        try:
+            for p in d.iterdir():
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                if p.is_file() and st.st_mtime >= moc and 50 < st.st_size < 64000:
+                    ung.append((st.st_mtime, p))
+        except OSError:
+            continue
+    for _, p in sorted(ung, reverse=True):
+        try:
+            txt = p.read_text(encoding="utf-8")
+            j = json.loads(txt)
+        except (OSError, ValueError, UnicodeDecodeError):
+            continue
+        if not isinstance(j, dict):
+            continue
+        if loai == "service_account" and j.get("type") == "service_account" and j.get("private_key") and j.get("client_email"):
+            return {"ok": True, "noi_dung": txt, "ten": p.name, "thong_tin": j.get("client_email")}
+        c = j.get("web") or j.get("installed")
+        if loai == "client" and isinstance(c, dict) and c.get("client_id") and c.get("client_secret"):
+            return {"ok": True, "noi_dung": txt, "ten": p.name, "thong_tin": str(c.get("client_id"))[:28] + "…"}
+    return {"ok": False, "loi": "Chưa thấy tệp khóa Google nào vừa tải về (trong %d phút). Ở trang Google bấm Download JSON rồi bấm lại nút này." % phut}
+
+
 # ---------------------------------------------------------------- đường web
+_RE_XONG = re.compile(r"(^|\s)(xong|xong rồi|được rồi|đăng nhập rồi|đã đăng nhập|cho phép rồi|bấm rồi|làm xong|đã xong|ok|oke|okay|done|làm tiếp|tiếp đi|tiếp tục)(\s|$|[.,!])", re.I)
+_RE_HOI = re.compile(r"chưa|\?|bao giờ|khi nào|tới đâu|đến đâu|sao rồi|thế nào|ra sao", re.I)
+
+
+def giong_cho_dat(conv_sid: str, cau: str):
+    """(21/12/2026, chủ: "người dùng và Đạt trao đổi qua lại cho dễ") Anh nói trong cuộc gọi lúc Đạt đang kết nối giúp.
+
+    Đạt đang có lượt chạy trong ô chat thì lời anh vào THẲNG lượt đó (như tin gõ chen vào), không mở một Đạt thứ hai chạy song song
+    giành trình duyệt. Anh nói "xong rồi", "đăng nhập rồi" lúc Đạt chờ anh thì Đạt làm tiếp ngay. Trả câu cho giọng gọi đọc,
+    hoặc None khi Đạt không có việc đang chạy (giọng gọi hỏi Đạt như thường)."""
+    cau = str(cau or "").strip()
+    if not cau or not conv_sid:
+        return None
+    try:
+        import steer_inbox
+        import tisa_browser as B
+    except Exception:  # noqa: BLE001
+        return None
+    dang_chay = bool(steer_inbox.INBOX.running(conv_sid))
+    with B._khoa:
+        cn = B._tt.get("cho_nguoi") or None
+        bao_xong = bool(cn) and len(cau) <= 80 and bool(_RE_XONG.search(cau.lower())) and not _RE_HOI.search(cau)
+        if bao_xong:
+            B._tt["nguoi_xong"] = True
+    if not dang_chay and not bao_xong:
+        return None
+    da_gui = False
+    if dang_chay and not bao_xong:
+        da_gui = steer_inbox.INBOX.put(conv_sid, "[Anh nói qua cuộc gọi] " + cau) is not None
+    gan_nhat = ""
+    try:
+        nk = B.doc_nk(3)
+        if nk:
+            x = nk[-1]
+            gan_nhat = str(x.get("mo_ta") or x.get("ten") or x.get("op") or "")[:120]
+    except Exception:  # noqa: BLE001
+        pass
+    if bao_xong:
+        return "Dạ, Đạt làm tiếp ngay."
+    ly = str((cn or {}).get("ly_do") or "").strip().rstrip(".")
+    if not da_gui:
+        return "Đạt đang làm việc kết nối." + (" Giờ anh cần làm: " + ly + "." if ly else "")
+    # (21/12, chủ hỏi "giờ bấm ở đâu" mà chỉ nghe "em xem bước kế tiếp"): Đạt đang chờ anh thì đọc ĐÚNG việc anh cần làm.
+    # Kết quả này hiện thành bong bóng chat nên là câu cho người đọc, không có lời dặn model.
+    if ly:
+        return "Em đã chuyển lời anh cho Đạt. Giờ anh cần làm: " + ly[:300] + "."
+    return "Em đã chuyển lời anh cho Đạt." + (" Đạt vừa làm: " + gan_nhat + "." if gan_nhat else "")
+
+
 def gan(app) -> None:
     from fastapi.responses import JSONResponse
 
@@ -248,6 +386,16 @@ def gan(app) -> None:
                 return JSONResponse(r2, status_code=400)
             r = {**r, **r2}
         return JSONResponse(r, status_code=200)
+
+    @app.get("/tisa-dau-noi/bat-api")
+    async def _bat_api(the: str = "", conn: str = ""):
+        url = link_bat_api(str(the)[:60], str(conn)[:80])
+        return JSONResponse({"ok": bool(url), "url": url})
+
+    @app.get("/tisa-dau-noi/tep-vua-tai")
+    async def _tep_vua_tai(loai: str = "client"):
+        r = tep_vua_tai("service_account" if loai == "service_account" else "client")
+        return JSONResponse(r, headers={"Cache-Control": "no-store"})
 
     @app.on_event("startup")
     async def _bat_dau():

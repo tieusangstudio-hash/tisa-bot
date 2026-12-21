@@ -934,10 +934,10 @@
   /* V3.34 (chủ 19/11/2026): việc làm web (trang Quản lý web: dựng, sửa, đưa lên Cloudflare, gắn tên miền...) giao cho cộng sự "Quản Trị WEB".
      Nhận ra bằng cờ agent từ trang Quản lý web, hoặc lời nhờ nhắc kỹ năng dq-quan-tri-web. Đi trước nhánh Đạt (lời nhờ web có chữ Cloudflare). */
   function laViecWeb(text, agent) { return agent === "tisa-quan-tri-web" || /dq-quan-tri-web/.test(String(text || "")); }
-  function guiNgam(text, tieuDe, agent, td) {
+  function guiNgam(text, tieuDe, agent, td, daCap) {
     var web = laViecWeb(text, agent) && W.TISAQuanTriWeb && typeof W.TISAQuanTriWeb.moPhien === "function";
     var dauNoi = !web && laViecKetNoi(text, tieuDe) && W.TISADauNoi && typeof W.TISADauNoi.moPhien === "function";
-    (canToanQuyen(text, tieuDe) ? capToanQuyen() : Promise.resolve()).then(function () { return web ? W.TISAQuanTriWeb.moPhien() : dauNoi ? W.TISADauNoi.moPhien() : false; }).catch(function () { return false; }).then(function (ok) {
+    (!daCap && canToanQuyen(text, tieuDe) ? capToanQuyen() : Promise.resolve()).then(function () { return web ? W.TISAQuanTriWeb.moPhien() : dauNoi ? W.TISADauNoi.moPhien() : false; }).catch(function () { return false; }).then(function (ok) {
       if (!ok) { try { if (typeof W.newChat === "function") W.newChat(); } catch (e) {} }
       return apDungTd(td);          // gắn đúng trình duyệt anh đã chọn (① chạy ngầm / ② Chrome hồ sơ) cho ô chat vừa mở, TRƯỚC khi gửi việc
     }).then(function () {
@@ -947,7 +947,7 @@
       }, 300);
     });
   }
-  function nhoAI(text, tieuDe, agent) {
+  function nhoAI(text, tieuDe, agent, khiChon) {
     text = String(text || "").trim();
     if (!text || nhoDang) return Promise.resolve(false);
     nhoDang = true; css3();
@@ -955,10 +955,11 @@
     return chonTrinhDuyetDauNoi().then(function (td) {
       if (td === false) { nhoDang = false; thongBaoNho("Chưa bắt đầu: anh chưa chọn trình duyệt. Bấm lại nút khi sẵn sàng.", false); return Promise.reject("huy-chon-chrome"); }
       tdChon = td;
+      if (typeof khiChon === "function") { try { khiChon(); } catch (x) {} }      // (21/12) mở cửa sổ trợ lý + lời chào ngay khi anh chọn xong trình duyệt
       var ch = td && td.loai === "chrome" ? { thu_muc: td.ho_so, ten: td.ten } : null;
       if (td && td.loai === "rieng") text += "\n\n[Trình duyệt anh đã chọn: trình duyệt riêng chạy ngầm, hiện ngay trong khung Trình duyệt bên phải ô chat. Mở trang bằng op=open, KHÔNG mở Chrome ngoài. Trang chưa đăng nhập thì nhờ anh đăng nhập ngay trong khung.]";
       if (ch) text += "\n\n[Chrome anh đã chọn: " + (ch.ten || ch.thu_muc) + ". Chỉ mở và làm việc trong ĐÚNG hồ sơ Chrome này (op=mo_chrome không cần ho_so). Không mở Chrome mới, không mở hồ sơ khác; trang chưa đăng nhập thì nhờ anh đăng nhập ngay trong hồ sơ này.]";
-      return Promise.all([api("/trinh-duyet/trang-thai?nhe=1"), api("/may-ai/trang-thai")]);
+      return Promise.all([api("/trinh-duyet/trang-thai?nhe=1"), api("/may-ai/trang-thai"), api("/trinh-duyet/muc", { muc: "toan_quyen", phut: 0 })]);       // (21/12) cấp quyền trình duyệt cùng lúc, khỏi chờ lượt
     }).then(function (r) {
       var sm = r[1] || {}, q = sm.quyen || {}, coMay = sm.ho_tro !== false, canh = "";
       if (coMay && sm.he === "macOS" && (!q.tro_nang || q.ghi_man_hinh === false)) {
@@ -966,11 +967,10 @@
         canh = " macOS cần anh bật quyền Trợ năng và Ghi màn hình cho TISA BOT (em đã mở sẵn Cài đặt, anh chỉ cần bật công tắc). Trong lúc đó em làm bằng trình duyệt trước.";
       }
       return Promise.all([
-        api("/trinh-duyet/muc", { muc: "toan_quyen", phut: 0 }),
         coMay ? api("/may-ai/muc", { muc: "toan_quyen", phut: 0 }) : 0,
         coMay ? api("/may-ai/cho-xoa", { phut: 0 }) : 0
       ]).then(function () {
-        guiNgam(text + CAM_XOA, tieuDe || "Hỗ trợ cài đặt", agent, tdChon); lam(true);
+        guiNgam(text + CAM_XOA, tieuDe || "Hỗ trợ cài đặt", agent, tdChon, true); lam(true);
         // (V3.43, chủ 22/11) Đấu nối tự động: mở khung Trình duyệt cạnh màn hình để anh thấy bot đang làm gì, ở trang Chrome nào.
         if (W.TISAKhungTD && innerWidth > 820) setTimeout(function () { try { sessionStorage.removeItem("tkd-tat:" + ((W.TISASessions && W.TISASessions.current && W.TISASessions.current()) || "")); } catch (x) {} W.TISAKhungTD.mo({ cho: true }); }, 2500);
         thongBaoNho("TISA BOT đang làm giúp anh. Cửa sổ trợ lý ở góc phải màn hình báo tiến độ, anh nói hoặc gõ với em được ở đó. Đã bật Toàn quyền 2 giờ (không xóa tệp)." + canh, !!canh);
@@ -1085,13 +1085,21 @@
     });
     return best;
   }
+  var SO_TAY = { "meta-ads": "30-meta-facebook-ads.md", "facebook-pages": "30-meta-facebook-ads.md", "ket-noi-meta": "30-meta-facebook-ads.md", "cloudflare": "70-cloudflare-deploy-web.md",
+    "zalo": "50-zalo-telegram.md", "google-oauth": "20-google-workspace.md", "notebooklm": "20-google-workspace.md", "tiktok": "40-tiktok.md",
+    "google-workspace": "20-google-workspace.md", "google-ads-analytics": "20-google-workspace.md", "google-search-console": "20-google-workspace.md", "google-sheets": "20-google-workspace.md" };
   function loiKetNoiTuDong(j, ten) {
     var d = timHdKn(j, ten), L = [];
-    L.push("Dùng skill dq-ho-tro-ket-noi: KẾT NỐI TỰ ĐỘNG \"" + ten + "\" vào TISA BOT, làm TỪ ĐẦU ĐẾN CUỐI, không hỏi lại những gì tự làm được.");
+    L.push("KẾT NỐI TỰ ĐỘNG \"" + ten + "\" vào TISA BOT, làm TỪ ĐẦU ĐẾN CUỐI, không hỏi lại những gì tự làm được.");
+    // (21/12) Sổ tay ngắn đúng công cụ đã ở ngay dưới: làm luôn, khỏi đọc ~165 KB kỹ năng trước mỗi lần (chậm nhất là chỗ này). Kẹt mới mở thêm.
+    if (d) L.push("SỔ TAY NGẮN của công cụ này ở ngay dưới: làm luôn theo đó, KHÔNG đọc trước các skill. Chỉ khi kẹt hoặc giao diện khác mô tả mới mở dq-dau-noi-cong-cu/references/" + (SO_TAY[d.id] || "10-mcp-chung.md") + " và 90-thang-go-roi.md (cách làm chung ở skill dq-ho-tro-ket-noi).");
+    else L.push("Công cụ này chưa có sổ tay ngắn: đọc skill dq-ho-tro-ket-noi và dq-dau-noi-cong-cu trước rồi làm.");
     L.push("Anh đã cấp toàn quyền điều khiển trình duyệt và máy tính (không xóa tệp). Em tự mở trang, bấm, gõ, lấy mã và dán kín vào TISA BOT. Việc nào em không làm thay được thì dừng và nói anh ĐÚNG MỘT việc cần bấm gì, ở đâu; anh xong thì em làm tiếp ngay.");
     L.push("");
     if (d) {
       L.push("MỤC TIÊU: " + d.muc_tieu + ".");
+      // (21/12) Thẻ Google dùng OAuth client loại Web application: địa chỉ quay về theo đúng địa chỉ TISA BOT đang mở (như ô sao chép trong thẻ).
+      if (/^google-(workspace|ads-analytics|oauth)$/.test(d.id)) L.push("ĐỊA CHỈ QUAY VỀ (Authorized redirect URI): " + location.origin.replace("://127.0.0.1", "://localhost") + "/connect/oauth/callback");
       if ((d.can_lay || []).length) L.push("CẦN LẤY VÀ ĐIỀN: " + d.can_lay.join("; ") + ".");
       if ((d.trang || []).length) L.push("TRANG WEB: " + d.trang.join(" ; "));
       L.push("CÁC BƯỚC (làm lần lượt; giao diện các nền tảng đổi nhanh, thấy khác mô tả thì tìm mục tương đương hoặc tra tài liệu chính thức rồi làm tiếp):");
@@ -1102,9 +1110,18 @@
       var ph = (j.phu || {}); Object.keys(ph).forEach(function (k) { if (nfc(ten).indexOf(k) >= 0) L.push(ph[k]); });
     }
     L.push("");
+    // (21/12) Cửa sổ trợ lý có bảng 5 bước và anh có thể đang GỌI ĐIỆN với em: báo theo bước để bảng tự đánh dấu, câu ngắn đọc thành lời được.
+    L.push("BÁO TIẾN ĐỘ CHO ANH: mỗi khi sang giai đoạn mới, viết MỘT dòng mở đầu đúng dạng \"Bước N/5: <việc đang làm>\" theo 5 giai đoạn: 1 Mở trang của dịch vụ; 2 Tạo app hoặc lấy khóa; 3 Dán khóa vào TISA BOT; 4 Anh đăng nhập, bấm Cho phép; 5 Kiểm tra kết nối (giai đoạn không cần thì bỏ qua, nhảy tới số kế). Câu báo ngắn, dễ đọc thành lời, không đọc mã hay khóa ra. Nối và kiểm tra xong thì viết dòng \"ĐÃ NỐI XONG\" kèm một câu anh dùng được gì ngay. Tin nhắn mở đầu \"[Anh nói qua cuộc gọi]\" là anh nói chen vào: trả lời ngắn rồi làm tiếp.");
+    L.push("");
     L.push("QUY TẮC CHUNG:");
     (j.chung || []).forEach(function (x) { L.push("- " + x); });
     return L.join("\n");
+  }
+  var BUOC_KN = ["Mở trang của dịch vụ", "Tạo app hoặc lấy khóa", "Dán khóa vào TISA BOT", "Anh đăng nhập, bấm Cho phép", "Kiểm tra kết nối"];
+  function moTroLyKn(ten) {
+    if (!W.TISATroLyNoi) return;
+    W.TISATroLyNoi.bat("Kết nối " + ten, false, { buoc: BUOC_KN, goi: true,
+      chao: "Chào anh, em là Đạt Đấu Nối. Em nối " + ten + " cho anh, khoảng " + BUOC_KN.length + " bước, chừng vài phút. Em tự làm hết; tới bước cần anh đăng nhập hay bấm Cho phép em sẽ nói. Anh muốn hỏi gì cứ nói với em." });
   }
   W.TISAKetNoiTuDong = { loi: function (ten) { return taiHdKn().then(function (j) { return loiKetNoiTuDong(j, ten); }); } };
   function tenTheKn(e) { var n = e && e.firstChild ? String(e.firstChild.textContent || "").trim() : String((e && e.textContent) || "").trim(); return n; }
@@ -1133,9 +1150,61 @@
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     var ten = b.getAttribute("data-tbd-auto-ten");
+    if (noiNhanh(b)) return;        // (21/12) nối được không cần AI: làm ngay, khỏi mở phiên Đạt
     b.disabled = true;
-    taiHdKn().then(function (j) { return nhoAI(loiKetNoiTuDong(j, ten), "Kết nối " + ten); }).then(function () { b.disabled = false; });
+    // (21/12/2026, chủ) Bấm là có Đạt chào bằng giọng + chữ, bảng 5 bước biết tới đâu, cuộc gọi tự bật để anh và Đạt nói qua lại.
+    taiHdKn().then(function (j) { return nhoAI(loiKetNoiTuDong(j, ten), "Kết nối " + ten, undefined, function () { moTroLyKn(ten); }); })
+      .then(function (ok) { b.disabled = false; if (ok === false && W.TISATroLyNoi) W.TISATroLyNoi.dong(); });
   }, true);
+  /* (21/12/2026, chủ: "đấu nối nhanh như Nói là làm") Dịch vụ chỉ cần đăng nhập web / quét QR, hoặc dùng lại được khóa Google đã nối ở thẻ khác:
+     bấm luôn nút Kết nối của thẻ (mở khung, bấm Dùng lại khóa, bấm Kết nối), anh chỉ còn đăng nhập và bấm Cho phép. Vài giây thay cho mấy phút chờ AI. */
+  function noiNhanh(b) {
+    var card = b.closest && b.closest(".cat-card"), nut = card && card.querySelector("[data-connect]");
+    var q = nut && typeof W.TISAConnNhanh === "function" ? W.TISAConnNhanh(nut.getAttribute("data-connect")) : null;
+    if (!q || !(q.nhanh || q.dung_lai)) return false;
+    var id = nut.getAttribute("data-connect"), canApi = q.dung_lai && /^google-(ads|analytics|search-console|sheets|workspace-official)$/.test(id);
+    // (21/12) Dùng lại khóa Google cho dịch vụ mới thì dự án của khóa đó còn phải bật API dịch vụ ấy: mở sẵn trang bật API của ĐÚNG dự án.
+    // Mở cửa sổ trống ngay trong cú bấm (trình duyệt chặn cửa sổ mở sau khi chờ mạng), có link rồi mới chuyển tới.
+    var cs = null;
+    if (canApi) { try { cs = W.open("", "_blank"); } catch (x) { cs = null; } }
+    nut.click();
+    var n = 0;
+    (function bam() {
+      var go = D.querySelector("#cGo");
+      if (!go && n++ < 20) { setTimeout(bam, 100); return; }
+      if (!go) { if (cs) try { cs.close(); } catch (x) {} return; }
+      var dl = D.querySelector("#reuseBtn"), sel = D.querySelector("#reuseSel"), tu = sel ? sel.value : "";
+      if (dl && !dl.disabled) dl.click();
+      if (cs) fetch("/tisa-dau-noi/bat-api?the=" + encodeURIComponent(id) + "&conn=" + encodeURIComponent(tu), { cache: "no-store" }).then(function (r) { return r.json(); })
+        .then(function (r) { if (r && r.url) cs.location.href = r.url; else cs.close(); }).catch(function () { try { cs.close(); } catch (x) {} });
+      setTimeout(function () { if (!go.disabled) go.click(); }, 150);
+    })();
+    thongBaoNho(canApi ? "Em dùng lại khóa Google đã nối và bấm Kết nối luôn. Em mở sẵn trang bật API của đúng dự án: anh bấm Bật (Enable). Trang đăng nhập Google mở ra thì chọn tài khoản, bấm Cho phép là xong."
+      : q.dung_lai ? "Em dùng lại khóa Google đã nối ở thẻ khác và bấm Kết nối luôn. Trang đăng nhập mở ra thì anh chọn tài khoản và bấm Cho phép là xong."
+      : q.loai === "qr" ? "Em mở mã QR ngay. Anh quét bằng điện thoại là xong." : "Em bấm Kết nối luôn. Trang đăng nhập mở ra thì anh đăng nhập và bấm Cho phép là xong.", false);
+    return true;
+  }
+  /* (21/12) Nói "kết nối Gmail", "nối Fanpage" với Nói là làm: qua trang Kết nối, tìm đúng thẻ rồi bấm "⚡ Kết nối tự động" (nhanh thì không cần AI, khó thì giao Đạt). */
+  function ketNoiTheoTen(ten) {
+    var k = nfc(ten).replace(/\s+/g, " ").trim();
+    try { W.Alpine.store("nav").go("mcp"); } catch (x) { location.hash = "#p=mcp"; }
+    var n = 0;
+    return new Promise(function (xong) {
+      (function tim() {
+        chenAutoKn();
+        var ds = Array.prototype.slice.call(D.querySelectorAll("[data-tbd-auto-ten]")), tot = null, diem = 0;
+        ds.forEach(function (x) {
+          var t = nfc(x.getAttribute("data-tbd-auto-ten")), d = t === k ? 100 : t.indexOf(k) >= 0 ? 50 - t.length / 10 : k.indexOf(t.split(" (")[0]) >= 0 ? 30 : 0;
+          if (x.closest(".cat-card") && d) d += 1;          // thẻ trong kho: nối mới
+          if (d > diem) { diem = d; tot = x; }
+        });
+        if (!tot && n++ < 30) { setTimeout(tim, 150); return; }
+        if (tot) { try { tot.scrollIntoView({ block: "center" }); } catch (x) {} tot.click(); xong(tot.getAttribute("data-tbd-auto-ten")); }
+        else taiHdKn().then(function (j) { return nhoAI(loiKetNoiTuDong(j, ten), "Kết nối " + ten, undefined, function () { moTroLyKn(ten); }); }).then(function () { xong(ten); });       // chưa có thẻ (TikTok, Telegram, Meta Ads...): giao Đạt với sổ tay ngắn
+      })();
+    });
+  }
+  W.TISAKetNoiTheoTen = ketNoiTheoTen;
 
   function batDauKn() {
     var nd = D.getElementById("knNd"), v = nd ? String(nd.value || "").trim() : "";

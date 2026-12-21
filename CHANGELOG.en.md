@@ -8,6 +8,20 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.141] - 2026-12-21
+### Added
+- **TISA suite V4.92: "Nói là làm" (say it, it's done) voice control of the computer.**
+  - A mic button next to the chat box opens a floating panel: say "open Shopee and search shoes", "click the second one", "pick black, size 2XL", "move the window left", "open the video folder"... Known commands run instantly without AI; free-form sentences go to a fast AI (about 2 s); big jobs (email, figures, writing) go to the main brain in the background.
+  - Listens two ways (Chrome + ChatGPT Live), fixes misheard words (YouTube, Facebook, CapCut, Canva...), learns when told "not X but Y", and shows "Em hiểu: ..." before acting.
+  - Reads context: knows the topmost window (including Quick Look) and remembers the last 5 turns. Its own orange cursor never takes over your mouse.
+  - Safety unchanged: sending, posting and deleting files always ask first; cutting and deleting inside CapCut runs straight away; bank and wallet pages are never read or clicked.
+- **Faster Đạt Đấu Nối connections.** Services that only need a sign-in or a reused key connect in one tap without AI; Google: "Use the file just downloaded" and "Enable API for this project" buttons; Cloudflare: "Create token with permissions". Auto-connect opens Đạt with a voice greeting and a 5-step progress board.
+
+### Fixed
+- Agents carry on by themselves after an update or restart: background jobs that finish after a restart now open the follow-up turn (before, you had to say "continue"); a promise like "when this finishes I will..." is attached to the running job and survives restarts.
+- Picking a colour or size on Shopee no longer un-selects itself (a second confirming click toggled it off). Already selected options are not clicked again.
+- The assistant window button now reads "Tôi làm xong rồi" (I'm done).
+
 ## [0.631.140] - 2026-12-21
 ### Fixed
 - **TISA V4.91: When a plan runs out of quota in the middle of a team step, the step is handed over and carries on until it is done.**

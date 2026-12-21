@@ -225,6 +225,8 @@ def cua_so_tai(x: float, y: float):
 def tim_cua_so(ten: str):
     """Cửa sổ của ứng dụng (tên tiến trình, vd chrome, notepad) HOẶC có tiêu đề chứa `ten`; khớp tiêu đề được ưu tiên, rồi cửa sổ lớn nhất."""
     ten = (ten or "").strip().lower()
+    if ten.startswith("#id:"):          # đúng một cửa sổ theo mã: "Máy tính" còn khớp cả cửa sổ khác có chữ đó trong tiêu đề
+        return next((w for w in liet_ke_cua_so() if str(w["id"]) == ten[4:]), None)
     if ten.endswith(".exe"):
         ten = ten[:-4]
     if not ten:
@@ -542,3 +544,45 @@ def tat_con_tro() -> None:
                 p.kill()
             except OSError:
                 pass
+
+
+# ---------------------------------------------------------------- dời và đổi cỡ cửa sổ (Nói là làm)
+def vung_lam_viec(w: dict):
+    """Phần màn hình dùng được (trừ thanh tác vụ) của màn hình chứa cửa sổ."""
+    import ctypes.wintypes as WT
+
+    class MI(ctypes.Structure):
+        _fields_ = [("cb", WT.DWORD), ("m", WT.RECT), ("v", WT.RECT), ("f", WT.DWORD)]
+    u = ctypes.windll.user32
+    u.MonitorFromWindow.argtypes, u.MonitorFromWindow.restype = [WT.HWND, WT.DWORD], ctypes.c_void_p
+    u.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    i = MI(cb=ctypes.sizeof(MI))
+    u.GetMonitorInfoW(u.MonitorFromWindow(w["id"], 2), ctypes.byref(i))
+    return i.v.left, i.v.top, i.v.right - i.v.left, i.v.bottom - i.v.top
+
+
+def doi_khung(w: dict, x: float, y: float, rong=None, cao=None, theo=None) -> str:
+    import ctypes.wintypes as WT
+    u = ctypes.windll.user32
+    u.SetWindowPos.argtypes = [WT.HWND, WT.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, WT.UINT]
+    u.ShowWindow.argtypes = [WT.HWND, ctypes.c_int]
+    u.ShowWindow(w["id"], 9)
+    n = 12 if theo else 1
+    for i in range(1, n + 1):
+        t = i / n
+        gx, gy = w["x"] + (x - w["x"]) * t, w["y"] + (y - w["y"]) * t
+        if not u.SetWindowPos(w["id"], None, int(gx), int(gy), int(rong or 0), int(cao or 0), 0x0014 | (0 if rong and cao else 0x0001)):
+            return "cửa sổ này không cho dời"
+        if theo and i % 2 == 0:
+            theo(gx, gy)
+        if n > 1:
+            time.sleep(0.016)
+    return ""
+
+
+def thu_nho(w: dict) -> str:
+    import ctypes.wintypes as WT
+    u = ctypes.windll.user32
+    u.ShowWindow.argtypes = [WT.HWND, ctypes.c_int]
+    u.ShowWindow(w["id"], 6)
+    return ""

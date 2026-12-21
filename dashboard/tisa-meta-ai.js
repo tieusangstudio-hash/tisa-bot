@@ -29,7 +29,7 @@
     var mien = "";
     try { mien = new URL(d.quayVe).hostname; } catch (e) {}
     return [
-      "Dùng skill dq-ho-tro-ket-noi, mục \"Kết nối Meta\": nối Fanpage Facebook vào TISA BOT để bot tự trả lời tin nhắn và bình luận. Làm luôn từng bước, chụp màn hình kiểm tra sau mỗi bước.",
+      "Nối Fanpage Facebook vào TISA BOT để bot tự trả lời tin nhắn và bình luận. Các bước và thông tin cần đã ở ngay dưới: làm luôn, KHÔNG đọc trước các skill (kẹt mới mở skill dq-ho-tro-ket-noi mục \"Kết nối Meta\" và dq-dau-noi-cong-cu/references/30-meta-facebook-ads.md). Đọc trang bằng chữ để kiểm tra, chỉ chụp màn hình khi chữ không đủ.",
       "Việc này dùng hộp \"Kết nối Meta\" (Facebook Messenger) của TISA BOT. KHÔNG dùng thẻ \"Meta Ads\" (thẻ đó chỉ đọc số liệu quảng cáo, không trả lời Fanpage).",
       "KHÔNG tạo kết nối thử (kiểu \"kết nối thử a\"); hỏng thì sửa đúng chỗ theo bảng lỗi bên dưới, không làm lại từ đầu.",
       "",

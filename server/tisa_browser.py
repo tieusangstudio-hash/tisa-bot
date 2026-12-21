@@ -2816,8 +2816,8 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
                 with _khoa:
                     if _tt["dung"]:
                         return "DA_DUNG: Anh đã bấm Dừng ngay."
-                    if _tt.pop("nguoi_xong", False):          # (V3.04) anh bấm "Em làm xong rồi" ở cửa sổ trợ lý nổi
-                        return "Anh báo đã làm xong (bấm Em làm xong rồi). Gọi look để kiểm tra trang."
+                    if _tt.pop("nguoi_xong", False):          # (V3.04) anh bấm "Tôi làm xong rồi" ở cửa sổ trợ lý nổi
+                        return "Anh báo đã làm xong (bấm Tôi làm xong rồi). Gọi look để kiểm tra trang."
                 try:
                     now = await p.js("({u: location.href, t: document.body ? document.body.innerText.slice(0, 6000) : ''})", timeout=5)
                 except RuntimeError:

@@ -18777,6 +18777,33 @@ def background_active(brain: str = Query("brain"), chat_id: str = Query("")):
 # cách mở lượt nối tiếp ở đây. Closure vẫn chạy được sau khi socket đóng (limit_resume dựa đúng
 # vào điều này). Máy chủ khởi động lại thì sổ rỗng: khi đó chỉ báo và mời nhắn "làm tiếp".
 _NOI_TIEP_WEB: dict = {}
+# (21/12/2026, chủ: "cập nhật thì các cộng sự tự động làm tiếp công việc, không cần phải nhắc lại")
+# Sau khi khởi động lại, sổ trên rỗng: việc chạy nền xong là phải nhắn "làm tiếp". Giờ trang nào kết nối cũng để lại một
+# cách mở lượt CHUNG (theo phiên bất kỳ); chưa có trang nào thì lời làm tiếp xếp hàng ở _CHO_NOI_TIEP và chạy ngay khi có.
+_NOI_TIEP_CHUNG: list = [None]
+_CHO_NOI_TIEP: list = []
+
+
+def _runner_phien(sid: str):
+    """Cách mở lượt nối tiếp cho phiên này: của chính handler phiên đó, không có thì cách chung (sau khi khởi động lại)."""
+    r = _NOI_TIEP_WEB.get(sid) if sid else None
+    if r is not None or not sid:
+        return r
+    chung = _NOI_TIEP_CHUNG[0]
+    if chung is None:
+        return lambda _t, _d, _s=sid: _xep_hang_noi_tiep(_s, _t, _d)
+    try:
+        brain = str((get_store().get_session(sid) or {}).get("brain") or "brain")
+    except Exception:  # noqa: BLE001
+        brain = "brain"
+    return lambda _t, _d, _s=sid, _b=brain: chung(_s, _t, _b, _d)
+
+
+async def _xep_hang_noi_tiep(sid: str, text: str, do_sau: int) -> None:
+    _CHO_NOI_TIEP.append((sid, text, int(do_sau or 0)))
+    print(f"[noi tiep] chưa có trang nào kết nối, xếp hàng lượt làm tiếp cho {sid[:12]}", file=sys.stderr)
+
+
 # Độ sâu của lượt nối tiếp ĐANG chạy theo phiên, để chuỗi nối tiếp có trần.
 _DO_SAU_NOI_TIEP: dict = {}
 
@@ -18800,6 +18827,14 @@ _DANG_LAM_DO = re.compile(
     r"|\bxong (?:buoc nay |phan nay |viec nay |roi )?(?:em|minh|toi|tisa)\b"
     r"|\bxong (?:em |minh |toi )?(?:se|kiem|quet|ghep|gui|giao|bao)\b"
     r"|\b(?:sau do|roi) (?:em|minh|toi) (?:se )?(?:quet|ghep|kiem|gui|giao|render|dung|bao)\b")
+
+
+# (21/12/2026) "Bóc lời xong cả 5 buổi, em sẽ chia chương, bài và báo anh": hẹn làm tiếp khi việc nền ĐANG chạy xong.
+# Chỉ dùng khi khung chat còn việc nền đang chạy, nên bắt rộng cũng ít khi nhầm.
+_HEN_SAU_VIEC_NEN = re.compile(
+    r"\b(?:xong|hoan tat|co ket qua|chay xong|boc xong|render xong)\b.{0,60}\b(?:em|minh|toi|tisa)\b(?:\s+(?:se|lam|tu))?\s+\w+"
+    r"|\b(?:em|minh|toi) se (?:tu |lam |chia |gui |bao |ghep |cat |dung |xuat |tong hop |kiem )"
+    r"|\b(?:cho|doi) (?:no |viec nay |boc loi |render )?xong (?:roi )?(?:em|minh|toi)\b")
 
 
 def _dang_lam_do(text: str) -> bool:
@@ -18828,6 +18863,20 @@ async def _nhan_nuoi_tien_trinh(tag: str, brain: str, owner_chat: str, final_tex
                                                hua=hua, do_sau=do_sau)
     except Exception as e:
         print(f"[tien trinh nen] nhận theo dõi lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
+    if not ds and tu_lam_tiep and (hua or _HEN_SAU_VIEC_NEN.search(background_status._norm(str(final_text or "")))):
+        # (21/12/2026) Lượt này không bỏ lại việc nền mới, nhưng HỨA làm tiếp khi việc nền đang chạy (do lượt trước mở) xong
+        # ("bóc lời xong em sẽ chia chương"): gắn lời hứa vào việc đó, để nó xong là tự làm, kể cả sau khi khởi động lại.
+        try:
+            dang = [v for v in tien_trinh_nen.dang_chay(owner_chat) if not v.get("noi_tiep") or not v.get("sau_khi_xong")]
+            if dang:
+                hen = re.sub(r"\s+", " ", str(final_text or "")).strip()[:700]
+                v = tien_trinh_nen.gan_loi_dan_cho_viec_dang_chay(
+                    owner_chat, "Làm đúng điều đã hẹn với người dùng khi việc này xong: \"" + hen + "\"")
+                if v:
+                    return f"Việc chạy nền `{v.get('mo_ta', '')[:120]}` xong sẽ tự làm tiếp phần đã hẹn, không cần nhắc lại."
+        except Exception as e:  # noqa: BLE001
+            print(f"[tien trinh nen] gắn lời hẹn: {type(e).__name__}: {e}", file=sys.stderr)
         return ""
     if not ds:
         return ""
@@ -18868,7 +18917,7 @@ async def _khi_tien_trinh_xong(v: dict) -> None:
     sid = owner[len(WEB_CHAT_PREFIX):] if owner.startswith(WEB_CHAT_PREFIX) else ""
     do_sau = int(v.get("do_sau") or 0)
     muon_tiep = st == "done" and bool(v.get("noi_tiep"))
-    runner = _NOI_TIEP_WEB.get(sid) if sid else None
+    runner = _runner_phien(sid)
     se_tiep = muon_tiep and runner is not None and do_sau < tien_trinh_nen.TRAN_NOI_TIEP
     loi_dan = str(v.get("sau_khi_xong") or "")
     if se_tiep:
@@ -18909,7 +18958,7 @@ async def _khi_tien_trinh_treo(v: dict) -> None:
     dung = tien_trinh_nen.thoi_luong(float(v.get("dung_giay") or 0))
     sid = owner[len(WEB_CHAT_PREFIX):] if owner.startswith(WEB_CHAT_PREFIX) else ""
     do_sau = int(v.get("do_sau") or 0)
-    runner = _NOI_TIEP_WEB.get(sid) if sid else None
+    runner = _runner_phien(sid)
     se_nho_ai = runner is not None and do_sau < tien_trinh_nen.TRAN_NOI_TIEP
     text = (f"Việc chạy nền đã đứng yên {dung}: không dùng CPU và không ghi thêm tệp nào.\n\n`{mo_ta}`\n\n"
             "Có thể nó bị treo giữa chừng mà không báo lỗi. "
@@ -23085,6 +23134,33 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
     async def _ask_brain(request: str, sent: str, key: str, progress, said: str):
         """One main-brain run of a handoff: (answer, failed). Stopped after the call ended (the time limit, or the
         owner stopping the background work), it still says so in the chat, like the fast lane's background work."""
+        # (21/12/2026, chủ: "hội thoại kêu gì làm đó cho nhanh, đừng hỏi lại, Shopee đừng mở 2-3 tab") Lệnh điều khiển máy (mở web, tìm trên trang,
+        # bấm, cuộn, gõ, mở nhạc...) làm ngay bằng "Nói là làm": dùng lại thẻ đang mở, vài giây. Câu khác (số liệu, soạn bài, nhắc hẹn) vẫn qua bộ não chính.
+        # (21/12/2026) Cuộc gọi trong phiên Đạt Đấu Nối: lời anh vào thẳng lượt Đạt đang làm (không mở Đạt thứ hai, không qua Nói là làm).
+        try:
+            _ag = _voice_agent(conv_sid, brain) or {}
+        except Exception:  # noqa: BLE001
+            _ag = {}
+        if (_ag.get("slug") or "") == "tisa-dau-noi":
+            try:
+                import tisa_dau_noi
+                tra = tisa_dau_noi.giong_cho_dat(conv_sid, str(said or "").strip() or str(request or ""))
+                if tra:
+                    print(f"[voice live] chuyển lời cho Đạt đang làm: {str(said or request)[:80]!r}", file=sys.stderr)
+                    return tra, False
+            except Exception as e:  # noqa: BLE001
+                print(f"[voice live] chuyển lời cho Đạt lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+        try:
+            import tisa_noi_la_lam
+            nhanh = None if (_ag.get("slug") or "") == "tisa-dau-noi" else \
+                await tisa_noi_la_lam.lam_qua_giong(str(said or "").strip() or str(request or ""))
+            if nhanh:
+                print(f"[voice live] Nói là làm làm luôn: {str(said or request)[:80]!r}", file=sys.stderr)
+                return nhanh, False
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001 - lối tắt hỏng thì để bộ não chính làm như cũ
+            print(f"[voice live] Nói là làm lỗi, giao bộ não chính: {type(e).__name__}: {e}", file=sys.stderr)
         try:
             return await _voice_ask_tisa(sent, conv_sid, brain, key=key, progress=progress,
                                           call_lang=_live_call_lang(said, lang)), False
@@ -26395,6 +26471,17 @@ async def _chat_socket(ws):
             await _resume_cut_turns()
         except Exception as _e:  # noqa: BLE001 - a broken resume must never keep a page from connecting
             print(f"[turn resume] {type(_e).__name__}: {_e}", file=sys.stderr)
+        # (21/12/2026) Cách mở lượt nối tiếp chung cho mọi phiên, và chạy các lượt làm tiếp đã xếp hàng lúc chưa có trang nào.
+        _NOI_TIEP_CHUNG[0] = _start_followup_turn
+        while _CHO_NOI_TIEP:
+            _s, _t, _d = _CHO_NOI_TIEP.pop(0)
+            try:
+                _br = str((store.get_session(_s) or {}).get("brain") or "brain")
+                _tk = asyncio.create_task(_start_followup_turn(_s, _t, _br, _d))
+                _PUSH_TASKS.add(_tk)
+                _tk.add_done_callback(_PUSH_TASKS.discard)
+            except Exception as _e:  # noqa: BLE001
+                print(f"[noi tiep] chạy lượt xếp hàng: {type(_e).__name__}: {_e}", file=sys.stderr)
 
         while True:
             raw = await _real_ws.receive_text()
@@ -35180,7 +35267,7 @@ async def _github_start_turn(sid: str, text: str) -> bool:
     team = await asyncio.to_thread(_github_team, str(sid or ""))
     if team is not None:
         return await _github_team_fix(team, text)
-    runner = _NOI_TIEP_WEB.get(str(sid or ""))
+    runner = _runner_phien(str(sid or ""))
     if runner is None:
         return False
     t = asyncio.create_task(runner(text, 0))
@@ -39542,6 +39629,23 @@ try:
     tisa_mau_edit.gan(app, chu=_coach_chu)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_mau_edit] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+# ---- "Nói là làm" (server/tisa_noi_la_lam.py): bật micro, nói, máy làm ngay; việc lớn mới giao bộ não chính ----
+async def _noi_la_lam_lon(viec: str) -> str:
+    """Việc lớn giao từ Nói là làm: chạy bộ não chính, câu hỏi và kết quả nằm trong MỘT cuộc trò chuyện cố định để xem lại."""
+    store = get_store()
+    sid = store.get_or_create("noi-la-lam", brain=_brain_key("brain"), engine="noi-la-lam", model="")
+    store.append_message(sid, "user", viec)
+    kq = await _voice_ask_tisa(viec, sid, "brain", key=f"voice:{sid}:{uuid.uuid4().hex[:8]}")
+    store.append_message(sid, "assistant", kq)
+    return kq
+
+
+try:
+    import tisa_noi_la_lam
+    tisa_noi_la_lam.gan(app, chu=_coach_chu, ask=_coach_ask, lon=_noi_la_lam_lon, oauth=openai_oauth.write_codex_auth)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_noi_la_lam] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 # Token Apify dùng chung (V3.93): lấy từ phần Kết nối, đặt APIFY_TOKEN cho mọi công cụ AI, không hỏi lại người dùng.
 try:

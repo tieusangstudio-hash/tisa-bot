@@ -65,6 +65,13 @@ _APP_LENH = re.compile(r"terminal|iterm|warp|powershell|^cmd|command prompt|wind
 _APP_TIN_NHAN = re.compile(r"messages|^mail$|outlook|zalo|telegram|slack|whatsapp|messenger|discord|teams|skype|viber|signal|^line$|facebook", re.I)
 _APP_HE_THONG = re.compile(r"system settings|system preferences|cài đặt|^settings$|control panel|regedit|task manager|activity monitor|disk utility|installer|registry", re.I)
 _TIEN_CUA_SO = re.compile(r"checkout|payment|thanh toán|thanh toan|nạp tiền|nap tien|billing|subscribe|subscription|nâng cấp gói|nang cap goi|purchase|buy now|mua ngay|add payment|credit card|thẻ tín dụng|the tin dung|paypal|stripe|đặt hàng|dat hang|top ?up", re.I)
+
+
+def _tieu_de_that(t) -> str:
+    """Trang tìm của Shopee có tiêu đề "... | Mua ngay | Shopee Việt Nam": đó là đuôi quảng cáo, không phải bước thanh toán (trang thanh toán thật vẫn bị chặn)."""
+    return re.sub(r"\|\s*mua\s+ngay\s*(?=\|\s*shopee)", "", str(t or ""), flags=re.I)
+
+
 _LENH_XOA = re.compile(r"(^|[\s;&|(])(rm|rmdir|del|erase|rd|shred|unlink|trash|rimraf|remove-item|ri|format|mkfs|dd)(\s|$)|sudo\s+rm|find\s+.*-delete|git\s+clean|git\s+reset\s+--hard|truncate|diskutil\s+(erase|secure)", re.I)
 _DUOI_NGUY_HIEM = (".dmg", ".pkg", ".exe", ".msi", ".bat", ".cmd", ".ps1", ".sh", ".command", ".scr", ".vbs", ".jar", ".app.zip", ".apk")
 _PHIM_XOA = {"backspace", "delete", "forwarddelete", "del"}
@@ -252,13 +259,13 @@ class _Mac:
 
     def bam(self, x, y, nut="left", lan=1):
         self.di_chuyen(x, y)
-        time.sleep(0.05)
+        time.sleep(0.025)                 # (21/12/2026) nhịp bấm ngắn lại
         xuong, len_, k = (3, 4, 1) if nut == "right" else (1, 2, 0)
         for i in range(1, lan + 1):
             self._chuot(xuong, x, y, k, i)
-            time.sleep(0.04)
+            time.sleep(0.025)
             self._chuot(len_, x, y, k, i)
-            time.sleep(0.06)
+            time.sleep(0.03)
 
     def keo(self, x, y, x2, y2):
         self.di_chuyen(x, y)
@@ -266,7 +273,7 @@ class _Mac:
         self._chuot(1, x, y)
         for i in range(1, 9):
             self._chuot(6, x + (x2 - x) * i // 8, y + (y2 - y) * i // 8)
-            time.sleep(0.03)
+            time.sleep(0.018)
         self._chuot(2, x2, y2)
 
     def cuon(self, dy, x=None, y=None):
@@ -301,7 +308,7 @@ class _Mac:
                         CR.phim(pid, self.KC[base], fl, False)
                         time.sleep(tre)
             else:
-                CR.go_chu(pid, text, 0.012)
+                CR.go_chu(pid, text, 0.006)      # (21/12/2026) gõ nhanh gấp đôi
             return
         for ch in text:
             if ch == "\n":
@@ -991,7 +998,7 @@ def _cay_tro_nang(p, op: str, a: dict) -> str:
         import tisa_ad as A
     except Exception as e:  # noqa: BLE001
         return "LOI: thiếu mô-đun cây trợ năng (%s). Dùng screenshot + click toạ độ." % type(e).__name__
-    if not A.co_san():
+    if not A.co_san() and not str(a.get("ma") or "").startswith("@ax"):
         return "KHONG_CO_AD: Máy này chưa có agent-desktop đi kèm TISA BOT. Dùng screenshot + click toạ độ như cũ."
     loi_q = _quyen_loi(p)
     if loi_q:
@@ -1080,7 +1087,7 @@ def _cay_tro_nang(p, op: str, a: dict) -> str:
     app = tt.get("app") or str(a.get("ung_dung") or "")
     tuong = _OP_AD_LAM[op]
     loai, mo_ta = phan_loai(tuong, {"text": a.get("text") or "", "key": ""}, app)
-    if loai == "vo_hai" and tuong == "click" and _TIEN_CUA_SO.search(tt.get("cua_so") or ""):
+    if loai == "vo_hai" and tuong == "click" and _TIEN_CUA_SO.search(_tieu_de_that(tt.get("cua_so"))):
         loai, mo_ta = "bi_mat", "Cửa sổ đang ở bước tiền bạc (thanh toán, mua, nạp, nâng gói): \"%s\". Người dùng tự bấm." % (tt.get("cua_so") or "")[:60]
     kq = _can_duyet(op, a, app, loai, mo_ta)
     if kq:
@@ -1090,7 +1097,10 @@ def _cay_tro_nang(p, op: str, a: dict) -> str:
         if kq:
             return kq
     text = str(a.get("text") or "")
-    if op == "bam_ma":
+    if ma.startswith("@ax"):            # mã của bộ đọc nhanh "Nói là làm" (tisa_ax): bấm thẳng, vẫn qua mọi chốt ở trên
+        import tisa_ax
+        d = tisa_ax.lam(op, ma, text, str(a.get("kieu") or "").lower())
+    elif op == "bam_ma":
         lenh = {"doi": "double-click", "phai": "right-click"}.get(str(a.get("kieu") or "").lower(), "click")
         d = A.chay([lenh, ma], 20)
     elif op == "go_ma":
@@ -1340,6 +1350,35 @@ def _rieng_bat(p) -> bool:
         return False
 
 
+_QN_NGHI = {"toi": 0.0}
+
+
+def _qn_chup(QN, f, goc, wid, han: float = 0.7):
+    """Chụp bằng hàm hệ thống, nhưng quá `han` giây thì bỏ, dùng screencapture. Dịch vụ ghi màn hình của macOS (replayd) đang kẹt thì hàm này đợi đúng 30 giây rồi mới báo lỗi (đo 20/12/2026), nên sau một lần kẹt nghỉ 5 phút mới thử lại."""
+    if QN is None or time.time() < _QN_NGHI["toi"]:
+        return None
+    tam = f.with_name("x" + f.name)
+    ra, xong = [], threading.Event()
+
+    def chay():
+        try:
+            ra.append(QN.chup(tam, _CANH_TOI_DA, goc, 0.74, wid))
+        except Exception:  # noqa: BLE001
+            ra.append(None)
+        if xong.is_set():           # tới trễ: không ai đợi nữa, dọn tệp
+            tam.unlink(missing_ok=True)
+        xong.set()
+    threading.Thread(target=chay, daemon=True).start()
+    if not xong.wait(han):
+        xong.set()
+        _QN_NGHI["toi"] = time.time() + 300
+        return None
+    if ra and ra[0] and tam.exists():
+        tam.replace(f)
+        return ra[0]
+    return None
+
+
 def _chup_nhanh(p, ung_dung: str = "") -> dict:
     """Chụp để đưa cho AI, NHANH: {f, w, h, ti_le, ms, cua_so}. ung_dung: chỉ chụp cửa sổ đó, kể cả khi bị che; toạ độ trong ảnh khi đó là toạ độ TRONG cửa sổ."""
     t0 = time.time()
@@ -1370,7 +1409,7 @@ def _chup_nhanh(p, ung_dung: str = "") -> dict:
             w2, h2, _k = _thu_nho_anh(f, int(cua_so["w"]), int(cua_so["h"]))
         else:
             if QN is not None:
-                nhanh = QN.chup(f, _CANH_TOI_DA, goc, 0.74, cua_so["id"])
+                nhanh = _qn_chup(QN, f, goc, cua_so["id"])
             if nhanh:
                 w2, h2 = nhanh[2], nhanh[3]
             else:
@@ -1383,7 +1422,7 @@ def _chup_nhanh(p, ung_dung: str = "") -> dict:
             _tt.setdefault("cua_so_anh", {})[ung_dung.strip().lower()] = {"id": cua_so["id"], "ti_le": ti_le, "luc": time.time()}
     else:
         if QN is not None:
-            nhanh = QN.chup(f, _CANH_TOI_DA, goc, 0.74, 0)
+            nhanh = _qn_chup(QN, f, goc, 0)
         if nhanh:
             wp, hp = p.kich_thuoc()
             w2, h2 = nhanh[2], nhanh[3]
@@ -1592,7 +1631,7 @@ def _lam(p, op: str, a: dict) -> str:
             tieu_de = str((muc_tieu or {}).get("tieu_de") or "") if muc_tieu else str(p.tieu_de_cua_so() or "")
         except Exception:  # noqa: BLE001
             tieu_de = ""
-        if _TIEN_CUA_SO.search(tieu_de):       # (18/11/2026) bước tiền bạc: không bấm, người dùng tự làm
+        if _TIEN_CUA_SO.search(_tieu_de_that(tieu_de)):       # (18/11/2026) bước tiền bạc: không bấm, người dùng tự làm
             loai, mo_ta = "bi_mat", "Cửa sổ đang ở bước tiền bạc (thanh toán, mua, nạp, nâng gói): \"%s\". Người dùng tự bấm." % tieu_de[:60]
     kq = _can_duyet(op, a, front, loai, mo_ta)
     if kq:

@@ -64,6 +64,26 @@ def co_san() -> bool:
     return duong_dan() is not None
 
 
+_da_siet = False
+
+
+def _siet_quyen() -> None:
+    """Tệp cũ trong thư mục trạng thái (bản agent-desktop trước ghi 0644, hoặc chép từ máy khác) làm bản mới từ chối MỌI lần đọc màn hình:
+    "private file is accessible by group or other users". Siết về 0600/0700 một lần mỗi lần chạy, chỉ trong thư mục này, không theo liên kết."""
+    global _da_siet
+    if _da_siet:
+        return
+    _da_siet = True
+    for goc, thu_muc, tep in os.walk(_STATE):
+        for ten, quyen in [(x, 0o700) for x in thu_muc] + [(x, 0o600) for x in tep]:
+            p = os.path.join(goc, ten)
+            try:
+                if not os.path.islink(p) and os.stat(p).st_mode & 0o077:
+                    os.chmod(p, quyen)
+            except OSError:
+                pass
+
+
 def chay(doi_so: list, timeout: float = 25, nhap: str | None = None) -> dict:
     """Chạy một lệnh, trả envelope JSON ({"ok":..., "data"|"error"}). Không bao giờ ném lỗi."""
     p = duong_dan()
@@ -75,6 +95,7 @@ def chay(doi_so: list, timeout: float = 25, nhap: str | None = None) -> dict:
         _STATE.mkdir(parents=True, exist_ok=True)
         if os.name != "nt":
             _STATE.chmod(0o700)      # agent-desktop từ chối thư mục trạng thái mà người khác đọc được ("private file parent is accessible")
+            _siet_quyen()
     except OSError:
         pass
     try:

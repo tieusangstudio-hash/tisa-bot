@@ -1,5 +1,5 @@
 {
- "cap_nhat": "2026-12-13",
+ "cap_nhat": "2026-12-21",
  "chung": [
   "Làm bằng ĐÚNG trình duyệt TISA BOT đang chạy (đầu việc tisa_browser_look op=profiles, nói tên). TRƯỚC KHI mở web: tisa_browser_look op=tabs; nền tảng đã có tab mở sẵn (đã đăng nhập) thì switch_tab dùng luôn, không mở Chrome mới, không bắt anh đăng nhập lại. Chưa có tab thì mở tab mới trong cùng trình duyệt (hoi_mo tự chuyển sang tab có sẵn nếu có). Trang đổi thì look lại trước khi bấm tiếp.",
   "Việc trong TISA BOT (mở thẻ, chọn ô, bấm Kết nối/Lưu) làm bằng tisa_browser_do op=ui_tisa (lenh=mo_the ten=<tên thẻ> | chon_o truong=<nhãn ô> | bam nhan=<chữ nút> | xem). Không mở TISA BOT trong trình duyệt, không bắt anh đăng nhập lại TISA BOT.",
@@ -11,6 +11,114 @@
   "Không dừng giữa chừng: sau mỗi bước tự look rồi làm bước kế. Chỉ dừng khi cần anh làm (đăng nhập, mã, mật khẩu, Cho phép) và ngay sau khi gọi wait_user; anh xong thì làm tiếp liền, không hỏi lại \"anh muốn làm tiếp không\". Gặp CAN_DUYET thì nói một câu anh cần bấm Duyệt, rồi chờ và làm tiếp."
  ],
  "dich_vu": [
+  {
+   "id": "google-workspace",
+   "khop": [
+    "google workspace",
+    "gmail",
+    "google calendar",
+    "google tasks",
+    "google drive",
+    "google docs"
+   ],
+   "ten": "Google Workspace (Gmail, Lịch, Drive, Docs, Sheets, Slides, Tasks, Chat, Danh bạ)",
+   "muc_tieu": "nối thẻ \"Google Workspace\" bản chính chủ: MỘT khóa, MỘT lần đăng nhập có cả 9 dịch vụ. Dùng trang Personal mode của Google: tự bật API, KHÔNG làm màn hình đồng ý, KHÔNG thêm Test users, KHÔNG xác minh app",
+   "can_lay": [
+    "OAuth Client ID",
+    "OAuth Client Secret"
+   ],
+   "trang": [
+    "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true"
+   ],
+   "buoc": [
+    "ui_tisa lenh=mo_the ten=\"Google Workspace\" (thẻ chính chủ, KHÔNG phải \"bản cũ, cộng đồng\"). Thẻ hiện \"Dùng lại key\" (đã có khóa Google ở thẻ khác) thì bấm Dùng lại key, bấm \"Bật API cho dự án này\" (anh bấm Enable), rồi bấm Kết nối và nhảy tới bước 6.",
+    "Mở thẳng https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true (anh chưa đăng nhập Google thì dừng cho anh đăng nhập). Trang hỏi project: có project tên TISA BOT thì chọn, chưa có thì tạo project mới tên TISA BOT.",
+    "Tên client: TISA BOT. Giữ loại Web application. Ở Authorized redirect URIs bấm + Add URI, dán ĐỊA CHỈ QUAY VỀ ghi ở dòng ĐỊA CHỈ QUAY VỀ dưới đây (đúng từng ký tự).",
+    "Tick ô đồng ý chính sách dữ liệu của Google, bấm Continue (hoặc Create). Đợi trang hiện Client ID và Client Secret.",
+    "Bấm Download JSON trên trang Google, rồi trong thẻ TISA bấm nút \"Lấy tệp vừa tải về\" (ui_tisa lenh=bam nhan=\"Lấy tệp vừa tải về\"): hai ô tự điền, em không cần đọc khóa. Không có nút Download thì dán từng ô bằng dan_vao_tisa. Bấm Kết nối.",
+    "Trang Google mở ra: anh chọn tài khoản, bấm Tiếp tục, TICK HẾT các ô quyền, Cho phép (em không bấm thay). Google báo \"chưa được xác minh\" thì anh bấm Nâng cao > Tiếp tục vì đây là app của chính anh.",
+    "Quay lại thẻ, đèn xanh là xong. Kiểm tra bằng một việc chỉ đọc (liệt kê 3 thư mới nhất hoặc lịch hôm nay)."
+   ],
+   "luu_y": [
+    "Đây là đường nhanh nhất cho Gmail, Lịch, Drive, Docs, Sheets, Tasks: đừng mở thẻ Gmail hay Lịch riêng (bản Developer Preview, phải ghi danh chương trình thử nghiệm).",
+    "Khóa này dùng lại được cho Google Ads và Analytics (cùng dự án, cùng địa chỉ quay về): thẻ đó chỉ cần Dùng lại key và bật API.",
+    "Trang Personal mode giao diện khác mô tả: tìm mục tương đương (Create client / Web application / Authorized redirect URIs). Không vào được Personal mode thì làm cách cũ ở 20-google-workspace.md nhưng loại client vẫn là Web application."
+   ]
+  },
+  {
+   "id": "google-ads-analytics",
+   "khop": [
+    "google ads",
+    "google analytics",
+    "analytics (ga4)"
+   ],
+   "ten": "Google Ads / Google Analytics (GA4)",
+   "muc_tieu": "nối Google Ads hoặc Analytics bằng ĐÚNG khóa Google đã có (thẻ Google Workspace hay thẻ Google khác), chỉ bật thêm API trong cùng dự án",
+   "can_lay": [
+    "không cần lấy khóa mới nếu đã có khóa Google; chưa có thì làm khóa ở trang Personal mode như thẻ Google Workspace"
+   ],
+   "trang": [
+    "https://console.cloud.google.com/flows/enableapi?apiid=googleads.googleapis.com",
+    "https://console.cloud.google.com/flows/enableapi?apiid=analyticsdata.googleapis.com,analyticsadmin.googleapis.com",
+    "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true"
+   ],
+   "buoc": [
+    "ui_tisa lenh=mo_the ten=<tên thẻ>. Thẻ có \"Dùng lại key\": bấm Dùng lại key, rồi bấm \"Bật API cho dự án này\" (link đã kèm đúng dự án của khóa); trên trang Google anh bấm Enable. Bấm Kết nối.",
+    "Thẻ KHÔNG có Dùng lại key (chưa nối Google nào): làm khóa theo sổ tay Google Workspace (trang Personal mode, Web application, địa chỉ quay về ở dòng dưới), nạp bằng nút \"Lấy tệp vừa tải về\", rồi mở trang bật API ở mục TRANG WEB (Ads hoặc Analytics) cho cùng project.",
+    "Trang Google mở ra: anh chọn tài khoản, TICK HẾT quyền, Cho phép. Quay lại thẻ đèn xanh là xong; kiểm tra bằng một việc chỉ đọc (liệt kê tài khoản quảng cáo hoặc property GA4)."
+   ],
+   "luu_y": [
+    "Google Ads: Developer token và ID MCC để trống nếu anh không có (Google đã bỏ bắt buộc từ 09/2026); tài khoản nằm dưới MCC/agency thì mới điền ID MCC 10 số.",
+    "Lỗi \"API has not been used in project ... or it is disabled\": mở lại link bật API của thẻ, anh bấm Enable, đợi 1 phút rồi thử lại."
+   ]
+  },
+  {
+   "id": "google-search-console",
+   "khop": [
+    "search console"
+   ],
+   "ten": "Google Search Console",
+   "muc_tieu": "nối Search Console bằng Service account (tài khoản dịch vụ) trong dự án Google của anh",
+   "can_lay": [
+    "Service account JSON"
+   ],
+   "trang": [
+    "https://console.cloud.google.com/flows/enableapi?apiid=searchconsole.googleapis.com",
+    "https://console.cloud.google.com/iam-admin/serviceaccounts/create",
+    "https://search.google.com/search-console/users"
+   ],
+   "buoc": [
+    "ui_tisa lenh=mo_the ten=\"Google Search Console\". Thẻ có \"Dùng lại key\" (đã có Service account ở thẻ Sheets) thì bấm Dùng lại key, bấm \"Bật API cho dự án này\", nhảy tới bước 5.",
+    "Mở https://console.cloud.google.com/flows/enableapi?apiid=searchconsole.googleapis.com, chọn project TISA BOT (hoặc project anh đang dùng cho Google), bấm Next/Enable.",
+    "Mở https://console.cloud.google.com/iam-admin/serviceaccounts/create: tên tisa-bot, bấm Create and continue, bỏ qua phần quyền (Continue, Done).",
+    "Bấm vào service account vừa tạo > tab Keys > Add key > Create new key > JSON > Create (tệp tự tải về). Trong thẻ TISA bấm \"Lấy tệp vừa tải về\": ô tự điền, hiện email của service account.",
+    "Mở https://search.google.com/search-console/users (chọn đúng trang web/property của anh) > Add user: dán email service account (hiện ở thẻ sau khi nạp tệp), quyền Full hoặc Restricted (chỉ xem) > Add.",
+    "Bấm Kết nối trong thẻ, đợi đèn xanh, kiểm tra bằng liệt kê các trang web (list sites)."
+   ],
+   "luu_y": [
+    "Google báo \"Service account key creation is disabled\" (tổ chức chặn tạo khóa): dừng, báo anh, tài khoản Google công ty cần quản trị viên mở chính sách đó; dùng Gmail cá nhân thì không bị.",
+    "Tệp khóa chỉ tải được MỘT lần: đã nạp vào thẻ thì TISA giữ, không cần giữ tệp."
+   ]
+  },
+  {
+   "id": "google-sheets",
+   "khop": [
+    "google sheets"
+   ],
+   "ten": "Google Sheets",
+   "muc_tieu": "cho TISA BOT đọc ghi Google Sheets. Đường nhanh nhất là thẻ Google Workspace (đã có Sheets, một lần đăng nhập, không cần Service account)",
+   "can_lay": [
+    "không cần nếu nối Google Workspace; thẻ Google Sheets riêng thì cần Service account JSON và ID thư mục Drive"
+   ],
+   "trang": [
+    "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true"
+   ],
+   "buoc": [
+    "Nói anh một câu: Sheets đã nằm trong thẻ Google Workspace, em nối thẻ đó cho nhanh. Rồi làm theo sổ tay Google Workspace (ui_tisa lenh=mo_the ten=\"Google Workspace\").",
+    "Chỉ khi anh muốn đúng thẻ Google Sheets riêng (chạy bằng Service account, không cần đăng nhập): làm Service account như sổ tay Search Console (bật API ở https://console.cloud.google.com/flows/enableapi?apiid=sheets.googleapis.com,drive.googleapis.com), nạp tệp bằng \"Lấy tệp vừa tải về\", chia sẻ thư mục Drive cho email service account quyền Editor, dán ID thư mục (đoạn sau /folders/ trong link) vào ô ID thư mục, bấm Kết nối."
+   ],
+   "luu_y": []
+  },
   {
    "id": "meta-ads",
    "khop": [
@@ -133,17 +241,15 @@
     "Account ID (chỉ khi token thấy nhiều tài khoản)"
    ],
    "trang": [
-    "https://dash.cloudflare.com/profile/api-tokens",
+    "https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22page%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_r2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22cloudflare_tunnel%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=TISA%20BOT",
     "https://dash.cloudflare.com/"
    ],
    "buoc": [
-    "Thẻ có hai cách: \"dán API token\" (quyền do token quyết định, dùng chung được với gói Cloudflare Deploy/Wrangler) hoặc \"Cloudflare (đăng nhập web)\" (một chạm, không tạo token). Mặc định chọn API token. Anh chỉ muốn thử nhanh thì dùng đăng nhập web: mở thẻ Cloudflare (đăng nhập web), bấm Đăng nhập Cloudflare, anh đăng nhập và đồng ý.",
-    "Mở https://dash.cloudflare.com/profile/api-tokens (anh đăng nhập Cloudflare nếu cần). Bấm \"Create Token\" > \"Create Custom Token\" > Get started, đặt tên TISA BOT.",
-    "Permissions (mỗi quyền một dòng, bấm Add more): Account > Workers Scripts > Edit; Account > Cloudflare Pages > Edit; Account > Workers KV Storage > Edit; Account > Workers R2 Storage > Edit; Account > D1 > Edit; Zone > DNS > Edit; Zone > Zone > Read; Account > Account Settings > Read. Anh chỉ muốn xem thì chọn Read cho các mục đó. Không bật quyền nào ngoài nhu cầu.",
-    "Account Resources: Include > tài khoản của anh. Zone Resources: Include > All zones, hoặc đúng các tên miền cần quản lý. KHÔNG bật lọc theo IP (Client IP Address Filtering): MCP của Cloudflare chưa nhận token có lọc IP.",
-    "Bấm Continue to summary > Create Token. Token CHỈ HIỆN MỘT LẦN: dán thẳng vào ô \"API token (Cloudflare)\" của thẻ bằng dan_vao_tisa (tu_id = số khối chứa token), không đọc ra chat.",
-    "Account ID để trống nếu token chỉ thấy một tài khoản. Cần thì lấy ở trang chủ dash.cloudflare.com (cột phải hoặc trong menu ba chấm cạnh tên tài khoản > Copy account ID).",
-    "Bấm Kết nối trong thẻ, đợi đèn xanh, bấm Kiểm tra."
+    "Thẻ có hai cách: \"Cloudflare (đăng nhập web)\" một chạm, không tạo token (đủ cho xem và quản lý thường ngày), và \"Cloudflare\" dán API token (cần cho Tunnel, DNS, gói Cloudflare Deploy/Wrangler). Anh không nói rõ thì dùng đăng nhập web: mở thẻ đó, bấm Kết nối, anh đăng nhập và đồng ý.",
+    "Cần API token: mở thẳng link tạo token ĐÃ CHỌN SẴN QUYỀN ở mục TRANG WEB (Workers, Pages, KV, R2, D1, Tunnel, DNS Edit; Zone và Account Settings Read; mọi tài khoản, mọi tên miền; tên TISA BOT). KHÔNG tự chọn từng quyền.",
+    "Trang mở ra ở bước xem quyền: kéo xuống bấm \"Continue to summary\" rồi \"Create Token\". Trang hiện ra trống không có quyền nào (link không ăn) thì mới chọn tay: Create Custom Token, thêm các quyền như danh sách ở bước 2.",
+    "Token CHỈ HIỆN MỘT LẦN: ui_tisa lenh=mo_the ten=\"Cloudflare\" truong=\"API token\", rồi dan_vao_tisa từ khối chứa token. Ô Account ID để trống (chỉ cần khi token thấy nhiều tài khoản; khi đó lấy ở dash.cloudflare.com > menu ba chấm cạnh tên tài khoản > Copy account ID).",
+    "Bấm Kết nối, đợi đèn xanh, bấm Kiểm tra."
    ],
    "luu_y": [
     "Token tạo một lần dùng lại được cho dịch vụ khác nên báo anh cất token ở nơi an toàn. Thiếu quyền mảng nào thì đúng mảng đó báo lỗi: quay lại sửa token (Edit) thêm quyền, không cần tạo mới."
@@ -223,12 +329,8 @@
    "id": "google-oauth",
    "khop": [
     "google",
-    "gmail",
-    "workspace",
     "tag manager",
-    "merchant",
-    "analytics",
-    "search console"
+    "merchant"
    ],
    "ten": "Google (Gmail, Lịch, Drive, Docs, Sheets, Tasks, Analytics, Ads, Search Console, Tag Manager, Merchant Center)",
    "muc_tieu": "nối dịch vụ Google bằng OAuth client của chính anh (làm một lần, dùng lại cho mọi dịch vụ Google khác bằng nút \"Dùng lại key\")",
@@ -241,6 +343,7 @@
     "https://console.cloud.google.com/"
    ],
    "buoc": [
+    "Thẻ Gmail, Lịch, Drive, Docs, Sheets, Tasks: dùng thẻ Google Workspace chính chủ (trang Personal mode, nhanh nhất). Đã có khóa Google ở thẻ khác thì luôn bấm Dùng lại key rồi \"Bật API cho dự án này\", khỏi tạo client mới.",
     "Trước hết ui_tisa lenh=mo_the để xem thẻ cần ô nào. Dịch vụ OAuth (Gmail, Lịch, Drive, Docs, Tasks, Analytics, Ads): cần Client ID và Client Secret. Google Sheets và Search Console: cần tệp Service account JSON (xem lưu ý). Google Keep, NotebookLM có cách riêng.",
     "Mở https://console.cloud.google.com (anh đăng nhập Google nếu cần; Google có thể xác minh 2 lớp: dừng cho anh). Đã có project dùng cho Google khác thì dùng lại; chưa có: bấm chọn project > New Project, đặt tên TISA BOT > Create.",
     "APIs & Services > Library: tìm và bấm Enable cho từng API đúng dịch vụ cần nối: Gmail API, Google Calendar API, Google Drive API, Google Docs API, Google Sheets API, Google Tasks API, Google Analytics Data API và Analytics Admin API (cho GA4), Google Ads API (cho Ads), Search Console API, Tag Manager API, Content API for Shopping (Merchant Center). Quên bật API nào thì đúng nhóm tool đó báo lỗi.",
@@ -272,10 +375,10 @@
     "https://notebooklm.google.com/"
    ],
    "buoc": [
-    "Mở https://notebooklm.google.com bằng trình duyệt đã chọn cho AI. Chưa đăng nhập Google thì dừng cho anh đăng nhập MỘT LẦN ngay trong trình duyệt TISA này (phiên chép từ Chrome thường bị Google hủy).",
-    "ui_tisa lenh=mo_the ten=\"Google NotebookLM\" để con trỏ ở ô phiên đăng nhập.",
-    "tisa_browser_do op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com (cần anh duyệt trừ khi đang Toàn quyền): dán phiên vào ô, ô hiện chấm tròn. TUYỆT ĐỐI không chạy lệnh \"notebooklm login\" hay mở trình duyệt khác.",
-    "Bấm Kết nối rồi Kiểm tra; thử liệt kê notebook để chắc đã nối."
+    "ui_tisa lenh=mo_the ten=\"Google NotebookLM\" truong=\"phiên\" (con trỏ ở ô phiên đăng nhập).",
+    "Mở https://notebooklm.google.com trong ĐÚNG trình duyệt đã chọn (tab có sẵn thì dùng luôn). Trang đã vào được danh sách notebook là đã đăng nhập: làm bước 3 ngay. Chưa đăng nhập thì wait_user cho anh đăng nhập Google một lần trong trình duyệt đó.",
+    "tisa_browser_do op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com: phiên tự vào ô (chấm tròn). KHÔNG chạy lệnh \"notebooklm login\", không mở trình duyệt khác.",
+    "Bấm Kết nối rồi Kiểm tra (liệt kê notebook)."
    ],
    "luu_y": [
     "Chuỗi phiên tương đương đang đăng nhập Google, không giới hạn phạm vi: chỉ làm trên máy anh tin tưởng."

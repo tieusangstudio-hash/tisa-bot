@@ -70,7 +70,7 @@
   // ---------------------------------------------------------------- lời nhờ TISA BOT tự kết nối (giao cho Đạt Đấu Nối)
   function loiNho() {
     return [
-      "Dùng kỹ năng dq-dau-noi-cong-cu và dq-ho-tro-ket-noi (phần Google Drive): nối Google Drive vào Kho tư liệu của TISA BOT bằng API. Làm luôn từng bước.",
+      "Nối Google Drive vào Kho tư liệu của TISA BOT bằng API. Các bước ở ngay dưới: làm luôn, KHÔNG đọc trước các skill (kẹt mới mở dq-ho-tro-ket-noi phần Google Drive và dq-dau-noi-cong-cu/references/20-google-workspace.md).",
       "Mục tiêu: Kho tư liệu chép tư liệu từ một thư mục Drive về máy, và tải kết quả đội AI làm xong lên một thư mục Drive.",
       "Dùng đúng trình duyệt anh đã chọn. Chưa đăng nhập Google thì dừng (wait_user) để anh tự đăng nhập.",
       "",
