@@ -36205,6 +36205,7 @@ import team_api  # noqa: E402
 import team_runner  # noqa: E402
 import team_engine  # noqa: E402
 import team_gate  # noqa: E402
+import team_ban_giao  # noqa: E402  (V4.91: bàn giao bước Team khi gói hết lượt giữa chừng)
 
 
 def _team_recall_block(root, agent_key, query) -> str:
@@ -36921,6 +36922,10 @@ def _team_engine_for(team, agent_key, role):
         # a chat turn does (spec 6.4). `moved` is the line the message carries when that happened.
         hops, moved = 0, ""
         out_of_quota = None      # lỗi hết lượt của thẻ đầu tiên, khi lượt đã chuyển sang thẻ khác (20/12/2026)
+        # V4.91 (21/12/2026): bước đã gọi công cụ rồi mới hết lượt thì BÀN GIAO phần còn lại (team_ban_giao.py): sổ ghi
+        # những gì đã làm, lần làm tiếp nhận sổ đó trong lời giao việc. `acted_before` là số lần gọi của các lần trước.
+        so_ban_giao = team_ban_giao.SoBanGiao()
+        prompt_base, acted_before = req["prompt"], 0
         if tools_on and req.get("steer_sid"):
             # 18/11/2026: the owner's messages to this member reach the step at its next tool call (Claude Code hook by
             # tag; the API engines read the turn's inbox from the context).
@@ -36933,9 +36938,15 @@ def _team_engine_for(team, agent_key, role):
                     eng = await asyncio.to_thread(_build, req["system"], tag)
             except team_runner.EngineUnavailable:
                 if out_of_quota is not None:
+                    if acted_before and so_ban_giao.co_gi:
+                        try:   # V4.91: the card that should take over cannot start: hand over at the plan's reset
+                            out_of_quota.team_handover = so_ban_giao.van_ban()
+                            out_of_quota.team_tool_calls = acted_before
+                        except Exception:  # noqa: BLE001
+                            pass
                     raise out_of_quota      # thẻ thay thế không dựng được: báo lỗi gốc để bộ chạy hẹn đúng giờ gói có lại
                 raise
-            prompt = _team_reasoning(eng, _team_turn_level(info, used, settings), req["prompt"], prov)
+            prompt = _team_reasoning(eng, _team_turn_level(info, used, settings), prompt_base, prov)
             if tools_on:
                 # The tool spec can differ from the text one (Grok Build, Antigravity run tool turns): mark the real engine.
                 await req["engine_started"](used["provider"], used["model"])
@@ -36950,6 +36961,8 @@ def _team_engine_for(team, agent_key, role):
             try:
                 async for ev in stream:
                     outcome.note(ev)
+                    if tools_on:
+                        so_ban_giao.note(ev)
                 res = outcome.result()
                 # Claude Code sometimes prints the out-of-quota sentence as the ANSWER, not as an error (see the chat
                 # turn). Left alone it was posted as the member's reply and no other account ever got the turn.
@@ -36959,8 +36972,10 @@ def _team_engine_for(team, agent_key, role):
             except Exception as ex:
                 # 0.436.0 (team_retry): a failed turn tells the runner how many tools it called. Zero is the only count that
                 # lets a Work/Help step run again on its own; a text-only turn has no tools at all.
+                # V4.91: the count covers the earlier hops of this turn too (a handover that fails again has still acted).
                 try:
-                    ex.team_tool_calls = int(getattr(outcome, "tool_calls", 0) or 0)
+                    ex.team_tool_calls = acted_before + int(getattr(outcome, "tool_calls", 0) or 0)
+                    ex.team_engine = prov      # V4.91: after a card switch the runner reads the right plan's reset time
                 except Exception:  # noqa: BLE001 - some exception types refuse new attributes: then it stays unknown
                     pass
                 failed = ex
@@ -36986,8 +37001,21 @@ def _team_engine_for(team, agent_key, role):
             # The account that ran out rests whatever happens next. The turn itself runs again only when it called no
             # tool (a refusal comes before any work; running a step twice could send or post something twice).
             nxt = await asyncio.to_thread(_team_quota_next, prov, eng, failed)
-            acted = int(getattr(outcome, "tool_calls", 0) or 0)
-            if not nxt and not acted and hops < REROUTE_MAX_HOPS:
+            acted = acted_before + int(getattr(outcome, "tool_calls", 0) or 0)
+            # V4.91: a step that already acted may go on only as a HANDOVER: its plan ran out (not any other error) and
+            # the notebook says what it did. The next attempt gets that list and continues; once_ledger still returns
+            # the old result of an outside action this step already made.
+            quota_hit = bool(nxt) or (isinstance(failed, team_runner.EngineOutcomeError)
+                                      and _step_limit_hit(prov, failed.detail)[0])
+            handover = tools_on and acted and quota_hit and so_ban_giao.co_gi
+            if tools_on and acted and so_ban_giao.co_gi:
+                # What was done goes up with the error: the runner hands it to the retry (its own when the plan comes
+                # back, or the owner's Retry after any other error), so the step continues instead of starting over.
+                try:
+                    failed.team_handover = so_ban_giao.van_ban()
+                except Exception:  # noqa: BLE001 - attribute refused: the step blocks as before
+                    pass
+            if not nxt and (not acted or handover) and hops < REROUTE_MAX_HOPS:
                 # 20/12/2026: cả gói hết lượt mà máy còn thẻ khác chạy được (ChatGPT, API...): làm tiếp ngay trên thẻ đó
                 # như khung chat, thay vì để việc nhóm đứng tới giờ gói có lại.
                 other = await asyncio.to_thread(_other_card, prov, failed, tools_on)
@@ -36997,18 +37025,31 @@ def _team_engine_for(team, agent_key, role):
                         tool_spec = other
                     else:
                         spec = other
-                    print(f"[plan accounts] team {tag}: {prov} out of quota, running on {other['provider']}", file=sys.stderr)
+                    print(f"[plan accounts] team {tag}: {prov} out of quota, "
+                          f"{'handing over to' if handover else 'running on'} {other['provider']}", file=sys.stderr)
+                    if handover:
+                        # The handover line is for THIS turn only (`used`); the member's next turns keep the plain note.
+                        prompt_base = req["prompt"] + team_ban_giao.khoi(
+                            so_ban_giao.van_ban(), f"{_route_name(prov)} hết lượt")
+                        acted_before = acted
+                        other = dict(other, note=f"{_route_name(prov)} hết lượt giữa bước. Bàn giao cho "
+                                                 f"{_route_name(other['provider'])} làm tiếp phần còn lại.")
                     used, prov, moved = other, str(other.get("provider") or aux_engine.CLAUDE), ""
                     hops += 1
                     continue
-            if not nxt or hops >= REROUTE_MAX_HOPS or acted:
+            if not nxt or hops >= REROUTE_MAX_HOPS or (acted and not handover):
                 if out_of_quota is not None and not acted:
                     raise out_of_quota
                 raise failed
             hops += 1
             moved = nxt["status"]
-            print(f"[plan accounts] team {tag}: {prov} account out of quota, running again on {nxt['id']}",
-                  file=sys.stderr)
+            if handover:
+                # Next account of the same card takes over what this one left.
+                prompt_base = req["prompt"] + team_ban_giao.khoi(so_ban_giao.van_ban(), f"{_route_name(prov)} hết lượt")
+                acted_before = acted
+                moved = (moved + " " if moved else "") + "Bàn giao phần đã làm, tài khoản kế tiếp làm tiếp phần còn lại."
+            print(f"[plan accounts] team {tag}: {prov} account out of quota, "
+                  f"{'handing over to' if handover else 'running again on'} {nxt['id']}", file=sys.stderr)
         slug = info.get("slug") or ""
         # TISA_RULE trong lượt nhóm không có chủ nói trực tiếp với agent: hạ thành bài học (như bước workflow).
         rules, text = agent_rules.extract_rules(res["text"])

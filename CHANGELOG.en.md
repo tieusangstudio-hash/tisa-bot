@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.140] - 2026-12-21
+### Fixed
+- **TISA V4.91: When a plan runs out of quota in the middle of a team step, the step is handed over and carries on until it is done.**
+  - Before, once a partner had started acting (sending a message, posting, editing a file...) and the plan then ran out, the job stopped and waited for the owner to press Retry.
+  - Now the partner notes what it did and hands the rest over to the next account or to another plan that can run right away (ChatGPT, API...); the message says "Handed over to ... to finish the rest".
+  - With no plan left, the job card shows when it carries on; at that time the partner finishes the rest without redoing what is done. At most 3 times, then it waits for the owner as before.
+  - Messages and posts already sent are not sent again (the once-only ledger). An action whose outcome is unclear (the computer stopped mid-send) still stops the job for the owner to check.
+  - Retry, or an answer on the job card, also continues from what was done.
+
 ## [0.631.139] - 2026-12-20
 ### Fixed
 - **TISA V4.90: On a newly installed computer, the AI team works fully right after activation, with no restart.**

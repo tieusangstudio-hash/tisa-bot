@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.140] - 2026-12-21
+### Sửa lỗi
+- **Bộ TISA V4.91: Team tự bàn giao khi gói hết lượt giữa bước, làm tiếp tới khi xong.**
+  - Trước đây cộng sự đã bắt đầu thao tác (gửi tin, đăng bài, sửa tệp...) rồi gói mới hết lượt thì việc dừng hẳn, chờ chủ bấm Thử lại.
+  - Nay cộng sự ghi lại những gì đã làm rồi giao phần còn lại cho tài khoản kế tiếp hoặc gói khác chạy được ngay (ChatGPT, API...), tin nhắn ghi rõ "Bàn giao cho ... làm tiếp phần còn lại".
+  - Không còn gói nào thì thẻ việc ghi giờ tự làm tiếp; tới giờ có lượt, cộng sự làm nốt phần còn lại, không làm lại việc đã xong. Tối đa 3 lần, sau đó dừng chờ chủ như trước.
+  - Gửi tin, đăng bài đã xong không bị làm lại (sổ "làm đúng một lần"). Thao tác chưa rõ đã tới nơi hay chưa (máy tắt đúng lúc đang gửi) thì vẫn dừng chờ chủ kiểm tra.
+  - Bấm Thử lại hoặc trả lời ở thẻ việc cũng làm tiếp từ phần đã làm.
+
 ## [0.631.139] - 2026-12-20
 ### Sửa lỗi
 - **Bộ TISA V4.90: Máy mới cài, kích hoạt xong là Đội Quân AI chạy đủ ngay, không cần khởi động lại.**

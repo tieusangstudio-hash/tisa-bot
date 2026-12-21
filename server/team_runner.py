@@ -32,6 +32,7 @@ from typing import Any, Awaitable, Callable, Optional
 
 import localefmt
 import once_ledger
+import team_ban_giao
 import reaction_values as RV
 from io_offload import run_io  # noqa: F401 - giữ `team_runner.run_io` cho team_api và test
 import resonance_store
@@ -2883,6 +2884,9 @@ class TeamRunner:
                 lines.append(f"Bước của bạn: {ROLE_LABEL.get(step['kind'], step['kind'])}")
                 if step.get("brief"):
                     lines.append(f"Nội dung bước: {step['brief']}")
+                handed = team_ban_giao.khoi(self._handover_for(task, step)) if step.get("kind") in TOOL_ROLES else ""
+                if handed:
+                    lines.append(handed.strip())
                 inputs = []
                 for ref in step.get("input_refs") or []:
                     m = self.sessions.team_message(sid, int(ref)) if str(ref).isdigit() else None
@@ -3250,9 +3254,12 @@ class TeamRunner:
                 # 0.436.0 (team_retry): how many tools the failed turn called (None = unknown, set by the real engine)
                 # and which engine ran it, so a temporary error may run again without repeating an action.
                 calls = getattr(ex, "team_tool_calls", None)
+                # V4.91: what a step that already acted did before it failed (team_ban_giao), for the retry to continue.
+                handover = getattr(ex, "team_handover", "")
                 return {"status": "error", "error": msg[:500], "detail": detail[:500], "turn_id": turn_id,
                         "reason": kind, "tool_calls": calls if isinstance(calls, int) else None,
-                        "engine": prep["engine"]}
+                        "engine": str(getattr(ex, "team_engine", "") or prep["engine"]),
+                        "handover": handover if isinstance(handover, str) else ""}
             finally:
                 if ctx_tok is not None:
                     turn_context.reset(ctx_tok)
@@ -4553,6 +4560,16 @@ class TeamRunner:
                                f"{self._name(team, step['agent_key'])} bận ở nhóm khác quá lâu")
         if st == "error":
             self.teams.finish_step(sid, "failed", note=out["error"])
+            if out.get("handover"):
+                # V4.91: keep what this attempt did (after what the attempts before it did): the next attempt of the
+                # same step, automatic or the owner's Retry, continues from there (`_handover_for`).
+                try:
+                    text = team_ban_giao.gop(self._handover_for(task, step), out["handover"])
+                    self.teams.log_event(task["team_id"], "step_handover", "host", None,
+                                         {"task_id": task["id"], "step_id": sid, "text": text})
+                except Exception as ex:  # noqa: BLE001 - no handover kept: the step simply starts over as before
+                    log.warning("team step handover: %s: %s", type(ex).__name__, ex)
+                    out = dict(out, handover="")
             retry = self._auto_retry_plan(team, task, step, out)
             if retry is not None:
                 return self._block_for_retry(team, task, step, out, retry)
@@ -4700,6 +4717,11 @@ class TeamRunner:
         try:
             failures = team_retry.chain_failures(self.teams.steps(task["id"]), step)
             provider = str(out.get("engine") or "") or self._provider(team, step.get("agent_key"))
+            if out.get("handover") and step.get("kind") in TOOL_ROLES:
+                # V4.91: a handover retry only when no outside action of this step is in doubt (cut mid-call): that
+                # one the owner checks first, as after a restart.
+                if once_ledger.unknowns(once_key(task["id"], step)):
+                    return None
             return team_retry.plan(out, role=str(step.get("kind") or ""), tool_roles=TOOL_ROLES, failures=failures,
                                    provider=provider, now=self.clock())
         except Exception as ex:  # noqa: BLE001
@@ -5377,6 +5399,10 @@ class TeamRunner:
             brief = (str(last["brief"] or "").rstrip() + "\n\n[The owner answered why this step stopped]\n"
                      + (f"It stopped because: {reason}\n" if reason else "")
                      + f"The owner's answer: {answer}\nDo the step again with this answer.")
+            if last.get("kind") in TOOL_ROLES:
+                # V4.91: the answered step continues from what the stopped attempt did (the new brief starts a new chain,
+                # so the handover rides in the brief itself).
+                brief += team_ban_giao.khoi(self.teams.step_handover(task["team_id"], last["step_id"]))
             self._run_step_again(task, last, brief=brief)
             if self.tasks.team_unblock(task_id) is None:
                 return None
@@ -5399,6 +5425,23 @@ class TeamRunner:
             self.teams.set_step_status(new["step_id"], "queued", f"approval:{ap_id}")
             self.approvals.granted_step(ap_id, new["step_id"])
         return new
+
+    def _handover_for(self, task: dict, step: dict) -> str:
+        """V4.91: the handover this step continues from: the attempt just before it in the same chain (same kind, member,
+        brief and job revision, the chain of `once_key`) failed and left what it did (`step_handover` event). "" when
+        the step starts fresh. Never raises."""
+        try:
+            key = (step.get("kind"), step.get("agent_key"), step.get("brief") or "", step.get("job_revision"))
+            seq = int(step.get("seq") or 0)
+            before = [s for s in self.teams.steps(task["id"])
+                      if (s.get("kind"), s.get("agent_key"), s.get("brief") or "", s.get("job_revision")) == key
+                      and int(s.get("seq") or 0) < seq]
+            if not before or before[-1].get("status") != "failed":
+                return ""
+            return self.teams.step_handover(task["team_id"], before[-1]["step_id"])
+        except Exception as ex:  # noqa: BLE001
+            log.warning("team handover read: %s: %s", type(ex).__name__, ex)
+            return ""
 
     def _restart_stop_reason(self, task: dict, cut: list) -> str:
         """Why a job whose steps `cut` were interrupted by a restart must NOT continue by itself ("" = it may)."""

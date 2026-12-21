@@ -713,6 +713,20 @@ class TeamStore:
                     for r in c.execute("SELECT * FROM team_events WHERE team_id=? ORDER BY id DESC LIMIT ?",
                                        (team_id, int(limit))).fetchall()]
 
+    def step_handover(self, team_id: str, step_id: str) -> str:
+        """V4.91: the handover text a failed step left (`step_handover` event, team_ban_giao), "" when none. Read straight
+        from the store, not from the tail of `events` (a long wait for the plan can push it out of the last 200)."""
+        with closing(self._conn()) as c:
+            for r in c.execute("SELECT after_json FROM team_events WHERE team_id=? AND kind='step_handover' "
+                               "ORDER BY id DESC LIMIT 200", (team_id,)).fetchall():
+                try:
+                    after = json.loads(r["after_json"]) or {}
+                except (TypeError, ValueError):
+                    continue
+                if after.get("step_id") == step_id:
+                    return str(after.get("text") or "")
+        return ""
+
     def has_reminder(self, team_id: str, task_id: str, blocked_at: float) -> bool:
         """Đã nhắc lần chặn này (`blocked_reminder` cùng việc, cùng mốc chặn) chưa. Tra thẳng trong kho, không trong đuôi sự
         kiện của nhóm (review tích hợp 0.140.0, cùng lỗi với `cap_record`)."""

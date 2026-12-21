@@ -88,7 +88,10 @@ def plan(out: dict, *, role: str, tool_roles: tuple, failures: int, provider: st
         return None
     if str(out.get("reason") or "") in NO_RETRY_REASONS:
         return None
-    if role in tool_roles and out.get("tool_calls") != 0:
+    # V4.91: a Work/Help step that already acted runs again only as a HANDOVER of a plan out of quota (main passes what
+    # it did in `handover`, the retry continues from there and once_ledger keeps outside actions to one time).
+    acted = role in tool_roles and out.get("tool_calls") != 0
+    if acted and not str(out.get("handover") or "").strip():
         return None
     ts = time.time() if now is None else float(now)
     text = f"{out.get('error') or ''}\n{out.get('detail') or ''}"
@@ -104,7 +107,9 @@ def plan(out: dict, *, role: str, tool_roles: tuple, failures: int, provider: st
         if at - ts > LIMIT_MAX_WAIT_S:
             return None
         return dict(base, kind="limit", at=at, plan=PLAN_NAMES.get(str(getattr(hit, "engine", "") or ""), ""),
-                    reset_text=str(getattr(hit, "reset_text", "") or "").strip()[:80])
+                    reset_text=str(getattr(hit, "reset_text", "") or "").strip()[:80], handover=bool(acted))
+    if acted:
+        return None      # any other error after the step acted: the owner decides, as before
     if TRANSIENT_RE.search(text):
         return dict(base, kind="transient", at=ts + BACKOFF_S[min(failures, len(BACKOFF_S)) - 1])
     return None
@@ -122,6 +127,15 @@ def reason_text(retry: dict, who: str, error: str) -> str:
     """The line on the job card and in the team chat. Calm: nothing for the owner to do."""
     when = clock_text(float(retry["at"]))
     n, of = int(retry["attempt"]), int(retry["of"])
+    if retry["kind"] == "limit" and retry.get("handover"):
+        said = retry.get("reset_text") or ""
+        return localefmt.chu(
+            "Gói {p} hết lượt giữa bước của {w}{s}. Đã ghi lại phần đã làm; lúc {t} {w} tự làm tiếp phần còn lại, "
+            "không làm lại việc đã xong (lần {n}/{m}).",
+            "The {p} plan ran out of quota in the middle of {w}'s step{s}. What was done is saved; at {t} {w} carries on "
+            "with the rest without redoing what is done (attempt {n}/{m}).",
+            p=retry.get("plan") or localefmt.chu("thuê bao", "subscription"),
+            s=(f" ({said})" if said else ""), w=who, t=when, n=n, m=of)
     if retry["kind"] == "limit":
         said = retry.get("reset_text") or ""
         return localefmt.chu(
