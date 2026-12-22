@@ -751,7 +751,7 @@ def tim_tai_cho(cau: str, ds: list, trinh_duyet: bool = False, tieu_de: str = ""
 
 
 # ---------------------------------------------------------------- dòng lệnh của AI
-_DONG = re.compile(r"^\s*(?:[-*`]+\s*)?(bam2|bam|phai|diem|keodiem|keo|cuaso|go|phim|cuon|motep|mo|menu|tg|web|ve|tep|lk|nho|cho|noi|xem|nhin|xong|giao|hieu|sua|timanh|dananh)\b\s*(.*?)\s*`*\s*$", re.I)
+_DONG = re.compile(r"^\s*(?:[-*`]+\s*)?(bam2|bam|phai|diem2|diemphai|diem|chi|keodiem|keo|cuaso|go|phim|cuon|motep|mo|menu|tg|web|ve|tep|lk|nho|cho|noi|xem|nhin|xong|giao|hieu|sua|timanh|dananh)\b\s*(.*?)\s*`*\s*$", re.I)
 
 
 def _chuoi(s: str) -> str:
@@ -791,9 +791,15 @@ def doc_dong(dong: str):
     if v in ("bam", "bam2", "phai"):
         n = re.match(r"^[#\[]?e?(\d+)\]?\s*(.*)$", r, re.I)
         return {"loai": "bam", "so": int(n.group(1)), "ten": _chuoi(n.group(2)), "kieu": {"bam2": "doi", "phai": "phai"}.get(v, "")} if n else None
-    if v == "diem":
+    if v in ("diem", "diem2", "diemphai"):
         n = re.match(r"^(\d+)[,\s]+(\d+)\s*(.*)$", r)
-        return {"loai": "diem", "x": int(n.group(1)), "y": int(n.group(2)), "ten": _chuoi(n.group(3))} if n else None
+        return {"loai": "diem", "x": int(n.group(1)), "y": int(n.group(2)), "ten": _chuoi(n.group(3)), "kieu": {"diem2": "doi", "diemphai": "phai"}.get(v, "")} if n else None
+    if v == "chi":            # chỉ chỗ cho người dùng, không bấm: chi e12 "Lưu" hoặc chi 300 420 "Lưu"
+        n = re.match(r"^[#\[]?e(\d+)\]?\s*(.*)$", r, re.I)
+        if n:
+            return {"loai": "chi", "so": int(n.group(1)), "ten": _chuoi(n.group(2))}
+        n = re.match(r"^(\d+)[,\s]+(\d+)\s*(.*)$", r)
+        return {"loai": "chi", "x": int(n.group(1)), "y": int(n.group(2)), "ten": _chuoi(n.group(3))} if n else None
     if v == "cuaso":
         n = re.match(r"^([a-z_]+)\s*(.*)$", r, re.I)
         return {"loai": "cs", "gt": n.group(1).lower(), "app": _chuoi(n.group(2))} if n and n.group(1).lower() in VI_TRI_CS else None

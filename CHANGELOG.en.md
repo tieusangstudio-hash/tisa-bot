@@ -8,6 +8,17 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.146] - 2026-12-22
+### Added
+- **Voice control V4.97 on Windows: the orange cursor really clicks.** Click, double-click, right-click, drag, scroll and type with the real mouse and keyboard, in the window being worked on; the orange cursor flies there first so you can see where it is about to click. If the voice control panel covers the button it moves itself away; if another app covers it, the app is named instead of being clicked by mistake.
+- **Ask "where do I click?":** the orange cursor flies to the spot and says one sentence, without clicking.
+- **Better understanding of intent:** state only the goal ("I want to change my profile picture") or a complaint ("why won't it send?") and the brain is told to work out the missing steps and do them. "Follow the instructions on the screen" reads and does the steps one by one; payment, passwords, verification codes and downloading or running programs are left to the user.
+### Fixed
+- **Windows: voice control can see the screen.** There used to be a single way to capture a window, and Chrome often returned a black image. A black, blank or stale capture now falls back to what is actually visible on the screen; on the TISA BOT page, or with no window open, the whole screen is sent. Bank and wallet windows are blacked out in the image.
+- **Windows at 125% or 150% scaling** no longer mistakes the voice control panel for the window to work on.
+- **Clicks are verified:** the screen is compared before and after; if nothing changed it tries another way or says so honestly. Send, Post and Delete are clicked once and never retried automatically.
+- **Windows: no more flashing black console windows** while the machine is working.
+
 ## [0.631.145] - 2026-12-22
 ### Added
 - **Voice control V4.96: Pause mic button.** A crossed-out mic next to the Settings button stops listening at once (it only mutes the mic and keeps the ChatGPT connection), while the running task keeps going and results are still read aloud. Click it again, or click the mic orb, to listen again instantly. Saying "tắt mic" or "tạm dừng mic" does the same and does not stop the running task.

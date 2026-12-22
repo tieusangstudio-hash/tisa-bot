@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.146] - 2026-12-22
+### Thêm mới
+- **Nói là làm V4.97 trên Windows: con chuột cam bấm thật.** Bấm, bấm đúp, chuột phải, kéo thả, cuộn và gõ chữ bằng chuột và phím thật, vào đúng cửa sổ đang làm; con chuột cam bay tới trước để anh chị thấy máy sắp bấm ở đâu. Khung Nói là làm đè lên nút thì tự dời ra; ứng dụng khác che nút thì báo tên ứng dụng đó, không bấm nhầm.
+- **Hỏi "bấm chỗ nào", "chỉ anh nút đó":** con chuột cam bay tới đứng ở đúng chỗ và nói một câu, không bấm.
+- **Hiểu ý hơn:** chỉ cần nói mục đích ("anh muốn đổi ảnh đại diện") hoặc than ("sao nó không gửi được"), bộ não được dặn tự tìm các bước còn thiếu rồi làm. "Làm theo hướng dẫn trên màn hình" thì đọc từng bước và làm lần lượt; bước trả tiền, mật khẩu, mã xác minh, tải hay chạy chương trình thì dừng để người dùng tự làm.
+### Sửa lỗi
+- **Windows: Nói là làm nhìn được màn hình.** Trước đây chỉ có một cách chụp cửa sổ, Chrome hay trả về ảnh đen. Nay ảnh đen, ảnh trắng hoặc khung hình cũ thì tự chuyển sang lấy đúng phần đang hiện trên màn hình; đang đứng ở trang TISA BOT hoặc không mở cửa sổ nào thì gửi ảnh cả màn hình. Cửa sổ ngân hàng, ví được tô đen trong ảnh.
+- **Windows: màn hình phóng 125%, 150%** không còn nhận nhầm khung Nói là làm là cửa sổ cần thao tác.
+- **Bấm xong có kiểm tra:** so hình trước và sau; màn hình không đổi thì thử cách khác hoặc báo thật, không báo xong suông. Nút Gửi, Đăng, Xóa chỉ bấm một lần, không tự bấm lại.
+- **Windows: không còn nháy cửa sổ đen** khi máy đang thao tác.
+
 ## [0.631.145] - 2026-12-22
 ### Thêm mới
 - **Nói là làm V4.96: nút Tạm dừng mic.** Nút micro gạch chéo cạnh nút Cài đặt: bấm là máy ngừng nghe ngay (chỉ câm micro, không cắt kết nối ChatGPT), việc đang làm vẫn chạy và vẫn đọc kết quả. Bấm lại, hoặc bấm quả cầu mic, là nghe tiếp ngay. Nói "tắt mic" hay "tạm dừng mic" cũng được, và câu này không làm dừng việc đang làm.

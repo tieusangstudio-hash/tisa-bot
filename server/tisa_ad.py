@@ -100,7 +100,7 @@ def chay(doi_so: list, timeout: float = 25, nhap: str | None = None) -> dict:
         pass
     try:
         r = subprocess.run([str(p)] + [str(x) for x in doi_so], capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=timeout, input=nhap, env=env)
+                           timeout=timeout, input=nhap, env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0)
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": {"code": "QUA_GIO", "message": "agent-desktop không trả lời sau %d giây." % timeout}}
     except OSError as e:

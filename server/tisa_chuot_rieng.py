@@ -495,7 +495,7 @@ nen.setBorderWidth(1); nen.setBorderColor($.NSColor.colorWithSRGBRedGreenBlueAlp
 var cham = $.CALayer.layer; cham.setFrame($.NSMakeRect(9, LH / 2 - 3.5, 7, 7)); cham.setCornerRadius(3.5); cham.setBackgroundColor(cam(1).CGColor); nv.layer.addSublayer(cham);
 var tf = $.NSTextField.labelWithString("TISA BOT"); tf.setFont($.NSFont.systemFontOfSizeWeight(11.5, 0.3)); tf.setTextColor($.NSColor.whiteColor);
 tf.setFrame($.NSMakeRect(21, 4, LW - 26, 16)); nv.addSubview(tf); nhanWin.setContentView(nv); nhanWin.setAlphaValue(0);
-var CHU = { bam: "Đang bấm", keo: "Đang kéo", go: "Đang gõ", cuon: "Đang cuộn", di: "Đang di chuột" }, chuCu = "";
+var CHU = { bam: "Đang bấm", keo: "Đang kéo", go: "Đang gõ", cuon: "Đang cuộn", di: "Đang di chuột", chi: "Ở đây nè" }, chuCu = "";
 function datChu(t) {
   if (t === chuCu) return; chuCu = t; tf.setStringValue(t);
   var r = $.NSString.alloc.initWithString(t).sizeWithAttributes($.NSDictionary.dictionaryWithObjectForKey(tf.font, $.NSFontAttributeName));

@@ -6,7 +6,8 @@ Cùng giao diện với tisa_chuot_rieng.py (macOS) để tisa_desktop dùng chu
 - Nút bấm Win32 (class Button): gửi BM_CLICK, bấm được cả khi cửa sổ nằm sau.
 - Gõ chữ: WM_CHAR vào ô đang có tiêu điểm của cửa sổ đích (kể cả tiếng Việt có dấu, không qua bộ gõ).
 - Chụp RIÊNG một cửa sổ kể cả khi bị che (PrintWindow với PW_RENDERFULLCONTENT).
-- Con trỏ của TISA BOT: một mũi tên cam và viền cam nhẹ quanh màn hình (cửa sổ trong suốt, xuyên chuột) do một tiến trình PowerShell vẽ.
+- Con trỏ của TISA BOT: mũi tên cam và viền cam nhẹ quanh màn hình (cửa sổ trong suốt, xuyên chuột) do tisa_con_tro_win.py vẽ, dự phòng bằng PowerShell.
+- "Nói là làm" không dùng đường gửi ngầm này mà bấm thật (tisa_win_tay.py): Chrome và nhiều ứng dụng lờ tin nhắn chuột gửi ngầm.
 
 CHƯA KIỂM TRÊN WINDOWS THẬT (phát triển trên máy Mac, chỉ kiểm phần logic bằng đối tượng giả). Mọi lỗi đều rơi về chuột thật như trước, riêng con trỏ cam lỗi thì
 chỉ mất phần hiển thị. Giới hạn thật: ứng dụng tự vẽ (một số game, ứng dụng UWP/Electron cũ) có thể không nhận tin nhắn chuột khi ở nền; phím tắt kiểu ctrl+c cần cửa
@@ -139,6 +140,7 @@ def _nap() -> bool:
         k.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
         k.OpenProcess.restype = wt.HANDLE
         k.CloseHandle.argtypes = [wt.HANDLE]
+        k.GetExitCodeProcess.argtypes = [wt.HANDLE, ctypes.POINTER(wt.DWORD)]
         k.QueryFullProcessImageNameW.argtypes = [wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)]
         _L.update(u=u, k=k, g=g, dwm=dwm, wt=wt, ENUM=ENUM, ok=True)
         return True
@@ -207,7 +209,7 @@ def liet_ke_cua_so(tat_ca: bool = False) -> list:
             if lop_ten in ("Shell_TrayWnd", "Progman", "WorkerW") or (not tieu and lop_ten.startswith("Windows.UI")):
                 return True
             ra.append({"id": int(hwnd), "pid": int(pid.value), "ung_dung": _ten_tien_trinh(pid.value), "tieu_de": tieu, "lop_cua_so": lop_ten,
-                       "x": float(r.left), "y": float(r.top), "w": float(w), "h": float(h), "lop": 0, "alpha": 1.0})
+                       "x": float(r.left), "y": float(r.top), "w": float(w), "h": float(h), "lop": 3 if ex & 0x8 else 0, "alpha": 1.0})      # 3: cửa sổ ghim luôn nằm trên (khung nổi, video nổi)
         except Exception:  # noqa: BLE001
             pass
         return True
@@ -479,16 +481,39 @@ $tm.Start()
 '''
 
 
+def _tien_trinh_con(pid: int) -> str:
+    """Tên tiến trình nếu nó còn chạy, "" nếu đã thoát. Hỏi thẳng hệ thống (dưới 1 ms), trước đây gọi tasklist mất vài trăm mili giây mỗi cú bấm."""
+    if not _nap():
+        return ""
+    k = _L["k"]
+    h = k.OpenProcess(0x1000, False, int(pid))
+    if not h:
+        return ""
+    try:
+        ma = _L["wt"].DWORD()
+        if not k.GetExitCodeProcess(h, ctypes.byref(ma)) or ma.value != 259:
+            return ""
+    finally:
+        k.CloseHandle(h)
+    return _ten_tien_trinh(pid).lower()
+
+
 def _con_tro_dang_chay() -> bool:
     p = _cursor["proc"]
     if p is not None and p.poll() is None:
         return True
     try:
-        pid = int(TEP_PID.read_text().strip())
-        r = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=8)
-        return str(pid) in (r.stdout or "")
-    except (OSError, ValueError, subprocess.SubprocessError):
+        ten = _tien_trinh_con(int(TEP_PID.read_text().strip()))
+    except (OSError, ValueError):
         return False
+    if ten == "powershell" and not _cursor.get("hong"):          # con trỏ bản cũ còn sống sau khi cập nhật: bảo nó đóng để vẽ bằng bản mới
+        try:
+            TEP_DONG.write_text("1", encoding="utf-8")
+            time.sleep(0.15)
+        except OSError:
+            pass
+        return False
+    return ten in ("python", "pythonw", "powershell") or ten.startswith("python")
 
 
 def _tao_con_tro() -> bool:
@@ -501,6 +526,18 @@ def _tao_con_tro() -> bool:
         TEP_DONG.unlink()
     except OSError:
         pass
+    cu = _cursor["proc"]
+    if cu is not None and cu.poll() not in (None, 0):
+        _cursor["hong"] = True          # bản vẽ bằng Python thoát vì lỗi: máy này dùng bản PowerShell
+    if not _cursor.get("hong"):
+        try:
+            TEP_VI_TRI.touch()
+            _cursor["proc"] = subprocess.Popen([sys.executable, str(Path(__file__).resolve().parent / "tisa_con_tro_win.py"), str(TEP_VI_TRI), str(TEP_DONG)],
+                                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, creationflags=0x08000000)
+            TEP_PID.write_text(str(_cursor["proc"].pid), encoding="utf-8")
+            return True
+        except OSError:
+            _cursor["hong"] = True
     tep = DIR / "chuot-ai.ps1"
     tep.write_text(_PS.replace("__VT__", str(TEP_VI_TRI)).replace("__DONG__", str(TEP_DONG)), encoding="utf-8-sig")
     try:
@@ -516,7 +553,7 @@ def hien_con_tro(x: float, y: float, nhan: str = "") -> None:
     try:
         if not _tao_con_tro():
             return
-        TEP_VI_TRI.write_text(json.dumps({"x": float(x), "y": float(y), "hien": 1, "luc": time.time()}), encoding="utf-8")
+        TEP_VI_TRI.write_text(json.dumps({"x": float(x), "y": float(y), "hien": 1, "luc": time.time(), "kieu": str(nhan or "")}), encoding="utf-8")
     except (OSError, ValueError):
         pass
 

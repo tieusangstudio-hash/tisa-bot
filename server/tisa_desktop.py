@@ -598,12 +598,12 @@ class _Win:
         ps = ["powershell", "-NoProfile", "-Command"]
         cu = None
         try:
-            r = subprocess.run(ps + ["[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Clipboard -Raw"], capture_output=True, timeout=8)
+            r = subprocess.run(ps + ["[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Clipboard -Raw"], capture_output=True, timeout=8, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             cu = r.stdout if r.returncode == 0 else None
         except (OSError, subprocess.SubprocessError):
             cu = None
         dat = "[Console]::InputEncoding=[Text.Encoding]::UTF8; $t=[Console]::In.ReadToEnd(); Set-Clipboard -Value $t"
-        subprocess.run(ps + [dat], input=text.encode("utf-8"), timeout=10, check=True)
+        subprocess.run(ps + [dat], input=text.encode("utf-8"), timeout=10, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         try:
             time.sleep(0.15)
             self.nhan_phim({"ctrl"}, "v")
@@ -611,7 +611,7 @@ class _Win:
         finally:
             if cu:
                 try:
-                    subprocess.run(ps + [dat], input=cu, timeout=10)
+                    subprocess.run(ps + [dat], input=cu, timeout=10, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 except (OSError, subprocess.SubprocessError):
                     pass
 
@@ -641,7 +641,7 @@ class _Win:
         import base64
         try:   # -EncodedCommand: không phụ thuộc cách Windows xử lý dấu nháy kép trong dòng lệnh
             r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", base64.b64encode(ps.encode("utf-16-le")).decode("ascii")],
-                               capture_output=True, text=True, timeout=25)
+                               capture_output=True, text=True, timeout=25, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             rc, out, err = r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
         except Exception as e:  # noqa: BLE001
             rc, out, err = 1, "", "%s: %s" % (type(e).__name__, str(e)[:100])
@@ -661,7 +661,8 @@ class _Win:
             return (int(m.group(1)), int(m.group(2))) if m else self.kich_thuoc()
 
     def _ps(self, script, timeout=10):
-        r = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=timeout,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))        # không nháy cửa sổ đen, không giành bàn phím
         return r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
 
     # 26/11/2026: ba thao tác dưới đây trước mở một PowerShell MỖI LẦN gọi (0,5 đến 1,5 giây trên Windows). ung_dung_truoc chạy ít nhất
@@ -713,7 +714,7 @@ class _Win:
         return buf.value
 
     def mo_ung_dung(self, ten, nen=False):
-        subprocess.Popen(["cmd", "/c", "start", "", ten], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["cmd", "/c", "start", "", ten], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     def mo_duong_dan(self, p):
         os.startfile(p)  # type: ignore[attr-defined]
@@ -736,7 +737,7 @@ class _Win:
         self._ps("(New-Object -ComObject WScript.Shell).AppActivate('%s')" % ten.replace("'", ""), 8)
 
     def thoat_ung_dung(self, ten):
-        subprocess.run(["taskkill", "/im", ten if ten.lower().endswith(".exe") else ten + ".exe"], capture_output=True, timeout=8)
+        subprocess.run(["taskkill", "/im", ten if ten.lower().endswith(".exe") else ten + ".exe"], capture_output=True, timeout=8, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     def quyen(self):
         return {"tro_nang": True, "ghi_man_hinh": True, "chuong_trinh": os.path.realpath(sys.executable)}
@@ -1338,6 +1339,17 @@ def _mod_chuot(p):
     return None
 
 
+def _tay_that(p):
+    """Bộ mắt và tay thật trên Windows (tisa_win_tay). None ở máy khác, hoặc khi `p` là đối tượng giả của bài kiểm thử."""
+    if sys.platform != "win32" or not isinstance(p, _Win):
+        return None
+    try:
+        import tisa_win_tay as T
+        return T if T.san() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _rieng_bat(p) -> bool:
     """Chuột riêng: TISA BOT gửi thao tác thẳng vào cửa sổ, KHÔNG động tới con trỏ và bàn phím thật của anh (tisa_chuot_rieng.py cho macOS, tisa_chuot_rieng_win.py
     cho Windows). Chỉ nền thật; đối tượng giả (bài kiểm thử) luôn đi đường cũ, không bao giờ chạm cửa sổ thật."""
@@ -1568,7 +1580,10 @@ def _lam(p, op: str, a: dict) -> str:
             _tt["dung"] = True
         _nk("dung", "đã dừng", "Chuột ở góc trên trái màn hình: tự dừng")
         return "DA_DUNG: Chuột đang ở góc trên trái màn hình, coi như anh muốn dừng. Hỏi anh khi nào cho làm tiếp."
-    rieng = _rieng_bat(p)
+    # (22/12/2026) "Nói là làm" trên Windows: chuột, phím THẬT (tisa_win_tay) vào đúng cửa sổ đích, con chuột cam đi trước chỉ chỗ. Tin nhắn chuột gửi ngầm thì Chrome lờ đi,
+    # phím tắt có Ctrl không ăn. Mọi chốt an toàn bên dưới (ví, ngân hàng, tiền, xóa, duyệt) giữ nguyên.
+    TV = _tay_that(p) if a.get("tay_that") else None
+    rieng = _rieng_bat(p) or TV is not None
     CR = _mod_chuot(p) if rieng else None
     w, h = p.kich_thuoc()
     with _khoa:
@@ -1600,10 +1615,14 @@ def _lam(p, op: str, a: dict) -> str:
         try:
             if op in ("click", "double_click", "right_click", "drag", "move") or (op == "scroll" and a.get("x") is not None):
                 muc_tieu = CR.tim_cua_so(ung_dung_chi) if ung_dung_chi else None
-                x0, y0 = toa_do()
+                x0, y0 = (float(a["mx"]), float(a["my"])) if TV is not None and a.get("mx") is not None else toa_do()        # mx, my: toạ độ màn hình thật
                 diem["x"], diem["y"] = x0, y0
+                if muc_tieu is None and ung_dung_chi and TV is not None:
+                    return "LOI: cửa sổ đó vừa đóng hoặc thu nhỏ."
                 if muc_tieu is None:
                     muc_tieu = CR.cua_so_tai(x0, y0)
+                if muc_tieu is None and TV is not None:          # biểu tượng trên màn hình nền, thanh tác vụ
+                    muc_tieu = {"id": 0, "pid": 0, "ung_dung": "Màn hình nền", "tieu_de": "", "x": 0, "y": 0, "w": w, "h": h}
             elif op == "scroll":
                 muc_tieu = CR.tim_cua_so(ung_dung_chi) if ung_dung_chi else None
                 if muc_tieu is None:
@@ -1662,7 +1681,14 @@ def _lam(p, op: str, a: dict) -> str:
 
     if op in ("click", "double_click", "right_click"):
         x, y = (diem["x"], diem["y"]) if rieng else toa_do()
-        if rieng:
+        if TV is not None:
+            CR.hien_con_tro(x, y, "bam")
+            TV.bam(x, y, "right" if op == "right_click" else "left", 2 if op == "double_click" else 1)
+            if muc_tieu["id"]:
+                CR.nho_muc_tieu(muc_tieu)
+            ten = "(%d,%d) %s" % (x, y, muc_tieu["ung_dung"])
+            kq = "Đã %s tại (%d,%d) trong %s." % ({"click": "bấm", "double_click": "bấm đúp", "right_click": "bấm chuột phải"}[op], x, y, muc_tieu["ung_dung"])
+        elif rieng:
             cach = CR.bam(muc_tieu, x, y, "right" if op == "right_click" else "left", 2 if op == "double_click" else 1)
             ten = "(%d,%d) %s" % (x, y, muc_tieu["ung_dung"])
             kq = "Đã %s tại (%d,%d) trong %s bằng chuột riêng của TISA BOT (%s), chuột thật của anh không bị động." % (
@@ -1697,7 +1723,10 @@ def _lam(p, op: str, a: dict) -> str:
         if rieng:
             if not muc_tieu:
                 return "CHUA_CO_DICH: Chưa biết cuộn cửa sổ nào. Truyền x y (trong cửa sổ cần cuộn) hoặc ung_dung=\"tên ứng dụng\"."
-            CR.cuon(muc_tieu, diem["x"], diem["y"], dy)
+            if TV is not None:
+                TV.cuon(muc_tieu, dy)
+            else:
+                CR.cuon(muc_tieu, diem["x"], diem["y"], dy)
         else:
             p.cuon(dy, int(round(int(a["x"]) * ti_le)) if a.get("x") is not None else None, int(round(int(a["y"]) * ti_le)) if a.get("y") is not None else None)
         kq = "Đã cuộn %s %d nấc." % ("xuống" if dy > 0 else "lên", abs(dy))
@@ -1714,7 +1743,11 @@ def _lam(p, op: str, a: dict) -> str:
         kw = {"pid": pid} if pid else {}        # đường cũ giữ nguyên chữ ký hàm (không truyền pid)
         if muc_tieu:
             CR.nho_muc_tieu(muc_tieu)           # Windows cần biết đúng cửa sổ đích trước khi gõ
-        if kieu in ("phim", "key", "keys"):
+        if TV is not None:
+            if not TV.len_truoc(muc_tieu):
+                return "LOI: Windows không cho đưa cửa sổ %s lên trước nên em không gõ, để khỏi gõ nhầm chỗ." % muc_tieu["ung_dung"]
+            ten, kq = "gõ %d ký tự" % len(text), "Đã %s %d ký tự vào %s." % (TV.go(text), len(text), dich)
+        elif kieu in ("phim", "key", "keys"):
             p.go(text, "phim", **kw)
             ten, kq = "gõ %d ký tự" % len(text), "Đã gõ %d ký tự vào %s." % (len(text), dich)
         elif kieu != "chu" and not pid and any(ord(c) > 127 for c in text):
@@ -1730,7 +1763,8 @@ def _lam(p, op: str, a: dict) -> str:
             ten, kq = "gõ %d ký tự" % len(text), "Đã gõ %d ký tự vào %s." % (len(text), dich)
         if muc_tieu:
             CR.nho_muc_tieu(muc_tieu)
-            CR.hien_con_tro(muc_tieu["x"] + muc_tieu["w"] / 2, muc_tieu["y"] + 40, "go")
+            if TV is None:                      # tay thật: con trỏ cam đã đứng ngay ô vừa bấm, đừng kéo nó đi chỗ khác
+                CR.hien_con_tro(muc_tieu["x"] + muc_tieu["w"] / 2, muc_tieu["y"] + 40, "go")
         cho_sau = 0.25
     elif op == "key":
         mods, phim = _tach_phim(a.get("key"))
@@ -1738,7 +1772,12 @@ def _lam(p, op: str, a: dict) -> str:
             return "LOI: thiếu phím (ví dụ cmd+space, enter, ctrl+c, alt+tab)."
         if muc_tieu:
             CR.nho_muc_tieu(muc_tieu)
-        p.nhan_phim(mods, phim, **({"pid": muc_tieu["pid"]} if muc_tieu else {}))
+        if TV is not None:
+            if not TV.len_truoc(muc_tieu):
+                return "LOI: Windows không cho đưa cửa sổ %s lên trước nên em không nhấn phím, để khỏi nhầm chỗ." % muc_tieu["ung_dung"]
+            TV.phim(mods, phim)
+        else:
+            p.nhan_phim(mods, phim, **({"pid": muc_tieu["pid"]} if muc_tieu else {}))
         ten = str(a.get("key"))
         kq = "Đã nhấn %s%s." % (a.get("key"), (" trong %s (chuột riêng)" % muc_tieu["ung_dung"]) if muc_tieu else "")
         if muc_tieu:
