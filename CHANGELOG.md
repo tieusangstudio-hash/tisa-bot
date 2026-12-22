@@ -6,6 +6,24 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.149] - 2026-12-23
+### Sửa lỗi
+- **Bộ TISA V5.00: ghi âm cuộc họp không còn tự tắt.** Trước đây trang TISA BOT bị tải lại giữa buổi họp là phần ghi âm mất theo mà không báo gì. Nay tải lại trang thì tự ghi tiếp đúng buổi đó. Lỡ đóng thẻ rồi mở lại thì có nút Ghi tiếp hoặc Kết thúc và tóm tắt; phần đã ghi còn đủ.
+- **Micro bị ngắt thì tự nối lại:** rút tai nghe, ứng dụng khác chiếm micro, máy ghi tự dừng đều được mở lại, trong lúc chờ thì màn hình báo rõ.
+- **Dùng micro chỗ khác không ảnh hưởng cuộc họp:** trên máy tính dùng Chrome hoặc Edge, nói với cộng sự, bật Nói là làm hay quay màn hình thì cuộc họp vẫn ghi. Điện thoại và Safari chỉ cho một nơi dùng micro nên cuộc họp nhường micro, nói xong tự ghi lại, hoặc bấm Lấy lại micro.
+- **Câu nói cuối buổi không bị bỏ sót:** bấm Kết thúc lúc mạng chậm thì đoạn cuối vẫn được gửi rồi mới tóm tắt. Mất mạng đúng lúc bấm Kết thúc thì có mạng lại là tự gửi và tự tóm tắt.
+- **Tạm dừng là tắt hẳn micro**, đèn micro của máy cũng tắt; ghi tiếp thì mở lại đúng micro đang chọn.
+- **Gập laptop lâu rồi mở lại:** đồng hồ buổi họp không bị lùi, máy tạm dừng và hỏi có ghi tiếp không.
+- **Điện thoại: nút Tạm dừng và Kết thúc** không còn bị đẩy ra ngoài màn hình (lỗi của V4.99).
+### Cải thiện
+- **Giao diện Cuộc họp làm mới:** màn bắt đầu có nút ghi lớn, ghi chú trong lúc họp chia thẻ theo vấn đề, đã chốt, việc cần làm, lưu ý; bản tóm tắt gọn hai cột. Hợp với laptop, điện thoại, nền sáng và nền tối.
+- **Thanh "Đang ghi" trên đầu trang:** mở trang khác vẫn thấy giờ ghi, tạm dừng được, bấm vào là quay lại cuộc họp.
+- **Chọn micro riêng cho cuộc họp** trên máy tính, không đổi micro của các tính năng khác.
+- **Màn hình đen trên điện thoại:** đang ghi bấm nút này là màn hình tối đi mà vẫn ghi, chạm hai lần để mở lại. Lỡ khóa máy thì lúc mở lại có báo bản ghi hụt bao lâu.
+### Lưu ý
+- Trên máy tính, lời nói với cộng sự trong lúc họp cũng vào bản ghi. Không muốn thì bấm tạm dừng trên thanh "Đang ghi".
+- iPhone mở TISA BOT từ biểu tượng ngoài màn hình chính thì khóa máy là ngừng thu, hãy dùng Màn hình đen (cần iOS 18.4 trở lên).
+
 ## [0.631.148] - 2026-12-22
 ### Thêm mới
 - **Bộ TISA V4.99: Ghi chú cuộc họp.** Menu mới **Cuộc họp** trên thanh bên trái (dành cho quản trị), dùng được trên laptop và điện thoại: ghi âm, chép thành chữ, họp xong AI viết tóm tắt, quyết định và việc cần làm. Mỗi ý kèm mốc thời gian, bấm vào là nghe lại đúng đoạn đó. Có sẵn tệp ghi âm hoặc video thì tải lên cũng được. Trên laptop có thêm kiểu Họp online, ghi cả tiếng trong máy lẫn micro.

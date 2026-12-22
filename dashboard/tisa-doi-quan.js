@@ -31,10 +31,12 @@
     khac.hidden = true;
     khac.setAttribute("allow", "microphone; clipboard-write; autoplay; fullscreen");   // V3.04: trang Quảng Cáo, Hồ sơ... cần ghi âm
     khung.appendChild(khac);
+    // Điện thoại: mic bấm trong Coach, Hồ sơ... cũng phải báo để cuộc họp đang ghi nhường micro (tisa-mic-chung.js).
+    [iframe, khac].forEach(function (f) { f.addEventListener("load", function () { try { if (window.TISAMicChung) TISAMicChung.canh(f.contentWindow); } catch (e) {} }); });
     document.body.appendChild(khung);
   }
   // Khung thứ ba chỉ dành cho Ghi chú cuộc họp: đang ghi âm mà mở trang khác thì khung này ẩn đi chứ không bị thay, nên
-  // vẫn ghi tiếp (trang tự hiện viên "Đang ghi" ở góc). Hai khung kia đổi trang là mất trang cũ.
+  // vẫn ghi tiếp (trang tự hiện viên "Đang ghi" trên thanh đầu trang). Hai khung kia đổi trang là mất trang cũ.
   function dungHop() {
     if (hop) return hop;
     hop = document.createElement("iframe");
@@ -44,6 +46,15 @@
     khung.appendChild(hop);
     return hop;
   }
+  // TISA BOT bị tải lại giữa lúc đang ghi cuộc họp (bấm F5, cập nhật bản mới, trình duyệt tự nạp lại) thì khung ghi mất theo.
+  // Dựng lại khung ở nền ngay lúc mở trang: trang Cuộc họp tự ghi tiếp, hoặc hiện viên "Cuộc họp ghi dở" cho người bấm.
+  function dungLaiHop() {
+    try {
+      if (!sessionStorage.getItem("tisa-hop-tab") && !localStorage.getItem("tisa-hop-dang-ghi") && !localStorage.getItem("tisa-hop-cho-ket")) return;
+      dung(); if (!dungHop().getAttribute("src")) hop.src = "/tisa-cuoc-hop/";
+    } catch (e) {}
+  }
+  if (document.body) dungLaiHop(); else document.addEventListener("DOMContentLoaded", dungLaiHop);
 
   // Đặt trang đang mở của TISA BOT là mục dq-... : thanh menu tự tô đúng mục, và bất kỳ lần chuyển trang nào khác của
   // TISA BOT (thanh menu, thông báo, linh vật, liên kết trong chat) đều đổi giá trị này nên khung tự đóng (xem theoDoi).

@@ -144,7 +144,7 @@
   function baoCoBanMoi(verMoi) {
     var hien = function (ten) {
       veDai(window.t("fresh.new_ver", { ver: ten || verMoi }),
-            window.t("fresh.new_ver_sub"), window.t("fresh.reload"), function () { location.reload(); });
+            window.t("fresh.new_ver_sub"), window.t("fresh.reload"), function () { window.__tisaTuTaiLai = true; location.reload(); });
     };
     if (window.TISATenBan) window.TISATenBan(verMoi).then(hien, function () { hien(""); }); else hien("");
   }
@@ -156,6 +156,7 @@
       veDai(window.t("fresh.stale_title"),
             window.t("fresh.stale_sub", { ds: ten }), window.t("fresh.reload"), function () {
               try { sessionStorage.setItem(KHOA_DA_TAI, "1"); } catch (e) { /* noop */ }
+              window.__tisaTuTaiLai = true;
               location.reload();
             });
       return;
@@ -181,13 +182,19 @@
     function thu() {
       Promise.all([json("/app-version"), json("/static/i18n/vi.json")]).then(function (kq) {
         dat = (kq[0] && kq[0].version && kq[1]) ? dat + 1 : 0;
-        if (dat >= 2 || Date.now() - batDau > 90000) { location.reload(); return; }
+        if (dat >= 2 || Date.now() - batDau > 90000) { window.__tisaTuTaiLai = true; location.reload(); return; }
         setTimeout(thu, 1000);
       });
     }
     thu();
   }
   window.TISAReloadWhenReady = choSanRoiTaiLai;
+
+  /* Đang ghi âm cuộc họp trong tab này (tisa-cuoc-hop.html ghi dấu mỗi 2 giây): đừng TỰ tải lại trang, chỉ hiện thanh mời.
+   * Người dùng tự bấm tải lại thì khỏi hỏi "Rời trang?": trang Cuộc họp tự ghi tiếp ngay sau khi tải lại. */
+  function dangGhiHop() {
+    try { var h = JSON.parse(sessionStorage.getItem("tisa-hop-tab") || "null"); return !!(h && h.id && !h.dung && Date.now() - h.luc < 60000); } catch (e) { return false; }
+  }
 
   // ── Chạy ──────────────────────────────────────────────────────────────────────
   var m = moc();
@@ -281,7 +288,7 @@
         var o = document.getElementById("chatInput");
         var luc = 0;
         try { luc = Number(sessionStorage.getItem(KHOA_TU_TAI) || 0); } catch (e) { /* noop */ }
-        if (Date.now() - batDau < 120000 && !(o && o.value.trim()) && Date.now() - luc > 30000) {
+        if (Date.now() - batDau < 120000 && !(o && o.value.trim()) && Date.now() - luc > 30000 && !dangGhiHop()) {
           try { sessionStorage.setItem(KHOA_TU_TAI, String(Date.now())); } catch (e) { /* noop */ }
           location.reload();
           return;

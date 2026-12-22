@@ -8,6 +8,24 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.149] - 2026-12-23
+### Fixed
+- **TISA V5.00: meeting recording no longer stops by itself.** If the TISA BOT page reloaded during a meeting, the recording used to disappear without a word. A reload now resumes the same meeting on its own. If the tab was closed, reopening it offers to continue or to finish and summarise; everything recorded so far is kept.
+- **A lost microphone reconnects by itself:** unplugged headset, another app taking the mic or a stalled recorder are all recovered, and the screen says so while it is trying.
+- **Using the mic elsewhere does not disturb the meeting:** on a computer with Chrome or Edge, talking to a partner, Nói là làm (say it, done) and screen recording all run while the meeting keeps recording. Phones and Safari let only one place use the mic, so the meeting steps aside and resumes when you finish talking, or when you press Lấy lại micro (take the mic back).
+- **The last sentence is no longer left out:** finishing on a slow connection still sends the final segment before summarising. If the connection drops right then, the meeting is sent and summarised once it is back.
+- **Pause really switches the microphone off**, and resuming opens the microphone currently chosen.
+- **Closing a laptop for a long while:** the meeting clock no longer jumps back; recording pauses and asks whether to continue.
+- **Phones: the Pause and Finish buttons** are no longer pushed off the screen (a V4.99 bug).
+### Improved
+- **New Meetings design:** a large record button, live notes in cards for problems, decisions, to-dos and warnings, and a tidy two-column summary, on laptop and phone, light and dark.
+- **"Recording" bar at the top:** see the timer, pause, or return to the meeting from any other page.
+- **A microphone just for meetings** can be chosen on a computer without changing the one other features use.
+- **Black screen on phones:** one tap darkens the screen while recording goes on, double-tap to come back. If the phone was locked, the page reports how much was missed.
+### Notes
+- On a computer, what you say to a partner during the meeting is also recorded. Use pause on the "Recording" bar to keep it out.
+- On an iPhone, TISA BOT opened from the home screen icon stops recording when the phone is locked; use the black screen instead (iOS 18.4 or later).
+
 ## [0.631.148] - 2026-12-22
 ### Added
 - **TISA V4.99: meeting notes.** A new **Cuộc họp** (Meetings) item in the left menu, for the administrator, on laptop and phone: it records, transcribes and, once the meeting ends, the AI writes the summary, decisions and to-dos. Every point carries a timestamp; click it to hear that exact moment. An existing audio or video file can be uploaded too. On a laptop, online meetings can be recorded with both the computer's sound and the microphone.

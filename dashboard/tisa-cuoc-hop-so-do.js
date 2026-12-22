@@ -3,7 +3,10 @@
    Trang dùng: dashboard/tisa-cuoc-hop.html. Khổ hẹp (điện thoại) có cách xếp riêng để đọc được mà không phải phóng to. */
 window.TISASoDo = (function () {
   "use strict";
-  var PHONG = '"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', HEP = 640;
+  // Ảnh tải về vẽ bằng phông của máy: trình duyệt không cho ảnh SVG dùng phông web, đo bằng phông web thì ô lệch với chữ.
+  var PHONG_MAY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', PHONG_WEB = '"Be Vietnam Pro", ' + PHONG_MAY, PHONG = PHONG_WEB, HEP = 640;
+  // Phông web nạp trễ thì đo sai bề rộng chữ: chờ đủ phông rồi vẽ lại.
+  function choPhong(f) { try { var ds = [400, 500, 600, 700].map(function (d) { return d + ' 14px "Be Vietnam Pro"'; }), CH = "aạơđ"; if (ds.every(function (x) { return document.fonts.check(x, CH); })) return; Promise.all(ds.map(function (x) { return document.fonts.load(x, CH); })).then(f, function () {}); } catch (e) {} }
   var SANG = { toi: false, nen: "#ffffff", the: "#f7f9fe", chu: "#172033", mo: "#5b6478", vien: "#ccd5e8", chinh: "#172f72", dam: { xanh: "#0b7a55", do: "#c81e1e", vang: "#8a5a0c", lam: "#1d4ed8", nhan: "#c2410c", xam: "#5b6478" } };
   var TOI = { toi: true, nen: "#131a3a", the: "#1b2450", chu: "#eef1ff", mo: "#a9b1d6", vien: "#3f4a90", chinh: "#3b56b8", dam: { xanh: "#34d399", do: "#f87171", vang: "#fbbf24", lam: "#7fb0ff", nhan: "#ff9a6b", xam: "#a9b1d6" } };
   // Màu nhánh: [nền ô có chữ trắng, nét vẽ khi trang sáng, nét vẽ khi trang tối]
@@ -266,12 +269,14 @@ window.TISASoDo = (function () {
     o1.onmouseup = o1.onmouseleave = function () { keo = null; };
     o1.onwheel = function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); var b = o1.getBoundingClientRect(); dat(tl * Math.exp(-e.deltaY * 0.004), e.clientX - b.left, e.clientY - b.top); };
     o1.ontouchmove = function (e) { if (e.touches.length !== 2) return; e.preventDefault(); var a = e.touches[0], c = e.touches[1], d = Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY), b = o1.getBoundingClientRect(); if (cham2) dat(tl * d / cham2, (a.clientX + c.clientX) / 2 - b.left, (a.clientY + c.clientY) / 2 - b.top); cham2 = d; }; o1.ontouchend = o1.ontouchcancel = function () { cham2 = 0; };
-    dung();
+    dung(); if (Math.abs(o1.clientWidth - rongCu) > 4) dung();       // hình vừa vẽ làm hiện thanh cuộn (Windows): vẽ lại cho vừa
+    choPhong(function () { if (o1.isConnected) dung(); });
     return { lon: function () { dat(tl * 1.25); }, nho: function () { dat(tl / 1.25); }, lai: function () { if (Math.abs(o1.clientWidth - rongCu) > 24) dung(); } };
   }
 
   // Ảnh PNG nền sáng, xếp theo khổ rộng, có tên cuộc họp và ngày. Trả về { tep: Blob, ten }.
-  function anh(id, h) {
+  function anh(id, h) { PHONG = PHONG_MAY; try { return xuatAnh(id, h); } finally { PHONG = PHONG_WEB; } }
+  function xuatAnh(id, h) {
     var d = tim(id), k = ve(id, h, d.xuat, SANG, {}), le = 32, M = SANG, dau = "", cao = le, w = Math.max(k.w, 560), ngay = new Date(h.tao).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
     if (id !== "mot_trang") { var t = gay(h.ten || "Cuộc họp", w, 22, 700); dau = viet(t, 0, 0, { co: 22, dam: 700, mau: M.chu }) + viet([d.ten + ", cuộc họp ngày " + ngay], 0, t.length * LH(22) + 3, { co: 14, mau: M.mo }); cao = le + t.length * LH(22) + 44; }
     var K = { w: w + 2 * le, h: cao + k.h + 62, svg: "" }; K.svg = o(0, 0, K.w, K.h, 0, M.nen) + '<g transform="translate(' + le + " " + le + ')">' + dau + '</g><g transform="translate(' + r(le + (w - k.w) / 2) + " " + r(cao) + ')">' + k.svg + "</g>" + viet(["Ghi chú cuộc họp bằng TISA BOT"], K.w - le, K.h - 34, { co: 12.5, mau: M.mo, neo: "end" });
