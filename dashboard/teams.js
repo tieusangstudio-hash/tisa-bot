@@ -2382,7 +2382,7 @@
       autoOpened: false, unclamped: {}, outbox: [],
       jobFold: {}, finPage: 0, archPage: 0, archQuery: "", jobDetails: {}, fullReport: {},
       atBtn: null, atObs: null, atSeen: null, atPend: [], olderBusy: null,
-      boxes: null, boxForm: { name: "", brief: "" }, boxFormOpen: false, boxBusy: false, boxRenaming: "" };
+      boxes: null, boxForm: { name: "", brief: "" }, boxFormOpen: false, boxBusy: false, boxRenaming: "", boxMenu: null };
   }
 
   function teamUrl(path) { return "/teams/" + q(S.activeId) + (path || ""); }
@@ -3832,6 +3832,7 @@
     S.typing = []; S.typingOpen = false; S.pinned = []; S.pinsOpen = false; S.unclamped = {}; S.listCache = null; S.outbox = []; stopReveal();
     // V4.94: switching between the boxes of one team keeps the box bar on screen; another team starts empty.
     if (S.boxes && !boxById(id)) S.boxes = null;
+    S.boxMenu = null;
     S.boxRenaming = "";
     closeFolderPanel();
     closeGithubPanel();
@@ -5385,27 +5386,47 @@
     return bits.length ? bits.join(" · ") : tw("teams.box_idle");
   }
 
-  function boxCardHtml(b, main) {
-    var id = esc(b.team_id), on = b.team_id === S.activeId, c = b.counts || {};
-    var u = on ? 0 : Number((b.unread || {}).n) || 0;
-    var state = c.blocked ? " is-warn" : c.running ? " is-run" : "";
+  // One box as a row of the chat list (owner 22/12/2026: "nâng cấp lại cho đẹp và dễ sử dụng như ô chat"): the same
+  // row as the team list on the left (icon, name, time, one line of what it is doing or its last message, the Đang làm /
+  // Cần bạn badge, the unread count), the row of the box on screen lit; Rename, Close, Reopen and Delete sit in the "..."
+  // menu of the row instead of buttons under every card. `kind`: "main" (the team's general chat), "open" or "closed".
+  function boxAvaHtml(b, main) {
+    var c = b.counts || {};
+    var state = b.status === "archived" ? " is-off" : c.blocked ? " is-warn" : c.running ? " is-run" : "";
+    return '<span class="tm-box-ava' + (main ? " is-main" : "") + state + '" aria-hidden="true">' +
+      ic(main ? "messages-square" : "layers") + (state && state !== " is-off" ? '<span class="tm-box-ava-dot"></span>' : "") + "</span>";
+  }
+
+  function boxRowHtml(b, kind) {
+    var main = kind === "main", closed = kind === "closed";
+    var id = esc(b.team_id), on = b.team_id === S.activeId, c = b.counts || {}, run = b.running || [];
+    if (!main && S.boxRenaming === b.team_id) {
+      return '<div class="tm-team-wrap tm-box-row"><div class="tm-team tm-team-edit">' + boxAvaHtml(b, false) +
+        renameInputHtml(b) + "</div></div>";
+    }
     var name = main ? tw("teams.box_main") : b.name;
-    var last = b.last && b.last.text ? previewText(b) : "";
-    var head = S.boxRenaming === b.team_id && !main
-      ? '<div class="tm-box-card is-edit">' + renameInputHtml(b) + "</div>"
-      : '<button type="button" class="tm-box-open" data-box-open="' + id + '">' +
-        '<span class="tm-box-ic' + state + '">' + ic(main ? "messages-square" : "layers") + "</span>" +
-        '<span class="tm-box-body"><span class="tm-box-top"><span class="tm-box-name">' + esc(name) + "</span>" +
-        (on ? '<span class="tm-box-on">' + esc(tw("teams.box_viewing")) + "</span>" : "") +
-        (u ? '<span class="notification-badge tm-unread">' + (u > 99 ? "99+" : u) + "</span>" : "") +
-        '<span class="tm-box-time">' + esc(timeShort((b.last || {}).ts || b.updated_at)) + "</span></span>" +
-        '<span class="tm-box-status' + state + '">' + esc(boxStatusText(b)) + "</span>" +
-        (last ? '<span class="tm-box-last">' + esc(last) + "</span>" : "") + "</span></button>";
-    if (S.boxRenaming === b.team_id && !main) return head;
-    var acts = main ? "" : '<div class="tm-box-acts">' +
-      '<button type="button" class="ws-btn" data-box-rename="' + id + '">' + ic("pencil") + "<span>" + esc(tw("teams.box_rename")) + "</span></button>" +
-      '<button type="button" class="ws-btn" data-box-close="' + id + '">' + ic("archive") + "<span>" + esc(tw("teams.box_close")) + "</span></button></div>";
-    return '<div class="tm-box-card' + (on ? " is-on" : "") + '">' + head + acts + "</div>";
+    var sub = run.length && run[0].title ? run[0].title : b.last && b.last.text ? previewText(b) : tw("teams.box_idle");
+    var unread = closed ? "" : unreadHtml(b, S.activeId);
+    var menuOn = !main && S.boxMenu === b.team_id;
+    var item = function (data, icon, label, danger) {
+      return '<button type="button" role="menuitem"' + (danger ? ' class="tm-danger"' : "") + " " + data + '="' + id + '">' +
+        ic(icon) + esc(tw(label)) + "</button>";
+    };
+    var off = S.boxes && S.boxes.main && S.boxes.main.status === "archived";
+    var menu = !menuOn ? "" : '<div class="tm-row-menu" role="menu" aria-label="' + esc(tw("teams.row_menu")) + '">' +
+      (closed ? (off ? "" : item("data-box-reopen", "archive-restore", "teams.box_reopen")) + item("data-box-delete", "trash-2", "teams.box_delete", true)
+        : item("data-box-rename", "pencil", "teams.box_rename") + item("data-box-close", "archive", "teams.box_close")) + "</div>";
+    return '<div class="tm-team-wrap tm-box-row' + (closed ? " is-closed" : "") + (menuOn ? " is-menu" : "") + '">' +
+      '<button type="button" class="tm-team' + (unread ? " has-unread" : "") + '" data-box-open="' + id + '"' +
+      (on ? ' aria-current="true"' : "") + ' title="' + esc(name + (c.running || c.blocked || c.waiting ? "\n" + boxStatusText(b) : "")) + '">' +
+      boxAvaHtml(b, main) +
+      '<span class="tm-team-main"><span class="tm-team-top"><span class="tm-team-name">' + esc(name) + "</span>" +
+      '<span class="tm-team-time">' + esc(timeShort((b.last || {}).ts || b.updated_at, Date.now())) + "</span></span>" +
+      '<span class="tm-team-bottom"><span class="tm-team-sub">' + esc(sub) + "</span>" + (closed ? "" : teamBadge(b)) + unread +
+      "</span></span></button>" +
+      (main ? "" : '<button type="button" class="tm-row-more" data-box-menu="' + id + '" aria-haspopup="menu" aria-expanded="' +
+        (menuOn ? "true" : "false") + '" aria-label="' + esc(tw("teams.row_menu")) + '" title="' + esc(tw("teams.row_menu")) + '">' +
+        ic("ellipsis") + "</button>" + menu) + "</div>";
   }
 
   function boxesTabHtml() {
@@ -5426,16 +5447,12 @@
       '<div class="tm-box-new-row"><button type="button" class="ws-btn" data-box-cancel="1">' + esc(tw("teams.cancel")) + "</button>" +
       '<button type="button" class="ws-btn primary" data-box-create="1"' + (S.boxBusy ? " disabled" : "") + ">" + ic("plus") +
         "<span>" + esc(tw("teams.box_create")) + "</span></button></div></form></section>";
-    var open = '<section class="tm-sec"><div class="tm-qhead">' + esc(tw("teams.boxes_open")) + ' <span class="tm-qn">' +
-      (B.boxes.length + 1) + "</span></div>" + boxCardHtml(B.main, true) +
-      B.boxes.map(function (b) { return boxCardHtml(b, false); }).join("") + "</section>";
-    var closed = !B.closed.length ? "" : '<section class="tm-sec"><div class="tm-qhead">' + esc(tw("teams.boxes_closed")) +
-      ' <span class="tm-qn">' + B.closed.length + "</span></div>" + B.closed.map(function (b) {
-        var id = esc(b.team_id);
-        return '<div class="tm-box-closed"><span class="tm-box-name">' + esc(b.name) + "</span>" +
-          (off ? "" : '<button type="button" class="ws-btn" data-box-reopen="' + id + '">' + esc(tw("teams.box_reopen")) + "</button>") +
-          '<button type="button" class="ws-btn tm-danger" data-box-delete="' + id + '">' + esc(tw("teams.box_delete")) + "</button></div>";
-      }).join("") + "</section>";
+    var open = '<section class="tm-sec tm-box-list"><div class="tm-qhead">' + esc(tw("teams.boxes_open")) + ' <span class="tm-qn">' +
+      (B.boxes.length + 1) + "</span></div>" + boxRowHtml(B.main, "main") +
+      B.boxes.map(function (b) { return boxRowHtml(b, "open"); }).join("") + "</section>";
+    var closed = !B.closed.length ? "" : '<section class="tm-sec tm-box-list"><div class="tm-qhead">' + esc(tw("teams.boxes_closed")) +
+      ' <span class="tm-qn">' + B.closed.length + "</span></div>" +
+      B.closed.map(function (b) { return boxRowHtml(b, "closed"); }).join("") + "</section>";
     return form + addBtn + open + closed;
   }
 
@@ -5818,6 +5835,11 @@
     // A press anywhere outside the "+" menu closes it; outside the long-press sheet closes the sheet.
     var inside = function (sel) { return !!(e.target.closest && e.target.closest(sel)); };
     if (S.stripOpen && !inside(".tm-jobs")) setStrip(false);
+    // The "..." menu of a work box row (V4.94): a press outside it closes it, drawn again after this press is handled.
+    if (S.boxMenu && !inside(".tm-row-menu") && !(t && t.dataset && t.dataset.boxMenu)) {
+      S.boxMenu = null;
+      setTimeout(function () { if (S && S.side) drawSide(true); }, 0);
+    }
     if (t && t.dataset && t.dataset.strip) { setStrip(!S.stripOpen); return; }
     // A job's title or "Open the Jobs tab" in the pill's details: the details close AFTER this press is handled. Drawn
     // again right away, the pressed button left the page and the press was dropped below (`S.el.contains(t)`).
@@ -5991,10 +6013,11 @@
     if (d.boxOpen) return switchBox(d.boxOpen, d.boxTab || "");
     if (d.boxCreate) return boxCreate(t);
     if (d.boxCancel) { S.boxFormOpen = false; return drawSide(true); }
-    if (d.boxRename) { S.boxRenaming = d.boxRename; return drawSide(true); }
-    if (d.boxClose) return boxSetStatus(d.boxClose, "archived", t);
-    if (d.boxReopen) return boxSetStatus(d.boxReopen, "active", t);
-    if (d.boxDelete) return boxDelete(d.boxDelete, t);
+    if (d.boxMenu) { S.boxMenu = S.boxMenu === d.boxMenu ? null : d.boxMenu; return drawSide(true); }
+    if (d.boxRename) { S.boxMenu = null; S.boxRenaming = d.boxRename; return drawSide(true); }
+    if (d.boxClose) { S.boxMenu = null; drawSide(true); return boxSetStatus(d.boxClose, "archived", null); }
+    if (d.boxReopen) { S.boxMenu = null; drawSide(true); return boxSetStatus(d.boxReopen, "active", null); }
+    if (d.boxDelete) { S.boxMenu = null; drawSide(true); return boxDelete(d.boxDelete, null); }
     if (d.team) return openTeam(d.team);
     if (t.classList.contains("tm-scrim")) return closeSide();
     if (t.classList.contains("tm-note-close")) { setNote(""); return; }
@@ -6627,6 +6650,13 @@
       S.replyTo = null; S.pending = null; drawComposer();
       var ri = S.el.querySelector(".tm-input");
       if (ri) ri.focus();
+      return;
+    }
+    if (e.key === "Escape" && S.boxMenu) {
+      var more = S.el.querySelector('[data-box-menu="' + S.boxMenu + '"]');
+      S.boxMenu = null; drawSide(true);
+      more = more && S.el.querySelector('[data-box-menu="' + more.getAttribute("data-box-menu") + '"]');
+      if (more) more.focus();
       return;
     }
     if (e.key === "Escape" && S.side) { closeSide(); return; }

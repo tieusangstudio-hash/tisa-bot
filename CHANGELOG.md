@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.144] - 2026-12-22
+### Cải thiện
+- **Bộ TISA V4.95: tab "Ô việc" đẹp và dễ dùng như danh sách chat.**
+  - Mỗi ô việc là một dòng giống danh sách nhóm: ô biểu tượng có chấm trạng thái (xanh đang làm, cam chờ bạn), tên, giờ, dòng việc đang làm hay tin cuối, nhãn Đang làm / Cần bạn và số tin chưa đọc. Ô đang xem được tô sáng; bấm vào dòng là mở ô đó.
+  - Đổi tên, Đóng ô (và Mở lại, Xoá với ô đã đóng) gom vào nút "…" cuối dòng thay cho hàng nút dưới mỗi thẻ. Trên máy tính nút hiện khi rê chuột, trên điện thoại luôn hiện; Esc hay bấm ra ngoài là đóng menu.
+### Sửa lỗi
+- Số tin chưa đọc của nhóm và của ô việc không còn nhảy lên góc dòng khi cửa sổ rộng 861 đến 1180 điểm ảnh.
+
 ## [0.631.143] - 2026-12-22
 ### Cải thiện
 - **Bộ TISA V4.94: "Ô việc" nằm ngay TRONG nhóm, thay cho nút nhân bản nhóm của V4.93.** Giao nhiều việc song song cho cùng một đội mà danh sách nhóm không rối.

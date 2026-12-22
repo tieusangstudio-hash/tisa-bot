@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.144] - 2026-12-22
+### Improved
+- **TISA suite V4.95: the "Work boxes" tab looks and works like the chat list.**
+  - Each work box is a row like the team list: an icon with a status dot (green working, amber waiting for you), name, time, a line with the running job or the last message, the Working / Needs you badge and the unread count. The box on screen is lit; click a row to open that box.
+  - Rename and Close (Reopen and Delete for a closed box) moved into the row's "…" menu instead of a row of buttons under every card. On a computer the button shows on hover, on a phone it is always there; Esc or a click outside closes the menu.
+### Fixed
+- The unread count of a team or a work box no longer jumps to the corner of its row when the window is 861 to 1180 pixels wide.
+
 ## [0.631.143] - 2026-12-22
 ### Improved
 - **TISA suite V4.94: "work boxes" live INSIDE a team, replacing V4.93's clone-team button.** Give one team several jobs side by side without cluttering the team list.

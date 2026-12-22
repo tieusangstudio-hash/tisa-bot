@@ -5221,7 +5221,7 @@ body.aa-crop-open { overflow:hidden; }
 
 /* V4.94 (owner 22/12/2026): work boxes INSIDE a team. The bar under the chat header switches between the main chat and
    each box (green dot = a job running, amber = waiting for the owner, red count = unread); the "Ô việc" tab of the side
-   panel lists them as cards to open, rename, close, reopen or delete, with the form for a new box on top. */
+   panel lists them as chat rows to open, with Rename, Close, Reopen and Delete in each row's "..." menu. */
 .tm-boxbar { display: flex; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--border); overflow-x: auto;
   scrollbar-width: none; flex: none; }
 .tm-boxbar[hidden] { display: none; }
@@ -5235,42 +5235,44 @@ body.aa-crop-open { overflow:hidden; }
 .tm-boxchip-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tm-boxchip-add { border-style: dashed; color: var(--text3); background: none; }
 .tm-boxchip .tm-unread { height: 18px; min-width: 18px; font-size: 11px; }
+/* Between 861 and 1180px wide, style.css pins every .notification-badge to the corner of its parent (the navbar bell);
+   the unread count of a team row or a box chip stays in its line. */
+.tm-team .tm-unread, .tm-boxchip .tm-unread { position: static; }
 .tm-boxdot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); opacity: .45; flex: none; }
 .tm-boxdot.is-run { background: var(--green); opacity: 1; animation: tm-boxpulse 1.6s ease-in-out infinite; }
 .tm-boxdot.is-warn { background: var(--warn-ink); opacity: 1; }
 @keyframes tm-boxpulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .tm-boxdot.is-run { animation: none; } }
 
-.tm-box-card { border: 1px solid var(--hairline, var(--border)); border-radius: 12px; background: var(--surface-1);
-  margin-bottom: 8px; overflow: hidden; }
-.tm-box-card.is-on { border-color: var(--accent-line, var(--accent)); }
-.tm-box-card.is-edit { padding: 8px; }
-.tm-box-card.is-edit .tm-rename-input { width: 100%; box-sizing: border-box; }
-.tm-box-open { display: flex; gap: 10px; width: 100%; padding: 10px 12px; border: 0; background: none; color: var(--text);
-  font: inherit; text-align: left; cursor: pointer; }
-.tm-box-open:hover, .tm-box-open:focus-visible { background: var(--accent-wash); }
-.tm-box-ic { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--surface-2); color: var(--text2); flex: none; }
-.tm-box-ic.is-run { background: var(--ok-wash, var(--surface-2)); color: var(--green); }
-.tm-box-ic.is-warn { background: var(--warn-wash); color: var(--warn-ink); }
-.tm-box-ic svg { width: 17px; height: 17px; }
-.tm-box-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.tm-box-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tm-box-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.tm-box-on { font-size: 11.5px; padding: 0 7px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink);
-  flex: none; }
-.tm-box-time { margin-left: auto; font-size: 12px; color: var(--text3); flex: none; }
-.tm-box-top .tm-unread { height: 18px; min-width: 18px; font-size: 11px; }
-.tm-box-status { font-size: 13px; color: var(--text2); overflow-wrap: anywhere; }
-.tm-box-status.is-run { color: var(--green); }
-.tm-box-status.is-warn { color: var(--warn-ink); }
-.tm-box-last { font-size: 12.5px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm-box-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px 54px; }
-.tm-box-acts .ws-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 3px 10px; }
-.tm-box-acts .ws-btn svg { width: 14px; height: 14px; }
-.tm-box-closed { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--hairline, var(--border));
-  font-size: 13px; }
-.tm-box-closed .tm-box-name { flex: 1; font-weight: 500; color: var(--text2); }
+/* The "Ô việc" tab lists the boxes as rows of the chat list (owner 22/12/2026: "đẹp và dễ sử dụng như ô chat"): the
+   .tm-team row of the team list with a square icon in place of the avatar, the row on screen lit, a "..." menu for
+   Rename / Close (Reopen / Delete once closed). On a touch screen the "..." stays visible: there is no hover there. */
+.tm-box-list .tm-qhead { margin-bottom: 4px; }
+.tm-box-row + .tm-box-row { margin-top: 2px; }
+.tm-box-row .tm-team { min-height: 58px; padding: 8px 10px; }
+.tm-box-row .tm-team-sub { font-size: 13px; }
+.tm-box-row.is-closed .tm-team { opacity: .72; }
+.tm-box-row.is-closed .tm-team:hover, .tm-box-row.is-closed .tm-team[aria-current="true"] { opacity: 1; }
+.tm-box-row .tm-row-more { top: 50%; transform: translateY(-50%); }
+.tm-box-row:hover .tm-team-time, .tm-box-row.is-menu .tm-team-time { visibility: hidden; }
+.tm-box-row .tm-row-menu { top: calc(100% - 6px); }
+.tm-box-row .tm-team-edit { padding: 8px 10px; }
+.tm-box-ava { position: relative; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center;
+  justify-content: center; flex: none; background: var(--surface-2); color: var(--text2); }
+.tm-box-ava svg { width: 19px; height: 19px; }
+.tm-box-ava.is-main { background: var(--accent-wash); color: var(--accent-ink); }
+.tm-box-ava.is-run { background: var(--ok-wash, var(--surface-2)); color: var(--green); }
+.tm-box-ava.is-warn { background: var(--warn-wash); color: var(--warn-ink); }
+.tm-box-ava-dot { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid var(--bg); background: var(--green); }
+.tm-box-ava.is-run .tm-box-ava-dot { animation: tm-boxpulse 1.6s ease-in-out infinite; }
+.tm-box-ava.is-warn .tm-box-ava-dot { background: var(--warn-ink); }
+@media (prefers-reduced-motion: reduce) { .tm-box-ava.is-run .tm-box-ava-dot { animation: none; } }
+@media (hover: none) {
+  .tm-box-row .tm-row-more { display: inline-flex; opacity: 1; width: 36px; height: 36px; background: none; }
+  .tm-box-row .tm-team { padding-right: 44px; }
+  .tm-box-row .tm-team-time { visibility: visible; }
+}
 .tm-box-new textarea { resize: vertical; min-height: 64px; }
 .tm-box-new-row { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
 .tm-box-hint { margin: 0; font-size: 12px; color: var(--text3); }
@@ -5288,7 +5290,5 @@ body.aa-crop-open { overflow:hidden; }
 .tm-box-team-note { margin: 10px 0 0; }
 @media (max-width: 760px) {
   .tm-boxchip { min-height: 36px; }
-  .tm-box-acts { padding-left: 12px; }
-  .tm-box-acts .ws-btn, .tm-box-closed .ws-btn { min-height: 40px; }
   .tm-box-new-row .ws-btn, .tm-box-addbtn { min-height: 44px; }
 }
