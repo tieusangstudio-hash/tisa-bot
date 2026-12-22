@@ -250,3 +250,5 @@ server/push_policy.json
 
 # tệp tạm của nút Cập nhật (updater bản phát hành)
 server/.updater-ban-moi.py
+# Ghi chú cuộc họp: tiếng ghi âm, lời chép của người dùng
+server/cuoc-hop/

@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var HASH = "#doiquan";
-  var khung = null, iframe = null, khac = null, dangMo = false;
+  var khung = null, iframe = null, khac = null, hop = null, dangMo = false;
 
   function nav() { try { return window.Alpine && Alpine.store("nav"); } catch (e) { return null; } }
   // Trang của bảng -> mục trên thanh menu (để tô sáng).
@@ -32,6 +32,17 @@
     khac.setAttribute("allow", "microphone; clipboard-write; autoplay; fullscreen");   // V3.04: trang Quảng Cáo, Hồ sơ... cần ghi âm
     khung.appendChild(khac);
     document.body.appendChild(khung);
+  }
+  // Khung thứ ba chỉ dành cho Ghi chú cuộc họp: đang ghi âm mà mở trang khác thì khung này ẩn đi chứ không bị thay, nên
+  // vẫn ghi tiếp (trang tự hiện viên "Đang ghi" ở góc). Hai khung kia đổi trang là mất trang cũ.
+  function dungHop() {
+    if (hop) return hop;
+    hop = document.createElement("iframe");
+    hop.title = "Ghi chú cuộc họp";
+    hop.hidden = true;
+    hop.setAttribute("allow", "microphone; display-capture; screen-wake-lock; clipboard-write; autoplay");
+    khung.appendChild(hop);
+    return hop;
   }
 
   // Đặt trang đang mở của TISA BOT là mục dq-... : thanh menu tự tô đúng mục, và bất kỳ lần chuyển trang nào khác của
@@ -60,6 +71,7 @@
     khung.hidden = false;
     iframe.hidden = false;
     if (khac) khac.hidden = true;
+    if (hop) hop.hidden = true;
     document.body.classList.add("tisa-dq-mo");
     // Điện thoại: đóng ngăn kéo menu vừa bấm.
     document.body.classList.remove("nav-open");
@@ -80,15 +92,18 @@
   function ghiActive() { try { activeLucMo = String(nav().active || ""); } catch (e) { activeLucMo = null; } }
   function moTrang(url, muc) {
     dung();
-    if (!khac.getAttribute("src")) { // lần mở đầu của tab: trang trước khi tải lại đang ở đâu thì vào đúng chỗ đó
+    var laHop = muc === "dq-cuoc-hop";
+    if (laHop) { if (!dungHop().getAttribute("src")) hop.src = url; }
+    else if (!khac.getAttribute("src")) { // lần mở đầu của tab: trang trước khi tải lại đang ở đâu thì vào đúng chỗ đó
       try { var c = JSON.parse(sessionStorage.getItem(KHOA_TRANG) || "null"); if (c && c.muc === muc && String(c.url || "").indexOf(url) === 0) url = c.url; } catch (e) {}
     }
     mucTrang = muc || "";
-    if (khac.getAttribute("src") !== url) khac.src = url;
+    if (!laHop && khac.getAttribute("src") !== url) khac.src = url;
     dangMo = true;
     khung.hidden = false;
     iframe.hidden = true;
-    khac.hidden = false;
+    khac.hidden = laHop;
+    if (hop) hop.hidden = !laHop;
     document.body.classList.add("tisa-dq-mo");
     document.body.classList.remove("nav-open");
     var nen = document.getElementById("navBackdrop"); if (nen) nen.hidden = true;

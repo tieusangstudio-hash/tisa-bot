@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.148] - 2026-12-22
+### Thêm mới
+- **Bộ TISA V4.99: Ghi chú cuộc họp.** Menu mới **Cuộc họp** trên thanh bên trái (dành cho quản trị), dùng được trên laptop và điện thoại: ghi âm, chép thành chữ, họp xong AI viết tóm tắt, quyết định và việc cần làm. Mỗi ý kèm mốc thời gian, bấm vào là nghe lại đúng đoạn đó. Có sẵn tệp ghi âm hoặc video thì tải lên cũng được. Trên laptop có thêm kiểu Họp online, ghi cả tiếng trong máy lẫn micro.
+- **AI ghi chú ngay trong lúc họp:** vừa nói vừa thấy ý chính, quyết định, việc cần làm, lưu ý và vấn đề đang bàn hiện lên màn hình; khoảng 2 đến 3 phút một lần AI phân tích sâu hơn, tách nguyên nhân, vấn đề và hướng xử lý.
+- **Bảy dạng tóm tắt bằng hình:** Sơ đồ tư duy, Sơ đồ cây, Quy trình, Dòng thời gian, Bóc tách vấn đề, Theo người, Một trang. Phóng to, xem toàn màn hình, tải thành ảnh; trên điện thoại có nút Gửi ảnh. Dạng nào buổi họp không có dữ liệu thì tự ẩn. Buổi cũ bấm "AI rút gọn ý" để có nhãn ngắn.
+- **Không mất buổi họp giữa chừng:** mở trang khác vẫn ghi tiếp, rớt mạng thì gửi bù khi có mạng, tải lại trang thì ghi tiếp được. Việc cần làm đưa thẳng vào Nhiệm vụ. Bản ghi chú lưu thêm vào bộ não để hỏi lại sau. Tiếng ghi âm và lời chép lưu trên máy đang chạy TISA BOT; lúc chép lời, từng đoạn được gửi qua bộ nghe đang cài trong máy (Groq, ChatGPT, Gemini hoặc bộ nghe offline).
+### Lưu ý
+- Điện thoại phải mở TISA BOT bằng link https mới dùng được micro, và khóa màn hình là ngừng thu. Buổi dài thì ghi bằng ứng dụng Ghi âm rồi tải tệp lên.
+- Họp trực tiếp chưa tự phân biệt ai đang nói. Khi hạn mức gói AI gần hết, máy bỏ qua bước tự rút gọn ý cho sơ đồ, lúc đó bấm tay.
+
 ## [0.631.147] - 2026-12-22
 ### Sửa lỗi
 - **Bộ TISA V4.98: nói bằng mic rồi bấm Enter là gửi đúng câu mình thấy.** Trước đây bấm Enter lúc đang ghi thì AI viết lại câu rồi gửi luôn, có khi ra nội dung khác. Nay chỉ sửa chính tả, dấu câu, tên riêng thì gửi ngay như cũ; câu viết lại khác nhiều, mất chữ "không" hoặc đổi con số thì nằm lại trong ô để xem, bấm Enter lần nữa mới gửi.

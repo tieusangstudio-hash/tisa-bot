@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.148] - 2026-12-22
+### Added
+- **TISA V4.99: meeting notes.** A new **Cuộc họp** (Meetings) item in the left menu, for the administrator, on laptop and phone: it records, transcribes and, once the meeting ends, the AI writes the summary, decisions and to-dos. Every point carries a timestamp; click it to hear that exact moment. An existing audio or video file can be uploaded too. On a laptop, online meetings can be recorded with both the computer's sound and the microphone.
+- **Live AI notes during the meeting:** key points, decisions, to-dos, warnings and the problem being discussed appear on screen as people talk; every 2 to 3 minutes a deeper pass separates causes, problems and ways forward.
+- **Seven visual summaries:** mind map, tree, process, timeline, problem breakdown, by person, one page. Zoom, full screen, download as an image; phones get a share button. A view with no data for that meeting is hidden. For older meetings press "AI rút gọn ý" to get short labels.
+- **A meeting is not lost halfway:** recording goes on while you open other pages, segments are sent later if the network drops, and a page reload can resume. To-dos go straight to Tasks, and the notes are also saved to the brain. Audio and transcripts are stored on the machine running TISA BOT; to transcribe, each segment goes through the speech service set up there (Groq, ChatGPT, Gemini or the offline one).
+### Notes
+- On a phone the microphone only works over an https link, and locking the screen stops the recording. For long meetings record with the phone's voice recorder and upload the file.
+- In-person meetings do not yet tell speakers apart. When the AI plan allowance is nearly used up, the automatic short-label step is skipped; press the button instead.
+
 ## [0.631.147] - 2026-12-22
 ### Fixed
 - **TISA V4.98: dictate, press Enter, and what you saw is what gets sent.** Pressing Enter while recording used to let the AI rewrite the sentence and send it at once, sometimes with different content. Spelling, punctuation and names are still corrected and sent right away; a rewrite that differs a lot, loses a "not" or changes a number now stays in the box for you to check, and a second Enter sends it.

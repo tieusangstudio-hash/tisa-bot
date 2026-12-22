@@ -586,6 +586,9 @@ html:root .rail .tkg-dau .rail-item[data-dem]::before { content: attr(data-dem);
   border-radius: 999px; background: #ff6b35; color: #fff; font: 800 12px/22px var(--font-ui); text-align: center; box-shadow: 0 0 0 2px #1b2d78; }
 html:root .rail.collapsed .tkg-dau .rail-item[data-dem]::before { top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px; line-height: 18px; }
 
+/* ---------- Ghi chú cuộc họp: tông đỏ cam như nút ghi âm ---------- */
+html:root .rail .tisa-ghim .rail-item[data-page="dq-cuoc-hop"] .rail-ico { background: linear-gradient(135deg, #ef4444 0%, #f97316 100%) !important; color: #fff !important; }
+
 /* ---------- Hội nhóm Facebook: tông hồng tím cho nổi, khác Dựng video (cam hồng) và Coach (xanh ngọc) ---------- */
 html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"] { position: relative; }
 html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"] .rail-ico {

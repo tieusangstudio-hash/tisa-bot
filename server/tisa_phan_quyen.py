@@ -90,6 +90,7 @@ THANH_BEN = [
         ("conversations", "Chatbot", "tisa-truc-khach", "chatbot", ""),
         ("dq-quang-cao", "Quảng Cáo", "tisa-quang-cao", "quang_cao", ""),
         ("dq-hoi-nhom", "Hội nhóm", "tisa-hoi-nhom", None, "Chưa cấp được ở bản này"),
+        ("dq-cuoc-hop", "Cuộc họp", "tisa-cuoc-hop", None, _AD + ": ghi âm cuộc họp"),
         ("dq-coach", "Coach 1:1", "tisa-coach", "coach", ""),
     ]},
     {"nhom": "Bộ não", "icon": "tisa-nao", "muc": [
@@ -141,7 +142,7 @@ NC_KHOA = {
     "models": _AD + ": gói AI, khoá API", "settings": _AD + ": khoá API, cài đặt máy", "mcp": _AD + ": khoá API",
     "logins": _AD + ": phiên đăng nhập", "packs": _AD + ": cài thêm vào máy", "channels": _AD + ": kênh của admin",
     "webhooks": _AD + ": khoá bí mật", "account": _AD + ": mật khẩu", "dq-nhan-vien": _AD + ": phân quyền",
-    "dq-chuyen-may": _AD, "dq-nhieu-may": _AD,
+    "dq-chuyen-may": _AD, "dq-nhieu-may": _AD, "dq-cuoc-hop": _AD + ": ghi âm cuộc họp",
 }
 NC_TAT_MAC_DINH = ["dq-coach"]          # Coach 1:1 mặc định tắt với nhân viên, admin bật mới có
 
@@ -800,6 +801,7 @@ _NC_DUONG = [
     ("conversations", None, r"/(conversations|chatbots)(/.*)?"),
     ("dq-quang-cao", None, r"/tisa-quang-cao(/.*)?"),
     ("dq-hoi-nhom", None, r"/tisa-hoi-nhom(/.*)?"),
+    ("dq-cuoc-hop", None, r"/tisa-cuoc-hop(/.*)?"),
     ("dq-web", None, r"/tisa-web(/.*)?"),
     ("terminal", None, r"/terminal(/.*)?"),
     ("browser", "POST|PUT|PATCH|DELETE", r"/trinh-duyet/.*"),

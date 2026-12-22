@@ -39756,6 +39756,39 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_quang_cao] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Bộ TISA: Ghi chú cuộc họp ở /tisa-cuoc-hop/ (server/tisa_cuoc_hop.py): ghi âm, chép lời, AI tóm tắt ----
+async def _hop_nhanh_ask(he_thong: str, cau_hoi: str) -> str:
+    """Một lượt chỉ chữ trên model NHẸ của việc nền, cho AI ghi chú ngay trong lúc họp: cứ khoảng 15 giây một lượt nên
+    phải nhanh và ít tốn hạn mức. Nhãn "learn-..." đưa việc vào bậc nhẹ (aux_engine.tier_for_tag)."""
+    base = _reply_policy_sandbox_engine(he_thong, "learn-cuoc-hop", cwd_name="cuoc_hop_cwd")
+    if claude_cli.co_co("--effort"):
+        try:
+            base.effort = "low"
+        except Exception:  # noqa: BLE001 - máy không có trường này thì chạy mức mặc định
+            pass
+    cli = aux_engine.strip_tools(_aux_swap(base, mode="suggest", tag="learn-cuoc-hop"), base)
+    _rewrite_low_effort_codex(cli)
+    if not cli.is_available():
+        raise RuntimeError("background brain not ready")
+    final = ""
+    async for ev in cli.query(cau_hoi):
+        if ev.get("type") == "final":
+            final = ev.get("content", "") or ""
+        elif ev.get("type") == "error":
+            raise RuntimeError(str(ev.get("content") or "engine error")[:200])
+    if aux_engine.final_loi_dang_nhap(final):
+        raise RuntimeError("background brain signed out")
+    return final
+
+
+try:
+    import tisa_cuoc_hop
+    tisa_cuoc_hop.gan(app, chu=_coach_chu, ask=_coach_ask, nhanh=_hop_nhanh_ask, tiet_kiem=_side_work_paused,
+                      nghe=_stt_nghe, brain_root=_brain_root)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_cuoc_hop] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 # ---- Bộ TISA: Hội nhóm Facebook ở /tisa-hoi-nhom/ (server/tisa_hoi_nhom.py): sổ nhóm, kho bài, đăng theo đợt trên trình duyệt TISA ----
 try:
     import tisa_hoi_nhom
