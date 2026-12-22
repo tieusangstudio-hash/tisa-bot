@@ -3715,7 +3715,8 @@ body.kb-open .tm-composer { padding-bottom: 8px; }
   .tm-save, .tm-caps-save, .tm-create-save, .tm-new, .tm-more-teams, .tm-older, .tm-rs, .tm-radio { min-height: 44px; }
   .tm-back, .tm-close, .tm-search-btn { min-width: 44px; justify-content: center; }
   .tm-gear { min-width: 44px; }
-  /* V4.93: nút Ô chat mới cùng đội nhường chỗ cho tên nhóm trên điện thoại; menu của nhóm ở danh sách vẫn có. */
+  /* V4.94: nút + (Ô việc mới) ở đầu khung nhường chỗ cho tên nhóm trên điện thoại; thanh ô việc, tab Ô việc và menu của
+     nhóm ở danh sách vẫn có. */
   .tm-chat-head .tm-clone-btn { display: none; }
   .tm-plus, .tm-mic, .tm-send { width: 44px; height: 44px; }
   .tm-bar-x { min-width: 44px; min-height: 44px; }
@@ -5216,4 +5217,78 @@ body.aa-crop-open { overflow:hidden; }
 }
 @media (max-width: 760px) {
   .tm-typing-sum { min-height: 44px; }
+}
+
+/* V4.94 (owner 22/12/2026): work boxes INSIDE a team. The bar under the chat header switches between the main chat and
+   each box (green dot = a job running, amber = waiting for the owner, red count = unread); the "Ô việc" tab of the side
+   panel lists them as cards to open, rename, close, reopen or delete, with the form for a new box on top. */
+.tm-boxbar { display: flex; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--border); overflow-x: auto;
+  scrollbar-width: none; flex: none; }
+.tm-boxbar[hidden] { display: none; }
+.tm-boxbar::-webkit-scrollbar { display: none; }
+.tm-boxchip { display: inline-flex; align-items: center; gap: 6px; flex: none; max-width: 220px; border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 12px; background: var(--surface-1); color: var(--text2); font: inherit; font-size: 13px;
+  cursor: pointer; white-space: nowrap; }
+.tm-boxchip:hover, .tm-boxchip:focus-visible { background: var(--accent-wash); color: var(--text); }
+.tm-boxchip.is-on { background: var(--accent-wash); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+.tm-boxchip svg { width: 15px; height: 15px; flex: none; }
+.tm-boxchip-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tm-boxchip-add { border-style: dashed; color: var(--text3); background: none; }
+.tm-boxchip .tm-unread { height: 18px; min-width: 18px; font-size: 11px; }
+.tm-boxdot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); opacity: .45; flex: none; }
+.tm-boxdot.is-run { background: var(--green); opacity: 1; animation: tm-boxpulse 1.6s ease-in-out infinite; }
+.tm-boxdot.is-warn { background: var(--warn-ink); opacity: 1; }
+@keyframes tm-boxpulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .tm-boxdot.is-run { animation: none; } }
+
+.tm-box-card { border: 1px solid var(--hairline, var(--border)); border-radius: 12px; background: var(--surface-1);
+  margin-bottom: 8px; overflow: hidden; }
+.tm-box-card.is-on { border-color: var(--accent-line, var(--accent)); }
+.tm-box-card.is-edit { padding: 8px; }
+.tm-box-card.is-edit .tm-rename-input { width: 100%; box-sizing: border-box; }
+.tm-box-open { display: flex; gap: 10px; width: 100%; padding: 10px 12px; border: 0; background: none; color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; }
+.tm-box-open:hover, .tm-box-open:focus-visible { background: var(--accent-wash); }
+.tm-box-ic { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-2); color: var(--text2); flex: none; }
+.tm-box-ic.is-run { background: var(--ok-wash, var(--surface-2)); color: var(--green); }
+.tm-box-ic.is-warn { background: var(--warn-wash); color: var(--warn-ink); }
+.tm-box-ic svg { width: 17px; height: 17px; }
+.tm-box-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.tm-box-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tm-box-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tm-box-on { font-size: 11.5px; padding: 0 7px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink);
+  flex: none; }
+.tm-box-time { margin-left: auto; font-size: 12px; color: var(--text3); flex: none; }
+.tm-box-top .tm-unread { height: 18px; min-width: 18px; font-size: 11px; }
+.tm-box-status { font-size: 13px; color: var(--text2); overflow-wrap: anywhere; }
+.tm-box-status.is-run { color: var(--green); }
+.tm-box-status.is-warn { color: var(--warn-ink); }
+.tm-box-last { font-size: 12.5px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-box-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px 54px; }
+.tm-box-acts .ws-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 3px 10px; }
+.tm-box-acts .ws-btn svg { width: 14px; height: 14px; }
+.tm-box-closed { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--hairline, var(--border));
+  font-size: 13px; }
+.tm-box-closed .tm-box-name { flex: 1; font-weight: 500; color: var(--text2); }
+.tm-box-new textarea { resize: vertical; min-height: 64px; }
+.tm-box-new-row { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.tm-box-hint { margin: 0; font-size: 12px; color: var(--text3); }
+.tm-box-addbtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 12px 0 4px;
+  padding: 9px 12px; border: 1px dashed var(--border); border-radius: 12px; background: none; color: var(--text2); font: inherit;
+  font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.tm-box-addbtn:hover, .tm-box-addbtn:focus-visible { background: var(--accent-wash); color: var(--text); border-style: solid; }
+.tm-box-addbtn svg { width: 16px; height: 16px; }
+/* Four tabs now (Việc, Thông tin, Ô việc, Team): a little tighter so every word fits the 360px panel. */
+.tm-side .tm-tab { gap: 4px; padding: 0 4px; font-size: 13px; }
+.tm-side .tm-tab .ic, .tm-side .tm-tab svg { width: 15px; height: 15px; }
+.tm-side .tm-tab-n { padding: 0 5px; font-size: 11.5px; }
+.tm-box-new-row .ws-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.tm-box-new-row .ws-btn svg { width: 15px; height: 15px; }
+.tm-box-team-note { margin: 10px 0 0; }
+@media (max-width: 760px) {
+  .tm-boxchip { min-height: 36px; }
+  .tm-box-acts { padding-left: 12px; }
+  .tm-box-acts .ws-btn, .tm-box-closed .ws-btn { min-height: 40px; }
+  .tm-box-new-row .ws-btn, .tm-box-addbtn { min-height: 44px; }
 }

@@ -420,7 +420,27 @@ class TeamApi:
                     usage=self.runner().usage(team["team_id"]),
                     quality_policy=self.runner().quality.policy(team["team_id"]),
                     acceptance_template=self.runner().quality.template(team["team_id"]),
-                    mandate=self.mandate_summary(team["team_id"]))
+                    mandate=self.mandate_summary(team["team_id"]),
+                    boxes_n=0 if team.get("parent_team_id") else len(self.ops_boxes(team["team_id"])))
+
+    def ops_boxes(self, team_id: str) -> list:
+        """Ô việc đang mở của một nhóm chính (V4.94); kho cũ chưa có cột thì không có ô nào."""
+        try:
+            return self.teams().boxes(team_id, include_archived=False)
+        except Exception:  # noqa: BLE001
+            return []
+
+    def box_summary(self, team: dict) -> dict:
+        """Một ô việc (hay nhóm chính) cho thanh ô việc và tab Ô việc: tên, trạng thái, việc đang chạy, tin chưa đọc, tin
+        cuối. Nhẹ: không đọc thành viên hay hạn mức."""
+        q = self.deps.task_store().team_queue(team["team_id"])
+        return {"team_id": team["team_id"], "name": team["name"], "status": team["status"],
+                "parent_team_id": team.get("parent_team_id"), "created_at": team["created_at"],
+                "updated_at": team["updated_at"],
+                "counts": {"running": len(q["running"]), "waiting": len(q["waiting"]), "blocked": len(q["blocked"])},
+                "running": [{"id": t["id"], "title": t["title"]} for t in q["running"]][:3],
+                "unread": self.unread(team) if team["status"] != "archived" else {"n": 0, "at": 0},
+                "last": self.last_message(team)}
 
     def mandate_summary(self, team_id: str) -> Optional[dict]:
         """0.208.0: the team's mandate for the Team tab (None = no mandate), with each source's last state."""
@@ -608,7 +628,7 @@ class TeamOps:
     # ───────────── thao tác ─────────────
 
     def create(self, brain: str, root: str, name: str, members: list, leader: str = "", description: str = "",
-               client_req_id: str = "") -> dict:
+               client_req_id: str = "", parent_team_id: str = "") -> dict:
         """Tạo nhóm. Trả {"team": dòng nhóm, "duplicate": bool}."""
         name = str(name or "").strip()
         members = [str(s) for s in (members or []) if str(s or "").strip()]
@@ -637,7 +657,7 @@ class TeamOps:
         try:
             team = teams.create_team(root, name, str(description or ""), sid, team_id=tid,
                                      members=[(keys[s], s) for s in keys], leader_key=keys[leader] if leader else None,
-                                     client_req_id=req or None, by="owner")
+                                     client_req_id=req or None, by="owner", parent_team_id=parent_team_id or None)
         except Exception:
             # Không tạo được nhóm (kho bận quá lâu...): phiên vừa mở không gắn nhóm nào thì bỏ, không để mồ côi.
             self._drop_session(sid)
@@ -657,32 +677,49 @@ class TeamOps:
             print(f"[team] new team {tid}: per-job caps kept at their defaults ({type(ex).__name__}: {ex})", file=sys.stderr)
         return {"team": team, "duplicate": False}
 
-    CLONE_SEP = " · ô "
+    # ───────────── ô việc (V4.94) ─────────────
+    # Chủ 22/12/2026: "phần tạo 1 ô việc mới nên nằm trong team đó luôn có khu vực xem và quản lý như cộng sự vậy đó,
+    # chứ nhân bản thêm 1 team nữa nó bị rối". Một ô việc là nhóm con (`parent_team_id`): cùng đội hình, chat và việc
+    # riêng, chạy song song (khoá bận theo người + nhóm). Không có dòng riêng ở danh sách nhóm; xem, mở, đổi tên, đóng
+    # ngay trong nhóm chính. Đội hình, trưởng nhóm, quyền làm việc và giới hạn sửa ở nhóm chính, mọi ô theo.
+    BOX_PREFIX = "Ô việc"
 
-    def clone_name(self, root: str, source: dict) -> str:
-        """Tên mặc định của ô mới: "<tên gốc> · ô N", N kế tiếp các ô đã có của cùng tên gốc (kể cả ô đã lưu trữ)."""
-        base = re.sub(r"\s·\sô\s\d+$", "", str(source.get("name") or "").strip()) or "Nhóm"
-        used = {1}
-        pat = re.compile(re.escape(base + self.CLONE_SEP) + r"(\d+)$")
-        try:
-            rows = self.api.teams().list_teams(root, limit=200, include_archived=True)
-        except Exception:  # noqa: BLE001 - a name is still made, it may only repeat a number
-            rows = []
-        for t in rows:
-            m = pat.match(str(t.get("name") or ""))
+    def root_of(self, root: str, team: dict) -> dict:
+        """Nhóm chính của `team` (chính nó nếu đã là nhóm chính)."""
+        pid = team.get("parent_team_id")
+        return self.team(root, pid) if pid else team
+
+    def box_guard(self, team: dict) -> None:
+        if team.get("parent_team_id"):
+            raise OpError(409, "Ô việc dùng đội hình của nhóm chính: thêm, bớt người, đổi trưởng nhóm, quyền làm việc hay "
+                          "giới hạn ở nhóm chính, mọi ô việc theo.",
+                          "A work box uses the main team's line-up: change members, leader, work mode or limits in the "
+                          "main team and every box follows.")
+
+    def box_name(self, parent_id: str, brief: str = "") -> str:
+        """Tên mặc định: vài chữ đầu của việc giao (nếu có), không thì "Ô việc N" kế tiếp các ô đã có (kể cả ô đã đóng)."""
+        line = " ".join(str(brief or "").strip().split("\n")[0].split())
+        if line:
+            if len(line) > 48:
+                line = line[:48].rsplit(" ", 1)[0].rstrip(" ,.;:-") + "…"
+            return line[:60]
+        used = {0}
+        pat = re.compile(re.escape(self.BOX_PREFIX) + r"\s+(\d+)$")
+        for t in self.api.teams().boxes(parent_id, include_archived=True):
+            m = pat.match(str(t.get("name") or "").strip())
             if m:
                 used.add(int(m.group(1)))
-        n = 2
-        while n in used:
-            n += 1
-        return f"{base}{self.CLONE_SEP}{n}"[:120]
+        return f"{self.BOX_PREFIX} {max(used) + 1}"
 
-    def clone(self, brain: str, root: str, team_id: str, name: str = "", client_req_id: str = "") -> dict:
-        """V4.93 (21/12/2026, chủ: "tạo thêm 1 ô chat giao 1 nhiệm vụ khác"): một ô chat MỚI cùng đội hình với nhóm
-        `team_id`: cùng thành viên, trưởng nhóm, mô tả, quyền làm việc, giới hạn, nhãn, ảnh, thư mục đã ghim và các quyết
-        định đã ghim. Lịch sử chat và việc của nhóm gốc KHÔNG mang sang. Hai ô chạy song song: khoá bận theo người + nhóm,
-        nên cùng một trợ lý làm việc ở hai ô cùng lúc. Trả {"team", "duplicate", "skipped", "decisions"}."""
-        src = self.team(root, team_id)
+    def new_box(self, brain: str, root: str, team_id: str, name: str = "", brief: str = "",
+                client_req_id: str = "") -> dict:
+        """Mở một ô việc mới trong nhóm `team_id` (hay nhóm chính của nó): cùng thành viên, trưởng nhóm, mô tả, quyền làm
+        việc, giới hạn, nhãn, ảnh, thư mục đã ghim và các quyết định đã ghim. Lịch sử chat và việc của nhóm chính KHÔNG
+        mang sang. Trả {"team", "parent", "duplicate", "skipped", "decisions"}."""
+        src = self.root_of(root, self.team(root, team_id))
+        if src.get("status") == "archived":
+            raise OpError(409, "Nhóm đã lưu trữ, không mở ô việc mới được", "The team is archived")
+        team_id = src["team_id"]
         teams = self.api.teams()
         rs = self.deps.resonance_store()
         have = self.slugs(root)
@@ -705,12 +742,12 @@ class TeamOps:
             else:
                 skipped.append(s or m["agent_key"])
         if not slugs:
-            raise OpError(400, "Nhóm này không còn trợ lý nào để mang sang ô mới",
-                          "This team has no assistant left to bring to the new chat")
-        got = self.create(brain, root, str(name or "").strip() or self.clone_name(root, src), slugs, leader,
-                          src.get("description") or "", client_req_id)
+            raise OpError(400, "Nhóm này không còn trợ lý nào để làm ở ô việc mới",
+                          "This team has no assistant left for a new work box")
+        got = self.create(brain, root, str(name or "").strip()[:120] or self.box_name(team_id, brief), slugs, leader,
+                          src.get("description") or "", client_req_id, parent_team_id=team_id)
         if got["duplicate"]:
-            return dict(got, skipped=skipped, decisions=0)
+            return dict(got, parent=src, skipped=skipped, decisions=0)
         new = got["team"]
         nid, nsid = new["team_id"], new["session_id"]
         notes = []
@@ -718,10 +755,9 @@ class TeamOps:
         if mode != (new.get("work_mode") or "gated"):
             try:
                 teams.set_work_mode(nid, mode)
-            except Exception as ex:  # noqa: BLE001 - the new chat keeps the default level, and says so
+            except Exception as ex:  # noqa: BLE001 - the box keeps the default level, and says so
                 notes.append(f"quyền làm việc ({type(ex).__name__})")
-        caps = {k: v for k, v in (src.get("caps") or {}).items()
-                if k in team_store.OWNER_CAPS and k not in team_store.FIXED_CAPS and k not in team_store.RETIRED_CAPS}
+        caps = self._owner_caps(src)
         if caps:
             try:
                 teams.set_caps(nid, caps, by="owner")
@@ -740,7 +776,7 @@ class TeamOps:
                 [rb["thu_muc"]] if rb.get("thu_muc") else [])
             if ids:
                 coding_store.dat_rang_buoc(nsid, thu_muc_ids=list(ids), muc_quyen=rb.get("muc_quyen") or None)
-        except Exception as ex:  # noqa: BLE001 - no folder: the new chat works in the brain, like most teams
+        except Exception as ex:  # noqa: BLE001 - no folder: the box works in the brain, like most teams
             notes.append(f"thư mục ({type(ex).__name__})")
         ss = self.deps.session_store()
         copied = 0
@@ -752,19 +788,65 @@ class TeamOps:
         except Exception as ex:  # noqa: BLE001
             notes.append(f"quyết định đã ghim ({type(ex).__name__})")
         runner = self.api.runner()
-        text = (f"Ô chat mới tách từ nhóm \"{src.get('name') or ''}\": cùng {len(slugs)} thành viên, trưởng nhóm, quyền làm "
-                f"việc và giới hạn" + (f", {copied} quyết định đã ghim" if copied else "") + ". Lịch sử chat và việc của "
-                "nhóm gốc không mang sang. Giao việc ở đây thì chạy song song với nhóm gốc.")
+        text = (f"Ô việc mới của nhóm \"{src.get('name') or ''}\": cùng {len(slugs)} thành viên, trưởng nhóm, quyền làm "
+                f"việc và giới hạn" + (f", {copied} quyết định đã ghim" if copied else "") + ". Việc giao ở ô này chạy "
+                "song song với nhóm chính và các ô việc khác. Thêm, bớt người hay đổi quyền ở nhóm chính thì ô này theo.")
         if skipped:
             text += f" Không mang sang (trợ lý không còn): {', '.join(skipped)}."
         if notes:
             text += f" Chưa chép được: {', '.join(notes)}."
         try:
-            runner._post(teams.get(nid), text, author_kind="system", meta={"kind": "clone", "from_team": team_id})
-        except Exception:  # noqa: BLE001 - the note is a courtesy, the team is made
+            runner._post(teams.get(nid), text, author_kind="system", meta={"kind": "box", "from_team": team_id})
+        except Exception:  # noqa: BLE001 - the note is a courtesy, the box is made
             pass
         runner._state(nid)
-        return {"team": teams.get(nid), "duplicate": False, "skipped": skipped, "decisions": copied}
+        runner._state(team_id)
+        return {"team": teams.get(nid), "parent": src, "duplicate": False, "skipped": skipped, "decisions": copied}
+
+    @staticmethod
+    def _owner_caps(team: dict) -> dict:
+        return {k: v for k, v in (team.get("caps") or {}).items()
+                if k in team_store.OWNER_CAPS and k not in team_store.FIXED_CAPS and k not in team_store.RETIRED_CAPS}
+
+    def open_boxes(self, team_id: str) -> list:
+        try:
+            return self.api.teams().boxes(team_id, include_archived=False)
+        except Exception:  # noqa: BLE001 - an old store without the column: no boxes
+            return []
+
+    def sync_boxes(self, root: str, team_id: str, what: str, **kw) -> list:
+        """Áp thay đổi đội hình của nhóm chính cho mọi ô việc đang mở. `what`: add (slug, agent_key), remove (agent_key),
+        leader (agent_key), caps, work_mode (mode). Một ô lỗi không chặn ô khác; trả danh sách ô lỗi."""
+        teams, runner, bad = self.api.teams(), self.api.runner(), []
+        for box in self.open_boxes(team_id):
+            bid = box["team_id"]
+            try:
+                if what == "add":
+                    teams.add_member(bid, kw["agent_key"], kw["slug"])
+                elif what == "remove":
+                    with runner.accept_lock:
+                        teams.remove_member(bid, kw["agent_key"])
+                elif what == "leader":
+                    key = kw.get("agent_key")
+                    if key and not any(m["agent_key"] == key for m in teams.members(bid)):
+                        slug = next((m.get("slug_at_join") for m in teams.members(team_id) if m["agent_key"] == key), "")
+                        teams.add_member(bid, key, slug or key)
+                    with runner.accept_lock:
+                        teams.set_leader(bid, key or None)
+                    if key:
+                        runner.resume_no_leader(bid)
+                elif what == "caps":
+                    teams.set_caps(bid, self._owner_caps(teams.get(team_id) or {}), by="owner")
+                elif what == "work_mode":
+                    teams.set_work_mode(bid, kw["mode"])
+                runner._state(bid)
+            except Exception as ex:  # noqa: BLE001
+                bad.append(bid)
+                print(f"[team] ô việc {bid}: chưa theo được thay đổi {what} của nhóm {team_id} "
+                      f"({type(ex).__name__}: {ex})", file=sys.stderr)
+        if what == "leader":
+            self.api.kick()
+        return bad
 
     def update(self, root: str, team_id: str, **fields) -> dict:
         """Đổi tên, mô tả, ảnh nhóm, trạng thái (`active`/`paused`/`archived`). Lưu trữ huỷ việc đang chờ hay bị chặn;
@@ -774,6 +856,10 @@ class TeamOps:
                   and v is not None}
         if not fields:
             return team
+        if team.get("parent_team_id") and fields.get("status") in ("active", "paused"):
+            parent = self.team(root, team["parent_team_id"])
+            if parent.get("status") == "archived":
+                raise OpError(409, "Nhóm chính đã lưu trữ: mở lại nhóm chính trước", "The main team is archived: reopen it first")
         runner = self.api.runner()
         with runner.accept_lock:
             updated = self.api.teams().update(team_id, **fields)
@@ -786,40 +872,65 @@ class TeamOps:
             runner._on_loop(lambda: self.api._spawn(runner.resume_team(team_id)))
             self.api.kick()
         runner._state(team_id)
+        # V4.94: lưu trữ, tạm dừng hay chạy lại nhóm chính thì các ô việc đang mở theo (ô đã đóng giữ nguyên).
+        st = fields.get("status")
+        if st and not team.get("parent_team_id") and st != team.get("status"):
+            for box in self.open_boxes(team_id):
+                if box.get("status") != st:
+                    try:
+                        self.update(root, box["team_id"], status=st)
+                    except Exception as ex:  # noqa: BLE001
+                        print(f"[team] ô việc {box['team_id']}: chưa đổi được trạng thái ({type(ex).__name__}: {ex})",
+                              file=sys.stderr)
+        if team.get("parent_team_id"):
+            runner._state(team["parent_team_id"])
         return updated
 
     def add_member(self, root: str, team_id: str, slug: str) -> dict:
-        self.team(root, team_id)
+        self.box_guard(self.team(root, team_id))
         slug = str(slug or "").strip()
         if slug not in self.slugs(root):
             raise OpError(400, f"Không có trợ lý: {slug}", f"No such assistant: {slug}")
         reg = self.api.register_agent(root, slug)
         self.api.teams().add_member(team_id, reg["agent_key"], slug)
         self.api.runner()._state(team_id)
+        self.sync_boxes(root, team_id, "add", agent_key=reg["agent_key"], slug=slug)
         return self.api.teams().get(team_id)
 
     def remove_member(self, root: str, team_id: str, agent_key: str) -> dict:
-        self.team(root, team_id)
+        self.box_guard(self.team(root, team_id))
         with self.api.runner().accept_lock:
             removed = self.api.teams().remove_member(team_id, agent_key)
         if not removed:
             raise OpError(404, "Không phải thành viên đang hoạt động", "Not an active member")
         self.api.runner()._state(team_id)
+        self.sync_boxes(root, team_id, "remove", agent_key=agent_key)
         return self.api.teams().get(team_id)
 
     def set_leader(self, root: str, team_id: str, agent_key: Optional[str]) -> dict:
-        self.team(root, team_id)
+        self.box_guard(self.team(root, team_id))
         with self.api.runner().accept_lock:
             updated = self.api.teams().set_leader(team_id, str(agent_key) if agent_key else None)
         if updated["leader_key"]:
             self.api.runner().resume_no_leader(team_id)
             self.api.kick()
         self.api.runner()._state(team_id)
+        self.sync_boxes(root, team_id, "leader", agent_key=updated["leader_key"])
         return updated
 
     def delete(self, root: str, team_id: str) -> dict:
         """Xoá hẳn một nhóm ĐÃ LƯU TRỮ (0.173.0): dòng của nhóm trong kho nhóm và phiên chat của nhóm. Trả dòng đã xoá."""
-        self.team(root, team_id)
+        team = self.team(root, team_id)
+        if not team.get("parent_team_id") and team.get("status") == "archived":
+            # V4.94: xoá hẳn nhóm chính thì xoá luôn các ô việc của nó (ô còn mở thì đóng trước).
+            try:
+                kids = self.api.teams().boxes(team_id, include_archived=True)
+            except Exception:  # noqa: BLE001
+                kids = []
+            for box in kids:
+                if box.get("status") != "archived":
+                    self.update(root, box["team_id"], status="archived")
+                self.delete(root, box["team_id"])
         with self.api.runner().accept_lock:
             gone = self.api.teams().delete_team(team_id)
         self._drop_session(gone["session_id"])
@@ -902,6 +1013,26 @@ def register(app, deps: TeamApiDeps) -> TeamApi:
     # loop (call_soon_threadsafe). Thao tác làm đầu ra nhóm hết hợp lệ (bỏ thành viên, đổi trưởng nhóm, sửa yêu cầu,
     # lưu trữ) giữ `accept_lock` của bộ chạy (R3).
 
+    def _fold_boxes(row: dict) -> None:
+        """V4.94: một nhóm chính ở danh sách gộp luôn các ô việc đang mở của nó: số việc, tin chưa đọc, tin cuối (kèm tên
+        ô), và `boxes_n`. Ô việc không có dòng riêng."""
+        boxes = api.ops_boxes(row["team_id"])
+        row["boxes_n"] = len(boxes)
+        if not boxes:
+            return
+        counts, unread = dict(row.get("counts") or {}), dict(row.get("unread") or {})
+        last = row.get("last")
+        for b in boxes:
+            for k, v in api.counts(b["team_id"]).items():
+                counts[k] = int(counts.get(k) or 0) + int(v or 0)
+            u = api.unread(b) or {}
+            unread["n"] = min(99, int(unread.get("n") or 0) + int(u.get("n") or 0))
+            unread["at"] = int(unread.get("at") or 0) + int(u.get("at") or 0)
+            bl = api.last_message(b)
+            if bl and (not last or float(bl.get("ts") or 0) > float(last.get("ts") or 0)):
+                last = dict(bl, box=b["name"], box_id=b["team_id"])
+        row["counts"], row["unread"], row["last"] = counts, unread, last
+
     @app.get("/teams")
     async def teams_list(brain: str = "brain", before: Optional[float] = None, limit: int = 50):
         def _do():
@@ -919,6 +1050,8 @@ def register(app, deps: TeamApiDeps) -> TeamApi:
             rows = [dict(t, counts=api.counts(t["team_id"]), last=api.last_message(t), unread=api.unread(t),
                          **api.faces(t, meta, mems[t["team_id"]], regs))
                     for t in teams]
+            for row in rows:
+                _fold_boxes(row)
             # Con trỏ trang sau chỉ tính nhóm không ghim (nhóm ghim luôn nằm ở trang đầu).
             plain = [t for t in rows if not t.get("pinned_at")]
             nxt = plain[-1]["updated_at"] if len(plain) >= max(1, min(int(limit), 200)) else None
@@ -934,7 +1067,8 @@ def register(app, deps: TeamApiDeps) -> TeamApi:
             if root is None or not api.exists():
                 return {"ok": True, "teams": 0}
             teams = api.teams().list_teams(root, limit=200)
-            return {"ok": True, "teams": sum(1 for t in teams if (api.unread(t) or {}).get("n"))}
+            return {"ok": True, "teams": sum(1 for t in teams if (api.unread(t) or {}).get("n") or any(
+                (api.unread(b) or {}).get("n") for b in api.ops_boxes(t["team_id"])))}
         return await api.io(_do)
 
     @app.post("/teams")
@@ -960,22 +1094,80 @@ def register(app, deps: TeamApiDeps) -> TeamApi:
             return out
         return await api.io(_do)
 
+    def _box_out(got: dict) -> dict:
+        out = {"ok": True, "team": api.view(got["team"]), "parent_id": (got.get("parent") or {}).get("team_id"),
+               "skipped": got.get("skipped") or [], "decisions": int(got.get("decisions") or 0)}
+        if got.get("duplicate"):
+            out["duplicate"] = True
+        return out
+
+    def _send_brief(team: dict, text: str, client_msg_id: str) -> Optional[dict]:
+        """Việc giao ngay lúc mở ô việc: gửi như chủ nhắn vào ô (cùng đường POST /teams/{id}/messages, không tệp)."""
+        runner = api.runner()
+        api.teams().mark_owner(team["team_id"])
+        sub = runner.submit(team["team_id"], text, mentions=[], as_job=False, client_msg_id=client_msg_id, files=[],
+                            mention_all=False)
+        if sub["replies"] or sub.get("judge"):
+            runner._on_loop(lambda: api._spawn(runner.run_message(sub)))
+        if sub.get("task_id") and sub["created"]:
+            api.kick()
+        return sub
+
+    @app.get("/teams/{team_id}/boxes")
+    async def teams_boxes(team_id: str, brain: str = "brain"):
+        """V4.94: nhóm chính và các ô việc của nó (đang mở, đã đóng), cho thanh ô việc và tab Ô việc. `team_id` là nhóm
+        chính hay một ô việc bất kỳ của nó."""
+        def _do():
+            try:
+                root = ops.root(brain)
+                main = ops.root_of(root, ops.team(root, team_id))
+            except (OpError, TeamError) as ex:
+                return _op_err(ex)
+            try:
+                kids = api.teams().boxes(main["team_id"], include_archived=True)
+            except Exception:  # noqa: BLE001
+                kids = []
+            return {"ok": True, "main": api.box_summary(main),
+                    "boxes": [api.box_summary(b) for b in kids if b["status"] != "archived"],
+                    "closed": [api.box_summary(b) for b in kids if b["status"] == "archived"]}
+        return await api.io(_do)
+
+    @app.post("/teams/{team_id}/boxes")
+    async def teams_box_new(team_id: str, request: Request, brain: str = "brain"):
+        """V4.94: mở ô việc mới trong nhóm. Body {name?, brief?, client_req_id?}: `brief` là việc giao ngay vào ô mới."""
+        body = await _body(request)
+
+        def _do():
+            brief = str(body.get("brief") or "").strip()[:20000]
+            req = str(body.get("client_req_id") or "")
+            try:
+                root = ops.root(brain)
+                got = ops.new_box(brain, root, team_id, body.get("name") or "", brief, req)
+            except (OpError, TeamError) as ex:
+                return _op_err(ex)
+            out = _box_out(got)
+            if brief and not got.get("duplicate"):
+                try:
+                    _send_brief(got["team"], brief, ("box-" + req)[:80] if req else "box-" + got["team"]["team_id"])
+                    out["sent"] = True
+                except TeamError as ex:
+                    out["sent"] = False
+                    out["notes"] = [str(ex)]
+            return out
+        return await api.io(_do)
+
     @app.post("/teams/{team_id}/clone")
     async def teams_clone(team_id: str, request: Request, brain: str = "brain"):
-        """V4.93: ô chat mới cùng đội hình (TeamOps.clone). Body {name?, client_req_id?}."""
+        """V4.93 cũ (trang chưa tải lại): giờ mở một ô việc trong nhóm, không tạo nhóm riêng ở danh sách nữa."""
         body = await _body(request)
 
         def _do():
             try:
                 root = ops.root(brain)
-                got = ops.clone(brain, root, team_id, body.get("name") or "", body.get("client_req_id") or "")
+                got = ops.new_box(brain, root, team_id, body.get("name") or "", "", body.get("client_req_id") or "")
             except (OpError, TeamError) as ex:
                 return _op_err(ex)
-            out = {"ok": True, "team": api.view(got["team"]), "skipped": got.get("skipped") or [],
-                   "decisions": int(got.get("decisions") or 0)}
-            if got.get("duplicate"):
-                out["duplicate"] = True
-            return out
+            return _box_out(got)
         return await api.io(_do)
 
     def _left_out_note(team: dict, n: int) -> tuple:
@@ -1118,9 +1310,13 @@ def register(app, deps: TeamApiDeps) -> TeamApi:
             if err:
                 return err
             try:
+                ops.box_guard(team)
                 updated = api.teams().set_caps(team_id, caps)
+            except OpError as ex:
+                return _op_err(ex)
             except TeamError as ex:
                 return _team_err(ex)
+            ops.sync_boxes(team["brain_id"], team_id, "caps")
             return {"ok": True, "team": api.view(updated)}
         return await api.io(_do)
 
@@ -1696,8 +1892,13 @@ def register(app, deps: TeamApiDeps) -> TeamApi:
                 return err
             if mode not in ("gated", "full"):
                 return _err(400, "Quyền làm việc không hợp lệ", "Invalid work mode")
+            try:
+                ops.box_guard(team)
+            except OpError as ex:
+                return _op_err(ex)
             before = team.get("work_mode") or "gated"
             api.teams().set_work_mode(team_id, mode)
+            ops.sync_boxes(team["brain_id"], team_id, "work_mode", mode=mode)
             if before != mode:
                 r = api.runner()
                 r._post(api.teams().get(team_id), "Chủ nhóm cho nhóm tự làm hành động ra ngoài, không cần hỏi từng bước."

@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.143] - 2026-12-22
+### Cải thiện
+- **Bộ TISA V4.94: "Ô việc" nằm ngay TRONG nhóm, thay cho nút nhân bản nhóm của V4.93.** Giao nhiều việc song song cho cùng một đội mà danh sách nhóm không rối.
+  - Dưới tên nhóm có thanh ô việc: "Chung" (chat chung của nhóm), từng ô việc và nút "+ Ô việc mới". Chấm xanh là ô đang làm, chấm cam là ô đang chờ bạn, số đỏ là tin chưa đọc. Bấm vào ô nào là mở khung chat của ô đó.
+  - Tab "Ô việc" ở khung bên phải (giữa Thông tin và Team) để xem và quản lý giống trang Cộng sự: mỗi ô một thẻ ghi đang làm gì, tin cuối; nút Đổi tên, Đóng ô; ô đã đóng có Mở lại, Xoá.
+  - Mở ô mới: gõ việc cần giao (tên ô tự lấy từ vài chữ đầu) rồi bấm "Mở ô việc", đội nhận việc ngay. Mỗi ô một khung chat riêng, việc ở các ô chạy song song.
+  - Ô việc dùng đội hình của nhóm chính: thêm, bớt người, đổi trưởng nhóm, quyền làm việc hay giới hạn chỉ sửa ở nhóm chính, mọi ô theo. Lưu trữ, tạm dừng hay xoá nhóm chính thì các ô theo.
+  - Danh sách nhóm chỉ còn một dòng mỗi nhóm: tin chưa đọc, số việc và tin cuối của các ô gộp vào dòng nhóm chính (tin cuối ghi rõ của ô nào). Thông báo ghi "Tên nhóm · Tên ô".
+  - Nhóm "Tên · ô N" tạo bằng nút của V4.93 tự chuyển thành ô việc của nhóm gốc khi khởi động bản mới, giữ nguyên tin nhắn.
+
 ## [0.631.142] - 2026-12-22
 ### Cải thiện
 - **Bộ TISA V4.93: Team làm việc nhanh hơn, và mở thêm ô chat cùng đội để giao việc khác song song.**

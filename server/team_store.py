@@ -237,6 +237,27 @@ def new_team_id() -> str:
     return "tm_" + secrets.token_hex(8)
 
 
+def _link_old_clones(c) -> int:
+    """V4.94, chạy một lần khi thêm cột `parent_team_id`: nhóm tách bằng nút "Ô chat mới cùng đội" của V4.93 (tên
+    "<nhóm gốc> · ô N", đứng riêng ở danh sách nhóm) thành ô việc của nhóm gốc, tên "Ô việc N-1". Không tìm được nhóm gốc
+    (đã đổi tên, đã xoá) thì để yên. Trả số nhóm đã gắn."""
+    import re
+    n = 0
+    for r in c.execute("SELECT team_id, brain_id, name, created_at FROM teams "
+                       "WHERE parent_team_id IS NULL AND name LIKE '% · ô %'").fetchall():
+        m = re.match(r"^(.*\S)\s·\sô\s(\d+)$", str(r[2] or ""))
+        if not m:
+            continue
+        p = c.execute("SELECT team_id FROM teams WHERE brain_id=? AND name=? AND parent_team_id IS NULL AND team_id != ? "
+                      "AND created_at <= ? ORDER BY created_at LIMIT 1", (r[1], m.group(1), r[0], r[3])).fetchone()
+        if p is None:
+            continue
+        c.execute("UPDATE teams SET parent_team_id=?, name=? WHERE team_id=?",
+                  (p[0], f"Ô việc {max(1, int(m.group(2)) - 1)}", r[0]))
+        n += 1
+    return n
+
+
 class TeamStore:
     def __init__(self, path: Optional[Path] = None):
         self.path = Path(path) if path else Path(cfgmod.STATE_DIR) / "team.sqlite3"
@@ -306,6 +327,13 @@ class TeamStore:
                 c.execute("ALTER TABLE teams ADD COLUMN work_mode TEXT NOT NULL DEFAULT 'gated'")
             c.execute("CREATE UNIQUE INDEX IF NOT EXISTS teams_client_req ON teams(brain_id, client_req_id) "
                       "WHERE client_req_id IS NOT NULL")
+            if "parent_team_id" not in {r[1] for r in c.execute("PRAGMA table_info(teams)").fetchall()}:
+                # V4.94 (chủ 22/12/2026: "tạo 1 ô việc mới nên nằm trong team đó luôn"): một ô việc là một nhóm con của
+                # nhóm chính, cùng đội hình, chat và việc riêng, chạy song song. Không hiện ở danh sách nhóm; xem và quản
+                # lý ngay trong nhóm chính. NULL = nhóm chính.
+                c.execute("ALTER TABLE teams ADD COLUMN parent_team_id TEXT")
+                _link_old_clones(c)
+            c.execute("CREATE INDEX IF NOT EXISTS teams_parent ON teams(parent_team_id) WHERE parent_team_id IS NOT NULL")
 
     def _conn(self) -> sqlite3.Connection:
         c = sqlite3.connect(str(self.path), timeout=10, isolation_level=None)
@@ -347,7 +375,21 @@ class TeamStore:
                 # A new team counts from its creation: nothing in it is unread until someone writes.
                 "read_at": (r["read_at"] if "read_at" in r.keys() else None) or r["created_at"],
                 "muted": bool(r["muted"]) if "muted" in r.keys() else False,
-                "work_mode": (r["work_mode"] if "work_mode" in r.keys() else "") or "gated"}
+                "work_mode": (r["work_mode"] if "work_mode" in r.keys() else "") or "gated",
+                "parent_team_id": (r["parent_team_id"] if "parent_team_id" in r.keys() else None) or None}
+
+    @classmethod
+    def _team_in(cls, c, r) -> dict:
+        """`_team` kèm tên nhóm chính của một ô việc (V4.94): `parent_name`, và `display_name` "<nhóm chính> · <ô việc>"
+        cho lời báo, tin nhắn hệ thống và lượt của trợ lý (tên ô một mình như "Ô việc 1" thiếu ngữ cảnh)."""
+        t = cls._team(r)
+        if t["parent_team_id"]:
+            p = c.execute("SELECT name FROM teams WHERE team_id=?", (t["parent_team_id"],)).fetchone()
+            t["parent_name"] = p["name"] if p else ""
+            t["display_name"] = (f"{p['name']} · {t['name']}" if p else t["name"])[:160]
+        else:
+            t["display_name"] = t["name"]
+        return t
 
     def _event(self, c, team_id: str, kind: str, by: str, before: Any = None, after: Any = None) -> None:
         c.execute("INSERT INTO team_events(team_id,kind,by,before_json,after_json,created_at) VALUES(?,?,?,?,?,?)",
@@ -355,7 +397,7 @@ class TeamStore:
 
     def create_team(self, brain_id: str, name: str, description: str, session_id: str, by: str = "owner",
                     team_id: Optional[str] = None, members: Optional[list] = None, leader_key: Optional[str] = None,
-                    client_req_id: Optional[str] = None) -> dict:
+                    client_req_id: Optional[str] = None, parent_team_id: Optional[str] = None) -> dict:
         """`team_id` cho trước khi phiên hội thoại đã tạo với kênh `team:<team_id>` (xem `new_team_id`).
 
         `members` [(agent_key, slug)] và `leader_key` ghi trong CÙNG giao dịch với nhóm (0.142.0): không còn nhóm nửa
@@ -376,9 +418,9 @@ class TeamStore:
                 # (V4.39, chủ 10/12/2026) nhóm mới mặc định "Tự làm": cộng sự giao việc cho nhau là làm ngay, không chờ chủ duyệt.
                 # Chủ muốn từng bước ra ngoài phải hỏi thì gạt lại "cần duyệt" ở cài đặt nhóm.
                 c.execute("INSERT INTO teams(team_id,brain_id,name,description,session_id,created_at,updated_at,"
-                          "created_by,client_req_id,work_mode) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                          "created_by,client_req_id,work_mode,parent_team_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                           (tid, brain_id, name[:120], str(description or "")[:2000], session_id, now, now,
-                           str(by or "owner")[:80], req, "full"))
+                           str(by or "owner")[:80], req, "full", str(parent_team_id or "") or None))
                 self._event(c, tid, "created", by, None, {"name": name})
                 for key, slug in dict.fromkeys((str(k), str(s)) for k, s in (members or [])):
                     c.execute("INSERT OR IGNORE INTO team_members(team_id,agent_key,slug_at_join,role,status,joined_at) "
@@ -399,17 +441,17 @@ class TeamStore:
             return None
         with closing(self._conn()) as c:
             r = c.execute("SELECT * FROM teams WHERE brain_id=? AND client_req_id=?", (brain_id, req)).fetchone()
-            return self._team(r) if r else None
+            return self._team_in(c, r) if r else None
 
     def open_teams(self) -> list:
         """Mọi nhóm chưa lưu trữ, ở mọi brain (đối soát lúc khởi động)."""
         with closing(self._conn()) as c:
-            return [self._team(r) for r in c.execute("SELECT * FROM teams WHERE status != 'archived'").fetchall()]
+            return [self._team_in(c, r) for r in c.execute("SELECT * FROM teams WHERE status != 'archived'").fetchall()]
 
     def get(self, team_id: str) -> Optional[dict]:
         with closing(self._conn()) as c:
             r = c.execute("SELECT * FROM teams WHERE team_id=?", (str(team_id or ""),)).fetchone()
-            return self._team(r) if r else None
+            return self._team_in(c, r) if r else None
 
     def by_session(self, session_id: str) -> Optional[dict]:
         """The team whose chat is conversation `session_id` (0.449.0: GitHub news and fix rounds of a team chat)."""
@@ -418,13 +460,16 @@ class TeamStore:
             return None
         with closing(self._conn()) as c:
             r = c.execute("SELECT * FROM teams WHERE session_id=? LIMIT 1", (sid,)).fetchone()
-            return self._team(r) if r else None
+            return self._team_in(c, r) if r else None
 
     def list_teams(self, brain_id: str, limit: int = 50, before: Optional[float] = None,
-                   include_archived: bool = False) -> list:
+                   include_archived: bool = False, include_boxes: bool = False) -> list:
         """Nhóm của brain, mới cập nhật trước. Trang đầu (`before` trống) mở bằng các nhóm đã ghim (ghim sau đứng trước);
         phần còn lại (và mọi trang sau, theo con trỏ `updated_at`) chỉ gồm nhóm không ghim, nên không nhóm nào lặp."""
         base = "SELECT * FROM teams WHERE brain_id=?" + ("" if include_archived else " AND status != 'archived'")
+        # V4.94: ô việc không đứng riêng ở danh sách nhóm, nó nằm trong nhóm chính (`boxes`).
+        if not include_boxes:
+            base += " AND parent_team_id IS NULL"
         q = base + " AND pinned_at IS NULL"
         args: list = [brain_id]
         if before is not None:
@@ -436,6 +481,13 @@ class TeamStore:
             pinned = [] if before is not None else [self._team(r) for r in c.execute(
                 base + " AND pinned_at IS NOT NULL ORDER BY pinned_at DESC", (brain_id,)).fetchall()]
             return pinned + [self._team(r) for r in c.execute(q, args).fetchall()]
+
+    def boxes(self, parent_team_id: str, include_archived: bool = True) -> list:
+        """Ô việc của một nhóm chính (V4.94), cũ trước (thứ tự tạo, như các tab). Ô đã đóng là ô đã lưu trữ."""
+        q = "SELECT * FROM teams WHERE parent_team_id=?" + ("" if include_archived else " AND status != 'archived'")
+        with closing(self._conn()) as c:
+            return [self._team_in(c, r) for r in c.execute(q + " ORDER BY created_at, team_id",
+                                                           (str(parent_team_id or ""),)).fetchall()]
 
     def set_pinned(self, team_id: str, on: bool, by: str = "owner") -> Optional[dict]:
         """Ghim (hay bỏ ghim) nhóm lên đầu danh sách. Không đổi `updated_at`."""
@@ -589,8 +641,12 @@ class TeamStore:
             self._event(c, team_id, kind, by, before, after)
 
     def touch(self, team_id: str) -> None:
+        now = time.time()
         with self._Tx(self) as c:
-            c.execute("UPDATE teams SET updated_at=? WHERE team_id=?", (time.time(), team_id))
+            c.execute("UPDATE teams SET updated_at=? WHERE team_id=?", (now, team_id))
+            # V4.94: tin mới ở một ô việc đưa nhóm chính lên đầu danh sách (ô việc không có dòng riêng ở đó).
+            c.execute("UPDATE teams SET updated_at=? WHERE team_id=(SELECT parent_team_id FROM teams WHERE team_id=?)",
+                      (now, team_id))
 
     # ───────────── thành viên và trưởng nhóm ─────────────
 

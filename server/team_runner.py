@@ -858,7 +858,7 @@ class TeamRunner:
             preview = " ".join(ASKS_OWNER_RE.sub("", str(text or "")).split())[:160]
             self._notify(team["team_id"], localefmt.chu("{ten} gọi bạn trong nhóm \"{nhom}\": {xem}",
                                                         "{ten} called you in team \"{nhom}\": {xem}",
-                                                        ten=self._name(team, author_ref), nhom=team.get("name") or "",
+                                                        ten=self._name(team, author_ref), nhom=team.get("display_name") or team.get("name") or "",
                                                         xem=preview))
         return mid
 
@@ -1375,7 +1375,7 @@ class TeamRunner:
             if (team_id, int(mid), key) in self._steer_read:
                 return   # the running step already read it: keep saying so
             other = await self._io(self.teams.get, holder.get("team_id") or "") if holder.get("team_id") else None
-            where = other["name"] if other and other["team_id"] != team_id else ""
+            where = (other.get("display_name") or other["name"]) if other and other["team_id"] != team_id else ""
             await self._io(self.teams.settle_reply, team_id, mid, key, "running", attempt=attempt,
                            reason="waiting_busy", detail=where)
             await self._io(self._publish_replies, team_id, mid)
@@ -1680,7 +1680,7 @@ class TeamRunner:
         self._judge_direct(team, mid, text, addressed)
         msg = self.sessions.team_message(team["session_id"], int(mid)) or {}
         src = f"msg:{int(mid)}"
-        return {"team_id": team_id, "team_name": team["name"], "context_ref": f"team:{team_id}", "kind": "message",
+        return {"team_id": team_id, "team_name": team.get("display_name") or team["name"], "context_ref": f"team:{team_id}", "kind": "message",
                 "source_event": src, "root_ref": src, "reply_to": int(mid),
                 "message": {"id": int(mid), "text": text, "author_kind": "owner",
                             "mentions": list((msg.get("meta") or {}).get("mentions") or [])},
@@ -1899,7 +1899,7 @@ class TeamRunner:
         for m in self._judge_members(team, only=set(rel)):
             a = rel[m["agent_key"]]
             members.append(dict(m, relation=a.get("relation") or "", reason_id=a.get("reason_id")))
-        return {"team_id": team_id, "team_name": team["name"], "context_ref": f"team:{team_id}", "kind": "related",
+        return {"team_id": team_id, "team_name": team.get("display_name") or team["name"], "context_ref": f"team:{team_id}", "kind": "related",
                 "source_event": f"related:{int(mid)}", "root_ref": root, "reply_to": int(mid),
                 "message": {"id": int(mid), "text": str(msg.get("content") or ""), "author_kind": "agent",
                             "author_key": author_key, "author_name": self._name(team, author_key)},
@@ -1955,7 +1955,7 @@ class TeamRunner:
         if gone:
             cancel(gone)
         author = msg.get("author_ref") if msg.get("author_kind") == "agent" else ""
-        return {"team_id": team_id, "team_name": team["name"], "context_ref": f"team:{team_id}", "kind": "wait",
+        return {"team_id": team_id, "team_name": team.get("display_name") or team["name"], "context_ref": f"team:{team_id}", "kind": "wait",
                 "source_event": "rejudge:" + "-".join(str(w["id"]) for w in waits), "root_ref": first["root_ref"],
                 "reply_to": mid, "via": author or "",
                 "message": {"id": mid, "text": str(msg.get("content") or ""), "author_kind": msg.get("author_kind"),
@@ -3929,7 +3929,7 @@ class TeamRunner:
         self._refresh_acc_card(team, task["id"])
         self._notify(team["team_id"], localefmt.chu("Nhóm \"{nhom}\" chờ bạn nghiệm thu: {t}",
                                                      "Team \"{nhom}\" waits for your acceptance: {t}",
-                                                     nhom=team.get("name") or "", t=task.get("title") or ""))
+                                                     nhom=team.get("display_name") or team.get("name") or "", t=task.get("title") or ""))
         return "team_blocked"
 
     def _refresh_acc_card(self, team: dict, task_id: str) -> None:
@@ -4927,7 +4927,7 @@ class TeamRunner:
                           reply_to=reply_to, meta={"kind": "approval_request", "approval": team_approval.view(ap)})
         self.approvals.set_message(ap["approval_id"], card)
         self._notify(team["team_id"], localefmt.chu("Nhóm \"{nhom}\" xin duyệt: {t}", "Team \"{nhom}\" asks for approval: {t}",
-                                                     nhom=cur.get("name") or "", t=ap["title"]),
+                                                     nhom=cur.get("display_name") or cur.get("name") or "", t=ap["title"]),
                      ref=self.approval_ref(ap["approval_id"]))
 
     def mandate_job_needs_approval(self, team: dict, task_id: str, title: str, opp: dict, mandate: dict) -> Optional[str]:

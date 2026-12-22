@@ -60,7 +60,7 @@
     mentions: "teams.cap.mentions", help_depth: "teams.cap.help_depth", busy_wait_s: "teams.cap.busy_wait_s",
     judge_daily: "teams.cap.judge_daily", volunteer_k: "teams.cap.volunteer_k", judge_off_batch: "teams.cap.judge_off_batch",
     reply_parallel: "teams.cap.reply_parallel", auto_jobs: "teams.cap.auto_jobs", react_k: "teams.cap.react_k" };
-  var TAB_KEY = { info: "teams.tab_info", jobs: "teams.tab_jobs", team: "teams.tab_team" };
+  var TAB_KEY = { info: "teams.tab_info", jobs: "teams.tab_jobs", team: "teams.tab_team", boxes: "teams.tab_boxes" };
   var LATE = ["late_cancelled", "late", "old_revision", "member_left", "leader_changed", "lease_lost"];
   // Trần chủ nhóm chỉnh được (team_store.OWNER_CAPS). Bốn trần đầu có "Không giới hạn" (lưu null, GOAL T1 mục 9).
   var CAP_FIELDS = ["task_turns", "task_steps", "help_depth", "mentions", "busy_wait_s", "judge_daily",
@@ -469,7 +469,8 @@
     var last = t.last;
     if (!last || !last.text) return tw("teams.no_messages");
     var who = last.author_kind === "owner" ? tw("teams.you") : last.author_kind === "agent" ? (last.author || "") : "";
-    return (who ? who + ": " : "") + plainPreview(last.text, 120);
+    // V4.94: the latest message came from one of the team's work boxes: say which.
+    return (last.box ? last.box + " › " : "") + (who ? who + ": " : "") + plainPreview(last.text, 120);
   }
 
   // Inline name editor (list row and chat header). Enter saves, Escape cancels, leaving the box saves.
@@ -606,8 +607,8 @@
       var menu = !open ? "" : picker ? '<div class="tm-row-menu tm-tag-menu" role="menu" aria-label="' + esc(tw("ws.tag_menu")) + '">' +
         // Suggestions come from EVERY team, not only those the filter shows.
         picker.pickerHtml(tagPickRows(t, (S && S.teams && S.teams.length ? S.teams : teams))) + "</div>" : '<div class="tm-row-menu" role="menu" aria-label="' + esc(tw("teams.row_menu")) + '">' +
-        // V4.93: a new chat with the same line-up, for another job at the same time.
-        '<button type="button" role="menuitem" data-clone-team="' + id + '">' + ic("plus") + esc(tw("teams.clone_team")) + "</button>" +
+        // V4.94: a new work box inside this team, for another job at the same time.
+        '<button type="button" role="menuitem" data-box-add="' + id + '">' + ic("plus") + esc(tw("teams.box_new")) + "</button>" +
         '<button type="button" role="menuitem" data-pin-team="' + id + '" data-on="' + (pinned ? "0" : "1") + '">' + ic("pin") +
         esc(tw(pinned ? "teams.unpin_team" : "teams.pin_team")) + "</button>" +
         '<button type="button" role="menuitem" data-tag-team="' + id + '">' + ic("tag") + esc(tw("ws.tag_menu")) + "</button>" +
@@ -1293,15 +1294,18 @@
 
   // Tabs of the side panel (owner, 16/11/2026: "menu thông tin, việc team cũng nên có icon"): icon, word, and on Jobs the
   // number of jobs still open, like the tabs of the Tasks page.
-  var TAB_ICON = { info: "info", jobs: "list-checks", team: "users" };
+  var TAB_ICON = { info: "info", jobs: "list-checks", team: "users", boxes: "layers" };
   function sideTabsHtml(tab, queue) {
     queue = queue || {};
     var open = (queue.running || []).length + (queue.blocked || []).length + (queue.waiting || []).length;
     // 17/11/2026 (owner): "thứ tự sẽ là Việc, thông tin, rồi mới đến team".
-    return ["jobs", "info", "team"].map(function (k) {
+    // V4.94 (owner 22/12/2026): "Ô việc", the work boxes of this team, between Info and Team (no count: the bar under
+    // the header already shows each box, and four tabs must fit the 360px panel).
+    return ["jobs", "info", "boxes", "team"].map(function (k) {
+      var n = k === "jobs" ? open : 0;
       return '<button type="button" class="tm-tab" role="tab" data-tab="' + k + '" aria-selected="' + (tab === k ? "true" : "false") +
         '">' + ic(TAB_ICON[k]) + "<span>" + esc(tw(TAB_KEY[k])) + "</span>" +
-        (k === "jobs" && open ? '<span class="tm-tab-n">' + open + "</span>" : "") + "</button>";
+        (n ? '<span class="tm-tab-n">' + n + "</span>" : "") + "</button>";
     }).join("");
   }
 
@@ -2377,7 +2381,8 @@
       atts: [], folder: null, repos: [], ghIcon: null, skills: null, skillsBrain: "", info: null, typing: [], pinned: [], pinsOpen: false, tagFilter: readTagFilter(),
       autoOpened: false, unclamped: {}, outbox: [],
       jobFold: {}, finPage: 0, archPage: 0, archQuery: "", jobDetails: {}, fullReport: {},
-      atBtn: null, atObs: null, atSeen: null, atPend: [], olderBusy: null };
+      atBtn: null, atObs: null, atSeen: null, atPend: [], olderBusy: null,
+      boxes: null, boxForm: { name: "", brief: "" }, boxFormOpen: false, boxBusy: false, boxRenaming: "" };
   }
 
   function teamUrl(path) { return "/teams/" + q(S.activeId) + (path || ""); }
@@ -2416,7 +2421,8 @@
       esc(tw("teams.import")) + "</button></div>" +
       '<div class="cside-proj ws-nhom-bar tm-tagbar" hidden></div>' +
       '<div class="tm-teams"></div><button type="button" class="ws-btn tm-more-teams" hidden>' + esc(tw("teams.next_page")) + "</button></aside>" +
-      '<section class="tm-chat"><div class="tm-bar tm-chat-head"></div><div class="tm-search" hidden></div>' +
+      '<section class="tm-chat"><div class="tm-bar tm-chat-head"></div><div class="tm-boxbar" hidden></div>' +
+      '<div class="tm-search" hidden></div>' +
       '<div class="tm-banners"></div>' +
       '<div class="tm-filterbar" hidden></div><div class="tm-pinbar" hidden></div><div class="tm-msgs" aria-live="polite"></div>' +
       '<div class="tm-jobs bg-strip" hidden></div><div class="tm-composer"></div>' +
@@ -2445,7 +2451,7 @@
     }
     var shown = filterTeams(S.teams, S.tagFilter);
     if (box) box.innerHTML = S.loaded || S.teams.length ? (S.tagFilter && !shown.length ? '<p class="tm-empty">' +
-      esc(tw("teams.tags_none")) + "</p>" : teamListHtml(shown, S.activeId, undefined, S.rowMenu, S.renaming, S.tagMenu))
+      esc(tw("teams.tags_none")) + "</p>" : teamListHtml(shown, rootId() || S.activeId, undefined, S.rowMenu, S.renaming, S.tagMenu))
       : loadingHtml("teams.loading_list");
     bindTagPicker(box);
     if (S.renaming) focusRename(box, rd);
@@ -2478,6 +2484,7 @@
     } else {
       var t = S.team;
       var lead = headLine(t);
+      if (t.parent_team_id) lead = tw("teams.box_of", { name: t.parent_name || "" }) + " · " + lead;
       head.hidden = false;
       // The name is a button: press it to rename the team in place (the old way hid renaming deep in the settings panel).
       var title = S.renamingHead ? '<div class="tm-title">' + renameInputHtml(t) + "</div>"
@@ -2487,9 +2494,9 @@
       head.innerHTML = back + '<button type="button" class="tm-ava-btn" data-team-info="1" aria-label="' + esc(tw("teams.info_open")) +
         '" title="' + esc(tw("teams.info_open")) + '">' + teamAvatarHtml(t, 36) + "</button>" + title +
         jobsChipHtml(S.queue, S.side && S.tab === "jobs") +
-        // V4.93 (owner 21/12/2026): open one more chat with this team's line-up to give it another job in parallel.
-        '<button type="button" class="ws-btn tm-icon tm-clone-btn" data-clone-team="' + esc(t.team_id) + '" aria-label="' +
-        esc(tw("teams.clone_team")) + '" title="' + esc(tw("teams.clone_team")) + '">' + ic("plus") + "</button>" +
+        // V4.94 (owner 22/12/2026): a new work box INSIDE this team (not a second team in the list).
+        '<button type="button" class="ws-btn tm-icon tm-clone-btn" data-box-add="' + esc(rootId()) + '" aria-label="' +
+        esc(tw("teams.box_new")) + '" title="' + esc(tw("teams.box_new")) + '">' + ic("plus") + "</button>" +
         '<button type="button" class="ws-btn tm-icon tm-search-btn" aria-label="' + esc(tw("teams.search")) + '" title="' +
         esc(tw("teams.search")) + '"' + (S.searchOpen ? ' aria-expanded="true"' : ' aria-expanded="false"') + ">" + ic("search") +
         "</button>" +
@@ -2498,6 +2505,7 @@
         ic("settings") + "</button>";
     }
     if (S.renamingHead) focusRename(head, rd);
+    drawBoxbar();
     drawSearch();
     var b = S.el.querySelector(".tm-banners");
     if (b) b.innerHTML = S.team ? bannersHtml(S.team, S.teamNames) : "";
@@ -3177,16 +3185,18 @@
   function teamById(id) {
     if (S.team && S.team.team_id === id) return S.team;
     for (var i = 0; i < S.teams.length; i++) if (S.teams[i].team_id === id) return S.teams[i];
-    return null;
+    return boxById(id);
   }
 
   function saveRename(id, value) {
     var t = teamById(id);
     var name = String(value || "").trim();
-    S.renaming = ""; S.renamingHead = false;
+    var inBox = !!S.boxRenaming;
+    S.renaming = ""; S.renamingHead = false; S.boxRenaming = "";
     if (!t || !name || name === t.name) {
       if (t && !name) setNote(tw("teams.name_empty"));
       drawList(); drawHead();
+      if (inBox) drawSide(true);
       return;
     }
     call("PATCH", "/teams/" + q(id), { name: name }).then(function (r) {
@@ -3196,6 +3206,7 @@
       if (S.team && S.team.team_id === id && r.j.team) S.team = r.j.team;
       drawList(); drawHead();
       if (S.side) drawSide(true);
+      if (boxById(id)) loadBoxes();
     }, function () { setNote(tw("teams.err_network")); drawList(); drawHead(); });
   }
 
@@ -3518,7 +3529,9 @@
     var tabs = sideTabsHtml(S.tab, S.queue);
     var body = S.tab === "info" ? (S.assets ? assetsHtml(S.assets, (S.info && S.info.counts) || {}) : infoTabHtml(S.team))
       : S.tab === "jobs" ? queueHtml(S.queue, jobsView())
-      : teamTabHtml(S.team, S.agents, { openMember: S.openMember, advOpen: S.advOpen, turns: S.turns, mandateEdit: S.mandateEdit });
+      : S.tab === "boxes" ? boxesTabHtml()
+      : boxTeamNoteHtml(S.team) +
+        teamTabHtml(S.team, S.agents, { openMember: S.openMember, advOpen: S.advOpen, turns: S.turns, mandateEdit: S.mandateEdit });
     side.innerHTML = '<div class="tm-bar tm-side-bar"><div class="tm-tabs" role="tablist">' + tabs + "</div>" +
       '<button type="button" class="ws-btn tm-icon tm-close" aria-label="' + esc(tw("teams.close")) + '" title="' +
       esc(tw("teams.close")) + '">' + ic("x") + '</button></div><div class="tm-side-body" role="tabpanel" aria-label="' +
@@ -3538,6 +3551,7 @@
     }
     if (window.TISAAgentJudge && window.TISAAgentJudge.hydrate) window.TISAAgentJudge.hydrate(side);
     jrRestore(false);
+    if (S.boxRenaming) focusRename(side, null);
   }
 
   function drawAll(stick) {
@@ -3556,6 +3570,7 @@
     drawHead();
     if (tab === "team") loadAgents().then(function () { if (S.side && S.tab === "team") drawSide(); });
     if (tab === "info") { loadInfo(); loadFolder(); }
+    if (tab === "boxes") loadBoxes();
     var first = S.el.querySelector(".tm-side .tm-tab[aria-selected=\"true\"]");
     if (first) first.focus();
   }
@@ -3815,6 +3830,9 @@
     S.picker = null; S.draft = null; S.picked = []; S.retrying = {};
     S.replyTo = null; S.plusOpen = false; S.renamingHead = false; forgetAtts(S.atts); S.atts = []; S.folder = null; S.repos = []; S.ghIcon = null; S.info = null; S.infoFind = null; S.assets = null;
     S.typing = []; S.typingOpen = false; S.pinned = []; S.pinsOpen = false; S.unclamped = {}; S.listCache = null; S.outbox = []; stopReveal();
+    // V4.94: switching between the boxes of one team keeps the box bar on screen; another team starts empty.
+    if (S.boxes && !boxById(id)) S.boxes = null;
+    S.boxRenaming = "";
     closeFolderPanel();
     closeGithubPanel();
     stopMic();
@@ -3825,7 +3843,7 @@
     // Performance (2026-11-05): ask the server FIRST, then draw. Drawing the whole page (header, cached messages,
     // composer) took 150-300 ms on a 4x slowed CPU, and the three requests only left after it: every switch waited
     // for that drawing plus the round trip. Now the round trip runs while the page draws.
-    var loads = Promise.all([loadTeam(), loadQueue(), loadMsgs(false)]);
+    var loads = Promise.all([loadTeam(), loadQueue(), loadMsgs(false), loadBoxes()]);
     drawAll(true);
     loads.then(function () {
       if (S.activeId !== id) return;
@@ -5288,30 +5306,223 @@
     }, ".zip,application/zip");
   }
 
-  // V4.93 (21/12/2026, owner: "tạo thêm 1 ô chat giao 1 nhiệm vụ khác"): a NEW chat with the same members, leader, work
-  // mode, limits and pinned decisions (POST /teams/{id}/clone). Its jobs run side by side with the first chat's: a member
-  // works in both at once. The name is "<team> · ô N"; press it in the header to rename.
-  function cloneTeam(id, btn) {
-    var t = teamById(id) || (S.team && S.team.team_id === id ? S.team : null);
-    return hoi(tw("teams.clone_confirm", { name: t ? t.name : "" })).then(function (ok) {
-      if (!ok) return;
+  // ───────────── ô việc (V4.94) ─────────────
+  // Owner, 22/12/2026: "phần tạo 1 ô việc mới nên nằm trong team đó luôn có khu vực xem và quản lý như cộng sự vậy đó,
+  // chứ nhân bản thêm 1 team nữa nó bị rối". A work box is a chat of its own with the same line-up, its jobs running side
+  // by side with the main chat's. It has no row in the team list: the bar under the header switches between the main
+  // chat and the boxes, the "Ô việc" tab of the side panel opens, renames, closes and deletes them. Members, leader,
+  // work mode and limits are set in the main team, every box follows (server: TeamOps.sync_boxes).
+
+  // The main team of the team on screen (itself when it is not a box).
+  function rootId() {
+    if (S.team) return S.team.parent_team_id || S.team.team_id;
+    if (S.boxes && boxesFor(S.boxes)) return S.boxes.main.team_id;
+    return S.activeId;
+  }
+  // The loaded boxes belong to the team on screen.
+  function boxesFor(B) {
+    if (!B || !B.main) return false;
+    var id = S.activeId;
+    return B.main.team_id === id || (B.boxes || []).concat(B.closed || []).some(function (b) { return b.team_id === id; });
+  }
+  function boxById(id) {
+    var B = S && S.boxes;
+    if (!B || !id) return null;
+    if (B.main && B.main.team_id === id) return B.main;
+    var all = (B.boxes || []).concat(B.closed || []);
+    for (var i = 0; i < all.length; i++) if (all[i].team_id === id) return all[i];
+    return null;
+  }
+
+  function loadBoxes() {
+    if (!S.activeId) return Promise.resolve();
+    var forTeam = S.activeId, mine = S;
+    return call("GET", "/teams/" + q(forTeam) + "/boxes").then(function (r) {
+      if (S !== mine || S.activeId !== forTeam || r.code !== 200 || !r.j || !r.j.ok) return;
+      S.boxes = { main: r.j.main, boxes: r.j.boxes || [], closed: r.j.closed || [] };
+      [S.boxes.main].concat(S.boxes.boxes, S.boxes.closed).forEach(function (b) { if (b) S.teamNames[b.team_id] = b.name; });
+      drawBoxbar();
+      if (S.side) drawSide();
+    }, function () { /* the bar keeps what it had */ });
+  }
+
+  // The bar under the header: Main chat, each open box, + New box. Shown once the team has a box.
+  function drawBoxbar() {
+    var bar = S.el.querySelector(".tm-boxbar");
+    if (!bar) return;
+    var B = S.boxes;
+    if (!S.team || !B || !boxesFor(B) || !(B.boxes || []).length) { bar.hidden = true; bar.innerHTML = ""; return; }
+    var chip = function (b, main) {
+      var on = b.team_id === S.activeId, c = b.counts || {}, u = on ? 0 : Number((b.unread || {}).n) || 0;
+      var dot = c.blocked ? " is-warn" : c.running ? " is-run" : "";
+      var label = main ? tw("teams.box_main") : b.name;
+      return '<button type="button" class="tm-boxchip' + (on ? " is-on" : "") + '" role="tab" aria-selected="' + (on ? "true" : "false") +
+        '" data-box-open="' + esc(b.team_id) + '" title="' + esc(label + (c.running || c.blocked ? " · " + boxStatusText(b) : "")) + '">' +
+        (main ? ic("messages-square") : '<span class="tm-boxdot' + dot + '" aria-hidden="true"></span>') +
+        '<span class="tm-boxchip-name">' + esc(label) + "</span>" +
+        (u ? '<span class="notification-badge tm-unread">' + (u > 99 ? "99+" : u) + "</span>" : "") + "</button>";
+    };
+    bar.hidden = false;
+    bar.setAttribute("role", "tablist");
+    bar.setAttribute("aria-label", tw("teams.tab_boxes"));
+    bar.innerHTML = chip(B.main, true) + B.boxes.map(function (b) { return chip(b, false); }).join("") +
+      (B.main.status === "archived" ? "" : '<button type="button" class="tm-boxchip tm-boxchip-add" data-box-add="' +
+        esc(B.main.team_id) + '" title="' + esc(tw("teams.box_new")) + '">' + ic("plus") + "<span>" + esc(tw("teams.box_new")) +
+        "</span></button>");
+    var on = bar.querySelector(".tm-boxchip.is-on");
+    if (on && on.scrollIntoView && bar.scrollWidth > bar.clientWidth) {
+      try { on.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { /* old browser */ }
+    }
+  }
+
+  function boxStatusText(b) {
+    var c = b.counts || {}, run = b.running || [], bits = [];
+    if (run.length) {
+      bits.push(tw("teams.box_running", { t: run[0].title || "" }) + (c.running > 1 ? " " + tw("teams.box_more", { n: c.running - 1 }) : ""));
+    }
+    if (c.blocked) bits.push(tw("teams.box_blocked", { n: c.blocked }));
+    if (c.waiting) bits.push(tw("teams.box_waiting", { n: c.waiting }));
+    return bits.length ? bits.join(" · ") : tw("teams.box_idle");
+  }
+
+  function boxCardHtml(b, main) {
+    var id = esc(b.team_id), on = b.team_id === S.activeId, c = b.counts || {};
+    var u = on ? 0 : Number((b.unread || {}).n) || 0;
+    var state = c.blocked ? " is-warn" : c.running ? " is-run" : "";
+    var name = main ? tw("teams.box_main") : b.name;
+    var last = b.last && b.last.text ? previewText(b) : "";
+    var head = S.boxRenaming === b.team_id && !main
+      ? '<div class="tm-box-card is-edit">' + renameInputHtml(b) + "</div>"
+      : '<button type="button" class="tm-box-open" data-box-open="' + id + '">' +
+        '<span class="tm-box-ic' + state + '">' + ic(main ? "messages-square" : "layers") + "</span>" +
+        '<span class="tm-box-body"><span class="tm-box-top"><span class="tm-box-name">' + esc(name) + "</span>" +
+        (on ? '<span class="tm-box-on">' + esc(tw("teams.box_viewing")) + "</span>" : "") +
+        (u ? '<span class="notification-badge tm-unread">' + (u > 99 ? "99+" : u) + "</span>" : "") +
+        '<span class="tm-box-time">' + esc(timeShort((b.last || {}).ts || b.updated_at)) + "</span></span>" +
+        '<span class="tm-box-status' + state + '">' + esc(boxStatusText(b)) + "</span>" +
+        (last ? '<span class="tm-box-last">' + esc(last) + "</span>" : "") + "</span></button>";
+    if (S.boxRenaming === b.team_id && !main) return head;
+    var acts = main ? "" : '<div class="tm-box-acts">' +
+      '<button type="button" class="ws-btn" data-box-rename="' + id + '">' + ic("pencil") + "<span>" + esc(tw("teams.box_rename")) + "</span></button>" +
+      '<button type="button" class="ws-btn" data-box-close="' + id + '">' + ic("archive") + "<span>" + esc(tw("teams.box_close")) + "</span></button></div>";
+    return '<div class="tm-box-card' + (on ? " is-on" : "") + '">' + head + acts + "</div>";
+  }
+
+  function boxesTabHtml() {
+    var B = S.boxes && boxesFor(S.boxes) ? S.boxes : null;
+    if (!B) return loadingHtml("teams.loading_list");
+    var f = S.boxForm || {};
+    var off = B.main.status === "archived";
+    // The list comes first; the form opens from "+ New work box" (this button, the + in the header or the bar).
+    var addBtn = off || S.boxFormOpen ? "" : '<button type="button" class="tm-box-addbtn" data-box-add="' + esc(B.main.team_id) + '">' +
+      ic("plus") + "<span>" + esc(tw("teams.box_new")) + "</span></button>";
+    var form = off || !S.boxFormOpen ? "" : '<section class="tm-sec tm-box-new"><div class="tm-qhead">' + esc(tw("teams.box_form_title")) + "</div>" +
+      '<form class="tm-form" onsubmit="return false">' +
+      '<label class="tm-field"><span>' + esc(tw("teams.box_brief")) + '</span><textarea class="tm-box-brief" rows="3" maxlength="20000" placeholder="' +
+        esc(tw("teams.box_brief_ph")) + '">' + esc(f.brief || "") + "</textarea></label>" +
+      '<label class="tm-field"><span>' + esc(tw("teams.box_name")) + '</span><input class="tm-box-name-in" maxlength="120" placeholder="' +
+        esc(tw("teams.box_name_ph")) + '" value="' + esc(f.name || "") + '"></label>' +
+      '<p class="tm-box-hint">' + esc(tw("teams.box_form_note")) + "</p>" +
+      '<div class="tm-box-new-row"><button type="button" class="ws-btn" data-box-cancel="1">' + esc(tw("teams.cancel")) + "</button>" +
+      '<button type="button" class="ws-btn primary" data-box-create="1"' + (S.boxBusy ? " disabled" : "") + ">" + ic("plus") +
+        "<span>" + esc(tw("teams.box_create")) + "</span></button></div></form></section>";
+    var open = '<section class="tm-sec"><div class="tm-qhead">' + esc(tw("teams.boxes_open")) + ' <span class="tm-qn">' +
+      (B.boxes.length + 1) + "</span></div>" + boxCardHtml(B.main, true) +
+      B.boxes.map(function (b) { return boxCardHtml(b, false); }).join("") + "</section>";
+    var closed = !B.closed.length ? "" : '<section class="tm-sec"><div class="tm-qhead">' + esc(tw("teams.boxes_closed")) +
+      ' <span class="tm-qn">' + B.closed.length + "</span></div>" + B.closed.map(function (b) {
+        var id = esc(b.team_id);
+        return '<div class="tm-box-closed"><span class="tm-box-name">' + esc(b.name) + "</span>" +
+          (off ? "" : '<button type="button" class="ws-btn" data-box-reopen="' + id + '">' + esc(tw("teams.box_reopen")) + "</button>") +
+          '<button type="button" class="ws-btn tm-danger" data-box-delete="' + id + '">' + esc(tw("teams.box_delete")) + "</button></div>";
+      }).join("") + "</section>";
+    return form + addBtn + open + closed;
+  }
+
+  // In a box, the Team tab says where its line-up is set, with a button to the main team's Team tab.
+  function boxTeamNoteHtml(team) {
+    if (!team || !team.parent_team_id) return "";
+    return '<div class="tm-banner tm-box-team-note"><span>' + esc(tw("teams.box_team_note", { name: team.parent_name || "" })) +
+      '</span><button type="button" class="ws-btn" data-box-open="' + esc(team.parent_team_id) + '" data-box-tab="team">' +
+      esc(tw("teams.box_to_main")) + "</button></div>";
+  }
+
+  // Open the main chat or a box, keeping the side panel as it was (a box chip is a tab, not a new page).
+  function switchBox(id, tab) {
+    if (!id) return;
+    var keepSide = S.side, keepTab = tab || S.tab;
+    if (id !== S.activeId) openTeam(id);
+    if (tab || keepSide) openSide(keepTab, null);
+  }
+
+  // "+ New work box": the Ô việc tab with the form, in the team `id` (opened first when another team is on screen).
+  function boxAdd(id) {
+    if (id && id !== S.activeId && id !== rootId()) openTeam(id);
+    S.boxFormOpen = true;
+    openSide("boxes", null);
+    setTimeout(function () {
+      var box = S && S.el && S.el.querySelector(".tm-box-brief");
+      if (box) box.focus();
+    }, 0);
+  }
+
+  function boxCreate(btn) {
+    if (S.boxBusy) return;
+    var main = rootId();
+    if (!main) return;
+    var f = S.boxForm || {};
+    var body = { name: String(f.name || "").trim(), brief: String(f.brief || "").trim(), client_req_id: "box-" + main + "-" + Date.now() };
+    var go = function () {
+      S.boxBusy = true;
       if (btn) btn.disabled = true;
-      var req = "clone-" + id + "-" + Date.now();
-      var again = function () { return cloneTeam(id, null); };
-      return call("POST", "/teams/" + q(id) + "/clone", { client_req_id: req }).then(function (r) {
+      return call("POST", "/teams/" + q(main) + "/boxes", body).then(function (r) {
+        S.boxBusy = false;
         if (btn) btn.disabled = false;
         if (r.code !== 200 || !r.j || !r.j.ok) {
-          setNote(tw("teams.err", { e: (r.j && r.j.error) || r.code || "?" }), again);
+          setNote(tw("teams.err", { e: (r.j && r.j.error) || r.code || "?" }), go);
           return;
         }
         var nt = r.j.team || {};
-        setNote(tw("teams.cloned", { name: nt.name || "" }));
+        S.boxForm = { name: "", brief: "" };
+        S.boxFormOpen = false;
+        setNote(tw(r.j.sent ? "teams.box_created_sent" : "teams.box_created", { name: nt.name || "" }));
         loadTeams(false);
-        if (nt.team_id) openTeam(nt.team_id);
+        if (nt.team_id) { S.teamNames[nt.team_id] = nt.name; switchBox(nt.team_id, ""); }
       }, function () {
+        S.boxBusy = false;
         if (btn) btn.disabled = false;
-        setNote(tw("teams.err_network"), again);
+        setNote(tw("teams.err_network"), go);
       });
+    };
+    return go();
+  }
+
+  // Close (archive) or reopen a box. Closing the box on screen goes back to the main chat.
+  function boxSetStatus(id, status, btn) {
+    var b = boxById(id) || {};
+    var run = function () {
+      if (btn) btn.disabled = true;
+      return call("PATCH", "/teams/" + q(id), { status: status }).then(function (r) {
+        if (btn) btn.disabled = false;
+        if (r.code !== 200) return fail(r);
+        if (status === "archived" && id === S.activeId) switchBox(rootId(), "");
+        loadBoxes(); loadTeams(false);
+      }, function () { if (btn) btn.disabled = false; setNote(tw("teams.err_network")); });
+    };
+    if (status !== "archived") return run();
+    return hoi(tw("teams.box_close_confirm", { name: b.name || "" })).then(function (ok) { if (ok) return run(); });
+  }
+
+  function boxDelete(id, btn) {
+    var b = boxById(id) || {};
+    return hoi(tw("teams.box_delete_confirm", { name: b.name || "" })).then(function (ok) {
+      if (!ok) return;
+      if (btn) btn.disabled = true;
+      return call("DELETE", "/teams/" + q(id)).then(function (r) {
+        if (btn) btn.disabled = false;
+        if (r.code !== 200) return fail(r);
+        loadBoxes(); loadTeams(false);
+      }, function () { if (btn) btn.disabled = false; setNote(tw("teams.err_network")); });
     });
   }
 
@@ -5772,10 +5983,18 @@
       if (S.rowMenu) closeRowMenu();
       return shareTeam(d.shareTeam);
     }
-    if (d.cloneTeam) {
+    // V4.94: work boxes (the bar under the header, the Ô việc tab, the row menu).
+    if (d.boxAdd) {
       if (S.rowMenu) closeRowMenu();
-      return cloneTeam(d.cloneTeam, S.el.contains(t) ? t : null);
+      return boxAdd(d.boxAdd);
     }
+    if (d.boxOpen) return switchBox(d.boxOpen, d.boxTab || "");
+    if (d.boxCreate) return boxCreate(t);
+    if (d.boxCancel) { S.boxFormOpen = false; return drawSide(true); }
+    if (d.boxRename) { S.boxRenaming = d.boxRename; return drawSide(true); }
+    if (d.boxClose) return boxSetStatus(d.boxClose, "archived", t);
+    if (d.boxReopen) return boxSetStatus(d.boxReopen, "active", t);
+    if (d.boxDelete) return boxDelete(d.boxDelete, t);
     if (d.team) return openTeam(d.team);
     if (t.classList.contains("tm-scrim")) return closeSide();
     if (t.classList.contains("tm-note-close")) { setNote(""); return; }
@@ -6390,8 +6609,16 @@
         saveRename(e.target.getAttribute("data-rename-for"), e.target.value);
       } else if (e.key === "Escape") {
         e.preventDefault();
-        S.renaming = ""; S.renamingHead = false; drawList(); drawHead();
+        var hadBox = !!S.boxRenaming;
+        S.renaming = ""; S.renamingHead = false; S.boxRenaming = ""; drawList(); drawHead();
+        if (hadBox) drawSide(true);
       }
+      return;
+    }
+    if (e.target.classList && (e.target.classList.contains("tm-box-brief") || e.target.classList.contains("tm-box-name-in")) &&
+        e.key === "Enter" && (e.ctrlKey || e.metaKey || e.target.classList.contains("tm-box-name-in")) && !e.isComposing) {
+      e.preventDefault();
+      boxCreate(S.el.querySelector("[data-box-create]"));
       return;
     }
     if (e.key === "Escape" && S.plusOpen) { setPlus(false); var pb = S.el.querySelector(".tm-plus"); if (pb) pb.focus(); return; }
@@ -6429,6 +6656,8 @@
     if (S.pickSt && e.target.classList.contains("tmp-link-input")) { S.pickSt.linkDraft = e.target.value; return; }
     if (e.target.classList.contains("tm-info-fsearch")) { infoFind(e.target.value); return; }
     if (e.target.classList.contains("tm-as-q")) { assetsSearch(e.target.value); return; }
+    if (e.target.classList.contains("tm-box-brief")) { S.boxForm.brief = e.target.value; return; }
+    if (e.target.classList.contains("tm-box-name-in")) { S.boxForm.name = e.target.value; return; }
     if (e.target.classList.contains("tm-input")) {
       S.pending = S.pending && (S.pending.typed || S.pending.text) === e.target.value.trim() ? S.pending : null;
       grow(e.target);
@@ -6445,7 +6674,7 @@
     if (d.type === "team_resync") {
       // Socket vừa nối lại (0.142.0): tin và kết cục lượt trả lời trong lúc mất kết nối chưa về, tải lại từ server.
       loadTeams(false);
-      if (S.activeId) { loadMsgs(false); loadQueue(); loadTeam(); }
+      if (S.activeId) { loadMsgs(false); loadQueue(); loadTeam(); loadBoxes(); }
       return;
     }
     if (d.type === "team_typing") {
@@ -6496,6 +6725,7 @@
       refreshOpen = "";
       loadTeams(false);
       if (full) { loadQueue(); loadTeam(); }
+      if (S.activeId) loadBoxes();
     }, 300);
   }
 
@@ -6639,7 +6869,7 @@
       if (!x.classList || !x.classList.contains("tm-rename-input")) return;
       setTimeout(function () {
         if (!x.isConnected || x === document.activeElement) return;
-        if (S.renaming || S.renamingHead) saveRename(x.getAttribute("data-rename-for"), x.value);
+        if (S.renaming || S.renamingHead || S.boxRenaming) saveRename(x.getAttribute("data-rename-for"), x.value);
       }, 0);
     });
     // Phone: long press a team row opens its Pin / Unpin menu. Long press on a message is msg-press.js and swipe to reply

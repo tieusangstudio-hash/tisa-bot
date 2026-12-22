@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.143] - 2026-12-22
+### Improved
+- **TISA suite V4.94: "work boxes" live INSIDE a team, replacing V4.93's clone-team button.** Give one team several jobs side by side without cluttering the team list.
+  - Under the team name, a bar shows "Main" (the team's general chat), each work box and "+ New work box". A green dot means the box is working, amber means it waits for you, a red number counts unread messages. Click a box to open its chat.
+  - A "Work boxes" tab in the side panel (between Info and Team) to see and manage them like the Partners page: one card per box with what it is doing and its last message; Rename and Close; closed boxes can be reopened or deleted.
+  - New box: type the job (the box takes its name from the first words) and press "Open box"; the team starts at once. Each box has its own chat, and jobs in different boxes run in parallel.
+  - Boxes use the main team's line-up: add or remove members, change the leader, work mode or limits in the main team and every box follows. Archiving, pausing or deleting the main team carries its boxes along.
+  - The team list keeps one row per team: unread counts, jobs and the last message of its boxes fold into the main row (the last message says which box). Notifications read "Team · Box".
+  - Teams named "Name · ô N" made with V4.93's button turn into work boxes of their original team when the new version starts, messages kept.
+
 ## [0.631.142] - 2026-12-22
 ### Improved
 - **TISA suite V4.93: faster teams, and one more chat with the same team to run another job side by side.**
