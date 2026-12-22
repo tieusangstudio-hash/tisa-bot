@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.147] - 2026-12-22
+### Fixed
+- **TISA V4.98: dictate, press Enter, and what you saw is what gets sent.** Pressing Enter while recording used to let the AI rewrite the sentence and send it at once, sometimes with different content. Spelling, punctuation and names are still corrected and sent right away; a rewrite that differs a lot, loses a "not" or changes a number now stays in the box for you to check, and a second Enter sends it.
+- **Text you edit yourself is kept.** Typing, deleting or pasting while recording or while the sentence is being rewritten stops the recording and sends exactly your text. In Team chat the machine's sentence used to overwrite it. Applies to the main chat, Team chat, the customer inbox and the partner chat.
+- **The AI no longer answers instead of transcribing:** the server compares the rewrite with what was heard, by words and by sound, and keeps the original when they are different sentences.
+### Improved
+- **Faster rewriting when an API key is refused:** a key that is out of quota or invalid rests for 10 minutes instead of being tried on every sentence.
+
 ## [0.631.146] - 2026-12-22
 ### Added
 - **Voice control V4.97 on Windows: the orange cursor really clicks.** Click, double-click, right-click, drag, scroll and type with the real mouse and keyboard, in the window being worked on; the orange cursor flies there first so you can see where it is about to click. If the voice control panel covers the button it moves itself away; if another app covers it, the app is named instead of being clicked by mistake.

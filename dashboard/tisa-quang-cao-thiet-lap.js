@@ -294,6 +294,7 @@
     if (YT.dict && YT.mic !== "idle") { try { YT.dict.stop(); } catch (e) {} return; }
     var ta = goc.querySelector("[data-yt2]"), base = (ta ? ta.value : YT.text).replace(/\s+$/, ""); base = base ? base + " " : "";
     YT.dict = D.create({
+      box: function () { return goc.querySelector("[data-yt2]"); },      // tự sửa chữ lúc đang ghi thì giữ chữ sửa tay
       onText: function (t) { YT.text = base + t; var a = goc.querySelector("[data-yt2]"); if (a) a.value = YT.text; },
       onState: function (s) { YT.mic = s === "listening" || s === "transcribing" ? s : "idle"; ytMicSon(); },
       onError: function (c) { var m = goc.querySelector("#ytTt2"); YT.msg = c === "denied" ? "Trình duyệt chưa cho dùng mic. Bấm biểu tượng ổ khoá cạnh địa chỉ, cho phép micro rồi thử lại." : c === "nothing" ? ((D.lyDo && D.lyDo()) || "Em chưa nghe thấy tiếng nào. Anh nói lại gần mic hơn nhé.") : "Ghi âm chưa được, anh gõ chữ giúp em nhé."; if (m) m.textContent = YT.msg; }

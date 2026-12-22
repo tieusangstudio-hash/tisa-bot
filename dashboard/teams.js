@@ -3013,18 +3013,22 @@
     var input = S.el.querySelector(".tm-input");
     S.dictBase = input ? input.value : "";
     S.dictSend = false;
-    var forTeam = S.activeId, heard = "";
+    var forTeam = S.activeId, heard = "", changed = false, hand = false;
     // A computer shows the words in the box while speaking (owner, 2026-11-06: in the chat box, not a bubble above); a
     // phone keeps them for the end. When the recording ends the main brain rewrites the sentence in context and that is
     // what lands, or is sent (see composer-dictate.js).
     var live = !(D.isPhoneUA && D.isPhoneUA());
     S.dict = D.create({
       context: dictContext,
-      onText: function (text, final) {
+      // 22/12/2026: tự sửa chữ lúc đang ghi thì chữ sửa tay thắng; câu viết lại lệch nhiều thì cho xem trước khi gửi.
+      box: function () { return S.activeId === forTeam ? S.el.querySelector(".tm-input") : null; },
+      onHand: function () { hand = true; heard = ""; S.dictSend = false; setNote(tw("dict.hand")); },
+      onText: function (text, final, info) {
         heard = String(text || "");
-        if (final || !live || S.dictState !== "listening" || S.activeId !== forTeam) return;
+        changed = !!(final && info && info.changed);
+        if (final || !live || S.activeId !== forTeam) return;
         var box = S.el.querySelector(".tm-input");
-        if (box) { box.value = D.joinText(S.dictBase, heard); grow(box); box.scrollTop = box.scrollHeight; }
+        if (box) { D.putText(box, D.joinText(S.dictBase, heard)); grow(box); box.scrollTop = box.scrollHeight; }
       },
       onState: function (st) {
         var was = S.dictState;
@@ -3048,8 +3052,9 @@
         var lab = tw(st === "idle" ? "teams.mic" : st === "transcribing" ? "teams.mic_busy" : "teams.mic_stop");
         btn.setAttribute("aria-label", lab); btn.title = lab;
         btn.innerHTML = ic(st === "idle" ? "mic" : st === "transcribing" ? "loader" : "square");
-        if (sendNow) { send(); return; }
-        if (st === "idle") { var inp = S.el.querySelector(".tm-input"); if (inp) inp.focus(); }
+        if (sendNow && changed) setNote(tw("dict.review"));
+        else if (sendNow) { send(); return; }
+        if (st === "idle" && !hand) { var inp = S.el.querySelector(".tm-input"); if (inp) inp.focus(); }
       },
       onError: function (code) {
         // 0.419.0: the phone's own speech service switched off (iOS Dictation) gets the note that says where to turn it on.

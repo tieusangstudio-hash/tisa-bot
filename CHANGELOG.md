@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.147] - 2026-12-22
+### Sửa lỗi
+- **Bộ TISA V4.98: nói bằng mic rồi bấm Enter là gửi đúng câu mình thấy.** Trước đây bấm Enter lúc đang ghi thì AI viết lại câu rồi gửi luôn, có khi ra nội dung khác. Nay chỉ sửa chính tả, dấu câu, tên riêng thì gửi ngay như cũ; câu viết lại khác nhiều, mất chữ "không" hoặc đổi con số thì nằm lại trong ô để xem, bấm Enter lần nữa mới gửi.
+- **Tự sửa chữ thì chữ đó được giữ nguyên.** Gõ, xóa hay dán vào ô lúc đang ghi hoặc lúc máy đang viết lại thì máy dừng ghi và gửi đúng chữ vừa sửa. Trước đây trong chat Team chữ sửa tay bị câu của máy đè lên. Áp dụng cho ô chat chính, chat Team, hộp thư khách và chat cộng sự.
+- **AI không còn trả lời thay vì chép lại lời nói:** máy chủ so câu viết lại với câu nghe được theo chữ và theo âm, khác hẳn thì giữ câu gốc.
+### Cải thiện
+- **Viết lại câu nhanh hơn khi khóa API bị từ chối:** khóa hết lượt hoặc sai thì nghỉ 10 phút, không hỏi lại ở mỗi câu.
+
 ## [0.631.146] - 2026-12-22
 ### Thêm mới
 - **Nói là làm V4.97 trên Windows: con chuột cam bấm thật.** Bấm, bấm đúp, chuột phải, kéo thả, cuộn và gõ chữ bằng chuột và phím thật, vào đúng cửa sổ đang làm; con chuột cam bay tới trước để anh chị thấy máy sắp bấm ở đâu. Khung Nói là làm đè lên nút thì tự dời ra; ứng dụng khác che nút thì báo tên ứng dụng đó, không bấm nhầm.

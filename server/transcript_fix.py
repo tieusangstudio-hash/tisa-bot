@@ -50,6 +50,10 @@ and spelled, which is all the ChatGPT and Claude apps do on stop. The browser as
 `rewrite_transcript` only tries what answers in about a second (a main brain on an API key, the quick API key) and never
 starts a subscription CLI: no quick model on the machine means the word rules alone, at once. The browser's own words
 (no ear) still get the full rewrite, the main brain's CLI included: they need it.
+
+22/12/2026 (chủ: "sửa lại xong bấm Enter thì lại gửi một nội dung khác"): is_safe_rewrite chỉ đếm số chữ, nên câu có độ dài
+tương đương mà nội dung khác hẳn (model trả lời luôn câu hỏi, hay lấy ý từ hội thoại gần đây) vẫn lọt. `same_sentence` so thêm
+theo chữ và theo âm. Khóa API nhanh bị từ chối (hết lượt, sai khóa) thì nghỉ 10 phút, khỏi mất công hỏi mỗi câu.
 """
 from __future__ import annotations
 
@@ -65,6 +69,7 @@ import unicodedata
 import aux_engine
 import model_routing
 import nghe_sua
+import stt
 
 TIMEOUT_S = 3.0
 _CACHE_MAX = 200
@@ -332,6 +337,16 @@ def is_safe_rewrite(original: str, rewritten: str) -> bool:
     return len(rewritten) <= int(len(original) * 1.8) + 40
 
 
+def same_sentence(original: str, rewritten: str) -> bool:
+    """Câu viết lại còn là chính câu đó (sửa từ nghe nhầm) chứ không phải một câu khác: giống theo chữ hoặc theo âm."""
+    return stt.khop_ban_nhap(original, rewritten)[0]
+
+
+# Khóa nhanh vừa bị từ chối: (provider, 8 ký tự cuối của khóa) -> lúc được hỏi lại.
+_quick_off: dict = {}
+QUICK_REST_S = 600.0
+
+
 def _terms(cfg: dict) -> list:
     out = list(nghe_sua.fix_vocabulary(cfg or {}))
     try:
@@ -459,6 +474,10 @@ async def rewrite_transcript(cfg: dict, text, context=None, quick: bool = False)
     result = None
     for source, run, limit in tries:
         left = deadline - time.monotonic()
+        off_key = (pick[0], str(pick[1])[-8:]) if pick is not None and source == pick[0] else None
+        if off_key and _quick_off.get(off_key, 0) > time.monotonic():
+            steps.append(f"{source} resting")
+            continue
         if left < 1.0:
             steps.append(f"{source} skipped (out of time)")
             continue
@@ -466,6 +485,8 @@ async def rewrite_transcript(cfg: dict, text, context=None, quick: bool = False)
         try:
             out = clean_rewrite(await asyncio.wait_for(run(), min(limit, left)))
         except Exception as e:  # timeout, signed out, network, odd JSON: try the next one
+            if off_key and isinstance(e, httpx.HTTPStatusError) and e.response.status_code in (400, 401, 402, 403, 404, 429):
+                _quick_off[off_key] = time.monotonic() + QUICK_REST_S
             steps.append(f"{source} failed {time.monotonic() - t1:.1f}s ({type(e).__name__})")
             continue
         took = f"{time.monotonic() - t1:.1f}s"
@@ -474,6 +495,9 @@ async def rewrite_transcript(cfg: dict, text, context=None, quick: bool = False)
             continue
         if not keeps_language(by_rules, out):
             steps.append(f"{source} {took} changed the language")
+            continue
+        if not same_sentence(by_rules, out):
+            steps.append(f"{source} {took} is another sentence")
             continue
         steps.append(f"{source} ok {took}")
         result = {"text": out, "source": source, "ai": True}

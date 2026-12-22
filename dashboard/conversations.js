@@ -1945,7 +1945,7 @@
       var mic = box.querySelector(".ib-mic");
       if (mic) mic.onclick = function () { toggleMic(c); };
       // While the words arrive by themselves the box is read only: typing would be overwritten by the next result.
-      ta.readOnly = dictOn(c);
+      ta.readOnly = dictOn(c) && touchOnly();
     }
     bindPins(box);
     paintInfo();
@@ -2973,7 +2973,7 @@
     var nb = _host && _host.querySelector(".ht-thread .ib-mic");
     if (nb && _conv) { var c = _conv; nb.onclick = function () { toggleMic(c); }; }
     var ta = replyBox();
-    if (ta) ta.readOnly = dictOn(_conv);
+    if (ta) ta.readOnly = dictOn(_conv) && touchOnly();
   }
 
   function touchOnly() {
@@ -3005,15 +3005,20 @@
     // what lands, or is sent (see composer-dictate.js).
     var forConv = c.id;
     var live = !(D.isPhoneUA && D.isPhoneUA());
+    var changed = false, hand = false;
     var dict = D.create({
       context: dictContext,
-      onText: function (text, final) {
+      // 22/12/2026: tự sửa chữ lúc đang ghi thì chữ sửa tay thắng; câu viết lại lệch nhiều thì cho xem trước khi gửi khách.
+      box: function () { return _dict === dict && _chon === forConv ? replyBox() : null; },
+      onHand: function () { hand = true; _dictHeard = ""; _dictSend = false; },
+      onText: function (text, final, info) {
         if (_dict !== dict) return;
         _dictHeard = String(text || "");
-        if (final || !live || _dictState !== "listening" || _chon !== forConv) return;
+        changed = !!(final && info && info.changed);
+        if (final || !live || _chon !== forConv) return;
         var box = replyBox();
         if (box) {
-          box.value = D.joinText(_dictBase, _dictHeard);
+          D.putText(box, D.joinText(_dictBase, _dictHeard));
           box.style.height = "auto"; box.style.height = box.scrollHeight + "px";
           box.scrollTop = box.scrollHeight;
         }
@@ -3025,6 +3030,7 @@
         if (st === "idle") _dict = null;
         paintMic();
         if (st !== "idle" || was === "idle") return;
+        if (hand) { setNote(window.t("dict.hand")); return; }
         var send = _dictSend, heard = _dictHeard;
         _dictSend = false; _dictHeard = "";
         if (_chon !== _dictConv || !_conv) return;
@@ -3034,7 +3040,8 @@
           box.style.height = "auto"; box.style.height = box.scrollHeight + "px";
           box.scrollTop = box.scrollHeight;
         }
-        if (send) { gui(_conv); return; }
+        if (send && changed) setNote(window.t("dict.review"));
+        else if (send) { gui(_conv); return; }
         if (box && !touchOnly()) { try { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } catch (e) { /* ignore */ } }
       },
       onError: function (code) {

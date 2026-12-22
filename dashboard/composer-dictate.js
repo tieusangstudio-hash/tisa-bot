@@ -43,7 +43,11 @@
    with no ear runs the browser's recognizer alone and may not open a second mic capture for the meter (0.339.0), so
    there was no level to draw and the wave stayed a flat dotted line. With no analyser the bars now follow the
    recognizer's own events (dictate.js onHeard): they rise while it hears sound or hands back words and fall when it
-   reports silence, so a wave that never moves means the phone is not hearing at all. waveLevel is pure for node tests. */
+   reports silence, so a wave that never moves means the phone is not hearing at all. waveLevel is pure for node tests.
+
+   22/12/2026 (chủ: "sửa lại xong bấm Enter gửi lên thì lại gửi một nội dung khác"): Enter lúc đang ghi chỉ gửi luôn khi câu viết
+   lại gần giống chữ đang hiện; lệch nhiều thì câu mới nằm lại trong ô cho xem, Enter lần nữa mới gửi. Trên máy tính ô chat
+   không khóa nữa: tự sửa chữ là lần ghi dừng và chữ sửa tay được giữ nguyên (dictate.js box/onHand). */
 (function () {
   "use strict";
 
@@ -112,7 +116,7 @@
   }
 
   // state: "idle" | "listening" | "transcribing"
-  var S = { dict: null, state: "idle", base: "", heard: "", sendAfter: false, startedAt: 0, clock: null,
+  var S = { dict: null, state: "idle", base: "", heard: "", sendAfter: false, changed: false, hand: false, startedAt: 0, clock: null,
     ctx: null, src: null, analyser: null, buf: null, raf: 0, levels: [], lastPush: 0, voice: false, resultAt: 0 };
 
   function note(key) {
@@ -131,7 +135,8 @@
   function writeInput(value) {
     var inp = $("chatInput");
     if (!inp) return;
-    inp.value = value;
+    var D = window.TISADictate;
+    if (D && D.putText) D.putText(inp, value); else inp.value = value;
     // app.js grows the box and shows the send button on "input".
     inp.dispatchEvent(new Event("input", { bubbles: true }));
     inp.scrollTop = inp.scrollHeight;
@@ -226,8 +231,9 @@
     if (busy) busy.hidden = st !== "transcribing";
     if (stopB) stopB.disabled = st === "transcribing";
     if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
-    // The words arrive by themselves; typing at the same time would be overwritten by the next result.
-    if (inp) inp.readOnly = on;
+    // On a phone the words arrive by themselves and a tap must not open the keyboard. On a computer the owner may fix a
+    // word right away: the first edit ends the recording and keeps their text (22/12/2026).
+    if (inp) inp.readOnly = on && touch();
     if (st === "listening" && !S.clock) {
       S.startedAt = Date.now();
       tick();
@@ -253,6 +259,13 @@
     var inp = $("chatInput"), send = S.sendAfter, D = window.TISADictate;
     S.dict = null;
     S.sendAfter = false;
+    if (S.hand) {
+      // Đang sửa tay: không đụng vào chữ, con trỏ hay tiêu điểm của ô.
+      S.hand = false; S.heard = "";
+      if (inp) inp.readOnly = false;
+      note("dict.hand");
+      return;
+    }
     // The rewritten sentence (or the words as heard when the rewrite failed) lands now, in one piece.
     var words = S.heard;
     S.heard = "";
@@ -260,7 +273,10 @@
     earTip(D, inp);
     if (!inp) return;
     inp.readOnly = false;
-    if (send && inp.value.trim()) {
+    if (send && S.changed && inp.value.trim()) {
+      note("dict.review");
+      try { $("hudVoice").animate([{ boxShadow: "0 0 0 3px rgba(242,106,33,.6)" }, { boxShadow: "0 0 0 3px rgba(242,106,33,0)" }], 1600); } catch (e) {}
+    } else if (send && inp.value.trim()) {
       var b = $("sendBtn");
       if (b && !b.disabled) { b.click(); return; }
     }
@@ -280,16 +296,21 @@
     S.base = inp ? inp.value : "";
     S.heard = "";
     S.sendAfter = false;
+    S.changed = false;
+    S.hand = false;
     S.levels = [];
     S.voice = false;
     S.resultAt = 0;
     var live = !(D.isPhoneUA && D.isPhoneUA());
     S.dict = D.create({
       // A computer shows the words in the box while speaking; the final (rewritten) text is written by finished().
-      onText: function (text, final) {
+      box: function () { return $("chatInput"); },
+      onHand: function () { S.hand = true; },
+      onText: function (text, final, info) {
         if (S.state === "idle") return;
         S.heard = String(text || "");
-        if (!final && live && S.state === "listening") writeInput(D.joinText(S.base, S.heard));
+        S.changed = !!(final && info && info.changed);
+        if (!final && live) writeInput(D.joinText(S.base, S.heard));
       },
       context: chatContext,
       onHeard: function (kind) {

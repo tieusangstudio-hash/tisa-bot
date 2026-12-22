@@ -95,7 +95,13 @@
      meter can still draw a moving wave when a phone runs the recognizer alone and no mic stream exists to measure.
    - nothingKey(): the note for "nothing heard". On a phone with no ear it says how to get one (sign in to ChatGPT).
 
-   joinText and buildRun are pure so node tests can run them. */
+   22/12/2026 (chủ: "sửa lại xong bấm Enter gửi lên thì lại gửi một nội dung khác"): chữ gửi đi phải là chữ người nói đã thấy.
+   - changedMuch(): câu viết lại lệch nhiều so với chữ hiện lúc nói thì onText(text, true, {changed: true}); khung chat giữ câu
+     đó trong ô cho xem lại, không tự gửi. Chỉ khác dấu câu, chính tả, tên riêng thì vẫn gửi luôn.
+   - opts.box() + opts.onHand(): người dùng tự sửa chữ trong ô lúc đang ghi hoặc đang viết lại thì lần ghi dừng tại đó,
+     chữ sửa tay được giữ nguyên, câu của máy không ghi đè lên nữa.
+
+   joinText, buildRun and changedMuch are pure so node tests can run them. */
 (function () {
   "use strict";
 
@@ -112,6 +118,53 @@
   // Words only, for comparing two pieces: case, punctuation and spacing differ between drafts of the same sentence.
   function wordsOf(s) {
     return String(s == null ? "" : s).toLowerCase().replace(/[.,!?;:\u2026"\u201c\u201d]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  // Chữ thường, bỏ dấu tiếng Việt và dấu câu: sửa chính tả thì hai câu vẫn bằng nhau.
+  function bare(s) {
+    s = String(s == null ? "" : s).toLowerCase();
+    try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* old browser */ }
+    return s.replace(/\u0111/g, "d").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+  // Độ dài phần chung theo đúng thứ tự (LCS) của hai danh sách.
+  function common(a, b) {
+    var row = new Array(b.length + 1).fill(0);
+    for (var i = 0; i < a.length; i++) {
+      var diag = 0;
+      for (var j = 1; j <= b.length; j++) {
+        var up = row[j];
+        row[j] = a[i] === b[j - 1] ? diag + 1 : Math.max(up, row[j - 1]);
+        diag = up;
+      }
+    }
+    return row[b.length];
+  }
+  // Từ phủ định và con số: đổi một chữ là đổi nghĩa cả câu, nên luôn cho xem lại.
+  function negations(s) {
+    try { s = String(s || "").normalize("NFC"); } catch (e) { s = String(s || ""); }
+    return s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (w) { return /^(không|chưa|đừng|chẳng|chớ|not|never|don|no)$/.test(w); }).length;
+  }
+  function digits(s) { return (String(s || "").match(/\d+/g) || []).join(","); }
+  // Câu sắp gửi có khác hẳn câu người nói đã thấy không. Trống một bên thì không có gì để so.
+  function changedMuch(shown, text) {
+    var a = bare(shown), b = bare(text);
+    if (!a || !b || a === b) return false;
+    if (negations(shown) !== negations(text)) return true;
+    var da = digits(shown), db = digits(text);
+    if (da && db && da !== db) return true;
+    var wa = a.split(" "), wb = b.split(" "), n = Math.max(wa.length, wb.length);
+    if (n - common(wa, wb) <= Math.max(1, Math.floor(n * 0.12))) return false;
+    // "chắc gpt" thành "ChatGPT": khác cách tách từ nhưng cùng âm. Câu dài thì so theo từ là đủ.
+    var ca = a.replace(/ /g, ""), cb = b.replace(/ /g, "");
+    if (ca.length > 1500 || cb.length > 1500) return true;
+    return 2 * common(ca.split(""), cb.split("")) / (ca.length + cb.length) < 0.85;
+  }
+  // Ghi chữ vào ô mà không kéo con trỏ đi khi người dùng đang đặt nó ở giữa câu để sửa.
+  function putText(box, value) {
+    var a = box.selectionStart, b = box.selectionEnd, old = box.value;
+    var keep = typeof document !== "undefined" && document.activeElement === box && a != null && b < old.length;
+    box.value = value;
+    if (keep) { try { box.setSelectionRange(Math.min(a, value.length), Math.min(b, value.length)); } catch (e) { /* ignore */ } }
   }
 
   // The run's text from its whole result list (2026-11-06, see the note at the top). `results` is list-like:
@@ -272,7 +325,10 @@
     return { speech: !!o.speech, record: false, meter: false };
   }
 
-  // opts: onText(text, final) gets the WHOLE spoken text so far; onState("listening" | "transcribing" | "idle");
+  // opts: box() (optional) the text box the words go to and onHand(): the owner edited that box by hand while the run was
+  // on; the run is dropped and the box keeps what they wrote (22/12/2026). onText's third argument, final only:
+  // { changed } when the rewritten sentence differs a lot from the words shown while speaking;
+  // onText(text, final) gets the WHOLE spoken text so far; onState("listening" | "transcribing" | "idle");
   // session() (optional) the id of the chat the words go to, sent with the recording so the server hears with the ear
   // of the model that chat runs on;
   // onError(code) with "unsupported", "denied", "service" (0.419.0: the device's speech service is off), "failed" or "nothing" (0.339.0: the run ended with no word at all,
@@ -289,7 +345,20 @@
     var early = null, busyShown = false, stopAt = 0, closing = false;
     // Background (2026-11-08): recorder audio cut off by the phone, a recognizer run parked until the page is visible.
     var segments = [], parked = false, SRnow = null, planNow = null, mime = "audio/webm";
-    var state = function (s) { if (opts.onState) opts.onState(s); };
+    // Sửa tay trong ô (gõ, xóa, dán) lúc lần ghi còn chạy: chữ người dùng là chữ cuối cùng.
+    function handEdit(e) {
+      var b = null;
+      try { b = opts.box(); } catch (x) { b = null; }
+      if (!b || e.target !== b || b.readOnly) return;
+      if (opts.onHand) opts.onHand();
+      cancel();
+    }
+    function watchHand(yes) {
+      if (!opts.box || typeof document === "undefined" || !document.addEventListener) return;
+      document.removeEventListener("beforeinput", handEdit, true);
+      if (yes) document.addEventListener("beforeinput", handEdit, true);
+    }
+    var state = function (s) { if (s === "idle") watchHand(false); if (opts.onState) opts.onState(s); };
     var reported = false;   // an error was already shown for this press: "nothing" would only hide it
     var err = function (c) {
       if (c === "nothing" && reported) return;
@@ -419,6 +488,7 @@
         return;
       }
       finishing = true;
+      var shown = "";   // chữ người nói đã thấy (hay chữ tai nghe ra khi trình duyệt không hiện chữ tạm)
       if (!busyShown) state("transcribing");
       busyShown = true;
       if (!stopAt) stopAt = Date.now();
@@ -430,6 +500,7 @@
         // The ear's text when there is one (a speech model: quick polish only), else what the browser heard.
         var byEar = !!text;
         text = text || spoken;
+        shown = spoken || text;
         if (!text) return "";
         // 24/11/2026 (học viên báo: nói sai thì chữ hiện sai luôn, không còn được viết lại cho đúng): bản lõi mới chỉ cho bản "nhanh" viết lại
         // chữ do tai nghe ra, mà học viên dùng gói thuê bao (Claude Code, Codex) không có khóa API nhanh nên bước viết lại bị BỎ và chữ giữ nguyên
@@ -439,7 +510,7 @@
         finishing = false;
         if (debugOn()) { try { console.debug("[dictate] ready after " + (Date.now() - stopAt) + " ms"); } catch (x) {} }
         if (cancelled) return;   // cancel() already reported idle
-        if (text) opts.onText && opts.onText(text, true);
+        if (text) opts.onText && opts.onText(text, true, { changed: changedMuch(shown, text) });
         else err("nothing");
         state("idle");
       });
@@ -501,6 +572,7 @@
       on = true; spoken = ""; cancelled = false; reported = false;
       segments = []; parked = false; planNow = null;
       early = null; busyShown = false; stopAt = 0; closing = false;
+      watchHand(true);
       var SR = recognizer();
       SRnow = SR;
       if (typeof document !== "undefined" && document.addEventListener) {
@@ -679,7 +751,7 @@
   }
 
   // The ear the last press found: "upload" (a model listens again on stop), "" (browser text only) or null.
-  var api = { create: create, joinText: joinText, buildRun: buildRun, polishText: polishText,
+  var api = { create: create, joinText: joinText, buildRun: buildRun, changedMuch: changedMuch, putText: putText, polishText: polishText,
     recentMessages: recentMessages, isPhoneUA: isPhoneUA, plan: plan, isPhone: isPhone, isIOS: isIOS,
     isAndroid: isAndroid, recorderOptions: recorderOptions, nothingKey: nothingKey,
     ear: function () { return earKind; }, warm: askEar, lyDo: tisaLyDo };

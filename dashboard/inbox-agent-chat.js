@@ -611,7 +611,7 @@
     var A = window.TISAActs, composing = A ? A.trackComposition(ta) : function () { return false; };
     ta.onkeydown = function (e) {
       var go = A ? A.enterSends(e, composing()) : e.key === "Enter" && !e.shiftKey && !e.isComposing;
-      if (go) { e.preventDefault(); send(c, ta.value); }
+      if (go) { e.preventDefault(); if (dict && dictBox === ta) { dictSend = true; dict.stop(); return; } send(c, ta.value); }
     };
     ta.oninput = function () { s.typed = ta.value; grow(ta); };
     // A picture pasted into the box joins the files, as in the main chat; pasted text stays plain text.
@@ -621,7 +621,11 @@
       e.preventDefault();
       addFiles(c, items);
     };
-    box.querySelector(".ag-send").onclick = function () { if (st(c.id).busy) stop(c); else send(c, ta.value); };
+    box.querySelector(".ag-send").onclick = function () {
+      if (st(c.id).busy) { stop(c); return; }
+      if (dict && dictBox === ta) { dictSend = true; dict.stop(); return; }   // đang ghi: chờ câu cuối rồi mới gửi (22/12/2026)
+      send(c, ta.value);
+    };
     var plus = box.querySelector(".ag-plus"), plusIn = box.querySelector(".ag-plus-in");
     plus.onclick = function () { plusIn.value = ""; plusIn.click(); };
     plusIn.onchange = function () { addFiles(c, Array.prototype.slice.call(plusIn.files || [])); plusIn.value = ""; };
@@ -680,28 +684,36 @@
     };
   }
 
-  var dict = null;
+  var dict = null, dictSend = false, dictBox = null;   // dictBox: ô của cuộc chat đang ghi
   function mic(c, ta, btn) {
     var Dc = window.TISADictate;
     if (!Dc) { D.toast(t("dict.unsupported")); return; }
     if (dict) { try { dict.stop(); } catch (e) { /* ignore */ } return; }
-    var base = ta.value, heard = "";
+    var base = ta.value, heard = "", changed = false, hand = false;
+    dictSend = false; dictBox = ta;
     var live = !(Dc.isPhoneUA && Dc.isPhoneUA());
     var d = Dc.create({
       context: function () {
         var m = pane(c.id);
         return Dc.recentMessages && m ? Dc.recentMessages(m.querySelector(".ag-msgs"), ".ag-bub, .ag-text", 4) : [];
       },
-      onText: function (text, final) {
+      box: function () { return ta; },
+      onHand: function () { hand = true; heard = ""; dictSend = false; },
+      onText: function (text, final, info) {
         heard = String(text || "");
-        if (live && !final) { ta.value = Dc.joinText(base, heard); grow(ta); }
+        changed = !!(final && info && info.changed);
+        if (live && !final) { Dc.putText(ta, Dc.joinText(base, heard)); grow(ta); }
       },
       onState: function (state) {
         btn.classList.toggle("is-rec", state !== "idle");
         btn.innerHTML = D.ic(state === "idle" ? "mic" : "square");
         if (state !== "idle") return;
-        dict = null;
+        var go = dictSend;
+        dict = null; dictSend = false;
+        if (hand) { D.toast(t("dict.hand")); return; }
         if (heard) { ta.value = Dc.joinText(base, heard); st(c.id).typed = ta.value; grow(ta); }
+        if (go && !changed && ta.value.trim()) { send(c, ta.value); return; }
+        if (go && changed) D.toast(t("dict.review"));
         try { ta.focus(); } catch (e) { /* ignore */ }
       },
       onError: function (code) { D.toast(t(code === "denied" ? "dict.denied" : code === "unsupported" ? "dict.unsupported" : "dict.failed")); }
