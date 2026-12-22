@@ -26,6 +26,7 @@
     ".nll form{display:flex;flex:none;position:relative}.nll input[type=text]{flex:1;min-width:0;font:inherit;padding:8px 44px 8px 13px;height:40px;border-radius:12px;border:1px solid #454851;background:#26282d;color:#f4f5f7}.nll input::placeholder{color:#a4a8b3;opacity:1}.nll form .nll-ic{position:absolute;right:4px;top:4px}",
     ".nll-chinh{display:flex;flex-direction:column;gap:9px;background:#26282d;border-radius:13px;padding:11px;flex:none}.nll-chinh label{display:flex;align-items:center;justify-content:space-between;gap:10px}.nll select{font:inherit;min-height:36px;border-radius:10px;border:1px solid #454851;background:#1b1c20;color:#f4f5f7;padding:0 8px;min-width:130px}",
     ".nll-chan{font-size:13px;color:#b4b8c2}.nll ul.gy{margin:4px 0 0;padding-left:18px}.nll-co{display:none}",
+    ".nll .nll-ic.tdm[aria-pressed=true]{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}.nll.tam .nll-mic{filter:grayscale(1);opacity:.7}.nll.tam .nll-mic:hover{opacity:1}.nll .nll-dau{gap:6px}.nll .nll-dau .nll-ic{width:30px}.nll .nll-giua b{font-size:14px}",
     ".nll.gon{padding:8px 10px;justify-content:center;overflow:hidden}.nll-noi .nll.gon{height:60px}.nll.gon>:not(.nll-dau){display:none}.nll.gon .nll-mic{width:38px;height:38px}.nll.gon [data-a=chinh]{display:none}",
     ".nll.gon .nll-giua b{font-size:12px;font-weight:500;color:#b4b8c2}.nll.gon .nll-giua>span{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".nll.gon.hoi .nll-co{display:flex;gap:6px;flex:none}.nll.gon .nll-co button{min-height:34px;padding:4px 12px}.nll.gon.hoi .nll-ic{display:none}.nll.gon.hoi .nll-giua>span{white-space:normal;font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.nll.gon.hoi .nll-giua b{display:none}",
@@ -109,6 +110,7 @@
     k.innerHTML = "<div class='nll-dau'><button type='button' class='nll-mic' data-a='mic' aria-label='Bật hoặc tắt micro' title='Bật hoặc tắt micro'>" + MIC + "</button><div class='nll-giua'><b data-o='tt'>Nói là làm</b><span data-o='ngan'></span></div>" +
       "<div class='nll-co'><button type='button' class='chinh' data-a='co'>Có</button><button type='button' data-a='khong'>Không</button></div>" +
       ic("dung", "Dừng việc đang làm", "<rect x='7' y='7' width='10' height='10' rx='1.5' fill='currentColor'/>", "do") +
+      ic("tdm", "Tạm dừng mic, việc vẫn chạy", "<path d='M15 9.4V5a3 3 0 0 0-5.9-.8M9 9v2a3 3 0 0 0 5.1 2.1M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 11.5 5.4M12 18v3M3 3l18 18'/>", "tdm") +
       ic("chinh", "Cài đặt giọng nói", "<path d='M4 7h10M18 7h2M4 17h2M10 17h10'/><circle cx='16' cy='7' r='2'/><circle cx='8' cy='17' r='2'/>") +
       ic("gon", "Thu nhỏ thành một thanh", "") +
       ic("an", "Ẩn khung, micro vẫn nghe", "<path d='M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.5 6.6A16.5 16.5 0 0 0 2.5 12s3.5 7 9.5 7a9.5 9.5 0 0 0 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2'/>") + "</div>" +
@@ -122,7 +124,8 @@
     k.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-a]"); if (!b) return;
       var a = b.getAttribute("data-a");
-      if (a === "mic") { if (S.nghe) tatMic(); else batMic(); }
+      if (a === "mic") { if (S.tamDung) tamDung(false); else if (S.nghe) tatMic(); else batMic(); }
+      else if (a === "tdm") tamDung(!S.tamDung);
       else if (a === "co" || a === "khong") traLoi(a === "co");
       else if (a === "dung") dungViec();
       else if (a === "tat") dong();
@@ -145,17 +148,20 @@
   function ve() {
     var p = D.getElementById("nllPill"); if (p) { p.classList.toggle("bat", S.bat); p.setAttribute("aria-pressed", S.bat); }
     if (!S.khung) return;
-    var m = $(".nll-mic"); m.className = "nll-mic" + (S.ban ? " lam" : S.nghe ? " nghe" : ""); m.setAttribute("aria-pressed", S.nghe);
+    if (!S.nghe) S.tamDung = false;
+    var m = $(".nll-mic"); m.className = "nll-mic" + (S.ban ? " lam" : S.nghe && !S.tamDung ? " nghe" : ""); m.setAttribute("aria-pressed", S.nghe && !S.tamDung);
+    var td = $("[data-a=tdm]"), tdt = S.tamDung ? "Nghe lại" : "Tạm dừng mic, việc vẫn chạy";
+    td.hidden = !(S.san && S.nghe); td.setAttribute("aria-pressed", !!S.tamDung); td.title = tdt; td.setAttribute("aria-label", tdt); S.khung.classList.toggle("tam", !!S.tamDung);
     var gs = $("[data-o=giong]"); $("[data-o=lg]").hidden = !(S.tt.song && S.san);
     if (!gs.options.length && S.tt.cac_giong) S.tt.cac_giong.forEach(function (g) { var o = D.createElement("option"); o.value = g; o.textContent = TEN_GIONG[g] || g; gs.appendChild(o); });
     if (S.tt.giong) gs.value = S.tt.giong;
-    var tt = S.song && !S.song.san ? "Đang nối..." : S.hoi ? "Em hỏi anh" : S.ban ? "Đang làm..." : S.nghe ? "Đang nghe" : "Micro đang tắt";
+    var tt = S.song && !S.song.san ? "Đang nối..." : S.hoi ? "Em hỏi anh" : S.ban ? "Đang làm..." : S.tamDung ? "Mic tạm dừng" : S.nghe ? "Đang nghe" : "Micro đang tắt";
     $("[data-o=tt]").textContent = tt;
     S.khung.classList.toggle("gon", !!S.gon && S.san !== false); S.khung.classList.toggle("hoi", !!S.hoi); S.khung.classList.toggle("cd", !!S.chinh && !S.hoi);
     $("[data-a=chinh]").setAttribute("aria-expanded", !!S.chinh); $("[data-o=chinh]").hidden = !S.chinh; $("[data-a=tat]").hidden = !S.san; var rg = $(".nll-rieng"); if (rg && S.chinh && !S.san) rg.open = true;
     var g = $("[data-a=gon]"), gt = S.gon ? "Mở rộng khung" : "Thu nhỏ thành một thanh"; g.title = gt; g.setAttribute("aria-label", gt);
     g.firstChild.innerHTML = S.gon ? "<path d='M6 9l6 6 6-6'/>" : "<path d='M6 15l6-6 6 6'/>";
-    if (p) { var an = S.bat && S.an, ch = an ? (S.hoi ? "Em chờ anh trả lời, bấm để hiện" : S.ban ? "Đang làm, bấm để hiện" : S.nghe ? "Đang nghe, bấm để hiện" : "Bấm để hiện khung") : "Nói là làm"; if (p.lastChild.textContent !== ch) p.lastChild.textContent = ch; p.classList.toggle("an", !!an); }
+    if (p) { var an = S.bat && S.an, ch = an ? (S.hoi ? "Em chờ anh trả lời, bấm để hiện" : S.tamDung ? "Mic tạm dừng, bấm để hiện" : S.ban ? "Đang làm, bấm để hiện" : S.nghe ? "Đang nghe, bấm để hiện" : "Bấm để hiện khung") : "Nói là làm"; if (p.lastChild.textContent !== ch) p.lastChild.textContent = ch; p.classList.toggle("an", !!an); }
     ngan();
     $("[data-o=may]").textContent = S.tt.may ? "Điều khiển " + S.tt.may : "";
     $("[data-a=am]").textContent = S.am ? "Đang bật" : "Đang tắt";
@@ -249,7 +255,7 @@
     S.nghe = true; S.hongMic = 0; ve(); chay();
   }
   function chay() {
-    if (!S.nghe || S.noi || S.rec) return;
+    if (!S.nghe || S.noi || S.rec || S.tamDung) return;
     var r = new SR(); r.lang = "vi-VN"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     S.rec = r; S.da = {}; S.cu = "";
     var luc = Date.now();
@@ -296,7 +302,25 @@
     try { r.start(); } catch (x) { S.rec = null; S.hongMic = (S.hongMic || 0) + 1; if (S.hongMic < 7) hen(chay, 600); }
   }
   function nghiMic() { var r = S.rec; S.rec = null; cuaSo().clearTimeout(S.hen); S.cu = ""; if (r) try { r.abort(); } catch (e) {} }
-  function tatMic() { S.nghe = false; nghiMic(); dongSong(); ve(); }
+  function tatMic() { S.nghe = false; S.tamDung = false; nghiMic(); dongSong(); ve(); }
+  // (22/12/2026, chủ) Tạm dừng mic: giao việc xong, nói chuyện với người bên cạnh mà máy không nghe nhầm thành lệnh.
+  // Việc đang làm vẫn chạy, giọng em vẫn đọc kết quả. Chỉ câm micro (không cắt ChatGPT) nên bấm lại là nghe ngay.
+  function tamDung(co) {
+    co = !!co;
+    if (!S.bat || co === !!S.tamDung) return;
+    if (co && !S.nghe) return;
+    S.tamDung = co;
+    var g = S.song;
+    if (g) {
+      if (g.mic) g.mic.getAudioTracks().forEach(function (t) { t.enabled = !co; });
+      if (co && g.sr) { var r = g.sr; g.sr = null; try { r.abort(); } catch (e) {} }
+      json("tam-dung", { co: co }).catch(function () {});
+      if (!co) ngheNhanh(g);
+    } else if (co) nghiMic();
+    else hen(chay, 60);
+    cau(co ? "Mic đang tạm dừng: anh cứ nói chuyện, em không nghe. Việc đang làm vẫn chạy. Bấm nút mic để em nghe lại." : "Em nghe lại rồi, anh nói đi.", co);
+    ve();
+  }
 
   // ---------------------------------------------------------------- giọng ChatGPT: âm thanh đi thẳng trình duyệt - OpenAI, máy chủ chỉ chuyển gói bắt tay và đưa sự kiện
   function moSong(chao) {
@@ -309,6 +333,7 @@
     (dev && dev.getMic ? dev.getMic(audio) : navigator.mediaDevices.getUserMedia({ audio: audio })).then(function (m) {
       if (!con()) { m.getTracks().forEach(function (t) { t.stop(); }); return; }
       g.mic = m;
+      if (S.tamDung) m.getAudioTracks().forEach(function (t) { t.enabled = false; });      // nối lại trong lúc đang tạm dừng: vẫn câm
       var pc = g.pc = new RTCPeerConnection();
       pc.addTransceiver(m.getAudioTracks()[0], { direction: "sendrecv", streams: [m] });
       pc.createDataChannel("oai-events");
@@ -319,7 +344,7 @@
       };
       pc.onconnectionstatechange = function () {
         if (!con()) return;
-        if (pc.connectionState === "connected") { g.san = true; S.lanNoi = 0; cau(GOI_Y, true); ve(); ngheNhanh(g); if (SR) doTieng(g); }
+        if (pc.connectionState === "connected") { if (S.tamDung) json("tam-dung", { co: true }).catch(function () {}); g.san = true; S.lanNoi = 0; cau(GOI_Y, true); ve(); ngheNhanh(g); if (SR) doTieng(g); }
         else if (pc.connectionState === "failed") matSong(g, "ngat", "");
       };
       return pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () {
@@ -349,11 +374,11 @@
   // Trình duyệt nghe song song: chữ về sớm hơn ChatGPT Live hơn nửa giây nên lệnh quen làm được gần như ngay. Không có hoặc hỏng thì thôi, ChatGPT Live vẫn nghe.
   var SO_DOAN = 0;
   function ngheNhanh(g) {
-    if (!SR || S.song !== g || g.sr || (g.hongSR || 0) > 4) return;
+    if (!SR || S.song !== g || g.sr || S.tamDung || (g.hongSR || 0) > 4) return;
     var r = g.sr = new SR(), lan = ++SO_DOAN, so = 0, luc = Date.now();
     r.lang = "vi-VN"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     r.onresult = function (e) {
-      if (S.song !== g || g.sr !== r) return;
+      if (S.song !== g || g.sr !== r || S.tamDung) return;
       g.hongSR = 0;
       var chu = "", xong = true;                          // một câu bị cắt thành nhiều mảnh (mảnh chắc, mảnh còn đoán): ghép hết lại
       for (var i = 0; i < e.results.length; i++) { chu += " " + e.results[i][0].transcript.trim(); if (!e.results[i].isFinal) xong = false; }
@@ -426,6 +451,7 @@
   var lanCb = 0;
   function chuanBi(ep) { if (!S.san || (!ep && Date.now() - lanCb < 1500)) return; lanCb = Date.now(); goi("chuan-bi", { trang: D.title }).catch(function () {}); }
   function nhan(t) {
+    if (/^(?:em |tisa (?:bot )?)?(?:tạm dừng|tắt|ngừng|dừng|nghỉ|khóa|khoá|tạm tắt|tạm ngừng)(?: cái)? (?:mic|micro|mai|nghe)(?:\s|[.,!?]|$)/i.test(t.trim())) { tamDung(true); return; }      // việc đang làm vẫn chạy
     cau(t);
     if (S.song && S.song.san) { json("song-cau", { cau: t }).then(function (r) { if (!r.ok) lenh(t); }); return; }
     if (S.hoi && !/^(dừng|thôi|ngừng)/i.test(t)) {
@@ -452,7 +478,7 @@
     if (x.t === "hieu") { if (x.cau) cau(x.cau); if (x.chu) dong1("Em hiểu: " + x.chu, "hieu"); return; }      // (21/12/2026) câu đã sửa chính tả + AI hiểu anh muốn gì
     if (x.t === "lam") { ds = $("[data-o=ds]"); if (ds) ds.innerHTML = ""; S.ban = true; S.hoi = null; S.coBuoc = false; cau(x.cau); ve(); return; }
     if (x.t === "cam_loa") { if (S.song && S.song.loa) S.song.loa.muted = x.co || !S.am; return; }
-    if (x.t === "khung") { if (x.gt === "an") anKhung(); else if (x.gt === "dong") dong(); return; }
+    if (x.t === "khung") { if (x.gt === "an") anKhung(); else if (x.gt === "dong") dong(); else if (x.gt === "tam_dung") tamDung(true); return; }
     if (x.t === "nhac") { dong1(x.chu); return; }
     if (x.t === "da_tra_loi") { S.hoi = null; ve(); return; }
     if (x.t === "ket_noi") { if (typeof window.TISAKetNoiTheoTen === "function") window.TISAKetNoiTheoTen(x.ten); return; }      // "kết nối Gmail": trang Kết nối tự mở đúng thẻ

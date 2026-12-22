@@ -3,7 +3,9 @@
  *  2. Nút "Máy làm" cạnh dấu + của ô chat: chọn máy nào làm việc vừa gõ (Hỏi nhanh hoặc một cộng sự như Dũng Edit).
  *     Chọn máy khác thì việc gửi sang máy đó (server/tisa_giao_may.py), kết quả hiện ngay trong khung chat này.
  *     Lựa chọn nhớ theo từng cuộc trò chuyện và từng cộng sự.
- * Chỉ hiện khi máy đã nối Nhiều máy. Tắt Nhiều máy là trang như cũ. */
+ * Chỉ hiện khi máy đã nối Nhiều máy. Tắt Nhiều máy là trang như cũ.
+ * 22/12/2026 (chủ: "phần chọn máy để làm trong ô chat anh không cần nữa, em ẩn đi"): ẨN nút Máy làm. Ô chat luôn làm trên máy đang mở
+ * trang (máy ghi ở nhãn trên cùng); muốn làm trên máy khác thì mở trang của máy đó. Lựa chọn cũ đã lưu cũng không còn tác dụng. */
 (function () {
   "use strict";
   var W = window, D = document;
@@ -17,6 +19,7 @@
   var PH_GOC = null;       // chữ gợi ý gốc của ô chat
   var _choTep = 0;         // đang đợi tệp tải lên xong để gửi sang máy khác
   var LS_CHON = "tisa.mayLam.chon", LS_BIDANH = "tisa.mayLam.biDanh";
+  var AN_NUT = true;       // 22/12/2026: ẩn nút chọn máy, ô chat làm trên máy đang mở
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function docLS(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
@@ -127,7 +130,7 @@
     if (el.getAttribute("data-k") !== h) { el.innerHTML = h; el.setAttribute("data-k", h); }
     el.className = "tml-nhan " + (chu ? "chu" : "phu");
     el.title = "Trang này đang chạy trên máy \"" + (m.ten || "") + "\"" + (m.may_that && m.may_that !== m.ten ? " (" + m.may_that + ")" : "") +
-      ", là " + (chu ? "máy chủ: tên miền trỏ về đây" : "máy phụ") + ". AI làm việc trên máy này, trừ khi anh chọn máy khác ở nút Máy làm trong ô chat. Bấm để mở trang Nhiều máy.";
+      ", là " + (chu ? "máy chủ: tên miền trỏ về đây" : "máy phụ") + ". Ô chat làm việc trên máy này. Bấm để mở trang Nhiều máy.";
     el.setAttribute("aria-label", "Máy này: " + (m.ten || "") + ", " + (chu ? "máy chủ" : "máy phụ"));
   }
 
@@ -154,6 +157,7 @@
   }
   function khoaChon() { var bc = boiCanh(); return bc.loai === "agent" ? "a:" + bc.slug : "chat"; }
   function mayChon() {
+    if (AN_NUT) return null;
     var c = docLS(LS_CHON), p = phienApp();
     var id = (p && c["p:" + p]) || c[khoaChon()] || "";
     if (!id || id === mayNay().id || !timMay(id)) return null;
@@ -171,7 +175,7 @@
   // ---------------------------------------------------------------- 2. nút "Máy làm" ở ô chat
   function vePill() {
     var plus = D.getElementById("plusBtn"), b = D.getElementById("tmlPill"), inp = oChat(), hud = D.getElementById("hudVoice");
-    var co = bat() && (ST.d.may || []).length > 1 && plus && plus.parentNode;
+    var co = !AN_NUT && bat() && (ST.d.may || []).length > 1 && plus && plus.parentNode;
     if (!co) {
       if (b) b.remove();
       if (hud) hud.classList.remove("tml-xa");

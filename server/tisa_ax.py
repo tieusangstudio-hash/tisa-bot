@@ -440,9 +440,48 @@ def lam(op: str, ma: str, text: str = "", kieu: str = "") -> dict:
             lan["dung"] -= 1
 
 
+def _chon_mot(el, cap: int):
+    """Trạng thái chọn của MỘT phần tử: True/False, None = phần tử này không nói gì. `cap` > 0 là phần tử cha: chỉ tin lớp CSS nói rõ
+    chuyện chọn (select, check, chosen), không tin "active" chung chung của khung bao ngoài."""
+    cf = _PC["cf"]
+    if cap == 0:
+        vai = CR._vai_tro(el)
+        if vai in ("AXCheckBox", "AXRadioButton"):          # ô tích, nút tròn: giá trị 0/1 do trang báo (aria-checked hoặc ô thật)
+            g = CR._thuoc_tinh(el, "AXValue")
+            if g:
+                try:
+                    x = _gia_tri(g.value)
+                    if isinstance(x, (bool, int)):
+                        return bool(x)
+                finally:
+                    cf.CFRelease(g)
+    v = CR._thuoc_tinh(el, "AXDOMClassList")
+    if not v:
+        return None
+    try:
+        co_noi = False
+        for i in range(min(cf.CFArrayGetCount(v.value), 16)):
+            e = cf.CFArrayGetValueAtIndex(v.value, i)
+            if not e or cf.CFGetTypeID(e) != _PC["t_str"]:
+                continue
+            t = _chu(e).lower()
+            if re.search(r"unselect|not-selected|inactive|uncheck", t):
+                co_noi = True
+                continue
+            if re.search(r"selected|checked|chosen" if cap else r"selected|checked|chosen|(?:^|[-_])(?:active|current)(?:$|[-_])", t):
+                return True
+        return False if co_noi else None
+    except Exception:  # noqa: BLE001
+        return None
+    finally:
+        cf.CFRelease(v)
+
+
 def chon_dom(ma: str):
-    """(21/12/2026) Nút web theo mã đang ở trạng thái chọn không (lớp CSS selected/unselected). True/False; None = không biết
-    (nút mất, hoặc trang không có lớp nào nói về chọn)."""
+    """(21/12/2026) Nút web theo mã đang ở trạng thái chọn không (lớp CSS selected/unselected, ô tích). True/False; None = không biết
+    (nút mất, hoặc trang không có gì nói về chọn).
+    (22/12/2026, chủ: bấm phân loại Shopee mà không chọn) Mã AI chọn nhiều khi là chữ hoặc ảnh NẰM TRONG nút: đi lên tối đa 4 cấp cha
+    tìm cái nút mang lớp chọn/chưa chọn."""
     if not la_ma(ma) or not _nap():
         return None
     sid, so = ma.lstrip("@").split(":e")
@@ -452,26 +491,25 @@ def chon_dom(ma: str):
         if not x:
             return None
     cf = _PC["cf"]
-    v = CR._thuoc_tinh(x[0], "AXDOMClassList")
-    if not v:
-        return None
+    cur, giu = x[0], []
     try:
-        co_noi = False
-        for i in range(min(cf.CFArrayGetCount(v.value), 12)):
-            e = cf.CFArrayGetValueAtIndex(v.value, i)
-            if not e or cf.CFGetTypeID(e) != _PC["t_str"]:
-                continue
-            t = _chu(e).lower()
-            if re.search(r"unselect|not-selected|inactive|uncheck", t):
-                co_noi = True
-                continue
-            if re.search(r"selected|checked|chosen|(?:^|[-_])(?:active|current)(?:$|[-_])", t):
-                return True
-        return False if co_noi else None
+        for cap in range(5):
+            r = _chon_mot(cur, cap)
+            if r is not None:
+                return r
+            if CR._vai_tro(cur) in ("AXWebArea", "AXWindow", "AXApplication"):
+                return None
+            cha = CR._thuoc_tinh(cur, "AXParent")
+            if not cha:
+                return None
+            giu.append(cha)
+            cur = cha.value
+        return None
     except Exception:  # noqa: BLE001
         return None
     finally:
-        cf.CFRelease(v)
+        for g in giu:
+            cf.CFRelease(g)
 
 
 def vi_tri(ma: str):

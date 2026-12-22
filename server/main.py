@@ -39641,9 +39641,40 @@ async def _noi_la_lam_lon(viec: str) -> str:
     return kq
 
 
+async def _noi_la_lam_xem(he_thong: str, cau: str, anh: str) -> str:
+    """(22/12/2026, chủ: "kêu nó quan sát mà báo không thấy màn hình") Máy không có AI nhanh (chỉ Claude, hay ChatGPT đang nghỉ)
+    thì trước đây Nói là làm hỏi bộ não chính bằng CHỮ, ảnh màn hình bị bỏ. Giờ đưa ảnh cho bộ não nhìn được ảnh đã kết nối
+    (cùng thứ tự "xem hộ" của bot), mỗi bộ não 60 giây, hỏng thì sang bộ não kế."""
+    cands = _mat_muon_ung_vien("", "")
+    if not cands:
+        raise RuntimeError("chưa kết nối bộ não nào nhìn được ảnh")
+    parts = vision_input.user_parts(str(he_thong or "") + "\n\n" + str(cau or ""), [anh])
+    if not parts:
+        raise RuntimeError("không đọc được ảnh màn hình")
+    msgs = [{"role": "user", "content": parts}]
+    errs = []
+    for _l, prov, model in cands:
+        async def nhin():
+            out = []
+            async for ev in _mat_muon_stream(prov, model, msgs):
+                if ev.get("type") == "text":
+                    out.append(str(ev.get("content") or ""))
+                elif ev.get("type") == "error":
+                    raise RuntimeError(str(ev.get("content") or "lỗi")[:160])
+            return "".join(out).strip()
+        try:
+            t = await asyncio.wait_for(nhin(), 60)
+        except Exception as e:  # noqa: BLE001 - bộ não này hỏng thì thử bộ não kế
+            errs.append("%s: %s" % (prov, str(e)[:120] or type(e).__name__))
+            continue
+        if t:
+            return t
+    raise RuntimeError("; ".join(errs)[:240] or "không bộ não nào trả lời")
+
+
 try:
     import tisa_noi_la_lam
-    tisa_noi_la_lam.gan(app, chu=_coach_chu, ask=_coach_ask, lon=_noi_la_lam_lon, oauth=openai_oauth.write_codex_auth)
+    tisa_noi_la_lam.gan(app, chu=_coach_chu, ask=_coach_ask, lon=_noi_la_lam_lon, oauth=openai_oauth.write_codex_auth, xem=_noi_la_lam_xem)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_noi_la_lam] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 

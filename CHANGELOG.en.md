@@ -8,6 +8,19 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.145] - 2026-12-22
+### Added
+- **Voice control V4.96: Pause mic button.** A crossed-out mic next to the Settings button stops listening at once (it only mutes the mic and keeps the ChatGPT connection), while the running task keeps going and results are still read aloud. Click it again, or click the mic orb, to listen again instantly. Saying "tắt mic" or "tạm dừng mic" does the same and does not stop the running task.
+- **Find a picture online, download it and attach it to a post.** Two new commands: search open-licence image libraries (Openverse, Wikimedia Commons; no key needed; CC0 / public domain first, so no credit line is needed), save to Downloads/TISA-anh, then paste straight into the box being written (Facebook post, message, comment) and check the image appeared. If the box does not accept a pasted image, it clicks Photo/video and picks the downloaded file. Asking for another picture gives a different one on the same topic.
+- **Social media playbook for the brain:** post to a profile, Page or group (hook line, line breaks between ideas); reply to Facebook, TikTok and YouTube comments one by one; create accounts (the user types passwords and OTP codes); bulk or scheduled posting goes to the main brain. Post and Send buttons still ask one question first.
+- **Screen viewing on every machine:** on machines with only Claude, or while ChatGPT is resting, voice control still sends the screenshot to a brain that can see images instead of answering "I can't see the screen". Asking "what do you see on the screen" during a voice call now goes straight to voice control.
+### Fixed
+- **Selecting on web pages really selects** (Shopee variants, sizes, colours): a click only counts once the page reports the option as selected; otherwise it clicks again with a real mouse click and, if the page still has not selected it, says so instead of reporting success. Options already selected are not clicked again (that would deselect them).
+- **One step builds on the last in Finder:** "open the Downloads folder" then "click CHO THUÊ" opens that folder inside the same window (it used to open a different folder with a similar name). Among similar names the closest one wins, and the next step searches where the previous step just opened.
+- **Windows:** reuses the open Shopee tab instead of opening another, clicks product links on the page, picks files in Open / Upload dialogs, and opens Downloads, Pictures, Videos and Music by their Vietnamese names.
+### Improved
+- The chat box no longer has the "Máy này làm" machine picker: it works on the machine whose page is open.
+
 ## [0.631.144] - 2026-12-22
 ### Improved
 - **TISA suite V4.95: the "Work boxes" tab looks and works like the chat list.**

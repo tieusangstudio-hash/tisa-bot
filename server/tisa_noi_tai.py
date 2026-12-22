@@ -330,12 +330,15 @@ class Phien:
         self.hang, self.t_noi, self.noi_task = [], 0.0, None
         self.hoat_dong = time.monotonic()
         self.nen: set = set()
+        self.tam_dung = False                   # (22/12/2026) anh bấm "Tạm dừng mic": micro đã câm, chữ nào lọt về cũng bỏ, việc đang làm vẫn chạy
         if getter is None:
             import codex_realtime
             getter = codex_realtime.get_app_server
         self.getter = getter
 
     def nghe_nhanh(self, doan, c, so, xong):
+        if self.tam_dung:
+            return
         self.hoat_dong = time.monotonic()
         if c and self._tieng_vong(c):
             return
@@ -385,7 +388,9 @@ class Phien:
             k, p = str(m.get("method") or ""), m.get("params") or {}
             if k == "thread/realtime/transcript/delta":
                 d = str(p.get("delta") or "")
-                if p.get("role") == "user":
+                if p.get("role") == "user" and self.tam_dung:
+                    pass
+                elif p.get("role") == "user":
                     self.hoat_dong = time.monotonic()
                     self.da_nghe = self.da_nghe or bool(d.strip())
                     self.tai.chu(d)
@@ -418,7 +423,7 @@ class Phien:
                     self.loi_no, self.la = "", False
             elif k == "thread/realtime/itemAdded":
                 it = p.get("item") or {}
-                if it.get("type") == "handoff_request":
+                if it.get("type") == "handoff_request" and not self.tam_dung:
                     self.t_chuyen = time.monotonic()
                     self.tai.chuyen_loi(str(it.get("input_transcript") or ""))
             elif k == "turn/started":           # mỗi lần chuyển lời Codex tự mở một lượt: chặn, việc do TISA BOT làm

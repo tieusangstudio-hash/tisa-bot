@@ -200,10 +200,18 @@ def _mot(cau: str, da_cai: list, mac: bool):
     return x
 
 
+def la_tam_dung_mic(cau: str) -> bool:
+    """(22/12/2026, chủ) "tạm dừng mic", "tắt mic đi", "dừng nghe nha": chỉ câm micro, việc đang làm vẫn chạy."""
+    return bool(re.fullmatch(r"(?:em |may |tisa(?: bot)? )?(?:tam dung|tat|ngung|dung|nghi|khoa|tam tat|tam ngung|tam nghi|tat tieng)(?: cai)? (?:mic|micro|mai|mai cro|mi cro|nghe)"
+                             r"(?: (?:di|lai|nha|nhe|giup anh|giup em|cho anh|mot chut|chut|da|mot lat|lat|nua|tam))*", khong_dau(gon_cau(cau))))
+
+
 def _mot_goc(cau: str, da_cai: list, mac: bool):
     c = gon_cau(cau)
     if re.fullmatch(r"(?:an|cat|thu|thu gon|thu nho|giau)(?: cai)? (?:khung|bang)(?: (?:noi la lam|lenh|nay|chat|noi))*(?: (?:di|lai|xuong|vao))*", khong_dau(c)):
         return {"loai": "khung", "gt": "an", "chu": "Ẩn khung, em vẫn nghe"}
+    if la_tam_dung_mic(c):
+        return {"loai": "khung", "gt": "tam_dung", "chu": "Tạm dừng mic, bấm nút mic để nghe lại"}      # (22/12/2026) việc đang làm vẫn chạy
     if not c:
         return None
     x = cua_so_lenh(c, da_cai, mac)
@@ -422,7 +430,9 @@ def tim_gan_am(ten: str, ds: list):
 _NHO = re.compile(r"(?:hãy\s+)?(?:ghi\s+nhớ|nhớ\s+(?:giùm|giúp|dùm|cho|kỹ|là|rằng|nè))(?:\s+(?:là|rằng|giùm|giúp|dùm|anh|cho|nhé|nha|giùm\s+anh))*\s*[:,]?\s+(.{3,240})", re.I)
 _NHO_DS = re.compile(r"(?:em\s+)?(?:đang\s+|còn\s+)?nhớ\s+(?:được\s+)?(?:những\s+)?(?:gì|cái\s+gì|điều\s+gì)(?:\s+về\s+anh)?(?:\s+(?:rồi|vậy|thế|hả|em))*|(?:đọc|kể)\s+(?:lại\s+)?(?:những\s+)?(?:điều|cái)\s+em\s+(?:đang\s+)?nhớ", re.I)
 _QUEN = re.compile(r"(?:hãy\s+)?(?:quên|xóa\s+nhớ|bỏ\s+nhớ)(?:\s+(?:đi|giùm|giúp|dùm))*\s+(?:(?:điều|chuyện|vụ|cái)\s+)?(?:là\s+)?(.{2,200})", re.I)
-_MO_TEP = re.compile(r"(?:mở|bật|xem|coi)\s+(?:(?:giúp|giùm|dùm|cho)\s+anh\s+)?(?:cái\s+)?(tệp|file|tập\s+tin|thư\s+mục|folder|video|clip|ảnh|hình|nhạc|bài\s+nhạc|tài\s+liệu)\s+(.{2,120})", re.I)
+# (22/12/2026, chủ: "bấm vô thư mục cho thuê" mà máy bấm bừa) "bấm vô / vào / vô thư mục X" cũng là mở thư mục, như "mở thư mục X"
+_MO_TEP = re.compile(r"(?:mở|bật|xem|coi|(?:bấm|nhấn|click|nhấp)\s+(?:đúp\s+)?(?:vào|vô)|vào|vô)\s+(?:(?:giúp|giùm|dùm|cho)\s+(?:anh|em|mình|chị|tôi)\s+)?(?:luôn\s+)?(?:cái\s+)?"
+                     r"(tệp|file|tập\s+tin|thư\s+mục|folder|video|clip|ảnh|hình|nhạc|bài\s+nhạc|tài\s+liệu)\s+(.{2,120})", re.I)
 _NOI_TEP = re.compile(r"desktop|màn\s+hình\s+chính|download|tải\s+về|thư\s+mục|documents|tài\s+liệu|movies|pictures|mới\s+nhất|vừa\s+(?:tải|quay|chụp|lưu)|gần\s+(?:nhất|đây)|mới\s+(?:tải|lưu)|\.\w{2,4}\b", re.I)
 _QUAY = [(re.compile(r"(?:dừng|ngừng|ngưng|tắt|kết\s+thúc|xong)\s+(?:việc\s+)?(?:quay|ghi)(?:\s+(?:lại\s+)?(?:video\s+)?màn\s+hình)?|quay\s+xong(?:\s+rồi)?", re.I), "dung", "Dừng quay màn hình"),
          (re.compile(r"(?:bắt\s+đầu\s+)?(?:quay\s+(?:video\s+)?màn\s+hình|quay\s+lại\s+video\s+màn\s+hình|ghi\s+(?:lại\s+)?(?:video\s+)?màn\s+hình|quay\s+screen)(?:\s+(?:máy\s+tính|lại|này))*", re.I), "bat", "Quay màn hình"),
@@ -741,7 +751,7 @@ def tim_tai_cho(cau: str, ds: list, trinh_duyet: bool = False, tieu_de: str = ""
 
 
 # ---------------------------------------------------------------- dòng lệnh của AI
-_DONG = re.compile(r"^\s*(?:[-*`]+\s*)?(bam2|bam|phai|diem|keodiem|keo|cuaso|go|phim|cuon|motep|mo|menu|tg|web|ve|tep|lk|nho|cho|noi|xem|nhin|xong|giao|hieu|sua)\b\s*(.*?)\s*`*\s*$", re.I)
+_DONG = re.compile(r"^\s*(?:[-*`]+\s*)?(bam2|bam|phai|diem|keodiem|keo|cuaso|go|phim|cuon|motep|mo|menu|tg|web|ve|tep|lk|nho|cho|noi|xem|nhin|xong|giao|hieu|sua|timanh|dananh)\b\s*(.*?)\s*`*\s*$", re.I)
 
 
 def _chuoi(s: str) -> str:
@@ -774,6 +784,10 @@ def doc_dong(dong: str):
         return {"loai": "lk", "gt": _chuoi(r)} if _chuoi(r) else None
     if v == "tep":
         return {"loai": "tep", "gt": _chuoi(r)} if _chuoi(r) else None
+    if v == "timanh":         # (22/12/2026) lên mạng tìm ảnh, tải về máy
+        return {"loai": "timanh", "gt": _chuoi(r)} if _chuoi(r) else None
+    if v == "dananh":         # dán ảnh vừa tải (hoặc tệp ảnh có tên đó) vào ô đang soạn
+        return {"loai": "dananh", "gt": _chuoi(r) if r.strip() else ""}
     if v in ("bam", "bam2", "phai"):
         n = re.match(r"^[#\[]?e?(\d+)\]?\s*(.*)$", r, re.I)
         return {"loai": "bam", "so": int(n.group(1)), "ten": _chuoi(n.group(2)), "kieu": {"bam2": "doi", "phai": "phai"}.get(v, "")} if n else None
@@ -933,6 +947,11 @@ _DK_KHONG = re.compile(r"doanh\s+(?:thu|số)|báo\s+cáo|số\s+liệu|thống\
                        r"kết\s+nối|đấu\s+nối|nối\s+\S|cộng\s+sự|giao\s+việc|đăng\s+bài|trả\s+lời\s+khách|tin\s+nhắn\s+khách", re.I)
 
 
+# (22/12/2026) Câu hỏi về CHÍNH màn hình ("em thấy gì", "quan sát giúp anh"): Nói là làm chụp cửa sổ cho AI nhìn, kể cả trong cuộc gọi Đàm thoại.
+HOI_MAN = re.compile(r"(?:nhìn|thấy|xem|coi|quan sát|kiểm tra|soi|đọc)\b.{0,25}\b(?:màn hình|cửa sổ|trang này|trang đó|ở đây|chỗ này|trên đó)"
+                      r"|(?:màn hình|cửa sổ|trang)\b.{0,20}\b(?:có gì|đang có|đang hiện|đang mở|thế nào|ra sao|bị gì|lỗi gì)"
+                      r"|\b(?:em|mày)\s+(?:có\s+)?(?:thấy|nhìn thấy|nhìn được|xem được)\b|\bđang (?:mở|hiện|làm) (?:gì|cái gì)\b|\bquan sát\b", re.I)
+
 def la_dieu_khien(cau: str, trinh_duyet: bool = False) -> bool:
     """Câu nói trong Đàm thoại là lệnh điều khiển máy (mở web/app, tìm trên trang, bấm, cuộn, gõ, mở nhạc...). `trinh_duyet`: cửa sổ đang làm là trình duyệt
     (khi đó "tìm đồng hồ nam tầm 1 triệu" là tìm ngay trên trang đó)."""
@@ -943,7 +962,7 @@ def la_dieu_khien(cau: str, trinh_duyet: bool = False) -> bool:
         return False
     if _DUNG.fullmatch(c) or _CUON.match(c):
         return True
-    if _DK_DAU.match(c):
+    if _DK_DAU.match(c) or HOI_MAN.search(c):
         return True
     if _DK_TIM.match(c) or _TIM_SAU.fullmatch(c):
         return trinh_duyet or bool(_DK_NOI.search(c))

@@ -47,7 +47,7 @@ GIAO_SAU = 8            # việc còn dang dở sau ngần này lượt thì gia
 TEP_NHO = D.DIR / "noi-la-lam-nho.json"         # điều anh dặn em nhớ ("shop của anh tên...", "Chrome anh hay dùng"): đưa vào mọi lượt AI và mọi việc giao bộ não chính
 TUOI_MAN = 6.0          # ảnh cây nút đọc sẵn còn dùng được bao lâu
 _BO_APP = {"Window Server", "Dock", "Freefall", "SystemUIServer", "Control Center", "Notification Center", "WindowManager", "Spotlight", "TISA BOT"}
-_CFG = {"ask": None, "lon": None, "oauth": None}
+_CFG = {"ask": None, "lon": None, "oauth": None, "xem": None}
 _LUAT = """Bạn là tay chân điều khiển máy tính theo lời nói tiếng Việt. Người dùng cần NHANH: chỉ viết các dòng lệnh, mỗi dòng một lệnh, không giải thích, không lời chào.
 
 Lệnh có sẵn:
@@ -62,11 +62,13 @@ web <địa chỉ https>  mở trang web trong trình duyệt
 hieu "<câu người dùng, viết lại ĐÚNG chính tả tiếng Việt, tên tiếng Anh viết đúng>" "<việc em sẽ làm, 4 đến 14 chữ>"   CHỈ ở lượt đầu (chưa có mục "Đã làm trong việc này"): LUÔN là dòng ĐẦU TIÊN, rồi mới tới các lệnh. Ví dụ: hieu "Em kéo cái khung video qua bên trái giùm anh" "kéo cửa sổ Xem nhanh (video) sang trái"
 sua "<chữ máy nghe sai>" "<chữ đúng>"   người dùng sửa chữ em nghe nhầm ("không phải X mà là Y"): ghi nhớ để lần sau tự sửa, rồi làm tiếp việc theo chữ đúng
 nho "<điều cần nhớ>"   ghi nhớ lâu dài điều người dùng dặn hoặc vừa sửa em ("shop của anh tên ...", "dùng Chrome hồ sơ Work"), rồi viết tiếp việc (nếu có)
-motep "<tên tệp hoặc thư mục>"  mở tệp hay thư mục trên máy theo tên (máy tự tìm trong Desktop, Downloads, Movies, Documents, Pictures), ví dụ motep "video mới nhất trong Downloads"
+motep "<tên tệp hoặc thư mục>"  mở tệp hay thư mục trên máy theo tên (Finder đang mở thư mục nào thì máy tìm trong đó trước, rồi mới tới Desktop, Downloads, Movies, Documents, Pictures), ví dụ motep "video mới nhất trong Downloads"
 menu "<Menu > Mục>"   bấm một mục trên thanh menu của ứng dụng, ví dụ menu "Chỉnh sửa > Tách" (danh sách menu, phím tắt ở dưới nếu có); chạy được cả ở ứng dụng không cho thấy nút như CapCut
 tg <giây>           phần mềm dựng phim: đưa đầu phát tới giây đó theo thước thời gian, ví dụ tg 3.5; tg <giây> chon = tới đó và chọn đoạn phim tại đó (để Tách cmd+b, Xóa delete)
-lk "<vài chữ trong tên>"   trong trình duyệt: mở liên kết (sản phẩm, bài, video) có tên đó trên trang đang xem, kể cả phần chưa cuộn tới, mở ngay trên thẻ này (dòng cuối)
-tep "<tên tệp>"      khi hộp chọn tệp (Mở, Nhập, Tải lên) ĐANG MỞ: máy tự tìm tệp trong Desktop, Downloads, Movies, Documents, Pictures, chọn nó rồi bấm nút mở (dòng cuối)
+lk "<vài chữ trong tên>"   trong trình duyệt: mở liên kết (sản phẩm, bài, video) có tên đó trên trang đang xem, kể cả phần chưa cuộn tới, mở ngay trên thẻ này (dòng cuối). Trên Windows lk bấm vào liên kết đang thấy có tên đó
+tep "<tên tệp>"      khi hộp chọn tệp (Mở, Nhập, Tải lên) ĐANG MỞ: máy tự tìm tệp trong Desktop, Downloads, Movies, Documents, Pictures, chọn nó rồi bấm nút mở (dòng cuối). tep "ảnh vừa tải" = tấm timanh vừa tải
+timanh "<từ khóa tiếng Anh>"   lên mạng tìm ẢNH (kho ảnh miễn phí, bản quyền mở, đăng được) rồi tải về máy (Tải về/TISA-anh); máy nhớ tấm vừa tải. Từ khóa cụ thể, thấy được bằng mắt, ví dụ timanh "christmas tree warm lights". Người dùng chê, muốn tấm khác: viết lại timanh đúng từ khóa cũ, máy lấy tấm khác
+dananh              dán tấm ảnh vừa tải vào ô đang soạn (bài Facebook, tin nhắn, bình luận); dananh "<tên tệp ảnh trên máy>" = dán ảnh đó
 ve <mã sân bay đi> <mã sân bay đến> <năm-tháng-ngày> [giờ muốn bay] [ve <ngày về>]   tìm vé máy bay, ví dụ ve SGN HAN 2026-12-21 10:00 (dòng cuối)
 cho <giây>
 noi "<câu>"         nói với người dùng trong lúc làm
@@ -92,14 +94,24 @@ Luật:
 - Đang ở đúng ứng dụng thì đừng viết lệnh mo. Không bấm vào ô trước khi go <mã>.
 - Sau khi bấm làm đổi giao diện (mở trang, mở hộp) mà còn việc thì viết xem rồi dừng; đừng đoán mã của màn hình chưa thấy.
 - Đừng nói kết quả mà em chưa nhìn thấy trên màn hình: muốn biết kết quả thì viết nhin.
-- Chỉ dùng mã có trong danh sách. Nút có tên là chữ số ("7") khác với mã (e7). Không thấy thứ cần tìm thì viết nhin, hoặc xong "Em không thấy ...".
-- Câu hỏi về màn hình thì trả lời bằng xong. Danh sách chỉ gồm nút, ô, liên kết; cần đọc nội dung thì viết nhin.
+- Chỉ dùng mã có trong danh sách. Nút có tên là chữ số ("7") khác với mã (e7). Không thấy thứ cần bấm trong danh sách mà lượt này CHƯA có ảnh thì PHẢI viết nhin (có ảnh thì bấm bằng diem); chỉ khi đã nhìn ảnh mà vẫn không có mới xong "Em không thấy ..., trên màn hình đang có ...".
+- Câu hỏi về màn hình ("em thấy gì", "quan sát giúp anh", "trang đang có gì", "kiểm tra giúp"): chưa có ảnh thì viết nhin; có ảnh thì tả đúng cái thấy bằng xong, nói cụ thể (tên ứng dụng, trang, nội dung chính). KHÔNG BAO GIỜ nói em không nhìn được màn hình, không xem trực tiếp được hay chỉ nhận danh sách: máy luôn chụp được ảnh cho em khi em viết nhin.
+- "bấm vô", "mở nó", "vào xem", "cái đó" ngay sau khi tìm hoặc em vừa kể sản phẩm, bài, video: là cái ĐẦU TIÊN trong kết quả (hoặc cái vừa nhắc trong Chuyện vừa rồi), bấm vào tên sản phẩm hay ảnh của nó; đừng hỏi lại, đừng nói không thấy nút.
 - Người dùng nói sao làm vậy, không tự thêm việc. Nhắn tin, bình luận: gõ nội dung rồi nhấn gửi đúng như được bảo; máy tự hỏi lại người dùng trước khi gửi.
 - Lời nói do máy nghe nên hay sai chữ: so ÂM với tên có trên màn hình rồi hiểu theo thứ gần nhất ("tạo dáng" khi có nút "Tạo dự án" là bấm Tạo dự án; "cấp cút", "cấp tích", "các cấp" là CapCut; "sport" là Shopee). Đoán được thì làm luôn, đừng hỏi lại.
 - ĐOÁN Ý theo cái người dùng ĐANG NHÌN: "khung đó", "cửa sổ này", "cái video", "nó" là cửa sổ 1 trong mục "Các cửa sổ đang hiện" (nhất là cửa sổ [NỔI] như Xem nhanh). Dời cửa sổ nổi: cuaso <vị trí> "<tên ứng dụng của nó như trong mục đó>".
 - Trong Finder: mở tệp hay thư mục = bam2 (bấm đúp) vào nó; "cái đầu tiên", "video thứ hai" là theo thứ tự trong danh sách đang hiện. KHÔNG dùng phim mod+o để mở tệp (ở ứng dụng khác nó bật hộp chọn tệp). Xem nhanh một tệp: bam vào nó rồi phim space.
 - Nghĩ như người ngồi cạnh: người dùng muốn KẾT QUẢ gì thì làm đúng cái đó bằng đường ngắn nhất; đừng mở thêm hộp, thêm ứng dụng mà người dùng không cần.
 - Đây là một cuộc trò chuyện liền mạch: "nó", "cái đó", "của hãng DJI", "không phải", "sao chưa được" là nói tiếp chuyện vừa rồi. Người dùng chê chưa được thì làm lại bằng CÁCH KHÁC, đừng cãi là đã làm.
+- VIỆC NỐI VIỆC: bước trước vừa mở thư mục, trang, ứng dụng nào thì câu sau ("mở thư mục X", "bấm vô X", "cái thứ hai", "mở nó") là tìm X NGAY TRONG cửa sổ vừa mở đó (xem danh sách, cần thì nhin), không đi mở chỗ khác. Tên gần giống thì chọn cái SÁT tên nhất ("cho thuê" là "CHO THUÊ", không phải "chỉnh sửa cho thuê nhà"). Chỉ tìm nơi khác khi trong đó thật sự không có.
+- MẠNG XÃ HỘI (Facebook cá nhân, Fanpage, nhóm, TikTok, YouTube), làm thay người dùng từ đầu tới cuối:
+  · Đăng bài: mở ô soạn (bấm "Bạn đang nghĩ gì?", "Viết gì đó...", "Tạo bài viết"), xem, go cả bài vào ô soạn MỘT lần. Bài hay: câu hook mở đầu, xuống dòng giữa các ý (viết \n trong chữ), vài biểu tượng cảm xúc vừa phải, câu kêu gọi cuối.
+  · Bài cần ảnh ("tìm hình gắn vô", "kèm ảnh"): ngay sau go nội dung viết timanh "<từ khóa>" rồi dananh, rồi xem để thấy ảnh đã vào. KHÔNG mở Pexels, Google Hình hay trang ảnh nào trong trình duyệt để tìm ảnh. dananh báo chưa vào thì bấm nút "Ảnh/video" của ô soạn, xem, hộp chọn tệp hiện thì tep "ảnh vừa tải". Ảnh có sẵn trên máy: dananh "<tên tệp>".
+  · Fanpage: đăng với tư cách Trang thì vào trang của Fanpage trước (hoặc chuyển sang Trang), rồi mới mở ô soạn. Nhóm: vào nhóm rồi bấm "Viết gì đó..." / "Bạn viết gì đi...".
+  · Trả lời bình luận (Facebook, TikTok, YouTube): bấm "Trả lời" / "Phản hồi" / "Reply" ngay dưới đúng bình luận đó, xem, go câu trả lời vào ô vừa hiện, rồi bấm nút gửi (hoặc phim enter). Trả lời thân thiện, đúng ý khách, xưng hô như chủ trang. Nhiều bình luận: làm lần lượt từng cái tới khi hết.
+  · Tạo tài khoản, đăng ký: điền tên, email, ngày sinh... theo lời người dùng; tới ô mật khẩu, mã OTP, mã xác minh thì xong "Anh tự gõ mật khẩu (hoặc mã) giúp em nha" (máy không gõ mật khẩu).
+  · Nút Đăng, Gửi, Chia sẻ: cứ bam bình thường, máy tự hỏi người dùng một câu trước khi bấm.
+  · Đăng nhiều bài, nhiều nhóm, đăng hằng ngày, trả lời hàng loạt, lên lịch: giao "<việc>" (bộ não chính có công cụ Hội nhóm, chăm kênh, YouTube).
 - Hỏi chuyện, hỏi kiến thức, than phiền: trả lời bằng xong, một hai câu tự nhiên, xưng em gọi anh. Chỉ hỏi lại khi thiếu điều không thể đoán.
 - Chê chung chung mà không nói muốn gì ("cái khác", "không phải cái này", "sai rồi"): làm MỘT bước rồi xong, là quay lại danh sách (phim mod+[ trong trình duyệt) hoặc mở cái kế tiếp; không biết cái nào thì xong "<hỏi lại ngắn>". Tuyệt đối không tự đổi chữ tìm nhiều lần.
 - Tìm thêm điều kiện cho thứ vừa tìm ("của hãng DJI", "loại rẻ hơn"): web với địa chỉ tìm đủ cả thứ cũ và điều kiện mới.
@@ -221,6 +233,12 @@ def cua_so_dich(p):
 
 _TEN_MAY = re.compile(r"^automation|this button also|^[a-z]+(?:[A-Z][a-z]+)+$")        # tên đặt cho lập trình viên, người dùng không thấy
 _HOI_TRANG = re.compile(r"\b(?:bao nhiêu|mấy|gì|nào|sao|đọc|tóm tắt|nội dung|nói về|ai|đâu|giá|đánh giá|so sánh|hỏi|rẻ|tốt)\b", re.I)
+# (22/12/2026, chủ: "kêu nó quan sát thì báo không thấy màn hình") Câu hỏi về CHÍNH màn hình: chụp cửa sổ gửi AI ngay lượt đầu.
+_HOI_MAN = L.HOI_MAN
+# Câu nói muốn BỎ chọn: khi đó bấm vào ô đang chọn là đúng ý
+_BO_CHON = r"bỏ chọn|bỏ tích|bỏ dấu|\bbỏ\b|hủy|huỷ|tắt|không chọn|bấm lại|chọn lại|đổi lại"
+# Câu AI định trả lời "không thấy" mà chưa nhìn ảnh: nhìn ảnh trước đã.
+_NOI_KHONG_THAY = re.compile(r"không (?:thấy|tìm thấy|nhìn thấy|nhìn được|xem được|có nút|có ảnh)|chưa (?:thấy|nhìn|xem được|có ảnh)|không rõ trên màn hình|chỉ (?:thấy|nhận) danh sách", re.I)
 _LA_HOI = re.compile(r"(?:bao nhiêu|mấy|thì sao|thế nào|ra sao|như nào|là gì|là ai|ở đâu|khi nào|hay không|(?:có|được|chưa).*không)(?:\s+\S+){0,3}\s*[?.]?$", re.I)
 _LEM = re.compile(r"^(?:\[[^\]\s]{0,3}\]\s*|_+\s*|[^\w\s]+\s*|[\w|'\"”]{1,3}['|\"”]\s*|(?:[0-9a-zA-Z]|[IlO0|]{2})\s+(?=[A-ZĐÀ-Ỹ]))(?=\w{2})")                # biểu tượng cạnh chữ bị đọc thành ký tự lạ: "• Thùng rác", "2 Đồng bộ dự án"
 
@@ -344,6 +362,19 @@ def nhin(p) -> Man:
     if not d.get("ok"):
         print("[noi_la_lam] KHÔNG ĐỌC ĐƯỢC cửa sổ %s: %s" % (w["ung_dung"], A.loi_ngan(d)[:200]), file=sys.stderr)
         return Man(w, che, [], A.loi_ngan(d)[:140], int((time.time() - t0) * 1000))
+    if _la_trinh_duyet(w["ung_dung"]):
+        # (22/12/2026) Chrome trên Windows chỉ bật cây đọc ruột trang sau lần hỏi đầu: lần đầu thường chỉ có thanh thẻ, thanh địa chỉ,
+        # AI không thấy sản phẩm nên báo "không thấy nút". Ít phần tử thì đợi một nhịp rồi đọc lại (tối đa hai lần).
+        for _ in range(2):
+            thu: list = []
+            _gom((d.get("data") or {}).get("tree") or {}, thu)
+            if len([e for e in thu if e.get("o") and e["o"]["y"] > w["y"] + 110]) >= 8:
+                break
+            time.sleep(0.45)
+            d2 = A.chay(["snapshot", "--window-id", "w-%s" % w["id"]] + chung, 12)
+            if not d2.get("ok"):
+                break
+            d = d2
     A.ghi_anh_xa(d, None)
     ra: list = []
     _gom((d.get("data") or {}).get("tree") or {}, ra)
@@ -677,6 +708,8 @@ class Viec:
         self.vet = []               # từng lượt hỏi AI mất bao lâu, ghi vào nhật ký để tìm chỗ chậm
         self.viec_ai = []           # các việc AI đã làm xong, để học câu quen
         self.da_hieu = False        # đã hiện dòng "Em hiểu" chưa
+        self.da_anh = False         # việc này đã gửi ảnh màn hình cho AI lần nào chưa
+        self.loi_anh = ""           # lần chụp gần nhất hỏng vì sao (thiếu quyền Ghi màn hình...), để báo đúng lý do
 
     # ---- nghĩ trước: người dùng vừa ngưng lời, chưa chắc đã nói xong, AI cứ bắt đầu; nói xong thì lệnh đã có sẵn
     async def nghi_truoc(self):
@@ -880,6 +913,10 @@ class Viec:
             return await self._nho(x)
         if k == "motep":
             return await self._mo_tep(x)
+        if k == "timanh":
+            return await self._tim_anh(x)
+        if k == "dananh":
+            return await self._dan_anh(x)
         if k == "quay":
             return await self._quay(x)
         if k == "ve":
@@ -988,11 +1025,13 @@ class Viec:
     async def _ket_qua(self, x):
         """"mở cái thứ hai": mở kết quả thứ n của trang đang xem, ngay trên thẻ đang mở."""
         w, _ = await asyncio.to_thread(cua_so_dich, self.p)
-        if not (MAC and w and _la_trinh_duyet(w["ung_dung"])):
+        if not (w and _la_trinh_duyet(w["ung_dung"])):
             return False
         if D._APP_CHAN.search(w.get("tieu_de") or ""):
             self.ket_ve = _KIN
             return True
+        if not MAC:
+            return await self._bam_lien_ket_win(n=x["gt"])
         import tisa_ax
         url = await asyncio.to_thread(_dia_chi, w)
         ds, het = [], time.time() + 3
@@ -1098,6 +1137,55 @@ class Viec:
                 return True
         return False
 
+    async def _tim_anh(self, x):
+        """(22/12/2026, chủ) "lên mạng tìm tấm hình Noel gắn vô bài": tìm trong kho ảnh bản quyền mở, tải về Tải về/TISA-anh, nhớ tấm vừa tải."""
+        import tisa_anh_mang as AM
+        await self.gui({"t": "nhac", "chu": "Em đang tìm ảnh \"%s\" trên mạng..." % x["gt"][:50]})
+        r = await asyncio.to_thread(AM.tim_va_tai, x["gt"])
+        if r.get("loi"):
+            await self.buoc("Tìm ảnh \"%s\"" % x["gt"][:50], False, r["loi"])
+            return False
+        ten, gn = os.path.basename(r["duong"]), AM.ghi_nguon()
+        D._nk("noi_la_lam", "ok", "Tải ảnh %s (%s, %s)" % (ten, r["nguon"], r["quyen"]))
+        await self.buoc("Tải ảnh về Tải về/TISA-anh/%s" % ten, True, ("nhớ ghi nguồn: " + gn) if gn else "")
+        return True
+
+    async def _dan_anh(self, x):
+        """(22/12/2026) Dán tấm ảnh vừa tải (hoặc tệp ảnh trên máy) vào ô đang soạn: bài Facebook, tin nhắn, bình luận nhận ảnh dán.
+        Đưa ảnh vào clipboard, Cmd+V, rồi đợi trang hiện ảnh xem trước. Không hiện thì báo thật để AI bấm nút Ảnh/video và chọn tệp."""
+        import tisa_anh_mang as AM
+        g = (x.get("gt") or "").strip()
+        duong = await asyncio.to_thread(_tim_tep, g) if g else ""
+        duong = duong if duong and os.path.isfile(duong) else AM.anh_vua_tai()
+        if not duong:
+            await self.buoc("Dán ảnh", False, "chưa có ảnh nào vừa tải, cần tìm ảnh trước (timanh)")
+            return False
+        chu = "Dán ảnh %s" % os.path.basename(duong)[:50]
+        w = await self.dat_dich()
+        if not w:
+            await self.buoc(chu, False, "không thấy cửa sổ đang soạn bài")
+            return False
+        await self.len_truoc(w)
+        truoc = await asyncio.to_thread(_truoc_web, self.p, w) if MAC else None
+        da, cu = await asyncio.to_thread(AM.dat_clipboard_anh, duong)
+        if not da:
+            await self.buoc(chu, False, "không đưa được ảnh vào bộ nhớ tạm")
+            return False
+        try:
+            CR = D._mod_chuot(self.p)
+            if CR is not None and D._rieng_bat(self.p):
+                CR.nho_muc_tieu(w)
+            ok, gi = await self.may("key", {"key": _doi_phim("mod+v")}, "Dán ảnh vào %s" % w["ung_dung"])
+            if ok and truoc is not None:
+                ok = await self._web_doi(w, truoc, 4.0)         # Facebook cần 1-3 giây mới hiện ảnh xem trước
+                gi = "" if ok else "đã dán mà ô soạn chưa hiện ảnh (ô chưa được chọn, hoặc chỗ này không nhận ảnh dán)"
+        finally:
+            await asyncio.sleep(0.3)
+            await asyncio.to_thread(AM.tra_clipboard, cu)
+        self.het_man()
+        await self.buoc(chu, ok, gi)
+        return ok
+
     async def _nho(self, x):
         k = x["loai"]
         if k == "nho":
@@ -1118,14 +1206,27 @@ class Viec:
     async def _mo_tep(self, x):
         """"mở thư mục TISA KHO TU LIEU", "mở video mới nhất trong Downloads": tìm theo tên trên máy rồi mở bằng ứng dụng mặc định (thư mục thì Finder)."""
         chu = x.get("chu") or "Mở %s" % x["gt"][:60]
-        duong = await asyncio.to_thread(_tim_tep, x["gt"], bool(x.get("thu_muc")), True)
+        duong, goc = "", ""
+        if not os.path.isabs(os.path.expanduser(x["gt"])):
+            # (22/12/2026) bước trước vừa mở thư mục (cửa sổ Finder đang ở đó): tìm trong đó TRƯỚC, đúng cái anh đang nhìn
+            goc = await asyncio.to_thread(_thu_muc_dang_mo, self.p)
+            if goc:
+                duong = await asyncio.to_thread(_tim_tep, x["gt"], bool(x.get("thu_muc")), True, goc)
+        if duong and goc and os.path.dirname(duong) == goc and not x.get("_tai_cho"):
+            # nằm ngay trong thư mục đang mở: bấm đúp nó tại chỗ như người dùng tự làm, không bật thêm cửa sổ Finder
+            if await self._mo_tai_cho(duong, None):
+                return True
+        duong = duong or await asyncio.to_thread(_tim_tep, x["gt"], bool(x.get("thu_muc")), True)
         if not duong:
-            await self.buoc(chu, False, "em không thấy %s nào tên như vậy trong Desktop, Downloads, Movies, Documents, Pictures, Music" % ("thư mục" if x.get("thu_muc") else "tệp"))
+            await self.buoc(chu, False, "em không thấy %s nào tên như vậy trong %s" % ("thư mục" if x.get("thu_muc") else "tệp",
+                                                                                   "Desktop, Downloads, Movies, Documents, Pictures, Music" if MAC else "Màn hình nền, Tải xuống, Tài liệu, Ảnh, Video, Nhạc"))
             return False
         if D._APP_CHAN.search(duong) or re.search(r"\.(?:app|command|sh|pkg|dmg|exe|bat|ps1|scpt|terminal)$", duong, re.I):
             await self.rao("cam", "Tệp này là chương trình chạy được hoặc liên quan mật khẩu, ngân hàng: anh tự mở giúp em.")
         await self._gac()
         ok, gi = await self.may("open_path", {"path": duong}, "Mở %s" % os.path.basename(duong))
+        if ok and os.path.isdir(duong):
+            _TM_GAN.update(duong=duong, luc=time.time())
         D._nk("noi_la_lam", "ok" if ok else "lỗi", "Mở %s" % duong[-100:])
         await self.buoc("Mở \"%s\"" % os.path.basename(duong)[:60], ok, gi)
         self.het_man()
@@ -1162,8 +1263,10 @@ class Viec:
         """lk "<tên>": mở liên kết theo tên trên trang đang xem (đọc cả phần chưa cuộn tới), đi thẳng tới địa chỉ của nó trên thẻ này. Không phụ thuộc trang có nhận cú bấm hay không."""
         chu = "Mở \"%s\"" % x["gt"][:60]
         w, _ = await asyncio.to_thread(cua_so_dich, self.p)
+        if w and not MAC and _la_trinh_duyet(w["ung_dung"]):
+            return await self._bam_lien_ket_win(ten=x["gt"])
         if not (MAC and w and _la_trinh_duyet(w["ung_dung"])):
-            await self.buoc(chu, False, "lệnh này chỉ dùng trong trình duyệt trên máy Mac")
+            await self.buoc(chu, False, "lệnh này chỉ dùng trong trình duyệt")
             return False
         if D._APP_CHAN.search(w.get("tieu_de") or ""):
             await self.rao("cam", _KIN)
@@ -1183,12 +1286,68 @@ class Viec:
         self.doi = True
         return not loi
 
+    async def _tep_win(self, x, w, chu):
+        """(22/12/2026) Windows: hộp Mở / Tải lên đang hiện: đặt đường dẫn vào ô "Tên tệp" bằng trợ năng rồi bấm nút Mở. Không gõ mò."""
+        duong = await asyncio.to_thread(_tim_tep, x["gt"])
+        if not duong:
+            await self.buoc(chu, False, "em không thấy tệp nào tên như vậy trong Màn hình nền, Tải xuống, Tài liệu, Ảnh, Video")
+            return False
+        if D._APP_CHAN.search(duong):
+            await self.rao("cam", "Tệp này có vẻ là mật khẩu hoặc ngân hàng, anh tự chọn giúp em.")
+        chu = "Chọn tệp \"%s\"" % os.path.basename(duong)[:60]
+        m = await self.lay_man(moi=True)
+        o = next((e for e in m.ds if re.search(r"edit|text|combo", e.get("vai") or "", re.I) and re.search(r"file name|tên tệp|tên tập tin|tên file", e.get("ten") or "", re.I)), None)
+        nut = next((e for e in m.ds if re.search(r"button", e.get("vai") or "", re.I) and re.fullmatch(r"\s*(?:&?open|mở|&?mở|chọn|upload|tải lên|ok)\s*", (e.get("ten") or "").replace("&", ""), re.I)), None)
+        if not o or not nut:
+            await self.buoc(chu, False, "chưa thấy hộp chọn tệp đang mở")
+            return False
+        await self._gac()
+        ok, gi = await self.may("dat_ma", {"ma": o["ma"], "text": duong}, "Điền đường dẫn tệp")
+        if ok:
+            self.man_ai = m
+            ok = await self._bam({"loai": "bam", "so": nut["so"], "ten": nut["ten"]}, w)
+            gi = "" if ok else "bấm nút mở chưa được"
+        await self.buoc(chu, ok, gi)
+        self.het_man()
+        self.doi = True
+        return ok
+
+    async def _bam_lien_ket_win(self, n=0, ten=""):
+        """(22/12/2026) Windows: "mở cái thứ hai", lk "<tên>": chọn liên kết sản phẩm/bài/video trong phần trang đang thấy (theo thứ tự
+        trên xuống, trái sang) hoặc khớp tên nhất, rồi bấm nó. Không thấy thì để AI nhìn ảnh (trả False)."""
+        m = await self.lay_man(moi=True)
+        if not m.w:
+            return False
+        dinh = m.w["y"] + 110
+        ds, thay = [], set()
+        for e in m.ds:
+            t = (e.get("ten") or "").strip()
+            if not re.search(r"link|hyperlink|liên kết", e.get("vai") or "", re.I) or len(t) < 12 or not e.get("o") or e["o"]["y"] < dinh:
+                continue
+            k = L.khong_dau(t).lower()
+            if k in thay:
+                continue
+            thay.add(k)
+            ds.append(e)
+        if ten:
+            k = [c for c in re.findall(r"\w+", L.khong_dau(L.nfc(ten)).lower()) if len(c) >= 2 or c.isdigit()]
+            cham = [(sum(1 for c in k if c in set(re.findall(r"\w+", L.khong_dau(e["ten"]).lower()))) / max(1, len(k)), -i, e) for i, e in enumerate(ds)]
+            cham = [c for c in cham if c[0] >= 0.5]
+            e = max(cham, key=lambda c: (c[0], c[1]))[2] if cham else None
+        else:
+            ds.sort(key=lambda e: (round(e["o"]["y"] / 60), e["o"]["x"]))
+            e = ds[n - 1] if 0 < n <= len(ds) else None
+        if not e:
+            await self.buoc("Mở %s" % (("\"%s\"" % ten[:60]) if ten else "cái thứ %d" % n), False, "chưa thấy trong phần trang đang hiện")
+            return False
+        self.man_ai = m
+        return await self._bam({"loai": "bam", "so": e["so"], "ten": e["ten"]}, m.w)
+
     async def _tep(self, x, w):
         """Hộp chọn tệp đang mở: Cmd+Shift+G gõ thẳng đường dẫn rồi Enter hai lần (chọn tệp, bấm nút mở). Nhanh hơn bấm từng thư mục cả chục giây."""
         chu = "Chọn tệp \"%s\"" % x["gt"][:60]
         if not MAC:
-            await self.buoc(chu, False, "cách này mới có trên máy Mac")
-            return False
+            return await self._tep_win(x, w, chu)
         duong = await asyncio.to_thread(_tim_tep, x["gt"])
         if not duong:
             await self.buoc(chu, False, "em không thấy tệp nào tên như vậy trong Desktop, Downloads, Movies, Documents, Pictures")
@@ -1428,6 +1587,18 @@ class Viec:
         return ds[so - 1] if 1 <= so <= len(ds) else None
 
     async def _bam(self, x, w):
+        if x["loai"] in ("bam_ten", "bam") and not x.get("kieu") and re.fullmatch(r"Finder|explorer(?:\.exe)?", str(w.get("ung_dung") or ""), re.I) \
+                and (x["loai"] == "bam_ten" or re.search(r"\b(?:mở|vào|vô)\b", self.cau, re.I)):
+            # (22/12/2026) "bấm vô Cho thuê" khi Finder đang mở Tải về: là MỞ mục đó trong chính thư mục đang nhìn (bấm một cái chỉ tô xanh nó)
+            ten0 = x.get("gt") if x["loai"] == "bam_ten" else (x.get("ten") or "")
+            goc = await asyncio.to_thread(_thu_muc_dang_mo, self.p) if ten0 else ""
+            hit = await asyncio.to_thread(_muc_dung_ten, goc, ten0) if goc else ""
+            if goc and not hit:         # không đúng y tên: chỉ đoán theo tên THƯ MỤC (chữ "video" là tên, không phải "video mới nhất")
+                hit = await asyncio.to_thread(_tim_tep, ten0, True, False, goc)
+            if hit:
+                if os.path.dirname(hit) == goc and await self._mo_tai_cho(hit, w):
+                    return True
+                return await self._mo_tep({"gt": hit, "thu_muc": os.path.isdir(hit), "chu": "Mở \"%s\"" % os.path.basename(hit)[:60], "_tai_cho": 1})
         m = await self.lay_man() if x["loai"] == "bam_ten" else self.man_ai
         e = L.tim_phan_tu(x["gt"], m.ds) if x["loai"] == "bam_ten" else self._pt(x["so"])
         if not e:
@@ -1474,41 +1645,128 @@ class Viec:
             await self.buoc("Bấm \"%s\"" % ten[:60], ok, gi)
             self.doi = True
             return ok
-        web = MAC and not x.get("kieu") and _la_trinh_duyet(w["ung_dung"]) and not re.search(r"check|radio|switch|text|combo|search|slider", e["vai"], re.I)
-        chon_truoc = None
+        web = MAC and not x.get("kieu") and _la_trinh_duyet(w["ung_dung"]) and not re.search(r"switch|text|combo|search|slider", e["vai"], re.I)
+        chon_truoc, da_that, truoc = None, False, (None, "", None, set())
         if web:
-            import tisa_doc_chu as C
             truoc = await asyncio.to_thread(_truoc_web, self.p, w)
             chon_truoc = await asyncio.to_thread(_chon_dom, e["ma"])
+            if chon_truoc and not re.search(_BO_CHON, self.cau, re.I):
+                # (22/12/2026) đọc cả nút bao ngoài: ô đã chọn rồi thì thôi, bấm lại là BỎ chọn
+                await self.buoc("\"%s\" đã được chọn sẵn" % ten[:60])
+                return True
         ok, gi = await self.may("bam_ma", {"ma": e["ma"], "kieu": x.get("kieu") or ""}, "Bấm \"%s\" trong %s" % (ten[:40], w["ung_dung"]))
-        if ok and web and truoc[0] is not None:
-            # Trang web (Shopee...) nhận lệnh bấm của trợ năng, báo xong, mà không mở gì: xem trang có đổi không, không đổi thì bấm chuột thật đúng chỗ nút
-            # (21/12/2026) Ô chọn màu, size Shopee: bấm xong chỉ đổi viền nhỏ, hình trang gần như y nguyên. Trước đây em tưởng
-            # "chưa ăn" rồi bấm chuột thật thêm lần nữa = BỎ chọn. Nay xem thẳng lớp CSS của nút: đổi trạng thái chọn là đã ăn.
-            chon_sau = await asyncio.to_thread(_chon_dom, e["ma"]) if chon_truoc is not None else None
-            doi = (chon_sau is not None and chon_sau != chon_truoc) or await self._web_doi(w, truoc)
-            if os.getenv("TISA_NOI_DO"):
-                print("[noi_la_lam] bấm web: trang %s" % ("đổi" if doi else "KHÔNG đổi, bấm chuột thật"), file=sys.stderr)
+        if ok and web and (truoc[0] is not None or chon_truoc is not None):
+            # Trang web (Shopee...) nhận lệnh bấm của trợ năng, báo xong, mà không làm gì: xem trang có đổi không, không đổi thì bấm chuột thật đúng chỗ nút.
+            # (22/12/2026, chủ: "kêu nó tích chọn phân loại Shopee, nó hiện con chuột tỏa ra mà cuối cùng chưa chọn", báo lần hai)
+            # Ô chọn được (phân loại, màu, size, ô tích): CHỈ tin trạng thái chọn của chính cái nút, đợi trang cập nhật (trước đây đọc ngay
+            # nên còn giá trị cũ), không tin hình trang đổi (ảnh sản phẩm tự đổi khi rê, chạy quảng cáo). Chưa chọn thì bấm chuột thật rồi đọc lại.
+            if chon_truoc is not None:
+                chon_sau = await self._cho_chon(e, chon_truoc, 0.9)
+                doi = chon_sau != chon_truoc if chon_sau is not None else await self._web_doi(w, truoc, 0.5)
+            else:
+                doi = await self._web_doi(w, truoc)
+            print("[noi_la_lam] bấm web \"%s\": trợ năng -> %s" % (ten[:50], ("chọn %s -> %s" % (chon_truoc, chon_sau)) if chon_truoc is not None else
+                                                                   ("trang đổi" if doi else "trang KHÔNG đổi")), file=sys.stderr)
             if not doi:
                 if rao[0]:
                     ok, gi = False, "em bấm rồi mà trang không đổi, nút này em không tự bấm lại, anh xem giúp em"
                 else:
                     o = await asyncio.to_thread(_vi_tri, e["ma"])
                     if o:
-                        await self._bam_mat(w, o[0] + o[2] / 2, o[1] + min(o[3] / 2, 40), truoc[0], mot_lan=True)
-                        ok = await self._web_doi(w, truoc, 1.0)         # xem lại theo cách trừ chỗ tự chuyển động
-                        gi = "" if ok else "em bấm đúng chỗ rồi mà trang không đổi"
+                        da_that = True
+                        ok, gi = await self._bam_that_web(w, e, o, truoc, chon_truoc, ten)
                     else:
                         ok, gi = False, "nút đó không còn trên trang"
-        if not ok and not re.search(r"STALE|NOT_FOUND", gi) and e.get("o") and CR is not None and D._rieng_bat(self.p) and not x.get("kieu"):
+        if not ok and not da_that and not re.search(r"STALE|NOT_FOUND", gi) and e.get("o") and CR is not None and D._rieng_bat(self.p) and not x.get("kieu"):
             # nút không nhận lệnh bấm của trợ năng: bấm bằng chuột riêng đúng chỗ nút, nếu cửa sổ vẫn nguyên chỗ cũ
             w2, _ = await asyncio.to_thread(cua_so_dich, self.p)
             if w2 and m.w and w2["id"] == m.w["id"] and (w2["x"], w2["y"]) == (m.w["x"], m.w["y"]):
-                await asyncio.to_thread(CR.bam, w2, e["o"]["x"] + e["o"]["w"] / 2, e["o"]["y"] + e["o"]["h"] / 2)
-                ok, gi = True, ""
+                if web:         # trang web: bấm chuột thật và xem nó có nhận không, không báo xong suông
+                    o = await asyncio.to_thread(_vi_tri, e["ma"]) or (e["o"]["x"], e["o"]["y"], e["o"]["w"], e["o"]["h"])
+                    ok, gi = await self._bam_that_web(w2, e, o, truoc, chon_truoc, ten)
+                else:
+                    await asyncio.to_thread(CR.bam, w2, e["o"]["x"] + e["o"]["w"] / 2, e["o"]["y"] + e["o"]["h"] / 2)
+                    ok, gi = True, ""
         await self.buoc("Bấm \"%s\"" % ten[:60], ok, gi)
         self.doi = True
         return ok
+
+    async def _mo_tai_cho(self, duong, w) -> bool:
+        """Mở một mục đang hiện ngay trong cửa sổ Finder/Explorer bằng bấm đúp đúng nó (mở tại chỗ, không bật cửa sổ mới). Thư mục thì xem
+        cửa sổ đã sang thư mục đó chưa; chưa thì trả False để mở bằng đường dẫn."""
+        ten = os.path.basename(duong)
+        m = await self.lay_man(moi=True)
+        k = L.khong_dau(L.nfc(ten)).lower()
+        ds = [e for e in m.ds if e.get("o") and L.khong_dau(L.nfc(e["ten"])).lower() in (k, L.khong_dau(L.nfc(Path(ten).stem)).lower()) and e["o"]["w"] > 4]
+        if not ds or not m.w:
+            return False
+        e = min(ds, key=lambda y: (not re.search(r"text|image|cell|row", y["vai"], re.I), y["o"]["y"]))
+        self.man_ai = m
+        ok = await self._bam({"loai": "bam", "so": e["so"], "ten": e["ten"], "kieu": "doi"}, m.w)
+        if not ok:
+            return False
+        if not os.path.isdir(duong):
+            return True
+        het = time.time() + 1.5
+        while time.time() < het:
+            await asyncio.sleep(0.15)
+            w2, _ = await asyncio.to_thread(cua_so_dich, self.p)
+            if w2 and L.khong_dau(L.nfc(w2.get("tieu_de") or "")).lower() == k:
+                _TM_GAN.update(duong=duong, luc=time.time())
+                self.het_man()
+                return True
+        CR = D._mod_chuot(self.p)          # Finder mở thư mục ra cửa sổ khác: vẫn là đã mở, đừng mở lần hai
+        try:
+            if CR is not None and any(y.get("ung_dung") == m.w.get("ung_dung") and L.khong_dau(L.nfc(y.get("tieu_de") or "")).lower() == k for y in CR.liet_ke_cua_so()):
+                _TM_GAN.update(duong=duong, luc=time.time())
+                self.het_man()
+                return True
+        except Exception:  # noqa: BLE001
+            pass
+        return False
+
+    async def _cho_chon(self, e, truoc, giay=0.9):
+        """Đợi trạng thái chọn của nút đổi khác `truoc` (trang cập nhật chậm vài nhịp). Nút bị trang vẽ lại (mã cũ mất) thì đọc lại màn hình,
+        tìm nút cùng tên. Trả trạng thái cuối cùng, None nếu không biết."""
+        het = time.time() + giay
+        r = truoc
+        while True:
+            await asyncio.sleep(0.1)
+            r = await asyncio.to_thread(_chon_dom, e["ma"])
+            if r is None and e.get("ten"):
+                m = await self.lay_man(moi=True)
+                e2 = next((y for y in m.ds if y["ten"] == e["ten"] and y["vai"] == e["vai"]), None)
+                if e2:
+                    e = e2
+                    r = await asyncio.to_thread(_chon_dom, e["ma"])
+            if r != truoc or time.time() > het:
+                return r
+
+    async def _bam_that_web(self, w, e, o, truoc, chon_truoc, ten):
+        """Bấm chuột THẬT vào giữa nút trên trang web rồi kiểm tra trang đã nhận chưa. Ô chọn được: đọc trạng thái chọn; chưa nhận thì gửi
+        thẳng sự kiện chuột vào trình duyệt thêm một lần (chỉ khi chắc chắn lần trước không ăn, để không bỏ chọn). Trả (ok, lý do)."""
+        CR = D._mod_chuot(self.p)
+        cx, cy = o[0] + o[2] / 2, o[1] + min(o[3] / 2, 40)
+        ok, gi = await self._bam_mat(w, cx, cy, truoc[0], mot_lan=True)
+        if chon_truoc is None:
+            if not ok:
+                ok = await self._web_doi(w, truoc, 0.6)
+            gi = "" if ok else "em bấm đúng chỗ rồi mà trang không đổi"
+            print("[noi_la_lam] bấm web \"%s\": chuột thật -> %s" % (ten[:50], "đổi" if ok else "KHÔNG đổi"), file=sys.stderr)
+            return ok, gi
+        sau = await self._cho_chon(e, chon_truoc, 1.0)
+        cach = "chuột thật"
+        if sau == chon_truoc and CR is not None:
+            o2 = await asyncio.to_thread(_vi_tri, e["ma"]) or o
+            await asyncio.to_thread(CR.bam, w, o2[0] + o2[2] / 2, o2[1] + min(o2[3] / 2, 40), "left", 1, False)
+            sau = await self._cho_chon(e, chon_truoc, 1.0)
+            cach = "chuột thật + gửi thẳng"
+        print("[noi_la_lam] bấm web \"%s\": %s -> chọn %s -> %s" % (ten[:50], cach, chon_truoc, sau), file=sys.stderr)
+        if sau is None:
+            return ok, "" if ok else "em bấm rồi mà chưa thấy trang đổi"
+        if sau != chon_truoc:
+            return True, ""
+        return False, "em bấm thật vào \"%s\" hai lần mà trang vẫn chưa chọn nó" % ten[:50]
 
     async def _go(self, x, w):
         e = None
@@ -1824,7 +2082,7 @@ class Viec:
         if the:
             return [{"loai": "the", "gt": the, "chu": "Qua tab %s" % the}]
         url = await asyncio.to_thread(_dia_chi, w)
-        if n and W.biet(url):
+        if n and (W.biet(url) or (not MAC and _nhom_tieu_de(w.get("tieu_de") or "") not in ("", "trong"))):
             return [{"loai": "kq", "gt": n, "chu": "Mở cái thứ %d" % n}]
         x = W.hieu(self.cau, url)
         return [x] if x else None
@@ -1833,7 +2091,7 @@ class Viec:
         nhac = "Máy: %s. Giờ: %s.\n%s\n" % ("Mac" if MAC else "Windows", time.strftime("%H:%M %d/%m/%Y"), m.chu())
         if anh:
             nhac += "ẢNH cửa sổ đã kèm theo (%dx%d), dùng được lệnh diem. Đọc ảnh mà làm hoặc trả lời luôn, KHÔNG viết nhin nữa.\n" % (self.anh["w"], self.anh["h"])
-        if MAC and not self.da:
+        if not self.da:         # (22/12/2026) Windows cũng có bản đồ cửa sổ (trước chỉ Mac)
             try:
                 bd = [w for w in ban_do_cua_so(self.p) if not D._APP_CHAN.search(w.get("ung_dung") or "") and not D._APP_CHAN.search(w.get("tieu_de") or "")]
             except Exception:  # noqa: BLE001
@@ -1885,9 +2143,14 @@ class Viec:
             dau_truoc, lam_truoc = dau, 0
             if luot >= GIAO_SAU and _CFG["lon"] and self.viec_ai:         # việc dài còn dở: giao bộ não chính làm tiếp tới cùng, micro vẫn nghe tiếp
                 return await self._giao(self._noi_giao(m), tu_dong=True)
-            if luot == 0 and m.w and not m.kin and not anh and MAC and not _la_trinh_duyet(m.w["ung_dung"]) and not _la_trang_tisa(m.w) \
-                    and (time.time() - _CAN_ANH.get(m.w["ung_dung"], 0) < 1800 or len([e for e in m.ds if e.get("ten")]) < 4):
-                anh = await self._chup(m.w)          # ứng dụng này vừa rồi phải xin ảnh mới làm được (CapCut...), hoặc gần như không có nút đọc được: gửi ảnh ngay
+            if luot == 0 and m.w and not m.kin and not anh and not _la_trang_tisa(m.w) and _HOI_MAN.search(self.cau):
+                anh = await self._chup(m.w)          # (22/12/2026) hỏi về chính màn hình ("em thấy gì", "quan sát giúp anh"): AI phải NHÌN, không trả lời theo danh sách nút
+                if not anh and self.loi_anh:
+                    return await self.gui({"t": "xong", "chu": self.loi_anh, "loi": True})
+            elif luot == 0 and m.w and not m.kin and not anh and not _la_trang_tisa(m.w) \
+                    and ((MAC and not _la_trinh_duyet(m.w["ung_dung"]) and (time.time() - _CAN_ANH.get(m.w["ung_dung"], 0) < 1800 or len([e for e in m.ds if e.get("ten")]) < 4))
+                         or (not MAC and (time.time() - _CAN_ANH.get(m.w["ung_dung"], 0) < 600 or _web_mong(m)))):
+                anh = await self._chup(m.w)          # ứng dụng này vừa rồi phải xin ảnh mới làm được (CapCut...), hoặc gần như không có nút đọc được (Windows: trình duyệt chưa cho đọc ruột trang): gửi ảnh ngay
             elif not m.ds and m.w and not m.kin and not anh and luot > 0:      # lượt đầu chưa gửi ảnh (gửi ảnh chậm thêm 2, 3 giây): phần lớn câu là mở, dời, đóng, không cần ảnh; cần thì AI viết nhin
                 anh = await self._chup(m.w)          # ứng dụng không cho đọc nút: đưa ảnh
             elif can_anh and m.w and not m.kin and not anh and luot > 0:     # việc này đã cần ảnh một lần: gửi ảnh luôn, khỏi mất một lượt chỉ để AI xin ảnh
@@ -1922,6 +2185,10 @@ class Viec:
                 if m.kin and cuoi not in ("mo", "web", "ve", "cs", "noi", "xong", "giao"):
                     return await self.gui({"t": "xong", "chu": _KIN})
                 if cuoi in ("xem", "nhin"):
+                    break
+                if cuoi == "xong" and not self.da_anh and not co_anh and m.w and not m.kin and not _la_trang_tisa(m.w) and _NOI_KHONG_THAY.search(x["gt"] or ""):
+                    cuoi = "nhin"           # (22/12/2026) chưa nhìn ảnh lần nào mà định nói "không thấy": chụp màn hình rồi hỏi lại AI
+                    self.da.append("Em định nói \"%s\" mà chưa nhìn ảnh: đã gửi ẢNH, nhìn kỹ rồi làm (diem) hoặc trả lời đúng cái thấy" % x["gt"][:80])
                     break
                 if cuoi == "xong":
                     return await self.gui({"t": "xong", "chu": x["gt"]})
@@ -1984,7 +2251,7 @@ class Viec:
                 w, _ = await asyncio.to_thread(cua_so_dich, self.p)
                 anh = await self._chup(w) if w else ""
                 if not anh:
-                    return await self.gui({"t": "xong", "chu": "Em chưa thấy cửa sổ ứng dụng nào đang mở để làm. Anh mở ứng dụng đó ra trước giúp em.", "loi": True})
+                    return await self.gui({"t": "xong", "chu": self.loi_anh or "Em chưa thấy cửa sổ ứng dụng nào đang mở để làm. Anh mở ứng dụng đó ra trước giúp em.", "loi": True})
             elif cuoi != "xem" and not loi:
                 if luot == 0:
                     _hoc(self.cau, self.viec_ai)
@@ -2051,16 +2318,35 @@ class Viec:
             truoc = d
 
     async def _chup(self, w) -> str:
+        self.loi_anh = ""
         if D._APP_CHAN.search(w["ung_dung"] or "") or D._APP_CHAN.search(w.get("tieu_de") or ""):
             await self.rao("cam", "Đây là ứng dụng mật khẩu, ví hoặc ngân hàng nên em không xem. Anh tự làm giúp em.")
+        if MAC and not await asyncio.to_thread(_quyen_ghi_man_hinh):
+            # (22/12/2026) Máy Mac chưa cho TISA BOT quyền Ghi màn hình: ảnh chụp ra chỉ có hình nền, AI tưởng "không thấy gì"
+            self.loi_anh = ("Máy Mac này chưa cho TISA BOT quyền Ghi màn hình nên em chưa nhìn được. Em đã mở trang cài đặt: anh bật công tắc cho TISA BOT "
+                            "(hoặc Python, Terminal) trong Quyền riêng tư > Ghi màn hình, rồi tắt mở lại TISA BOT là em nhìn được ngay.")
+            self.da.append("KHÔNG ĐƯỢC: chụp cửa sổ (chưa có quyền Ghi màn hình)")
+            return ""
         try:
             k = await asyncio.to_thread(D._chup_nhanh, self.p, "#id:%s" % w["id"])
             if not k.get("cua_so") or k["cua_so"]["id"] != w["id"]:
                 raise RuntimeError("cửa sổ vừa đổi")
             self.anh = {"w": k["w"], "h": k["h"], "ti_le": k["ti_le"], "cua_so": k["cua_so"], "ten": "#id:%s" % w["id"]}
+            self.da_anh = True
             return str(k["f"])
         except Exception as e:  # noqa: BLE001
+            if not MAC and not await asyncio.to_thread(_o_truoc, self.p, w):
+                try:            # Windows: cửa sổ dùng tăng tốc đồ họa (Chrome) chụp lúc bị che ra ảnh đen: đưa lên trước rồi chụp lại
+                    await asyncio.to_thread(_len_truoc, self.p, w)
+                    k = await asyncio.to_thread(D._chup_nhanh, self.p, "#id:%s" % w["id"])
+                    if k.get("cua_so") and k["cua_so"]["id"] == w["id"]:
+                        self.anh = {"w": k["w"], "h": k["h"], "ti_le": k["ti_le"], "cua_so": k["cua_so"], "ten": "#id:%s" % w["id"]}
+                        self.da_anh = True
+                        return str(k["f"])
+                except Exception as e2:  # noqa: BLE001
+                    e = e2
             self.da.append("KHÔNG ĐƯỢC: chụp cửa sổ (%s)" % str(e)[:100])
+            self.loi_anh = "Em chụp màn hình chưa được (%s). Anh thử đưa cửa sổ đó ra trước rồi nói lại giúp em." % str(e)[:100]
             return ""
 
     async def _dong(self, nhac, anh):
@@ -2079,10 +2365,19 @@ class Viec:
                 print("[noi_la_lam] AI nhanh lỗi: %s" % ai.loi, file=sys.stderr)
                 if co:
                     raise RuntimeError("AI dừng giữa chừng, anh ra lệnh lại giúp em")
-        if not _CFG["ask"]:
+        if not _CFG["ask"] and not (anh and _CFG["xem"]):
             raise RuntimeError("AI chưa sẵn sàng: %s" % (ai.loi or "chưa nối ChatGPT"))
         await self.gui({"t": "cham", "chu": "Đang dùng bộ não chính nên chậm hơn (%s)." % (ai.loi or "AI nhanh đang nghỉ")})
-        ra = await _CFG["ask"](_LUAT + ("\n(Lượt này không có ảnh, đừng dùng diem.)" if anh else ""), nhac)
+        ra = None
+        if anh and _CFG["xem"]:         # (22/12/2026) có ảnh màn hình: đưa ẢNH cho bộ não nhìn được ảnh, trước đây chỉ gửi chữ nên AI báo "không thấy màn hình"
+            try:
+                ra = await _CFG["xem"](_LUAT, nhac, anh)
+            except Exception as e:  # noqa: BLE001
+                print("[noi_la_lam] bộ não xem ảnh lỗi: %s" % str(e)[:160], file=sys.stderr)
+                if not _CFG["ask"]:
+                    raise RuntimeError("Em chưa xem được ảnh màn hình: %s" % str(e)[:120])
+        if ra is None:
+            ra = await _CFG["ask"](_LUAT + ("\n(Lượt này không có ảnh, đừng dùng diem.)" if anh else ""), nhac)
         for d in str(ra).splitlines():
             if d.strip():
                 yield d
@@ -2333,38 +2628,117 @@ def _ten_app_noi(w) -> str:
     return {"QuickLookUIService": "Xem nhanh (Quick Look)", "PIPAgent": "Video hình trong hình"}.get(a, a)
 
 
-def _tim_tep(ten: str, thu_muc: bool = False, ca_thu_muc: bool = False) -> str:
+_BI_DANH_TM = {"video": "Movies", "videos": "Movies", "phim": "Movies", "anh": "Pictures", "hinh": "Pictures", "hinh anh": "Pictures", "nhac": "Music",
+               "tai lieu": "Documents", "tai ve": "Downloads", "tai xuong": "Downloads", "desktop": "Desktop"}
+_KF = {"Desktop": "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "Downloads": "{374DE290-123F-4565-9164-39C4925E467B}",
+       "Documents": "{FDD39AD0-238F-46AF-ADB4-6C85480369C7}", "Pictures": "{33E28130-4E1E-4676-835A-98395C3BC3BB}",
+       "Movies": "{18989B1D-99B5-455B-841C-AB7C74E4DDFC}", "Music": "{4BD8D571-6D19-48D3-BE97-422220080E43}"}
+_KF_NHO: dict = {}
+
+
+def _thu_muc_quen(ten: str) -> Path:
+    """(22/12/2026) Thư mục quen THẬT của máy. Mac: ~/Downloads... Windows: hỏi hệ thống (SHGetKnownFolderPath) vì Desktop, Tài liệu, Ảnh
+    hay nằm trong OneDrive, Tải xuống có khi dời sang ổ D; thư mục phim trên Windows tên Videos."""
+    if MAC or os.name != "nt":
+        return Path.home() / ten
+    if ten in _KF_NHO:
+        return _KF_NHO[ten]
+    duong = Path.home() / ("Videos" if ten == "Movies" else ten)
+    try:
+        import ctypes
+        import uuid as _uuid
+        from ctypes import wintypes
+
+        class GUID(ctypes.Structure):
+            _fields_ = [("a", wintypes.DWORD), ("b", wintypes.WORD), ("c", wintypes.WORD), ("d", ctypes.c_ubyte * 8)]
+        u = _uuid.UUID(_KF[ten])
+        g = GUID(u.fields[0], u.fields[1], u.fields[2], (ctypes.c_ubyte * 8)(*u.bytes[8:]))
+        out = ctypes.c_wchar_p()
+        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(g), 0, None, ctypes.byref(out)) == 0 and out.value:
+            duong = Path(out.value)
+            ctypes.windll.ole32.CoTaskMemFree(out)
+    except Exception:  # noqa: BLE001
+        pass
+    _KF_NHO[ten] = duong
+    return duong
+
+
+def _co_chu(c: str, t: str) -> bool:
+    """Chữ ngắn (ảnh, nhạc...) phải đứng riêng: "anh" không được khớp "âm thanh"."""
+    return bool(re.search(r"(?:^|[^a-z0-9])%s(?:$|[^a-z0-9])" % re.escape(c), t)) if len(c) <= 3 else c in t
+
+
+def _tim_sau_win(chu: list, thu: list, thu_muc: bool, ca_thu_muc: bool) -> list:
+    """Windows: tìm tên ở tầng 3, 4 trong các thư mục quen (không có Spotlight). Dừng sau 1,5 giây."""
+    het, hop, muc = time.time() + 1.5, [], " ".join(chu)
+    for d in thu:
+        goc = _thu_muc_quen(d)
+        if not goc.is_dir():
+            continue
+        for g, ds_tm, ds_tep in os.walk(goc):
+            if time.time() > het:
+                return hop
+            sau = len(Path(g).relative_to(goc).parts)
+            ds_tm[:] = [x for x in ds_tm if not x.startswith(".") and x.lower() not in ("node_modules", "appdata", "$recycle.bin")] if sau < 3 else []
+            if sau < 1:
+                continue
+            for ten in (ds_tm if thu_muc else ds_tep + (ds_tm if ca_thu_muc else [])):
+                t = L.khong_dau(L.nfc(ten)).lower()
+                if t == muc or all(_co_chu(c, t) for c in chu):
+                    hop.append(Path(g) / ten)
+    return hop
+
+
+def _tim_tep(ten: str, thu_muc: bool = False, ca_thu_muc: bool = False, trong: str = "") -> str:
     """Đường dẫn tệp (hoặc thư mục) theo tên người dùng hay AI nói. Khớp đúng tên trước, rồi chứa đủ các chữ; nhiều cái thì lấy cái mới nhất.
     "video mới nhất trong Downloads", "ảnh vừa chụp": không có tên thì lấy cái mới nhất đúng loại ở chỗ được nói (mặc định Desktop trước)."""
     ten = L.nfc(ten).strip().strip('"')
+    if re.search(r"\b(?:anh|hinh|tam(?: anh| hinh)?)\s+(?:vua|moi)\s+(?:tai|tim)", L.khong_dau(ten).lower()):      # "ảnh vừa tải" (timanh)
+        import tisa_anh_mang as AM
+        vua = AM.anh_vua_tai()
+        if vua:
+            return vua
     if ten.startswith("~"):
         ten = os.path.expanduser(ten)
     if os.path.isabs(ten):
         return ten if (os.path.isdir(ten) if thu_muc else os.path.exists(ten)) else ""
     nha = Path.home()
-    cho = {"desktop": "Desktop", "man hinh chinh": "Desktop", "downloads": "Downloads", "download": "Downloads", "tai ve": "Downloads", "movies": "Movies",
-           "documents": "Documents", "tai lieu": "Documents", "pictures": "Pictures", "music": "Music"}
+    ten = re.sub(r"(?:\s+(?:nhé|nha|nhá|nghen|đi|luôn|với|ạ|hả|giúp\s+anh|giùm\s+anh|dùm\s+anh))+\s*$", "", ten, flags=re.I)     # "nhà" là tên, "nha" là đuôi câu
+    cho = {"desktop": "Desktop", "man hinh chinh": "Desktop", "man hinh nen": "Desktop", "downloads": "Downloads", "download": "Downloads", "tai ve": "Downloads",
+           "tai xuong": "Downloads", "movies": "Movies", "videos": "Movies", "documents": "Documents", "tai lieu": "Documents", "pictures": "Pictures",
+           "music": "Music"}
     k = L.khong_dau(ten).lower()
+    k = re.sub(r"\b(?:tren|trong|o|cua)\s+(?:cai\s+)?(?:may tinh|may|laptop|macbook|pc)(?:\s+(?:nay|cua\s+(?:minh|anh|toi|em|chi)))?\b|\bcua\s+(?:minh|anh|toi)\b", " ", k)
+    # (22/12/2026, chủ: "mở thư mục đó là cho thuê trong tải về" báo không thấy, "mở thư mục cho thuê" lại mở "chỉnh sửa cho thuê nhà")
+    # Bỏ cụm đệm ("đó là", "tên là", "cho anh"), chữ "cho" còn lại là TÊN, giữ lại. "trong đó", "ở đây" là thư mục đang mở.
+    k = re.sub(r"\b(?:do la|ten la|co ten(?: la)?|goi la|la cai)\b|\bcho\s+(?:anh|em|minh|toi|tui|chi|ban)\b|\b(?:trong|o)\s+(?:do|day|nay|kia)\b|\bben trong\b", " ", k)
     thu = [d for c, d in cho.items() if re.search(r"\b%s\b" % c, k)]
     for c in cho:
         k = re.sub(r"\b%s\b" % c, " ", k)
     co_cho = bool(thu)
-    thu = list(dict.fromkeys(thu + ["Desktop", "Downloads", "Movies", "Documents", "Pictures", "Music"]))
+    if trong:           # chỉ tìm trong thư mục đang mở (bước trước vừa mở); anh nói rõ chỗ khác thì thôi
+        if co_cho and str(_thu_muc_quen(thu[0])) != trong:
+            return ""
+        thu = [trong]
+    else:
+        thu = list(dict.fromkeys(thu + ["Desktop", "Downloads", "Movies", "Documents", "Pictures", "Music"]))
     loai = {"video": (".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm"), "clip": (".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm"),
             "anh": (".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif"), "hinh": (".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif"), "nhac": (".mp3", ".wav", ".m4a", ".aac", ".flac")}
     duoi = None if thu_muc else next((v for c, v in loai.items() if re.search(r"\b%s\b" % c, k)), None)
     bo = {"video", "clip", "anh", "hinh", "nhac", "bai", "tep", "file", "tap", "tin", "cai", "tren", "trong", "o", "cua", "nay", "thu", "muc", "folder",
-          "moi", "nhat", "vua", "tai", "quay", "chup", "luu", "gan", "day", "ve", "em", "giup", "gium", "dum", "cho", "nhe", "di", "nha"}
+          "moi", "nhat", "vua", "tai", "quay", "chup", "luu", "gan", "day", "ve", "em", "giup", "gium", "dum", "nhe", "di", "luon", "voi"}
     if thu_muc:         # (21/12/2026) "mở thư mục video": chữ video là TÊN thư mục, không phải loại tệp
         bo = bo - {"video", "clip", "anh", "hinh", "nhac", "bai", "tai", "ve"}
         k = re.sub(r"\b(?:thu muc|folder)\b", " ", k)
     chu = [t for t in re.split(r"[\s_\-.,]+", k) if t and t not in bo]
-    if thu_muc and not chu and co_cho:          # "mở thư mục Tải về": chính chỗ đó
-        return str(nha / thu[0])
+    if not chu and co_cho and not duoi:          # "mở thư mục Tải về", motep "Downloads": chính chỗ đó
+        return "" if trong else str(_thu_muc_quen(thu[0]))
+    if trong and not chu and not duoi:
+        return ""
     hop = []
     chup = bool(re.search(r"\bchup\b", L.khong_dau(ten)))
     for d in thu:
-        goc = nha / d
+        goc = Path(d) if os.path.isabs(d) else _thu_muc_quen(d)
         if not goc.is_dir():
             continue
         ds = []
@@ -2387,10 +2761,13 @@ def _tim_tep(ten: str, thu_muc: bool = False, ca_thu_muc: bool = False) -> str:
                     continue
                 t = L.khong_dau(L.nfc(f.name)).lower()
                 if chu and (t == " ".join(chu) or L.khong_dau(L.nfc(f.stem)).lower() == " ".join(chu)):
-                    return str(f)
+                    if not co_cho or d == thu[0]:
+                        return str(f)
+                    hop.append(f)           # đúng tên nhưng không nằm ở chỗ anh nói: để sau những cái ở đúng chỗ
+                    continue
                 if duoi and f.suffix.lower() not in duoi:
                     continue
-                if (chu and all(c in t for c in chu)) or (not chu and duoi):
+                if (chu and all(_co_chu(c, t) for c in chu)) or (not chu and duoi):
                     hop.append(f)
             except OSError:
                 continue
@@ -2398,6 +2775,20 @@ def _tim_tep(ten: str, thu_muc: bool = False, ca_thu_muc: bool = False) -> str:
             hop = [f for f in hop if re.search(r"anh man hinh|screenshot|chup", L.khong_dau(L.nfc(f.name)).lower())] or hop
         if hop and not thu_muc:
             break               # đã có ở chỗ được nói trước: đừng lấy ở chỗ khác (thư mục thì xét hết: "Video" đúng tên trong Tải về hơn "tisa-dao-dien-video" ngoài Desktop)
+    if trong:           # trong thư mục đang mở: tên đúng y, rồi tên ít chữ thừa nhất, rồi nằm ngay ở đó (không phải thư mục con)
+        if not hop:
+            return ""
+        hop.sort(key=lambda f: (_chu_thua(f, chu), len(f.parts), -_luc_sua(f)))
+        return str(hop[0])
+    if not hop and chu and not MAC:      # (22/12/2026) Windows: không có Spotlight, đi tìm thêm 2 tầng nữa trong các thư mục quen, tối đa 1,5 giây
+        hop = _tim_sau_win(chu, thu, thu_muc, ca_thu_muc)
+        if hop:
+            hop.sort(key=lambda f: (L.khong_dau(L.nfc(f.name)).lower() != " ".join(chu), len(f.parts)))
+            return str(hop[0])
+    if not hop and thu_muc and chu and " ".join(chu) in _BI_DANH_TM:      # "thư mục ảnh", "thư mục video" mà không có thư mục nào tên vậy: thư mục quen của máy
+        g = _thu_muc_quen(_BI_DANH_TM[" ".join(chu)])
+        if g.is_dir():
+            return str(g)
     if not hop and chu and MAC:          # chưa thấy ở hai tầng đầu: hỏi Spotlight trong thư mục nhà (nhanh, có sẵn chỉ mục)
         try:
             q = "kMDItemFSName == '*%s*'cd" % " ".join(chu).replace("'", "")
@@ -2409,7 +2800,7 @@ def _tim_tep(ten: str, thu_muc: bool = False, ca_thu_muc: bool = False) -> str:
                 if "/Library/" in d or "/." in d or f.suffix.lower() == ".app":
                     continue
                 t = L.khong_dau(L.nfc(f.name)).lower()
-                if all(c in t for c in chu) and (f.is_dir() if thu_muc else (ca_thu_muc or f.is_file())):
+                if all(_co_chu(c, t) for c in chu) and (f.is_dir() if thu_muc else (ca_thu_muc or f.is_file())):
                     hop.append(f)
         except Exception:  # noqa: BLE001
             pass
@@ -2418,7 +2809,89 @@ def _tim_tep(ten: str, thu_muc: bool = False, ca_thu_muc: bool = False) -> str:
             return str(hop[0])
     if not hop:
         return ""
-    return str(max(hop, key=lambda f: f.stat().st_mtime))
+    # (22/12/2026) trước đây nhiều cái thì lấy cái MỚI NHẤT: "cho thuê" ra "chỉnh sửa cho thuê nhà". Nay tên sát nhất trước (ít chữ thừa), rồi mới nhất.
+    noi = _thu_muc_quen(thu[0]) if co_cho else None
+    hop.sort(key=lambda f: (bool(noi) and noi not in f.parents, _chu_thua(f, chu) if chu else 0, -_luc_sua(f)))
+    return str(hop[0])
+
+
+def _muc_dung_ten(goc: str, ten: str) -> str:
+    """Mục nằm ngay trong thư mục `goc` có tên đúng y (không phân biệt hoa thường, dấu; tệp thì bỏ đuôi cũng được)."""
+    k = L.khong_dau(L.nfc(re.sub(r"^(?:cái\s+)?(?:thư\s+mục|folder|tệp|file|tập\s+tin)\s+", "", (ten or "").strip().strip('"'), flags=re.I))).lower().strip()
+    if not k:
+        return ""
+    try:
+        for f in Path(goc).iterdir():
+            if f.name.startswith("."):
+                continue
+            t = L.khong_dau(L.nfc(f.name)).lower()
+            if t == k or (f.is_file() and L.khong_dau(L.nfc(f.stem)).lower() == k):
+                return str(f)
+    except OSError:
+        pass
+    return ""
+
+
+def _chu_thua(f, chu) -> int:
+    t = [x for x in re.split(r"[\s_\-.,()]+", L.khong_dau(L.nfc(f.stem if f.is_file() else f.name)).lower()) if x]
+    return max(0, len(t) - len(chu))
+
+
+def _luc_sua(f) -> float:
+    try:
+        return f.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+# Thư mục Nói là làm vừa mở: để bước sau ("mở thư mục Cho thuê", "bấm vô X") tìm ngay trong đó
+_TM_GAN = {"duong": "", "luc": 0.0}
+_TEN_QUEN = {"tai ve": "Downloads", "downloads": "Downloads", "tai xuong": "Downloads", "man hinh nen": "Desktop", "desktop": "Desktop",
+             "tai lieu": "Documents", "documents": "Documents", "anh": "Pictures", "pictures": "Pictures", "hinh anh": "Pictures",
+             "phim": "Movies", "movies": "Movies", "videos": "Movies", "nhac": "Music", "music": "Music"}
+
+
+def _thu_muc_dang_mo(p) -> str:
+    """(22/12/2026, chủ: "mở thư mục tải về" rồi "bấm vô cho thuê" mà máy mở thư mục khác hẳn) Đường dẫn thư mục đang hiện trong cửa sổ
+    Finder (Windows: File Explorer) anh đang làm. "" nếu cửa sổ trước mặt không phải trình quản lý tệp hoặc không biết nó ở đâu."""
+    try:
+        w, _ = _cua_so_lam(p)
+    except Exception:  # noqa: BLE001
+        return ""
+    if not w or not re.fullmatch(r"Finder|explorer(?:\.exe)?", str(w.get("ung_dung") or ""), re.I):
+        return ""
+    tieu = L.nfc(w.get("tieu_de") or "").strip()
+    if MAC:
+        d = _dia_chi(w)
+        if d.startswith("file://"):
+            from urllib.parse import unquote, urlparse
+            g = unquote(urlparse(d).path).rstrip("/") or "/"
+            if os.path.isdir(g):
+                return g
+    if not tieu:
+        return ""
+    k = L.khong_dau(tieu).lower()
+    g = _TM_GAN["duong"]
+    if g and time.time() - _TM_GAN["luc"] < 3 * 3600:
+        G = Path(g)
+        for c in (G, G.parent):
+            if L.khong_dau(L.nfc(c.name)).lower() == k and c.is_dir():
+                return str(c)
+        try:
+            for c in G.iterdir():
+                if c.is_dir() and L.khong_dau(L.nfc(c.name)).lower() == k:
+                    return str(c)
+        except OSError:
+            pass
+    if k in _TEN_QUEN:
+        c = _thu_muc_quen(_TEN_QUEN[k])
+        if c.is_dir():
+            return str(c)
+    if L.khong_dau(Path.home().name).lower() == k:
+        return str(Path.home())
+    if os.path.isabs(tieu) and os.path.isdir(tieu):       # Windows có thể hiện cả đường dẫn trên thanh tiêu đề
+        return tieu
+    return ""
 
 def _truoc_web(p, w):
     """Trạng thái trang trước khi bấm: (dấu hình, địa chỉ, các cửa sổ, các ô tự chuyển động). Chụp hai lần cách nhau một chút để biết chỗ nào
@@ -2464,6 +2937,45 @@ def _chon_dom(ma: str):
         return K.chon_dom(ma)
     except Exception:  # noqa: BLE001
         return None
+
+
+_QUYEN_GHI = {"luc": 0.0, "ok": True, "da_xin": False}
+
+
+def _quyen_ghi_man_hinh() -> bool:
+    """(22/12/2026) Mac: tiến trình TISA BOT đã có quyền Ghi màn hình chưa (CGPreflightScreenCaptureAccess). Chưa có thì xin MỘT lần
+    (hiện hộp của macOS, thêm TISA BOT vào danh sách) và mở đúng trang cài đặt. Nhớ 20 giây, đọc lại sau khi anh bật."""
+    if not MAC:
+        return True
+    if time.time() - _QUYEN_GHI["luc"] < 20 and _QUYEN_GHI["ok"]:
+        return True
+    try:
+        import ctypes
+        cg = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        cg.CGPreflightScreenCaptureAccess.restype = ctypes.c_bool
+        ok = bool(cg.CGPreflightScreenCaptureAccess())
+        if not ok and not _QUYEN_GHI["da_xin"]:
+            _QUYEN_GHI["da_xin"] = True
+            try:
+                cg.CGRequestScreenCaptureAccess.restype = ctypes.c_bool
+                cg.CGRequestScreenCaptureAccess()
+            except Exception:  # noqa: BLE001
+                pass
+            subprocess.Popen(["open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:  # noqa: BLE001
+        ok = True               # không hỏi được thì cứ chụp như cũ
+    _QUYEN_GHI.update(luc=time.time(), ok=ok)
+    return ok
+
+
+def _web_mong(m) -> bool:
+    """(22/12/2026) Windows: cửa sổ trình duyệt mà gần như chỉ đọc được thanh thẻ, thanh địa chỉ (Chrome chưa bật đọc ruột trang,
+    trang tự vẽ): AI không thấy sản phẩm, nút trong trang nên phải gửi ảnh."""
+    if not m.w or not _la_trinh_duyet(m.w["ung_dung"]):
+        return False
+    trong = [e for e in m.ds if e.get("o") and e["o"]["y"] > m.w["y"] + 110 and (e.get("ten") or "").strip()]
+    return len(trong) < 8
 
 
 def _vi_tri(ma: str):
@@ -2518,8 +3030,10 @@ def _ne_khung(CR, x, y) -> bool:
 def _di_tiep(p, w, url) -> str:
     """"" = đã đưa một thẻ đang có sang `url`. Khác "" = không dùng lại được, hãy mở thẻ mới."""
     nhom = _nhom_trang(url)
-    if not MAC or not re.search(r"chrome|edge|brave|coccoc|cốc cốc|chromium|vivaldi|opera", w["ung_dung"], re.I):
-        return "chưa hỗ trợ"         # Windows chưa đọc được địa chỉ trang, gõ mò có thể gõ nhầm vào ô trong trang: vẫn mở thẻ mới
+    if not MAC:
+        return _di_tiep_win(p, w, url, nhom)
+    if not re.search(r"chrome|edge|brave|coccoc|cốc cốc|chromium|vivaldi|opera", w["ung_dung"], re.I):
+        return "chưa hỗ trợ"
     import tisa_ax as K
     cu = ""
     for _ in range(4):              # trang nặng (Shopee) đang tải thì trình duyệt trả lời chậm: hỏi lại, đừng vội mở thẻ mới
@@ -2548,6 +3062,57 @@ def _di_tiep(p, w, url) -> str:
         time.sleep(0.15)
     print("[noi_la_lam] không đi tiếp được trên thẻ cũ: %s" % loi, file=sys.stderr)
     return loi
+
+
+# (22/12/2026, chủ: "Windows kêu tìm sản phẩm khác lại mở thêm thẻ") Windows không đọc được địa chỉ trang như Mac, nhưng tên cửa sổ
+# trình duyệt là tên thẻ đang mở ("... | Shopee Việt Nam - Google Chrome"): biết đang ở trang nào, đi tiếp ngay trên thẻ đó bằng Ctrl+L.
+_NHOM_TIEU_DE = ((r"shopee", "shopee.vn"), (r"lazada", "lazada.vn"), (r"\btiki\b", "tiki.vn"), (r"youtube", "youtube.com"), (r"facebook", "facebook.com"),
+                 (r"tiktok", "tiktok.com"), (r"google maps|ban do google", "google/maps"), (r"google flights|chuyen bay", "google/travel"),
+                 (r"tim tren google|google search|tim kiem google", "google/search"))
+
+
+def _nhom_tieu_de(tieu_de: str) -> str:
+    t = re.sub(r"\s*(?:google chrome|microsoft\s*edge|coc coc|brave|opera|vivaldi|chromium|mozilla firefox)\s*$", "",
+               L.khong_dau(L.nfc(tieu_de or "")).lower()).strip()
+    if t in ("", "new tab", "the moi", "tab moi"):
+        return "trong"
+    return next((n for rx, n in _NHOM_TIEU_DE if re.search(rx, t)), "")
+
+
+def _cua_so_truoc_win(p) -> int:
+    try:
+        return int(p.u.GetForegroundWindow() or 0)
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def _di_tiep_win(p, w, url, nhom) -> str:
+    """Windows: thẻ đang mở cùng trang (theo tên cửa sổ) thì đưa trình duyệt lên, Ctrl+L, gõ địa chỉ, Enter: đi tiếp trên thẻ đó, khỏi mở thẻ mới.
+    Ctrl+L luôn chọn ô địa chỉ (Chrome, Edge, Cốc Cốc, Firefox) nên không gõ nhầm vào ô trong trang."""
+    if not _la_trinh_duyet(w["ung_dung"]) or _la_trang_tisa(w):
+        return "không phải trình duyệt"
+    tt = w.get("tieu_de") or ""
+    if re.search(r"giỏ hàng|thanh toán|đặt hàng|checkout|\bcart\b|payment", tt, re.I):
+        return "đang ở giỏ hàng hoặc thanh toán"
+    co = _nhom_tieu_de(tt)
+    if co not in (nhom, "trong"):
+        return "khác trang"
+    _len_truoc(p, w)
+    for _ in range(10):
+        if _cua_so_truoc_win(p) == int(w["id"]):
+            break
+        time.sleep(0.05)
+    else:
+        return "không đưa được trình duyệt lên trước"
+    try:
+        p.nhan_phim({"ctrl"}, "l")
+        time.sleep(0.15)
+        p.go(url)
+        time.sleep(0.05)
+        p.nhan_phim(set(), "enter")
+    except Exception as e:  # noqa: BLE001
+        return "gõ địa chỉ lỗi: %s" % str(e)[:80]
+    return ""
 
 
 _TEN_THE = {"google/travel": "Google Chuyến bay", "google/search": "Google Tìm kiếm|Tìm trên Google|Google Search", "google/maps": "Google Maps", "facebook.com": "Facebook"}
@@ -2888,6 +3453,10 @@ class DieuPhoi:
         if c is None:
             return
         self.vua = (c.strip(" .,!?"), time.time())
+        if L.la_tam_dung_mic(c):        # (22/12/2026) "tắt mic" lúc đang làm: chỉ câm micro, KHÔNG bỏ dở việc
+            self.phien.tam_dung = True
+            self.ui({"t": "khung", "gt": "tam_dung"})
+            return self.ui({"t": "nhac", "chu": "Tạm dừng mic, việc vẫn chạy. Bấm nút mic để em nghe lại."})
         t, cu = _DANG["task"], _DANG["viec"]
         dang = t is not None and not t.done()
         if dang and cu is not None and not cu.hoi and L.la_noi_xen(c):        # "nè", "đó", "làm tiếp đi", "cảm ơn" lúc em đang làm: cứ làm tiếp, đừng bỏ dở
@@ -2942,9 +3511,9 @@ class DieuPhoi:
         await self.phien.dong()
 
 
-def gan(app, chu=None, ask=None, lon=None, oauth=None) -> None:
+def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
     from fastapi.responses import JSONResponse, StreamingResponse
-    _CFG.update(ask=ask, lon=lon, oauth=oauth)
+    _CFG.update(ask=ask, lon=lon, oauth=oauth, xem=xem)
 
     def duoc(request):
         # Chỉ CHỦ MÁY. Nhân viên đăng nhập bằng tài khoản phân quyền không được điều khiển máy của chủ.
@@ -3103,6 +3672,16 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None) -> None:
             dp.phien.tieng(d["tieng"])
             return JSONResponse({"ok": True})
         dp.phien.nghe_nhanh(str(d.get("doan") or "")[:40], L.nfc(d.get("cau"))[:600], int(d.get("so") or 0), bool(d.get("xong")))
+        return JSONResponse({"ok": True})
+
+    @app.post("/noi-la-lam/api/tam-dung")
+    async def nll_tam_dung(request: Request):
+        """(22/12/2026) Nút "Tạm dừng mic": giao việc xong nói chuyện với người khác, máy không nghe nhầm thành lệnh. Việc đang làm vẫn chạy."""
+        if not duoc(request):
+            return cam()
+        d, dp = await than(request), _SONG["dp"]
+        if dp is not None:
+            dp.phien.tam_dung = bool(d.get("co"))
         return JSONResponse({"ok": True})
 
     @app.post("/noi-la-lam/api/song-cau")

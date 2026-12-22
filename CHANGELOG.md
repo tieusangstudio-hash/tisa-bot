@@ -6,6 +6,19 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.145] - 2026-12-22
+### Thêm mới
+- **Nói là làm V4.96: nút Tạm dừng mic.** Nút micro gạch chéo cạnh nút Cài đặt: bấm là máy ngừng nghe ngay (chỉ câm micro, không cắt kết nối ChatGPT), việc đang làm vẫn chạy và vẫn đọc kết quả. Bấm lại, hoặc bấm quả cầu mic, là nghe tiếp ngay. Nói "tắt mic" hay "tạm dừng mic" cũng được, và câu này không làm dừng việc đang làm.
+- **Tìm hình trên mạng, tải về rồi gắn vào bài.** Bộ não có hai lệnh mới: tìm ảnh trong kho ảnh bản quyền mở (Openverse, Wikimedia Commons; không cần khóa; ưu tiên ảnh CC0 / phạm vi công cộng, đăng không phải ghi nguồn), tải về thư mục Tải về/TISA-anh, rồi dán thẳng vào ô đang soạn (bài Facebook, tin nhắn, bình luận) và kiểm ảnh đã hiện. Ô không nhận ảnh dán thì bấm Ảnh/video và chọn tấm vừa tải. Chê hình thì máy lấy tấm khác cùng chủ đề.
+- **Cách làm mạng xã hội cho bộ não:** đăng bài trang cá nhân, Fanpage, nhóm (có câu mở đầu, xuống dòng giữa các ý); trả lời bình luận Facebook, TikTok, YouTube lần lượt từng cái; tạo tài khoản (mật khẩu và mã OTP người dùng tự gõ); đăng hàng loạt, lên lịch thì giao bộ não chính. Nút Đăng, Gửi vẫn hỏi một câu trước khi bấm.
+- **Nhìn màn hình trên mọi máy:** máy chỉ có Claude, hoặc ChatGPT đang nghỉ, thì Nói là làm vẫn gửi ảnh màn hình cho bộ não nhìn được ảnh, không còn trả lời "em không thấy màn hình". Hỏi "em thấy gì trên màn hình" qua cuộc gọi giọng nói cũng đi thẳng vào Nói là làm.
+### Sửa lỗi
+- **Bấm chọn trên web là chọn thật** (Shopee phân loại, size, màu): đợi trang báo đã chọn rồi mới tính là xong; chưa chọn thì bấm chuột thật thêm, vẫn không được thì báo thật "trang vẫn chưa chọn" thay vì báo xong. Ô đã chọn sẵn thì không bấm lại (bấm lại là bỏ chọn).
+- **Việc nối việc trong Finder:** "mở thư mục Tải về" rồi "bấm vô cho thuê" mở đúng thư mục CHO THUÊ ngay trong cửa sổ đó (trước đây mở nhầm "chỉnh sửa cho thuê nhà"). Tên gần giống nhau thì chọn cái sát tên nhất; bước sau luôn tìm trong chỗ bước trước vừa mở.
+- **Windows:** dùng lại thẻ Shopee đang mở thay vì mở thêm thẻ, bấm được liên kết sản phẩm đang thấy, chọn tệp trong hộp Mở / Tải lên, mở đúng thư mục Tải về, Ảnh, Video, Nhạc theo tên tiếng Việt.
+### Cải thiện
+- Ô chat bỏ nút chọn "Máy này làm": đang mở trang của máy nào thì ô chat làm trên máy đó.
+
 ## [0.631.144] - 2026-12-22
 ### Cải thiện
 - **Bộ TISA V4.95: tab "Ô việc" đẹp và dễ dùng như danh sách chat.**
