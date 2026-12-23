@@ -25,6 +25,7 @@ Biến để thử: TISA_TAI_KHOAN_CONG (địa chỉ Cổng), TISA_KICH_HOAT_MA
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -180,6 +181,24 @@ def bo_token_xoay() -> list:
     return bo
 
 
+def can_dang_nhap_lai() -> list:
+    """Tên các kết nối máy này phải đăng nhập riêng, bỏ những cái đã đăng nhập xong hoặc đã xóa."""
+    ids = doc().get("can_dang_nhap_lai") or []
+    if not ids:
+        return []
+    try:
+        import mcp_store
+        import oauth_mcp
+        kho = oauth_mcp._load()
+        ds = {c["id"]: c for c in mcp_store.list_connections()}
+        con = [i for i in ids if i in ds and not (kho.get(i) or {}).get("access_token")]
+        if con != ids:
+            ghi(can_dang_nhap_lai=con or None)
+        return [str(ds[i].get("label") or ds[i].get("connector_id") or i)[:40] for i in con]
+    except Exception:  # noqa: BLE001 - chỉ là dòng nhắc
+        return []
+
+
 def bo_dang_nhap_ai() -> None:
     """Dữ liệu lấy từ két có cả đăng nhập ChatGPT của máy kia. OpenAI huỷ mã cũ mỗi lần gia hạn, nên hai máy chung một đăng nhập là một máy
     bị văng. Máy vừa nhận dữ liệu bỏ bản chép, đăng nhập lại một lần (cùng tài khoản ChatGPT, hai máy hai lượt đăng nhập thì không sao)."""
@@ -190,6 +209,74 @@ def bo_dang_nhap_ai() -> None:
         m["openai_oauth"] = {**{k: "" for k in m["openai_oauth"]}, "expires_at": 0}
         cfgmod.write_settings(cfg)
         nhat_ky("bỏ đăng nhập ChatGPT chép từ máy kia, cần đăng nhập lại trên máy này")
+
+
+def _giu_rieng() -> None:
+    """Vừa đặt dữ liệu của máy chính vào máy này mà máy này vẫn làm máy phụ (V5.08): hai máy cùng chạy, nên mỗi máy phải giữ lượt đăng nhập
+    của mình. Trả lại cho máy này những gì nó đã tự đăng nhập, tự nối (lấy từ bản vừa cất ở _truoc-chuyen-may-*), rồi bỏ đăng nhập xoay chép
+    từ máy chính. Ghi lại id các kết nối cần đăng nhập riêng ở đây. Chạy lại lần nữa cũng ra đúng kết quả đó."""
+    import tisa_nhieu_may as nm
+    import secrets_store
+
+    def tep(p) -> dict:
+        try:
+            d = json.loads(Path(p).read_text(encoding="utf-8"))
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
+    ap = tep(cm.VIEC / "da-ap-dung.json")
+    cu, co = Path(ap.get("du_phong") or "/khong-co") / "trang-thai", ap.get("trang_thai_co")
+
+    def hai_ban(ten) -> tuple:
+        """(bản của máy này, bản của máy chính). Gói của máy chính không có tệp đó thì tệp đang nằm tại chỗ chính là của máy này."""
+        tai_cho = tep(cm.STATE_DIR / ten)
+        return (tep(cu / ten), tai_cho) if co is None or ten in co else (tai_cho, {})
+    khoa_cu = None
+    try:        # khóa mã hoá của máy này vừa đổi theo máy chính: giải bằng khóa cũ, khóa lại bằng khóa đang dùng
+        from cryptography.fernet import Fernet
+        if (cu / ".secret_key").is_file():
+            khoa_cu = Fernet((cu / ".secret_key").read_bytes().strip())
+    except Exception:  # noqa: BLE001 - thiếu thư viện hay khóa hỏng: phần mã hoá coi như không trả lại được
+        khoa_cu = None
+
+    def doi(x):
+        if isinstance(x, dict):
+            return {k: doi(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [doi(v) for v in x]
+        if isinstance(x, str) and x.startswith("enc:") and khoa_cu:
+            try:
+                return secrets_store.encrypt(khoa_cu.decrypt(x[4:].encode("ascii")).decode("utf-8"))
+            except Exception:  # noqa: BLE001 - lần trước làm dở, chỗ này đã khóa bằng khóa mới rồi thì để nguyên
+                return x if secrets_store.decrypt(x) else ""
+        return x
+
+    def ghi_tep(ten, d):
+        for lan in range(4):
+            try:
+                return nm._ghi(cm.STATE_DIR / ten, d)
+            except PermissionError:      # Windows: tệp đang bị phần mềm khác mở
+                if lan == 3:
+                    raise
+                time.sleep(0.3 * (lan + 1))
+    minh, chung = hai_ban(".oauth_mcp.json")
+    rieng = {k: v for k, v in doi(minh).items() if isinstance(v, dict) and v.get("access_token")}
+    thieu = {k for k, v in chung.items() if isinstance(v, dict) and not nm._oauth_di_chung(v) and k not in rieng}
+    ghi(can_dang_nhap_lai=sorted(thieu | set(doc().get("can_dang_nhap_lai") or [])) or None)
+    if rieng or chung:
+        ghi_tep(".oauth_mcp.json", nm._oauth_gop(rieng, chung))
+    o_day, gui = hai_ban("mcp_servers.json")
+    o_day = doi(o_day)
+    if o_day.get("connections"):
+        ghi_tep("mcp_servers.json", nm._ket_noi_gop(o_day, gui, {}, rieng)[0])
+    gpt = doi((hai_ban("settings.json")[0].get("model") or {}).get("openai_oauth") or {})
+    if gpt.get("refresh_token"):
+        import config as cfgmod
+        cfg = cfgmod.read_settings()
+        cfg.setdefault("model", {})["openai_oauth"] = gpt
+        cfgmod.write_settings(cfg)
+    else:
+        bo_dang_nhap_ai()
 
 
 def mat_khau_goc(cfg=None) -> bool:
@@ -226,6 +313,34 @@ def kieu_vao() -> str:
     except Exception as e:  # noqa: BLE001 - lỗi gì cũng coi như không được, màn đăng nhập của máy vẫn còn đó
         nhat_ky(f"không xét được cách vào: {type(e).__name__}")
         return ""
+
+
+def chua_dung() -> bool:
+    """Máy vừa cài, chưa có tin nhắn nào. Học viên cũ còn hội thoại trên máy thì không bị tự chuyển sang tisaagent.com."""
+    p = cm.STATE_DIR / "conversations.db"
+    if not p.exists():
+        return True
+    try:
+        import sqlite3
+        with contextlib.closing(sqlite3.connect(p.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)) as c:
+            return c.execute("SELECT 1 FROM messages LIMIT 1").fetchone() is None
+    except Exception:  # noqa: BLE001 - không chắc thì coi như đã dùng
+        return False
+
+
+def man_dang_nhap() -> dict:
+    """Cho màn đăng nhập và các tệp mở TISA BOT, chỉ trả khi hỏi ngay trên máy này.
+      tisa_tu: máy vừa cài, trình duyệt đi thẳng tới trang nối tài khoản.
+      tisa_mo: mở bằng gì. "web" = trình duyệt mặc định, "chrome" / "edge" = trình duyệt đã nối, nơi đang có phiên đăng nhập. "" = như cũ."""
+    kieu = kieu_vao()
+    tu = kieu == "moi" and chua_dung()
+    return {"tisa_tk": kieu, "mat_khau_goc": mat_khau_goc(), "tisa_tu": tu, "tisa_mo": "web" if tu else doc().get("trinh_duyet") or ""}
+
+
+def ten_trinh_duyet(h) -> str:
+    """Trình duyệt vừa nối xong. Brave, Cốc Cốc tự nhận là Chrome trong user-agent, nên chỉ tin sec-ch-ua."""
+    nhan = h.get("sec-ch-ua") or ""
+    return "edge" if "Microsoft Edge" in nhan else "chrome" if "Google Chrome" in nhan else "web"
 
 
 def _bam(x: str) -> str:
@@ -334,8 +449,26 @@ def _he() -> str:
 
 
 def _ten_may() -> str:
+    """Tên chủ tự đặt, chưa đặt thì lấy tên máy tính (bỏ đuôi .local của Mac cho dễ đọc)."""
     import tisa_kich_hoat
-    return tisa_kich_hoat.ten_may() or platform.node()[:60]
+    return doc().get("ten_rieng") or re.sub(r"\.(local|lan|home)$", "", tisa_kich_hoat.ten_may() or platform.node()[:60], flags=re.I)
+
+
+def dat_ten_may(ten: str) -> dict:
+    ten = re.sub(r"\s+", " ", re.sub(r"[^\w .\-]", "", ten)).strip()[:40]
+    if len(ten) < 2:
+        return {"ok": False, "error": "Tên máy cần ít nhất 2 chữ, ví dụ: Máy văn phòng."}
+    ghi(ten_rieng=ten)
+    _danh_thuc.set()            # nhịp kế gửi tên mới lên trang tài khoản và các máy còn lại
+    return {"ok": True, "ten": ten}
+
+
+def ten_mien(ten: str, thu: bool = False) -> dict:
+    """Đặt tên địa chỉ web ngay trong TISA BOT. thu=True chỉ hỏi còn trống không."""
+    j = goi("ten-mien", {"ten": ten, **({"thu": True} if thu else {})})
+    if not thu:
+        _danh_thuc.set()
+    return j
 
 
 def _cong_may() -> int:
@@ -411,7 +544,7 @@ def dang_xuat() -> dict:
 def _bo_noi(ly_do: str) -> None:
     _tat_ham()
     d = doc()
-    ghi(khoa=None, khoa_nhom=None, cho_du_lieu=None, vai=None, nhip=None, bi_khoa=None, ly_do=None, ham=None, ket=None, chon=None, da_go=ly_do, vai_ap=d.get("vai_ap") if cach_ly_cua_ta() else None)
+    ghi(khoa=None, khoa_nhom=None, cho_du_lieu=None, vai=None, nhip=None, bi_khoa=None, ly_do=None, ham=None, ket=None, chon=None, trinh_duyet=None, da_go=ly_do, vai_ap=d.get("vai_ap") if cach_ly_cua_ta() else None)
     nhat_ky("bỏ nối: " + ly_do)
 
 
@@ -454,8 +587,11 @@ def _ve_phu() -> None:
     cm._luu_che_do_thu({"giai_doan": "thu", "tai_khoan": True, "luc": time.time(), "kenh_tam_tat": []})
     try:        # chuyển sang máy tính khác: token xoay đi theo máy mới. Chuyển sang máy chủ 24/7: token ở lại máy tính này.
         moi = next((m for m in ((doc().get("nhip") or {}).get("may") or []) if m.get("cho") or (m.get("chinh") and m.get("id") != doc().get("may_id"))), {})
-        if moi and moi.get("loai") != "may_chu":
-            ghi(can_dang_nhap_lai=bo_token_xoay() or None)
+        # (V5.08) Chỉ bỏ khi máy mới THẬT SỰ đã lấy dữ liệu từ két (có bản chép). Máy mới bắt đầu trắng thì đăng nhập ở máy này vẫn là của
+        # riêng nó, xóa đi là bắt chủ đăng nhập lại oan. `lay`: lúc máy đó lấy két; web bản cũ không gửi thì làm như trước.
+        lay = moi.get("lay") if "lay" in moi else time.time()
+        if moi and moi.get("loai") != "may_chu" and float(lay or 0) > float(doc().get("bo_token_luc") or 0):
+            ghi(can_dang_nhap_lai=bo_token_xoay() or None, bo_token_luc=time.time())
     except Exception as e:  # noqa: BLE001
         nhat_ky(f"chưa dọn được đăng nhập dùng riêng: {type(e).__name__}")
     ghi(vai_ap="dang_buong")
@@ -490,13 +626,23 @@ def khi_khoi_dong() -> None:
         if ct.get("giai_doan") in cm.CACH_LY_GD and not ct.get("tai_khoan"):
             ct["tai_khoan"] = True
             cm._luu_che_do_thu(ct)
-            d = ghi(lay_ket=None, lay_ket_xong=time.time(), chon=True, muon_chinh=True, cho_du_lieu=None)
-            bo_dang_nhap_ai()
+            phu = bool(d.get("lay_phu"))         # dùng cả hai máy: máy chính vẫn là máy kia
+            d = ghi(lay_ket=None, lay_phu=None, lay_ket_xong=time.time(), chon=True, muon_chinh=None if phu else True, cho_du_lieu=None,
+                    dang_giu_rieng=phu or None, can_dang_nhap_lai=None)
+            if not phu:
+                bo_dang_nhap_ai()
             if _may_chu() and _may_chu().la_may_chu():        # HeyGen, SnapGen... ở lại máy tính, nơi dùng chúng để dựng video
                 d = ghi(can_dang_nhap_lai=bo_token_xoay() or None)
             nhat_ky("đã đặt dữ liệu từ két vào máy")
         else:
-            d = ghi(lay_ket=None, ket_loi_luc=time.time(), loi_ket="Chưa đặt được dữ liệu từ két vào máy này. Thử lại, hoặc nhắn Admin hỗ trợ.")
+            d = ghi(lay_ket=None, lay_phu=None, ket_loi_luc=time.time(), loi_ket="Chưa đặt được dữ liệu từ két vào máy này. Thử lại, hoặc nhắn Admin hỗ trợ.")
+    if d.get("dang_giu_rieng"):          # xong mới bỏ dấu: lỗi giữa chừng (tệp đang khóa) thì lần khởi động sau làm lại
+        try:
+            _giu_rieng()
+            d = ghi(dang_giu_rieng=None)
+        except Exception as e:  # noqa: BLE001 - không được chặn TISA BOT khởi động
+            nhat_ky(f"chưa trả xong đăng nhập riêng của máy này, lần khởi động sau làm tiếp: {type(e).__name__}")
+        cm.ap_cach_ly()                  # danh sách kết nối vừa đổi: tắt lại Zalo ở máy phụ
     if cach_ly_cua_ta():
         ghi(vai_ap="phu")
     elif d.get("vai_ap"):
@@ -708,8 +854,10 @@ def cat_ket() -> dict:
         shutil.rmtree(tam, ignore_errors=True)
 
 
-def lay_ket(kid: str) -> dict:
-    """Lấy một bản trong két về máy này, rồi khởi động lại để đặt dữ liệu vào. Dữ liệu đang có được cất ở _truoc-chuyen-may-*."""
+def lay_ket(kid: str, phu: bool = False) -> dict:
+    """Lấy một bản trong két về máy này, rồi khởi động lại để đặt dữ liệu vào. Dữ liệu đang có được cất ở _truoc-chuyen-may-*.
+    `phu`: dùng cả hai máy, máy này vẫn là máy phụ và không nhận đăng nhập xoay của máy chính. Không thì máy này lên thay máy cũ."""
+    phu = bool(phu) and not (_may_chu() and _may_chu().la_may_chu())
     import httpx
     ds = goi("ket-ds")["ds"]
     k = next((x for x in ds if x["id"] == kid), None) if kid else (ds[0] if ds else None)
@@ -725,7 +873,7 @@ def lay_ket(kid: str) -> dict:
         with open(tep, "wb") as f, httpx.Client(timeout=httpx.Timeout(120, connect=20)) as c:
             while da < k["kich_thuoc"]:
                 try:
-                    with c.stream("GET", cau_hinh()["cong"] + "/api/may/ket-tai", params={"id": k["id"], "tu": da},
+                    with c.stream("GET", cau_hinh()["cong"] + "/api/may/ket-tai", params={"id": k["id"], "tu": da, **({"phu": 1} if phu else {})},
                                   headers={"user-agent": "TISA-BOT", "authorization": "Bearer " + _khoa_may()}) as r:
                         if r.status_code != 200:
                             raise LoiCong("Chưa lấy được bản này từ két (%s)." % r.status_code, r.status_code)
@@ -740,11 +888,11 @@ def lay_ket(kid: str) -> dict:
         if k.get("bam") and h.hexdigest() != k["bam"]:
             raise LoiCong("Bản tải về không khớp, có thể hỏng giữa đường. Bấm thử lại.")
         cm.nhan(tep, khoa, bao=lambda pt, chu: _bao("lay", 50 + pt / 2, chu))
-        ghi(lay_ket=k["id"], loi_ket=None)
+        ghi(lay_ket=k["id"], lay_phu=phu or None, loi_ket=None)
         try:
             cm.hen_ap_dung(khoi_dong_lai=True, dong_y_quay_lai=True)
         except Exception:
-            ghi(lay_ket=None)
+            ghi(lay_ket=None, lay_phu=None)
             raise
         nhat_ky("đã tải két về, chờ khởi động lại")
         return {"ok": True, "chu": "Đã lấy xong. TISA BOT đang khởi động lại để đặt dữ liệu vào.", "khoi_dong_lai": True}
@@ -835,7 +983,7 @@ def tinh_trang() -> dict:
             "chon": bool(d.get("chon")), "bi_khoa": bool(d.get("bi_khoa")), "ly_do": d.get("ly_do") or "", "da_go": d.get("da_go") or "", "loi_nhip": d.get("loi_nhip") or "",
             "luc_nhip": d.get("luc_nhip"), "nhip": d.get("nhip") or {}, "ham": {k: h.get(k) for k in ("bat", "dia_chi", "loi")}, "duong_ham": duong,
             "co_mat_khau": cfgmod.auth_enabled(), "mat_khau_goc": mat_khau_goc(), "ket": d.get("ket") or {}, "loi_ket": d.get("loi_ket") or "", "lay_ket_xong": d.get("lay_ket_xong"),
-            "viec": dict(_viec), "can_dang_nhap_lai": d.get("can_dang_nhap_lai") or [], **(mc.tinh_trang() if mc else {}), "cach_cu": _cach_cu(), "noi_luc": d.get("noi_luc"), "cach_ly": cach_ly_cua_ta(), "nhieu_may": _nhieu_may_lo(), "ten_may": _ten_may(), "ban": _ban(),
+            "viec": dict(_viec), "can_dang_nhap_lai": can_dang_nhap_lai(), **(mc.tinh_trang() if mc else {}), "cach_cu": _cach_cu(), "noi_luc": d.get("noi_luc"), "cach_ly": cach_ly_cua_ta(), "nhieu_may": _nhieu_may_lo(), "ten_may": _ten_may(), "ban": _ban(),
             "dang_cho": {"ma": _noi.get("ma"), "link": _noi.get("link"), "het": _noi.get("het")} if _noi.get("ma") and _noi.get("het", 0) > time.time() else None}
 
 
@@ -899,6 +1047,7 @@ def gan(app, chu=None, tai_may=None, cap_phien=None) -> None:
         # Vừa đồng ý xong từ màn đăng nhập của máy: đúng trình duyệt đã bấm (thẻ trong cookie) thì cấp phiên, khỏi gõ mật khẩu của máy.
         if not (cap_phien and tai_may(request) and nhan_phien(request.cookies.get("tisa_vao", ""))):
             return RedirectResponse("/", status_code=302)
+        ghi(trinh_duyet=ten_trinh_duyet(request.headers))
         r = cap_phien(request, RedirectResponse("/tisa-tai-khoan/?moi=1", status_code=302))
         r.delete_cookie("tisa_vao", path="/tisa-tai-khoan/")
         return r
@@ -935,6 +1084,7 @@ def gan(app, chu=None, tai_may=None, cap_phien=None) -> None:
         elif not dung_the(the, _vao_xong.get("the")):
             return JSONResponse({"ok": False, "trang_thai": "het", "error": "Lượt đăng nhập đã hết hạn. Bấm Đăng nhập lại."})
         if nhan_phien(the):
+            ghi(trinh_duyet=ten_trinh_duyet(request.headers))
             r = cap_phien(request, JSONResponse({"ok": True, "trang_thai": "xong"}))
             r.delete_cookie("tisa_vao", path="/tisa-tai-khoan/")
             return r
@@ -956,9 +1106,9 @@ def gan(app, chu=None, tai_may=None, cap_phien=None) -> None:
         if viec == "noi":
             return await lam(request, bat_dau_noi, *cong_va_nha(request))
         if viec == "ket-lay":
-            return await lam(request, chay_viec, "lay", lay_ket, str(b.get("id") or "")[:40])
+            return await lam(request, chay_viec, "lay", lay_ket, str(b.get("id") or "")[:40], bool(b.get("phu")))
         bang = {"so": (nhan_so, re.sub(r"\D", "", str(b.get("so") or ""))[:6]), "dang-xuat": (dang_xuat,), "len-chinh": (len_chinh, bool(b.get("ep"))), "may-phu": (lam_may_phu,),
-                "doc-lap": (chay_doc_lap,), "dia-chi": (dat_ham, bool(b.get("bat"))), "ket-cat": (chay_viec, "cat", cat_ket), "hoi-ngay": (lambda: {"ok": bool(nhip()) or not da_noi()},)}
+                "doc-lap": (chay_doc_lap,), "dia-chi": (dat_ham, bool(b.get("bat"))), "ten-mien": (ten_mien, str(b.get("ten") or "")[:60], bool(b.get("thu"))), "qr": (goi, "qr-dia-chi", {}), "ten-may": (dat_ten_may, str(b.get("ten") or "")[:80]), "ket-cat": (chay_viec, "cat", cat_ket), "hoi-ngay": (lambda: {"ok": bool(nhip()) or not da_noi()},)}
         if viec not in bang:
             return loi("Không có việc này.", 404)
         return await lam(request, *bang[viec])

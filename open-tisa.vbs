@@ -44,11 +44,17 @@ End Function
 Sub OpenWindow()
   ' App window (no address bar, own taskbar entry): Edge ships with every Windows 10/11,
   ' then Chrome, then whatever the default browser is.
-  Dim cands, c
+  Dim cands, c, mo
   cands = Array(sh.ExpandEnvironmentStrings("%ProgramFiles(x86)%") & "\Microsoft\Edge\Application\msedge.exe", _
                 sh.ExpandEnvironmentStrings("%ProgramFiles%") & "\Microsoft\Edge\Application\msedge.exe", _
                 sh.ExpandEnvironmentStrings("%ProgramFiles%") & "\Google\Chrome\Application\chrome.exe", _
                 sh.ExpandEnvironmentStrings("%LocalAppData%") & "\Google\Chrome\Application\chrome.exe")
+  mo = CachMo(url)
+  If mo = "web" Then
+    sh.Run url, 1, False
+    Exit Sub
+  End If
+  If mo = "chrome" Then cands = Array(cands(2), cands(3))
   For Each c In cands
     If fso.FileExists(c) Then
       sh.Run """" & c & """ --app=" & url, 1, False
@@ -57,3 +63,23 @@ Sub OpenWindow()
   Next
   sh.Run url, 1, False
 End Sub
+
+' V5.08: which browser to open. "web" = the default browser (machine just installed: the student is signed in to
+' tisaagent.com there and connects with one click). "chrome" / "edge" = the browser this machine was connected from,
+' where the TISA BOT login lives. "" = no answer or an older machine: same order as always. ASCII only.
+Function CachMo(goc)
+  Dim http, t, m
+  CachMo = ""
+  t = ""
+  On Error Resume Next
+  Set http = CreateObject("MSXML2.ServerXMLHTTP.6.0")
+  http.setTimeouts 2000, 2000, 5000, 5000
+  http.Open "GET", goc & "/auth/status", False
+  http.Send
+  If Err.Number = 0 Then t = http.responseText
+  Err.Clear
+  On Error GoTo 0
+  For Each m In Array("web", "chrome", "edge")
+    If InStr(t, """tisa_mo"":""" & m & """") > 0 Then CachMo = m
+  Next
+End Function

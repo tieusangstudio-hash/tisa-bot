@@ -46,6 +46,7 @@ on:
 # test run never sends anything to the real ones.
 env:
   TISA_KICH_HOAT_MAY_CHU: http://127.0.0.1:7799
+  TISA_TAI_KHOAN_CONG: http://127.0.0.1:7799
 
 concurrency:
   group: desktop-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -161,6 +162,16 @@ jobs:
           }
           if (-not $ok) { Get-Content (Join-Path $dir "server\tisa.log") -Tail 80 -ErrorAction SilentlyContinue; throw "TISA BOT did not answer /health" }
           Write-Host "TISA BOT is up after a fresh install"
+          # V5.08: on a machine just installed the shortcut opens the default browser (a normal tab), not an app window.
+          # cscript prints a script error with its line number, wscript would only show a box nobody clicks here.
+          $mo = (Invoke-RestMethod http://127.0.0.1:7777/auth/status -TimeoutSec 20).tisa_mo
+          if ($mo -ne "web") { throw "a fresh machine should open the default browser, got '$mo'" }
+          $o = (& cscript.exe //nologo (Join-Path $dir "open-tisa.vbs") 2>&1 | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $o) { throw "open-tisa.vbs: $o" }
+          Start-Sleep -Seconds 5
+          $app = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match "--app=http://127.0.0.1:7777" -and $_.Name -match "msedge|chrome" }
+          if ($app) { throw "open-tisa.vbs opened an app window on a fresh machine" }
+          Write-Host "The shortcut opens the default browser on a fresh machine"
           $b = $false; for ($i = 0; $i -lt 60; $i++) { Start-Sleep -Seconds 3; try { if ((Invoke-WebRequest http://127.0.0.1:7788/health -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $b = $true; break } } catch { } }
           if (-not $b) { Get-Content "$env:USERPROFILE\.doi-quan-ai\logs\suite.log" -Tail 40 -ErrorAction SilentlyContinue; throw "Board did not answer" }
           Write-Host "Board is up"
@@ -191,6 +202,16 @@ jobs:
           if ($text.Contains("[LOI]")) { throw "the bootstrap reported an error" }
           if ($text.Contains("CLIXML")) { throw "CLIXML leaked into the wizard log" }
           if (-not (Test-Path (Join-Path $env:LOCALAPPDATA "Programs\TISA BOT\bootstrap.ps1"))) { throw "bootstrap.ps1 not installed" }
+
+      # The one line students paste (tisaagent.com/win runs this file with TISA_SILENT=1): no wizard, then TISA BOT is up.
+      - name: Smoke test - the one-line install students paste
+        shell: powershell
+        timeout-minutes: 20
+        run: |
+          $env:TISA_SILENT = "1"
+          Get-Content packaging\windows\get-tisa-bot.ps1 -Raw | Invoke-Expression
+          for ($i = 0; $i -lt 60; $i++) { Start-Sleep -Seconds 2; try { if ((Invoke-WebRequest http://127.0.0.1:7777/health -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { Write-Host "up"; exit 0 } } catch { } }
+          throw "TISA BOT did not answer after the one-line install"
 
       # SignPath signs this very artifact, by its id: it checks that the file came out of this run.
       - uses: actions/upload-artifact@v4

@@ -12,6 +12,7 @@ import os
 import re
 import sys
 import threading
+import time
 import unicodedata
 import uuid
 from pathlib import Path
@@ -57,16 +58,83 @@ def _locked(fn):
     return wrap
 
 
+# (V5.08) Tệp này giữ mọi khóa API của kết nối. Trước đây ghi thẳng, tắt máy giữa chừng là tệp cụt, và lần thêm kết nối kế tiếp ghi đè
+# bằng danh sách gần như rỗng. Nay ghi tệp tạm rồi thay, giữ một bản .bak, và đọc chưa được thì tuyệt đối không ghi.
+_TOT = [None]        # nội dung (chữ) đọc hoặc ghi được gần nhất của STORE
+
+
+def _bak():
+    return STORE.with_name(STORE.name + ".bak")
+
+
+def _doc_tep(path):
+    """Nội dung tệp danh sách. Không đọc nổi thì dùng bản nhớ, rồi bản .bak. Ném OSError khi không còn cách nào: không được coi là rỗng."""
+    loi = None
+    for lan in range(6):
+        if lan:
+            time.sleep(0.04 * lan)
+        try:
+            chu = path.read_text(encoding="utf-8")
+            if not chu.strip():
+                raise ValueError("tệp rỗng")        # mất điện lúc đang ghi hay để lại tệp 0 byte: là hỏng, không phải danh sách trống
+            d = json.loads(chu)
+            if path == STORE and d:
+                _TOT[0] = chu
+            return d
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError) as e:
+            loi = e
+    print(f"[mcp_store] lỗi đọc {path.name}: {type(loi).__name__}: {loi}", file=sys.stderr)
+    if path == STORE:
+        cuu = _TOT[0]
+        if not cuu:
+            try:
+                cuu = _bak().read_text(encoding="utf-8")
+                json.loads(cuu)
+            except (OSError, ValueError):
+                cuu = None
+        if isinstance(loi, ValueError):      # tệp hỏng thật: cất riêng, dùng bản tốt gần nhất
+            try:
+                os.replace(path, path.with_name(f"mcp_servers.hong-{int(time.time())}.json"))
+                if cuu:
+                    _ghi_tep(cuu)
+                    print("[mcp_store] danh sách kết nối hỏng, đã lấy lại từ bản dự phòng", file=sys.stderr)
+            except OSError:
+                pass
+            return json.loads(cuu) if cuu else None
+        if cuu:
+            return json.loads(cuu)
+    elif isinstance(loi, ValueError):
+        return None
+    raise OSError(f"chưa đọc được {path.name}: {type(loi).__name__}")
+
+
+def _ghi_tep(chu):
+    tam = STORE.with_name(STORE.name + ".tmp")
+    with open(tam, "w", encoding="utf-8") as f:
+        f.write(chu)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.chmod(tam, 0o600)
+    except OSError:
+        pass
+    for lan in range(8):
+        try:
+            os.replace(tam, STORE)
+            break
+        except PermissionError:          # Windows: phần mềm diệt virus hoặc luồng khác đang mở tệp
+            if lan == 7:
+                raise
+            time.sleep(0.05 * (lan + 1))
+    _TOT[0] = chu
+
+
 @_locked
 def _load():
-    raw = None
-    path = STORE if STORE.exists() else (_LEGACY_STORE if _LEGACY_STORE.exists() else None)
-    if path:
-        try:
-            raw = json.loads(path.read_text(encoding="utf-8"))
-        except Exception as e:
-            print(f"[mcp_store] lỗi đọc {path.name}: {e}", file=sys.stderr)
-            raw = None
+    path = STORE if STORE.exists() or not _LEGACY_STORE.exists() else _LEGACY_STORE
+    raw = _doc_tep(path)
     if not raw:
         return {"version": 2, "connections": []}
     if raw.get("version") == 2 and "connections" in raw:
@@ -134,7 +202,14 @@ ON_SAVE: list = []
 
 def _save(d):
     with _LOCK:
-        STORE.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+        cu = _TOT[0]
+        _ghi_tep(json.dumps(d, ensure_ascii=False, indent=2))
+        if cu and cu != _TOT[0]:         # bản liền trước, phòng khi tệp chính hỏng
+            try:
+                _bak().write_text(cu, encoding="utf-8")
+                os.chmod(_bak(), 0o600)
+            except OSError:
+                pass
     for fn in list(ON_SAVE):
         try:
             fn()

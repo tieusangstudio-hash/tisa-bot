@@ -404,6 +404,9 @@ def mo_cach_cu() -> bool:
 def da_kich_hoat() -> bool:
     if la_may_chu():
         return True
+    if os.getenv("TISA_BAN_THU") == "1":      # bản thử cạnh bản chính: theo đúng bản chính trên máy này (tisa_ban_thu.py)
+        import tisa_ban_thu
+        return tisa_ban_thu.duoc_dung()
     if not cau_hinh()["bat"]:
         return True
     s = trang_thai_may()
@@ -1536,6 +1539,14 @@ def _han_che(ip: str, so: int = 20, giay: int = 900) -> bool:
     return False
 
 
+def _ban_thu() -> dict:
+    try:
+        import tisa_ban_thu as bt
+        return {"ban_thu": bt.la_ban_thu(), "ban_thu_mo": bt.ho_tro() and not bt.la_ban_thu()}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def gan(app, **deps) -> None:
     D.update(deps)
     import asyncio
@@ -1574,7 +1585,7 @@ def gan(app, **deps) -> None:
         s = trang_thai_may()
         ch = cau_hinh()
         out = {"ok": True, "may_chu": la_may_chu(), "da_kich_hoat": da_kich_hoat(), "bat": ch["bat"], "zalo": ch["zalo"],
-               "phien_ban": phien_ban(), "ten_may": ten_may(), "tai_khoan": _co_tai_khoan(), "may_cu": may_da_dung(),
+               "phien_ban": phien_ban(), "ten_may": ten_may(), "tai_khoan": _co_tai_khoan(), "may_cu": may_da_dung(), **_ban_thu(),
                "thu": bool(os.getenv("TISA_KICH_HOAT_MAY_CHU")),   # đang trỏ sang máy chủ cấp mã để thử
                "may": {"ten": s.get("ten"), "kich_hoat_luc": s.get("kich_hoat_luc"), "khoa": bool(s.get("khoa")) or _tai_khoan() is False,
                        "ly_do": s.get("ly_do") or _ly_do_tai_khoan(), "cho_duyet": s.get("cho_duyet"), "co_token": bool(s.get("token")),

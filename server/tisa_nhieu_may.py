@@ -118,6 +118,132 @@ def _oauth_gop(cu: dict, moi: dict) -> dict:
                 or float(v.get("expires_at") or 0) > float(m.get("expires_at") or 0)):
             ra[k] = v
     return ra
+
+
+# ---- (V5.08, chủ báo 23/12/2026 "dùng 2 máy hay bị đá văng ra") Kết nối và khóa: GỘP, không ghi đè.
+# Trước đây mỗi lần máy chủ đổi cấu hình là cả danh sách kết nối của máy này bị thay bằng danh sách máy chủ: kết nối chỉ máy này có biến
+# mất, khóa gõ ở máy này bị khóa trống đè lên, đăng nhập ChatGPT hai máy chung một chuỗi token nên thay nhau văng.
+SO_KET_NOI = NM / "ket-noi-tu-may-chu.json"      # {id kết nối: dấu vân tay bản máy chủ gửi lần gần nhất}
+_DUOI_KHOA = ("key", "token", "secret", "password")
+
+
+def _giu_khoa(cu, moi):
+    """Bản máy chủ gửi về để trống khóa nào thì giữ khóa máy này đang có. Chỉ xét ô tên kết thúc bằng key, token, secret, password."""
+    if not isinstance(cu, dict) or not isinstance(moi, dict):
+        return moi
+    for k, v in cu.items():
+        if isinstance(v, dict) and isinstance(moi.get(k), dict):
+            _giu_khoa(v, moi[k])
+        elif isinstance(v, str) and v and not moi.get(k) and str(k).lower().endswith(_DUOI_KHOA):
+            moi[k] = v
+    return moi
+
+
+def _cai_dat_gop(cu: dict, moi: dict) -> dict:
+    """Áp settings.json máy chủ gửi về, giữ những gì thuộc riêng máy này."""
+    for k in KHOA_RIENG_MAY:
+        if k in cu:
+            moi[k] = cu[k]
+        else:
+            moi.pop(k, None)
+    m, c = moi.get("model"), cu.get("model")
+    if isinstance(m, dict):
+        c = c if isinstance(c, dict) else {}
+        # OpenAI hủy mã cũ mỗi lần gia hạn: hai máy chung một lượt đăng nhập ChatGPT là một máy văng. Mỗi máy giữ lượt của mình.
+        if isinstance(c.get("openai_oauth"), dict):
+            m["openai_oauth"] = c["openai_oauth"]
+        else:
+            m.pop("openai_oauth", None)
+        # Tài khoản AI phụ đăng nhập theo thư mục của từng máy: tài khoản chỉ máy này có thì ở lại.
+        ta, tk = m.get("accounts"), c.get("accounts")
+        if isinstance(tk, dict):
+            ta = m["accounts"] = ta if isinstance(ta, dict) else {}
+            for hang, ds in tk.items():
+                if isinstance(ds, list):
+                    co = ta.get(hang) if isinstance(ta.get(hang), list) else []
+                    ma = {a.get("id") for a in co if isinstance(a, dict)}
+                    ta[hang] = co + [a for a in ds if isinstance(a, dict) and a.get("id") not in ma]
+    return _giu_khoa({k: v for k, v in cu.items() if k not in KHOA_RIENG_MAY}, moi)
+
+
+def _dau_ket_noi(c: dict) -> str:
+    return hashlib.sha256(json.dumps({k: v for k, v in c.items() if k not in ("enabled", "is_default")}, sort_keys=True,
+                                     ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def _ket_noi_gop(cu: dict, moi: dict, so: dict, dang_nhap: dict) -> tuple:
+    """(danh sách sau khi gộp, sổ mới, tóm tắt). `so`: {id: dấu} lần nhận trước. `dang_nhap`: .oauth_mcp.json của máy này."""
+    def ds(d):
+        return [dict(c) for c in ((d or {}).get("connections") or []) if isinstance(c, dict) and c.get("id")]
+
+    def rieng(cid):          # máy này có lượt đăng nhập RIÊNG cho kết nối đó (HeyGen, SnapGen, Canva...)
+        e = (dang_nhap or {}).get(cid)
+        return isinstance(e, dict) and bool(e.get("access_token")) and not _oauth_di_chung(e)
+
+    o_day, gui, ghi_so = {c["id"]: c for c in ds(cu)}, ds(moi), {}
+    ma_gui, tt = {c["id"] for c in gui}, {"them": 0, "sua": 0, "giu": 0, "bo": 0}
+    ra = []
+    for cid, c in o_day.items():
+        if cid in ma_gui or cid not in so or rieng(cid):
+            ra.append(c)
+            tt["giu"] += cid not in ma_gui
+        else:
+            tt["bo"] += 1                       # từng nhận từ máy chủ, máy chủ đã xóa: xóa theo
+    vi_tri = {c["id"]: i for i, c in enumerate(ra)}
+    for m in gui:
+        cid, dau = m["id"], _dau_ket_noi(m)
+        if cid in vi_tri:
+            ghi_so[cid] = dau
+            c = ra[vi_tri[cid]]
+            if so.get(cid) == dau:
+                continue                        # máy chủ không đổi gì từ lần trước: giữ bản đang chạy ở máy này
+            n = {**m, "enabled": c.get("enabled"), "is_default": c.get("is_default")}
+            for o in ("headers", "env", "secrets", "config"):
+                if isinstance(c.get(o), dict):
+                    n[o] = {**c[o], **{k: v for k, v in (n.get(o) or {}).items() if v not in ("", None) or k not in c[o]}}
+            ra[vi_tri[cid]] = n
+            tt["sua"] += 1
+            continue
+        if so.get(cid) == dau:
+            ghi_so[cid] = dau                   # chủ đã xóa nó ở máy này: không đưa trở lại
+            continue
+        giong = [c for c in ra if (c.get("connector_id"), c.get("url")) == (m.get("connector_id"), m.get("url"))]
+        if m.get("auth") == "oauth" and cid not in (dang_nhap or {}) and any(rieng(c["id"]) for c in giong):
+            continue                            # máy này đã đăng nhập riêng đúng dịch vụ đó: khỏi thêm một dòng đỏ
+        ten = {str(c.get("slug") or "") for c in ra if c.get("connector_id") == m.get("connector_id")}
+        goc, i = str(m.get("slug") or ""), 2
+        while goc and m["slug"] in ten:
+            m["slug"], i = f"{goc}-{i}", i + 1
+        ghi_so[cid] = dau
+        ra.append(m)
+        tt["them"] += 1
+    co_mac_dinh = set()
+    for c in ra:                                # mỗi loại kết nối đúng một tài khoản mặc định, ưu tiên lựa chọn của máy này
+        loai = c.get("connector_id")
+        c["is_default"] = bool(c.get("is_default")) and loai not in co_mac_dinh
+        if c["is_default"]:
+            co_mac_dinh.add(loai)
+    for c in ra:
+        if c.get("connector_id") not in co_mac_dinh:
+            c["is_default"] = True
+            co_mac_dinh.add(c.get("connector_id"))
+    return {**(cu or {}), **{k: v for k, v in (moi or {}).items()}, "connections": ra}, ghi_so, tt
+
+
+def _doc_chac(p: Path) -> dict:
+    """Đọc tệp đang dùng trước khi gộp. Đang bị khóa thì ném lỗi để lần khởi động sau làm lại, không coi là rỗng."""
+    for lan in range(6):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            return d if isinstance(d, dict) else {}
+        except (FileNotFoundError, ValueError):
+            return {}
+        except OSError:
+            if lan == 5:
+                raise
+            time.sleep(0.1 * (lan + 1))
+
+
 _WIN_CAM = re.compile(r'[<>:"|?*\x00-\x1f]')
 
 _khoa = threading.RLock()
@@ -1184,28 +1310,33 @@ def _ap_cau_hinh_cho() -> int:
             chu = cm._thay(chu, cm._cap_doi({"may": goi.get("may") or {}}), "json")
             moi = json.loads(chu)
             dich = STATE_DIR / ten
+            so_moi = None
             if ten == "settings.json":
-                cu = _doc(dich, {}) or {}
-                for k in KHOA_RIENG_MAY:
-                    if k in cu:
-                        moi[k] = cu[k]
-                    else:
-                        moi.pop(k, None)
+                moi = _cai_dat_gop(_doc_chac(dich), moi)
             elif ten == ".oauth_mcp.json":
-                moi = _oauth_gop(_doc(dich, {}) or {}, moi)
+                moi = _oauth_gop(_doc_chac(dich), moi)
+            elif ten == "mcp_servers.json":
+                cu = _doc_chac(dich)
+                if len(cu.get("connections") or []) or len(moi.get("connections") or []):
+                    moi, so_moi, tt = _ket_noi_gop(cu, moi, _doc(SO_KET_NOI, {}) or {}, _doc_chac(STATE_DIR / ".oauth_mcp.json"))
+                    nhat_ky("gop_ket_noi", **tt)
             if dich.exists():
                 du_phong = NM / "cau-hinh-truoc" / time.strftime("%Y%m%d-%H%M%S")
                 du_phong.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(dich, du_phong / ten)
             _ghi(dich, moi)
+            if so_moi is not None:
+                _ghi(SO_KET_NOI, so_moi)
             n += 1
+        except OSError as e:                    # tệp đang bị khóa: giữ bản chờ, lần khởi động sau gộp tiếp
+            nhat_ky("loi_ap_cau_hinh", tep=f.name, loi=str(e)[:150])
+            continue
         except Exception as e:  # noqa: BLE001
             nhat_ky("loi_ap_cau_hinh", tep=f.name, loi=str(e)[:150])
-        finally:
-            try:
-                f.unlink()
-            except OSError:
-                pass
+        try:
+            f.unlink()
+        except OSError:
+            pass
     if n:
         nhat_ky("ap_cau_hinh", so=n)
     return n
@@ -1237,7 +1368,8 @@ def _chay_nen(loai, ham, *a):
     threading.Thread(target=chay, name="tisa-nm-" + loai, daemon=True).start()
 
 
-BO_TIEN_TO_GOI = ("trang-thai/trinh-duyet/", "trang-thai/local-ear/", "trang-thai/nhieu-may/", "trang-thai/chuyen-may/")
+BO_TIEN_TO_GOI = ("trang-thai/trinh-duyet/", "trang-thai/local-ear/", "trang-thai/nhieu-may/", "trang-thai/chuyen-may/",
+                  "trang-thai/accounts/")       # (V5.08) đăng nhập các tài khoản AI phụ: mỗi máy một lượt đăng nhập riêng
 
 
 def tao_ma_ghep(mat_khau: str) -> dict:
@@ -1399,6 +1531,25 @@ def sau_khi_ap_goi() -> None:
         cm._luu_che_do_thu(ct)
         c.pop("cho_ap_goi", None)
         _ghi(CAU_HINH, c)
+        _bo_dang_nhap_chep()
+
+
+def _bo_dang_nhap_chep() -> None:
+    """(V5.08) Gói nhân bản mang cả lượt đăng nhập HeyGen, SnapGen, ChatGPT... của máy kia. Hai máy dùng chung một lượt là thay nhau văng,
+    nên máy vừa nhân bản bỏ bản chép và đăng nhập riêng một lần. Khóa API dán tay, Google, Meta đi chung như cũ. Két của tài khoản
+    tisaagent.com đã làm vậy từ đầu; chuyển hẳn sang máy mới (tisa_chuyen_may) thì vẫn mang đủ."""
+    import tisa_tai_khoan as tk
+    for ten, viec in (("mcp", tk.bo_token_xoay), ("chatgpt", tk.bo_dang_nhap_ai)):
+        try:
+            viec()
+        except Exception as e:  # noqa: BLE001
+            nhat_ky("loi_bo_dang_nhap_chep", muc=ten, loi=f"{type(e).__name__}: {e}"[:150])
+    for f in (STATE_DIR / "accounts").glob("*/codex/auth.json"):
+        try:
+            f.unlink()
+        except OSError:
+            pass
+    nhat_ky("bo_dang_nhap_chep")
 
 
 def khi_khoi_dong() -> None:

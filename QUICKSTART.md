@@ -33,7 +33,7 @@ Sau khi cài, TISA BOT chạy ngay trên máy bạn, chỉ máy này mở đư�
 | TISA BOT | <http://127.0.0.1:7777> |
 | Đội Quân AI | <http://127.0.0.1:7788> (mở trên chính máy này thì tự vào) |
 
-Có tài khoản tisaagent.com: bấm nút **Đăng nhập tài khoản TISA**, trang tiếp theo chỉ từng bước. Email và mật khẩu tisaagent.com chỉ gõ trên trang tisaagent.com.
+Có tài khoản tisaagent.com: cài xong trình duyệt tự mở trang nối máy, bấm **Đồng ý, nối máy này** là vào dùng. Không thấy trang đó thì mở TISA BOT, bấm nút **Đăng nhập tài khoản TISA**. Email và mật khẩu tisaagent.com chỉ gõ trên trang tisaagent.com.
 
 Không có tài khoản tisaagent.com: bấm **Dùng mật khẩu riêng của máy này**, tên đăng nhập **admin**, mật khẩu **123456**.
 

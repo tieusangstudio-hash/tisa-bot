@@ -314,7 +314,12 @@ if [ ! -f .env ]; then cp env.example .env; chmod 600 .env; ok "Created .env fro
 own .env
 
 # --- 7. minimal config prompt ---
-if [ -t 0 ]; then
+# V5.08: on a Mac the person installing is a student with a Terminal window that TISA BOT opened. Two questions in English
+# (vault path, two-factor) stopped the install until they pressed Enter, and nothing told them to. Both have a safe default
+# and both can be set later inside the app, so a Mac is not asked. A VPS still is. TISA_HOI_KHI_CAI=1 asks everywhere.
+HOI=0
+if [ -t 0 ] && { [ "$(uname -s)" != "Darwin" ] || [ "${TISA_HOI_KHI_CAI:-0}" = "1" ]; }; then HOI=1; fi
+if [ "$HOI" = "1" ]; then
   read -rp "Vault path [blank = in-repo vault/]: " VP || true
   if [ -n "${VP:-}" ]; then
     if grep -q '^OBSIDIAN_VAULT_PATH=' .env; then sed -i.bak "s|^OBSIDIAN_VAULT_PATH=.*|OBSIDIAN_VAULT_PATH=$VP|" .env && rm -f .env.bak; else echo "OBSIDIAN_VAULT_PATH=$VP" >> .env; fi
@@ -412,7 +417,7 @@ fi
 # khoản. Cờ này KHÔNG phải rào bảo mật và không tự bật gì cả: 2FA chỉ thật sự bật sau khi
 # người dùng quét QR và nhập đúng một mã, vì bật trước lúc họ chứng minh app sinh đúng mã là
 # tự khoá họ ra ngoài chính máy vừa cài.
-if ! _env_has TISA_SETUP_2FA && [ -t 0 ]; then
+if ! _env_has TISA_SETUP_2FA && [ "$HOI" = "1" ]; then
   read -rp "  Turn on two-factor sign-in (Google Authenticator)? [y/N]: " TFA || true
   case "${TFA:-}" in
     [yY]*)

@@ -5632,9 +5632,21 @@ async function initAuthGate() {
     }
     wz.classList.add("open");
   } else {
+    if (tisaDiThangNoiMay(s)) return;
     tisaNutTaiKhoan(s);
     authOverlay.classList.add("open");
   }
+}
+// V5.08: máy vừa cài, chưa dùng lần nào thì đi thẳng tới trang nối tài khoản, khỏi dừng ở màn đăng nhập của máy. Ai chọn "mật
+// khẩu của máy" (học viên có mã kích hoạt) thì trình duyệt nhớ, lần sau không tự chuyển nữa.
+function tisaDiThangNoiMay(s) {
+  const nho = "tisa.vaoBangMatKhauMay";
+  try {
+    if (/[?&]mat-khau=1/.test(location.search)) localStorage.setItem(nho, "1");
+    if (!s.tisa_tu || window.top !== window || localStorage.getItem(nho) === "1") return false;
+  } catch (e) { return false; }
+  location.replace("/tisa-tai-khoan/?tu=1");
+  return true;
 }
 // V5.07: máy mới cài (còn mật khẩu có sẵn) và máy đã nối tisaagent.com thì nút "Đăng nhập tài khoản TISA" đứng trước, ô mật
 // khẩu riêng của máy gập lại. Máy chủ chỉ trả tisa_tk khi mở ngay trên máy đó; máy khác giữ màn đăng nhập như cũ.
@@ -5670,7 +5682,7 @@ document.getElementById("authSubmit").addEventListener("click", async () => {
       // password does not work" (customer report 2026-10-11). Check before reloading.
       const s = await _fetchAuthStatus(2, 300);
       if (s && s.authed === false) { err.textContent = window.t("app.login_cookie_lost"); return; }
-      if (/[?&]noi-tk=1/.test(location.search)) { location.href = "/tisa-tai-khoan/"; return; }   // tới từ trang nối tài khoản
+      if (/[?&]noi-tk=1/.test(location.search)) { location.href = "/tisa-tai-khoan/?tu=1"; return; }   // tới từ trang nối tài khoản
       location.reload(); return;
     }
     // needs_2fa = mật khẩu ĐÚNG rồi, chỉ còn thiếu mã. Hiện ô mã và đưa con trỏ vào đó luôn,

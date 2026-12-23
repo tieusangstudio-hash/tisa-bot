@@ -8,6 +8,7 @@ Store: STATE_DIR/.oauth_mcp.json - token mã hoá qua secrets_store.
 Không import mcp_client/mcp_hub (tránh vòng import).
 """
 import asyncio
+import atexit
 import base64
 import hashlib
 import ipaddress
@@ -16,6 +17,7 @@ import os
 import re
 import secrets as _secrets
 import sys
+import threading
 import time
 import urllib.parse
 
@@ -32,25 +34,120 @@ _pending = {}    # state -> {conn_id, verifier, token_endpoint, client_id, redir
 _PENDING_TTL = 600
 
 
+# (V5.08, chủ báo 23/12/2026 "MCP hay bị đá văng ra") Kho đăng nhập chỉ được sửa TỪNG kết nối, trên bản vừa đọc lại. Trước đây:
+# - đọc hỏng một lúc (Windows đang khóa tệp) thì coi như kho rỗng, lần ghi kế tiếp xóa sạch mọi đăng nhập khác;
+# - mở đăng nhập kết nối B đọc cả kho, chờ mạng vài giây rồi ghi bản cũ đè lên, làm mất token A vừa gia hạn trong lúc đó;
+# - token vừa gia hạn mà ghi đĩa hỏng thì mất luôn. Token xoay mất là nhà cung cấp thu hồi cả kết nối.
+_KHOA_KHO = threading.RLock()
+_CHO_GHI = {}        # token đã nhận về mà chưa ghi được xuống đĩa: giữ trong bộ nhớ, dùng luôn, ghi lại ở lần kế
+_BAN_TOT = [{}]      # bản đọc được gần nhất, chỉ để hiển thị khi đĩa đọc hỏng một lúc
+
+
+class KhoHong(OSError):
+    """Kho đăng nhập có đó mà chưa đọc được. Không được ghi gì, ghi là mất đăng nhập khác."""
+
+
+def _doc_kho() -> dict:
+    loi = None
+    for lan in range(6):
+        if lan:
+            time.sleep(0.04 * lan)
+        try:
+            d = json.loads(_STORE_PATH.read_text(encoding="utf-8"))
+            d = d if isinstance(d, dict) else {}
+            _BAN_TOT[0] = d
+            return json.loads(json.dumps(d))
+        except FileNotFoundError:
+            _BAN_TOT[0] = {}
+            return {}
+        except (OSError, ValueError) as e:
+            loi = e
+    if isinstance(loi, ValueError):      # tệp hỏng thật (mất điện, đĩa đầy): cất riêng rồi làm kho mới, để còn đăng nhập lại được
+        hong = _STORE_PATH.with_name(f"{_STORE_PATH.name}.hong-{int(time.time())}")
+        try:
+            os.replace(_STORE_PATH, hong)
+            print(f"[oauth kho] tệp đăng nhập hỏng, đã cất sang {hong.name}", file=sys.stderr)
+            tot = json.loads(json.dumps(_BAN_TOT[0]))
+            if tot:                      # ghi lại ngay: để trống thì lần đọc sau thấy không có tệp và coi như chưa đăng nhập gì
+                _save(tot)
+            return tot
+        except OSError as e:
+            loi = e
+    raise KhoHong(f"chưa đọc được kho đăng nhập: {type(loi).__name__}")
+
+
 def _load():
-    try:
-        if _STORE_PATH.exists():
-            return json.loads(_STORE_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        pass
-    return {}
+    with _KHOA_KHO:
+        try:
+            d = _doc_kho()
+        except KhoHong as e:
+            print(f"[oauth kho] {e}", file=sys.stderr)
+            d = json.loads(json.dumps(_BAN_TOT[0]))
+        d.update(json.loads(json.dumps(_CHO_GHI)))
+        return d
+
+
+def _sua(conn_id, ham):
+    """Sửa MỘT kết nối: đọc lại kho, `ham(mục đang có)` trả mục mới (None = xóa), ghi ngay. Trả mục vừa ghi."""
+    with _KHOA_KHO:
+        d = _doc_kho()
+        d.update(_CHO_GHI)
+        moi = ham(dict(d.get(conn_id) or {}))
+        if moi is None:
+            d.pop(conn_id, None)
+            _CHO_GHI.pop(conn_id, None)
+        else:
+            d[conn_id] = moi
+        _save(d)
+        _CHO_GHI.clear()
+        return moi
+
+
+def _giu(conn_id, ham):
+    """Như _sua, nhưng đĩa chưa ghi được thì giữ trong bộ nhớ: token vừa nhận về không được phép mất."""
+    with _KHOA_KHO:
+        for lan in range(3):
+            try:
+                return _sua(conn_id, ham)
+            except OSError as e:
+                print(f"[oauth kho] {conn_id}: chưa ghi được ({type(e).__name__}), giữ tạm trong bộ nhớ", file=sys.stderr)
+                time.sleep(0.1 * (lan + 1))
+        _CHO_GHI[conn_id] = ham(dict(_load().get(conn_id) or {}))
+        return _CHO_GHI[conn_id]
+
+
+def _ghi_not() -> None:
+    """Còn token chưa xuống đĩa thì ghi nốt."""
+    if _CHO_GHI:
+        with _KHOA_KHO:
+            for k in list(_CHO_GHI)[:1]:
+                try:
+                    _sua(k, lambda cu: cu)
+                except OSError:
+                    pass
 
 
 def _save(d):
     # (V4.37) Ghi nguyên tử: ghi tệp tạm rồi thay. Ghi thẳng làm bảng sức khỏe kết nối (đọc ở luồng khác) có lúc đọc trúng tệp
     # đang ghi dở, thấy rỗng và báo HeyGen, Canva... "mất kết nối" dù token vẫn còn.
     tam = _STORE_PATH.with_name(_STORE_PATH.name + ".tmp")
-    tam.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    with open(tam, "w", encoding="utf-8") as f:
+        f.write(json.dumps(d, ensure_ascii=False, indent=1))
+        f.flush()
+        os.fsync(f.fileno())             # chữ xuống tới đĩa rồi mới thay tệp: mất điện ngay sau đó không ra tệp rỗng
     try:
         os.chmod(tam, 0o600)
     except OSError:
         pass
-    os.replace(tam, _STORE_PATH)
+    for lan in range(8):
+        try:
+            os.replace(tam, _STORE_PATH)
+            break
+        except PermissionError:          # Windows: phần mềm diệt virus hoặc luồng khác đang mở tệp
+            if lan == 7:
+                raise
+            time.sleep(0.05 * (lan + 1))
+    _BAN_TOT[0] = json.loads(json.dumps(d))
 
 
 # (V4.37) MỘT bản TISA BOT giữ quyền gia hạn mỗi kết nối OAuth. HeyGen, Canva... đổi refresh token sau mỗi lần gia hạn và coi việc dùng lại
@@ -58,6 +155,43 @@ def _save(d):
 # cùng refresh token) mà chạy song song với bản chính thì hai bản thay nhau gia hạn và HeyGen văng liên tục (chủ báo 10/12/2026).
 # Sổ chung ở thư mục nhà ghi bản nào là chủ của từng kết nối: bản đăng nhập gần nhất là chủ; chỉ chủ được gia hạn.
 _CHU_PATH = Path.home() / ".tisa" / "oauth-chu.json"
+_NHIP_CHU = "_nhip"          # {thư mục trạng thái: lúc còn chạy}. Bản nào im quá lâu thì không còn giữ quyền gia hạn.
+_CHU_IM = 45 * 60
+_NGU = {"truoc": 0.0, "day": 0.0}      # nhịp cuối của bản này trước khi máy ngủ, và lúc thức dậy
+
+
+def _con_chay(chu: str, d: dict) -> bool:
+    """Bản TISA BOT giữ quyền còn đang chạy không. (V5.08) Trước đây chỉ xét thư mục còn hay mất: bản cũ bỏ không vẫn giữ quyền, bản
+    đang dùng không bao giờ gia hạn được, vài giờ sau là văng."""
+    goc = Path(chu)
+    if chu == _toi():
+        return True
+    if not goc.exists():
+        return False
+    try:
+        luc = float((d.get(_NHIP_CHU) or {}).get(chu) or 0)
+    except (TypeError, ValueError, AttributeError):
+        luc = 0
+    if luc:
+        if time.time() - luc < _CHU_IM:
+            return True
+        # Máy vừa ngủ dậy thì mọi bản cùng im như nhau: bản giữ quyền còn sống ngay trước lúc ngủ được chờ thêm một nhịp, không bị giành mất.
+        return time.time() - _NGU["day"] < 900 and _NGU["truoc"] - luc < _CHU_IM
+    # Bản trước V5.08 không báo nhịp: xem dữ liệu của nó có được ghi trong ngày không.
+    for ten in ("conversations.db", "conversations.db-wal", "tisa.log", ".oauth_mcp.json"):
+        try:
+            if time.time() - (goc / ten).stat().st_mtime < 86400:
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def bao_con_chay() -> None:
+    """Vòng kiểm kết nối (10 phút) gọi: ghi nhịp của bản này vào sổ chủ, và ghi nốt token chưa xuống đĩa."""
+    _ghi_not()
+    if _load():
+        _so_chu("", {}, chi_nhip=True)
 
 
 def _toi() -> str:
@@ -71,7 +205,7 @@ def _khoa_chu(ent, conn_id) -> str:
     return "%s|%s" % (str((ent or {}).get("token_endpoint") or ""), conn_id)
 
 
-def _so_chu(conn_id, ent, nhan=False) -> str:
+def _so_chu(conn_id, ent, nhan=False, chi_nhip=False) -> str:
     """Chủ của kết nối. nhan=True: ghi bản này làm chủ (sau khi đăng nhập). Chưa có chủ, hoặc chủ cũ không còn trên máy: bản này nhận."""
     try:
         import fcntl
@@ -87,8 +221,17 @@ def _so_chu(conn_id, ent, nhan=False) -> str:
             except (OSError, ValueError):
                 d = {}
             chu = str(d.get(k) or "")
-            if nhan or not chu or not Path(chu).exists():
+            nhip = d.get(_NHIP_CHU) if isinstance(d.get(_NHIP_CHU), dict) else {}
+            cua_minh = float(nhip.get(_toi()) or 0)
+            if cua_minh and time.time() - cua_minh > 1200:
+                _NGU.update(truoc=cua_minh, day=time.time())
+            doi = chi_nhip or time.time() - cua_minh > 300
+            if doi:
+                d[_NHIP_CHU] = {**{p: t for p, t in nhip.items() if time.time() - float(t or 0) < 30 * 86400}, _toi(): time.time()}
+            if not chi_nhip and (nhan or not chu or not _con_chay(chu, d)):
                 d[k] = chu = _toi()
+                doi = True
+            if doi:
                 tam = _CHU_PATH.with_name("oauth-chu.json.tmp")
                 tam.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
                 os.replace(tam, _CHU_PATH)
@@ -569,7 +712,7 @@ def _scope_bi_tu_choi(desc):
 _SCOPE_THU_LAI = 2   # tự bỏ phạm vi bị từ chối rồi mở lại trang đăng nhập tối đa ngần ấy lần, tránh vòng lặp
 
 
-async def start_auth(conn_id, redirect_uri, _retry=0, after=None):
+async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=False):
     """Bắt đầu OAuth cho 1 connection. Trả {ok, url?} hoặc {ok:False, error}.
 
     2 nhánh:
@@ -583,8 +726,9 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None):
     if not conn:
         return {"ok": False, "error": localefmt.chu("Kết nối không tồn tại", "Connection does not exist")}
     auth = (conn.get("connector") or {}).get("auth") or {}
-    store = _load()
-    ent = store.get(conn_id) or {}
+    ent = _load().get(conn_id) or {}
+    if _bo_client_cu:      # client đang lưu vừa bị máy chủ đăng nhập từ chối: đăng ký client mới
+        ent.pop("client_id", None)
     explicit = bool(auth.get("authorize_url") and auth.get("token_url"))
     may_chu = ""
     dan_link = False      # trình duyệt có thể ở máy khác: trang quay về 127.0.0.1 không tới được, người dùng dán link
@@ -722,13 +866,8 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None):
     if add_resource:
         q["resource"] = resource      # RFC 8707 - server bỏ qua nếu không dùng; giá trị chuẩn ở canonical_resource
     q.update(extra_params)            # vd Google: access_type=offline, prompt=consent (để có refresh_token)
-    ent.update(client_id=client_id, token_endpoint=token_endpoint, provider=provider)
-    if resource:
-        ent["resource"] = resource    # the token and refresh requests name the same resource (MCP authorization spec)
-    else:
-        ent.pop("resource", None)
-    store[conn_id] = ent
-    _save(store)
+    # (V5.08) client_id, token_endpoint, resource nằm trong _pending, chỉ ghi vào kho khi đăng nhập XONG (handle_callback). Trước đây ghi
+    # ngay ở đây, nên bấm Kết nối lại rồi đóng trang là đăng nhập đang tốt bị gắn nhầm client mới, lần gia hạn sau văng.
     out = {"ok": True, "url": authorize_endpoint + "?" + urllib.parse.urlencode(q)}
     if dan_link:
         out.update(dan_link=True, quay_ve=redirect_uri)
@@ -790,28 +929,24 @@ async def handle_callback(state, code, error="", error_description=""):
         import tisa_oauth_cimd
         if tisa_oauth_cimd.la_loi_client(error, error_description):   # client đã lưu hỏng: bỏ, đăng ký lại
             tisa_oauth_cimd.bo_client(p.get("may_chu", ""), p["redirect_uri"])
-            store = _load()
-            ent = store.get(p["conn_id"]) or {}
-            ent.pop("client_id", None)
-            store[p["conn_id"]] = ent
-            _save(store)
-            again = await start_auth(p["conn_id"], p["redirect_uri"], _retry=p.get("retry", 0) + 1)
+            again = await start_auth(p["conn_id"], p["redirect_uri"], _retry=p.get("retry", 0) + 1, after=p.get("after"),
+                                     _bo_client_cu=True)
             if again.get("ok"):
                 return {"ok": False, "retry_url": again["url"], "conn_id": p["conn_id"]}
     if error:
         # Nhà cung cấp báo lỗi ngay ở bước xin quyền: KHÔNG có code để đổi. Trước 0.175.1 TISA BOT vẫn đem chuỗi rỗng đi đổi
         # và chỉ hiện "invalid_grant", che mất lỗi thật.
         if error == "invalid_scope" and p.get("discovery") and p.get("retry", 0) < _SCOPE_THU_LAI:
-            store = _load()
-            ent = store.get(p["conn_id"]) or {}
             bad = _scope_bi_tu_choi(error_description)
-            if bad:
-                cu = list(ent.get("blocked_scopes") or [])
-                ent["blocked_scopes"] = cu + [x for x in bad if x not in cu]
-            else:
-                ent["scope_omit"] = True   # không biết phạm vi nào sai: thử lại không xin phạm vi nào
-            store[p["conn_id"]] = ent
-            _save(store)
+
+            def _chan(ent):
+                if bad:
+                    cu = list(ent.get("blocked_scopes") or [])
+                    ent["blocked_scopes"] = cu + [x for x in bad if x not in cu]
+                else:
+                    ent["scope_omit"] = True   # không biết phạm vi nào sai: thử lại không xin phạm vi nào
+                return ent
+            _sua(p["conn_id"], _chan)
             again = await start_auth(p["conn_id"], p["redirect_uri"], _retry=p.get("retry", 0) + 1,
                                      after=p.get("after"))
             if again.get("ok"):
@@ -871,6 +1006,11 @@ async def handle_callback(state, code, error="", error_description=""):
                               for v in store.values()):
         ent["xoay"] = True
     # Facebook không cấp refresh_token; long-lived ~60 ngày, gia hạn bằng fb_exchange_token (xem _refresh).
+    ent.update(client_id=p["client_id"], token_endpoint=p["token_endpoint"])
+    if p.get("resource"):
+        ent["resource"] = p["resource"]    # the token and refresh requests name the same resource (MCP authorization spec)
+    else:
+        ent.pop("resource", None)
     ent.update(access_token=secrets_store.encrypt(tk["access_token"]),
                refresh_token=secrets_store.encrypt(tk.get("refresh_token", "")),
                provider=p.get("provider", ""),
@@ -879,12 +1019,60 @@ async def handle_callback(state, code, error="", error_description=""):
                # mật (chỉ là danh sách phạm vi) nên lưu thẳng, khỏi mã hoá.
                scopes=str(tk.get("scope") or ""),
                expires_at=time.time() + float(tk.get("expires_in") or (5184000 if is_meta else 3600)))
-    store[p["conn_id"]] = ent
-    _save(store)
+    ent = _giu(p["conn_id"], lambda cu: ent)
+    _LOI_GIA_HAN.pop(p["conn_id"], None)
     if tk.get("refresh_token"):
         await asyncio.to_thread(_so_chu, p["conn_id"], ent, True)       # vừa đăng nhập ở bản này: bản này giữ quyền gia hạn
     return {"ok": True, "conn_id": p["conn_id"], "first_auth": first_auth,
             "email": _email_from_id_token(tk.get("id_token", "")), "after": p.get("after") or {}}
+
+
+# (V5.08) Vì sao lần gia hạn gần nhất hỏng, để trang Kết nối nói đúng: chỉ khi nhà cung cấp thu hồi thật mới bảo đăng nhập lại.
+# kieu: "het" (thu hồi, phải đăng nhập lại) | "tam" (mạng, dịch vụ bận: TISA BOT tự thử lại) | "chu" (bản TISA BOT khác đang giữ).
+_LOI_GIA_HAN = {}
+_NGHI_HET = 1800      # đăng nhập đã bị thu hồi thì nửa giờ mới hỏi lại một lần, khỏi gọi nhà cung cấp ở mỗi lượt dùng
+_LOI_TAM = ("temporarily_unavailable", "server_error", "slow_down", "internal_error", "timeout", "rate_limit", "too_many")
+
+
+def loi_gia_han(conn_id) -> str:
+    return str((_LOI_GIA_HAN.get(conn_id) or {}).get("kieu") or "")
+
+
+def _ghi_loi(conn_id, kieu, dau="") -> None:
+    cu = _LOI_GIA_HAN.get(conn_id) or {}
+    lan = int(cu.get("lan") or 0) + 1 if (cu.get("kieu"), cu.get("dau")) == (kieu, dau) else 1
+    _LOI_GIA_HAN[conn_id] = {"kieu": kieu, "luc": time.time(), "dau": dau, "lan": lan}
+
+
+def _dang_nghi(truoc, dau) -> bool:
+    """Vừa hỏng với đúng mã này thì khoan gọi nhà cung cấp: bị thu hồi nghỉ nửa giờ; dịch vụ bận nghỉ 3 giây rồi giãn dần tới 2 phút."""
+    if not truoc or truoc.get("dau") != dau:
+        return False
+    nghi = _NGHI_HET if truoc["kieu"] == "het" else min(120, 3 * 2 ** min(truoc["lan"] - 1, 9)) if truoc["kieu"] == "tam" else 0
+    return time.time() - truoc["luc"] < nghi
+
+
+def _bi_thu_hoi(ma_http, tk) -> bool:
+    """Nhà cung cấp từ chối hẳn (400, 401 kèm câu trả lời JSON) hay chỉ đang bận. Mỗi hãng đặt tên lỗi một kiểu (invalid_grant,
+    invalid_request "refresh token revoked", invalid_token, lỗi bọc trong object...), nên chỉ loại ra các mã tạm thời đã biết."""
+    if ma_http not in (400, 401) or not isinstance(tk, dict) or not tk:
+        return False
+    e = tk.get("error")
+    chu = " ".join(str(x) for x in ((e.get("code"), e.get("type"), e.get("status")) if isinstance(e, dict) else (e, tk.get("code")))).lower()
+    return not any(x in chu for x in _LOI_TAM)
+
+
+async def _gui_gia_han(url, data):
+    """POST xin token mới. Chỉ gửi lại khi CHẮC là yêu cầu chưa tới nơi (không nối được máy chủ): gửi hai lần một refresh token xoay là
+    bị thu hồi."""
+    for lan in range(3):
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(30, connect=10)) as client:
+                return await client.post(url, data=data, headers={"Accept": "application/json"})
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            if lan == 2:
+                raise
+            await asyncio.sleep(1 + lan)
 
 
 async def _refresh(conn_id, ent):
@@ -896,17 +1084,19 @@ async def _refresh(conn_id, ent):
         ll = await _meta_longlive(ent.get("token_endpoint"), ent.get("client_id"), cs, cur)
         if not ll:
             return None
-        ent.update(access_token=secrets_store.encrypt(ll["access_token"]),
+        moi = dict(access_token=secrets_store.encrypt(ll["access_token"]),
                    expires_at=time.time() + float(ll.get("expires_in") or 5184000))
-        store = _load()
-        store[conn_id] = ent
-        _save(store)
-        return ent
+        return _giu(conn_id, lambda kho: {**(kho or ent), **moi})
     rt = secrets_store.decrypt(ent.get("refresh_token", ""))
     if not (rt and ent.get("token_endpoint") and ent.get("client_id")):
         return None
+    dau = hashlib.sha256(rt.encode()).hexdigest()[:12]
+    truoc = _LOI_GIA_HAN.get(conn_id) or {}
+    if _dang_nghi(truoc, dau):
+        return None
     chu = await asyncio.to_thread(_so_chu, conn_id, ent)
     if chu != _toi():
+        _ghi_loi(conn_id, "chu", dau)
         print(f"[oauth refresh] {conn_id}: kết nối do bản TISA BOT khác giữ ({chu}), bản này không gia hạn để khỏi làm nhà cung cấp thu hồi token",
               file=sys.stderr)
         return None
@@ -917,31 +1107,38 @@ async def _refresh(conn_id, ent):
             data["client_secret"] = cs
         if ent.get("resource"):
             data["resource"] = ent["resource"]
-        async with httpx.AsyncClient(timeout=20) as client:
-            r = await client.post(ent["token_endpoint"], data=data, headers={"Accept": "application/json"})
-        tk = r.json()
-        if "access_token" not in tk:
+        r = await _gui_gia_han(ent["token_endpoint"], data)
+        try:
+            tk = r.json()
+        except ValueError:
+            tk = {}
+        if not (isinstance(tk, dict) and tk.get("access_token")):
+            _ghi_loi(conn_id, "het" if _bi_thu_hoi(r.status_code, tk) else "tam", dau)
             # (V4.42) Trước đây im lặng: kết nối văng mà nhật ký không có dòng nào. Chỉ ghi mã lỗi, không ghi token.
             loi = tk if isinstance(tk, dict) else {}
             print(f"[oauth refresh] {conn_id}: HTTP {r.status_code} {str(loi.get('error') or '')[:60]} "
                   f"{str(loi.get('error_description') or '')[:160]}", file=sys.stderr)
             return None
     except Exception as e:
+        _ghi_loi(conn_id, "tam", dau)
         print(f"[oauth refresh] {conn_id}: {type(e).__name__}: {e}", file=sys.stderr)
         return None
-    ent.update(access_token=secrets_store.encrypt(tk["access_token"]),
-               expires_at=time.time() + float(tk.get("expires_in") or 3600))
+    moi = dict(access_token=secrets_store.encrypt(tk["access_token"]), expires_at=time.time() + float(tk.get("expires_in") or 3600))
     if tk.get("scope"):   # Google trả lại scope mỗi lần refresh - giữ bản mới nhất
-        ent["scopes"] = str(tk["scope"])
+        moi["scopes"] = str(tk["scope"])
     if tk.get("refresh_token"):
-        ent["refresh_token"] = secrets_store.encrypt(tk["refresh_token"])
+        moi["refresh_token"] = secrets_store.encrypt(tk["refresh_token"])
         if tk["refresh_token"] != rt:
             # (V4.42) Token xoay (SnapGen, HeyGen, Canva): token cũ hết dùng được, ai dùng lại thì nhà cung cấp thu hồi cả kết nối.
-            ent["xoay"] = True
-    store = _load()
-    store[conn_id] = ent
-    _save(store)
-    return ent
+            moi["xoay"] = True
+
+    def _nhan(kho):
+        # Trong lúc chờ nhà cung cấp mà chủ vừa đăng nhập lại xong thì giữ đăng nhập mới, bỏ kết quả của lượt cũ.
+        if kho.get("refresh_token") and secrets_store.decrypt(kho["refresh_token"]) != rt:
+            return kho
+        return {**(kho or ent), **moi}
+    _LOI_GIA_HAN.pop(conn_id, None)
+    return _giu(conn_id, _nhan)
 
 
 # One refresh at a time per connection (0.400.0). Discovery, the health sweep and parallel tool calls all ask for
@@ -957,6 +1154,42 @@ def _bearer(ent) -> dict:
     return {"Authorization": f"Bearer {tok}"} if tok else {}
 
 
+# (V5.08) Gia hạn chạy trên MỘT vòng lặp riêng, không ai cắt ngang được. Trước đây nó chạy ngay trong lượt chat: bấm Dừng (hoặc hết giờ chờ)
+# đúng lúc yêu cầu đã gửi đi là mã mới mất, mã cũ đã bị nhà cung cấp hủy, lần dùng sau văng. Một vòng lặp cũng là một chỗ khóa duy nhất,
+# kể cả khi luồng khác gọi bằng asyncio.run.
+_vong = {"loop": None}
+_dang_chay = set()
+_KHOA_VONG = threading.Lock()
+
+
+def _vong_rieng():
+    with _KHOA_VONG:
+        if _vong["loop"] is None:
+            loop = asyncio.new_event_loop()
+            threading.Thread(target=loop.run_forever, name="tisa-gia-han", daemon=True).start()
+            _vong["loop"] = loop
+        return _vong["loop"]
+
+
+async def _chay_tron(coro):
+    """Chạy `coro` ở vòng lặp riêng và đợi kết quả. Bên gọi bị hủy thì việc vẫn chạy tới cùng."""
+    f = asyncio.run_coroutine_threadsafe(coro, _vong_rieng())
+    _dang_chay.add(f)
+    f.add_done_callback(_dang_chay.discard)
+    return await asyncio.shield(asyncio.wrap_future(f))
+
+
+def _doi_xong(giay=8) -> None:
+    """Tắt hay khởi động lại TISA BOT đúng lúc đang gia hạn: đợi nhận xong mã mới rồi mới tắt."""
+    het = time.time() + giay
+    while _dang_chay and time.time() < het:
+        time.sleep(0.05)
+    _ghi_not()
+
+
+atexit.register(_doi_xong)
+
+
 async def auth_headers(conn_id, force=False, rejected=""):
     """{"Authorization": "Bearer ..."} cho connection oauth; tự refresh khi sắp hết hạn.
 
@@ -967,6 +1200,10 @@ async def auth_headers(conn_id, force=False, rejected=""):
         return {}
     if not force and time.time() <= float(ent.get("expires_at") or 0) - 60:
         return _bearer(ent)
+    return await _chay_tron(_gia_han(conn_id, ent, force, rejected))
+
+
+async def _gia_han(conn_id, ent, force, rejected):
     lock = _refresh_locks.setdefault(conn_id, asyncio.Lock())
     async with lock:
         ent = _load().get(conn_id) or ent          # someone may have refreshed while we waited
@@ -1061,6 +1298,10 @@ async def try_extend(conn_id) -> dict:
     ent = _load().get(conn_id)
     if not ent or not ent.get("access_token"):
         return {}
+    return await _chay_tron(_noi_han(conn_id, ent))
+
+
+async def _noi_han(conn_id, ent):
     lock = _refresh_locks.setdefault(conn_id, asyncio.Lock())
     async with lock:
         ent = _load().get(conn_id) or ent
@@ -1075,10 +1316,8 @@ async def try_extend(conn_id) -> dict:
                 # remaining time measured again each day would shift the date by seconds and ring the bell daily.
                 new_end = time.time() + float(ll["expires_in"]) if ll and ll.get("expires_in") else 0
                 if ll and ll.get("access_token") and new_end > old_end + 86400:
-                    ent.update(access_token=secrets_store.encrypt(ll["access_token"]), expires_at=new_end)
-                    store = _load()
-                    store[conn_id] = ent
-                    _save(store)
+                    moi = dict(access_token=secrets_store.encrypt(ll["access_token"]), expires_at=new_end)
+                    _giu(conn_id, lambda kho: {**(kho or ent), **moi})
             except Exception as e:  # noqa: BLE001
                 print(f"[oauth extend] {type(e).__name__}", file=sys.stderr)
     return expiry_info(conn_id)
@@ -1087,13 +1326,12 @@ async def try_extend(conn_id) -> dict:
 def status(conn_id):
     ent = _load().get(conn_id) or {}
     rep = scope_report(conn_id)
-    return {"connected": bool(ent.get("access_token")), "expires_at": float(ent.get("expires_at") or 0),
+    return {"connected": bool(ent.get("access_token")), "expires_at": float(ent.get("expires_at") or 0), "loi": loi_gia_han(conn_id),
             "scopes_known": rep["known"], "scopes_missing": short_scopes(rep["missing"])}
 
 
 def forget(conn_id):
-    store = _load()
-    if conn_id in store:
-        store.pop(conn_id)
-        _save(store)
+    _LOI_GIA_HAN.pop(conn_id, None)
+    if conn_id in _load():
+        _sua(conn_id, lambda cu: None)
     return {"ok": True}

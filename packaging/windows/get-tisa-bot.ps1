@@ -1,7 +1,10 @@
 # ============================================================
 # TISA BOT - one-line install for Windows, no red SmartScreen screen
 #
-#   irm https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows/get-tisa-bot.ps1 | iex
+#   irm https://tisaagent.com/win | iex
+#
+# tisaagent.com/win sets TISA_SILENT=1 and runs this file from GitHub, so nobody has to click through the wizard.
+# To see the wizard: irm https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows/get-tisa-bot.ps1 | iex
 #
 # Downloads the same TISA-BOT-Setup.exe the website links to and opens its wizard.
 # Why this avoids "Windows protected your PC": SmartScreen checks files the BROWSER saved
@@ -31,12 +34,17 @@
   Write-Host "  Da tai xong, dang mo trinh cai dat TISA BOT... (opening the setup wizard)" -ForegroundColor Green
   if ($env:TISA_SILENT -eq "1") {
     # Claude Code or a script runs this: no wizard clicks, wait until done, then start TISA BOT.
-    $p = Start-Process -FilePath $out -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-" -Wait -PassThru
+    Write-Host "  Dang cai, khoang 5 den 15 phut. Dung tat cua so nay. Windows hoi quyen thi bam Yes." -ForegroundColor Cyan
+    $p = Start-Process -FilePath $out -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-" -PassThru
+    $null = $p.Handle   # PS 5.1 leaves ExitCode empty unless the handle was read before the exit
+    $phut = 0
+    while (-not $p.WaitForExit(60000)) { $phut++; Write-Host "  Van dang cai, da $phut phut..." }
     if ($p.ExitCode -ne 0) { throw "TISA BOT setup failed with code $($p.ExitCode)" }
     $dir = Join-Path $env:USERPROFILE "TISABot"
     Start-Process wscript.exe -ArgumentList "//nologo `"$dir\start-tisa.vbs`"" -WorkingDirectory $dir
-    Write-Host "  Xong. Mo http://127.0.0.1:7777 (admin / 123456)" -ForegroundColor Green
-    Write-Host "  Co tai khoan tisaagent.com: bam nut Dang nhap tai khoan TISA." -ForegroundColor Green
+    Write-Host "  Xong. Trinh duyet tu mo trang noi may, bam Dong y la dung duoc." -ForegroundColor Green
+    Write-Host "  Lan sau: bam dup bieu tuong TISA BOT ngoai man hinh, hoac vao tisaagent.com bam Vao TISA BOT." -ForegroundColor Green
+    Write-Host "  Chua thay trang nao mo: vao http://127.0.0.1:7777 (admin / 123456)"
     return
   }
   Start-Process -FilePath $out

@@ -1260,7 +1260,8 @@ async def warm_pool(conns):
     return nong, con_lanh
 
 
-# Kết nối dán mã tay (không OAuth) bị 401/403 thì nghỉ 10 phút, 30 phút, rồi 2 giờ giữa các lần thử; đổi mã (đổi dấu vân tay) thì thử lại ngay.
+# Kết nối dán mã tay (không OAuth) bị 401/403 thì nghỉ giữa các lần thử; đổi mã (đổi dấu vân tay) thì thử lại ngay.
+# V5.08: lần đầu chỉ nghỉ 1 phút, rồi 5, 10, 30 phút, 2 giờ. Dịch vụ từ chối nhầm một lần (quá lượt, tường lửa) từng làm mất công cụ 10 phút.
 _LOI_XAC_THUC = {}
 
 
@@ -1277,7 +1278,7 @@ def _ghi_loi_xac_thuc(conn, spec, err):
     if not (het_phien or re.search(r"(?<![\w/\\.\-])40[13](?![\w/\\.\-])", s) or "restricted to certain users" in s):
         return
     n = (_LOI_XAC_THUC.get(conn.get("id")) or (0, 0, ""))[1] + 1
-    _LOI_XAC_THUC[conn.get("id")] = (time.time() + (600, 1800, 7200)[min(n, 3) - 1], n, _spec_hash(spec))
+    _LOI_XAC_THUC[conn.get("id")] = (time.time() + (60, 300, 600, 1800, 7200)[min(n, 5) - 1], n, _spec_hash(spec))
 
 
 # V3.53 (24/11/2026): connector CHẾT (token hết hạn, mất mạng, máy chủ không trả lời) nghỉ ít phút thay vì bị dò lại ở MỌI lượt chat.

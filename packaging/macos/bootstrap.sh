@@ -104,5 +104,6 @@ cd "$TISA_HOME" || fail "Khong vao duoc $TISA_HOME"
 bash ./install.sh || fail "install.sh bao loi, doc cac dong phia tren."
 
 echo ""
-ok "Xong. Lan sau mo TISA BOT bang TISA BOT trong Launchpad hoac thu muc Applications."
+ok "Xong. Trinh duyet tu mo trang noi may, bam Dong y la dung duoc. Dong cua so nay duoc roi."
+echo "    Lan sau: mo TISA BOT trong Launchpad hoac Applications, hoac vao tisaagent.com bam Vao TISA BOT."
 echo "    Done. Next time, open TISA BOT from Launchpad or Applications. You can close this window."

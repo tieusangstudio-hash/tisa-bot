@@ -1058,6 +1058,7 @@ def _ap_dung_goi() -> None:
         DANH_DAU.unlink()                      # chỉ thử một lần, lỗi giữa chừng không lặp lại vô tận
         ke_khai = dau.get("ke_khai") or {}
         du_phong = ROOT / f"_truoc-chuyen-may-{time.strftime('%Y%m%d-%H%M%S')}"
+        co = sorted(f.name for f in (CHO / "trang-thai").iterdir() if f.is_file()) if (CHO / "trang-thai").is_dir() else []
         _dat_vao(CHO / "goc", ROOT, du_phong / "goc")
         _dat_vao(CHO / "trang-thai", STATE_DIR, du_phong / "trang-thai")
         _dat_vao(CHO / "bo-nao", BRAINS_DIR, du_phong / "bo-nao")
@@ -1093,7 +1094,7 @@ def _ap_dung_goi() -> None:
         with open(nk, "a", encoding="utf-8") as f:
             f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} đã áp dụng dữ liệu máy cũ ({ke_khai.get('luc')}), "
                     f"sửa đường dẫn ở {n} tệp, bản cũ của máy này ở {du_phong}\n")
-        (VIEC / "da-ap-dung.json").write_text(json.dumps({"luc": time.time(), "du_phong": str(du_phong),
+        (VIEC / "da-ap-dung.json").write_text(json.dumps({"luc": time.time(), "du_phong": str(du_phong), "trang_thai_co": co,
                                                           "tu_may": ke_khai.get("may"), "ban": ke_khai.get("ban_tisa")},
                                                          ensure_ascii=False), encoding="utf-8")
     except Exception as e:  # noqa: BLE001

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản thử</title>
+<style>
+/* Trang Bản thử (/tisa-ban-thu/). Phần việc: server/tisa_ban_thu.py */
+:root{--tim:#5b5bf6;--timd:#4a48e0;--nen:#f6f7fb;--the:#fff;--chu:#151a30;--mo:#5d647a;--vien:#e3e6ef;--nen2:#eef0fb;--xanh:#0c8a45;--do:#c9292f;--vang:#a65a00}
+:root.toi{--tim:#7b7bff;--timd:#9494ff;--nen:#0b1026;--the:#131a3a;--chu:#eef1ff;--mo:#a9b1d6;--vien:#2e3878;--nen2:#1b2450;--xanh:#34d399;--do:#f87171;--vang:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.6 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}a{color:var(--timd)}p{margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}h1{margin:0;font-size:25px;text-wrap:balance}h2{margin:0 0 6px;font-size:17.5px}.mo{color:var(--mo)}.nho{font-size:13.5px}
+.the{padding:20px 22px;border:1px solid var(--vien);border-radius:16px;background:var(--the);margin-top:16px}
+.nut{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border:1px solid transparent;border-radius:11px;background:var(--tim);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+:root.toi .nut:not(.phu){color:#0b1026}.nut:hover{background:var(--timd)}.nut.phu{background:transparent;border-color:var(--vien);color:var(--chu)}.nut.phu:hover{background:var(--nen2)}.nut.do{color:var(--do)}.nut:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--tim) 45%,transparent);outline-offset:2px}
+.hang{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.giua{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.nhan.x{color:var(--xanh);background:color-mix(in srgb,var(--xanh) 14%,transparent)}.nhan.v{color:var(--vang);background:color-mix(in srgb,var(--vang) 14%,transparent)}
+.bao{padding:11px 14px;border-radius:11px;margin-top:14px;font-size:14.5px;background:var(--nen2)}.bao.loi{color:var(--do);background:color-mix(in srgb,var(--do) 11%,transparent)}.bao.tot{color:var(--xanh);background:color-mix(in srgb,var(--xanh) 12%,transparent)}.bao.canh{color:var(--vang);background:color-mix(in srgb,var(--vang) 13%,transparent)}
+.thanh{height:8px;border-radius:6px;background:var(--nen2);overflow:hidden;margin-top:12px}.thanh i{display:block;height:100%;background:var(--tim);transition:width .4s}
+.nut.to{padding:14px 26px;font-size:16.5px}.ghi{margin-top:16px;display:grid;gap:8px}
+details{border:1px solid var(--vien);border-radius:12px;background:var(--the);padding:0 16px}details+details{margin-top:8px}summary{cursor:pointer;font-weight:650;padding:12px 0}details p{padding:0 0 14px;color:var(--mo);font-size:14.5px}details .hang{margin:0 0 14px}
+.quay{width:34px;height:34px;margin-top:22px;border:4px solid var(--vien);border-top-color:var(--tim);border-radius:50%;animation:quay .9s linear infinite}@keyframes quay{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.quay{animation-duration:4s}}
+@media(max-width:720px){.cb>li{grid-template-columns:36px minmax(0,1fr)}.cb .hinh{grid-column:2}}
+.bao-nhanh{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#151a30;color:#fff;padding:11px 18px;border-radius:99px;font-weight:650;z-index:9;box-shadow:0 10px 30px #0004}
+.nhan{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--nen2);color:var(--mo)}
+.ss{width:100%;border-collapse:collapse;margin-top:6px;font-size:14.5px}.ss td,.ss th{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--vien);vertical-align:top}.ss tr:first-child td,.ss tr:first-child th{border-top:0}.ss th{width:34%;font-weight:650}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="goc" aria-live="polite"><p class="mo">Đang tải…</p></div></div>
+<script>
+(function(){
+"use strict";
+var goc=document.getElementById("goc"),S=null,LOI="",trongKhung=false,cu="",hen=null;
+try{trongKhung=window.parent!==window}catch(e){trongKhung=true}
+(function(){var cha=null;try{if(trongKhung)cha=window.parent.document.documentElement}catch(e){}
+  function theo(){document.documentElement.classList.toggle("toi",cha?cha.getAttribute("data-theme")!=="light":false)}theo();
+  if(cha)new MutationObserver(theo).observe(cha,{attributes:true,attributeFilter:["data-theme"]})})();
+function h(the,o){var e=document.createElement(the),i,k;o=o||{};for(k in o){if(o[k]==null||o[k]===false)continue;if(k==="bam")e.addEventListener("click",o[k]);else if(k==="lop")e.className=o[k];else e.setAttribute(k,o[k]===true?"":o[k])}for(i=2;i<arguments.length;i++)them(e,arguments[i]);return e}
+function them(e,c){if(c==null||c===false)return;if(Array.isArray(c))c.forEach(function(x){them(e,x)});else e.append(c.nodeType?c:String(c))}
+function hoi(chu){try{if(trongKhung&&window.parent.TISAHoi)return Promise.resolve(window.parent.TISAHoi(chu)).then(Boolean)}catch(e){}return Promise.resolve(window.confirm(chu))}
+function lam(viec){LOI="";fetch("/tisa-ban-thu/api/"+viec,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:"{}"}).then(function(r){return r.json()}).catch(function(){return{ok:false,error:"Không nối được TISA BOT."}}).then(function(j){LOI=j.ok?"":j.error;cu="";nap()})}
+function nut(chu,viec,phu){return h("button",{lop:"nut"+(phu?" "+phu:""),type:"button",bam:typeof viec==="function"?viec:function(){lam(viec)}},chu)}
+function ve(){var v=S.viec||{},ban=v.dang_chay,ds=[h("h1",null,"Bản thử"),h("p",{lop:"mo",style:"margin-top:4px"},"Thêm một TISA BOT nữa trên máy này để thử tính năng mới. Bản đang dùng vẫn chạy bình thường.")];
+  if(S.la_ban_thu)ds=[h("h1",null,"Đây là bản thử"),h("p",{lop:"mo",style:"margin-top:4px"},"Dữ liệu ở đây tách riêng với bản chính. Muốn tắt, gỡ hoặc lấy bản mới nhất thì mở bản chính, vào Hệ thống, mục Bản thử.")];
+  else if(!S.ho_tro)ds.push(h("div",{lop:"bao"},"Bản thử hiện mới có trên máy Mac."));
+  else{
+    if(LOI||(!ban&&v.loi))ds.push(h("div",{lop:"bao loi",role:"alert"},LOI||v.loi));
+    if(ban)ds.push(h("div",{lop:"the"},h("h2",null,v.loai==="go"?"Đang gỡ bản thử":v.loai==="dung"?"Đang tắt bản thử":v.loai==="mo"?"Đang mở bản thử":"Đang tạo bản thử"),h("p",{lop:"mo"},v.loai==="cai"||v.loai==="lam-moi"?v.chu+" Khoảng 1 đến 3 phút.":"Chờ một chút."),h("div",{lop:"thanh"},h("i",{style:"width:"+(v.loai==="cai"||v.loai==="lam-moi"?v.phan_tram:60)+"%"}))));
+    else if(!S.co)ds.push(h("div",{lop:"the"},h("h2",null,"Máy này chưa có bản thử"),h("p",{lop:"mo"},"Bấm nút dưới, TISA BOT tự tải bản mới nhất và tạo xong trong 1 đến 3 phút. Cần khoảng 1 GB chỗ trống trên ổ."),h("div",{lop:"hang"},nut("Tạo bản thử","cai"))));
+    else ds.push(h("div",{lop:"the"},h("div",{lop:"giua"},h("h2",{style:"margin:0"},"Bản thử"+(S.ban?" "+S.ban:"")),h("span",{lop:"nhan "+(S.dang_chay?"x":"")},S.dang_chay?"Đang chạy":"Đang tắt")),
+      h("p",{lop:"mo"},S.dang_chay?"Đăng nhập bằng đúng tài khoản và mật khẩu của TISA BOT trên máy này. Địa chỉ: "+S.dia_chi.replace(/^http:\/\/|\/$/g,""):"Dữ liệu bản thử vẫn còn, mở lại là dùng tiếp."),
+      h("div",{lop:"hang"},S.dang_chay?h("a",{lop:"nut",href:S.dia_chi,target:"_blank",rel:"noopener"},"Vào bản thử"):nut("Mở bản thử","mo"),S.dang_chay&&nut("Tắt bản thử","dung","phu"),nut("Lấy bản mới nhất","lam-moi","phu"),nut("Gỡ bản thử",function(){hoi("Gỡ bản thử? Mọi dữ liệu trong bản thử bị xóa. Bản chính giữ nguyên.").then(function(x){if(x)lam("go")})},"phu do")),
+      !S.tai_may&&S.dang_chay&&h("p",{lop:"mo nho",style:"margin-top:10px"},"Bản thử chỉ mở được ngay trên máy cài TISA BOT.")));
+    ds.push(h("div",{lop:"the"},h("h2",null,"Khác gì bản chính"),h("table",{lop:"ss"},h("tbody",null,
+      h("tr",null,h("th",{scope:"row"},"Dữ liệu"),h("td",null,"Trống lúc đầu, tách riêng hẳn. Làm gì trong bản thử cũng không đổi bản chính.")),
+      h("tr",null,h("th",{scope:"row"},"Khóa API của AI"),h("td",null,"Mang sang sẵn, dùng được cả hai nơi.")),
+      h("tr",null,h("th",{scope:"row"},"Claude, ChatGPT, HeyGen, Zalo"),h("td",null,"Không mang sang, để bản chính không bị văng. Muốn thử thì đăng nhập riêng trong bản thử. Riêng Zalo nên dùng tài khoản khác.")),
+      h("tr",null,h("th",{scope:"row"},"Khi mở lại máy"),h("td",null,"Bản thử không tự chạy. Vào đây bấm Mở bản thử."))))));
+  }
+  goc.replaceChildren();them(goc,ds)}
+function nap(){clearTimeout(hen);fetch("/tisa-ban-thu/api/trang-thai",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.ok){goc.replaceChildren(h("div",{lop:"bao loi"},j.error||"Cần đăng nhập TISA BOT."));return}S=j;var m=JSON.stringify([j,LOI]);if(m!==cu){cu=m;ve()}hen=setTimeout(nap,(j.viec||{}).dang_chay?1200:6000)}).catch(function(){hen=setTimeout(nap,4000)})}
+nap();
+})();
+</script>
+</body>
+</html>

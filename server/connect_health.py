@@ -158,6 +158,26 @@ def classify_error(err: str, conn=None) -> tuple[str, str]:
     return "unknown", (err or "Lỗi không rõ").strip()[:160]
 
 
+_CHU_TAM = "Chưa gia hạn được đăng nhập vì mạng hoặc dịch vụ đang bận. TISA BOT tự thử lại, chưa cần đăng nhập lại."
+_CHU_KHAC = "Một bản TISA BOT khác trên máy này đang giữ đăng nhập này. Dùng bản đó, hoặc bấm Kết nối lại để bản này giữ."
+_EN[_CHU_TAM] = ("Could not renew the sign-in because the network or the service is busy. TISA BOT will retry by itself, no need to "
+                 "sign in again yet.")
+_EN[_CHU_KHAC] = "Another TISA BOT on this machine holds this sign-in. Use that one, or click Reconnect to move it here."
+
+
+def _doi_loi_oauth(conn, kind: str, msg: str) -> tuple[str, str]:
+    """(V5.08) Báo "Hết phiên đăng nhập" chỉ khi nhà cung cấp thu hồi thật. Mạng chập chờn làm lượt gia hạn hỏng thì token cũ cũng bị 401,
+    trước đây hiện y như bị đá văng, chủ đăng nhập lại oan (chủ báo 23/12/2026)."""
+    if kind != "auth" or conn.get("auth") != "oauth":
+        return kind, msg
+    try:
+        import oauth_mcp
+        loi = oauth_mcp.loi_gia_han(conn["id"])
+    except Exception:  # noqa: BLE001
+        return kind, msg
+    return ("net", _CHU_TAM) if loi == "tam" else ("auth", _CHU_KHAC) if loi == "chu" else (kind, msg)
+
+
 def _oauth_facts(oauth_mcp, conn_id) -> tuple:
     """(signed in, missing scopes) of one OAuth connection. The missing scopes are only asked for when signed in."""
     if not oauth_mcp.status(conn_id).get("connected"):
@@ -253,10 +273,10 @@ async def check_one(conn, pool=None) -> dict:
                        message="Đang khởi động (lần chạy đầu có thể phải tải gói cài đặt) - chưa "
                                "phải lỗi. Chờ một lát rồi bấm Kiểm tra.")
         elif timed_out and pool.init_error(spec):
-            kind, msg = classify_error(pool.init_error(spec), conn)
+            kind, msg = _doi_loi_oauth(conn, *classify_error(pool.init_error(spec), conn))
             rec.update(kind=kind, message=msg)
         else:
-            kind, msg = classify_error(f"{type(e).__name__}: {e}", conn)
+            kind, msg = _doi_loi_oauth(conn, *classify_error(f"{type(e).__name__}: {e}", conn))
             rec.update(kind=kind, message=msg)
     _state[conn["id"]] = rec
     return rec
@@ -713,6 +733,11 @@ async def _loop():
                 except Exception as e:  # noqa: BLE001 - the probe and the sweep still run
                     print(f"[engine health] round hook: {type(e).__name__}: {e}", file=sys.stderr)
             await asyncio.to_thread(probe_engines)
+            try:
+                import oauth_mcp
+                await asyncio.to_thread(oauth_mcp.bao_con_chay)      # nhịp giữ quyền gia hạn, ghi nốt token chưa xuống đĩa
+            except Exception as e:  # noqa: BLE001
+                print(f"[connect health] nhịp đăng nhập: {type(e).__name__}: {e}", file=sys.stderr)
             # The first round after a restart or an update is the smoke test (it pings every
             # source like a sweep, then retries and reports); the next ones are plain sweeps.
             if first:

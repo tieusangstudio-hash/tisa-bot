@@ -28,9 +28,17 @@ fi
 
 # Open the dashboard as an app window (no address bar, own Dock icon) when a Chromium browser
 # is installed, the same way the Windows launcher uses Edge --app. Otherwise the default browser.
+# V5.08: a machine that was just installed opens in the default browser, where the student is already signed in to
+# tisaagent.com; a connected one opens in the browser it was connected from, where the TISA BOT login lives.
 open_ui() {
-  local b
-  for b in "Google Chrome" "Microsoft Edge" "Brave Browser"; do
+  local b mo ds=("Google Chrome" "Microsoft Edge" "Brave Browser")
+  mo="$(curl -s -m 5 "${URL}/auth/status" 2>/dev/null | sed -n 's/.*"tisa_mo": *"\([a-z]*\)".*/\1/p')"
+  case "${mo}" in
+    web) open "${URL}"; return 0 ;;
+    chrome) ds=("Google Chrome") ;;
+    edge) ds=("Microsoft Edge") ;;
+  esac
+  for b in "${ds[@]}"; do
     if [ -d "/Applications/${b}.app" ] || [ -d "${HOME}/Applications/${b}.app" ]; then
       open -na "${b}" --args --app="${URL}" && return 0
     fi

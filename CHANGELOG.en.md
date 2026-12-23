@@ -8,6 +8,20 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.157] - 2026-12-24
+### Added
+- **Use two machines without signing each other out.** On Machine 2 press **Get data and use both** to receive the memory, chats and API keys of Machine 1, which stays the main machine. ChatGPT, HeyGen, SnapGen and Canva are signed in once on each machine.
+- **Trial copy (Mac).** System, Trial copy, **Create** adds a second TISA BOT on the same machine with its own data. Stopping or removing it does not touch the main one.
+- **Your web address and the machine password are set in one place.** Type a name, see at once whether it is free, press one button. A QR code opens it on a phone.
+### Fixed
+- **HeyGen, SnapGen, Canva and custom connections asking to sign in again.** Four causes fixed: two renewals running at once, Stop pressed during a renewal losing the new token, a network hiccup treated as an expired login, and a store file damaged by a sudden shutdown.
+- **Multiple machines: the connection list of Machine 1 no longer overwrites that of Machine 2.** Connections and keys that exist only on Machine 2 are kept. Two machines still sharing one ChatGPT sign-in from an earlier version may have to sign in one last time.
+### Improved
+- The Mac installer no longer asks two questions in English and reports progress every minute.
+- **TISA V5.08: the browser opens the account page by itself right after installing.** Already signed in to tisaagent.com? Just press **Agree** and TISA BOT opens, with no button to look for and no machine password to type.
+- The TISA BOT icon opens the browser the account was connected in, so later visits go straight in without signing in again.
+- Applies to freshly installed machines only. Machines already in use open as before.
+
 ## [0.631.156] - 2026-12-23
 ### Added
 - **TISA V5.07: sign in with a tisaagent.com account from the very first screen.** A freshly installed machine shows a **TISA account sign-in** button. Click it, enter your email and password on tisaagent.com, press Agree and TISA BOT opens. If you forget this machine's password later, the same button lets you back in.

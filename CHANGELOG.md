@@ -6,6 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.157] - 2026-12-24
+### Thêm mới
+- **Dùng cả hai máy mà không văng đăng nhập.** Máy 2 bấm **Lấy dữ liệu và dùng cả hai** là có trí nhớ, hội thoại, khóa API của Máy 1. Máy 1 vẫn là máy chính. ChatGPT, HeyGen, SnapGen, Canva đăng nhập riêng một lần trên mỗi máy.
+- **Bản thử (máy Mac).** Vào Hệ thống, Bản thử, bấm **Tạo bản thử** để có thêm một TISA BOT trên cùng máy. Bản thử có dữ liệu riêng, tắt hoặc gỡ không ảnh hưởng bản chính.
+- **Địa chỉ riêng và mật khẩu máy đặt chung một chỗ.** Gõ tên, thấy ngay dùng được không, bấm một nút là bật. Có mã QR để mở trên điện thoại.
+### Sửa lỗi
+- **HeyGen, SnapGen, Canva và các kết nối tự thêm hay bị bắt đăng nhập lại.** Nguyên nhân gồm: hai lượt gia hạn chạy cùng lúc, bấm Dừng đúng lúc đang gia hạn làm mất mã mới, mạng chập chờn bị hiểu là hết hạn, tệp lưu bị hỏng khi tắt máy đột ngột. Cả bốn đã sửa.
+- **Nhiều máy: danh sách kết nối của Máy 1 không còn ghi đè danh sách của Máy 2.** Kết nối chỉ Máy 2 có và khóa đã nhập ở Máy 2 được giữ nguyên. Hai máy đang dùng chung một lượt đăng nhập ChatGPT từ bản cũ có thể phải đăng nhập lại một lần cuối.
+### Cải thiện
+- Cài trên máy Mac không còn hỏi hai câu tiếng Anh. Trong lúc cài có báo tiến độ mỗi phút.
+- **Bộ TISA V5.08: cài xong là trình duyệt tự mở trang nối tài khoản.** Đã đăng nhập tisaagent.com sẵn thì chỉ còn bấm **Đồng ý, nối máy này** là vào dùng, không phải tìm nút và không phải gõ mật khẩu của máy.
+- Biểu tượng TISA BOT mở đúng trình duyệt đã nối tài khoản, nên những lần sau vào thẳng, không hỏi đăng nhập lại.
+- Chỉ áp dụng cho máy vừa cài. Máy đang dùng mở như cũ.
+
 ## [0.631.156] - 2026-12-23
 ### Thêm mới
 - **Bộ TISA V5.07: đăng nhập bằng tài khoản tisaagent.com ngay ở màn hình đầu tiên.** Máy mới cài có nút **Đăng nhập tài khoản TISA**. Bấm nút, gõ email và mật khẩu trên trang tisaagent.com, bấm Đồng ý là vào thẳng TISA BOT. Lần sau quên mật khẩu của máy vẫn vào lại được bằng cách này.

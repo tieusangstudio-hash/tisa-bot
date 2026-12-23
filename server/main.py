@@ -396,6 +396,8 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # Tài khoản tisaagent.com (V5.07): trang hướng dẫn nối máy (không có dữ liệu), và đường vào dành cho người ngồi
                       # trước chính máy này. Mỗi đường tự kiểm trong tisa_tai_khoan.gan; phần /api/ vẫn đòi phiên.
                       "/tisa-tai-khoan/", "/tisa-tai-khoan/ve", "/tisa-tai-khoan/xong", "/tisa-tai-khoan/vao",
+                      # Bản thử trên cùng máy (V5.08) hỏi bản chính bằng mã riêng; đường này tự kiểm mã và máy gọi.
+                      "/tisa-ban-thu/quyen",
                       # /whatsapp/webhook: Meta calls it with no cookie. GET is the setup
                       # handshake (verify token), POST must carry a valid X-Hub-Signature-256
                       # under a known app secret, checked in the route itself.
@@ -2068,8 +2070,7 @@ async def auth_status(request: Request):
 def _tisa_tk_man_dang_nhap() -> dict:
     try:
         import tisa_tai_khoan
-        kieu = tisa_tai_khoan.kieu_vao()
-        return {"tisa_tk": kieu, "mat_khau_goc": tisa_tai_khoan.mat_khau_goc()}
+        return tisa_tai_khoan.man_dang_nhap()
     except Exception:  # noqa: BLE001 - màn đăng nhập phải lên được dù phần tài khoản lỗi
         return {}
 
@@ -20708,6 +20709,10 @@ async def _update_core():
     import subprocess
     import datetime as _dt
     now = lambda: _dt.datetime.now().isoformat(timespec="seconds")
+    if os.getenv("TISA_BAN_THU") == "1":     # bộ cập nhật dừng và bật dịch vụ của máy: bản thử không được chạm tới
+        return JSONResponse({"ok": False, "error": localefmt.chu(
+            "Đây là bản thử. Mở bản chính, vào Hệ thống, mục Bản thử, bấm Lấy bản mới nhất.",
+            "This is the trial copy. Open the main TISA BOT, System, Trial copy, then press Get the latest version.")}, status_code=400)
 
     st = _read_update_state()
     if st.get("phase") in _UPDATE_ACTIVE and _update_recent(st.get("started_at")):
@@ -40030,6 +40035,13 @@ try:
     tisa_tai_khoan.gan(app, chu=_coach_chu, tai_may=_on_this_machine, cap_phien=_phien_tai_khoan)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_tai_khoan] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+# ---- Bộ TISA: bản thử, thêm một TISA BOT nữa trên cùng máy để thử (server/tisa_ban_thu.py) ----
+try:
+    import tisa_ban_thu
+    tisa_ban_thu.gan(app, chu=_coach_chu, tai_may=_on_this_machine)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_ban_thu] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 # ---- Bộ TISA: giao việc cho máy khác, nút "Máy làm" ở ô chat (server/tisa_giao_may.py). /tisa-nhieu-may/nhan/ tự kiểm chữ ký máy ----
 try:

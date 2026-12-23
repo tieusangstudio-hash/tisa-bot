@@ -2,7 +2,9 @@
 # ============================================================
 # TISA BOT - one-line install for macOS, no "cannot be opened" block
 #
-#   curl -fsSL https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/macos/get-tisa-bot.sh | bash
+#   curl -fsSL https://tisaagent.com/mac | bash
+#
+# tisaagent.com/mac forwards to this file on GitHub (raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/...).
 #
 # Downloads the same TISA-BOT-macOS.dmg the website links to, copies TISA BOT.app into
 # Applications, then runs its first-time install right here in this Terminal window.
