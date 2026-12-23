@@ -533,7 +533,9 @@ details[open] summary { margin-bottom: 8px; }
     };
   });
   document.querySelectorAll(".tab button").forEach(function (b) { b.onclick = function () { he = b.getAttribute("data-he"); veLenh(); }; });
+  window.addEventListener("tisa-khung-hien", function () { tai(); });
   async function tai() {
+    if (document.hidden && S) { clearTimeout(hen); hen = setTimeout(tai, 12000); return; }      // trang đang bị che: nghỉ hỏi, hiện lại là hỏi ngay
     try { S = await api("/tisa-nhieu-may/api/tinh-trang"); ve(); if (!S.bat && !$("tenGhep").value && S.may_that) $("tenGhep").value = S.may_that; } catch (e) { bao(e.message, "loi"); }
     clearTimeout(hen);
     hen = setTimeout(tai, S && S.viec && S.viec.dang_chay ? 2000 : (choDat ? 4000 : 12000));

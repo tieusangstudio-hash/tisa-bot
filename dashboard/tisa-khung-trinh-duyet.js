@@ -687,6 +687,7 @@
     api("/trinh-duyet/khung/chat?chat=" + encodeURIComponent(c || "")).then(function (d) {
       henTu = 0; d = d || {};
       veGoLoi(d.go_loi);
+      if (d.hoi_nhom && window.TISADoiQuan) return window.TISADoiQuan.moTrang("/tisa-hoi-nhom/", "dq-hoi-nhom");      // em Hân bấm bằng chuột cam ngay trên trang Hội nhóm, mở ra cho người dùng nhìn
       if (!c || chatHienTai() !== c) return;
       if (mo) { if (d.may && !MAY && !MAY_TAY) batMay(true); return; }
       if (innerWidth <= MOBI) return;

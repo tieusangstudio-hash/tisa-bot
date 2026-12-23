@@ -467,13 +467,14 @@
     // Có thư mục trong tin thì thẻ thư mục đã chứa các tệp đó; chỉ khi không có thư mục nào mới hỏi từng tên trần.
     return out.length ? out.slice(0, 5) : tran.slice(0, 12);
   }
+  var lanTruot = {};      // tệp hỏi hoài không thấy thì lần sau hỏi thưa dần (20 giây, 40 giây... tối đa 10 phút)
   function hoiDuong(t) {
     var b = nao(), k = b + "|" + t;
     if (Object.prototype.hasOwnProperty.call(cacheDuong, k)) return Promise.resolve(cacheDuong[k]);
     if (choDuong[k]) return choDuong[k];
     choDuong[k] = fetch("/tisa-mo-tep/xem-duong?brain=" + encodeURIComponent(b) + "&p=" + encodeURIComponent(t), { credentials: "same-origin" })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (j) { cacheDuong[k] = (j && j.files && j.files.length) ? j : null; delete choDuong[k]; if (!cacheDuong[k]) setTimeout(function () { delete cacheDuong[k]; }, 20000); return cacheDuong[k]; });   // V3.56: không tìm thấy thì chỉ nhớ 20 giây (tệp mới ghi xong sẽ hiện)
+      .then(function (j) { cacheDuong[k] = (j && j.files && j.files.length) ? j : null; delete choDuong[k]; if (!cacheDuong[k]) { lanTruot[k] = (lanTruot[k] || 0) + 1; setTimeout(function () { delete cacheDuong[k]; }, Math.min(600000, 20000 * Math.pow(2, lanTruot[k] - 1))); } return cacheDuong[k]; });   // V3.56: không tìm thấy thì chỉ nhớ 20 giây (tệp mới ghi xong sẽ hiện)
     return choDuong[k];
   }
   function dungTheDuong(bubble) {

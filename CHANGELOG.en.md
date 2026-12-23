@@ -8,6 +8,21 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.153] - 2026-12-23
+### Fixed
+- **TISA V5.04: posting to groups no longer fails with "unsupported format character".** It happened when the post text had a percent sign ("100% linen", "30% off") and each group got its own version: TISA stopped before posting. Posts with %, brackets, quotes and emoji now go out. Every step was run again on a real Windows machine. The ad copy writer had the same bug and is fixed too.
+- Hân Hội Nhóm answers by voice again. When the browser blocks sound, the panel says how to allow it.
+### Added
+- **Hân Hội Nhóm works inside the Hội nhóm tool with an orange cursor.** After an order she opens the right step, fills in the post, ticks the groups and creates the batch on the page, then stops and asks. Only after a yes does she press "Duyệt và chạy". Nothing is posted straight from the conversation any more. Dừng or the Esc key stops her.
+- Hân speaks with a ChatGPT voice (pick it in the panel). Without ChatGPT connected she uses the Hoài My voice.
+- Work given to Hân from Chat opens the Hội nhóm menu by itself so the user can watch.
+### Improved
+- **Switching between Hội nhóm, Ads, Websites, Coach and Machines is instant**: pages are kept instead of reloaded, unsaved typing stays. The most used page is loaded ahead.
+- Covered pages rest, with less than half the idle requests to the server.
+- Facebook accounts load in the background, so the Hội nhóm page no longer waits for them (most visible on Windows).
+### Notes
+- Page posts through Hân still use the Page connection directly (with an approval card), because the steps on the Hội nhóm page are for groups only.
+
 ## [0.631.152] - 2026-12-23
 ### Added
 - **TISA V5.03: "Nói để điều khiển" (talk to control) in Hội nhóm, hand the work to the Hân Hội Nhóm assistant by voice.** Open Hội nhóm, press "Bấm để nói với em" and talk. Hân answers out loud, asks for what is missing, does the work until it is finished, and the page opens where she is working:

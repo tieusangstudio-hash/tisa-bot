@@ -24,16 +24,78 @@
     iframe = document.createElement("iframe");
     iframe.title = "Đội Quân AI";
     iframe.setAttribute("allow", "microphone; clipboard-write; autoplay; fullscreen");
-    khung.appendChild(iframe);
+    khung.appendChild(iframe); lapKhung(iframe); iframe.__an = true;
     // Khung thứ hai cho trang riêng của TISA (Tài khoản nhân viên): bảng vẫn giữ trạng thái khi qua lại.
-    khac = document.createElement("iframe");
-    khac.title = "TISA BOT";
-    khac.hidden = true;
-    khac.setAttribute("allow", "microphone; clipboard-write; autoplay; fullscreen");   // V3.04: trang Quảng Cáo, Hồ sơ... cần ghi âm
-    khung.appendChild(khac);
-    // Điện thoại: mic bấm trong Coach, Hồ sơ... cũng phải báo để cuộc họp đang ghi nhường micro (tisa-mic-chung.js).
-    [iframe, khac].forEach(function (f) { f.addEventListener("load", function () { try { if (window.TISAMicChung) TISAMicChung.canh(f.contentWindow); } catch (e) {} }); });
+    khac = chung = khungMoi();
     document.body.appendChild(khung);
+  }
+  function khungMoi() {
+    var f = document.createElement("iframe");
+    f.title = "TISA BOT";
+    f.hidden = true;
+    f.setAttribute("allow", "microphone; clipboard-write; autoplay; fullscreen");   // V3.04: trang Quảng Cáo, Hồ sơ... cần ghi âm
+    khung.appendChild(f); lapKhung(f); f.__an = true;
+    return f;
+  }
+  function lapKhung(f) {
+    f.addEventListener("load", function () {
+      // Điện thoại: mic bấm trong Coach, Hồ sơ... cũng phải báo để cuộc họp đang ghi nhường micro (tisa-mic-chung.js).
+      try { if (window.TISAMicChung) TISAMicChung.canh(f.contentWindow); } catch (e) {}
+      canhTrang(f);
+    });
+  }
+
+  /* (23/12/2026, chủ: "tải trang chậm") Các trang hay qua lại được GIỮ nguyên khi chuyển menu, bấm lại là hiện ngay, chữ đang gõ và chỗ đang xem còn nguyên.
+     Trang đang giữ mà bị che thì coi như ẩn (document.hidden = true) nên tự nghỉ hỏi máy chủ; hiện lại thì trang nhận sự kiện "tisa-khung-hien" để lấy số mới.
+     Trang bị che mà còn bật micro hoặc đang phát tiếng thì bỏ luôn như trước, không để nghe hay nói ngầm. Các trang ít dùng khác vẫn tải mới mỗi lần mở. */
+  var GIU = { "/tisa-hoi-nhom/": 1, "/tisa-quang-cao/": 1, "/tisa-coach/": 1, "/tisa-web/": 1, "/tisa-nhieu-may/": 1 }, kho = {}, chung = null, lanDau = true;
+  function goc(url) { return String(url || "").split(/[?#]/)[0]; }
+  function canhTrang(f) {
+    try {
+      var w = f.contentWindow, d = w.document; if (d.__tisaCanh || w.location.origin !== location.origin) return;
+      d.__tisaCanh = true;      // cửa sổ trống ban đầu có thể được dùng lại cho trang thật, nên phần "ẩn" gắn theo từng tài liệu
+      Object.defineProperty(d, "hidden", { configurable: true, get: function () { return !!f.__an || document.hidden; } });
+      Object.defineProperty(d, "visibilityState", { configurable: true, get: function () { return f.__an || document.hidden ? "hidden" : "visible"; } });
+      if (w.__tisaCanh) return;
+      var T = w.__tisaCanh = { mic: new Set(), phat: new Set() };
+      [w.SpeechRecognition, w.webkitSpeechRecognition].forEach(function (SR) {
+        var p = SR && SR.prototype; if (!p || !p.start || p.start.__canh) return; var g = p.start;
+        p.start = function () { var r = this; T.mic.add(r); r.addEventListener("end", function () { T.mic.delete(r); }, { once: true }); return g.apply(r, arguments); }; p.start.__canh = true;
+      });
+      var md = w.navigator.mediaDevices, gu = md && md.getUserMedia;
+      if (gu) { w.__tisaMdGiu = md; md.getUserMedia = function (c) { return gu.call(md, c).then(function (l) { l.getTracks().forEach(function (t) { T.mic.add(t); }); return l; }); }; }
+      var pp = w.HTMLMediaElement.prototype, pl = pp.play; pp.play = function () { T.phat.add(this); return pl.apply(this, arguments); };
+    } catch (e) {}
+  }
+  function conTieng(f) {
+    try {
+      var T = f.contentWindow.__tisaCanh, co = false; if (!T) return false;
+      T.mic.forEach(function (x) { if (x.readyState === undefined || x.readyState === "live") co = true; });
+      T.phat.forEach(function (x) { if (!x.paused && !x.ended && !x.muted) co = true; });
+      return co;
+    } catch (e) { return false; }
+  }
+  function dangBan(f) { try { return !!(f.contentWindow.TISATay && f.contentWindow.TISATay.dang()); } catch (e) { return false; } }      // em Hân đang bấm dở trên trang Hội nhóm
+  function boKhung(f) { Object.keys(kho).forEach(function (k) { if (kho[k] === f) delete kho[k]; }); if (f !== chung) f.remove(); else f.removeAttribute("src"); }
+  function che(f, an) {
+    if (!f || !!f.__an === an) return;
+    f.__an = an;
+    if (!f.getAttribute("src")) return;
+    try { var w = f.contentWindow; canhTrang(f); w.dispatchEvent(new w.CustomEvent(an ? "tisa-khung-an" : "tisa-khung-hien", { detail: { giay: f.__luc ? (Date.now() - f.__luc) / 1000 : 0 } })); w.document.dispatchEvent(new w.Event("visibilitychange")); } catch (e) {}
+    f.__luc = Date.now();
+    if (!an) return;
+    if (f !== iframe && f !== chung) setTimeout(function () { if (f.__an && conTieng(f) && !dangBan(f)) boKhung(f); }, 500);
+  }
+  function cheHet(tru) { [iframe, chung].concat(Object.keys(kho).map(function (k) { return kho[k]; })).forEach(function (f) { if (f) { if (f !== tru && f !== iframe) f.hidden = true; che(f, f !== tru); } }); }
+  function khungCho(url) {
+    var p = goc(url), f = GIU[p] ? kho[p] : chung;
+    if (!GIU[p]) return f;
+    if (!f) {
+      f = kho[p] = khungMoi(); f.__luc = Date.now();
+      var tran = window.matchMedia && matchMedia("(max-width: 860px)").matches ? 2 : Object.keys(GIU).length, ds = Object.keys(kho).filter(function (k) { return k !== p && !dangBan(kho[k]); }).sort(function (a, b) { return (kho[a].__luc || 0) - (kho[b].__luc || 0); });
+      while (Object.keys(kho).length > tran && ds.length) boKhung(kho[ds.shift()]);
+    }
+    return f;
   }
   // Khung thứ ba chỉ dành cho Ghi chú cuộc họp: đang ghi âm mà mở trang khác thì khung này ẩn đi chứ không bị thay, nên
   // vẫn ghi tiếp (trang tự hiện viên "Đang ghi" trên thanh đầu trang). Hai khung kia đổi trang là mất trang cũ.
@@ -81,7 +143,7 @@
     dangMo = true;
     khung.hidden = false;
     iframe.hidden = false;
-    if (khac) khac.hidden = true;
+    cheHet(iframe);
     if (hop) hop.hidden = true;
     document.body.classList.add("tisa-dq-mo");
     // Điện thoại: đóng ngăn kéo menu vừa bấm.
@@ -95,7 +157,7 @@
   // Mở một trang riêng của TISA (không phải bảng) trong cùng khung, ví dụ /tisa-nv/.
   // V4.08: tải lại trang (F5) khi đang ở trang riêng (Coach 1:1, Quảng Cáo...) thì mở lại đúng trang đó, đúng chỗ đang xem
   // bên trong: địa chỉ ghi #p=<mục> (console.js mở lại mục khi tải), chỗ đang xem trong khung lưu ở sessionStorage của tab.
-  var KHOA_TRANG = "tisa.trang.trong";
+  var KHOA_TRANG = "tisa.trang.trong", KHOA_HAY = "tisa.trang.hay";
   function trongKhac() { try { var l = khac.contentWindow.location; return l.origin === location.origin ? l.pathname + l.search + l.hash : ""; } catch (e) { return ""; } }
   function luuTrong() { if (!dangMo || !khac || khac.hidden) return; var u = trongKhac(); if (u) try { sessionStorage.setItem(KHOA_TRANG, JSON.stringify({ muc: mucTrang, url: u })); } catch (e) {} }
   window.addEventListener("pagehide", luuTrong);
@@ -104,15 +166,22 @@
   function moTrang(url, muc) {
     dung();
     var laHop = muc === "dq-cuoc-hop";
+    luuTrong();
     if (laHop) { if (!dungHop().getAttribute("src")) hop.src = url; }
-    else if (!khac.getAttribute("src")) { // lần mở đầu của tab: trang trước khi tải lại đang ở đâu thì vào đúng chỗ đó
-      try { var c = JSON.parse(sessionStorage.getItem(KHOA_TRANG) || "null"); if (c && c.muc === muc && String(c.url || "").indexOf(url) === 0) url = c.url; } catch (e) {}
+    else {
+      khac = khungCho(url);
+      if (GIU[goc(url)]) try { localStorage.setItem(KHOA_HAY, JSON.stringify({ u: goc(url), t: Date.now() })); } catch (e) {}
+      if (lanDau) { // lần mở đầu của tab: trang trước khi tải lại đang ở đâu thì vào đúng chỗ đó
+        lanDau = false;
+        try { var c = JSON.parse(sessionStorage.getItem(KHOA_TRANG) || "null"); if (c && c.muc === muc && String(c.url || "").indexOf(url) === 0) url = c.url; } catch (e) {}
+      }
+      datTrang(khac, url);
     }
     mucTrang = muc || "";
-    if (!laHop && khac.getAttribute("src") !== url) khac.src = url;
     dangMo = true;
     khung.hidden = false;
     iframe.hidden = true;
+    cheHet(laHop ? null : khac);
     khac.hidden = laHop;
     if (hop) hop.hidden = !laHop;
     document.body.classList.add("tisa-dq-mo");
@@ -124,9 +193,21 @@
     if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
   }
 
+  function datTrang(f, url) {
+    var cu = f.getAttribute("src") || "", neo = url.indexOf("#") >= 0 ? url.slice(url.indexOf("#")) : "";
+    if (cu === url) return;
+    if (cu && GIU[goc(url)] && cu.split("#")[0] === url.split("#")[0]) {      // trang đang giữ sẵn: chỉ đổi mục bên trong khi nơi gọi có chỉ rõ
+      if (neo) try { f.contentWindow.location.hash = neo; } catch (e) { f.src = url; }
+      return;
+    }
+    f.src = url;
+  }
+
   function dong() {
     if (!dangMo) return;
+    luuTrong();
     dangMo = false;
+    cheHet(null);
     activeLucMo = null;
     khung.hidden = true;
     document.body.classList.remove("tisa-dq-mo");
@@ -187,6 +268,12 @@
     setTimeout(function () {
       try { dung(); if (!iframe.getAttribute("src")) iframe.src = "/doiquanagent/?nhung=1#ban-lam-viec"; } catch (e) {}
     }, 3500);
+    // Trang riêng hay mở nhất gần đây (Hội nhóm, Quảng Cáo...): nạp sẵn lúc máy rảnh, bấm lần đầu cũng hiện ngay.
+    setTimeout(function () {
+      (window.requestIdleCallback || setTimeout)(function () {
+        try { var c = JSON.parse(localStorage.getItem(KHOA_HAY) || "null"); if (document.hidden || !c || !GIU[c.u] || kho[c.u] || Date.now() - c.t > 7 * 864e5) return; dung(); datTrang(khungCho(c.u), c.u); } catch (e) {}
+      });
+    }, 6500);
   })();
   // TISA BOT chuyển sang trang của nó (giá trị active không còn là dq-...): đóng khung bảng.
   (function theoDoi() {

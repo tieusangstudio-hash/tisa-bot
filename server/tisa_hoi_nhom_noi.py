@@ -5,8 +5,9 @@ dạy cho agent này hiểu toàn bộ hệ thống đăng bài hội nhóm, tư
 
 Cách làm:
 - Người dùng nói hoặc gõ. Bộ não chính đọc câu đó cùng TÌNH HÌNH thật của menu (nhóm, bài, lịch, khách, fanpage, việc đang chạy) rồi trả một JSON: câu nói lại + các việc cần làm.
-- Máy chủ làm từng việc bằng ĐÚNG các hàm mà nút bấm trên trang đang dùng (tisa_hoi_nhom.py), nên mọi giới hạn an toàn giữ nguyên. Việc dài (tìm nhóm, đăng bài...) thì chờ xong,
-  đưa kết quả lại cho bộ não để làm bước kế, tới khi xong yêu cầu.
+- Hân KHÔNG làm thẳng phía sau. Chủ dặn (23/12): Hân phải thao tác ngay trong công cụ Hội nhóm, đi con chuột màu cam qua 5 bước của trang (chọn bài, chọn nhóm, Tạo đợt, Duyệt và chạy) cho người dùng
+  nhìn thấy. Máy chủ soạn các bước bấm (tisa_hoi_nhom_tay.py), trang đang mở bấm (dashboard/tisa-hoi-nhom-tay.js), xong máy chủ đọc lại sổ thật để chắc là đã thành.
+  Việc dài (tìm nhóm, đăng bài...) thì chờ xong, đưa kết quả lại cho bộ não để làm bước kế, tới khi xong yêu cầu.
 - Việc người ngoài nhìn thấy hoặc khó lấy lại (đăng bài, xin vào nhóm, nhắn tin, bật lịch, xoá...) phải được người dùng ĐỒNG Ý. Câu xin duyệt do máy chủ viết từ dữ liệu thật,
   lời đồng ý do máy chủ nhận bằng luật chữ, KHÔNG để AI tự coi là đã đồng ý.
 - Đăng Fanpage đi qua kết nối Meta chính thức (plugin meta-pages-graph), bài hẹn giờ nằm trong lịch của chính Trang nên tắt máy vẫn đăng.
@@ -31,6 +32,7 @@ from fastapi import Request          # phải nằm ở đầu tệp: có "from 
 from fastapi.responses import JSONResponse
 
 import tisa_hoi_nhom as H
+import tisa_hoi_nhom_tay as TAY
 
 SLUG, TEN, KY_NANG = "han-hoi-nhom", "Hân Hội Nhóm", "tisa-dang-hoi-nhom"
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,7 +52,7 @@ def _tep() -> Path:
     return goc / "hoi-nhom-noi.json"
 
 
-P: dict = {"tin": None, "so": 0, "tt": "nghi", "buoc": "", "duyet": None, "mo": None, "cho": [], "task": None, "huy": False, "sau": [], "tab": "", "bai": ""}
+P: dict = {"tin": None, "so": 0, "tt": "nghi", "buoc": "", "duyet": None, "mo": None, "cho": [], "task": None, "huy": False, "sau": [], "tab": "", "bai": "", "trang": "", "da_tay": False, "chat": "", "nen": False, "dot_bo": [], "hub": {}}
 
 
 def _tin() -> list:
@@ -226,12 +228,78 @@ async def _cho_ranh() -> None:
         await asyncio.sleep(0.7)
 
 
-async def _chay_viec(bat, *a) -> str:
-    """Bắt đầu một việc dài bằng đúng hàm của nút bấm, chờ xong, trả câu kết quả của việc đó."""
-    await _cho_ranh()
-    bat(*a)
-    bd, cu = time.time(), ""
-    await asyncio.sleep(0.2)
+CHUA_MO_TRANG = "Trang Hội nhóm chưa mở nên em chưa bấm được. Người dùng cần mở TISA BOT, bấm menu Hội nhóm và để trang đó mở, rồi bảo em làm tiếp."
+NGUNG = "Người dùng bảo dừng giữa chừng nên việc này chưa làm xong."
+_KHOA_TAY = asyncio.Lock()
+
+
+async def _tay(ten: str, buoc: list, dat=None) -> None:
+    """Con chuột cam bấm các bước này trên trang Hội nhóm đang mở. dat(): đọc sổ thật xem việc đã thành chưa. Không thành thì ném ValueError kèm đúng lý do trang báo."""
+    async with _KHOA_TAY:
+        loi = ""
+        for lan in range(2):
+            if lan and dat and dat():
+                return
+            v = TAY.giao(ten, buoc, P["trang"], P["chat"], dau=not P["da_tay"])
+            het = time.time() + 150 + 4 * len(buoc)
+            try:
+                while True:
+                    tt = TAY.tinh_trang(v)
+                    if tt == "xong":
+                        break
+                    if v["mat"] and tt != "dang" and dat and dat():     # trang bị tải lại ngay sau cú bấm cuối: việc đã thành thì không bấm lần nữa
+                        return
+                    if tt == "cho" and time.time() - v["luc"] > 30:
+                        raise ValueError(CHUA_MO_TRANG)
+                    nhan = v["nhan_chu"] if v["nhan"] and v["nhan_chu"] else ten if TAY.co_trang() else "Chờ trang Hội nhóm mở ra"
+                    if P["buoc"] != nhan:
+                        _doi(buoc=nhan)
+                    await _nghe_chen()
+                    if P["huy"]:
+                        raise ValueError(NGUNG)
+                    if time.time() > het:
+                        raise ValueError("Trang bấm lâu quá mà chưa xong. Người dùng tải lại trang Hội nhóm rồi bảo em làm lại.")
+                    await asyncio.sleep(0.15)
+                cho = time.time() + (15 if dat else 1.5)
+                while v["ok"] and time.time() < cho:            # bấm xong rồi chờ máy chủ ghi sổ; trang báo lỗi thì khỏi chờ
+                    if (dat and dat()) or v["loi"]:
+                        break
+                    await asyncio.sleep(0.15)
+                if (dat and dat()) or (not dat and v["ok"] and not v["loi"]):
+                    return
+                if P["huy"] or "bảo dừng" in v["loi"]:
+                    raise ValueError(NGUNG)
+                loi = v["loi"] or "Em bấm rồi mà trang chưa ghi nhận."
+                if not re.match(r"Em (không thấy|tick|chưa mở|bấm)", loi):       # trang nói rõ lý do (thiếu nội dung, quá giới hạn...): bấm lại cũng vậy
+                    break
+            finally:
+                TAY.huy(v)
+                if v["nhan"]:                          # các lượt sau của việc này cứ làm tiếp trên đúng trang đó
+                    P.update(da_tay=True, trang=P["trang"] or v["nhan"])
+        raise ValueError(loi)
+
+
+async def _chay_tay(loai: str, ten: str, buoc: list) -> str:
+    """Chuột cam bấm nút bắt đầu một việc dài trên trang, rồi theo dõi tới xong. Trả câu kết quả của việc đó."""
+    for lan in range(2):
+        await _cho_ranh()
+        bd = time.time()
+
+        def chay():
+            vc = H._viec.get("viec_cuoi") or {}
+            return H._viec["loai"] == loai or (vc.get("loai") == loai and vc.get("xong", 0) >= bd)
+        try:
+            await _tay(ten, buoc, chay)
+            break
+        except ValueError:
+            if lan or P["huy"] or not H._viec["loai"]:          # lịch tự đăng vừa chen vào đúng lúc bấm: chờ nó xong rồi bấm lại
+                raise
+    return await _theo_viec(bd)
+
+
+async def _theo_viec(bd: float) -> str:
+    cu = ""
+    await asyncio.sleep(0.1)
     while H._viec["loai"] or (H._viec.get("task") is not None and not H._viec["task"].done()):
         v = H._viec
         b = " ".join(x for x in (v.get("tien_do") or "", v.get("nhom") or "", v.get("buoc") or "") if x)[:160]
@@ -259,6 +327,13 @@ def viec(ten: str, nhan: str, chuan_bi=None):
         VIEC[ten] = {"lam": f, "chuan_bi": chuan_bi, "nhan": nhan}
         return f
     return boc
+
+
+def _dm_moi(ten) -> tuple:
+    """(tên danh mục, đã có sẵn chưa). Chưa có thì chuột cam tạo ngay trên thanh danh mục của trang."""
+    ten = re.sub(r"\s+", " ", str(ten or "")).strip()[:60]
+    cu = next((x for x in H._doc_json()["danh_muc"] if H._bo_dau(x) == H._bo_dau(ten)), None)
+    return (cu, True) if cu else (ten, not ten)
 
 
 def _mo(tab: str, **kw) -> None:
@@ -300,13 +375,13 @@ async def _v_tim(yc):
     tu = _ds(yc.get("tu_khoa"))[:4]
     if not tu:
         raise ValueError("Thiếu từ khoá tìm nhóm.")
-    dm = _danh_muc(yc.get("danh_muc"), tao=True)
     kq = []
-    _mo("nhom", kieu="tim")
     for t in tu:
         if P["huy"]:
             break
-        kq.append(await _chay_viec(H.bat_tim_nhom, t, _int(yc.get("so"), 20, 5, 60), dm))
+        dm, co = _dm_moi(yc.get("danh_muc"))
+        kq.append(await _chay_tay("tim_nhom", "Tìm nhóm \"%s\"" % t[:60], [TAY.the("nhom"), TAY.don("nhom")] + TAY.danh_muc(dm, co) + [
+            TAY.go("[data-tim-tu]", t[:80], "Từ khoá"), TAY.go("[data-tim-so]", _int(yc.get("so"), 20, 5, 60), "Số nhóm cần tìm"), TAY.bam("[data-tim]", "Tìm nhóm")]))
     ds = _loc_nhom_tim({"tu_khoa": tu, "tinh_trang": "moi", **{k: yc[k] for k in ("it_nhat_thanh_vien", "it_nhat_bai_ngay", "sap") if yc.get(k)}})
     _mo("nhom", kieu="tim")
     return "\n".join(kq) + "\nNhóm chưa xin vào, xếp từ đông và nhiều bài nhất (%d nhóm):\n%s" % (len(ds), "\n".join(_dong_nhom(x) for x in ds[:20]) or "(không có nhóm nào đạt điều kiện)")
@@ -334,7 +409,7 @@ def _cb_xin(yc):
         raise ValueError("Chưa có nhóm nào để xin vào. Tìm nhóm trước (tim_nhom).")
     bot = len(links) - con
     links = links[:con]
-    dm = _danh_muc(yc.get("danh_muc"), tao=True)
+    dm, _co = _dm_moi(yc.get("danh_muc"))
     ten = {x["link"]: x for x in d["nhom_tim"]}
     mt = "Xin vào %d nhóm: %s." % (len(links), "; ".join("%s (%s)" % (ten[l]["ten"][:50], _so_dep(do_nhom(ten[l].get("meta"))[0]) if do_nhom(ten[l].get("meta"))[0] else "?") for l in links))
     if bot > 0:
@@ -344,8 +419,15 @@ def _cb_xin(yc):
 
 @viec("xin_vao", "Xin vào nhóm", _cb_xin)
 async def _v_xin(yc):
-    _mo("nhom", kieu="tim")
-    kq = await _chay_viec(H.bat_xin_vao, yc["nhom"], "brain", yc.get("danh_muc", ""))
+    d = H._doc_json()
+    ten = {x["link"]: x["ten"] for x in d["nhom_tim"]}
+    dm, co = _dm_moi(yc.get("danh_muc"))
+    if dm and co and all((d["nhom_them"].get(l) or {}).get("danh_muc") == dm for l in yc["nhom"]):
+        chon = TAY.danh_muc(dm)
+    else:           # nhóm nằm ngoài danh mục đó thì phải xem ở "Tất cả" mới thấy để tick, danh mục đích chọn riêng
+        chon = ([] if co else TAY.danh_muc(dm, False)) + TAY.danh_muc("")
+    kq = await _chay_tay("xin_vao", "Xin vào %d nhóm" % len(yc["nhom"]), [TAY.the("nhom"), TAY.don("nhom")] + chon + [TAY.don("nhom", xin_dm=dm)] + [
+        TAY.tich(TAY.o("data-chon-tim", l), True, ten.get(l, "nhóm")[:50], nhanh=len(yc["nhom"]) > 5) for l in yc["nhom"]] + [TAY.bam("[data-xin]", "Xin vào nhóm"), TAY.hop("Gửi yêu cầu")])
     d = {x["link"]: x for x in H._doc_json()["nhom_tim"]}
     return kq + "\n" + "\n".join("[%s] %s: %s%s" % (ma(l), d[l]["ten"][:60], H.TT_TEN.get(d[l]["tt"], d[l]["tt"]), (" (" + str(d[l].get("ghi_chu"))[:140] + ")") if d[l].get("ghi_chu") else "") for l in yc["nhom"] if l in d)
 
@@ -355,7 +437,7 @@ async def _v_kiemxin(yc):
     links = [x["link"] for x in H._doc_json()["nhom_tim"] if x.get("tt") in ("da_xin", "can_tra_loi")]
     if not links:
         return "Không có nhóm nào đang chờ duyệt."
-    kq = await _chay_viec(H.bat_kiem_lai_xin, links)
+    kq = await _chay_tay("kiem_lai_xin", "Kiểm tra lại nhóm đã xin", [TAY.the("nhom"), TAY.don("nhom")] + TAY.danh_muc("") + [TAY.bam("[data-xin-kiem]", "Kiểm tra lại nhóm đã xin")])
     d = {x["link"]: x for x in H._doc_json()["nhom_tim"]}
     vao = [d[l]["ten"][:50] for l in links if d.get(l, {}).get("tt") == "da_vao"]
     _mo("nhom", kieu="so")
@@ -364,17 +446,29 @@ async def _v_kiemxin(yc):
 
 @viec("lay_nhom_da_tham_gia", "Lấy nhóm đã tham gia")
 async def _v_lay(yc):
-    _mo("nhom", kieu="so")
-    kq = await _chay_viec(H.bat_lay_nhom)
+    kq = await _chay_tay("lay_nhom", "Lấy nhóm đã tham gia", [TAY.the("nhom"), TAY.bam("[data-lay-nhom]", "Lấy nhóm đã tham gia")])
     _mo("nhom", kieu="so")
     return kq
 
 
 @viec("them_nhom", "Thêm nhóm vào sổ")
 async def _v_them(yc):
-    r = await asyncio.to_thread(H.them_nhieu_nhom, " ".join(str(x) for x in _ds(yc.get("links"))), str(yc.get("chu_de") or ""), "brain", _danh_muc(yc.get("danh_muc"), tao=True))
-    _mo("nhom", kieu="so")
-    return "Thêm mới %s nhóm, %s nhóm đã có sẵn." % (r.get("them"), r.get("trung"))
+    van, chu_de = "\n".join(str(x) for x in _ds(yc.get("links"))), str(yc.get("chu_de") or "")[:80]
+    links = {l for l in (H._chuan_link(x) for x in re.findall(r"facebook\.com/groups/[^\s,;\"'<>]+", van)) if l}
+    if not links:
+        raise ValueError("Không thấy link nhóm Facebook nào. Link có dạng facebook.com/groups/...")
+    if P["nen"] and not TAY.co_trang():         # việc giao trên bảng, không ai mở trang: chỉ ghi sổ, không đụng Facebook
+        r = await asyncio.to_thread(H.them_nhieu_nhom, van, chu_de, "brain", _danh_muc(yc.get("danh_muc"), tao=True))
+        return "Thêm mới %s nhóm, %s nhóm đã có sẵn." % (r.get("them"), r.get("trung"))
+    co_san = links & {x["link_nhom"] for x in H.ds_nhom()}
+    dm, co = _dm_moi(yc.get("danh_muc"))
+
+    def du():
+        so = {x["link_nhom"]: x for x in H.ds_nhom()}
+        return all(l in so and (not dm or so[l]["danh_muc"] == dm) for l in links)
+    await _tay("Thêm %d nhóm vào sổ" % len(links), [TAY.the("nhom"), TAY.don("nhom")] + (TAY.danh_muc(dm, co) if dm else []) + [
+        TAY.go("[data-them-link]", van, "Link nhóm"), TAY.go("[data-them-cd]", chu_de, "Chủ đề")] + ([TAY.chon("[data-them-dm]", dm, "Danh mục")] if dm else []) + [TAY.bam("[data-them-nhom]", "Thêm vào sổ")], du)
+    return "Thêm mới %d nhóm, %d nhóm đã có sẵn." % (len(links) - len(co_san), len(co_san))
 
 
 def _nhom_so(yc: dict) -> list:
@@ -407,15 +501,25 @@ async def _v_dm(yc):
     v = str(yc.get("viec") or "them")
     if v not in ("them", "doi_ten", "gan"):
         raise ValueError("danh_muc chỉ nhận viec = them, doi_ten, gan. Xoá danh mục thì dùng xoa với loai = danh_muc.")
-    y = {"viec": v, "ten": str(yc.get("ten") or ""), "ten_moi": str(yc.get("ten_moi") or "")}
-    if v == "gan":
-        y["ten"] = _danh_muc(yc.get("ten"), tao=True)
+    ten, co = _dm_moi(yc.get("ten"))
+    if not ten:
+        raise ValueError("Thiếu tên danh mục.")
+    mo = [TAY.the("nhom"), TAY.don("nhom", quan_ly=v == "doi_ten")]
+    if v == "them" and not co:
+        await _tay("Tạo danh mục " + ten, mo + TAY.danh_muc(ten, False), lambda: ten in H._doc_json()["danh_muc"])
+    elif v == "doi_ten":
+        moi = re.sub(r"\s+", " ", str(yc.get("ten_moi") or "")).strip()[:60]
+        if not co or not moi:
+            raise ValueError("Chưa có danh mục \"%s\"." % ten if not co else "Thiếu tên mới (ten_moi).")
+        await _tay("Đổi tên danh mục", mo + TAY.danh_muc("") + [TAY.go(TAY.o("data-dm-ten", ten), moi, "Tên danh mục")], lambda: moi in H._doc_json()["danh_muc"] and (moi == ten or ten not in H._doc_json()["danh_muc"]))
+    elif v == "gan":
         links, la = _nhom_theo(yc.get("nhom"), H.ds_nhom(), "link_nhom", "ten_nhom")
-        if la:
-            raise ValueError("Không thấy nhóm: %s." % ", ".join(la))
-        y["links"] = links
-    await asyncio.to_thread(H.danh_muc, y)
-    _mo("nhom", kieu="so")
+        if la or not links:
+            raise ValueError("Không thấy nhóm: %s." % ", ".join(la) if la else "Thiếu nhóm cần xếp (nhom).")
+        can = [l for l in links if next((x["danh_muc"] for x in H.ds_nhom() if x["link_nhom"] == l), "") != ten]
+        if can:
+            await _tay("Xếp %d nhóm vào %s" % (len(can), ten), mo + ([] if co else TAY.danh_muc(ten, False)) + TAY.danh_muc("") + [TAY.tich(TAY.o("data-chon-so", l), True, H._ten_nhom(l, H._doc_nhom())[:50], nhanh=len(can) > 5) for l in can] + [
+                TAY.chon("[data-dm-loat]", ten, "Chuyển vào danh mục"), TAY.bam("[data-dm-chuyen]", "Chuyển")], lambda: all(x["danh_muc"] == ten for x in H.ds_nhom() if x["link_nhom"] in can))
     return "Xong. Danh mục hiện có: %s." % ", ".join(H._doc_json()["danh_muc"])
 
 
@@ -561,44 +665,77 @@ def _chep_anh(bid: str, thu_muc: str, so: int, ten=None) -> tuple:
     return n, hong
 
 
+def _nd(x) -> str:
+    """Chữ trong ô soạn trên trang: xuống dòng kiểu nào cũng coi như nhau."""
+    return re.sub(r"\r\n?", "\n", str(x or "")).strip()
+
+
 @viec("tao_bai", "Soạn bài")
 async def _v_taobai(yc):
-    nd = str(yc.get("noi_dung") or "").strip()
+    nd, ten = _nd(yc.get("noi_dung")), re.sub(r"\s+", " ", str(yc.get("ten") or "")).strip()[:80]
     if len(nd) < 10 and not yc.get("thu_muc"):
         raise ValueError("Thiếu noi_dung: viết sẵn nội dung bài rồi gọi lại.")
-    dm = _danh_muc(yc.get("danh_muc"), tao=True)
+    if len(nd) > H.ND_TOI_DA:
+        raise ValueError("Bài dài %d chữ cái, quá giới hạn %d. Viết gọn lại." % (len(nd), H.ND_TOI_DA))
     if yc.get("thu_muc"):              # thư mục sai thì báo trước khi tạo bài, khỏi để lại bài dở
         yc["thu_muc"], _ds_tep = await asyncio.to_thread(_mo_thu_muc, yc["thu_muc"])
-    b = (await asyncio.to_thread(H.luu_bai, {"ten": str(yc.get("ten") or ""), "noi_dung": nd, "danh_muc": dm, "nhap": True, "bien_the": yc.get("bien_the") if isinstance(yc.get("bien_the"), list) else []}))["bai"]
-    _mo("bai", bai=b["id"])
+    dm, co = _dm_moi(yc.get("danh_muc"))
+    bt = yc.get("bien_the") if isinstance(yc.get("bien_the"), list) else []
+    if len(nd) < 10 or (P["nen"] and not TAY.co_trang()):      # mới có hình chưa có chữ (nút Lưu bài đòi có chữ), hoặc việc trên bảng không ai mở trang: tạo bản nháp trong kho
+        b = (await asyncio.to_thread(H.luu_bai, {"ten": ten, "noi_dung": nd, "danh_muc": _danh_muc(dm, tao=True), "nhap": True, "bien_the": bt}))["bai"]
+    else:
+        truoc = {x["id"] for x in H._doc_json()["bai"]}
+
+        def moi():
+            return next((x for x in reversed(H._doc_json()["bai"]) if x["id"] not in truoc and _nd(x["noi_dung"]) == nd), None)
+        await _tay("Soạn bài mới", [TAY.the("bai"), {"l": "giu", "k": "bai"}, TAY.don("bai")] + TAY.danh_muc(dm, co) + [TAY.bam("[data-bai-moi]", "Bài mới"), TAY.cho_thay("#soan", "khung soạn bài"),
+                   TAY.go('#soan [data-b="ten"]', ten, "Tên gợi nhớ")] + ([TAY.chon('#soan [data-b="danh_muc"]', dm, "Danh mục")] if dm else [TAY.chon('#soan [data-b="danh_muc"]', "", "Danh mục", qua=True)]) + [
+                   TAY.go('#soan [data-b="noi_dung"]', nd, "Nội dung bài"), TAY.bam("#soan [data-luu-bai]", "Lưu bài")], moi)
+        b = moi()
+        if bt:
+            b = (await asyncio.to_thread(H.luu_bai, dict({k: b.get(k) for k in ("id", "ten", "noi_dung", "thu_muc_anh")}, bien_the=bt)))["bai"]
+    P["bai"] = b["id"]
     kq = "Đã tạo bài %s: \"%s\", %d chữ cái." % (b["id"], b["ten"], len(nd))
     if yc.get("thu_muc"):
+        _doi(buoc="Thêm hình vào bài")
         n, hong = await asyncio.to_thread(_chep_anh, b["id"], str(yc["thu_muc"]), _int(yc.get("so_anh"), 10, 1, 15), _ds(yc.get("ten_anh")))
         kq += " Đã thêm %d ảnh, video." % n + (" Không thêm được: %s." % "; ".join(hong[:5]) if hong else "")
-        _mo("bai", bai=b["id"])
-    P["bai"] = b["id"]
+    _mo("bai", bai=b["id"])
     return kq
 
 
 @viec("sua_bai", "Sửa bài")
 async def _v_suabai(yc):
     b = _bai(yc.get("bai_id") or P["bai"], True)
-    y = {"id": b["id"], "ten": yc.get("ten") or b.get("ten"), "noi_dung": yc.get("noi_dung") or b.get("noi_dung"), "thu_muc_anh": b.get("thu_muc_anh", ""), "nhap": True}
-    if isinstance(yc.get("bien_the"), list):
-        y["bien_the"] = yc["bien_the"]
-    if "danh_muc" in yc:
-        y["danh_muc"] = _danh_muc(yc["danh_muc"], tao=True)
-    bo = {str(x).lower() for x in _ds(yc.get("bo_anh"))}
-    if bo:
-        y["anh"] = [x for x in b.get("anh") or [] if x.lower() not in bo]
-    b2 = (await asyncio.to_thread(H.luu_bai, y))["bai"]
-    kq = "Đã lưu bài %s: \"%s\", %d ảnh." % (b2["id"], b2["ten"], len(b2["ds_anh"]))
     if yc.get("thu_muc"):
+        yc["thu_muc"], _ds_tep = await asyncio.to_thread(_mo_thu_muc, yc["thu_muc"])
+    ten, nd = re.sub(r"\s+", " ", str(yc.get("ten") or b.get("ten") or "")).strip()[:80], _nd(yc.get("noi_dung") or b.get("noi_dung"))
+    if len(nd) > H.ND_TOI_DA:
+        raise ValueError("Bài dài %d chữ cái, quá giới hạn %d. Viết gọn lại." % (len(nd), H.ND_TOI_DA))
+    dm, co = _dm_moi(yc["danh_muc"]) if "danh_muc" in yc else (b.get("danh_muc") or "", True)
+    bo = [x for x in b.get("anh") or [] if x.lower() in {str(y).lower() for y in _ds(yc.get("bo_anh"))}]
+    doi_chu = nd != _nd(b.get("noi_dung")) or ten != b.get("ten") or dm != (b.get("danh_muc") or "")
+    if P["nen"] and not TAY.co_trang() or (doi_chu and len(nd) < 10):
+        await asyncio.to_thread(H.luu_bai, {"id": b["id"], "ten": ten, "noi_dung": nd, "thu_muc_anh": b.get("thu_muc_anh", ""), "danh_muc": _danh_muc(dm, tao=True), "nhap": True, "anh": [x for x in b.get("anh") or [] if x not in bo]})
+    elif doi_chu or bo:
+        def xong():
+            x = next((y for y in H._doc_json()["bai"] if y["id"] == b["id"]), None)
+            return bool(x) and _nd(x["noi_dung"]) == nd and x.get("ten") == ten and (x.get("danh_muc") or "") == dm and not set(bo) & set(x.get("anh") or [])
+        await _tay("Sửa bài \"%s\"" % str(b.get("ten"))[:50], [TAY.the("bai"), {"l": "giu", "k": "bai", "id": b["id"]}, TAY.don("bai")] + ([] if co else TAY.danh_muc(dm, False)) + TAY.danh_muc("") + [
+            TAY.bam(TAY.o("data-sua-bai", b["id"]), "Sửa"), TAY.cho_thay("#soan", "khung soạn bài")] + [y for x in bo for y in (TAY.bam(TAY.o("data-bo-anh", x, "#soan "), "Bỏ ảnh"), TAY.cho_thay(TAY.o("data-bo-anh", x, "#soan "), "bỏ ảnh", mat=True))] + ([
+                TAY.go('#soan [data-b="ten"]', ten, "Tên gợi nhớ"), TAY.chon('#soan [data-b="danh_muc"]', dm, "Danh mục", qua=not dm), TAY.go('#soan [data-b="noi_dung"]', nd, "Nội dung bài"), TAY.bam("#soan [data-luu-bai]", "Lưu bài")] if doi_chu else []), xong)
+    if isinstance(yc.get("bien_the"), list):
+        x = _bai(b["id"], True)
+        await asyncio.to_thread(H.luu_bai, dict({k: x.get(k) for k in ("id", "ten", "noi_dung", "thu_muc_anh")}, bien_the=yc["bien_the"], nhap=True))
+    kq = ""
+    if yc.get("thu_muc"):
+        _doi(buoc="Thêm hình vào bài")
         n, hong = await asyncio.to_thread(_chep_anh, b["id"], str(yc["thu_muc"]), _int(yc.get("so_anh"), 10, 1, 15), _ds(yc.get("ten_anh")))
-        kq += " Thêm %d ảnh." % n + (" Lỗi: %s." % "; ".join(hong[:5]) if hong else "")
+        kq = " Thêm %d ảnh." % n + (" Lỗi: %s." % "; ".join(hong[:5]) if hong else "")
+    b2 = H._bai_ra(_bai(b["id"], True))
     P["bai"] = b["id"]
     _mo("bai", bai=b["id"])
-    return kq
+    return "Đã lưu bài %s: \"%s\", %d ảnh.%s" % (b2["id"], b2["ten"], len(b2["ds_anh"]), kq)
 
 
 @viec("xem_bai", "Mở bài viết")
@@ -610,7 +747,7 @@ async def _v_xembai(yc):
 
 
 # ---------------- đăng lên nhóm
-def _cb_dang(yc):
+def _soan_dang(yc):
     b = H._bai_ra(_bai(yc.get("bai_id") or P["bai"]))
     if b["thieu_tep"]:
         raise ValueError("Bài \"%s\" thiếu tệp ảnh trên máy này: %s." % (b["ten"], ", ".join(b["thieu_tep"][:4])))
@@ -623,6 +760,9 @@ def _cb_dang(yc):
         links, la = _nhom_theo(yc["nhom"], H.ds_nhom(), "link_nhom", "ten_nhom")
         if la:
             raise ValueError("Không thấy trong sổ nhóm: %s." % ", ".join(la))
+        nghi = [x["ten_nhom"] or x["link_nhom"] for x in H.ds_nhom() if x["link_nhom"] in links and x["bo_qua"]]
+        if nghi:
+            raise ValueError("Nhóm đang để \"Không đăng\" trong sổ: %s. Người dùng bật lại ở thẻ Nhóm hoặc chọn nhóm khác." % ", ".join(nghi[:5]))
     else:
         n = _int(yc.get("so_nhom"), min(5, toi_da), 1, 60)
         links = H._chon_nhom_xoay(d, H._doc_nhom(), str(yc.get("loc") or ""), min(n, toi_da), None, dm)
@@ -640,7 +780,73 @@ def _cb_dang(yc):
         ", AI viết mỗi nhóm một bản khác nhau" if rieng else "")
     if du > 0:
         mt += " Mỗi lượt tối đa %d nhóm nên bớt %d nhóm." % (toi_da, du)
-    return {"bai_id": b["id"], "nhom": links, "thu": thu, "ai_rieng": rieng, "tk": tk, "danh_muc": dm}, mt
+    return {"bai_id": b["id"], "nhom": links, "thu": thu, "ai_rieng": rieng, "tk": tk}, mt
+
+
+def _dot(did: str) -> dict:
+    g = next((x for x in H._doc_json()["dot"] if x["id"] == did), None)
+    if not g:
+        raise ValueError("Đợt đăng này không còn trong danh sách (đã bị xoá).")
+    return g
+
+
+def _bo_dot(ds) -> None:
+    """Xoá đợt em Hân tạo để xem trước mà chưa chạy lần nào. Đợt người dùng đã tự bấm chạy thì để nguyên."""
+    for did in ds:
+        try:
+            g = _dot(did)
+            if g["trang_thai"] == "cho_duyet" and all(v.get("tt") == "cho" for v in g["kq"].values()):
+                H.xoa_dot(did)
+        except ValueError:
+            pass
+
+
+async def _tao_dot_tay(y: dict) -> dict:
+    """Chuột cam lập đợt ở bước 3 Đăng bài: chọn bài, tài khoản, tick từng nhóm, bấm Tạo đợt. Chưa đăng gì."""
+    truoc = {g["id"] for g in H._doc_json()["dot"]}
+    so = {x["link_nhom"]: x for x in H.ds_nhom()}
+    dmn = list(dict.fromkeys(so[l]["danh_muc"] or "_chua" for l in y["nhom"]))
+
+    def moi():
+        return next((g for g in H._doc_json()["dot"] if g["id"] not in truoc and not g.get("tu_lich") and g["bai_id"] == y["bai_id"] and set(g["nhom"]) == set(y["nhom"])
+                     and bool(g["thu"]) == y["thu"] and bool(g.get("ai_rieng")) == y["ai_rieng"] and g.get("tk", "") == y["tk"]), None)
+    nhanh = len(y["nhom"]) > 5
+    await _tay("Lập đợt đăng %d nhóm" % len(y["nhom"]), [TAY.the("dot"), TAY.don("dot"), TAY.chon("[data-bai-dot]", y["bai_id"], "Chọn bài"), TAY.chon("[data-tk-dot]", y["tk"], "Đăng bằng tài khoản"),
+               TAY.tich("[data-ai-rieng]", y["ai_rieng"], "AI viết mỗi nhóm một bản")] + TAY.danh_muc(dmn[0] if len(dmn) == 1 and dmn[0] != "_chua" else "") + [
+               {"l": "mo_muc", "ds": dmn, "n": "Mở danh sách nhóm"}] + [TAY.tich(TAY.o("data-nhom", l), True, (so[l].get("ten_nhom") or l)[:50], nhanh=nhanh) for l in y["nhom"]] + [
+               TAY.tich("[data-thu]", y["thu"], "Chạy thử" if y["thu"] else "Đăng thật"), TAY.bam("[data-tao-dot]", "Tạo đợt")], moi)
+    return moi()
+
+
+async def _cho_ban(did: str, n: int) -> int:
+    """Chờ AI viết xong bản riêng từng nhóm để người dùng đọc trước khi đồng ý. Trả số bản đã có."""
+    bd = time.time()
+    while True:
+        co, dv = len(_dot(did).get("ban_rieng") or {}), H._dang_viet_ban.get(did)
+        if co >= n or dv == 0 or (dv is None and time.time() - bd > 8) or time.time() - bd > 500:
+            return co
+        _doi(buoc="AI đang viết %d bản khác nhau cho %d nhóm" % (n, n))
+        await _nghe_chen()
+        if P["huy"]:
+            raise ValueError(NGUNG + " Đợt đã tạo sẵn ở bước Đăng bài, chưa đăng nhóm nào.")
+        await asyncio.sleep(0.5)
+
+
+async def _cb_dang(yc):
+    y, mt = await asyncio.to_thread(_soan_dang, yc)
+    g = await _tao_dot_tay(y)
+    _bo_dot(P["dot_bo"])                # đợt cũ người dùng vừa bảo đổi
+    P["dot_bo"] = []
+    if y["ai_rieng"]:
+        co = await _cho_ban(g["id"], len(y["nhom"]))
+        if co < len(y["nhom"]):
+            mt += " AI mới viết được %d trên %d bản, nhóm còn lại viết lúc chạy hoặc dùng bản chung." % (co, len(y["nhom"]))
+    try:                                # mở sẵn chi tiết để người dùng đọc từng bản trước khi đồng ý; không mở được thì thôi
+        await _tay("Mở đợt vừa lập", [TAY.the("dot"), TAY.don("ds_dot", dot=g["id"]), TAY.bam(TAY.o("data-mo-dot", g["id"]), "Chi tiết", tru=TAY.o("data-mo-ban", g["id"])), TAY.tro(TAY.o("data-chay", g["id"]), "Chờ anh chị đồng ý", 500)])
+    except ValueError:
+        if P["huy"]:
+            raise
+    return {"dot_id": g["id"], "tao_moi": True}, mt + " Em đã lập sẵn đợt #%s ở bước Đăng bài, chưa đăng nhóm nào." % g.get("stt")
 
 
 def _so_anh(b: dict) -> str:
@@ -665,11 +871,19 @@ def _kq_dot(did: str) -> str:
 
 @viec("dang_nhom", "Đăng bài lên nhóm", _cb_dang)
 async def _v_dang(yc):
-    did = (await asyncio.to_thread(H.tao_dot, yc))["dot"]["id"]
-    _mo("dot", dot=did)
-    await _chay_viec(H.duyet_chay, did)
-    _mo("dot", dot=did)
+    did = yc["dot_id"]
+    g = _dot(did)
+    if H._viec["loai"] == "dang" and H._viec["dot"] == did:       # người dùng đã tự bấm Duyệt và chạy trước khi nói đồng ý
+        await _theo_viec(0)
+    elif g["trang_thai"] == "cho_duyet":
+        await _chay_dot_tay(did)
     return _kq_dot(did)
+
+
+async def _chay_dot_tay(did: str) -> None:
+    g = _dot(did)
+    nut = "Chạy thử" if g.get("thu") and g["trang_thai"] == "cho_duyet" else "Duyệt và chạy" if g["trang_thai"] == "cho_duyet" else "Chạy tiếp"
+    await _chay_tay("dang", "%s đợt #%s" % (nut, g.get("stt")), [TAY.the("dot"), TAY.don("ds_dot", dot=did), TAY.bam(TAY.o("data-chay", did), nut), TAY.hop(nut)])
 
 
 def _cb_tiep(yc):
@@ -684,15 +898,14 @@ def _cb_tiep(yc):
 
 @viec("chay_tiep", "Chạy tiếp đợt đăng", _cb_tiep)
 async def _v_tiep(yc):
-    _mo("dot", dot=yc["dot_id"])
-    await _chay_viec(H.duyet_chay, yc["dot_id"])
+    await _chay_dot_tay(yc["dot_id"])
     return _kq_dot(yc["dot_id"])
 
 
 THU = ("thứ hai", "thứ ba", "thứ tư", "thứ năm", "thứ sáu", "thứ bảy", "chủ nhật")
 
 
-def _cb_lich(yc):
+async def _cb_lich(yc):
     ids = [_bai(x)["id"] for x in (_ds(yc.get("bai_ids") or yc.get("bai_id")) or [P["bai"]])]
     tk, tk_ten = _tk(yc.get("tai_khoan"))
     dm = _danh_muc(yc.get("danh_muc"))
@@ -707,8 +920,20 @@ def _cb_lich(yc):
            if now < t < now + timedelta(days=y["so_ngay"]) and t.weekday() in thu]
     if gio and not lan:
         raise ValueError("Trong %d ngày tới không có lần nào khớp giờ và thứ đã chọn. Tăng so_ngay hoặc đổi thứ." % y["so_ngay"])
-    L = H.luu_lich(y)["lich"]           # lưu sẵn ở dạng tắt để người dùng nhìn thấy, đồng ý mới bật
-    _mo("lich", lich=L["id"])
+    if not gio:
+        raise ValueError("Thiếu giờ đăng (gio), dạng 09:00.")
+    d = H._doc_json()
+    y["so_nhom"] = min(y["so_nhom"], int(d["cai_dat"]["toi_da_luot"]) * (max(1, len(H._ds_xoay(d))) if tk == "xoay" else 1))
+    truoc, gio_chu = {x["id"] for x in d["lich"]}, ["%02d:%02d" % x for x in gio]
+
+    def moi():
+        return next((x for x in H._doc_json()["lich"] if x["id"] not in truoc and x["bai_ids"] and set(x["bai_ids"]) == set(ids) and x["gio"] == gio_chu and x["so_nhom"] == y["so_nhom"]), None)
+    # lưu sẵn ở dạng tắt để người dùng nhìn thấy, đồng ý mới bật
+    await _tay("Lập lịch \"%s\"" % y["ten"][:50], [TAY.the("lich"), {"l": "giu", "k": "lich"}, TAY.don("lich"), TAY.bam("[data-lich-moi]", "Lịch mới"), TAY.cho_thay("#soan-lich", "khung soạn lịch"), TAY.go('[data-l="ten"]', y["ten"][:60], "Tên lịch"),
+               TAY.tich_dung("data-l-bai", ids, "Chọn bài"), TAY.bam(TAY.o("data-l-dm", dm), "Danh mục " + dm if dm else "Mọi danh mục", qua=not dm), TAY.go('[data-l="loc"]', y["loc"], "Lọc tên nhóm"), TAY.tich_dung("data-l-nhom", links, "Chọn nhóm"),
+               TAY.go('[data-l="gio"]', ", ".join(gio_chu), "Giờ đăng"), TAY.go('[data-l="so_nhom"]', y["so_nhom"], "Số nhóm mỗi lần"), TAY.chon('[data-l="tk"]', tk, "Tài khoản"), TAY.tich("[data-l-ai]", y["ai_rieng"], "AI viết mỗi nhóm một bản"),
+               TAY.tich_dung("data-l-thu", sorted(thu), "Ngày trong tuần"), TAY.go('[data-l="so_ngay"]', y["so_ngay"], "Chạy mấy ngày"), TAY.tro("[data-l-tom]", "Xem lại lịch"), TAY.bam("[data-lich-luu]", "Lưu lịch")], moi)
+    L = moi()
     kho = _nhom_so({"danh_muc": dm, "loc": L.get("loc")}) if not links else []
     bai = {b["id"]: b.get("ten", "") for b in H._doc_json()["bai"]}
     if len(lan) == 1:
@@ -731,9 +956,16 @@ async def _v_lich(yc):
             if x["id"] == yc["lich"]["id"]:
                 x.setdefault("da_chay", {}).update({k: "bỏ qua, bật lịch sau giờ này" for k in yc.get("qua") or []})
         H._ghi_json(d)
-    L = await asyncio.to_thread(H.luu_lich, dict(yc["lich"], bat=True))
-    _mo("lich", lich=L["lich"]["id"])
-    return "Đã bật lịch \"%s\" (mã %s) trên máy này." % (L["lich"]["ten"], L["lich"]["id"])
+    L = _lich(yc["lich"]["id"])
+    await _bat_tat_lich(L["id"], True)
+    return "Đã bật lịch \"%s\" (mã %s) trên máy này." % (L["ten"], L["id"])
+
+
+async def _bat_tat_lich(lid: str, bat: bool) -> None:
+    def dung_y():
+        return next((bool(x.get("bat")) for x in H._doc_json()["lich"] if x["id"] == lid), None) is bat
+    if not dung_y():
+        await _tay("Bật lịch" if bat else "Tắt lịch", [TAY.the("lich"), TAY.don("lich"), TAY.bam(TAY.o("data-lich-bat", lid), "Bật lịch" if bat else "Tắt lịch")] + ([TAY.hop("Bật lịch")] if bat else []), dung_y)
 
 
 def _lich(ref) -> dict:
@@ -748,8 +980,7 @@ def _lich(ref) -> dict:
 @viec("tat_lich", "Tắt lịch đăng")
 async def _v_tatlich(yc):
     x = _lich(yc.get("lich_id"))
-    await asyncio.to_thread(H.luu_lich, dict(x, bat=False))
-    _mo("lich", lich=x["id"])
+    await _bat_tat_lich(x["id"], False)
     return "Đã tắt lịch \"%s\"." % x["ten"]
 
 
@@ -957,8 +1188,10 @@ async def _v_quet(yc):
         links = [x["link_nhom"] for x in _nhom_so(yc) if x["duoc"]][:_int(yc.get("so_nhom"), 3, 1, 10)]
     if not links:
         raise ValueError("Sổ nhóm chưa có nhóm nào phù hợp để quét.")
-    _mo("khach")
-    kq = await _chay_viec(H.bat_quet, {"nhom": links[:10], "tu_khoa": ", ".join(_ds(yc.get("tu_khoa"))), "muc_tieu": str(yc.get("muc_tieu") or ""), "so_bai": _int(yc.get("so_bai"), 30, 10, 60)})
+    so = {x["link_nhom"]: x.get("ten_nhom") or x["link_nhom"] for x in H.ds_nhom()}
+    kq = await _chay_tay("quet", "Quét khách trong %d nhóm" % len(links[:10]), [TAY.the("khach"), TAY.don("quet")] + TAY.danh_muc("") + [TAY.tich(TAY.o("data-chon-quet", l), True, so[l][:50], nhanh=len(links) > 5) for l in links[:10]] + [
+        TAY.go('[data-q="tu_khoa"]', ", ".join(_ds(yc.get("tu_khoa"))), "Ý khách hay viết"), TAY.go('[data-q="muc_tieu"]', str(yc.get("muc_tieu") or ""), "Đang tìm khách thế nào"),
+        TAY.go('[data-q="so_bai"]', _int(yc.get("so_bai"), 30, 10, 60), "Số bài đọc mỗi nhóm"), TAY.bam("[data-quet]", "Quét nhóm")])
     _mo("khach")
     return kq + "\n" + await _v_xemkhach({"so": 10})
 
@@ -990,16 +1223,16 @@ def _cb_nhan(yc):
 
 @viec("nhan_tin_khach", "Nhắn tin khách", _cb_nhan)
 async def _v_nhan(yc):
-    _mo("khach")
-    kq = await _chay_viec(H.bat_nhan_tin, yc)
+    ten = {x["id"]: str(x.get("ten") or "") for x in H._doc_json()["khach"]}
+    kq = await _chay_tay("nhan_tin", "Nhắn tin %d khách" % len(yc["ids"]), [TAY.the("khach"), TAY.don("khach")] + TAY.danh_muc("") + [b for i in yc["ids"] for b in (
+        TAY.tich(TAY.o("data-chon-khach", i), True, ten.get(i, "khách")[:40], nhanh=True), TAY.go(TAY.o("data-tin", i), _nd(yc["tin"][i]), "Tin cho " + ten.get(i, "khách")[:40]))] + [TAY.bam("[data-gui-tin]", "Duyệt và gửi"), TAY.hop("Duyệt và gửi")])
     d = {x["id"]: x for x in H._doc_json()["khach"]}
     return kq + "\n" + "\n".join("%s: %s%s" % (d[i]["ten"], H.TT_TEN.get(d[i]["tt"], d[i]["tt"]), " (" + d[i]["ghi_chu"][:120] + ")" if d[i].get("ghi_chu") else "") for i in yc["ids"] if i in d)
 
 
 @viec("doc_binh_luan", "Đọc bình luận bài đã đăng")
 async def _v_docbl(yc):
-    _mo("bl")
-    kq = await _chay_viec(H.bat_quet_bl, {"so_ngay": _int(yc.get("so_ngay"), 7, 1, 30)})
+    kq = await _chay_tay("quet_bl", "Đọc bình luận bài đã đăng", [TAY.the("bl"), TAY.don("bl"), TAY.bam("[data-bl-quet]", "Đọc bình luận", khoa="Mấy ngày qua chưa có bài nào đăng thật lên nhóm để đọc bình luận.")])
     _mo("bl")
     ds = [x for x in reversed(H._doc_json()["binh_luan"]) if x.get("tt") == "moi"]
     return kq + "\n%d bình luận chờ trả lời:\n%s" % (len(ds), "\n".join("[%s] %s: %s | câu trả lời soạn sẵn: %s" % (x["id"], x.get("ten"), str(x.get("chu", ""))[:140].replace("\n", " "), str(x.get("tra_loi") or "(chưa có)")[:160]) for x in ds[:15]))
@@ -1021,8 +1254,9 @@ def _cb_traloi(yc):
 
 @viec("tra_loi_binh_luan", "Trả lời bình luận", _cb_traloi)
 async def _v_traloi(yc):
-    _mo("bl")
-    return await _chay_viec(H.bat_tra_loi, yc)
+    ten = {x["id"]: str(x.get("ten") or "") for x in H._doc_json()["binh_luan"]}
+    return await _chay_tay("tra_loi", "Trả lời %d bình luận" % len(yc["ids"]), [TAY.the("bl"), TAY.don("bl")] + [b for i in yc["ids"] for b in (
+        TAY.tich(TAY.o("data-chon-bl", i), True, ten.get(i, "")[:40], nhanh=True), TAY.go(TAY.o("data-bl-tl", i), _nd(yc["tra_loi"][i]), "Trả lời " + ten.get(i, "")[:40]))] + [TAY.bam("[data-bl-gui]", "Duyệt và trả lời"), TAY.hop("Duyệt và trả lời")])
 
 
 # ---------------- xoá, báo cáo, cài đặt, khác
@@ -1068,21 +1302,24 @@ async def _cb_xoa(yc):
 
 @viec("xoa", "Xoá", _cb_xoa)
 async def _v_xoa(yc):
-    ds = yc["ds"]
-    if yc["loai"] == "nhom":
-        await asyncio.to_thread(H.xoa_nhom, ds)
-    for x in ds:
-        if yc["loai"] == "bai":
-            await asyncio.to_thread(H.xoa_bai, x)
-        elif yc["loai"] == "lich":
-            await asyncio.to_thread(H.xoa_lich, x)
-        elif yc["loai"] == "danh_muc":
-            await asyncio.to_thread(H.danh_muc, {"viec": "xoa", "ten": x})
-        elif yc["loai"] == "bai_hen_trang":
+    ds, loai = yc["ds"], yc["loai"]
+    if loai == "bai_hen_trang":
+        for x in ds:
             r = json.loads(await _plugin()._delete_post({"post_id": x}, None))
             if not r.get("ok"):
                 raise ValueError("Facebook chưa huỷ được bài %s." % x)
-    _mo({"nhom": "nhom", "bai": "bai", "lich": "lich", "danh_muc": "nhom"}.get(yc["loai"], "nk"))
+        _mo("nk")
+        return "Đã xoá %d mục." % len(ds)
+    if loai == "nhom" and len(ds) > 1:
+        await _tay("Xoá %d nhóm khỏi sổ" % len(ds), [TAY.the("nhom"), TAY.don("nhom")] + TAY.danh_muc("") + [TAY.tich(TAY.o("data-chon-so", l), True, "Chọn nhóm cần xoá", nhanh=True) for l in ds] + [
+            TAY.bam("[data-xoa-nhom-loat]", "Xoá nhóm đã chọn"), TAY.hop("Xoá")], lambda: not set(ds) & {x["link_nhom"] for x in H.ds_nhom()})
+        return "Đã xoá %d mục." % len(ds)
+    tab, nut, con = {"nhom": ("nhom", "data-xoa-nhom", lambda: {x["link_nhom"] for x in H.ds_nhom()}), "bai": ("bai", "data-xoa-bai", lambda: {x["id"] for x in H._doc_json()["bai"]}),
+                     "lich": ("lich", "data-lich-xoa", lambda: {x["id"] for x in H._doc_json()["lich"]}), "danh_muc": ("nhom", "data-dm-xoa", lambda: set(H._doc_json()["danh_muc"]))}[loai]
+    for x in ds:
+        if x in con():
+            await _tay("Xoá", [TAY.the(tab)] + ([{"l": "giu", "k": "bai"}] if loai == "bai" else []) + [TAY.don(tab, quan_ly=loai == "danh_muc")] + (TAY.danh_muc("") if tab != "lich" else []) + [TAY.bam(TAY.o(nut, x), "Xoá"), TAY.hop("Xoá")],
+                       lambda x=x: x not in con())
     return "Đã xoá %d mục." % len(ds)
 
 
@@ -1122,8 +1359,9 @@ def _cb_caidat(yc):
 
 @viec("cai_dat", "Đổi cài đặt", _cb_caidat)
 async def _v_caidat(yc):
-    c = (await asyncio.to_thread(H.luu_cai_dat, yc))["cai_dat"]
-    _mo("cd")
+    y = {k: v for k, v in yc.items() if k in _CD_TEN}
+    await _tay("Đổi cài đặt", [TAY.the("cd")] + [TAY.go(TAY.o("data-cd-k", k), v, _CD_TEN[k]) for k, v in y.items()] + [TAY.bam("[data-luu-cd]", "Lưu cài đặt")])
+    c = H._doc_json()["cai_dat"]
     return "Đã lưu: %s." % "; ".join("%s = %s" % (_CD_TEN[k], str(c.get(k))[:80]) for k in yc if k in _CD_TEN)
 
 
@@ -1152,7 +1390,7 @@ async def _v_mo(yc):
 
 
 # ================================================================ dạy bộ não
-HUONG_DAN = """Bạn là Hân Hội Nhóm, cộng sự của TISA BOT, chuyên lo việc đăng bài và tìm khách trong hội nhóm Facebook, đăng Fanpage. Người dùng NÓI bằng giọng (chữ do máy nghe nên có thể sai chính tả, sai dấu: hãy đoán theo nghĩa) và thường không rành máy tính. Bạn tự thao tác thay họ tới khi xong.
+HUONG_DAN = """Bạn là Hân Hội Nhóm, cộng sự của TISA BOT, chuyên lo việc đăng bài và tìm khách trong hội nhóm Facebook, đăng Fanpage. Người dùng NÓI bằng giọng (chữ do máy nghe nên có thể sai chính tả, sai dấu: hãy đoán theo nghĩa) và thường không rành máy tính. Bạn tự thao tác thay họ tới khi xong: mỗi việc bạn đưa ra, con chuột màu cam của bạn bấm ngay trên trang Hội nhóm đang mở (5 bước: Nhóm, Bài viết, Đăng bài, Khách, Nhật ký) cho họ nhìn thấy, không làm lén phía sau.
 
 CÁCH TRẢ LỜI: luôn trả DUY NHẤT một JSON, không chữ nào ngoài JSON:
 {"noi": "câu nói với người dùng", "chi_tiet": "phần dài để đọc trên màn hình, bỏ trống nếu không cần", "viec": [{"lam": "tên việc", ...tham số}]}
@@ -1177,7 +1415,7 @@ Bài viết:
 - tao_bai {ten, noi_dung, thu_muc?, so_anh?, ten_anh?: ["tên tệp"], danh_muc?, bien_the?: ["bản khác"]}: tạo bài, chép ảnh từ thư mục vào bài, điền sẵn vào thẻ Bài viết.
 - sua_bai {bai_id?, noi_dung?, ten?, thu_muc?, so_anh?, bo_anh?: ["tên tệp"], danh_muc?}. xem_bai {bai_id?}.
 Đăng:
-- dang_nhom {bai_id, so_nhom? | nhom?: [mã], danh_muc?, loc?, tai_khoan?, ai_rieng?: true, chay_thu?: false} (DUYỆT): đăng NGAY lên nhóm trong sổ; người dùng nói giờ thì dùng hen_gio_nhom. chay_thu = soạn sẵn mà không bấm Đăng.
+- dang_nhom {bai_id, so_nhom? | nhom?: [mã], danh_muc?, loc?, tai_khoan?, ai_rieng?: true, chay_thu?: false} (DUYỆT): chuột cam vào bước Đăng bài chọn bài, tick nhóm, bấm Tạo đợt, chờ AI viết bản từng nhóm; người dùng đồng ý thì chuột cam mới bấm Duyệt và chạy. Người dùng nói giờ thì dùng hen_gio_nhom. chay_thu = soạn sẵn mà không bấm Đăng.
 - hen_gio_nhom {ten, bai_ids: [mã], gio: ["09:00","20:00"], so_ngay, so_nhom, danh_muc?, nhom?, thu_trong_tuan?: [0 thứ hai ... 6 chủ nhật], tai_khoan?} (DUYỆT): lịch tự đăng lên nhóm. Một lần hôm nay thì so_ngay = 1.
 - tat_lich {lich_id}. chay_tiep {dot_id?} (DUYỆT): chạy tiếp đợt bị dừng.
 - dang_trang {bai_id | bai_ids, trang?: ["tên"] | "tat_ca", so_trang?, luc?: "2026-12-24T20:00", gio?: ["09:00"], so_ngay?} (DUYỆT): đăng lên Fanpage; không có luc và gio là đăng ngay; gio + so_ngay là lặp mỗi ngày; nhiều bài thì xoay vòng. Người dùng chỉ nói số lượng Fanpage thì dùng so_trang.
@@ -1191,6 +1429,7 @@ Khác:
 - xoa {loai: "nhom"|"bai"|"lich"|"danh_muc"|"bai_hen_trang", ds: [mã]} (DUYỆT). mo_dang_nhap {tai_khoan?}. kiem_dang_nhap {}. mo {tab: "nhom"|"bai"|"dot"|"lich"|"khach"|"bl"|"nk"|"cd"}.
 
 HIỂU ĐÚNG HỆ THỐNG:
+- Kết quả ghi "Trang Hội nhóm chưa mở": nói người dùng mở menu Hội nhóm rồi bảo làm tiếp, đừng tìm cách khác để đăng. Kết quả ghi trang báo lỗi gì thì nói lại đúng lỗi đó bằng lời dễ hiểu và cách xử lý.
 - Đường đi: sổ nhóm có nhóm đăng được → có bài viết → đăng ngay hoặc đặt lịch → đọc bình luận, tìm khách, nhắn tin → xem nhật ký. Người dùng yêu cầu đăng mà thiếu bước trước thì tự làm bước trước rồi làm tiếp.
 - "Nhóm nhiều lượt xem": Facebook không cho biết lượt xem của nhóm. Dùng số thành viên và số bài mỗi ngày thay thế, nói rõ một lần ngắn gọn.
 - Nhóm vừa xin vào phải chờ quản trị viên duyệt mới đăng được. Đăng nhóm dùng trang cá nhân của người dùng, Fanpage dùng kết nối Meta riêng.
@@ -1427,8 +1666,9 @@ def _cau_xin(mt: list) -> str:
     return "Em xin phép %s. Anh chị nói đồng ý để em làm, hoặc nói muốn sửa chỗ nào nhé." % ", và ".join(x[:1].lower() + x[1:] for x in ngan)
 
 
-async def _bo_duyet() -> None:
-    """Bỏ việc đang chờ duyệt; lịch nháp tạo riêng để xem trước thì gỡ luôn, khỏi để lại rác."""
+async def _bo_duyet(thay: bool = False) -> None:
+    """Bỏ việc đang chờ duyệt; lịch nháp tạo riêng để xem trước thì gỡ luôn, khỏi để lại rác. Đợt đăng đã lập: người dùng muốn sửa (thay=True) thì xoá để lập đợt mới,
+    họ chỉ từ chối thì để nguyên ở "Chờ duyệt" (chưa đăng gì), lập đợt khác thì mới dọn."""
     y = P["duyet"]
     _doi(duyet=None)
     for v in (y or {}).get("viec") or []:
@@ -1437,6 +1677,11 @@ async def _bo_duyet() -> None:
                 await asyncio.to_thread(H.xoa_lich, v["lich"]["id"])
             except Exception:  # noqa: BLE001
                 pass
+        elif v["lam"] == "dang_nhom" and v.get("tao_moi"):
+            if thay:
+                await asyncio.to_thread(_bo_dot, [v["dot_id"]])
+            else:
+                P["dot_bo"].append(v["dot_id"])
 
 
 async def _chay(viec_dau: list, ghi_dau: str = "", da_duyet: bool = False) -> None:
@@ -1522,7 +1767,7 @@ async def _xu_ly(cau: str, thay: str = "") -> None:
     y = P["duyet"]
     if y and la_dong_y(cau) and thay == y["id"]:      # "ok" nói trước khi thẻ hiện ra thì không phải lời đồng ý cho thẻ này
         if time.time() - y["luc"] > 900:            # thẻ để lâu: giờ hẹn, giới hạn hôm nay có thể đã khác, tính lại rồi xin lại
-            await _bo_duyet()
+            await _bo_duyet(True)
             them("em", "Thẻ này để hơi lâu nên em tính lại cho đúng, anh chị xem lại giúp em.")
             await _chay(y["goc"])
             return
@@ -1547,7 +1792,7 @@ async def _xu_ly(cau: str, thay: str = "") -> None:
             them("em", r["noi"], chi_tiet=r["chi_tiet"])
         if r["viec"]:
             if any(v["lam"] in VIEC and VIEC[v["lam"]]["chuan_bi"] for v in r["viec"]):
-                await _bo_duyet()
+                await _bo_duyet(True)
             await _chay(r["viec"])
         else:
             _doi(tt="cho_duyet" if P["duyet"] else "nghi", buoc="", task=None)
@@ -1555,11 +1800,12 @@ async def _xu_ly(cau: str, thay: str = "") -> None:
     await _chay([])
 
 
-def nghe(cau: str, tab: str = "", bai: str = "", thay: str = "") -> dict:
+def nghe(cau: str, tab: str = "", bai: str = "", thay: str = "", trang: str = "") -> dict:
     """Một câu người dùng vừa nói hoặc gõ."""
     cau = re.sub(r"[ \t]+", " ", str(cau or "")).strip()[:6000]
     if not cau:
         raise ValueError("Em chưa nghe được gì, anh chị nói lại nhé.")
+    _trang_ra_lenh(trang)
     P["tab"] = {"nhom": "Hội nhóm", "bai": "Bài viết", "dot": "Đăng bài", "lich": "Lịch đăng", "khach": "Khách", "bl": "Bình luận", "nk": "Nhật ký", "cd": "Cài đặt"}.get(str(tab or ""), "")
     if bai and any(b["id"] == bai for b in H._doc_json()["bai"]):
         P["bai"] = str(bai)
@@ -1579,8 +1825,17 @@ def nghe(cau: str, tab: str = "", bai: str = "", thay: str = "") -> dict:
     return trang_thai()
 
 
-async def tra_duyet(yid: str, ok: bool) -> dict:
+def _trang_ra_lenh(trang: str) -> None:
+    """Người dùng ra lệnh ở trang nào thì chuột cam làm ở đúng trang đó."""
+    P.update(nen=False, chat="", da_tay=False)
+    if trang:
+        P["trang"] = trang[:40]
+        TAY.trang_goi(P["trang"])
+
+
+async def tra_duyet(yid: str, ok: bool, trang: str = "") -> dict:
     y = P["duyet"]
+    _trang_ra_lenh(trang)
     if not y or y["id"] != yid:
         raise ValueError("Việc này không còn chờ duyệt.")
     if P["task"] is not None and not P["task"].done():
@@ -1594,6 +1849,9 @@ def dung_het() -> dict:
     P["cho"].clear()
     P["sau"].clear()
     if P["task"] is not None and not P["task"].done():
+        P["huy"] = True
+    v = TAY.T["viec"]
+    if v and not v["xong"] and not v["huy"]:        # việc giao từ khung Trò chuyện cũng dừng được bằng nút Dừng trên trang
         P["huy"] = True
     H.dung()
     _doi()
@@ -1610,16 +1868,20 @@ def xoa_chuyen() -> dict:
     return trang_thai()
 
 
-def trang_thai(tu: int = -1) -> dict:
+def trang_thai(tu: int = -1, trang: str = "", an: bool = False) -> dict:
+    tay = ""
+    if trang:
+        TAY.trang_goi(trang, an)
+        tay = TAY.cho(trang)
     if tu == P["so"]:
-        return {"ok": True, "so": P["so"], "moi": False}
+        return {"ok": True, "so": P["so"], "moi": False, "tay": tay}
     y = P["duyet"]
     return {"ok": True, "so": P["so"], "moi": True, "tt": P["tt"], "buoc": P["buoc"], "tin": _tin()[-SO_TIN:], "duyet": {"id": y["id"], "mo_ta": y["mo_ta"], "doc": y["doc"]} if y else None, "mo": P["mo"],
-            "huy": bool(P["huy"]), "ten": TEN}
+            "huy": bool(P["huy"]), "ten": TEN, "tay": tay}
 
 
 # ================================================================ công cụ cho cộng sự trong khung Trò chuyện và Team (qua hub)
-MO_TA = ("Điều khiển menu Hội nhóm Facebook của TISA BOT bằng ĐÚNG các hàm của nút bấm trên trang (không cần mở trình duyệt bằng tay). viec=<tên việc>, tham_so=<tham số>. viec=huong_dan để đọc danh sách việc và tham số; "
+MO_TA = ("Điều khiển menu Hội nhóm Facebook của TISA BOT: con chuột màu cam bấm từng bước ngay trên trang Hội nhóm cho người dùng nhìn thấy (trang chưa mở thì TISA BOT tự mở menu đó). Không tự mở Facebook để đăng. viec=<tên việc>, tham_so=<tham số>. viec=huong_dan để đọc danh sách việc và tham số; "
          "viec=tinh_hinh để xem sổ nhóm, kho bài, lịch, khách, Fanpage, việc đang chạy. Việc đăng bài, xin vào nhóm, nhắn tin, bật lịch, đăng Fanpage, đổi cài đặt, xoá sẽ xin duyệt đúng nội dung. "
          "Làm theo kỹ năng tisa-dang-hoi-nhom.")
 
@@ -1660,15 +1922,27 @@ def dang_ky_hub(add, vault_root=None) -> None:
             return "LOI: khu Nói để điều khiển đang làm một việc. Chờ xong rồi gọi lại."
         try:
             v = dict(ts, lam=ten)
+            import tisa_browser as B
+            P.update(huy=False, nen=viec_nen, trang="", da_tay=False, chat=B.chat_hien_tai())
             if VIEC[ten]["chuan_bi"]:
-                v, mt = await _xin_duyet(v)
-                import tisa_browser as B
+                did = str(a.get("duyet_id") or "")
+                san = P["hub"].get(did)              # lần gọi lại sau khi xin duyệt: đúng việc đã chuẩn bị (đợt đã lập trên trang), không lập lại lần nữa
+                san = san if san and san[0]["lam"] == ten and time.time() - san[2] < 3600 else None
+                v, mt = san[:2] if san else await _xin_duyet(v)
                 if B.muc_hien_tai() != "toan_quyen":
                     nc = {"host": "Hội nhóm", "url": "", "tag": "", "ten": mt[:400], "tieu_de": "hoi-nhom"}
-                    if not B.dung_duyet(str(a.get("duyet_id") or ""), "hoi_nhom_" + ten, nc):
+                    if not B.dung_duyet(did, "hoi_nhom_" + ten, nc):
+                        if san:
+                            return "CAN_DUYET: Anh chưa bấm Duyệt việc này: %s Chờ anh duyệt rồi gọi lại với duyet_id=\"%s\"." % (mt, did)
                         k = B.xin_duyet("hoi_nhom_" + ten, nc, mt[:600])
+                        for cu, (v0, _m, _l) in list(P["hub"].items()):        # gọi lại lần nữa cho cùng bài: bỏ đợt lập trước mà chưa ai duyệt, khỏi có hai đợt giống nhau nằm chờ
+                            if ten == "dang_nhom" and v0["lam"] == ten and v0.get("tao_moi") and P["hub"].pop(cu, None):
+                                await asyncio.to_thread(_bo_dot, [v0["dot_id"]])
+                        P["hub"][k] = (v, mt, time.time())
+                        for cu in sorted(P["hub"], key=lambda x: P["hub"][x][2])[:-20]:
+                            P["hub"].pop(cu, None)
                         return "CAN_DUYET: %s Anh phải bấm Duyệt trong TISA BOT. Nói rõ với anh rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm." % (mt, k)
-            P["huy"] = False
+            P["hub"].pop(str(a.get("duyet_id") or ""), None)
             return str(await VIEC[ten]["lam"]({x: y for x, y in v.items() if x != "lam"}))[:9000]
         except ValueError as e:
             return "LOI: %s" % e
@@ -1682,6 +1956,13 @@ def dang_ky_hub(add, vault_root=None) -> None:
 def gan(app, ask=None, xem_anh=None, agents=None) -> None:
     D.update(ask=ask, xem_anh=xem_anh, agents=agents)
     bao_dam()
+    try:
+        import tisa_giong_chatgpt            # em Hân nói bằng giọng ChatGPT của gói ChatGPT đã nối
+        tisa_giong_chatgpt.gan(app, "/tisa-hoi-nhom/api/noi")
+    except Exception as e:  # noqa: BLE001
+        print("[hoi_nhom_noi] giọng ChatGPT: %s: %s" % (type(e).__name__, str(e)[:200]))
+
+    TAY.gan(app, "/tisa-hoi-nhom/api/noi")
 
     async def goi(f, *a):
         try:
@@ -1694,18 +1975,18 @@ def gan(app, ask=None, xem_anh=None, agents=None) -> None:
             return JSONResponse({"ok": False, "error": "TISA gặp lỗi lạ: %s: %s" % (type(e).__name__, str(e)[:160])}, status_code=500)
 
     @app.get("/tisa-hoi-nhom/api/noi")
-    async def _xem(tu: int = -1):
-        return await goi(trang_thai, tu)
+    async def _xem(tu: int = -1, trang: str = "", an: int = 0):
+        return await goi(trang_thai, tu, trang, bool(an))
 
     @app.post("/tisa-hoi-nhom/api/noi")
     async def _noi(request: Request):
         y = await request.json()
-        return await goi(nghe, str(y.get("cau") or ""), str(y.get("tab") or ""), str(y.get("bai") or ""), str(y.get("duyet") or ""))
+        return await goi(nghe, str(y.get("cau") or ""), str(y.get("tab") or ""), str(y.get("bai") or ""), str(y.get("duyet") or ""), str(y.get("trang") or ""))
 
     @app.post("/tisa-hoi-nhom/api/noi/duyet")
     async def _dy(request: Request):
         y = await request.json()
-        return await goi(tra_duyet, str(y.get("id") or ""), bool(y.get("ok")))
+        return await goi(tra_duyet, str(y.get("id") or ""), bool(y.get("ok")), str(y.get("trang") or ""))
 
     @app.post("/tisa-hoi-nhom/api/noi/dung")
     async def _dg():

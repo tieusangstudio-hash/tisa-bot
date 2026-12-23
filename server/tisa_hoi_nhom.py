@@ -855,8 +855,9 @@ async def _ai_ban_rieng(noi_dung: str, nhom: list) -> dict:
     out = {}
 
     async def mot(i, x):
-        cau = ("BÀI GỐC:\n" + noi_dung[:5000] + "\n\nNHÓM: %s (chủ đề: %s)\nĐây là bản số %d, phải khác các bản khác.\n\n"
-               "Chỉ trả lời bài đã viết lại, không giải thích, không tiêu đề kiểu 'Bản cho nhóm'.") % (x.get("ten_nhom") or x["link_nhom"], x.get("chu_de") or "", i + 1)
+        # (23/12/2026) Ghép chữ bằng dấu cộng, KHÔNG đưa bài của khách vào khuôn "%": bài có "100% linen" làm cả đợt "Mỗi nhóm một bản" dừng ở 0 nhóm.
+        cau = ("BÀI GỐC:\n" + noi_dung[:5000] + "\n\nNHÓM: " + str(x.get("ten_nhom") or x["link_nhom"]) + " (chủ đề: " + str(x.get("chu_de") or "") + ")\nĐây là bản số " + str(i + 1) +
+               ", phải khác các bản khác.\n\nChỉ trả lời bài đã viết lại, không giải thích, không tiêu đề kiểu 'Bản cho nhóm'.")
         async with sem:
             for lan in range(2):
                 try:
@@ -868,11 +869,37 @@ async def _ai_ban_rieng(noi_dung: str, nhom: list) -> dict:
                     print("[tisa_hoi_nhom ai_ban_rieng] %s: AI trả quá ngắn (%d chữ)" % (x["link_nhom"], len(kq)))
                 except Exception as e:  # noqa: BLE001
                     print("[tisa_hoi_nhom ai_ban_rieng] %s lần %d: %s: %s" % (x["link_nhom"], lan + 1, type(e).__name__, e))
-    await asyncio.gather(*(mot(i, x) for i, x in enumerate(nhom)))
+    # Một nhóm viết hỏng hay AI chậm thì nhóm đó dùng bản chung, không kéo đổ cả đợt; tối đa 8 phút cho mọi nhóm.
+    ds = [asyncio.ensure_future(mot(i, x)) for i, x in enumerate(nhom)]
+    han, con, xong = time.time() + 480, set(ds), set()
+    try:
+        while con and time.time() < han and not (_viec["loai"] == "dang" and _viec["dung"]):      # bấm Dừng thì dừng ngay, không chờ AI viết xong
+            _x, con = await asyncio.wait(con, timeout=1)
+            xong |= _x
+    except asyncio.CancelledError:
+        for t in ds:
+            t.cancel()
+        raise
+    for t in con:
+        t.cancel()
+    for t in xong:
+        if not t.cancelled() and t.exception() is not None:
+            print("[tisa_hoi_nhom ai_ban_rieng] %s: %s" % (type(t.exception()).__name__, t.exception()))
     return out
 
 
+_dang_viet_ban: dict = {}      # đợt -> số lượt AI đang viết bản riêng (em Hân chờ viết xong mới đưa thẻ xin đồng ý)
+
+
 async def ai_ban_rieng_dot(did: str, brain="brain") -> dict:
+    _dang_viet_ban[did] = _dang_viet_ban.get(did, 0) + 1
+    try:
+        return await _viet_ban_dot(did, brain)
+    finally:
+        _dang_viet_ban[did] -= 1        # để lại số 0: biết là đợt này đã viết xong một lần, dù được hay không
+
+
+async def _viet_ban_dot(did: str, brain="brain") -> dict:
     d = _doc_json(brain)
     dot = next((x for x in d["dot"] if x["id"] == did), None)
     if not dot:
@@ -1061,9 +1088,14 @@ def ds_tai_khoan(brain="brain") -> dict:
     B = _B()
     mac = _tk_dung("", brain)
     ghim = _ghim_chrome()
-    ds = []
-    for x in B.ds_ho_so():
-        y = B._dong_hs(x)
+    ds, hs = [], B.ds_ho_so()
+    if len(hs) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(min(8, len(hs))) as nhieu:      # dò cùng lúc: nhiều tài khoản cũng chỉ chờ bằng một
+            dong = list(nhieu.map(B._dong_hs, hs))
+    else:
+        dong = [B._dong_hs(x) for x in hs]
+    for x, y in zip(hs, dong):
         ds.append({"id": x["id"], "ten": x.get("ten", ""), "ngoai": x.get("loai") == "ngoai", "ho_so_chrome": (x.get("ten_ho_so_chrome") or ((ghim.get("ten") or ghim.get("thu_muc") or "") if not ghim.get("rieng") else "")) if x.get("loai") == "ngoai" else "",
                    "chrome_rieng": bool(x.get("thu_muc_chrome")), "nhap_tu": y.get("nhap_tu", ""), "dang_chay": bool(y.get("dang_chay")),
                    "mac_dinh": x["id"] == mac, "fb": _fb_dn.get(x["id"], ""), "ngam": bool(x.get("ngam") or x.get("khung")), "khung": bool(x.get("khung"))})
@@ -2236,7 +2268,11 @@ async def _chay_dot(did: str, brain="brain") -> None:
             if thieu:
                 _viec["buoc"] = "AI viết bản riêng cho %d nhóm" % len(thieu)
                 so = {x["link_nhom"]: x for x in _doc_nhom(brain)}
-                moi = await _ai_ban_rieng(b["noi_dung"], [so.get(l) or {"link_nhom": l} for l in thieu])
+                try:
+                    moi = await _ai_ban_rieng(b["noi_dung"], [so.get(l) or {"link_nhom": l} for l in thieu])
+                except Exception as e:  # noqa: BLE001  (viết bản riêng hỏng kiểu gì cũng vẫn đăng, dùng bản chung và ghi rõ ở từng nhóm)
+                    moi = {}
+                    print("[tisa_hoi_nhom ai_ban_rieng] %s: %s" % (type(e).__name__, e))
                 if moi:
                     rieng.update(moi)
                     with _khoa:
@@ -4381,9 +4417,10 @@ def gan(app, **deps) -> None:
         return _loi("TISA gặp lỗi lạ: %s: %s. Anh chụp dòng này gửi Học Viện TISA giúp." % (type(e).__name__, str(e)[:160]), 500)
 
     @app.get("/tisa-hoi-nhom/")
-    async def _trang():
+    async def _trang(request: Request):
         try:
-            return HTMLResponse(trang.read_text(encoding="utf-8"), headers={"cache-control": "no-cache"})
+            import tisa_trang_nhanh
+            return tisa_trang_nhanh.tep(request, trang)
         except OSError:
             return HTMLResponse("Thiếu trang Hội nhóm", status_code=500)
 
@@ -4397,8 +4434,13 @@ def gan(app, **deps) -> None:
             return _loi_la(e)
 
     @app.get("/tisa-hoi-nhom/api/viec")
-    async def _v():
-        return {"ok": True, "viec": trang_thai_viec()}
+    async def _v(trang: str = "", an: int = 0):
+        ra = {"ok": True, "viec": trang_thai_viec()}
+        if trang:                       # trang còn mở: em Hân có việc cần bấm thì trang nhận qua đây (tisa_hoi_nhom_tay.py)
+            import tisa_hoi_nhom_tay as TAY
+            TAY.trang_goi(trang, bool(an))
+            ra["tay"] = TAY.cho(trang)
+        return ra
 
     async def _goi(fn, *a):
         try:
@@ -4554,7 +4596,7 @@ def gan(app, **deps) -> None:
     @app.get("/tisa-hoi-nhom/api/tai-khoan")
     async def _tkds():
         try:
-            return ds_tai_khoan()
+            return await asyncio.to_thread(ds_tai_khoan)      # dò từng trình duyệt mất tới 0,6 giây mỗi cái trên Windows: không để cả máy chủ đứng chờ
         except Exception as e:  # noqa: BLE001
             return _loi(e, 500)
 

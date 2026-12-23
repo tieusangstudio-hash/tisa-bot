@@ -6,6 +6,21 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.153] - 2026-12-23
+### Sửa lỗi
+- **Bộ TISA V5.04: đăng bài hội nhóm không còn báo lỗi "unsupported format character".** Lỗi này gặp khi nội dung bài có dấu phần trăm (ví dụ "100% linen", "giảm 30%") và đăng kiểu mỗi nhóm một bản riêng: TISA dừng trước khi đăng. Nay bài có dấu %, ngoặc, nháy, biểu tượng đều đăng được. Đã chạy lại từng bước trên máy Windows thật. Phần viết mẫu quảng cáo có cùng lỗi cũng đã sửa.
+- Hân Hội Nhóm trả lời bằng giọng nói trở lại. Trình duyệt chặn tiếng thì khung nói chuyện chỉ rõ cách mở.
+### Thêm mới
+- **Hân Hội Nhóm thao tác ngay trong công cụ Hội nhóm bằng con chuột màu cam.** Ra lệnh xong, em mở đúng bước, điền bài, tick nhóm, lập đợt ngay trên trang cho người dùng nhìn, rồi dừng lại xin phép. Đồng ý thì em mới bấm "Duyệt và chạy". Không đăng thẳng từ cuộc trò chuyện nữa. Bấm Dừng hoặc phím Esc là em ngừng tay.
+- Hân nói bằng giọng ChatGPT (chọn giọng ngay trên khung). Máy chưa nối ChatGPT thì em nói bằng giọng Hoài My.
+- Giao việc cho Hân từ khung Trò chuyện: TISA BOT tự mở menu Hội nhóm để người dùng xem em làm.
+### Cải thiện
+- **Chuyển qua lại giữa Hội nhóm, Quảng Cáo, Quản lý web, Coach, Nhiều máy là hiện ngay**, không tải lại từ đầu, chữ đang gõ dở còn nguyên. Trang hay mở nhất được nạp sẵn.
+- Trang đang bị che tự nghỉ, bớt hơn một nửa số lần hỏi máy chủ lúc để yên.
+- Danh sách tài khoản Facebook tải ở phía sau, trang Hội nhóm không đứng chờ nữa (rõ nhất trên Windows).
+### Lưu ý
+- Đăng Fanpage qua Hân vẫn đi thẳng bằng kết nối Fanpage (có thẻ xin phép), vì các bước trên trang Hội nhóm chỉ dành cho nhóm.
+
 ## [0.631.152] - 2026-12-23
 ### Thêm mới
 - **Bộ TISA V5.03: khu "Nói để điều khiển" trong Hội nhóm, giao việc bằng giọng nói cho cộng sự Hân Hội Nhóm.** Mở menu Hội nhóm, bấm "Bấm để nói với em" rồi nói như nói với nhân viên. Em Hân trả lời thành tiếng, thiếu gì thì hỏi lại, tự thao tác tới khi xong, và trang tự mở đúng chỗ em đang làm:

@@ -6,9 +6,11 @@
   "use strict";
   var T = window.HNTrang, API = "/tisa-hoi-nhom/api/noi", NHO = "tisa-hn-noi", SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!T) return;
-  var S = { mo: false, nghe: false, noi: false, rec: null, thu: null, am: true, so: -1, tt: "nghi", tin: [], duyet: null, daDoc: {}, moMa: "", hang: [], hong: 0, dau: true, cu: "", hen: 0, gui: false, hoi: 0 };
-  try { var l0 = JSON.parse(localStorage.getItem(NHO) || "{}"); S.am = l0.am !== false; S.mo = !!l0.mo; } catch (e) {}
-  function luu() { try { localStorage.setItem(NHO, JSON.stringify({ am: S.am, mo: S.mo })); } catch (e) {} }
+  var TAY = window.TISATay || null;      // con chuột màu cam (tisa-hoi-nhom-tay.js)
+  var S = { mo: false, nghe: false, noi: false, rec: null, thu: null, am: true, so: -1, tt: "nghi", tin: [], duyet: null, daDoc: {}, moMa: "", hang: [], hong: 0, dau: true, cu: "", hen: 0, gui: false, hoi: 0, gi: null, duPhong: false };
+  try { var l0 = JSON.parse(localStorage.getItem(NHO) || "{}"); S.am = l0.am !== false; S.mo = !!l0.mo; S.duPhong = l0.gi === "du_phong"; } catch (e) {}
+  function luu() { try { localStorage.setItem(NHO, JSON.stringify({ am: S.am, mo: S.mo, gi: S.duPhong ? "du_phong" : "chatgpt" })); } catch (e) {} }
+  var MG = window.TISAGiongChatGPT ? window.TISAGiongChatGPT(API + "/giong") : null;      // giọng ChatGPT
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
 
@@ -37,6 +39,8 @@
     ".hnn-dy { align-self: stretch; border: 2px solid var(--nhan); border-radius: 16px; background: var(--the); padding: 12px; } .hnn-dy h4 { margin: 0 0 6px; font-size: 14.5px; } .hnn-dy p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; max-height: 210px; overflow: auto; }",
     ".hnn-dy div { display: flex; gap: 8px; } .hnn-dy button { flex: 1; padding: 11px 8px; border-radius: 12px; border: 1px solid var(--vien); background: var(--the); color: inherit; font-weight: 800; cursor: pointer; } .hnn-dy button.co { background: var(--nhan); border-color: var(--nhan); color: #fff; }",
     ".hnn-goi { display: flex; flex-direction: column; gap: 6px; } .hnn-goi button { text-align: left; border: 1px solid var(--vien); border-radius: 12px; padding: 8px 11px; background: var(--the); color: inherit; cursor: pointer; font-size: 13.5px; }",
+    ".hnn-gi { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--vien); background: var(--the); font-size: 12.5px; color: var(--mo); } .hnn-gi select { flex: 1; min-width: 0; padding: 5px 8px; font-size: 12.5px; border-radius: 9px; } .hnn-gi span { flex: none; }",
+    ".hnn-gi-loi { display: none; padding: 7px 12px; font-size: 12.5px; line-height: 1.45; background: var(--the); border-bottom: 1px solid var(--vien); color: var(--do); } .hnn-gi-loi button { margin-left: 6px; border: 0; border-radius: 9px; padding: 5px 11px; background: var(--nhan); color: #fff; font-weight: 700; cursor: pointer; }",
     ".hnn-chan { border-top: 1px solid var(--vien); padding: 10px 12px 12px; background: var(--the); }",
     ".hnn-nghe { min-height: 20px; font-size: 13px; color: var(--mo); margin-bottom: 8px; line-height: 1.45; max-height: 78px; overflow: auto; } .hnn-nghe b { color: var(--chu); font-weight: 600; }",
     ".hnn-hang { display: flex; align-items: flex-end; gap: 8px; } .hnn-hang textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 11px 12px; border-radius: 14px; resize: none; line-height: 1.4; }",
@@ -54,11 +58,12 @@
   var IC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   var bang = $("noidk");
-  if (bang) bang.innerHTML = '<div class="hnn-bang"><span class="hnn-mic">' + IC + '</span><div><b>Nói để điều khiển</b><small>Không cần biết bấm ở đâu. Anh chị nói muốn làm gì, em Hân tự tìm nhóm, viết bài, đăng bài, đặt lịch và báo lại.</small></div>' +
+  if (bang) bang.innerHTML = '<div class="hnn-bang"><span class="hnn-mic">' + IC + '</span><div><b>Nói để điều khiển</b><small>Không cần biết bấm ở đâu. Anh chị nói muốn làm gì, em Hân cầm con chuột màu cam bấm ngay trên trang này: chọn bài, chọn nhóm, tạo đợt. Trước khi đăng em luôn chờ anh chị đồng ý.</small></div>' +
     '<button type="button" data-hnn="mo">Bấm để nói với em</button></div>';
   var K = document.createElement("section"); K.className = "hnn"; K.setAttribute("role", "dialog"); K.setAttribute("aria-label", "Nói để điều khiển Hội nhóm");
   K.innerHTML = '<div class="hnn-dau"><span class="hnn-mat">H</span><div><b>Hân Hội Nhóm</b><small id="hnnTt" role="status">Em sẵn sàng</small></div>' +
     '<button type="button" data-hnn="am" id="hnnAm"></button><button type="button" data-hnn="xoa" title="Xoá cuộc nói chuyện, bắt đầu lại" aria-label="Bắt đầu lại">↺</button><button type="button" data-hnn="dong" title="Đóng" aria-label="Đóng">✕</button></div>' +
+    '<div class="hnn-gi"><span>Giọng nói</span><select id="hnnGi" aria-label="Chọn giọng nói của em Hân"></select></div><div class="hnn-gi-loi" id="hnnGiLoi" role="status"></div>' +
     '<div class="hnn-ds" id="hnnDs" aria-live="polite"></div>' +
     '<div class="hnn-chan"><div class="hnn-nghe" id="hnnNghe"></div><div class="hnn-hang"><button type="button" id="hnnMic" data-hnn="mic" aria-label="Bấm để nói">' + IC + "</button>" +
     '<textarea id="hnnO" rows="1" placeholder="Hoặc gõ ở đây…" aria-label="Gõ yêu cầu"></textarea><button type="button" id="hnnDung" data-hnn="dung">Dừng</button><button type="button" id="hnnGui" data-hnn="gui">Gửi</button></div></div>';
@@ -88,7 +93,7 @@
       if (!x.chu && !x.chi_tiet) return "";
       return '<div class="hnn-c ' + (x.ai === "anh" ? "anh" : "em") + (x.loi ? " loi" : "") + '">' + esc(x.chu) + (x.chi_tiet ? '<div class="' + (x.chu ? "hnn-ct" : "") + '">' + esc(x.chi_tiet) + "</div>" : "") + "</div>";
     }).join("");
-    if (!S.tin.length) h = '<div class="hnn-c em">Dạ em là Hân, em lo phần Hội nhóm và Fanpage. Anh chị cứ nói muốn làm gì, em tự thao tác, chỗ nào thiếu em hỏi lại.</div><div class="hnn-goi">' +
+    if (!S.tin.length) h = '<div class="hnn-c em">Dạ em là Hân, em lo phần Hội nhóm và Fanpage. Anh chị cứ nói muốn làm gì, em bấm từng bước trên trang bằng con chuột màu cam cho anh chị nhìn, chỗ nào thiếu em hỏi lại.</div><div class="hnn-goi">' +
       VI_DU.map(function (v) { return '<button type="button" data-hnn-vd="' + esc(v) + '">“' + esc(v) + "”</button>"; }).join("") + "</div>";
     if (S.tt === "nghi_viec") h += '<div class="hnn-c em dang"><span class="td-quay" style="display:inline-block;vertical-align:-2px;margin-right:8px"></span>Em đang nghĩ…</div>';
     if (S.duyet) h += '<div class="hnn-dy"><h4>Em làm việc này nhé?</h4>' + S.duyet.mo_ta.map(function (m) { return "<p>" + esc(m) + "</p>"; }).join("") +
@@ -110,25 +115,26 @@
   function nhan(r) {
     if (!r) return;
     if (!r.ok) { ngheChu(esc(r.error), true); return; }
+    if (r.tay && TAY) TAY.nhan(r.tay);                                    // có việc cần bấm trên trang: con chuột cam làm
     if (r.moi === false) return;
     var dau = S.dau; S.so = r.so; S.tt = r.tt; S.buoc = r.buoc || ""; S.tin = r.tin || [];
     var duyetMoi = r.duyet && (!S.duyet || S.duyet.id !== r.duyet.id); S.duyet = r.duyet || null;
     S.tin.forEach(function (x) { if (x.ai === "em" && !S.daDoc[x.id]) { S.daDoc[x.id] = 1; if (!dau && S.mo && x.chu) doc(x.chu); } });
     if (duyetMoi && !dau && S.mo) doc(r.duyet.doc);
-    if (r.mo && r.mo.ma !== S.moMa) { S.moMa = r.mo.ma; if (!dau && S.mo) try { T.mo(r.mo); } catch (e) { console.warn("[hoi nhom noi]", e); } }
+    if (r.mo && r.mo.ma !== S.moMa) { S.moMa = r.mo.ma; if (!dau && S.mo && !(TAY && TAY.dang())) try { T.mo(r.mo); } catch (e) { console.warn("[hoi nhom noi]", e); } }
     veNut(); veDs(); S.dau = false; S.gui = false;
   }
   function hoi() {
     clearTimeout(S.hoi);
     var nhanh = S.mo && (S.tt === "lam" || S.tt === "nghi_viec");
-    if (!S.mo || document.hidden) { S.hoi = setTimeout(hoi, 4000); return; }
-    goi("?tu=" + S.so).then(function (r) { if (r.ok) nhan(r); }).then(function () { clearTimeout(S.hoi); S.hoi = setTimeout(hoi, nhanh ? 700 : 2500); });
+    if (!S.mo || (document.hidden && !nhanh)) { S.hoi = setTimeout(hoi, 4000); return; }      // đang làm dở mà người dùng sang thẻ khác thì vẫn theo tới xong
+    goi("?tu=" + S.so + (TAY ? "&" + TAY.hoi() : "")).then(function (r) { if (r.ok) nhan(r); }).then(function () { clearTimeout(S.hoi); S.hoi = setTimeout(hoi, nhanh ? 700 : 2500); });
   }
   function gui(cau) {
     cau = String(cau || "").trim(); if (!cau) return;
-    S.cu = ""; ngheChu(""); im(); S.gui = true;
+    S.cu = ""; ngheChu(""); im(); S.gui = true; if (S.am && dungGPT()) MG.mo();      // nối giọng trong lúc em nghĩ, có câu trả lời là nói ngay
     S.tin = S.tin.concat([{ id: "tam", ai: "anh", chu: cau }]); if (S.tt === "nghi") S.tt = "nghi_viec"; veDs(); veNut();
-    goi("", { cau: cau, tab: T.tab(), bai: T.bai(), duyet: S.duyet ? S.duyet.id : "" }).then(function (r) {
+    goi("", { cau: cau, tab: T.tab(), bai: T.bai(), duyet: S.duyet ? S.duyet.id : "", trang: TAY ? TAY.id : "" }).then(function (r) {
       if (!r.ok) { S.tin = S.tin.filter(function (x) { return x.id !== "tam"; }); S.tt = "nghi"; $("hnnO").value = cau; veDs(); veNut(); }      // chưa gửi được: trả chữ lại ô gõ, không mất
       nhan(r); hoi();
     });
@@ -143,17 +149,64 @@
     S.noi = true; nghiMic(); veNut(); goiY();
     var lan = S.lanDoc = (S.lanDoc || 0) + 1, xong = false;
     function het() { if (xong || S.lanDoc !== lan) return; xong = true; docKe(); }
-    function mayDoc() {                                                      // giọng máy chủ không phát được: dùng giọng tiếng Việt có sẵn trên máy, không có thì thôi
-      var ss = window.speechSynthesis, v = ss ? ss.getVoices().filter(function (x) { return /^vi/i.test(x.lang); })[0] : null;
-      if (!v) return het();
-      var u = new SpeechSynthesisUtterance(t); u.lang = "vi-VN"; u.voice = v; u.rate = 1.08; u.onend = u.onerror = het; S.cau = u; ss.cancel(); ss.speak(u); setTimeout(het, 4000 + t.length * 110);
-    }
-    var a = S.loa || (S.loa = new Audio()); a.onended = het; a.onerror = function () { if (!xong && S.lanDoc === lan) mayDoc(); };
-    a.src = "/tts?voice=vi-VN-HoaiMyNeural&rate=" + encodeURIComponent("+8%") + "&en=0&text=" + encodeURIComponent(t);
-    var p = a.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") het(); });
-    setTimeout(function () { if (S.lanDoc === lan && !xong && a.currentTime === 0 && a.readyState < 2) { try { a.pause(); } catch (e) {} mayDoc(); } }, 9000);
+    if (!dungGPT()) return docDuPhong(t, lan, het, S.duPhong ? "" : S.gi && !S.gi.co ? S.gi.ly_do : MG ? MG.hong : "");
+    MG.doc(t).then(function (kq) {
+      if (S.lanDoc !== lan || kq === "ngung") return;
+      if (kq === "xong") { loiGiong(""); return het(); }
+      if (kq === "chan") { biChan(t); return het(); }
+      docDuPhong(MG.conLai || t, lan, het, MG.hong);                        // ChatGPT hết lượt, rớt mạng: đọc tiếp bằng giọng dự phòng, không im
+    });
   }
-  function im() { S.hang = []; S.lanDoc = (S.lanDoc || 0) + 1; if (S.loa) try { S.loa.pause(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); if (S.noi) { S.noi = false; goiY(); if (S.nghe) setTimeout(nghe, 300); } }
+  function dungGPT() { return !!(MG && !S.duPhong && S.gi && S.gi.co && MG.duoc()); }
+  function loiGiong(h) { var o = $("hnnGiLoi"); if (o.dataset.h === h) return; o.dataset.h = h; o.innerHTML = h; o.style.display = h ? "block" : "none"; }
+  function biChan(t) { S.cauChan = t; loiGiong('Trình duyệt đang chặn tiếng của trang này.<button type="button" data-hnn="motieng">Bấm để nghe em nói</button>'); }
+  function giongMay() {                                                    // Chrome nạp danh sách giọng trễ: lần hỏi đầu hay ra trống
+    var ss = window.speechSynthesis; if (!ss) return Promise.resolve(null);
+    var lay = function () { return ss.getVoices().filter(function (x) { return /^vi/i.test(x.lang); })[0] || null; };
+    if (ss.getVoices().length) return Promise.resolve(lay());
+    return new Promise(function (r) { var f = function () { r(lay()); }; ss.addEventListener("voiceschanged", f, { once: true }); setTimeout(f, 1500); });
+  }
+  function docDuPhong(t, lan, het, ly) {
+    var ngung = false, dung = function () { return ngung || S.lanDoc !== lan; };
+    if (ly) loiGiong(esc(String(ly).replace(/[.\s]+$/, "")) + ". Em tạm nói bằng giọng Hoài My.");
+    function mayDoc() {                                                    // giọng máy chủ không phát được: dùng giọng tiếng Việt có sẵn trên máy
+      if (dung()) return; ngung = true;
+      giongMay().then(function (v) {
+        if (S.lanDoc !== lan) return;
+        if (!v) { loiGiong("Em chưa phát được thành tiếng trên máy này. Anh chị xem mạng, hoặc nối ChatGPT ở trang Models để em nói bằng giọng ChatGPT."); return het(); }
+        var ss = window.speechSynthesis, u = new SpeechSynthesisUtterance(t); u.lang = "vi-VN"; u.voice = v; u.rate = 1.08; u.onend = u.onerror = het; S.cau = u; ss.cancel(); ss.speak(u); setTimeout(het, 4000 + t.length * 110);
+      });
+    }
+    var a = S.loa || (S.loa = new Audio()); a.onended = function () { if (!dung()) { ngung = true; het(); } }; a.onerror = mayDoc;
+    a.src = "/tts?voice=vi-VN-HoaiMyNeural&rate=" + encodeURIComponent("+8%") + "&en=0&text=" + encodeURIComponent(t);
+    var p = a.play(); if (p && p.then) p.then(function () { if (!ly) loiGiong(""); }, function (e) { if (e && e.name === "NotAllowedError" && !dung()) { ngung = true; biChan(t); het(); } });
+    setTimeout(function () { if (!dung() && a.currentTime === 0 && a.readyState < 2) { try { a.pause(); } catch (e) {} mayDoc(); } }, 12000);
+  }
+  // Trình duyệt chỉ cho phát tiếng sau một cú bấm: mở khoá loa ngay trong cú bấm, câu trả lời tới sau mới có tiếng.
+  var IM = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
+  function moKhoaLoa() { if (MG) MG.moKhoa(); if (!S.loa) { S.loa = new Audio(); S.loa.src = IM; var p = S.loa.play(); if (p && p.catch) p.catch(function () {}); } }
+  function im() { S.hang = []; S.lanDoc = (S.lanDoc || 0) + 1; if (MG) MG.im(); if (S.loa) try { S.loa.pause(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); if (S.noi) { S.noi = false; goiY(); if (S.nghe) setTimeout(nghe, 300); } }
+
+  // ---------------------------------------------------------------- chọn giọng
+  var NU = { juniper: 1, maple: 1, sol: 1, vale: 1 };
+  function xemGiong() {
+    return goi("/giong").then(function (r) { S.gi = r.ok ? r : { co: false, cac_giong: [], ly_do: "" }; veGiong(); return S.gi; });
+  }
+  function veGiong() {
+    var g = S.gi || { co: false, cac_giong: [] }, o = $("hnnGi"), chon = g.co && !S.duPhong ? g.giong : "du_phong";
+    var ds = (g.cac_giong || []).slice().sort(function (a, b) { return (NU[b] || 0) - (NU[a] || 0); });
+    o.innerHTML = (g.co ? ds.map(function (x) { return '<option value="' + esc(x) + '">ChatGPT, ' + esc(x.charAt(0).toUpperCase() + x.slice(1)) + (NU[x] ? " (nữ)" : " (nam)") + "</option>"; }).join("") : "") +
+      '<option value="du_phong">Hoài My (không cần ChatGPT)</option>';
+    o.value = chon;
+    if (!g.co && g.ly_do && !S.duPhong) loiGiong(esc(g.ly_do) + " Em tạm nói bằng giọng Hoài My.");
+  }
+  $("hnnGi").addEventListener("change", function () {
+    var v = this.value; moKhoaLoa(); im(); if (MG) MG.dong(); loiGiong(""); S.duPhong = v === "du_phong"; S.am = true; luu(); veNut();
+    var thu = function () { doc("Dạ em là Hân. Anh chị nghe giọng này được không ạ?"); };
+    if (S.duPhong) return thu();
+    if (MG) MG.nghiDen = 0;
+    goi("/giong", { giong: v }).then(function (r) { if (!r.ok) return loiGiong(esc(r.error)); S.gi.giong = v; thu(); });
+  });
 
   // ---------------------------------------------------------------- nghe
   function batMic() { S.nghe = true; S.hong = 0; S.cu = ""; veNut(); goiY(); nghe(); }
@@ -209,23 +262,27 @@
   }
 
   // ---------------------------------------------------------------- bấm
-  function moKhung(kemMic) { S.mo = true; luu(); veNut(); veDs(); $("hnnDs").scrollTop = 1e6; goi("").then(function (r) { nhan(r); hoi(); }); if (kemMic) batMic(); else goiY(); }
+  function moKhung(kemMic) { S.mo = true; luu(); veNut(); veDs(); $("hnnDs").scrollTop = 1e6; xemGiong(); goi("").then(function (r) { nhan(r); hoi(); }); if (kemMic) batMic(); else goiY(); }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-hnn],[data-hnn-vd],[data-hnn-dy]"); if (!b) return;
-    e.stopPropagation(); var v = b.dataset.hnn;
+    e.stopPropagation(); var v = b.dataset.hnn; moKhoaLoa();
+    if (v === "motieng") { loiGiong(""); var c0 = S.cauChan; S.cauChan = ""; S.am = true; veNut(); if (c0) doc(c0); return; }
     if (b.dataset.hnnVd) return gui(b.dataset.hnnVd);
-    if (b.dataset.hnnDy) { if (!S.duyet) return; im(); K.querySelectorAll("[data-hnn-dy]").forEach(function (x) { x.disabled = true; }); S.gui = true; goi("/duyet", { id: S.duyet.id, ok: b.dataset.hnnDy === "1" }).then(function (r) { if (!r.ok) K.querySelectorAll("[data-hnn-dy]").forEach(function (x) { x.disabled = false; }); nhan(r); hoi(); }); return; }
+    if (b.dataset.hnnDy) { if (!S.duyet) return; im(); K.querySelectorAll("[data-hnn-dy]").forEach(function (x) { x.disabled = true; }); S.gui = true; goi("/duyet", { id: S.duyet.id, ok: b.dataset.hnnDy === "1", trang: TAY ? TAY.id : "" }).then(function (r) { if (!r.ok) K.querySelectorAll("[data-hnn-dy]").forEach(function (x) { x.disabled = false; }); nhan(r); hoi(); }); return; }
     if (v === "mo") return moKhung(true);
-    if (v === "dong") { S.mo = false; tatMic(); im(); luu(); veNut(); return; }
+    if (v === "dong") { S.mo = false; tatMic(); im(); if (MG) MG.dong(); luu(); veNut(); return; }
     if (v === "mic") { if (S.noi) { im(); if (!S.nghe) batMic(); return; } if (S.thu) { S.nghe = false; var t = S.thu; try { t.stop(); } catch (x) {} veNut(); return; } if (S.nghe) { if (S.cu) { clearTimeout(S.hen); var c = S.cu; S.tu = 1e6; tatMic(); gui(c); } else tatMic(); } else batMic(); return; }
     if (v === "am") { S.am = !S.am; if (!S.am) im(); luu(); veNut(); return; }
     if (v === "gui") { var o = $("hnnO"), c2 = o.value; o.value = ""; o.style.height = ""; gui(c2); return; }
     if (v === "dung") { im(); goi("/dung", {}).then(function (r) { nhan(r); if (r.ok) ngheChu("Em đang dừng. Bước đang làm dở sẽ xong nốt rồi nghỉ."); hoi(); }); return; }
     if (v === "xoa") { im(); goi("/xoa", {}).then(function (r) { if (!r.ok) { ngheChu(esc(r.error), true); return; } S.daDoc = {}; nhan(r); goiY(); }); }
   }, true);
-  $("hnnO").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); var c = this.value; this.value = ""; this.style.height = ""; gui(c); } });
+  $("hnnO").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); moKhoaLoa(); var c = this.value; this.value = ""; this.style.height = ""; gui(c); } });
   $("hnnO").addEventListener("input", function () { this.style.height = ""; this.style.height = Math.min(120, this.scrollHeight) + "px"; });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.mo && K.contains(document.activeElement)) { S.mo = false; tatMic(); im(); luu(); veNut(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.mo && K.contains(document.activeElement)) { S.mo = false; tatMic(); im(); if (MG) MG.dong(); luu(); veNut(); } });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && S.mo) hoi(); });
+  // Chuyển sang menu khác: tắt micro, ngừng nói, không nghe ngầm. Việc em đang làm dở thì vẫn làm tới xong.
+  window.addEventListener("tisa-khung-an", function () { tatMic(); im(); if (MG) MG.dong(); });
+  window.addEventListener("tisa-khung-hien", function () { if (S.mo) hoi(); });
   veNut(); if (S.mo) moKhung(false);
 })();

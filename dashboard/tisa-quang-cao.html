@@ -1452,6 +1452,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
   function nho(text, tieuDe) { if (window.parent !== window) window.parent.postMessage({ tisa: "nho-tisabot", text: text, tieu_de: tieuDe || "" }, location.origin); else if (window.TISANhoAI) window.TISANhoAI(text, tieuDe); else hoi(text); }
   window.TisaQC = { esc: esc, api: api, hoi: hoi, nho: nho, tuVan: tuVan, toast: toast, tabHienTai: function () { return st.tab; }, chonNenKetNoi: function (n) { st.knNhay = n; danNen = ""; datTab("tk"); } };
   veLocNen(); veCauHoi(); tai();
+  window.addEventListener("tisa-khung-hien", function (e) { if (e.detail.giay > 60 && st.d) tai(); });      // quay lại từ menu khác: hiện ngay số cũ rồi đọc lại sổ
 })();
 </script>
 <script src="/static/tisa-quang-cao-ket-noi.js?v=518002"></script>

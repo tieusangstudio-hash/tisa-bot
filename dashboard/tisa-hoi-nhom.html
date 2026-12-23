@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hội nhóm Facebook</title>
+<script>window.__TQ = fetch("/tisa-hoi-nhom/api/tong-quan", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });</script>
 <style>
 /* Menu Hội nhóm (/tisa-hoi-nhom/), mở trong khung TISA BOT. server/tisa_hoi_nhom.py làm phần việc trên trình duyệt TISA. */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --chinh: #172f72; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb;
@@ -396,6 +397,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     }, function () { return { ok: false, mat_ket_noi: true, error: "Không gọi được máy chủ TISA BOT. Anh xem TISA BOT còn chạy không rồi thử lại." }; });
   }
   function toast(m, loi) {
+    if (loi && window.TISATay) window.TISATay.loi(m || "Trang báo có lỗi.");      // em Hân đang bấm bằng chuột cam: nói lại đúng câu trang vừa báo
     var t = document.createElement("div"); t.className = "toast" + (loi ? " loi" : ""); t.textContent = m || (loi ? "Có lỗi, anh thử lại." : "Xong."); document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, loi ? 6000 : 3200);
   }
@@ -413,20 +415,26 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       : x === "khong_thay" ? '<span class="nhan vang">Không thấy trong nhóm đã tham gia</span>' : x === "da_xin" ? '<span class="nhan lam">Đã xin vào, chờ duyệt</span>' : '<span class="nhan">Chưa rõ</span>';
   }
   function nap(ly) {      // ly === "hoi": trang tự tải lại vì việc đang chạy đổi bước, không phải do anh bấm
-    return Promise.all([api("tong-quan"), api("tai-khoan")]).then(function (r) {
-      var d = r[0];
+    var som = !st.d && window.__TQ, tq = som || api("tong-quan"); window.__TQ = null;      // lần mở đầu: số liệu đã được xin từ đầu tệp, trong lúc trang còn đang tải
+    var tk = api("tai-khoan").then(function (r) {      // danh sách tài khoản phải dò từng trình duyệt nên tới sau, trang không đứng chờ nó
+      if (!r.ok) return; var cu = JSON.stringify([st.tk, st.tkMac]); st.tk = r.ds; st.tkMac = r.mac_dinh;
+      if (st.d && ve.daVe && JSON.stringify([st.tk, st.tkMac]) !== cu) veLai(ly);
+    });
+    return Promise.all([Promise.resolve(tq).then(function (d) { return d && d.ok ? d : som ? api("tong-quan") : d; }).then(function (d) {
       if (!d.ok) {
         if (!st.d) { var o = document.getElementById("noi"); if (o) o.innerHTML = '<div class="cb do">' + esc(d.error || "Không tải được") + " TISA tự thử lại sau vài giây.</div>"; clearTimeout(st.henNap); st.henNap = setTimeout(nap, 3000); }
         else toast(d.error || "Không tải được", true);
         return;
       }
-      if (r[1] && r[1].ok) { st.tk = r[1].ds; st.tkMac = r[1].mac_dinh; }
       st.d = d;
       if (!st.dmDaNap) { st.dmDaNap = true; chonDm(st.dm); }
-      var cd = st.tab === "cd" ? docCdDo() : null;
-      giuForm(); st.giuGo = ly === "hoi"; ve(); st.giuGo = false;
-      if (cd) Object.keys(cd).forEach(function (k) { var e = document.querySelector('[data-cd-k="' + k + '"]'); if (e) e.value = cd[k]; });
-    });
+      veLai(ly);
+    }), tk]);
+  }
+  function veLai(ly) {
+    var cd = st.tab === "cd" && ve.daVe ? docCdDo() : null;
+    giuForm(); st.giuGo = ly === "hoi" || !!ve.daVe; ve(); st.giuGo = false; ve.daVe = true;
+    if (cd) Object.keys(cd).forEach(function (k) { var e = document.querySelector('[data-cd-k="' + k + '"]'); if (e) e.value = cd[k]; });
   }
   // (23/12) Trang tự vẽ lại khi việc đang chạy đổi nhóm, khi tải xong ảnh...: giữ nguyên chữ anh đang gõ hoặc vừa dán trong form bài và form lịch.
   function giuForm() {
@@ -2237,10 +2245,13 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   });
   document.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("dm-ql-the")) st.moQlDm = e.target.open; if (e.target.dataset && e.target.dataset.giaiTim !== undefined) st.moGiaiTim = e.target.open; }, true);
   nap();
+  window.addEventListener("tisa-khung-hien", function (e) { if (!(window.TISATay && window.TISATay.dang()) && st.d && (!e.detail || e.detail.giay > 2)) nap("hoi"); });      // quay lại từ menu khác: hiện ngay trang cũ rồi lấy số mới
   setInterval(function () {
-    if (document.hidden) return;
-    api("viec").then(function (r) {
-      if (!r.ok || !st.d) return;
+    if (document.hidden && (!window.TISATay || (st.nhipAn = (st.nhipAn || 0) + 1) % 2)) return;      // trang đang bị che: chỉ hỏi thưa xem em Hân có việc cần bấm không
+    api("viec" + (window.TISATay ? "?" + window.TISATay.hoi() : "")).then(function (r) {
+      if (r.ok && r.tay && window.TISATay) window.TISATay.nhan(r.tay);
+      if (!r.ok || !st.d || document.hidden) return;
+      if (window.TISATay && window.TISATay.dang()) { st.d.viec = r.viec; veViec(); return; }      // chuột cam đang bấm: không vẽ lại cả trang giữa chừng
       var cu = st.d.viec || {}, moi = r.viec;
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && Date.now() - (st.goLuc || 0) < 1500) return;
       st.d.viec = moi;
@@ -2255,6 +2266,40 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   }
   window.HNTrang = {
     tab: function () { return st.tab; },
+    nap: function () { return nap("hoi"); },
+    // Chuột cam của em Hân (tisa-hoi-nhom-tay.js) sắp bấm ở màn k: bỏ lọc và bỏ chọn cũ để thứ cần bấm chắc chắn đang hiện.
+    don: function (k, y) {
+      giuForm();
+      if (k === "nhom") { st.tl = { xep: "diem", tv: 0, bn: 0, hien: "con", cong: false, tim: "" }; st.tlSo = 3000; st.chonTim = {}; st.chonSo = {}; if (y.quan_ly) st.moQlDm = true; if (y.xin_dm !== undefined) st.xinDm = y.xin_dm; }
+      if (k === "bai") { st.timBai = ""; }
+      if (k === "dot") { st.locNhom = ""; st.chonNhom = {}; }
+      if (k === "ds_dot") { st.locDotTt = "tat_ca"; st.locDotDm = ""; if (y.dot && ngayCua(st.d.dot.filter(function (x) { return x.id === y.dot; })[0] || {}) < homNay(+st.locDotNgay ? +st.locDotNgay - 1 : 9999)) st.locDotNgay = "tat_ca"; }
+      if (k === "lich") { st.ll = { tt: "tat", dm: "" }; }
+      if (k === "quet") { st.qLoc = ""; st.chonQuet = {}; }
+      if (k === "khach") { st.locKhach = "moi"; st.kl = { xep: "diem", so: 1000 }; st.chonKhach = {}; }
+      if (k === "bl") { st.bll = { so: 1000 }; st.locBl = "moi"; st.chonBl = {}; st.chonBlNhom = {}; st.chonBaiThat = {}; }
+      ve();
+    },
+    // Người dùng đang gõ dở một bài hoặc một lịch: lưu giúp họ trước khi em Hân mở bài khác. Trả chữ báo khi không lưu được.
+    luuDo: function (y) {
+      giuForm();
+      if (y.k === "lich") {
+        if (!st.lich) return Promise.resolve("");
+        if (y.id && st.lich.id === y.id) return Promise.resolve("Anh chị đang sửa dở lịch này. Bấm Lưu lịch hoặc Đóng trước, rồi nói em làm tiếp.");
+        var L = JSON.parse(JSON.stringify(st.lich)), goc = st.d.lich.filter(function (x) { return x.id === L.id; })[0];
+        if (!(L.bai_ids || []).length || !(L.gio || []).length || (!goc && !String(L.ten || "").trim())) { st.lich = null; return Promise.resolve(""); }
+        L.bat = false; if (goc && goc.bat) { st.lich = null; return Promise.resolve(""); }
+        return api("lich/luu", L).then(function (r) { if (!r.ok) return "Anh chị đang soạn dở một lịch mà trang chưa lưu được: " + r.error; st.lich = null; return nap("hoi").then(function () { return ""; }); });
+      }
+      if (!st.bai) return Promise.resolve("");
+      var b = st.bai, g = st.d.bai.filter(function (x) { return x.id === b.id; })[0] || {}, khac = ["ten", "noi_dung", "danh_muc"].some(function (k) { return String(b[k] || "").trim() !== String(g[k] || "").trim(); }) && (g.id || String(b.noi_dung || "").trim());
+      if (!khac) { if (!y.id || y.id !== b.id) { st.bai = null; st.aiMoi = ""; } return Promise.resolve(""); }
+      if (y.id && y.id === b.id) return Promise.resolve("Anh chị đang sửa dở bài này mà chưa lưu. Bấm Lưu bài trước, rồi nói em sửa tiếp.");
+      return Promise.resolve(st.tai && st.tai.bai === b ? st.tai.xong : null).then(function () { return api("bai/luu", goiBai(b, true)); }).then(function (r) {
+        if (!r.ok) return "Anh chị đang gõ dở một bài mà trang chưa lưu được: " + r.error;
+        nhanBai(b, r.bai); st.bai = null; st.aiMoi = ""; toast("Bài anh chị gõ dở đã lưu vào kho trước khi em làm tiếp."); return nap("hoi").then(function () { return ""; });
+      });
+    },
     bai: function () { return st.tab === "bai" && st.bai ? st.bai.id || "" : ""; },
     mo: function (m) {
       if (!st.d || TAB_HOP.indexOf(m.tab) < 0) return nap("hoi");
@@ -2274,6 +2319,8 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   };
 })();
 </script>
-<script src="/static/tisa-hoi-nhom-noi.js?v=1"></script>
+<script src="/static/tisa-giong-chatgpt.js?v=1"></script>
+<script src="/static/tisa-hoi-nhom-tay.js?v=2"></script>
+<script src="/static/tisa-hoi-nhom-noi.js?v=4"></script>
 </body>
 </html>

@@ -612,6 +612,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   // "Thêm web" mở ngăn trống: dangMo = null nhưng ngăn vẫn mở.
   var moCu = moNgan; moNgan = function (id, tab) { moCu(id, tab); if (!id) dangMo = null; };
   nap().catch(function (e) { $("luoi").innerHTML = '<div class="trong">' + esc(e.message) + '</div>'; });
+  window.addEventListener("tisa-khung-hien", function (e) { if (!$("ngan").classList.contains("mo") && e.detail.giay > 5) nap().catch(function () {}); });
   setInterval(function () { if (!document.hidden && !$("ngan").classList.contains("mo")) nap().catch(function () {}); }, 60000);
 })();
 </script>
@@ -1111,6 +1112,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     } catch (er) { bao(er.message); t.disabled = false; }
   });
   nap();
+  window.addEventListener("tisa-khung-hien", function (e) { if (!document.querySelector("dialog[open]") && e.detail.giay > 5) nap(); });
   setInterval(function () { if (!document.hidden && !document.querySelector("dialog[open]")) nap(); }, 30000);
 })();
 </script>

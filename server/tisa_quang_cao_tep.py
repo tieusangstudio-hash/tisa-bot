@@ -228,7 +228,7 @@ def xuat(ten: str = "", **k) -> str:
         for x in g["ds"]:
             w.writerow([x["sdt"], x["email"], "VN"])
     os.chmod(p, 0o600)
-    return (_mo_ta(g) + "\nĐÃ XUẤT: %s\nTải lên: Trình quản lý quảng cáo > Đối tượng > Tạo đối tượng > Đối tượng tùy chỉnh > Danh sách khách hàng "
+    return _mo_ta(g) + ("\nĐÃ XUẤT: %s\nTải lên: Trình quản lý quảng cáo > Đối tượng > Tạo đối tượng > Đối tượng tùy chỉnh > Danh sách khách hàng "
             "(hoặc mở tệp đã tạo bằng MCP > Chỉnh sửa > Thêm khách hàng), chọn tệp này, khớp cột phone, email, country. Xong gọi op=xoa_tep.") % p
 
 
@@ -276,7 +276,7 @@ def day_api(ten: str = "", tep_id: str = "", tk_id: str = "", **k) -> str:
         if (m := Q._loi_fb(j)):
             raise ValueError("Đã tạo tệp %s nhưng thêm người bị lỗi: %s" % (tep_id, m))
         nhan += int(j.get("num_received") or len(l))
-    return (_mo_ta(g) + "\nĐÃ ĐẨY LÊN tệp đối tượng %s: Meta nhận %d dòng (đã băm SHA-256 trên máy). Meta cần 1 đến vài giờ để khớp; "
+    return _mo_ta(g) + ("\nĐÃ ĐẨY LÊN tệp đối tượng %s: Meta nhận %d dòng (đã băm SHA-256 trên máy). Meta cần 1 đến vài giờ để khớp; "
             "kiểm tra cỡ tệp bằng ads_get_custom_audience trước khi chạy hoặc làm nguồn tương tự.") % (tep_id, nhan)
 
 

@@ -945,7 +945,7 @@ def gan(app):
             async with httpx.AsyncClient(timeout=30) as cli:
                 while True:
                     try:
-                        if _chat_cfg().get("bat"):
+                        if (await asyncio.to_thread(_chat_cfg)).get("bat"):      # đọc tệp ở luồng phụ: ổ đĩa khựng thì máy chủ vẫn chạy
                             await chat_web_mot_luot(cli)
                     except Exception as e:  # noqa: BLE001
                         _CHAT["loi"] = "%s: %s" % (type(e).__name__, str(e)[:160])

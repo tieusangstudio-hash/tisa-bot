@@ -5,11 +5,13 @@ group: Chăm kênh
 ---
 # Đăng Hội nhóm và Fanpage
 
-Mọi việc đi qua một công cụ: `tisa_hoi_nhom_do` với `viec` (tên việc) và `tham_so` (tham số). Công cụ dùng đúng các hàm của nút bấm trong menu Hội nhóm, nên không cần tự mở trình duyệt hay bấm hộ.
+Mọi việc đi qua một công cụ: `tisa_hoi_nhom_do` với `viec` (tên việc) và `tham_so` (tham số). Công cụ điều khiển con chuột màu cam bấm từng bước ngay trên trang menu Hội nhóm cho người dùng nhìn thấy: chọn bài, tick nhóm, Tạo đợt, rồi Duyệt và chạy. Trang chưa mở thì TISA BOT tự mở. Không tự mở Facebook để đăng, không đăng bằng cách nào khác ngoài công cụ này.
 
 - `viec=tinh_hinh`: sổ nhóm, kho bài, lịch, khách, Fanpage, việc đang chạy. **Gọi đầu tiên mỗi phiên.**
 - `viec=huong_dan`: danh sách đủ các việc và tham số.
 - Kết quả bắt đầu bằng `CAN_DUYET`: nói đúng nội dung cho người dùng, chờ họ bấm Duyệt trong TISA BOT, rồi gọi lại y lệnh cũ kèm `duyet_id`.
+- Kết quả ghi `Trang Hội nhóm chưa mở`: nói người dùng mở TISA BOT, bấm menu Hội nhóm, để trang đó mở, rồi gọi lại. Kết quả ghi trang báo lỗi gì thì nói lại đúng lỗi đó bằng lời dễ hiểu.
+- `dang_nhom`: chuột cam lập đợt ở bước Đăng bài và chờ AI viết bản riêng từng nhóm trước, xong mới trả `CAN_DUYET`. Lúc đó chưa đăng gì. Người dùng muốn sửa thì gọi lại với tham số mới.
 - Người dùng thích nói bằng giọng: chỉ họ mở menu **Hội nhóm**, bấm nút **Bấm để nói với em** trong khu **Nói để điều khiển** ở đầu trang.
 
 ## Đường đi của một yêu cầu

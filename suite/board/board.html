@@ -186,14 +186,21 @@ html:root[data-theme="dark"] .plan2d{background:radial-gradient(rgba(255,255,255
   function refresh(col) { return load(col).then(function () { emit(col); }).catch(function (e) { (subs[col] || []).forEach(function (s) { if (s.err) s.err(e); }); }); }
   function poll() {
     if (polling) return; polling = true;
+    var hen = 0, dang = false;
+    // Bảng bị che sau trang khác của TISA BOT (vẫn mở TISA BOT): chỉ hỏi 5 giây một lần cho số "Cần anh" ở thanh menu, không hỏi 2 lần mỗi giây như lúc đang xem.
+    function biChe() { try { return !!(window.frameElement && window.frameElement.__an) && !window.parent.document.hidden; } catch (e) { return false; } }
     function tick() {
-      if (document.hidden) { setTimeout(tick, 4000); return; }
+      clearTimeout(hen);
+      if (dang) return;
+      var che = biChe();
+      if (document.hidden && !che) { hen = setTimeout(tick, 4000); return; }
+      dang = true;
       api('GET', '/api/ver').then(function (v) {
         Object.keys(subs).forEach(function (col) { if ((v.cols[col] || 0) !== (vers[col] || 0)) refresh(col); });
-      }).catch(function () {}).then(function () { setTimeout(tick, 500); });
+      }).catch(function () {}).then(function () { dang = false; clearTimeout(hen); hen = setTimeout(tick, biChe() ? 5000 : 500); });
     }
-    setTimeout(tick, 2500);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) Object.keys(subs).forEach(refresh); });
+    hen = setTimeout(tick, 2500);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   }
   function after(col) { return refresh(col); }
   function query(col, q) {

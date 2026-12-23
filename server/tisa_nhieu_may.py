@@ -1569,9 +1569,10 @@ def gan(app) -> None:
             return {}
 
     @app.get("/tisa-nhieu-may/")
-    async def _trang():
+    async def _trang(request: Request):
         try:
-            return HTMLResponse(trang.read_text(encoding="utf-8"), headers={"cache-control": "no-cache"})
+            import tisa_trang_nhanh
+            return tisa_trang_nhanh.tep(request, trang)
         except OSError:
             return HTMLResponse("Thiếu trang Nhiều máy", status_code=500)
 

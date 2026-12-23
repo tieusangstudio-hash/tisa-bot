@@ -713,7 +713,12 @@ def gan(app) -> None:
             hoi = N.dang_hoi()
         except Exception:  # noqa: BLE001
             hoi = None
-        return JSONResponse({"moi": B.chat_vua_dung(c), "co_tab": bool(B._lay_tab(c)) if c else False,
+        try:
+            import tisa_hoi_nhom_tay as TAY
+            hn = TAY.can_mo(c)          # em Hân có việc cần bấm mà chưa trang Hội nhóm nào mở: khung tự mở menu đó
+        except Exception:  # noqa: BLE001
+            hn = ""
+        return JSONResponse({"hoi_nhom": hn, "moi": B.chat_vua_dung(c), "co_tab": bool(B._lay_tab(c)) if c else False,
                              "loai": "chrome" if x.get("loai") == "ngoai" else ("rieng" if x.get("khung") else ""),
                              "ho_so": (g or {}).get("thu_muc", "") if x.get("loai") == "ngoai" else "",
                              "may": may, "go_loi": hoi})
