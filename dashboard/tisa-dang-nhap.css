@@ -45,6 +45,7 @@
 .tdn-hello { margin: 0 0 20px; color: var(--mo); font-size: 14.5px; }
 .tdn-form { padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .tdn-f { display: block; }
+.tdn-f[hidden] { display: none; }
 .tdn-lb { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--chu); }
 .tdn-in { position: relative; display: flex; align-items: center; }
 .tdn-in > svg { position: absolute; left: 14px; width: 19px; height: 19px; fill: none; stroke: #8a93aa; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: stroke .15s; }

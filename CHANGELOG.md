@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.158] - 2026-12-24
+### Sửa lỗi
+- **Bộ TISA V5.09: vào qua địa chỉ riêng chỉ cần gõ mật khẩu của máy.** Trước đây trang đăng nhập hỏi thêm tên tài khoản (tên có sẵn là admin) mà không nói cho anh/chị biết, nên gõ đúng mật khẩu vẫn báo sai. Gõ email của tài khoản TISA cũng vào được, miễn đúng mật khẩu của máy.
+- **Đổi tên địa chỉ riêng xong là link mới mở được ngay.** Link cũ vẫn chạy thêm 7 ngày để kịp gửi link mới cho người đang dùng. Trước đây link cũ ngừng ngay, còn link mới bấm sớm quá thì trình duyệt báo không có trang này tới 30 phút.
+### Cải thiện
+- Trang Tài khoản TISA chờ địa chỉ mở được thật rồi mới đưa link và mã QR.
+- Gõ nhầm mật khẩu tisaagent.com vào máy thì TISA BOT nói rõ là sai loại mật khẩu.
+### Bảo mật
+- Tệp dự phòng của danh sách kết nối không bao giờ bị đưa lên kho mã.
+
 ## [0.631.157] - 2026-12-24
 ### Thêm mới
 - **Dùng cả hai máy mà không văng đăng nhập.** Máy 2 bấm **Lấy dữ liệu và dùng cả hai** là có trí nhớ, hội thoại, khóa API của Máy 1. Máy 1 vẫn là máy chính. ChatGPT, HeyGen, SnapGen, Canva đăng nhập riêng một lần trên mỗi máy.

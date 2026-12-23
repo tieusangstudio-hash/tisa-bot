@@ -519,6 +519,8 @@
   "wz.or_key_ph": "Ví dụ: sk-or-v1-… (tùy chọn)",
   "wz.start": "Bắt đầu dùng TISA BOT →",
   "auth.title": "Đăng nhập TISA BOT",
+  "auth.dia_chi_rieng": "Gõ mật khẩu riêng của máy đang chạy TISA BOT, là mật khẩu anh/chị đặt lúc bật địa chỉ này. Không phải mật khẩu ở tisaagent.com.",
+  "auth.sai_mk_may": "Sai mật khẩu. Đây là mật khẩu riêng của máy đang chạy TISA BOT, không phải mật khẩu ở tisaagent.com.",
   "auth.khac_web_nut": "Tài khoản tisaagent.com không gõ ở đây. Bấm nút Đăng nhập tài khoản TISA ở trên.",
   "auth.khac_web": "Sai tài khoản hoặc mật khẩu. Ô này dùng mật khẩu riêng của máy, không phải mật khẩu ở tisaagent.com.",
   "auth.code_ph": "Mã 6 số, hoặc mã khôi phục",

@@ -33,6 +33,9 @@ server/plugins/
 server/plugin-data/
 server/.sessions.json
 server/mcp_servers.json
+# Bản dự phòng và tệp ghi dở của danh sách kết nối, có khóa API bên trong (V5.08)
+server/mcp_servers.json.*
+server/mcp_servers.hong-*
 server/mcp_servers.v1.bak.json
 server/.mcp_config.json
 server/.mcp_hub_*.json
@@ -51,6 +54,7 @@ server/.auth_stamp.json
 server/security_log*.jsonl
 server/.login_networks.json
 server/.oauth_mcp.json
+server/.oauth_mcp.json.*
 server/mcp_audit.jsonl*
 # Thư mục CHỨA CREDENTIAL do kết nối sinh ra lúc chạy. connector-cred là kho token mà một số
 # connector tự giữ (workspace-mcp); purge-trash giữ tạm chính những thư mục đó 30 ngày sau khi

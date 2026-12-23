@@ -315,6 +315,19 @@ def kieu_vao() -> str:
         return ""
 
 
+def la_dia_chi_rieng(host: str) -> bool:
+    """Trang đang mở qua tên.tisaagent.com của máy này, kể cả link cũ còn trong hạn giữ sau khi đổi tên."""
+    dc, ten = str((doc().get("ham") or {}).get("dia_chi") or "").lower(), str(host or "").lower().split(":")[0]
+    return da_noi() and "." in dc and "." in ten and (ten == dc or ten.split(".", 1)[1] == dc.split(".", 1)[1])
+
+
+def la_chu_may(ten: str) -> bool:
+    """Tên gõ ở màn đăng nhập có phải chỉ chủ máy không: để trống, hoặc email của tài khoản đã nối. Học viên chỉ đặt mật khẩu
+    cho máy, không ai nói cho họ biết tên có sẵn là admin."""
+    ten = str(ten or "").strip().casefold()
+    return da_noi() and (not ten or ten == str(((doc().get("nhip") or {}).get("tk") or {}).get("email") or "").strip().casefold())
+
+
 def chua_dung() -> bool:
     """Máy vừa cài, chưa có tin nhắn nào. Học viên cũ còn hội thoại trên máy thì không bị tự chuyển sang tisaagent.com."""
     p = cm.STATE_DIR / "conversations.db"
@@ -334,7 +347,7 @@ def man_dang_nhap() -> dict:
       tisa_mo: mở bằng gì. "web" = trình duyệt mặc định, "chrome" / "edge" = trình duyệt đã nối, nơi đang có phiên đăng nhập. "" = như cũ."""
     kieu = kieu_vao()
     tu = kieu == "moi" and chua_dung()
-    return {"tisa_tk": kieu, "mat_khau_goc": mat_khau_goc(), "tisa_tu": tu, "tisa_mo": "web" if tu else doc().get("trinh_duyet") or ""}
+    return {"tisa_tk": kieu, "bo_ten": da_noi(), "mat_khau_goc": mat_khau_goc(), "tisa_tu": tu, "tisa_mo": "web" if tu else doc().get("trinh_duyet") or ""}
 
 
 def ten_trinh_duyet(h) -> str:
@@ -703,10 +716,13 @@ def _giu_ham(j: dict) -> None:
     except LoiCong as e:
         nhat_ky(f"chưa lấy được địa chỉ web: {e}")
         return _loi_ham(h, str(e))
+    cu = _cfg_ham()
+    cung_ham = _ham_cua_ta() and cu.get("enabled") and cu.get("token") == r["ma"] and remote_tunnel.MANAGER.status().get("state") == "running"
     h.update(dia_chi=r["dia_chi"], lan=r["lan"], loi="")
     ghi(ham=h)
     cfgmod.update_settings({remote_tunnel.SETTINGS_KEY: {"enabled": True, "mode": "token", "token": r["ma"], "hostname": r["dia_chi"], "chay_url": False}})
-    remote_tunnel.MANAGER.start()
+    if not cung_ham:            # chỉ đổi tên thì đường hầm tự nhận tên mới từ Cloudflare, khởi động lại là đứt link cũ lẫn link mới vài giây
+        remote_tunnel.MANAGER.start()
     nhat_ky("địa chỉ web " + r["dia_chi"])
 
 
@@ -1108,7 +1124,7 @@ def gan(app, chu=None, tai_may=None, cap_phien=None) -> None:
         if viec == "ket-lay":
             return await lam(request, chay_viec, "lay", lay_ket, str(b.get("id") or "")[:40], bool(b.get("phu")))
         bang = {"so": (nhan_so, re.sub(r"\D", "", str(b.get("so") or ""))[:6]), "dang-xuat": (dang_xuat,), "len-chinh": (len_chinh, bool(b.get("ep"))), "may-phu": (lam_may_phu,),
-                "doc-lap": (chay_doc_lap,), "dia-chi": (dat_ham, bool(b.get("bat"))), "ten-mien": (ten_mien, str(b.get("ten") or "")[:60], bool(b.get("thu"))), "qr": (goi, "qr-dia-chi", {}), "ten-may": (dat_ten_may, str(b.get("ten") or "")[:80]), "ket-cat": (chay_viec, "cat", cat_ket), "hoi-ngay": (lambda: {"ok": bool(nhip()) or not da_noi()},)}
+                "doc-lap": (chay_doc_lap,), "dia-chi": (dat_ham, bool(b.get("bat"))), "ten-mien": (ten_mien, str(b.get("ten") or "")[:60], bool(b.get("thu"))), "qr": (goi, "qr-dia-chi", {}), "kiem": (goi, "kiem-dia-chi", {}), "ten-may": (dat_ten_may, str(b.get("ten") or "")[:80]), "ket-cat": (chay_viec, "cat", cat_ket), "hoi-ngay": (lambda: {"ok": bool(nhip()) or not da_noi()},)}
         if viec not in bang:
             return loi("Không có việc này.", 404)
         return await lam(request, *bang[viec])

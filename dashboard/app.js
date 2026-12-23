@@ -5634,6 +5634,7 @@ async function initAuthGate() {
   } else {
     if (tisaDiThangNoiMay(s)) return;
     tisaNutTaiKhoan(s);
+    tisaChiMatKhau(s);
     authOverlay.classList.add("open");
   }
 }
@@ -5661,7 +5662,14 @@ function tisaNutTaiKhoan(s) {
   };
   khu.hidden = false;
   if (/[?&]mat-khau=1/.test(location.search)) mo(); else card.classList.add("chi-tk");
-  document.getElementById("authTisaMk").addEventListener("click", () => { mo(); document.getElementById("authUser").focus(); });
+  document.getElementById("authTisaMk").addEventListener("click", () => { mo(); document.getElementById(s.bo_ten && !s.mat_khau_goc ? "authPass" : "authUser").focus(); });
+}
+// V5.09: máy đã nối tisaagent.com thì chỉ hỏi mật khẩu của máy. Học viên chỉ đặt mật khẩu, không biết tên có sẵn là admin.
+function tisaChiMatKhau(s) {
+  if (!s.tisa_dc && !(s.bo_ten && !s.mat_khau_goc)) return;
+  const o = document.getElementById("authUser"), nhac = document.getElementById("authDiaChi");
+  o.value = ""; o.closest(".tdn-f").hidden = true;
+  if (s.tisa_dc && nhac) nhac.hidden = false;      // câu chữ nằm sẵn trong trang: bộ chữ có khi tải xong sau
 }
 document.getElementById("authSubmit").addEventListener("click", async () => {
   const codeWrap = document.getElementById("authCodeWrap");
@@ -5693,6 +5701,7 @@ document.getElementById("authSubmit").addEventListener("click", async () => {
     }
     err.textContent = d.error || window.t("app.login_failed");
     // Gõ email vào đây gần như chắc là tài khoản tisaagent.com: nói thẳng, và chỉ đúng chỗ.
+    if (r.status === 401 && !d.needs_2fa && !fd.get("username")) err.textContent = window.t("auth.sai_mk_may");
     if (r.status === 401 && !d.needs_2fa && fd.get("username").includes("@"))
       err.textContent = window.t(document.getElementById("authTisa").hidden ? "auth.khac_web" : "auth.khac_web_nut");
   } catch (e) { err.textContent = window.t("app.err_net"); }

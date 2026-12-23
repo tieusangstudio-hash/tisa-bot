@@ -2064,7 +2064,28 @@ async def auth_status(request: Request):
             "totp_suggested": (_env_bat("TISA_SETUP_2FA") and not cfgmod.totp_enabled(cfg)),
             "username": (cfg.get("auth", {}).get("username", "") if authed else ""),
             # V5.07: màn đăng nhập hiện nút "tài khoản TISA" cho máy mới và máy đã nối, chỉ khi mở ngay trên máy này.
-            **(await asyncio.to_thread(_tisa_tk_man_dang_nhap) if enabled and not authed and _on_this_machine(request) else {})}
+            **(await asyncio.to_thread(_tisa_tk_man_dang_nhap) if enabled and not authed and _on_this_machine(request) else {}),
+            # V5.09: mở qua địa chỉ riêng tên.tisaagent.com thì chỉ hỏi mật khẩu của máy, không hỏi tên tài khoản.
+            **(await asyncio.to_thread(_tisa_dia_chi_rieng, request.headers.get("host") or "") if enabled and not authed else {})}
+
+
+def _tisa_dia_chi_rieng(host: str) -> dict:
+    try:
+        import tisa_tai_khoan
+        return {"tisa_dc": True} if tisa_tai_khoan.la_dia_chi_rieng(host) else {}
+    except Exception:  # noqa: BLE001 - màn đăng nhập phải lên được dù phần tài khoản lỗi
+        return {}
+
+
+def _tisa_ten_chu(username: str, cfg: dict) -> str:
+    """Máy đã nối tisaagent.com: để trống tên hoặc gõ email của tài khoản đó đều hiểu là chủ máy. Mật khẩu vẫn phải đúng."""
+    try:
+        import tisa_tai_khoan
+        if tisa_tai_khoan.la_chu_may(username):
+            return str((cfg.get("auth") or {}).get("username") or username)
+    except Exception:  # noqa: BLE001 - lỗi gì cũng quay về cách kiểm cũ
+        pass
+    return username
 
 
 def _tisa_tk_man_dang_nhap() -> dict:
@@ -2138,7 +2159,7 @@ def _login_fail(ip):
 
 
 @app.post("/auth/login")
-async def auth_login(request: Request, username: str = Form(...), password: str = Form(...),
+async def auth_login(request: Request, username: str = Form(""), password: str = Form(...),
                      code: str = Form(""), remember: str = Form("1")):
     """Đăng nhập. `code` chỉ cần khi đã bật 2FA - nhận CẢ mã 6 số lẫn mã khôi phục.
 
@@ -2159,6 +2180,7 @@ async def auth_login(request: Request, username: str = Form(...), password: str 
         cfg = cfgmod.read_settings()
     if not cfgmod.auth_enabled(cfg):
         return {"ok": True, "note": localefmt.chu("auth chưa bật", "auth is not enabled")}
+    username = await asyncio.to_thread(_tisa_ten_chu, username, cfg)
     if not cfgmod.username_matches(username, cfg) or not cfgmod.verify_password(password, cfg):
         _sec(request, "login_fail", user=username,
              detail="unknown username" if not cfgmod.username_matches(username, cfg) else "wrong password")

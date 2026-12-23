@@ -519,6 +519,8 @@
   "wz.or_key_ph": "e.g. sk-or-v1-… (optional)",
   "wz.start": "Start using TISA BOT →",
   "auth.title": "Sign in to TISA BOT",
+  "auth.dia_chi_rieng": "Type the password of the machine running TISA BOT, the one you set when you turned this address on. It is not your tisaagent.com password.",
+  "auth.sai_mk_may": "Wrong password. This is the password of the machine running TISA BOT, not the one you use on tisaagent.com.",
   "auth.khac_web_nut": "Do not type your tisaagent.com account here. Click Đăng nhập tài khoản TISA above.",
   "auth.khac_web": "Wrong username or password. This box takes the password of this machine, not the one you use on tisaagent.com.",
   "auth.code_ph": "6-digit code, or a recovery code",

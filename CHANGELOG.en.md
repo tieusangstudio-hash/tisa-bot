@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.158] - 2026-12-24
+### Fixed
+- **TISA V5.09: opening TISA BOT through your own address only asks for the machine password.** The sign-in page used to ask for a username as well (the built-in one is admin) without telling you, so the right password was still refused. The email of your TISA account works too, with the machine password.
+- **A renamed address opens right away.** The old link keeps working for 7 more days. Before, the old link stopped at once, and opening the new one too early made the browser say the site does not exist for up to 30 minutes.
+### Improved
+- The TISA account page shows the link and QR code only once the address really opens.
+- Typing the tisaagent.com password into the machine now says it is the wrong kind of password.
+### Security
+- Backup files of the connection list are never added to the code repository.
+
 ## [0.631.157] - 2026-12-24
 ### Added
 - **Use two machines without signing each other out.** On Machine 2 press **Get data and use both** to receive the memory, chats and API keys of Machine 1, which stays the main machine. ChatGPT, HeyGen, SnapGen and Canva are signed in once on each machine.
