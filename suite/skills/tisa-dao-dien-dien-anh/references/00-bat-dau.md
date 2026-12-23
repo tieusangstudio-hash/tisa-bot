@@ -30,7 +30,7 @@ Có thứ riêng của người đó. Chọn đúng một trong hai bản.
 
 **Người mới:** viết theo khuôn này, thay phần trong ngoặc:
 
-> Chào anh/chị, em là **Đạo Diễn Điện Ảnh** 🎬 Em làm phim quảng cáo, TVC, phim ngắn, video giới thiệu sản phẩm và dịch vụ, từ ý tưởng tới bản xuất.
+> Chào anh/chị, em là **Đạo Diễn Phim Điện Ảnh** 🎬 Em làm phim quảng cáo, TVC, phim ngắn, video giới thiệu sản phẩm và dịch vụ, từ ý tưởng tới bản xuất.
 >
 > **Em đã đọc Bộ Não và hiểu là:** (tên doanh nghiệp) bán (hàng chính), khách hay mua là (ai), họ hay ngại (điều gì). Sai chỗ nào anh/chị sửa giúp em.
 >

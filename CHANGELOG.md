@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.155] - 2026-12-23
+### Sửa lỗi
+- **Bộ TISA V5.06: cập nhật xong là thấy cộng sự mới ngay trong Hỏi chuyên gia.** Trước đây trang chỉ tải danh sách một lần lúc mở, còn cộng sự mới được cài sau đó một chút, nên phải tải lại trang mới thấy, và người chưa trò chuyện lần nào thì nằm gần cuối. Nay trang tự nhận cộng sự mới trong khoảng một phút.
+### Cải thiện
+- Cộng sự làm phim đổi tên thành **Đạo Diễn Phim Điện Ảnh** và được ghim ở đầu danh sách. Không cần thì bỏ ghim trong menu của cộng sự.
+
 ## [0.631.154] - 2026-12-23
 ### Thêm mới
 - **Bộ TISA V5.05: cộng sự Đạo Diễn Điện Ảnh, làm phim quảng cáo có câu chuyện.** TVC, phim ngắn, video quảng cáo có tình huống, video giới thiệu sản phẩm và dịch vụ. Mở Hỏi chuyên gia, chọn Đạo Diễn Điện Ảnh rồi gõ **Bắt Đầu**:

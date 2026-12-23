@@ -2870,4 +2870,29 @@
   if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", function () {
     if (!document.hidden && active) henUnread();
   });
+  // V5.06 (chủ máy 23/12): cộng sự vừa cài theo bản cập nhật, hay vừa chép từ máy khác sang, phải tự hiện ra. Trước đây
+  // danh sách chỉ tải một lần lúc mở trang, mà bộ cài chạy SAU khi máy chủ lên, nên cập nhật xong vẫn không thấy.
+  // Chỉ thêm người mới và sửa tên, vai, ghim; không bao giờ bỏ ai khỏi danh sách đang hiện.
+  var _docMoiLuc = 0;
+  async function docNguoiMoi() {
+    if (!active || !daTai || document.hidden || Date.now() - _docMoiLuc < 20000) return;
+    _docMoiLuc = Date.now();
+    var round = lanDung, b0 = brain(), truoc = S.agents, d = null, doi = false;
+    try { d = await api("/agents?brain=" + encodeURIComponent(b0) + "&prompt=0&system=1"); } catch (e) { return; }
+    // Danh sách vừa đổi trong lúc chờ (xoá, ghim, có tin mới): bỏ lượt này, lượt sau đọc lại.
+    if (round !== lanDung || b0 !== brain() || S.agents !== truoc || !d || !Array.isArray(d.agents)) return;
+    d.agents.forEach(function (x) {
+      if (!x || !x.slug || x.system) return;
+      var cu = truoc.find(function (a) { return a.slug === x.slug; });
+      if (!cu) { truoc.push(x); doi = true; return; }
+      ["name", "role", "pinned"].forEach(function (k) { if (cu[k] !== x[k]) { cu[k] = x[k]; doi = true; } });
+    });
+    if (!doi) return;
+    S.agents = sapXep(truoc, "last_chat_at");
+    if (active && S.el && S.loai === "agent") { veThanhNhom(S.el); veDanhSach(); }
+  }
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", docNguoiMoi);
+    setInterval(docNguoiMoi, 60000);
+  }
 })();

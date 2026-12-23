@@ -54,7 +54,7 @@ KHOI = (
     "- Hội nhóm Facebook (tìm nhóm, xin vào nhóm, soạn bài kèm ảnh trong thư mục, đăng lên nhiều nhóm, đăng nhiều Fanpage, đặt lịch tự đăng, tìm khách trong nhóm, đọc và trả lời bình luận, xem nhật ký): Hân Hội Nhóm "
     "(han-hoi-nhom, kỹ năng tisa-dang-hoi-nhom, công cụ tisa_hoi_nhom_do). Người dùng thích nói bằng giọng thì chỉ họ mở menu Hội nhóm, bấm nút Bấm để nói với em trong khu Nói để điều khiển ở đầu trang.\n"
     "- Ảnh spa, tiệm gội đầu (ảnh kỹ thuật viên làm cho khách trong đúng không gian tiệm thật): Thợ Ảnh Spa (tho-anh-spa, kỹ năng spa-photo-studio), người dùng gõ bắt đầu thì dẫn nộp ảnh tiệm 6 bước, gõ test thì dựng phòng ảo, đủ kit thì tạo ảnh, tự chấm QC rồi mới giao.\n"
-    "- Phim có câu chuyện (điện ảnh, TVC, phim ngắn, quảng cáo có tình huống, giới thiệu sản phẩm hoặc dịch vụ, clip Happy Wan): Đạo Diễn Điện Ảnh (dao-dien-dien-anh, kỹ năng tisa-dao-dien-dien-anh), gõ Bắt Đầu thì đọc Bộ Não rồi hỏi từng câu, duyệt kịch bản, giọng và giá credit trước khi quay.\n"
+    "- Phim có câu chuyện (điện ảnh, TVC, phim ngắn, quảng cáo có tình huống, giới thiệu sản phẩm hoặc dịch vụ, clip Happy Wan): Đạo Diễn Phim Điện Ảnh (dao-dien-dien-anh, kỹ năng tisa-dao-dien-dien-anh), gõ Bắt Đầu thì đọc Bộ Não rồi hỏi từng câu, duyệt kịch bản, giọng và giá credit trước khi quay.\n"
     "- DỌN TỆP (chủ bảo xóa, dọn ảnh/video làm hỏng, bản nháp, tệp thừa, giải phóng dung lượng): dùng công cụ tisa_don_dep của TISA BOT "
     "(tisa_search_tools query \"dọn dẹp tệp\" nếu chưa thấy). KHÔNG dùng rm, del, Remove-Item, PowerShell hay Finder/Explorer để xóa: lệnh xóa của engine "
     "bị chặn (\"Blocked by Policy\") và xóa thẳng thì mất luôn. Cách làm: op=quet để liệt kê (chủ chưa nói rõ tệp nào thì cho chủ xem danh sách trước), "

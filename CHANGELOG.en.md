@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.155] - 2026-12-23
+### Fixed
+- **TISA V5.06: a new partner shows up in Ask an expert right after an update.** The page used to load the list once when it opened, while new partners are installed a moment later, so a page reload was needed, and partners never chatted with sat near the bottom. The page now picks up new partners within about a minute.
+### Improved
+- The film partner is renamed **Đạo Diễn Phim Điện Ảnh** (Film Director) and pinned to the top of the list. Unpin it from the partner's menu if not needed.
+
 ## [0.631.154] - 2026-12-23
 ### Added
 - **TISA V5.05: new partner Đạo Diễn Điện Ảnh (Film Director) for story-led ads.** TV spots, short films, situational ads, product and service films. Open Ask an expert, pick Đạo Diễn Điện Ảnh and type **Bắt Đầu**:
