@@ -42,7 +42,9 @@ D: dict = {}
 _khoa = threading.RLock()
 COT_NHOM = ["link_nhom", "ten_nhom", "thanh_vien", "chu_de", "da_tham_gia", "cho_phep_dang", "can_duyet_bai", "ghi_chu", "cap_nhat"]
 COT_NK = ["gio", "nhom", "link_nhom", "trang_thai", "link_bai", "ghi_chu"]
-DUOI_ANH = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
+DUOI_ANH = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif", ".jfif", ".pjpeg", ".pjp", ".bmp", ".avif", ".tif", ".tiff"}
+DUOI_DOI = {".jfif", ".pjpeg", ".pjp", ".bmp", ".avif", ".tif", ".tiff"}      # Windows hay lưu ảnh web thành .jfif, Paint lưu .bmp: đổi sang .jpg trước khi đưa lên Facebook
+ND_TOI_DA = 20000          # trước đây cắt im lặng ở 6000 chữ, bài dài mất phần cuối (thường là số điện thoại)
 DUOI_VIDEO = {".mp4", ".mov", ".m4v", ".webm", ".avi", ".mkv", ".3gp"}
 VIDEO_TOI_DA = 2 * 1024 * 1024 * 1024      # Facebook nhận video lớn hơn, nhưng tải qua trình duyệt lâu và dễ đứt; 2GB là vừa
 
@@ -108,6 +110,7 @@ def _thay_tep(f: Path, chu: str) -> None:
     """Ghi cả tệp: viết ra tệp tạm rồi thay vào chỗ cũ (đứt giữa chừng không mất sổ). Windows không cho thay vì có chương trình đang mở
     tệp thì chờ rồi thử lại; vẫn không được thì ghi thẳng vào tệp đó."""
     tam = f.with_suffix(".tmp")
+    chu = chu.encode("utf-8", "replace").decode("utf-8")      # nửa ký tự biểu tượng (dán từ phần mềm cũ) không được làm hỏng việc lưu
     try:
         _kien_nhan(lambda: tam.write_text(chu, encoding="utf-8"), 2.0)
         _kien_nhan(lambda: tam.replace(f), 1.5)
@@ -243,6 +246,26 @@ def _ghi_nk_csv(dong: dict, brain="brain") -> None:
     except OSError as e:
         del cho[:-500]
         print("[tisa_hoi_nhom] nhat-ky-dang.csv đang mở ở chương trình khác, còn %d dòng chờ ghi (%s)" % (len(cho), type(e).__name__))
+
+
+_DN_CHO: dict = {}          # bộ não -> người đã nhắn chưa ghi được vào da-nhan-tin.csv
+
+
+def _ghi_da_nhan(x: dict, chien_dich: str, brain="brain") -> None:
+    """Ghi người vừa nhắn vào da-nhan-tin.csv. Tệp đang mở trong Excel thì giữ lại ghi sau: tin đã gửi rồi, không được để lượt gửi chết giữa chừng."""
+    f = _thu_muc(brain) / "da-nhan-tin.csv"
+    cho = _DN_CHO.setdefault(str(brain), [])
+    cho.append([x.get("ho_so", ""), x.get("ten", ""), x.get("nhom", ""), time.strftime("%Y-%m-%d %H:%M"), chien_dich, "da_gui", ""])
+    try:
+        moi = not f.is_file()
+        with f.open("a", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh)
+            if moi:
+                w.writerow(["link_ca_nhan", "ten", "nhom_gap", "ngay_nhan", "chien_dich", "trang_thai", "phan_hoi"])
+            w.writerows(cho)
+        cho.clear()
+    except OSError as e:
+        print("[tisa_hoi_nhom] da-nhan-tin.csv đang mở ở chương trình khác, còn %d dòng chờ ghi (%s)" % (len(cho), type(e).__name__))
 
 
 def _hom_nay() -> str:
@@ -524,6 +547,36 @@ def khoi_phuc_nhom(links, brain="brain") -> dict:
 
 
 # ---------------------------------------------------------------- bài
+def _sach_duong(tm) -> str:
+    """Đường dẫn anh dán vào: "Sao chép dưới dạng đường dẫn" của Windows bọc trong ngoặc kép, có khi là file:///."""
+    tm = str(tm or "").strip().strip("\"'\u201c\u201d\u2018\u2019\u202a\u200b").strip()
+    if tm.lower().startswith("file://"):
+        tm = urllib.parse.unquote(tm[7:])
+        tm = tm[1:] if re.match(r"/[A-Za-z]:", tm) else tm
+    return tm
+
+
+def _tep_thu_muc(tm, brain="brain") -> tuple:
+    """([ảnh, video trong thư mục anh chỉ], lý do nếu không lấy được). Thư mục sai, bị Windows cấm đọc hay ổ đã rút ra thì KHÔNG được làm hỏng cả trang."""
+    tm = _sach_duong(tm)
+    if not tm:
+        return [], ""
+    try:
+        p = Path(tm).expanduser()
+        if not p.is_absolute():
+            p = Path(D["brain_root"](brain)) / tm
+        if p.is_file():          # anh dán thẳng một tệp ảnh
+            return ([p], "") if p.suffix.lower() in (DUOI_ANH | DUOI_VIDEO) else ([], "Tệp này không phải ảnh hay video: %s" % p.name)
+        if not p.is_dir():
+            return [], "Không thấy thư mục %s trên máy đang chạy TISA BOT." % tm
+        ds = sorted(f for f in p.iterdir() if f.suffix.lower() in (DUOI_ANH | DUOI_VIDEO) and not f.name.startswith(".") and f.is_file())
+        return ds, "" if ds else "Thư mục này không có ảnh hay video nào (TISA không lấy trong thư mục con)."
+    except PermissionError:
+        return [], "Máy không cho TISA đọc thư mục %s. Anh chép ảnh sang thư mục khác rồi chọn lại." % tm
+    except (OSError, ValueError, RuntimeError) as e:
+        return [], "Không đọc được thư mục ảnh (%s)." % type(e).__name__
+
+
 def _anh_cua_bai(b: dict, brain="brain") -> list:
     """[(tên, đường dẫn)] ảnh của bài: ảnh tải lên trước (theo thứ tự anh xếp), rồi ảnh trong thư mục anh chỉ."""
     out, thay = [], set()
@@ -533,16 +586,10 @@ def _anh_cua_bai(b: dict, brain="brain") -> list:
         if f.is_file() and ten not in thay:
             out.append((ten, f))
             thay.add(ten)
-    tm = str(b.get("thu_muc_anh") or "").strip()
-    if tm:
-        p = Path(tm).expanduser()
-        if not p.is_absolute():
-            p = Path(D["brain_root"](brain)) / tm
-        if p.is_dir():
-            for f in sorted(p.iterdir()):
-                if f.is_file() and f.suffix.lower() in (DUOI_ANH | DUOI_VIDEO) and f.name not in thay:
-                    out.append((f.name, f))
-                    thay.add(f.name)
+    for f in _tep_thu_muc(b.get("thu_muc_anh"), brain)[0]:
+        if f.name not in thay:
+            out.append((f.name, f))
+            thay.add(f.name)
     tt = [str(x) for x in (b.get("thu_tu_anh") or [])]
     # chưa xếp tay thì video đứng trước ảnh (1 video rồi nhiều ảnh phía sau, như bài Facebook thường thấy)
     out.sort(key=lambda x: (tt.index(x[0]) if x[0] in tt else len(tt), 0 if x[0] in tt or la_video(x[0]) else 1))
@@ -569,25 +616,41 @@ def thu_tu_anh(bid: str, ds: list, brain="brain") -> dict:
 
 def _bai_ra(b: dict, brain="brain") -> dict:
     ds = _anh_cua_bai(b, brain)
-    return dict(b, ds_anh=[t for t, _f in ds], ds_video=[t for t, _f in ds if la_video(t)],
-                co_mb={t: round(f.stat().st_size / 1048576, 1) for t, f in ds if la_video(t)}, thieu_tep=_thieu_tep(b, brain))
+    mb = {}
+    for t, f in ds:
+        if la_video(t):
+            try:
+                mb[t] = round(f.stat().st_size / 1048576, 1)
+            except OSError:
+                pass
+    return dict(b, ds_anh=[t for t, _f in ds], ds_video=[t for t, _f in ds if la_video(t)], co_mb=mb, thieu_tep=_thieu_tep(b, brain),
+                loi_thu_muc=_tep_thu_muc(b.get("thu_muc_anh"), brain)[1] if b.get("thu_muc_anh") else "")
 
 
 def luu_bai(yc: dict, brain="brain") -> dict:
     nd = str(yc.get("noi_dung") or "").strip()
-    if len(nd) < 10:
-        raise ValueError("Nội dung bài quá ngắn.")
+    nhap = bool(yc.get("nhap")) and len(nd) < 10          # thêm hình trước, chữ viết sau: giữ bài ở dạng nháp để hình có chỗ nằm
+    if len(nd) < 10 and not nhap:
+        raise ValueError("Bài chưa có nội dung. Anh viết hoặc dán nội dung vào ô Nội dung bài rồi bấm Lưu." if not nd else "Nội dung bài quá ngắn, cần ít nhất 10 chữ cái.")
+    if len(nd) > ND_TOI_DA:
+        raise ValueError("Bài dài %d chữ cái, quá giới hạn %d. Anh rút gọn rồi lưu lại." % (len(nd), ND_TOI_DA))
     with _khoa:
         d = _doc_json(brain)
         b = next((x for x in d["bai"] if x["id"] == yc.get("id")), None)
+        if b is None and yc.get("id"):
+            raise ValueError("Bài này đã bị xoá (có thể ở máy khác hoặc tab khác). Anh chép nội dung, bấm + Bài mới rồi dán lại.")
         if b is None:
             b = {"id": uuid.uuid4().hex[:8], "tao": time.strftime("%Y-%m-%d %H:%M"), "anh": [], "bien_the": []}
             d["bai"].append(b)
-        b["ten"] = str(yc.get("ten") or nd.splitlines()[0])[:80]
-        b["noi_dung"] = nd[:6000]
-        b["thu_muc_anh"] = str(yc.get("thu_muc_anh") or "").strip()[:400]
+        b["ten"] = str(yc.get("ten") or "").strip()[:80] or ("Bài nháp %s" % time.strftime("%H:%M %d/%m") if nhap else nd.splitlines()[0][:80])
+        if nhap:
+            b["nhap"] = True
+        else:
+            b.pop("nhap", None)
+        b["noi_dung"] = nd
+        b["thu_muc_anh"] = _sach_duong(yc.get("thu_muc_anh"))[:400]
         if isinstance(yc.get("bien_the"), list):
-            b["bien_the"] = [str(x).strip()[:6000] for x in yc["bien_the"] if str(x).strip()][:5]
+            b["bien_the"] = [str(x).strip()[:ND_TOI_DA] for x in yc["bien_the"] if str(x).strip()][:5]
         if isinstance(yc.get("anh"), list):
             b["anh"] = [str(x) for x in yc["anh"] if str(x) in (b.get("anh") or [])]
         if "danh_muc" in yc:
@@ -623,12 +686,33 @@ def xoa_bai(bid: str, brain="brain") -> dict:
     return {"ok": True}
 
 
+def _doi_anh(tu: Path, ra: Path, ten: str) -> str:
+    """Ảnh Facebook không nhận chắc (.jfif, .bmp, .avif, .tif) hoặc đuôi lạ: đổi sang .jpg, ảnh có nền trong suốt thì .png. Trả đuôi mới."""
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(tu) as im:
+            if im.format in ("JPEG", "MPO"):
+                return ".jpg"                    # đã là JPEG thật, chỉ sai đuôi: giữ nguyên từng byte
+            if im.format in ("PNG", "GIF", "WEBP"):
+                return "." + im.format.lower()
+            icc = im.info.get("icc_profile")
+            im = ImageOps.exif_transpose(im)
+            trong = im.mode in ("RGBA", "LA", "PA") and im.convert("RGBA").getchannel("A").getextrema()[0] < 250
+            if trong:
+                im.convert("RGBA").save(ra, "PNG")
+                return ".png"
+            im.convert("RGB").save(ra, "JPEG", quality=93, **({"icc_profile": icc} if icc else {}))
+            return ".jpg"
+    except Exception as e:  # noqa: BLE001
+        print("[tisa_hoi_nhom doi anh] %s: %s" % (type(e).__name__, str(e)[:120]))
+        raise ValueError("Không đọc được ảnh %s. TISA nhận ảnh jpg, jfif, png, webp, heic, gif, bmp, avif, tif và video mp4, mov, m4v, webm." % (ten or ""))
+
+
 def them_anh(bid: str, ten: str, du_lieu, brain="brain") -> dict:
     """Thêm một ảnh hoặc video vào bài. du_lieu là bytes hoặc tệp đang mở (video lớn được chép thẳng ra ổ, không đọc hết vào bộ nhớ)."""
     duoi = Path(ten).suffix.lower()
     vd = duoi in DUOI_VIDEO
-    if duoi not in DUOI_ANH and not vd:
-        raise ValueError("Chỉ nhận ảnh (jpg, png, webp, heic, gif) hoặc video (mp4, mov, m4v, webm).")
+    la = duoi not in DUOI_ANH and not vd          # đuôi lạ hoặc không có đuôi: vẫn thử mở như ảnh, mở được thì nhận
     if isinstance(du_lieu, (bytes, bytearray)):
         co = len(du_lieu)
     else:
@@ -652,8 +736,8 @@ def them_anh(bid: str, ten: str, du_lieu, brain="brain") -> dict:
             raise ValueError("Mỗi bài tối đa 3 video.")
         goc = _thu_muc(brain) / "bai" / bid
         goc.mkdir(parents=True, exist_ok=True)
-        ten_moi = "%02d-%s%s" % (len(b.get("anh") or []) + 1, uuid.uuid4().hex[:6], duoi)
-    tam = goc / (ten_moi + ".dang-tai")
+        ma = "%02d-%s" % (len(b.get("anh") or []) + 1, uuid.uuid4().hex[:6])
+    tam = goc / (ma + ".dang-tai")
     try:
         if isinstance(du_lieu, (bytes, bytearray)):
             tam.write_bytes(du_lieu)
@@ -661,10 +745,22 @@ def them_anh(bid: str, ten: str, du_lieu, brain="brain") -> dict:
             import shutil
             with open(tam, "wb") as g:
                 shutil.copyfileobj(du_lieu, g, 4 * 1024 * 1024)
-        tam.replace(goc / ten_moi)
+        if la or duoi in DUOI_DOI:
+            duoi = _doi_anh(tam, goc / (ma + ".doi"), ten)
+        ten_moi = ma + duoi
+        nguon = goc / (ma + ".doi") if (goc / (ma + ".doi")).is_file() else tam
+        try:
+            _kien_nhan(lambda: nguon.replace(goc / ten_moi), 4.0)
+        except OSError:          # phần mềm diệt virus giữ tệp vừa ghi, không cho đổi tên: chép sang tên mới
+            _kien_nhan(lambda: (goc / ten_moi).write_bytes(nguon.read_bytes()), 4.0)
+    except OSError as e:
+        raise ValueError("Máy không cho TISA cất tệp này (%s). Thường do phần mềm diệt virus hoặc OneDrive đang giữ tệp, hoặc ổ đĩa đầy: anh thử lại sau vài giây." % type(e).__name__)
     finally:
-        if tam.exists():
-            tam.unlink()
+        for x in (tam, goc / (ma + ".doi")):
+            try:
+                x.unlink(missing_ok=True)
+            except OSError:
+                pass
     with _khoa:
         d = _doc_json(brain)
         b = next((x for x in d["bai"] if x["id"] == bid), None)
@@ -739,7 +835,7 @@ async def ai_viet_lai(noi_dung: str, yeu_cau: str = "") -> dict:
     he = ("Bạn là người viết bài bán hàng cho hội nhóm Facebook ở Việt Nam. Viết lại bài cho hấp dẫn, dễ đọc trên điện thoại: câu mở đầu gây chú ý, "
           "ý chính rõ, xuống dòng ngắn, vài biểu tượng cảm xúc vừa phải, lời kêu gọi cuối bài rõ ràng. Giữ ĐÚNG mọi sự thật trong bài gốc: giá, diện tích, "
           "địa chỉ, số điện thoại, ưu đãi, thời hạn. Không thêm thông tin, cam kết hay ưu đãi mới. Không dùng dấu gạch ngang dài. Không viết hoa toàn bộ câu.")
-    cau = "BÀI GỐC:\n" + nd[:6000] + ("\n\nANH MUỐN: " + str(yeu_cau)[:400] if str(yeu_cau or "").strip() else "") + "\n\nChỉ trả lời bài đã viết lại, không giải thích."
+    cau = "BÀI GỐC:\n" + nd[:ND_TOI_DA] + ("\n\nANH MUỐN: " + str(yeu_cau)[:400] if str(yeu_cau or "").strip() else "") + "\n\nChỉ trả lời bài đã viết lại, không giải thích."
     kq = str(await D["ask"](he, cau) or "").strip()
     kq = re.sub(r"^```[a-z]*\n?|\n?```$", "", kq).strip()
     if len(kq) < 10:
@@ -767,7 +863,7 @@ async def _ai_ban_rieng(noi_dung: str, nhom: list) -> dict:
                     kq = str(await asyncio.wait_for(D["ask"](he, cau), 240) or "").strip()
                     kq = re.sub(r"^```[a-z]*\n?|\n?```$", "", kq).strip()
                     if len(kq) >= max(30, len(noi_dung) // 4):
-                        out[x["link_nhom"]] = kq[:6000]
+                        out[x["link_nhom"]] = kq[:ND_TOI_DA]
                         return
                     print("[tisa_hoi_nhom ai_ban_rieng] %s: AI trả quá ngắn (%d chữ)" % (x["link_nhom"], len(kq)))
                 except Exception as e:  # noqa: BLE001
@@ -808,7 +904,7 @@ def sua_ban_rieng(did: str, link: str, noi_dung: str, brain="brain") -> dict:
             raise ValueError("Không còn đợt hoặc nhóm này.")
         nd = str(noi_dung or "").strip()
         if nd:
-            dot.setdefault("ban_rieng", {})[link] = nd[:6000]
+            dot.setdefault("ban_rieng", {})[link] = nd[:ND_TOI_DA]
         else:
             dot.get("ban_rieng", {}).pop(link, None)
         _ghi_json(d, brain)
@@ -827,6 +923,8 @@ def _tao_dot(yc: dict, brain="brain") -> dict:
         b = next((x for x in d["bai"] if x["id"] == yc.get("bai_id")), None)
         if not b:
             raise ValueError("Chọn bài trước.")
+        if len(str(b.get("noi_dung") or "").strip()) < 10:
+            raise ValueError("Bài \"%s\" chưa có nội dung. Mở bài ở thẻ Bài viết, dán nội dung rồi lưu lại trước khi đăng." % b.get("ten", ""))
         ds = {x["link_nhom"] for x in _doc_nhom(brain)} - set(d["nhom_loai"])
         nhom = []
         for l in yc.get("nhom") or []:
@@ -1707,7 +1805,8 @@ def _anh_gon(ds: list) -> list:
     for f in ds:
         try:
             st = f.stat()
-            if la_video(f.name) or f.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp") or st.st_size < 700 * 1024:
+            doi = f.suffix.lower() in DUOI_DOI
+            if la_video(f.name) or (not doi and (f.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp") or st.st_size < 700 * 1024)):
                 ra.append(f)
                 continue
             m = goc / hashlib.sha1(("%s|%d|%d" % (f, st.st_size, int(st.st_mtime))).encode()).hexdigest()[:12] / (f.stem + ".jpg")
@@ -1720,7 +1819,7 @@ def _anh_gon(ds: list) -> list:
                     im = ImageOps.exif_transpose(im)
                     if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
                         a = im.convert("RGBA")
-                        if a.getchannel("A").getextrema()[0] < 250:      # ảnh trong suốt thật: giữ nguyên tệp gốc
+                        if not doi and a.getchannel("A").getextrema()[0] < 250:      # ảnh trong suốt thật: giữ nguyên tệp gốc
                             ra.append(f)
                             continue
                         im = a
@@ -1729,8 +1828,8 @@ def _anh_gon(ds: list) -> list:
                     m.parent.mkdir(parents=True, exist_ok=True)
                     tam = m.with_suffix(".tam")
                     im.save(tam, "JPEG", quality=90, optimize=True, **({"icc_profile": icc} if icc else {}))
-                    tam.replace(m)
-            ra.append(m if m.stat().st_size < st.st_size else f)
+                    _kien_nhan(lambda: tam.replace(m), 4.0)
+            ra.append(m if doi or m.stat().st_size < st.st_size else f)
         except Exception as e:  # noqa: BLE001
             print("[tisa_hoi_nhom anh gon] %s: %s" % (f.name, str(e)[:120]))
             ra.append(f)
@@ -2549,6 +2648,9 @@ def luu_lich(yc: dict, brain="brain") -> dict:
         bai = [x for x in (yc.get("bai_ids") or []) if x in ids]
         if not bai:
             raise ValueError("Chọn ít nhất một bài cho lịch.")
+        rong = [b.get("ten", "") for b in d["bai"] if b["id"] in bai and len(str(b.get("noi_dung") or "").strip()) < 10]
+        if rong:
+            raise ValueError("Bài \"%s\" chưa có nội dung. Mở bài ở thẻ Bài viết, dán nội dung rồi lưu lại trước." % rong[0])
         gio = []
         sai = []
         for g in yc.get("gio") or []:
@@ -2707,6 +2809,9 @@ _JS_TIM_NHOM = r"""(() => { %s const out = {};
     const m = (a.getAttribute('href') || '').match(/\/groups\/([^/?#]+)\/?(\?|#|$)/); if (!m || /^(joins|feed|discover|create|search|notifications)$/.test(m[1])) continue;
     const ten = (a.innerText || '').trim().split('\n')[0]; if (!ten || ten.length > 160) continue;
     let c = a; for (let k = 0; k < 7 && c.parentElement; k++) { c = c.parentElement; if (/thanh vien|members/.test(bo(c.innerText))) break; }
+    // leo tiếp tới cả khung của nhóm này (nút Đã tham gia nằm cạnh phần chữ), dừng ngay trước khung có nhóm khác
+    const mot = e => new Set([...e.querySelectorAll('a[href*="/groups/"]')].map(x => ((x.getAttribute('href') || '').match(/\/groups\/([^/?#]+)/) || [])[1])).size <= 1;
+    for (let k = 0; k < 5 && c.parentElement && c.parentElement !== document.body && mot(c.parentElement); k++) c = c.parentElement;
     const dong = String(c.innerText || '').split('\n').map(x => x.trim()).filter(x => x && x !== ten && /thanh vien|members|bai viet|posts|cong khai|rieng tu|public|private/.test(bo(x)));
     const nut = bo(c.innerText);
     if (!out[m[1]]) out[m[1]] = {ten: ten, meta: dong.slice(0, 2).join(' · ').slice(0, 160), da_vao: /(^|\n)(da tham gia|joined)(\n|$)/.test(nut)}; }
@@ -3467,10 +3572,16 @@ def _khoa_kh(x: dict) -> str:
 
 def _da_nhan(brain="brain") -> set:
     f = _thu_muc(brain) / "da-nhan-tin.csv"
-    if not f.is_file():
-        return set()
-    with f.open(encoding="utf-8", newline="") as fh:
-        return {str(r.get("link_ca_nhan") or "").strip().rstrip("/") for r in csv.DictReader(fh)}
+    ra = {str(r[0]).strip().rstrip("/") for r in _DN_CHO.get(str(brain), [])}
+    if f.is_file():
+        try:          # cột đầu là link; Excel lưu lại thì đổi dấu ngăn cột và bảng mã, vẫn phải đọc ra để không nhắn trùng
+            ra |= {re.split(r"[,;\t]", dong, maxsplit=1)[0].strip(' "').rstrip("/") for dong in _doc_chu(f).splitlines()[1:]}
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            raise SoBan("TISA chưa đọc được sổ người đã nhắn (da-nhan-tin.csv) vì tệp đang bị chương trình khác giữ. Anh đóng tệp đó rồi làm lại. (%s)" % type(e).__name__)
+    ra.discard("")
+    return ra
 
 
 async def _loc_va_luu(bai: list, gom: list, tu: list, tu_khoa: str, muc_tieu: str, brain="brain"):
@@ -3659,13 +3770,7 @@ def sua_khach(yc: dict, brain="brain") -> dict:
                 if yc.get("tt") == "tay" and x.get("tt") == "moi":   # (V4.64) anh tự nhắn bằng Messenger: chuyển sang Đã nhắn, ghi sổ để không nhắn trùng
                     x["tt"], x["nhan_tay"], x["gui_luc"] = "da_gui", True, time.strftime("%Y-%m-%d %H:%M")
                     if x.get("ho_so"):
-                        f = _thu_muc(brain) / "da-nhan-tin.csv"
-                        moi = not f.is_file()
-                        with f.open("a", encoding="utf-8", newline="") as fh:
-                            w = csv.writer(fh)
-                            if moi:
-                                w.writerow(["link_ca_nhan", "ten", "nhom_gap", "ngay_nhan", "chien_dich", "trang_thai", "phan_hoi"])
-                            w.writerow([x["ho_so"], x["ten"], x["nhom"], x["gui_luc"], "menu-hoi-nhom-tay", "da_gui", ""])
+                        _ghi_da_nhan(x, "menu-hoi-nhom-tay", brain)
                 if "giai_doan" in yc and yc["giai_doan"] in GIAI_DOAN:
                     x["giai_doan"] = yc["giai_doan"]
                     x["cap_nhat_cs"] = time.strftime("%Y-%m-%d %H:%M")
@@ -3760,13 +3865,7 @@ async def _nhan_tin(ids: list, brain="brain") -> None:
                             y["gui_luc"] = time.strftime("%Y-%m-%d %H:%M")
                 _ghi_json(d, brain)
                 if tt == "da_gui":
-                    f = _thu_muc(brain) / "da-nhan-tin.csv"
-                    moi = not f.is_file()
-                    with f.open("a", encoding="utf-8", newline="") as fh:
-                        w = csv.writer(fh)
-                        if moi:
-                            w.writerow(["link_ca_nhan", "ten", "nhom_gap", "ngay_nhan", "chien_dich", "trang_thai", "phan_hoi"])
-                        w.writerow([x["ho_so"], x["ten"], x["nhom"], time.strftime("%Y-%m-%d %H:%M"), "menu-hoi-nhom", "da_gui", ""])
+                    _ghi_da_nhan(x, "menu-hoi-nhom", brain)
             _ghi_nk_khac("nhan", x["ho_so"], x["ten"], tt, ghi, "", brain)
             if tt in ("bi_chan", "can_anh"):
                 if tt == "bi_chan":
@@ -4271,6 +4370,16 @@ def gan(app, **deps) -> None:
     def _loi(e, ma=400):
         return JSONResponse({"ok": False, "error": str(e)}, status_code=ma)
 
+    def _loi_la(e):
+        """Lỗi ngoài dự kiến: người dùng phải thấy lý do (trước đây chỉ hiện "Máy chủ trả lỗi 500"), sổ máy chủ ghi đủ để sửa."""
+        import traceback
+        print("[tisa_hoi_nhom] %s" % traceback.format_exc()[-1500:])
+        if isinstance(e, PermissionError):
+            return _loi("Máy không cho TISA đọc hoặc ghi tệp. Thường do phần mềm diệt virus, OneDrive hoặc Excel đang giữ tệp: anh thử lại sau vài giây.", 500)
+        if isinstance(e, OSError):
+            return _loi("Máy báo lỗi tệp hoặc ổ đĩa: %s. Anh xem ổ đĩa còn trống không rồi thử lại." % (e.strerror or type(e).__name__), 500)
+        return _loi("TISA gặp lỗi lạ: %s: %s. Anh chụp dòng này gửi Học Viện TISA giúp." % (type(e).__name__, str(e)[:160]), 500)
+
     @app.get("/tisa-hoi-nhom/")
     async def _trang():
         try:
@@ -4284,6 +4393,8 @@ def gan(app, **deps) -> None:
             return await asyncio.to_thread(tong_quan)
         except ValueError as e:          # sổ đang bị chương trình khác giữ: báo đúng lý do, trang tự hỏi lại sau
             return _loi(e, 503)
+        except Exception as e:  # noqa: BLE001
+            return _loi_la(e)
 
     @app.get("/tisa-hoi-nhom/api/viec")
     async def _v():
@@ -4294,6 +4405,8 @@ def gan(app, **deps) -> None:
             return await asyncio.to_thread(fn, *a)
         except ValueError as e:
             return _loi(e)
+        except Exception as e:  # noqa: BLE001
+            return _loi_la(e)
 
     @app.post("/tisa-hoi-nhom/api/nhom/luu")
     async def _nl(request: Request):

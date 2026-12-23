@@ -6,6 +6,23 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.151] - 2026-12-23
+### Sửa lỗi
+- **Bộ TISA V5.02: tạo bài mới trong Hội nhóm trên Windows, thêm hình và lưu bài không còn báo lỗi.** Đã thử trên máy Windows thật, từng nút một:
+  - Thêm hình trước, dán nội dung sau: trước đây báo lỗi và mất hình. Nay hình được giữ lại, viết chữ xong bấm Lưu là được.
+  - Dán nội dung hoặc bấm Lưu trong lúc hình đang tải lên: trước đây mất chữ hoặc ra hai bài. Nay chữ còn nguyên, TISA chờ hình tải xong rồi lưu một bài.
+  - Hình tải từ Chrome hay Zalo đuôi .jfif, hình .bmp, .avif, .tif: trước đây không nhận. Nay nhận và tự đổi sang loại Facebook đọc được.
+  - Phần mềm diệt virus hoặc OneDrive giữ tệp hình vừa thêm: TISA chờ rồi cất lại, không báo lỗi 500.
+  - Dán đường dẫn thư mục ảnh kiểu Windows có dấu ngoặc kép vẫn nhận. Thư mục bị Windows chặn thì báo rõ, không làm hỏng cả trang.
+  - Bài dài hơn 6.000 chữ cái không còn bị cắt (nhận tới 20.000).
+- **Đang gõ dở không còn bị mất chữ** khi việc khác chạy xong và trang tự cập nhật: form bài viết, lịch đăng, từ khoá tìm nhóm, tin nhắn khách, Cài đặt.
+- **Gửi tin cho khách lúc sổ đã nhắn đang mở bằng Excel** vẫn chạy, sổ tự ghi bù sau.
+- **Tìm nhóm nhận ra nhóm anh đã tham gia** và đưa thẳng vào sổ nhóm.
+### Thêm mới
+- **Dán hình thẳng vào bài** bằng Ctrl+V, hoặc kéo thả hình vào khung soạn.
+### Cải thiện
+- Có lỗi lạ thì trang hiện lý do bằng tiếng Việt thay cho "Máy chủ trả lỗi 500".
+
 ## [0.631.150] - 2026-12-23
 ### Sửa lỗi
 - **Bộ TISA V5.01: đăng bài Hội nhóm chạy được trên máy Windows.** Trước đây học viên dùng Windows bấm Duyệt và chạy thì đợt đăng dừng ngay hoặc đứng im, không báo lý do. Đã tìm ra và sửa bốn nguyên nhân chỉ có trên Windows:

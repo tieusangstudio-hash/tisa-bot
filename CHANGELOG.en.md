@@ -8,6 +8,23 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.151] - 2026-12-23
+### Fixed
+- **TISA V5.02: creating a post in Hội nhóm on Windows, adding pictures and saving no longer fails.** Every button was tried on a real Windows machine:
+  - Adding pictures before the text used to fail and lose them. They are now kept, and Save works once the text is written.
+  - Pasting text or pressing Save while pictures were uploading lost the text or created two posts. The text now stays and one post is saved after the upload.
+  - Pictures ending in .jfif (from Chrome or Zalo), .bmp, .avif and .tif were refused. They are now accepted and converted for Facebook.
+  - Antivirus or OneDrive holding a new picture file: TISA waits and stores it again instead of showing error 500.
+  - A Windows folder path pasted with quotation marks is accepted. A folder blocked by Windows gives a clear message and no longer breaks the page.
+  - Posts longer than 6,000 characters are no longer cut (up to 20,000).
+- **Half-typed text is no longer lost** when another job finishes and the page refreshes: post, schedule, group search, customer messages, settings.
+- **Messaging customers while the contact log is open in Excel** keeps working, the log is filled in later.
+- **Group search recognises groups you already joined** and adds them to the group list.
+### Added
+- **Paste pictures straight into a post** with Ctrl+V, or drag and drop them into the editor.
+### Improved
+- Unexpected errors show the reason instead of "Máy chủ trả lỗi 500" (server error 500).
+
 ## [0.631.150] - 2026-12-23
 ### Fixed
 - **TISA V5.01: posting to Facebook groups (Hội nhóm) works on Windows.** On Windows, pressing Duyệt và chạy (approve and run) used to stop at once or sit still without a reason. Four Windows-only causes were found and fixed:
