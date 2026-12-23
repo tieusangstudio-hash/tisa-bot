@@ -55,7 +55,7 @@ MIEN_FB = ["facebook.com"]          # chỉ duyệt theo đợt các bước tr�
 CAI_DAT_GOC = {"tai_khoan": "", "xoay_tk": [], "toi_da_ngay": 20, "toi_da_luot": 10, "nghi_tu": 3, "nghi_den": 6, "cach_ngay": 2,
                "toi_da_xin_ngay": 10, "toi_da_nhan_ngay": 15, "toi_da_tra_loi_ngay": 30, "nghi_nhan_tu": 2, "nghi_nhan_den": 5,
                "tu_tra_loi": "co", "thong_tin_tra_loi": "", "tu_ten_ca_nhan": "co"}
-TT_TEN = {"da_tra_loi": "Đã trả lời", "cho": "Chờ", "dang": "Đang đăng", "da_dang": "Đã lên", "cho_duyet": "Chờ quản trị viên duyệt", "thu_ok": "Thử xong (chưa bấm Đăng)",
+TT_TEN = {"da_tra_loi": "Đã trả lời", "cho": "Chờ", "dang": "Đang đăng", "da_dang": "Đã lên", "da_hen": "Đã hẹn giờ trên Fanpage", "cho_duyet": "Chờ quản trị viên duyệt", "thu_ok": "Thử xong (chưa bấm Đăng)",
           "chua_tham_gia": "Chưa tham gia nhóm", "khong_xem": "Không xem được nhóm", "bi_chan": "Facebook chặn/hạn chế", "loi": "Lỗi", "bo_qua": "Bỏ qua",
           "can_anh": "Cần anh xử lý", "dung": "Đã dừng giữa chừng", "chua_ro": "Chưa chắc đã lên, anh xem lại",
           # Đợt 2, 3
@@ -276,7 +276,7 @@ def _da_dang_hom_nay(d: dict, tk=None) -> int:
     """Số nhóm đã lên hôm nay; tk != None thì chỉ đếm của tài khoản đó (dòng cũ không ghi tk tính cho tài khoản mặc định)."""
     n = _hom_nay()
     mac = d["cai_dat"].get("tai_khoan") or ""
-    return sum(1 for x in d["nhat_ky"] if str(x.get("luc", "")).startswith(n) and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro")
+    return sum(1 for x in d["nhat_ky"] if str(x.get("luc", "")).startswith(n) and x.get("loai") != "trang" and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro")
                and (tk is None or (x.get("tk") or mac) == tk))
 
 
@@ -300,7 +300,7 @@ def _thong_ke_bai(d: dict) -> dict:
 def _dem_tk_hom_nay(d: dict) -> dict:
     n, mac, r = _hom_nay(), d["cai_dat"].get("tai_khoan") or "", {}
     for x in d["nhat_ky"]:
-        if str(x.get("luc", "")).startswith(n) and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro"):
+        if str(x.get("luc", "")).startswith(n) and x.get("loai") != "trang" and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro"):
             k = x.get("tk") or mac
             r[k] = r.get(k, 0) + 1
     return r
@@ -3968,7 +3968,7 @@ def _bai_da_dang(brain="brain", so_ngay: int = 7, nhom=None) -> list:
     moc = time.strftime("%Y-%m-%d %H:%M", time.localtime(time.time() - so_ngay * 86400))
     ds = []
     for x in reversed(d["nhat_ky"]):
-        if x.get("tt") in ("da_dang", "cho_duyet") and not x.get("thu") and str(x.get("luc") or "") >= moc and x.get("link") and x["link"] not in ds:
+        if x.get("tt") in ("da_dang", "cho_duyet") and x.get("loai") != "trang" and not x.get("thu") and str(x.get("luc") or "") >= moc and x.get("link") and x["link"] not in ds:
             ds.append(x["link"])
     if nhom:
         ds = [l for l in dict.fromkeys(list(nhom))]

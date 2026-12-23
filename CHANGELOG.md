@@ -6,6 +6,23 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.152] - 2026-12-23
+### Thêm mới
+- **Bộ TISA V5.03: khu "Nói để điều khiển" trong Hội nhóm, giao việc bằng giọng nói cho cộng sự Hân Hội Nhóm.** Mở menu Hội nhóm, bấm "Bấm để nói với em" rồi nói như nói với nhân viên. Em Hân trả lời thành tiếng, thiếu gì thì hỏi lại, tự thao tác tới khi xong, và trang tự mở đúng chỗ em đang làm:
+  - Tìm nhóm theo từ khoá và số lượng, xếp nhóm đông và nhiều bài lên trước, xin vào nhóm.
+  - Lấy hình trong thư mục trên máy (chỉ cần nói tên thư mục), viết bài hoặc đưa ý tưởng, điền sẵn vào thẻ Bài viết.
+  - Đăng lên bao nhiêu nhóm, bao nhiêu Fanpage, vào giờ nào, lặp lại mấy ngày.
+  - Tìm khách, soạn tin nhắn, trả lời bình luận, báo cáo nhật ký.
+- Đăng bài, đặt lịch, xin vào nhóm, nhắn tin, xoá: em Hân đọc lại nội dung và chờ "đồng ý" rồi mới làm. Nói "dừng" là dừng.
+- Không dùng micro thì gõ chữ vào cùng khung đó. Điện thoại không tự nghe được thì thu tiếng rồi TISA nghe hộ.
+- Trong khung Trò chuyện và Team cũng giao được việc hội nhóm cho Hân Hội Nhóm.
+- **Đăng và hẹn giờ lên nhiều Fanpage một lần** qua Hân. Bài hẹn giờ nằm trên Facebook nên tắt máy vẫn đăng. Cần kết nối Fanpage một lần trước.
+### Cải thiện
+- Nhật ký Hội nhóm có thêm bài đăng Fanpage và nút lọc Fanpage. Bài Fanpage không tính vào giới hạn đăng nhóm mỗi ngày.
+### Lưu ý
+- Facebook không cho biết lượt xem của nhóm, nên nhóm được chọn theo số thành viên và số bài mỗi ngày.
+- Lịch đăng nhóm cần máy đang bật. Cập nhật xong mà khung báo cần khởi động lại thì tắt rồi mở lại TISA BOT.
+
 ## [0.631.151] - 2026-12-23
 ### Sửa lỗi
 - **Bộ TISA V5.02: tạo bài mới trong Hội nhóm trên Windows, thêm hình và lưu bài không còn báo lỗi.** Đã thử trên máy Windows thật, từng nút một:

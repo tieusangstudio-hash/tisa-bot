@@ -282,6 +282,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
 <div class="wrap">
   <h1>Hội nhóm Facebook</h1>
   <p class="sub">Đăng bài lên các hội nhóm anh đã tham gia bằng trình duyệt TISA, theo đợt anh duyệt, nhịp như người thật. Dùng chung sổ nhóm với cộng sự Hải Hội Nhóm Facebook.</p>
+  <div id="noidk"></div>
   <div id="tkbar"></div>
   <div class="menu5" role="tablist" id="tabs"></div>
   <div id="viec"></div>
@@ -404,7 +405,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   }
   function ttNhan(tt) {
     var ten = (st.d && st.d.tt_ten && st.d.tt_ten[tt]) || tt || "";
-    var cls = { da_dang: "xanh", thu_ok: "xanh", cho_duyet: "vang", dang: "lam", bi_chan: "do", loi: "do", can_anh: "do", chua_ro: "vang", chua_tham_gia: "vang", khong_xem: "vang" }[tt] || "";
+    var cls = { da_dang: "xanh", da_hen: "lam", thu_ok: "xanh", cho_duyet: "vang", dang: "lam", bi_chan: "do", loi: "do", can_anh: "do", chua_ro: "vang", chua_tham_gia: "vang", khong_xem: "vang" }[tt] || "";
     return '<span class="nhan ' + cls + '">' + esc(ten) + "</span>";
   }
   function thamGia(x) {
@@ -1626,9 +1627,9 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     // Bỏ dòng "Đang đăng" khi cùng đợt và nhóm đã có kết quả sau đó (mặc định), cho gọn.
     var daXong = {};
     tat.forEach(function (x) { if (x.dot && x.tt !== "dang") daXong[x.dot + "|" + x.link] = true; });
-    var LOAI = { dang: "Đăng bài", xin: "Xin vào nhóm", nhan: "Nhắn tin", tra_loi: "Trả lời bình luận" };
+    var LOAI = { dang: "Đăng bài", trang: "Đăng Fanpage", xin: "Xin vào nhóm", nhan: "Nhắn tin", tra_loi: "Trả lời bình luận" };
     var loaiCua = function (x) { return x.loai || "dang"; };
-    var tot = ["da_dang", "cho_duyet", "thu_ok", "da_vao", "da_xin", "da_gui", "da_tra_loi"], xau = ["loi", "chua_ro", "bi_chan", "can_anh", "khong_xem", "khong_nhan_duoc"];   // chưa tham gia nhóm không phải lỗi máy: có nút Xin vào nhóm
+    var tot = ["da_dang", "da_hen", "cho_duyet", "thu_ok", "da_vao", "da_xin", "da_gui", "da_tra_loi"], xau = ["loi", "chua_ro", "bi_chan", "can_anh", "khong_xem", "khong_nhan_duoc"];   // chưa tham gia nhóm không phải lỗi máy: có nút Xin vào nhóm
     // Lượt lỗi mà sau đó cùng bài đã lên được nhóm đó: ghi "đã đăng lại", không đếm là lỗi cần xem nữa.
     var lenSau = {};
     tat.forEach(function (x) { var b = (dotMap[x.dot] || {}).bai_id; if (b && !x.thu && (x.tt === "da_dang" || x.tt === "cho_duyet")) { var k = b + "|" + x.link; if (!lenSau[k] || x.luc > lenSau[k]) lenSau[k] = x.luc; } });
@@ -1650,7 +1651,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       '<div class="hang">' + oL("data-nkl-tg", L.tg || "6", [["0", "Hôm nay"], ["6", "7 ngày"], ["29", "30 ngày"], ["tat", "Tất cả"]]) + "</div></div>" +
       '<div class="kpi bc-kpi">' + [["Số lượt", dem.tong, ""], ["Đã lên bài", dem.len, "xanh"], ["Chờ quản trị viên duyệt", dem.qtv, "vang"], ["Lỗi, cần xem", dem.loi, "do"], ["Việc khác", dem.khac, ""]].map(function (k) {
         return '<div class="the"><span class="mo nho">' + k[0] + "</span><b" + (k[2] ? ' style="color:var(--' + k[2] + ')"' : "") + ">" + k[1] + "</b></div>"; }).join("") + "</div>" +
-      '<div class="hang loc-hang" style="margin-top:10px">' + oL("data-nkl-loai", L.loai, [["", "Mọi việc"], ["dang", "Đăng bài"], ["xin", "Xin vào nhóm"], ["nhan", "Nhắn tin"]]) +
+      '<div class="hang loc-hang" style="margin-top:10px">' + oL("data-nkl-loai", L.loai, [["", "Mọi việc"], ["dang", "Đăng bài"], ["trang", "Fanpage"], ["xin", "Xin vào nhóm"], ["nhan", "Nhắn tin"]]) +
       '<span style="width:8px"></span>' + oL("data-nkl-kq", L.kq, [["", "Mọi kết quả"], ["tot", "Thành công"], ["xau", "Lỗi"]]) +
       '<input type="search" data-nkl-tim value="' + esc(L.tim || "") + '" placeholder="Tìm nhóm, bài, ghi chú… (Enter)" style="flex:1;min-width:180px">' +
       '<label class="hang nho"><input type="checkbox" data-nkl-buoc' + (L.dangBuoc ? " checked" : "") + "> Hiện cả bước Đang đăng</label></div>";
@@ -2246,7 +2247,33 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       if (cu.loai !== moi.loai || cu.nhom !== moi.nhom || (cu.loai && !moi.loai) || (moi.kh_them || 0) !== (cu.kh_them || 0)) { nap("hoi"); } else { veViec(); }
     });
   }, 3000);
+  // Khu "Nói để điều khiển" (tisa-hoi-nhom-noi.js): em Hân làm tới đâu, trang mở đúng chỗ đó và điền sẵn cho người dùng nhìn thấy.
+  function dangSoan() {      // người dùng đang gõ dở một bài hoặc một lịch chưa lưu thì không đổi trang của họ
+    if (!st.bai || !document.getElementById("soan")) return false;
+    docBai(); var c = (st.d.bai || []).filter(function (x) { return x.id === st.bai.id; })[0] || {};
+    return String(st.bai.noi_dung || "").trim() !== String(c.noi_dung || "").trim() && String(st.bai.noi_dung || "").trim().length > 0;
+  }
+  window.HNTrang = {
+    tab: function () { return st.tab; },
+    bai: function () { return st.tab === "bai" && st.bai ? st.bai.id || "" : ""; },
+    mo: function (m) {
+      if (!st.d || TAB_HOP.indexOf(m.tab) < 0) return nap("hoi");
+      if (st.tab === "bai" && dangSoan()) { toast("Em làm xong rồi, kết quả đã lưu. Em giữ nguyên trang vì anh chị đang gõ dở một bài chưa lưu."); return nap("hoi"); }
+      giuForm();
+      return Promise.resolve(nap("hoi")).then(function () {
+        var tim = function (ds, id) { return (ds || []).filter(function (x) { return x.id === id; })[0]; }, cuon = "";
+        st.tab = m.tab;
+        if (m.tab === "bai" && m.bai && tim(st.d.bai, m.bai)) { st.bai = JSON.parse(JSON.stringify(tim(st.d.bai, m.bai))); st.aiMoi = ""; cuon = "soan"; }
+        if (m.tab === "lich" && m.lich && tim(st.d.lich, m.lich)) st.lich = null;
+        if (m.tab === "nhom" && m.kieu === "tim") cuon = "[data-tim]";
+        if (st.dm && m.tab !== "cd" && m.tab !== "nk") chonDm("");      // đang lọc danh mục khác thì thứ vừa làm bị giấu mất
+        ve();
+        var e = cuon && (cuon[0] === "[" ? document.querySelector(cuon) : document.getElementById(cuon)); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+  };
 })();
 </script>
+<script src="/static/tisa-hoi-nhom-noi.js?v=1"></script>
 </body>
 </html>

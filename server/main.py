@@ -39797,6 +39797,35 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_hoi_nhom] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Bộ TISA: khu "Nói để điều khiển" trong Hội nhóm, cộng sự Hân Hội Nhóm (server/tisa_hoi_nhom_noi.py) ----
+async def _hoi_nhom_noi_ask(he_thong: str, cau_hoi: str, cong_su: dict = None) -> str:
+    """Một lượt chỉ chữ cho Hân Hội Nhóm: dùng mô hình đặt trong hồ sơ cộng sự, không đặt thì bộ não chính. AI không cầm công cụ nào,
+    việc thật do tisa_hoi_nhom_noi.py làm sau khi kiểm tham số và lấy lời đồng ý."""
+    c = cong_su or {}
+    spec = {"provider": c.get("provider"), "model": c.get("model") or ""} if c.get("provider") else dict(aux_engine.main_spec())
+    spec["reasoning"] = c.get("reasoning") or "low"
+    base = _reply_policy_sandbox_engine(he_thong, "hoi-nhom-noi", cwd_name="hoi_nhom_noi_cwd")
+    cli = aux_engine.strip_tools(aux_engine.swap(base, mode="suggest", tag="hoi-nhom-noi", spec=spec, codex_profile=_write_codex_profile), base)
+    if not cli.is_available():
+        raise RuntimeError("main brain not ready")
+    final = ""
+    async for ev in cli.query(cau_hoi):
+        if ev.get("type") == "final":
+            final = ev.get("content", "") or ""
+        elif ev.get("type") == "error":
+            raise RuntimeError(str(ev.get("content") or "engine error")[:200])
+    if aux_engine.final_loi_dang_nhap(final):
+        raise RuntimeError("main brain signed out")
+    return final
+
+
+try:
+    import tisa_hoi_nhom_noi
+    tisa_hoi_nhom_noi.gan(app, ask=_hoi_nhom_noi_ask, xem_anh=_coach_xem_anh, agents=_agents_dir)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_hoi_nhom_noi] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 # ---- Bộ TISA: Hồ sơ của anh ở /tisa-ho-so/ (server/tisa_ho_so.py, V3.03): tên, xưng hô, nguyên tắc cho mọi ô chat và cuộc gọi ----
 try:
     import tisa_ho_so

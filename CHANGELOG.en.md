@@ -8,6 +8,23 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.152] - 2026-12-23
+### Added
+- **TISA V5.03: "Nói để điều khiển" (talk to control) in Hội nhóm, hand the work to the Hân Hội Nhóm assistant by voice.** Open Hội nhóm, press "Bấm để nói với em" and talk. Hân answers out loud, asks for what is missing, does the work until it is finished, and the page opens where she is working:
+  - Find groups by keyword and number, busiest and largest first, and ask to join them.
+  - Take pictures from a folder on the computer (just say its name), write the post or suggest ideas, and fill in the post form.
+  - Post to a number of groups and Pages, at chosen hours, repeated for several days.
+  - Find customers, draft messages, answer comments, report from the log.
+- Posting, scheduling, joining, messaging and deleting are read back first and wait for a spoken or clicked yes. Saying "dừng" stops the work.
+- Without a microphone, type in the same panel. Phones that cannot recognise speech record it and TISA transcribes it.
+- Chat and Team can also hand group work to Hân Hội Nhóm.
+- **Post and schedule to several Pages at once** through Hân. Scheduled Page posts live on Facebook, so they go out even when the computer is off. Pages must be connected once first.
+### Improved
+- The Hội nhóm log now shows Page posts, with a Fanpage filter. Page posts do not count towards the daily group limit.
+### Notes
+- Facebook does not show group views, so groups are ranked by members and posts per day.
+- Group schedules need the computer to be on. If the panel asks for a restart after updating, close and reopen TISA BOT.
+
 ## [0.631.151] - 2026-12-23
 ### Fixed
 - **TISA V5.02: creating a post in Hội nhóm on Windows, adding pictures and saving no longer fails.** Every button was tried on a real Windows machine:
