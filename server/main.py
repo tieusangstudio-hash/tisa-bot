@@ -25,6 +25,11 @@ try:
     _tisa_nhieu_may.khi_khoi_dong()
 except Exception as _e_nm:  # noqa: BLE001
     print(f"[tisa_nhieu_may] {type(_e_nm).__name__}: {_e_nm}")
+try:
+    import tisa_tai_khoan as _tisa_tai_khoan   # tài khoản tisaagent.com: ghi nhận máy chính / máy phụ sau khi cách ly đã áp; chưa đăng nhập thì không làm gì
+    _tisa_tai_khoan.khi_khoi_dong()
+except Exception as _e_tk:  # noqa: BLE001
+    print(f"[tisa_tai_khoan] {type(_e_tk).__name__}: {_e_tk}")
 import brain_seed_i18n   # file hạt giống của brain mới theo ngôn ngữ người dùng
 import brain_label   # tên hiển thị của brain, tách khỏi thư mục (0.219.0)
 import brain_export   # xuất/nhập cả bộ não thành một file .zip (2026-11-09)
@@ -388,6 +393,9 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # /hub/mcp: Claude CLI/Codex gọi bằng Bearer hub_token riêng (không có cookie).
                       # /connect/oauth/callback: browser redirect từ provider OAuth về.
                       "/hub/mcp", "/connect/oauth/callback",
+                      # Tài khoản tisaagent.com (V5.07): trang hướng dẫn nối máy (không có dữ liệu), và đường vào dành cho người ngồi
+                      # trước chính máy này. Mỗi đường tự kiểm trong tisa_tai_khoan.gan; phần /api/ vẫn đòi phiên.
+                      "/tisa-tai-khoan/", "/tisa-tai-khoan/ve", "/tisa-tai-khoan/xong", "/tisa-tai-khoan/vao",
                       # /whatsapp/webhook: Meta calls it with no cookie. GET is the setup
                       # handshake (verify token), POST must carry a valid X-Hub-Signature-256
                       # under a known app secret, checked in the route itself.
@@ -2052,7 +2060,18 @@ async def auth_status(request: Request):
             # install.sh có thể ghi TISA_SETUP_2FA=1 vào .env khi người cài chọn bật 2FA.
             # Đây chỉ là LỜI NHẮC cho giao diện mở sẵn màn bật, không phải một cơ chế bảo mật.
             "totp_suggested": (_env_bat("TISA_SETUP_2FA") and not cfgmod.totp_enabled(cfg)),
-            "username": (cfg.get("auth", {}).get("username", "") if authed else "")}
+            "username": (cfg.get("auth", {}).get("username", "") if authed else ""),
+            # V5.07: màn đăng nhập hiện nút "tài khoản TISA" cho máy mới và máy đã nối, chỉ khi mở ngay trên máy này.
+            **(await asyncio.to_thread(_tisa_tk_man_dang_nhap) if enabled and not authed and _on_this_machine(request) else {})}
+
+
+def _tisa_tk_man_dang_nhap() -> dict:
+    try:
+        import tisa_tai_khoan
+        kieu = tisa_tai_khoan.kieu_vao()
+        return {"tisa_tk": kieu, "mat_khau_goc": tisa_tai_khoan.mat_khau_goc()}
+    except Exception:  # noqa: BLE001 - màn đăng nhập phải lên được dù phần tài khoản lỗi
+        return {}
 
 
 @app.post("/auth/setup")
@@ -39999,6 +40018,18 @@ try:
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_nhieu_may] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
+
+# ---- Bộ TISA: đăng nhập tài khoản tisaagent.com, máy chính, địa chỉ riêng, két dự phòng (server/tisa_tai_khoan.py) ----
+try:
+    import tisa_tai_khoan
+
+    def _phien_tai_khoan(request, resp):
+        ten = str((cfgmod.read_settings().get("auth") or {}).get("username") or "")
+        return _session_cookie(resp, _new_login_session(request, ten, "tisaagent.com"), request)
+
+    tisa_tai_khoan.gan(app, chu=_coach_chu, tai_may=_on_this_machine, cap_phien=_phien_tai_khoan)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_tai_khoan] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 # ---- Bộ TISA: giao việc cho máy khác, nút "Máy làm" ở ô chat (server/tisa_giao_may.py). /tisa-nhieu-may/nhan/ tự kiểm chữ ký máy ----
 try:

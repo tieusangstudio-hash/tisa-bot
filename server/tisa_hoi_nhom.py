@@ -2830,7 +2830,8 @@ async def _vong_lich() -> None:
         print("[tisa_hoi_nhom don dot] %s: %s" % (type(e).__name__, e))
     while True:
         try:
-            if not _viec["loai"]:
+            import tisa_tai_khoan             # máy phụ của tài khoản tisaagent.com: máy chính lo lịch, hai máy cùng đăng là trùng bài
+            if not _viec["loai"] and not tisa_tai_khoan.la_may_phu():
                 x = await asyncio.to_thread(_den_gio_lich)
                 if x:
                     _chay_lich_mot(x[0], x[1])

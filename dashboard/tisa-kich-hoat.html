@@ -72,6 +72,12 @@
   .bao-mat { display:flex; align-items:center; justify-content:center; gap: 6px; margin-top: 12px; font-size: 12.5px; color: var(--mo2); }
   .chan-phai { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--vien2); display:flex; justify-content: space-between; font-size: 13px; color: var(--mo); }
   .chan-phai a { color: var(--c1); text-decoration: none; font-weight: 600; }
+  .chon-cach { display:grid; gap: 12px; }
+  .cach { display:block; width:100%; text-align:left; white-space:normal; padding: 18px 20px; border: 1px solid var(--vien); border-radius: 16px; background:#fff; color: var(--chu); text-decoration:none; }
+  .cach:hover { border-color: var(--c1); box-shadow:none; background:#fafbff; }
+  .cach.chinh { border-color: var(--c1); background: var(--c1-nhat); }
+  .cach b { display:block; font-size: 17px; } .cach small { display:block; margin-top: 3px; font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--mo); }
+  .cach .nut-chinh { display:flex; margin-top: 14px; color:#fff; font-weight: 700; }
   .bieu-tuong { width: 64px; height: 64px; border-radius: 20px; display:grid; place-items:center; margin-bottom: 6px; }
   .bieu-tuong svg.ic { width: 30px; height: 30px; }
   .zalo { display:flex; align-items:center; justify-content:center; gap: 10px; width:100%; padding: 14px; font-size: 15.5px; background: #0068ff; color:#fff; border-radius: 12px; text-decoration:none; font-weight: 700; box-shadow: 0 8px 20px #0068ff33; }
@@ -290,6 +296,27 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 </svg>
 
+<!-- ========================= HỌC VIÊN MỚI: CHỌN CÁCH VÀO (V5.07) ========================= -->
+<div id="m-chon" class="man an">
+  <div class="hop">
+    <div class="trai">
+      <div class="logo"><i>T</i> TISA BOT</div>
+      <h2>Cài xong rồi, còn một bước nữa</h2>
+      <p>Cho TISA BOT biết máy này của học viên nào. Làm một lần, lần sau mở lên là dùng.</p>
+      <div class="chan-trai">© Học Viện TISA</div>
+    </div>
+    <div class="phai">
+      <h1 style="margin-top:0">Anh/chị đang có gì?</h1>
+      <p class="phu-de">Chọn đúng một ô bên dưới.</p>
+      <div class="chon-cach">
+        <a class="cach chinh" href="/tisa-tai-khoan/"><b>Tài khoản tisaagent.com</b><small>Tôi đã đăng ký trên web và được Học Viện kích hoạt.</small><span class="nut-chinh">Đăng nhập tài khoản TISA</span></a>
+        <button class="cach" id="chon-ma" type="button"><b>Mã kích hoạt qua Zalo</b><small>Tôi học khoá của TISA, chưa có tài khoản trên web. Bấm vào đây để điền thông tin.</small></button>
+      </div>
+      <div class="chan-phai"><span class="nho">Chưa có cả hai? <a class="zalo-lk" target="_blank" rel="noopener">Nhắn Zalo Học Viện</a></span></div>
+    </div>
+  </div>
+</div>
+
 <!-- ========================= HỌC VIÊN: ĐIỀN THÔNG TIN ========================= -->
 <div id="m-dien" class="man an">
   <div class="hop">
@@ -319,6 +346,7 @@
         </div>
         <button class="nut-chinh" id="nut-dien" type="submit">Xác nhận <svg class="ic"><use href="#i-check"/></svg></button>
         <div id="bao-dien" class="bao an"></div>
+        <p id="co-tai-khoan" class="an" style="margin:12px 0 0;text-align:center;font-size:14px">Đã có tài khoản học viên? <a href="/tisa-tai-khoan/" style="font-weight:700">Đăng nhập tài khoản TISA</a></p>
         <div class="bao-mat"><svg class="ic" style="width:14px;height:14px"><use href="#i-shield"/></svg> Thông tin chỉ dùng để xác nhận học viên Học Viện TISA</div>
       </form>
       <div class="chan-phai"><span id="pb"></span><span class="nho">Vui lòng điền đủ thông tin để tiếp tục</span></div>
@@ -584,7 +612,7 @@
   }
   function ic(t, st) { return "<svg class='ic'" + (st ? " style='" + st + "'" : "") + "><use href='#i-" + t + "'/></svg>"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function hien(id) { ["m-dien", "m-zalo", "m-khoa", "m-xong", "m-da", "m-ql"].forEach(function (x) { $("#" + x).classList.toggle("an", x !== id); }); }
+  function hien(id) { ["m-chon", "m-dien", "m-zalo", "m-khoa", "m-xong", "m-da", "m-ql"].forEach(function (x) { $("#" + x).classList.toggle("an", x !== id); }); }
   function bao(el, chu, loai) { el.textContent = chu || ""; el.className = "bao " + (loai || "loi") + (chu ? "" : " an"); }
   function toast(chu) { var t = document.createElement("div"); t.className = "toast"; t.textContent = chu; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
   function p2(n) { return (n < 10 ? "0" : "") + n; }
@@ -610,7 +638,7 @@
     var la = n === TISA;
     return "<span class='nguon " + (la ? "tisa" : "lk") + "'><i>" + (la ? "T" : esc(n.trim()[0] || "?").toUpperCase()) + "</i>" + esc(la ? "Học Viện TISA" : n) + "</span>";
   }
-  function datZalo() { ["#z-nut", "#k-nut"].forEach(function (s) { $(s).href = "https://zalo.me/" + ZALO; }); $("#z-so").textContent = ZALO; $("#k-so").textContent = ZALO; }
+  function datZalo() { ["#z-nut", "#k-nut", ".zalo-lk"].forEach(function (s) { $(s).href = "https://zalo.me/" + ZALO; }); $("#z-so").textContent = ZALO; $("#k-so").textContent = ZALO; }
 
   // ===================== HỌC VIÊN =====================
   // Xác nhận xong: tự vào TISA BOT, không bắt học viên mở lại trang.
@@ -636,8 +664,11 @@
     try { sessionStorage.setItem("tisa-kh-cho", "1"); } catch (e) { /* bỏ qua */ }
     if (m.khoa && m.co_token) { $("#k-ly-do").textContent = (m.ly_do ? m.ly_do + " " : "") + "Vui lòng nhắn Admin để được hỗ trợ."; return hien("m-khoa"); }
     if (m.cho_duyet) { $("#z-ten").textContent = m.cho_duyet.ten || "anh/chị"; return hien("m-zalo"); }
-    hien("m-dien");
+    // Máy mới cài: hỏi có tài khoản tisaagent.com hay có mã, đừng đưa thẳng tờ khai. Máy đã dùng từ trước thì tờ khai như cũ.
+    hien(TT.tai_khoan && !TT.may_cu && !CHON_MA ? "m-chon" : "m-dien");
   }
+  var CHON_MA = false;
+  $("#chon-ma").onclick = function () { CHON_MA = true; hien("m-dien"); };
   function xong(ten) {
     $("#x-ten").textContent = ten || ""; hien("m-xong");
     try { sessionStorage.removeItem("tisa-kh-cho"); } catch (e) { /* bỏ qua */ }
@@ -1185,6 +1216,7 @@
   function tai() {
     return api("trang-thai").then(function (j) {
       if (!j.ok) { if (String(j.error).indexOf("đăng nhập") >= 0) location.href = "/"; return; }
+      $("#co-tai-khoan").classList.toggle("an", !j.tai_khoan);
       TT = j; ZALO = (j.mc && j.mc.zalo) || j.zalo || ZALO;
       if (j.may_chu) {
         hien("m-ql");

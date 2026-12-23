@@ -430,7 +430,7 @@
   "use strict";
   function ve(d) {
     var cu = document.getElementById("tisaThuBanner");
-    if (!d || d.giai_doan === "xong") { if (cu) cu.remove(); return; }
+    if (!d || d.giai_doan === "xong" || d.tai_khoan) { if (cu) cu.remove(); return; }   // tai_khoan: máy phụ của tài khoản TISA, không phải chạy thử
     try { if (sessionStorage.getItem("tisa-thu-an") === d.giai_doan) return; } catch (e) {}
     if (cu) return;
     var b = document.createElement("div"); b.id = "tisaThuBanner"; b.setAttribute("role", "status");

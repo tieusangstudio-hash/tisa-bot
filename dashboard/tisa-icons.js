@@ -107,11 +107,21 @@
   // Trang riêng của TISA mở trong cùng khung (không phải trang của bảng).
   var TRANG_RIENG = [["dq-nhan-vien", "tisa-tai-khoan", "Tài khoản nhân viên", "/tisa-nv/"], ["dq-web", "tisa-web", "Quản lý web", "/tisa-web/"],
     ["dq-chuyen-may", "tisa-chuyen-may", "Chuyển máy chủ", "/tisa-chuyen-may/"], ["dq-nhieu-may", "tisa-nhieu-may", "Nhiều máy", "/tisa-nhieu-may/"], ["dq-quang-cao", "tisa-quang-cao", "Quảng Cáo", "/tisa-quang-cao/"], ["dq-hoi-nhom", "tisa-hoi-nhom", "Hội nhóm", "/tisa-hoi-nhom/"], ["dq-cuoc-hop", "tisa-cuoc-hop", "Cuộc họp", "/tisa-cuoc-hop/"], ["dq-coach", "tisa-coach", "Coach 1:1", "/tisa-coach/"],
-    ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"], ["dq-sao-luu", "tisa-sao-luu", "Sao lưu dữ liệu", "/tisa-sao-luu/"], ["dq-kich-hoat", "tisa-tai-khoan", "Kích hoạt", "/tisa-kich-hoat/"]];
+    ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"], ["dq-sao-luu", "tisa-sao-luu", "Sao lưu dữ liệu", "/tisa-sao-luu/"], ["dq-kich-hoat", "tisa-tai-khoan", "Kích hoạt", "/tisa-kich-hoat/"],
+    ["dq-tai-khoan", "tisa-tai-khoan", "Tài khoản TISA", "/tisa-tai-khoan/"]];
   // Dòng chữ nhỏ dưới 3 cấp giao việc và Chatbot ở khối trên cùng thanh menu.
   window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-hoi-nhom": "Đăng bài hội nhóm Facebook", "dq-cuoc-hop": "Ghi âm, tóm tắt cuộc họp", "dq-coach": "Học theo sơ đồ mục tiêu" };
   // Mục "Kích hoạt" chỉ hiện trên máy chủ cấp mã (máy của chủ). Máy học viên không bao giờ thấy.
   try { window.TISA_KH_CHU = localStorage.getItem("tisa-kh-chu") === "1"; } catch (e) { window.TISA_KH_CHU = false; }
+  // Mục "Tài khoản TISA" chỉ hiện với máy vào bằng tài khoản tisaagent.com; máy kích hoạt theo cách cũ không thấy gì mới.
+  try { window.TISA_TK_ON = localStorage.getItem("tisa-tk-on") === "1"; } catch (e) { window.TISA_TK_ON = false; }
+  function tkCo(on) {
+    on = !!on;
+    if (window.TISA_TK_ON === on) return;
+    window.TISA_TK_ON = on;
+    try { localStorage.setItem("tisa-tk-on", on ? "1" : "0"); } catch (e) { /* bỏ qua */ }
+    try { var nav = window.Alpine && Alpine.store("nav"); if (nav) nav.i18nTick = (nav.i18nTick || 0) + 1; } catch (e) { /* bỏ qua */ }
+  }
   function khCo(on) {
     on = !!on;
     try { localStorage.setItem("tisa-kh-chu", on ? "1" : "0"); } catch (e) { /* bỏ qua */ }
@@ -122,7 +132,7 @@
   if (!/^\/tisa-/.test(location.pathname)) {
     fetch("/tisa-kich-hoat/api/trang-thai", { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.ok) khCo(j.may_chu); })
+      .then(function (j) { if (j && j.ok) { khCo(j.may_chu); tkCo(j.tai_khoan); } })
       .catch(function () { /* bỏ qua */ });
     // Máy học viên đang mở TISA BOT mà Admin tạm dừng: chuyển sang màn thông báo trong ~1 phút, không đợi tải lại trang.
     setInterval(function () {

@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.156] - 2026-12-23
+### Added
+- **TISA V5.07: sign in with a tisaagent.com account from the very first screen.** A freshly installed machine shows a **TISA account sign-in** button. Click it, enter your email and password on tisaagent.com, press Agree and TISA BOT opens. If you forget this machine's password later, the same button lets you back in.
+- The connect page shows 3 illustrated steps plus help for each place people get stuck. Once connected it lists 3 things to do next: connect ChatGPT or Claude, set your own password, give the first task.
+- New **TISA account** menu: connected machines, your own web address and the backup vault. Machines set up the earlier way are unchanged.
+### Fixed
+- Typing a tisaagent.com email into the machine's password box now says it is the wrong place and points to the right button, instead of only reporting a wrong password.
+### Security
+- The machine's own web address turns on only after the built-in password has been changed.
+
 ## [0.631.155] - 2026-12-23
 ### Fixed
 - **TISA V5.06: a new partner shows up in Ask an expert right after an update.** The page used to load the list once when it opened, while new partners are installed a moment later, so a page reload was needed, and partners never chatted with sat near the bottom. The page now picks up new partners within about a minute.

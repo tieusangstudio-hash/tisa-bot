@@ -89,6 +89,8 @@ updater.start_server(m, port)
 
 def _doi_ca() -> None:
     """Đổi ca máy chủ bằng một tiến trình tách rời (sống lâu hơn máy chủ), y đường của bộ cập nhật."""
+    if os.getenv("TISA_THU_DOI_CA") == "1":
+        os._exit(75)      # bản chạy thử cạnh máy thật: chỉ tự tắt, không đụng dịch vụ TISA BOT thật của máy
     port = os.getenv("TISA_PORT") or "7777"
     args = [sys.executable, "-c", _TRO_GIUP, str(os.getpid()), str(port)]
     if os.name == "nt":

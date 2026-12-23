@@ -36,6 +36,7 @@
     $dir = Join-Path $env:USERPROFILE "TISABot"
     Start-Process wscript.exe -ArgumentList "//nologo `"$dir\start-tisa.vbs`"" -WorkingDirectory $dir
     Write-Host "  Xong. Mo http://127.0.0.1:7777 (admin / 123456)" -ForegroundColor Green
+    Write-Host "  Co tai khoan tisaagent.com: bam nut Dang nhap tai khoan TISA." -ForegroundColor Green
     return
   }
   Start-Process -FilePath $out

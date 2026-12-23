@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.156] - 2026-12-23
+### Thêm mới
+- **Bộ TISA V5.07: đăng nhập bằng tài khoản tisaagent.com ngay ở màn hình đầu tiên.** Máy mới cài có nút **Đăng nhập tài khoản TISA**. Bấm nút, gõ email và mật khẩu trên trang tisaagent.com, bấm Đồng ý là vào thẳng TISA BOT. Lần sau quên mật khẩu của máy vẫn vào lại được bằng cách này.
+- Trang nối máy có 3 bước kèm hình, và phần "Gặp chỗ nào thì xem chỗ đó". Nối xong có 3 việc nên làm tiếp: nối ChatGPT hoặc Claude, đặt mật khẩu riêng, giao việc đầu tiên.
+- Mục **Tài khoản TISA** trong menu: xem máy đang nối, địa chỉ web riêng, két dự phòng. Máy đang dùng cách cũ không thay đổi gì.
+### Sửa lỗi
+- Gõ email tisaagent.com vào ô mật khẩu của máy thì TISA BOT nói rõ là sai chỗ và chỉ sang nút đúng, thay vì chỉ báo sai mật khẩu.
+### Bảo mật
+- Địa chỉ web riêng chỉ bật sau khi máy đã đổi mật khẩu có sẵn.
+
 ## [0.631.155] - 2026-12-23
 ### Sửa lỗi
 - **Bộ TISA V5.06: cập nhật xong là thấy cộng sự mới ngay trong Hỏi chuyên gia.** Trước đây trang chỉ tải danh sách một lần lúc mở, còn cộng sự mới được cài sau đó một chút, nên phải tải lại trang mới thấy, và người chưa trò chuyện lần nào thì nằm gần cuối. Nay trang tự nhận cộng sự mới trong khoảng một phút.

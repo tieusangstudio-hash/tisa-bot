@@ -62,7 +62,7 @@ NHOM_MO_TA = {
 }
 BO_THU_MUC = {"__pycache__", "node_modules", ".git", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".Trash", ".cache"}
 BO_MAY = {"cache", ".staging", "cat-khi-cap-nhat", "bin", "connector-home", "trinh-duyet", "local-ear", "sao-luu", ".khoi-phuc-cho",
-          "branding-cache", "tmp", "temp", "thung-rac-tisa"}   # V4.65: thùng rác TISA (tisa_don_dep) không lên Drive
+          "branding-cache", "tmp", "temp", "thung-rac-tisa", "tai-khoan"}   # V4.65: thùng rác TISA (tisa_don_dep) không lên Drive
 DUOI_BO = (".log", ".pyc", ".pyo", ".part", ".tmp", ".orig", ".lock", "-wal", "-shm", "-journal", ".swp")
 TEN_BAO_MAT = re.compile(r"token|secret|cookie|credential|password|mat-khau|\.key$|\.pem$", re.I)
 DUOI_SQLITE = (".sqlite3", ".sqlite", ".db")

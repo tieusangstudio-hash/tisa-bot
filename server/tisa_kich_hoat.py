@@ -372,11 +372,24 @@ def trang_thai_may() -> dict:
     return _doc(TEP_MAY, {}) or {}
 
 
-def da_kich_hoat() -> bool:
-    if la_may_chu():
-        return True
-    if not cau_hinh()["bat"]:
-        return True
+def _tai_khoan():
+    try:
+        import tisa_tai_khoan
+        return tisa_tai_khoan.mo_khoa() if tisa_tai_khoan.cau_hinh()["bat"] else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _ly_do_tai_khoan() -> str:
+    try:
+        import tisa_tai_khoan
+        return str(tisa_tai_khoan.doc().get("ly_do") or "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def mo_cach_cu() -> bool:
+    """Máy đã mở bằng cách cũ: điền thông tin học viên hoặc nhập mã Admin gửi."""
     s = trang_thai_may()
     if s.get("khoa") or s.get("may_id") != may_id():
         return False
@@ -386,6 +399,19 @@ def da_kich_hoat() -> bool:
     if isinstance(cg, dict) and cg.get("mo", True):
         return True
     return bool(s.get("ma_ky")) and doc_ma_ky(s["ma_ky"], gia_han=3650 * 86400) is not None
+
+
+def da_kich_hoat() -> bool:
+    if la_may_chu():
+        return True
+    if not cau_hinh()["bat"]:
+        return True
+    s = trang_thai_may()
+    # Đăng nhập tài khoản tisaagent.com (tisa_tai_khoan.py) là đủ, không cần điền thông tin hay nhập mã. Admin tạm khoá ở đâu cũng là khoá.
+    tk = _tai_khoan()
+    if tk is False or (s.get("khoa") and s.get("may_id") == may_id()):
+        return False
+    return bool(tk) or mo_cach_cu()
 
 
 # ------------------------------------------------------------------ kho học viên (máy chủ)
@@ -1419,7 +1445,7 @@ async def cong_su_doc(text: str, khoa_chung: str = "", nguon_chung: str = "", te
 
 
 # ------------------------------------------------------------------ cổng chặn (ASGI)
-_CHO_QUA = ("/tisa-kich-hoat/", "/auth/", "/update", "/version", "/health", "/static/", "/brand-", "/favicon.ico",
+_CHO_QUA = ("/tisa-kich-hoat/", "/tisa-tai-khoan/", "/auth/", "/update", "/version", "/health", "/static/", "/brand-", "/favicon.ico",
             "/pet-icon", "/robots.txt", "/tls-check")
 # Đường máy gọi máy / khách bên ngoài gọi vào. Máy chỉ CHƯA ĐIỀN thông tin (không bị khoá) thì vẫn cho chạy, để tự trả
 # lời Messenger, đồng bộ Nhiều máy, form web của học viên không đứt và Meta không tự tắt webhook. Bị khoá thì chặn hết.
@@ -1483,6 +1509,18 @@ class CongKichHoat:
                                   status_code=403)(scope, receive, send)
 
 
+def _co_tai_khoan() -> bool:
+    """Có hiện đăng nhập tài khoản tisaagent.com trên máy này không (nút ở màn kích hoạt, mục Tài khoản TISA trên menu).
+    Chủ chốt 21/12/2026: tài khoản chỉ dành cho học viên mới. Máy chủ của Học Viện và máy đã mở theo cách cũ không thấy gì đổi."""
+    try:
+        import tisa_tai_khoan
+        if not tisa_tai_khoan.cau_hinh()["bat"] or la_may_chu():
+            return False
+        return tisa_tai_khoan.da_noi() or not mo_cach_cu()
+    except Exception:  # noqa: BLE001
+        return False
+
+
 # ------------------------------------------------------------------ gắn vào app
 _thu: dict = {}
 
@@ -1536,10 +1574,10 @@ def gan(app, **deps) -> None:
         s = trang_thai_may()
         ch = cau_hinh()
         out = {"ok": True, "may_chu": la_may_chu(), "da_kich_hoat": da_kich_hoat(), "bat": ch["bat"], "zalo": ch["zalo"],
-               "phien_ban": phien_ban(), "ten_may": ten_may(),
+               "phien_ban": phien_ban(), "ten_may": ten_may(), "tai_khoan": _co_tai_khoan(), "may_cu": may_da_dung(),
                "thu": bool(os.getenv("TISA_KICH_HOAT_MAY_CHU")),   # đang trỏ sang máy chủ cấp mã để thử
-               "may": {"ten": s.get("ten"), "kich_hoat_luc": s.get("kich_hoat_luc"), "khoa": bool(s.get("khoa")),
-                       "ly_do": s.get("ly_do"), "cho_duyet": s.get("cho_duyet"), "co_token": bool(s.get("token")),
+               "may": {"ten": s.get("ten"), "kich_hoat_luc": s.get("kich_hoat_luc"), "khoa": bool(s.get("khoa")) or _tai_khoan() is False,
+                       "ly_do": s.get("ly_do") or _ly_do_tai_khoan(), "cho_duyet": s.get("cho_duyet"), "co_token": bool(s.get("token")),
                        "dung_may": s.get("may_id") == may_id() if s.get("token") else None}}
         if la_may_chu():
             d = mc()

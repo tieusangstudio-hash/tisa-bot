@@ -78,6 +78,16 @@
 .tdn-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--vien); font-size: 12.5px; color: var(--mo); text-align: center; }
 .tdn-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,.18); flex: none; }
 
+/* ---------- V5.07: nút tài khoản tisaagent.com ---------- */
+.tdn-tk[hidden], .tdn-may[hidden], .tdn-may span[hidden], .tdn-tk .tdn-link[hidden] { display: none; }
+.tdn-tk { display: flex; flex-direction: column; gap: 12px; }
+.tdn-tk .tdn-btn { text-decoration: none; }
+.tdn-tk p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--mo); }
+.tdn-tk p b { color: var(--chu); }
+.tdn-card:not(.chi-tk) .tdn-tk:not([hidden]) + .tdn-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--vien); }
+.tdn-card.chi-tk .tdn-form { display: none; }
+.tdn-may { margin: 0; padding: 10px 12px; border-radius: 12px; background: #f6f3ff; color: #3b3560; font-size: 13.5px; line-height: 1.55; }
+
 /* ---------- màn hẹp: giới thiệu gọn ở trên, biểu mẫu ngay dưới ---------- */
 @media (max-width: 960px) {
   .tdn { grid-template-columns: 1fr; }

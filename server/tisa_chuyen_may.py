@@ -329,7 +329,8 @@ def danh_sach() -> list:
     if DQ_ENV.is_file():
         out.append((DQ_ENV, "doi-quan-env/.env"))
     # Sổ Nhiều máy (danh tính máy với Trạm, khóa máy) thuộc riêng máy này: mang sang máy khác là hai máy cùng một danh tính.
-    return [(p, ten) for p, ten in out if not ten.startswith("trang-thai/nhieu-may/")]
+    # Khoá máy của tài khoản tisaagent.com (trang-thai/tai-khoan/) cũng vậy.
+    return [(p, ten) for p, ten in out if not ten.startswith(("trang-thai/nhieu-may/", "trang-thai/tai-khoan/"))]
 
 
 # ---------------------------------------------------------------- nền tảng (bắt buộc) và kho nặng (tùy chọn) (V3.12)
@@ -490,11 +491,12 @@ def _dq_da_tat_san() -> bool:
         return False
 
 
-def dong_goi(mat_khau: str, ra: Path, bao=None, chon=(), bo_tien_to=()) -> dict:
+def dong_goi(mat_khau: str, ra: Path, bao=None, chon=(), bo_tien_to=(), loc=None) -> dict:
     """Đóng gói và mã hoá ra `ra`. `bao(phan_tram, chu)` báo tiến độ. Trả tóm tắt.
 
     `chon`: các nhóm KHO NẶNG muốn mang thêm (xem KHO_NANG). Mặc định rỗng = chỉ NỀN TẢNG. Nền tảng luôn được mang.
-    `bo_tien_to`: bỏ các tệp có tên trong gói bắt đầu bằng những tiền tố này (Nhiều máy: hồ sơ trình duyệt, mô hình nghe offline không đi theo)."""
+    `bo_tien_to`: bỏ các tệp có tên trong gói bắt đầu bằng những tiền tố này (Nhiều máy: hồ sơ trình duyệt, mô hình nghe offline không đi theo).
+    `loc(ten, kich_thuoc)`: trả False thì bỏ tệp đó (két dự phòng của tài khoản chỉ lấy phần nhẹ, xem tisa_tai_khoan.vao_ket)."""
     if len(mat_khau or "") < 8:
         raise ValueError("Mật khẩu cần ít nhất 8 ký tự.")
     chon = [k for k in KHO_NANG if k in set(chon or ())]
@@ -503,6 +505,8 @@ def dong_goi(mat_khau: str, ra: Path, bao=None, chon=(), bo_tien_to=()) -> dict:
     tep, bo_qua, thu_muc_bo = [], {k: {"so_tep": 0, "dung_luong": 0} for k in KHO_NANG}, {}
     for p, ten in tat_ca:
         sz = _kich_thuoc(p)
+        if loc is not None and not loc(ten, sz):
+            continue
         k = phan_loai_nang(ten, sz)
         if k and k not in chon:
             bo_qua[k]["so_tep"] += 1
@@ -1319,13 +1323,15 @@ def sang_ten_mien() -> dict:
     return d
 
 
-def chinh_thuc(xac_nhan: bool = False) -> dict:
+def chinh_thuc(xac_nhan: bool = False, boi: str = "") -> dict:
     """Kết thúc cách ly: bật lại những gì đã tạm dừng (kênh nhận tin, lịch, bảng giao việc đám mây, Zalo, sao lưu GitHub) rồi khởi động lại.
     KHÔNG bật đường hầm tên miền (chủ tự bật ở Cài đặt, Truy cập từ xa sau khi tắt ở máy cũ). Phải có xác nhận: nếu máy cũ còn chạy thì hai máy sẽ cùng
     nhận tin, cùng chạy lịch, cùng đăng nhập Zalo."""
     d = doc_che_do_thu()
     if not d:
         raise ValueError("Máy này không ở chế độ thử.")
+    if d.get("tai_khoan") and boi != "tai_khoan":
+        raise ValueError("Máy này đang là máy phụ của tài khoản TISA. Vào Hệ thống, Tài khoản TISA, bấm Làm máy chính để máy cũ tự nhường.")
     if not xac_nhan:
         raise ValueError("Cần xác nhận đã DỪNG máy cũ (hoặc đã tắt kênh nhận tin, việc tự chạy và Zalo ở máy cũ) trước khi chuyển chính thức.")
     st = _doc_cai_dat()

@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="/tisa-giao-dien.css">
 <link rel="stylesheet" href="/static/tisa-tong-mau.css?v=1">
 <style id="tisa-an">.rail-foot .rf-star,.sn-ho{display:none!important}</style>
-<link rel="stylesheet" href="/static/tisa-dang-nhap.css?v=3">
+<link rel="stylesheet" href="/static/tisa-dang-nhap.css?v=4-v507">
 <link rel="stylesheet" href="/static/tisa-giao-dien.css?v=12-hop">
 <link rel="stylesheet" href="/static/tisa-mat-moi.css?v=14">
 <link rel="stylesheet" href="/static/tisa-dien-thoai.css?v=6">
@@ -909,7 +909,7 @@
         </div>
         <div class="set-sec">
           <h4><span data-i18n="wz.s2">2. Tài khoản admin</span> <span class="dim" data-i18n="wz.s2_rec">(khuyến nghị)</span></h4>
-          <div class="set-note" data-i18n="wz.pass_note">Đặt mật khẩu để chặn người lạ - quan trọng nếu đưa lên VPS. Bỏ trống nếu chỉ chạy máy cá nhân.</div>
+          <div class="set-note" data-i18n="wz.pass_note">Mật khẩu này chỉ dùng cho TISA BOT trên máy này, không phải mật khẩu ở tisaagent.com. Bỏ trống nếu chỉ mình bạn dùng máy. Đưa lên VPS thì phải đặt.</div>
           <form class="cred-form" onsubmit="return false">
           <label for="wzUser" data-i18n="common.account">Tài khoản</label><input id="wzUser" placeholder="Ví dụ: admin" data-i18n-ph="wz.user_ph" autocomplete="username">
           <!-- 2026-11-11 (owner): the password is typed twice and each box has an eye to read it back, so a typo on a
@@ -995,7 +995,14 @@
           <div class="tdn-eyebrow">Chào mừng trở lại</div>
           <h2 id="authTitle" data-i18n="auth.title">Đăng nhập TISA BOT</h2>
           <p class="tdn-hello">Đăng nhập để vào bảng điều khiển của bạn.</p>
+          <!-- V5.07: máy mới cài và máy đã nối tisaagent.com. Học viên hay gõ email, mật khẩu của web vào ô mật khẩu của máy nên luôn sai. -->
+          <div class="tdn-tk" id="authTisa" hidden>
+            <a class="tdn-btn" href="/tisa-tai-khoan/"><span>Đăng nhập tài khoản TISA</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <p>Dùng email và mật khẩu đã đăng ký ở <b>tisaagent.com</b>. Bấm nút này, trang tiếp theo chỉ từng bước.</p>
+            <div class="tdn-help"><button type="button" class="tdn-link" id="authTisaMk">Dùng mật khẩu riêng của máy này</button></div>
+          </div>
           <div class="auth-body tdn-form">
+            <p class="tdn-may" id="authMayNay" hidden>Đây là mật khẩu riêng của máy này, không phải mật khẩu ở tisaagent.com.<span id="authMayGoc" hidden> Máy mới cài: tài khoản <b>admin</b>, mật khẩu <b>123456</b>.</span></p>
             <!-- Ô đăng nhập nằm trong form riêng (bản gốc 0.704, 2026-12-06) để trình quản lý mật khẩu không gợi ý mật khẩu
                  vào ô tìm kiếm khác trên trang. display: contents nên bố cục TISA giữ nguyên. -->
             <form class="cred-form" onsubmit="return false">
@@ -1215,7 +1222,7 @@
   <!-- Start-up screen logic (2026-11-09): right after the dictionary, before the page modules. -->
   <script src="/static/boot-splash.js?v=1"></script>
   <script src="/static/vendor/lucide-icons.js?v=20"></script>
-  <script src="/static/tisa-icons.js?v=4-hop"></script>
+  <script src="/static/tisa-icons.js?v=5-v507"></script>
   <script src="/static/icons.js?v=3"></script>
   <script src="/static/info-tip.js?v=2"></script>
   <!-- Timezone picker shared by the first-run setup and Settings (tz-picker.js, 0.443.0). -->
@@ -1316,7 +1323,7 @@
   <script src="/static/screen-awake.js?v=1"></script>
   <script src="/static/incoming-call.js?v=1"></script>
   <script src="/static/call-bar.js?v=1-g2"></script>
-  <script src="/static/app.js?v=167-g5"></script>
+  <script src="/static/app.js?v=168-v507"></script>
   <!-- Pinned answers bar above the main chat, Partners and Chat (chat-pins.js, 2026-11-24). After app.js: it reads
        window.TISAChatPinHost. -->
   <script src="/static/chat-pins.js?v=1"></script>
@@ -1391,7 +1398,7 @@
   <script src="/static/login-vault.js?v=3"></script>
   <script src="/static/messenger-connect.js?v=4"></script>
   <script src="/static/voice-catalog.js?v=1"></script>
-  <script src="/static/console.js?v=220-g5-hn-kh4-hop"></script>
+  <script src="/static/console.js?v=221-v507"></script>
   <script src="/static/mobile-chat.js?v=17"></script>
   <script src="/static/brain-view.js?v=1"></script>
   <script src="/static/push.js?v=5"></script>
@@ -1419,7 +1426,7 @@
 <script src="/static/tisa-quan-tri-web.js?v=1"></script>
 <script src="/static/tisa-ban-giao.js?v=5"></script>
 <script src="/static/tisa-tro-ly-noi.js?v=16"></script>
-<script src="/static/tisa-doi-quan.js?v=8-giu"></script>
+<script src="/static/tisa-doi-quan.js?v=9-v507"></script>
 <script src="/static/tisa-coach-cai-dat.js?v=1"></script>
 <script src="/static/tisa-giao-dien.js?v=6"></script>
 <script src="/static/tisa-xem-tep.js?v=15"></script>

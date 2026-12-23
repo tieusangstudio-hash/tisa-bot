@@ -5632,8 +5632,24 @@ async function initAuthGate() {
     }
     wz.classList.add("open");
   } else {
+    tisaNutTaiKhoan(s);
     authOverlay.classList.add("open");
   }
+}
+// V5.07: máy mới cài (còn mật khẩu có sẵn) và máy đã nối tisaagent.com thì nút "Đăng nhập tài khoản TISA" đứng trước, ô mật
+// khẩu riêng của máy gập lại. Máy chủ chỉ trả tisa_tk khi mở ngay trên máy đó; máy khác giữ màn đăng nhập như cũ.
+function tisaNutTaiKhoan(s) {
+  const khu = document.getElementById("authTisa"), card = document.querySelector("#authOverlay .tdn-card");
+  if (!khu || !card || !s.tisa_tk) return;
+  const mo = () => {
+    card.classList.remove("chi-tk");
+    document.getElementById("authMayNay").hidden = false;
+    document.getElementById("authMayGoc").hidden = !s.mat_khau_goc;
+    document.getElementById("authTisaMk").hidden = true;
+  };
+  khu.hidden = false;
+  if (/[?&]mat-khau=1/.test(location.search)) mo(); else card.classList.add("chi-tk");
+  document.getElementById("authTisaMk").addEventListener("click", () => { mo(); document.getElementById("authUser").focus(); });
 }
 document.getElementById("authSubmit").addEventListener("click", async () => {
   const codeWrap = document.getElementById("authCodeWrap");
@@ -5654,6 +5670,7 @@ document.getElementById("authSubmit").addEventListener("click", async () => {
       // password does not work" (customer report 2026-10-11). Check before reloading.
       const s = await _fetchAuthStatus(2, 300);
       if (s && s.authed === false) { err.textContent = window.t("app.login_cookie_lost"); return; }
+      if (/[?&]noi-tk=1/.test(location.search)) { location.href = "/tisa-tai-khoan/"; return; }   // tới từ trang nối tài khoản
       location.reload(); return;
     }
     // needs_2fa = mật khẩu ĐÚNG rồi, chỉ còn thiếu mã. Hiện ô mã và đưa con trỏ vào đó luôn,
@@ -5663,6 +5680,9 @@ document.getElementById("authSubmit").addEventListener("click", async () => {
       if (codeInp) { codeInp.value = ""; codeInp.focus(); }
     }
     err.textContent = d.error || window.t("app.login_failed");
+    // Gõ email vào đây gần như chắc là tài khoản tisaagent.com: nói thẳng, và chỉ đúng chỗ.
+    if (r.status === 401 && !d.needs_2fa && fd.get("username").includes("@"))
+      err.textContent = window.t(document.getElementById("authTisa").hidden ? "auth.khac_web" : "auth.khac_web_nut");
   } catch (e) { err.textContent = window.t("app.err_net"); }
 });
 // "Keep me signed in" box: this device remembers the last choice, so a borrowed device someone unticked once stays

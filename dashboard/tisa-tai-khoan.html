@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tài khoản TISA</title>
+<style>
+/* Trang Tài khoản TISA (/tisa-tai-khoan/). Phần việc: server/tisa_tai_khoan.py (chủ duyệt 20/12/2026). Mở được cả khi máy chưa kích hoạt. */
+:root{--tim:#5b5bf6;--timd:#4a48e0;--nen:#f6f7fb;--the:#fff;--chu:#151a30;--mo:#5d647a;--vien:#e3e6ef;--nen2:#eef0fb;--xanh:#0c8a45;--do:#c9292f;--vang:#a65a00}
+:root.toi{--tim:#7b7bff;--timd:#9494ff;--nen:#0b1026;--the:#131a3a;--chu:#eef1ff;--mo:#a9b1d6;--vien:#2e3878;--nen2:#1b2450;--xanh:#34d399;--do:#f87171;--vang:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.6 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}a{color:var(--timd)}p{margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}h1{margin:0;font-size:25px;text-wrap:balance}h2{margin:0 0 6px;font-size:17.5px}.mo{color:var(--mo)}.nho{font-size:13.5px}
+.the{padding:20px 22px;border:1px solid var(--vien);border-radius:16px;background:var(--the);margin-top:16px}
+.nut{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border:1px solid transparent;border-radius:11px;background:var(--tim);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+:root.toi .nut:not(.phu){color:#0b1026}.nut:hover{background:var(--timd)}.nut.phu{background:transparent;border-color:var(--vien);color:var(--chu)}.nut.phu:hover{background:var(--nen2)}.nut.do{color:var(--do)}.nut:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--tim) 45%,transparent);outline-offset:2px}
+.hang{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.giua{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.dia{font-size:20px;font-weight:700;overflow-wrap:anywhere}.nhan{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--nen2);color:var(--mo)}
+.nhan.x{color:var(--xanh);background:color-mix(in srgb,var(--xanh) 14%,transparent)}.nhan.v{color:var(--vang);background:color-mix(in srgb,var(--vang) 14%,transparent)}
+.bao{padding:11px 14px;border-radius:11px;margin-top:14px;font-size:14.5px;background:var(--nen2)}.bao.loi{color:var(--do);background:color-mix(in srgb,var(--do) 11%,transparent)}.bao.tot{color:var(--xanh);background:color-mix(in srgb,var(--xanh) 12%,transparent)}.bao.canh{color:var(--vang);background:color-mix(in srgb,var(--vang) 13%,transparent)}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.hai .the{margin:0;display:flex;flex-direction:column;gap:8px}.hai .nut{margin-top:auto}@media(max-width:680px){.hai{grid-template-columns:1fr}}
+.ma{font:700 27px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+input[type=text]{padding:10px 12px;border:1px solid var(--vien);border-radius:11px;background:var(--the);width:150px;text-align:center;letter-spacing:.25em;font-size:18px}
+.thanh{height:8px;border-radius:6px;background:var(--nen2);overflow:hidden;margin-top:12px}.thanh i{display:block;height:100%;background:var(--tim);transition:width .4s}
+.cb{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.cb>li{display:grid;grid-template-columns:40px minmax(0,1fr) 250px;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--vien);border-radius:16px;background:var(--the)}
+.cb>li>i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--nen2);color:var(--timd);font:800 16px/1 inherit;font-style:normal}
+.cb>li.dang{border-color:var(--tim)}.cb>li.dang>i{background:var(--tim);color:#fff}.cb>li.xong>i{background:color-mix(in srgb,var(--xanh) 16%,transparent);color:var(--xanh)}:root.toi .cb>li.dang>i{color:#0b1026}
+.cb b{display:block;font-size:16px}.cb .mo{font-size:14.5px}.cb .hang{margin-top:10px}
+.hinh{border:1px solid var(--vien);border-radius:12px;background:var(--nen);padding:10px 12px;font-size:12.5px;line-height:1.45;pointer-events:none;user-select:none}
+.hinh u{display:block;text-decoration:none;color:var(--mo);font-size:11.5px;margin-bottom:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hinh s{display:block;text-decoration:none;border:1px solid var(--vien);border-radius:7px;background:var(--the);padding:4px 8px;margin-bottom:5px;color:var(--mo)}
+.hinh em{display:block;font-style:normal;font-weight:700;text-align:center;border-radius:7px;padding:6px 8px;background:var(--tim);color:#fff}:root.toi .hinh em{color:#0b1026}.hinh em.web,:root.toi .hinh em.web{background:#6d28d9;color:#fff}
+.nut.to{padding:14px 26px;font-size:16.5px}.ghi{margin-top:16px;display:grid;gap:8px}
+details{border:1px solid var(--vien);border-radius:12px;background:var(--the);padding:0 16px}details+details{margin-top:8px}summary{cursor:pointer;font-weight:650;padding:12px 0}details p{padding:0 0 14px;color:var(--mo);font-size:14.5px}details .hang{margin:0 0 14px}
+.o-mk{display:grid;gap:10px;max-width:360px;margin-top:12px}.o-mk input{width:100%;padding:11px 13px;border:1px solid var(--vien);border-radius:11px;background:var(--the)}
+@media(max-width:720px){.cb>li{grid-template-columns:36px minmax(0,1fr)}.cb .hinh{grid-column:2}}
+.may{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--vien);flex-wrap:wrap}.may:first-of-type{border-top:0}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="goc" aria-live="polite"><p class="mo">Đang tải…</p></div></div>
+<script>
+(function(){
+"use strict";
+var goc=document.getElementById("goc"),S=null,LOI=location.search.indexOf("loi=1")>=0?"Chưa nhận được xác nhận. Bấm Đăng nhập rồi thử lại.":"",ban=false,NGOAI=false,MOI=/[?&]moi=1/.test(location.search),DATMK="",trongKhung=false,cu="";
+try{trongKhung=window.parent!==window}catch(e){trongKhung=true}
+(function(){var cha=null;try{if(trongKhung)cha=window.parent.document.documentElement}catch(e){}
+  function theo(){document.documentElement.classList.toggle("toi",cha?cha.getAttribute("data-theme")!=="light":false)}theo();
+  if(cha)new MutationObserver(theo).observe(cha,{attributes:true,attributeFilter:["data-theme"]})})();
+function h(the,o){var e=document.createElement(the),i,k;o=o||{};for(k in o){if(o[k]==null||o[k]===false)continue;if(k==="bam")e.addEventListener("click",o[k]);else if(k==="gui")e.addEventListener("submit",function(v){v.preventDefault();o.gui(v)});else if(k==="lop")e.className=o[k];else e.setAttribute(k,o[k]===true?"":o[k])}for(i=2;i<arguments.length;i++)them(e,arguments[i]);return e}
+function them(e,c){if(c==null||c===false)return;if(Array.isArray(c))c.forEach(function(x){them(e,x)});else e.append(c.nodeType?c:String(c))}
+function goi(viec,d){return fetch("/tisa-tai-khoan/api/"+viec,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(d||{})}).then(function(r){return r.json()}).catch(function(){return{ok:false,error:"Không nối được TISA BOT. Nếu đang khởi động lại thì đợi một chút."}})}
+function hoi(chu){try{if(trongKhung&&window.parent.TISAHoi)return Promise.resolve(window.parent.TISAHoi(chu)).then(Boolean)}catch(e){}return Promise.resolve(window.confirm(chu))}
+function luc(t){if(!t)return"chưa có";var s=Date.now()/1000-t;return s<90?"vừa xong":s<3600?Math.round(s/60)+" phút trước":new Date(t*1000).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}
+function lam(viec,d){if(ban)return;ban=true;LOI="";ve();goi(viec,d).then(function(j){ban=false;LOI=j.ok?"":j.error;cu="";nap()})}
+function nut(chu,viec,d,phu){return h("button",{lop:"nut"+(phu?" "+phu:""),disabled:ban,bam:typeof viec==="function"?viec:function(){lam(viec,d)}},chu)}
+
+// NGOAI: chưa đăng nhập TISA BOT. Người ngồi trước chính máy này vẫn nối được, xong là vào luôn (máy chủ xét, xem kieu_vao).
+function goiVao(d){return fetch("/tisa-tai-khoan/vao",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"content-type":"application/json"},body:JSON.stringify(d)}).then(function(r){return r.json()}).catch(function(){return{ok:false,error:"Không nối được TISA BOT. Nếu đang khởi động lại thì đợi một chút."}})}
+function dangNhap(){if(ban)return;var w=trongKhung?window.open("about:blank","_blank"):null;ban=true;LOI="";ve();(NGOAI?goiVao({viec:"noi"}):goi("noi")).then(function(j){
+  if(!j.ok){ban=false;if(w)w.close();LOI=j.error;cu="";return nap()}
+  if(!trongKhung){location.href=j.link;setTimeout(function(){ban=false;cu="";nap()},4000);return}      // cùng một thẻ: đồng ý xong tự quay về đây
+  ban=false;if(w){try{w.opener=null}catch(e){}w.location.href=j.link}cu="";nap()})}
+function guiSo(so){if(!NGOAI)return lam("so",{so:so});if(ban)return;ban=true;LOI="";ve();goiVao({viec:"so",so:so}).then(function(j){ban=false;if(j.trang_thai==="xong")return void(location.href="/tisa-tai-khoan/?moi=1");LOI=j.error||"Bên trang tisaagent.com chưa bấm Đồng ý.";cu="";nap()})}
+function nhapSo(){var o=h("input",{type:"text",inputmode:"numeric",maxlength:"6","aria-label":"Số xác nhận 6 chữ số",placeholder:"000000"});return h("form",{lop:"hang",gui:function(){guiSo(o.value)}},o,h("button",{lop:"nut phu",type:"submit"},"Xác nhận"))}
+function hinh(){var d=h("div",{lop:"hinh","aria-hidden":"true"});for(var i=0;i<arguments.length;i++)them(d,arguments[i]);return d}
+function buoc(so,lop,ten,ta,hinhVe,them2){return h("li",{lop:lop},h("i",null,lop==="xong"?"✓":so),h("div",null,h("b",null,ten),h("div",{lop:"mo"},ta),them2),hinhVe)}
+function hoiDap(q,a,link,chu){return h("details",null,h("summary",null,q),h("p",null,a),link&&h("div",{lop:"hang"},h("a",{lop:"nut phu",href:link,target:"_blank",rel:"noopener"},chu)))}
+function zalo(){return"https://zalo.me/"+(S.zalo||"0768068994")}
+function troGiup(){return[h("h2",{style:"margin-top:28px"},"Gặp chỗ nào thì xem chỗ đó"),h("div",{style:"margin-top:10px"},
+  hoiDap("Tôi gõ email và mật khẩu mà TISA BOT báo sai","Email và mật khẩu đăng ký ở tisaagent.com chỉ gõ trên trang tisaagent.com, không gõ vào màn đăng nhập của TISA BOT. Màn đó dùng mật khẩu riêng của máy. Anh/chị bấm nút Đăng nhập tài khoản TISA ở trang này là được."),
+  hoiDap("Tôi quên mật khẩu tisaagent.com","Bấm nút dưới, điền email hoặc số điện thoại. Học Viện gửi link đặt mật khẩu mới qua Zalo.",S.cong+"/quen-mat-khau","Lấy lại mật khẩu"),
+  hoiDap("Trang báo tài khoản đang chờ duyệt","Học Viện chưa kích hoạt tài khoản. Anh/chị nhắn Zalo kèm họ tên và số điện thoại đã đăng ký.",zalo(),"Nhắn Zalo Học Viện"),
+  hoiDap("Bấm Đồng ý xong mà không quay về đây","Trang tisaagent.com hiện một số có 6 chữ số. Mở lại TISA BOT, bấm nút đăng nhập, rồi gõ số đó vào ô 6 số."),
+  hoiDap("Tôi chưa có tài khoản","Đăng ký trên tisaagent.com. Học Viện nhắn Zalo hướng dẫn, kích hoạt xong là quay lại đây nối máy.",S.cong+"/dang-ky","Đăng ký tài khoản"))]}
+function manDangNhap(){var c=S.dang_cho,mien=(S.cong||"").replace(/^https?:\/\//,"");
+  return[h("h1",null,S.duoc==="vao"?"Vào TISA BOT bằng tài khoản TISA":"Nối máy này với tài khoản TISA"),h("p",{lop:"mo",style:"margin-top:4px"},S.duoc==="vao"?"Máy này đang nối với tài khoản của "+S.ten+". Đăng nhập đúng tài khoản đó là vào được.":"Làm 3 bước, khoảng 1 phút. Dữ liệu vẫn nằm trên máy của anh/chị."),
+  S.da_go&&h("div",{lop:"bao canh"},S.da_go==="đăng xuất"?"Máy này đã đăng xuất.":S.da_go),
+  S.cach_ly&&h("div",{lop:"the"},h("h2",null,"Kênh và lịch trên máy này đang tạm dừng"),h("p",{lop:"mo"},"Trước đó máy này là máy phụ. Nếu không còn máy nào khác trực khách, anh/chị bật lại để máy này tự chạy."),h("div",{lop:"hang"},nut("Bật lại kênh và lịch",function(){hoi("Máy khác đã ngừng trực khách chưa? Hai máy cùng trả lời sẽ làm văng kết nối.").then(function(x){if(x)lam("doc-lap")})},null,"phu"))),
+  h("ol",{lop:"cb"},
+    buoc(1,c?"xong":"dang","Bấm nút Đăng nhập tài khoản TISA","Trang "+mien+" mở ra trong trình duyệt.",hinh(h("u",null,"TISA BOT trên máy này"),h("em",null,"Đăng nhập tài khoản TISA")),!c&&h("div",{lop:"hang"},h("button",{lop:"nut to",disabled:ban,bam:dangNhap},ban?"Đang mở "+mien+"…":"Đăng nhập tài khoản TISA"))),
+    buoc(2,c?"dang":"","Gõ email và mật khẩu trên trang "+mien,"Đúng email và mật khẩu anh/chị đã dùng khi đăng ký. Đã đăng nhập sẵn thì trang bỏ qua bước này.",hinh(h("u",null,mien),h("s",null,"Email hoặc số điện thoại"),h("s",null,"Mật khẩu"),h("em",{lop:"web"},"Đăng nhập"))),
+    buoc(3,c?"dang":"","Bấm Đồng ý, nối máy này","Trang hiện tên máy của anh/chị. Đúng máy này thì bấm, trình duyệt tự quay về TISA BOT và vào luôn.",hinh(h("u",null,mien+(c?" · mã "+c.ma:"")),h("em",{lop:"web"},"Đồng ý, nối máy này")))),
+  c&&h("div",{lop:"the"},h("h2",null,"Đang chờ anh/chị bấm Đồng ý"),h("p",{lop:"mo"},"Mã trên trang "+mien+" phải giống mã này:"),h("div",{lop:"ma",style:"margin:10px 0"},c.ma),
+      h("div",{lop:"hang"},h("a",{lop:"nut",href:c.link,target:trongKhung?"_blank":null,rel:"noopener"},"Mở lại trang "+mien),nut("Làm lại từ đầu",dangNhap,null,"phu")),
+      h("p",{lop:"mo nho",style:"margin-top:16px"},"Đã đồng ý mà ở đây chưa đổi thì gõ 6 số trang đó hiện ra:"),nhapSo()),
+  NGOAI&&h("p",{lop:"mo nho",style:"margin-top:16px"},S.duoc==="vao"?"Nhớ mật khẩu riêng của máy này? ":"Học viên có mã kích hoạt nhận qua Zalo thì ",h("a",{href:"/?mat-khau=1"},"đăng nhập bằng mật khẩu của máy"),"."),
+  troGiup()]}
+// Chưa đăng nhập TISA BOT và máy chủ không cho vào bằng tài khoản ở đây.
+function manNgoai(){return S.tai_may===false?[h("h1",null,"Mở trang này trên máy đã cài TISA BOT"),h("p",{lop:"mo",style:"margin-top:6px"},"Việc nối tài khoản làm ngay trên chính máy tính đó. Mở TISA BOT trên máy, vào Hệ thống, mục Tài khoản TISA."),h("div",{lop:"hang"},h("a",{lop:"nut",href:"/"},"Về màn đăng nhập"))]
+  :[h("h1",null,"Đăng nhập máy này trước"),h("p",{lop:"mo",style:"margin-top:6px"},"Máy này đang dùng mật khẩu riêng. Gõ đúng mật khẩu đó, xong là trang này tự mở lại để anh/chị nối tài khoản tisaagent.com."),h("p",{lop:"mo"},"Chưa đổi mật khẩu bao giờ thì tài khoản là admin, mật khẩu là 123456."),h("div",{lop:"hang"},h("a",{lop:"nut to",href:"/?mat-khau=1&noi-tk=1"},"Đăng nhập máy này"))]}
+
+// Vừa nối xong: nói rõ còn việc gì, làm ở đâu.
+function manMoi(){var goc=S.mat_khau_goc,xongMk=!goc;return[h("h1",null,"Xong rồi, máy này đã nối với tài khoản của "+(S.ten||"anh/chị")),h("p",{lop:"mo",style:"margin-top:4px"},"Từ giờ mở TISA BOT là dùng, không phải làm lại 3 bước vừa rồi."),
+  h("ol",{lop:"cb"},
+    buoc(1,"dang","Nối AI cho TISA BOT","Vào mục Models, bấm Đăng nhập ChatGPT hoặc Đăng nhập Claude, dùng gói anh/chị đang có. Chưa nối AI thì TISA BOT chưa trả lời được.",hinh(h("u",null,"TISA BOT, mục Models"),h("em",{style:"margin-bottom:5px"},"Đăng nhập ChatGPT"),h("em",null,"Đăng nhập Claude")),h("div",{lop:"hang"},h("a",{lop:"nut",href:"/#p=models"},"Mở mục Models"))),
+    buoc(2,xongMk?"xong":"","Đặt mật khẩu riêng cho máy này",xongMk?"Máy này đã có mật khẩu riêng.":"Máy mới cài dùng mật khẩu có sẵn, ai cũng biết. Đặt mật khẩu riêng thì địa chỉ web mới bật để mở TISA BOT từ điện thoại.",hinh(h("u",null,"Mật khẩu của máy này"),h("s",null,"••••••••"),h("em",null,"Lưu mật khẩu")),goc&&oMatKhau()),
+    buoc(3,"","Giao việc đầu tiên","Gõ vào ô chat: Tạo hồ sơ doanh nghiệp cho tôi. TISA BOT hỏi từng câu ngắn rồi ghi nhớ.",hinh(h("u",null,"Ô chat TISA BOT"),h("s",null,"Tạo hồ sơ doanh nghiệp cho tôi"),h("em",null,"Gửi")),h("div",{lop:"hang"},h("a",{lop:"nut phu",href:"/"},"Vào TISA BOT")))),
+  h("div",{lop:"hang",style:"margin-top:18px"},nut("Xem máy và địa chỉ web",function(){MOI=false;history.replaceState(null,"",location.pathname);cu="";ve()},null,"phu"))]}
+function oMatKhau(){var a=h("input",{type:"password",placeholder:"Mật khẩu mới, từ 8 ký tự",autocomplete:"new-password","aria-label":"Mật khẩu mới"}),b=h("input",{type:"password",placeholder:"Gõ lại mật khẩu mới",autocomplete:"new-password","aria-label":"Gõ lại mật khẩu mới"}),tb=h("div",{lop:"nho",role:"alert"},DATMK);
+  return h("form",{lop:"o-mk",gui:function(){var m=a.value.trim();if(m.length<8)return void(tb.textContent="Mật khẩu cần ít nhất 8 ký tự.");if(m!==b.value.trim())return void(tb.textContent="Hai lần gõ chưa giống nhau.");
+    var f=new FormData();f.append("current_password","123456");f.append("password",m);fetch("/auth/password",{method:"POST",credentials:"same-origin",body:f}).then(function(r){return r.json()}).then(function(j){if(!j.ok)return void(tb.textContent=j.error);a.value=b.value="";a.blur();b.blur();goi("hoi-ngay");cu="";nap()}).catch(function(){tb.textContent="Chưa lưu được, thử lại."})}},
+    a,b,tb,h("div",null,h("button",{lop:"nut",type:"submit"},"Lưu mật khẩu")))}
+
+function manChon(){var m=(S.nhip.may||[]).filter(function(x){return x.chinh})[0]||{ten:"máy khác"},k=S.nhip.ket;return[h("h1",null,"Dùng máy này như thế nào?"),h("p",{lop:"mo",style:"margin-top:4px"},"Tài khoản của "+S.ten+" đang chạy chính trên "+m.ten+". Chỉ một máy được trực khách và chạy lịch, để kết nối không bị văng."),
+  S.vai==="cho"?h("div",{lop:"bao canh"},"Đang đợi "+m.ten+" nhường, khoảng 2 phút."):h("div",{lop:"hai"},
+    h("div",{lop:"the"},h("h2",null,"Chuyển hẳn sang máy này"),h("p",{lop:"mo"},k?"Lấy bộ não, hội thoại, kết nối, cài đặt từ két (bản "+luc(k.luc)+", "+Math.max(1,Math.round(k.kich_thuoc/1048576))+" MB), rồi đưa máy này lên làm máy chính.":"Két chưa có bản nào. Mở TISA BOT trên "+m.ten+", vào trang này bấm Cất ngay, rồi quay lại."),
+      h("p",{lop:"mo nho"},"Dữ liệu đang có trên máy này được cất riêng, không xoá. Sau khi chuyển, mật khẩu TISA BOT là mật khẩu của máy cũ."),nut("Lấy dữ liệu về máy này",function(){hoi("Đặt dữ liệu từ két vào máy này? TISA BOT sẽ khởi động lại.").then(function(x){if(x)lam("ket-lay",{})})},null,k?"":"phu")),
+    h("div",{lop:"the"},h("h2",null,"Dùng làm máy phụ"),h("p",{lop:"mo"},"Vẫn chat và giao việc bình thường trên máy này. Chatbot, lịch và địa chỉ web vẫn do "+m.ten+" lo."),h("p",{lop:"mo nho"},"Muốn đổi lúc nào cũng được."),nut("Để làm máy phụ","may-phu",null,"phu")))]}
+
+function theViec(){var v=S.viec||{};return v.loai?h("div",{lop:"the"},h("b",null,v.loai==="cat"?"Đang cất vào két":"Đang lấy dữ liệu từ két"),h("p",{lop:"mo nho"},v.chu),h("div",{lop:"thanh",role:"progressbar","aria-valuenow":v.phan_tram,"aria-valuemin":"0","aria-valuemax":"100"},h("i",{style:"width:"+v.phan_tram+"%"}))):v.loi?h("div",{lop:"bao loi"},v.loi):v.xong?h("div",{lop:"bao tot"},v.xong):null}
+var LOIHAM={can_mat_khau:"Đặt mật khẩu riêng cho máy này trước khi mở ra Internet. Đặt xong, địa chỉ tự bật sau khoảng 2 phút.",het_han:"Gói đã hết hạn nên địa chỉ web tạm dừng. TISA BOT trên máy vẫn dùng bình thường.",dang_dung_duong_khac:"Máy này đang dùng tên miền khác. Bấm Dùng địa chỉ TISA để thay."};
+function manChinh(){var n=S.nhip||{},tk=n.tk||{},ham=S.ham||{},chinh=S.vai==="chinh"&&S.vai_ap==="chinh",doi=S.vai_ap==="dang_len"||S.vai_ap==="dang_buong"||S.vai==="cho"||S.vai==="buong",chay=S.duong_ham.trang_thai==="running",cong=S.cong;
+  return[h("div",{lop:"giua"},h("div",null,h("h1",null,"Chào "+(S.ten||"")),h("p",{lop:"mo"},tk.han_dung?"Hạn dùng bản web đến "+new Date(tk.han_dung*1000).toLocaleDateString("vi-VN"):"Tài khoản không giới hạn thời gian")),h("div",{lop:"hang",style:"margin:0"},!trongKhung&&h("a",{lop:"nut",href:"/"},"Vào TISA BOT"),h("a",{lop:"nut phu",href:cong+"/tai-khoan",target:"_blank",rel:"noopener"},"Mở trang tài khoản"))),
+  S.loi_nhip&&h("div",{lop:"bao canh"},"Chưa kết nối được trang tài khoản. TISA BOT vẫn chạy bình thường, sẽ tự nối lại."),
+  S.nhieu_may&&h("div",{lop:"bao"},"Máy này đang dùng Nhiều máy, nên việc chia vai do trang Nhiều máy lo."),
+  S.may_chu&&chinh&&!S.ai&&h("div",{lop:"bao canh"},"Máy chủ chưa có khoá API nên chưa trả lời khách được. Vào Hệ thống, mục Models, dán khoá API của anh/chị rồi bấm Đặt làm MAIN."),
+  S.may_chu&&chinh&&S.ai==="goi"&&h("div",{lop:"bao canh"},"Máy chủ đang dùng gói Claude hoặc ChatGPT tháng. Hai hãng chỉ cho gói tháng chạy trên máy cá nhân, để lâu có thể bị khoá tài khoản. Anh/chị nên đổi sang khoá API ở Hệ thống, mục Models."),
+  (S.can_dang_nhap_lai||[]).length>0&&h("div",{lop:"bao"},"Mỗi lượt đăng nhập của "+S.can_dang_nhap_lai.map(function(x){return{heygen:"HeyGen",snapgen:"SnapGen",canva:"Canva",apify:"Apify",higgsfield:"Higgsfield",metricool:"Metricool"}[x.toLowerCase()]||x}).join(", ")+" chỉ dùng được trên một máy. "+(S.may_chu?"Chúng đang ở lại máy tính của anh/chị.":"Chúng đã theo sang máy mới.")+" Muốn dùng cả ở đây thì vào Công cụ, đăng nhập lại."),
+  h("div",{lop:"the"},h("div",{lop:"giua"},h("div",null,h("h2",null,"Máy này: "+(S.may_chu?"Máy chủ 24/7":S.ten_may)),h("p",{lop:"mo"},S.cho_du_lieu?"Đang nhận dữ liệu từ máy tính của anh/chị, thường xong sau 5 đến 15 phút.":doi?(S.vai==="cho"?"Đang đợi máy chính cũ nhường.":"Đang đổi vai, TISA BOT tự khởi động lại khi các khung chat rảnh."):chinh?(S.may_chu?"Trực khách, chạy lịch và giữ địa chỉ web cả ngày lẫn đêm, không cần mở máy tính.":"Trực khách, chạy lịch và giữ địa chỉ web."):"Chat và giao việc bình thường. Chatbot, Zalo và lịch do máy chính lo.")),h("span",{lop:"nhan "+(doi?"v":chinh?"x":"")},doi?"Đang chuyển":chinh?"Máy chính":"Máy phụ")),
+    !chinh&&!doi&&S.nhan_viec&&h("p",{lop:"mo nho",style:"margin-top:8px"},"Máy chính chuyển việc nặng sang đây khi TISA BOT trên máy này đang mở."+(S.nao&&S.nao.luc?" Bộ não cập nhật "+luc(S.nao.luc)+(S.nao.giu?", giữ nguyên "+S.nao.giu+" tệp anh/chị đã sửa ở máy này.":"."):"")),
+    S.may_chu&&chinh&&h("p",{lop:"mo nho",style:"margin-top:8px"},(S.may_tinh||[]).length?"Việc nặng (dựng video, Chrome, đăng hội nhóm) chuyển sang "+S.may_tinh.map(function(m){return m.ten+(m.dang_bat?", đang mở":", đang tắt")}).join("; ")+". Máy tắt thì việc tự xếp hàng.":"Chưa có máy tính nào nối cùng tài khoản. Mở TISA BOT trên máy tính, đăng nhập tài khoản này, để làm được việc nặng."),
+    !chinh&&!doi&&!S.nhieu_may&&h("div",{lop:"hang"},nut("Làm máy chính",function(){hoi("Đưa máy này lên làm máy chính? Máy kia sẽ ngừng trực khách và chạy lịch.").then(function(x){if(x)lam("len-chinh")})}),nut("Lấy dữ liệu từ két",function(){hoi("Đặt dữ liệu từ két vào máy này? TISA BOT sẽ khởi động lại.").then(function(x){if(x)lam("ket-lay",{})})},null,"phu")),
+    S.vai==="cho"&&h("div",{lop:"hang"},nut("Máy cũ hỏng rồi, lấy quyền ngay",function(){hoi("Chỉ chọn khi máy cũ đã hỏng hoặc không còn chạy TISA BOT. Tiếp tục?").then(function(x){if(x)lam("len-chinh",{ep:true})})},null,"phu"))),
+  chinh&&h("div",{lop:"the"},h("h2",null,"Địa chỉ web"),!n.dia_chi_mo?h("p",{lop:"mo"},"Phần địa chỉ riêng sắp mở."):ham.bat&&ham.dia_chi&&!ham.loi?[h("div",{lop:"giua"},h("a",{lop:"dia",href:"https://"+ham.dia_chi,target:"_blank",rel:"noopener"},ham.dia_chi),h("span",{lop:"nhan "+(chay?"x":"v")},chay?"Đang mở":"Đang nối")),h("p",{lop:"mo nho",style:"margin-top:6px"},(S.may_chu?"Mở được từ điện thoại và máy khác bất cứ lúc nào.":"Mở được từ điện thoại và máy khác khi máy này bật.")+" Đổi tên ở trang tài khoản."),S.duong_ham.loi&&h("div",{lop:"bao loi"},S.duong_ham.loi),h("div",{lop:"hang"},nut("Tắt địa chỉ web","dia-chi",{bat:false},"phu"))]
+    :[h("p",{lop:ham.loi?"":"mo"},ham.bat?(LOIHAM[ham.loi]||ham.loi||"Đang tạo địa chỉ, khoảng một phút."):"Chưa bật. Bật lên để mở TISA BOT từ điện thoại và máy khác."),ham.bat&&ham.loi==="can_mat_khau"&&(S.mat_khau_goc?oMatKhau():h("div",{lop:"hang"},h("a",{lop:"nut phu",href:"/#p=account",target:trongKhung?"_top":null},"Mở mục Tài khoản để đặt"))),(!ham.bat||ham.loi==="dang_dung_duong_khac")&&h("div",{lop:"hang"},nut(ham.bat?"Dùng địa chỉ TISA":"Bật địa chỉ web","dia-chi",{bat:true}))]),
+  h("div",{lop:"the"},h("div",{lop:"giua"},h("div",null,h("h2",null,"Két dự phòng"),h("p",{lop:"mo"},n.ket?"Bản gần nhất: "+luc(n.ket.luc)+", "+Math.max(1,Math.round(n.ket.kich_thuoc/1048576))+" MB":"Chưa có bản nào.")),chinh&&nut("Cất ngay","ket-cat",null,"phu")),h("p",{lop:"mo nho",style:"margin-top:8px"},"Tự cất mỗi đêm: bộ não phần chữ, hội thoại, kết nối, cài đặt. Video và ảnh nặng không nằm trong két, anh/chị dùng Sao lưu dữ liệu để đưa lên Google Drive."),S.loi_ket&&!(S.viec||{}).loi&&h("div",{lop:"bao loi"},S.loi_ket)),
+  (n.may||[]).length>1&&h("div",{lop:"the"},h("h2",null,"Các máy của tài khoản"),n.may.map(function(m){return h("div",{lop:"may"},h("span",null,h("b",null,m.ten)," ",m.id===n.may_nay&&h("span",{lop:"mo nho"},"(máy này)")),h("span",{lop:"nhan "+(m.bat?"x":"")},(m.chinh?"Máy chính, ":"")+(m.bat?"đang bật":"đang tắt")))})),
+  h("div",{lop:"hang",style:"margin-top:22px"},nut("Đăng xuất máy này",function(){hoi("Đăng xuất tài khoản TISA trên máy này? Dữ liệu trên máy vẫn còn nguyên, địa chỉ web sẽ dừng.").then(function(x){if(x)lam("dang-xuat")})},null,"phu do"))]}
+
+function ve(){if(!S)return;var nd;
+  if(NGOAI)nd=S.duoc?manDangNhap():manNgoai();
+  else if(!S.bat)nd=[h("h1",null,"Tài khoản TISA"),h("p",{lop:"mo"},"Phần này chưa mở ở bản đang dùng.")];
+  else if(!S.da_noi)nd=manDangNhap();
+  else if(S.bi_khoa)nd=[h("h1",null,"Tài khoản đang tạm khoá"),h("p",null,S.ly_do||"Anh/chị nhắn Admin Học Viện TISA để được hỗ trợ."),h("div",{lop:"hang"},nut("Kiểm tra lại","hoi-ngay"))];
+  else if(!S.chon&&!S.nhieu_may&&S.vai!=="chinh"&&S.nhip.may)nd=manChon();
+  else nd=MOI&&S.vai==="chinh"?manMoi():manChinh();
+  goc.replaceChildren();them(goc,nd);var v=S.da_noi?theViec():null;if(v)goc.insertBefore(v,goc.children[1]||null);if(LOI)goc.insertBefore(h("div",{lop:"bao loi",role:"alert"},LOI),goc.children[1]||null)}
+function nhan(j){S=j;var dau=JSON.stringify([j,LOI]),dg=document.activeElement;if(dau===cu||(dg&&dg.tagName==="INPUT"&&goc.contains(dg)&&(dg.value||dg.type==="password")))return;cu=dau;ve()}
+function napVao(){return goiVao({viec:"xem"}).then(function(j){if(!j.ok&&!("tai_may" in j)){goc.textContent=j.error||"Chưa mở được trang.";return}
+  if(j.loi)LOI=j.loi;nhan(j);if(j.dang_cho)return goiVao({viec:"cho"}).then(function(k){if(k.trang_thai==="xong")location.href="/tisa-tai-khoan/?moi=1"})})}
+function nap(){return fetch("/tisa-tai-khoan/api/trang-thai"+(document.hidden?"":"?mo=1"),{credentials:"same-origin",cache:"no-store"}).then(function(r){NGOAI=r.status===401;return NGOAI?napVao():r.json().then(function(j){if(!j.ok){goc.textContent=j.error;return}nhan(j)})}).catch(function(){})}
+if(LOI)history.replaceState(null,"",location.pathname);
+nap();setInterval(function(){if(!document.hidden&&!ban)nap()},3000);
+})();
+</script>
+</body>
+</html>
