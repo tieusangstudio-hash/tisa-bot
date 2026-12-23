@@ -1,0 +1,265 @@
+{
+ "ten": "muon-nang",
+ "ten_hang": "Tiệm giặt sấy Nắng",
+ "khung": "9:16",
+ "do_net": "480p",
+ "mo_hinh": "happy_wan",
+ "vung": "Southern",
+ "phong_cach": "Photographed reality in a small Vietnamese city alley in the rainy season: true natural colours, real skin with pores, worn cotton, scuffed tiles, fine grain, 24 fps motion blur, spherical lens, shallow depth of field. A gentle comedy played completely straight.",
+ "cach_doc": {},
+ "nhan_vat": {
+  "TIN": {
+   "ta": "a thin Vietnamese man of twenty seven with messy short black hair, a small mole on the left cheek and tired eyes",
+   "ao": "a faded grey tank top, black shorts and bare feet",
+   "anh": "tin-mat.jpg",
+   "giong_id": "[CHỌN GIỌNG]",
+   "toc_do": 1.05
+  },
+  "BA_TU": {
+   "ta": "a Vietnamese landlady of sixty two with grey hair in a low bun, deep smile lines and thick eyebrows",
+   "ao": "a purple floral cotton blouse and matching trousers with plastic sandals",
+   "anh": "ba-tu-mat.jpg",
+   "giong_id": "[CHỌN GIỌNG]",
+   "toc_do": 1.0
+  },
+  "MY": {
+   "ta": "a Vietnamese woman of forty with a short black bob and thin round glasses pushed up on her head",
+   "ao": "a plain cream linen shirt with rolled sleeves and a dark blue apron",
+   "anh": "my-mat.jpg",
+   "giong_id": "[CHỌN GIỌNG]",
+   "toc_do": 1.05
+  }
+ },
+ "do_vat": {
+  "WHITE SHIRT": {
+   "ta": "a plain white cotton dress shirt with long sleeves, damp and creased"
+  },
+  "RICE COOKER": {
+   "ta": "a small old white rice cooker with a dented lid, standing on the tiled floor"
+  },
+  "BASIN": {
+   "ta": "a round red plastic basin holding exactly ONE damp white shirt"
+  }
+ },
+ "clip": [
+  {
+   "ma": "c1",
+   "giay": 15,
+   "nhan_vat": [
+    "TIN",
+    "BA_TU"
+   ],
+   "do_vat": [
+    "WHITE SHIRT",
+    "RICE COOKER"
+   ],
+   "khung_hinh": {
+    "anh": "k1.jpg",
+    "ta": "a narrow rented room at night, TIN on his knees beside the rice cooker on the left, BA_TU in the open doorway on the right, rain outside"
+   },
+   "truyen": "a young man tries to dry his only good shirt in a rice cooker, and his landlady finds this only mildly interesting",
+   "hook": "the rice cooker lid pops open, thick steam pours out, and a white shirt sleeve lies inside where rice belongs",
+   "dem": "exactly ONE man, exactly ONE older woman, exactly ONE rice cooker, exactly ONE white shirt",
+   "anh_sang": "one cold white tube light high on the left wall, blue rainy night through the window on the right, half of each face in shadow. Colour: cold blue 60, grey green 30, faded purple 10",
+   "vat_ly": "steam rises, spreads under the ceiling and thins out; the damp cotton is heavy and drips",
+   "am_thanh": "hard rain on a tin roof through the whole clip, a rice cooker click at 0.3 seconds, a soft hiss of steam",
+   "canh": [
+    {
+     "tu": 0,
+     "den": 2.8,
+     "may": "extreme close-up of the rice cooker from low, slow push in",
+     "viec": "the dented lid pops up, thick steam pours out, and the wet cuff of the WHITE SHIRT slides over the rim",
+     "thoai": []
+    },
+    {
+     "tu": 2.8,
+     "den": 5.6,
+     "may": "medium shot of the doorway from inside the room, slow slide to the left",
+     "viec": "BA_TU leans on the door frame with a rice paddle in her hand, sniffs twice and looks down at the RICE COOKER",
+     "thoai": [
+      {
+       "ai": "BA_TU",
+       "cach": "dry, completely serious",
+       "loi": "Nay ăn áo hả con?"
+      }
+     ]
+    },
+    {
+     "tu": 5.6,
+     "den": 8.6,
+     "may": "medium close-up of TIN near the floor, very slow push in",
+     "viec": "TIN kneels, pulls the collar out of the steam, rubs it between two fingers and keeps his eyes on the wet cotton",
+     "thoai": [
+      {
+       "ai": "TIN",
+       "cach": "small voice, embarrassed",
+       "loi": "Dạ, mai con phỏng vấn."
+      }
+     ]
+    },
+    {
+     "tu": 8.6,
+     "den": 11.6,
+     "may": "close-up of BA_TU in profile, slow push in",
+     "viec": "BA_TU turns her eyes to the window where rain falls in white sheets, and breathes out through her nose",
+     "thoai": [
+      {
+       "ai": "BA_TU",
+       "cach": "flat, thinking aloud",
+       "loi": "Mưa vầy, nắng đâu ra."
+      }
+     ]
+    },
+    {
+     "tu": 11.6,
+     "den": 15,
+     "may": "over TIN's shoulder toward the open door, slow push in that ends close on the rice paddle",
+     "viec": "BA_TU points the rice paddle out into the dark alley, where one far doorway glows warm yellow through the rain; TIN turns his head to follow it",
+     "thoai": [
+      {
+       "ai": "BA_TU",
+       "cach": "casual, helpful",
+       "loi": "Đầu hẻm có chỗ cho mượn đó."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ma": "c2",
+   "giay": 15,
+   "nhan_vat": [
+    "TIN",
+    "MY"
+   ],
+   "do_vat": [
+    "BASIN"
+   ],
+   "khung_hinh": {
+    "anh": "k2.jpg",
+    "ta": "a small laundry shop at night glowing warm yellow, MY behind a wooden counter on the right, TIN in a clear raincoat on the left, dark blue rain behind him"
+   },
+   "truyen": "the young man asks to borrow some sunshine, and the shop owner treats it as an ordinary order",
+   "hook": "a dripping man in a clear raincoat steps out of the blue rain into warm yellow light, hugging a red basin",
+   "dem": "exactly ONE man, exactly ONE woman, exactly ONE red basin, exactly ONE white shirt",
+   "anh_sang": "warm lamps low behind the counter on the right, blue rainy street behind TIN on the left, faces half lit from the warm side. Colour: warm yellow 55, midnight blue 35, red 10",
+   "vat_ly": "water runs off the raincoat and pools on the floor tiles; the machine door has real weight",
+   "am_thanh": "rain fading behind the door, a low hum of machines, a pen click at 6.5 seconds, a heavy door closing with a soft thud at 14 seconds",
+   "canh": [
+    {
+     "tu": 0,
+     "den": 3,
+     "may": "medium wide shot from inside the shop, slow pull back",
+     "viec": "TIN steps out of the rain into the yellow light with the red BASIN hugged to his chest, and stops, dripping",
+     "thoai": []
+    },
+    {
+     "tu": 3,
+     "den": 6.2,
+     "may": "medium shot of TIN across the counter, very slow push in",
+     "viec": "TIN sets the BASIN on the counter with both hands and looks at MY",
+     "thoai": [
+      {
+       "ai": "TIN",
+       "cach": "polite, unsure",
+       "loi": "Dạ, cho em mượn chút nắng."
+      }
+     ]
+    },
+    {
+     "tu": 6.2,
+     "den": 8.4,
+     "may": "medium close-up of MY, slow slide to the right",
+     "viec": "MY clicks her pen, looks at her notebook, her eyebrows stay level",
+     "thoai": [
+      {
+       "ai": "MY",
+       "cach": "brisk, everyday",
+       "loi": "Mượn mấy cái?"
+      }
+     ]
+    },
+    {
+     "tu": 8.4,
+     "den": 11.4,
+     "may": "close-up of TIN, slow push in",
+     "viec": "TIN looks down at the single shirt and pulls the BASIN against his stomach",
+     "thoai": [
+      {
+       "ai": "TIN",
+       "cach": "quiet, sincere",
+       "loi": "Dạ một. Mà nó quan trọng."
+      }
+     ]
+    },
+    {
+     "tu": 11.4,
+     "den": 15,
+     "may": "extreme close-up of hands and the round machine door, slow push in",
+     "viec": "MY lifts the shirt out of the BASIN, lays it flat inside the machine with both palms, and swings the door shut; warm light slides over both faces in the round glass",
+     "thoai": []
+    }
+   ],
+   "ao": {
+    "TIN": "a clear plastic raincoat with the hood up over a faded grey tank top, black shorts and wet plastic sandals"
+   }
+  },
+  {
+   "ma": "c3",
+   "giay": 10,
+   "nhan_vat": [
+    "TIN",
+    "BA_TU"
+   ],
+   "do_vat": [],
+   "khung_hinh": {
+    "anh": "k3.jpg",
+    "ta": "the same alley in early morning sun after rain, wet ground, TIN in a crisp white shirt on the left, BA_TU with a broom on the right"
+   },
+   "truyen": "the next morning the landlady checks the shirt and finds it still warm",
+   "hook": "a crisp white shirt walks out of a dark doorway into the first real sunshine of the clip",
+   "dem": "exactly ONE man, exactly ONE older woman, exactly ONE broom",
+   "anh_sang": "low morning sun from the far end of the alley behind both people, long wet reflections on the ground. Colour: warm gold 55, soft blue 30, purple 15",
+   "vat_ly": "puddles ripple under his shoes; the pressed cotton is dry and moves lightly",
+   "am_thanh": "birds, a distant motorbike, a broom on wet concrete until 2.8 seconds",
+   "canh": [
+    {
+     "tu": 0,
+     "den": 3,
+     "may": "medium wide shot down the alley, slow push in",
+     "viec": "TIN steps out of the doorway into the sun and straightens one cuff",
+     "thoai": []
+    },
+    {
+     "tu": 3,
+     "den": 6.4,
+     "may": "medium close-up of BA_TU, slow slide to the left",
+     "viec": "BA_TU blocks his way with the broom, pinches his sleeve between two fingers, and her eyebrows go up",
+     "thoai": [
+      {
+       "ai": "BA_TU",
+       "cach": "surprised, soft",
+       "loi": "Ủa, còn ấm nè."
+      }
+     ]
+    },
+    {
+     "tu": 6.4,
+     "den": 10,
+     "may": "close-up of TIN, very slow push in",
+     "viec": "TIN looks at his own sleeve, then at BA_TU, and smiles for the first time",
+     "thoai": [
+      {
+       "ai": "TIN",
+       "cach": "proud, understated",
+       "loi": "Dạ, nắng mượn mà."
+      }
+     ]
+    }
+   ],
+   "ao": {
+    "TIN": "a crisp ironed white cotton dress shirt with long sleeves, dark trousers and black shoes"
+   }
+  }
+ ]
+}

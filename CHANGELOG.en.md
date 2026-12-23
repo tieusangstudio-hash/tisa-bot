@@ -8,6 +8,20 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.154] - 2026-12-23
+### Added
+- **TISA V5.05: new partner Đạo Diễn Điện Ảnh (Film Director) for story-led ads.** TV spots, short films, situational ads, product and service films. Open Ask an expert, pick Đạo Diễn Điện Ảnh and type **Bắt Đầu**:
+  - Reads the user's Brain, asks one multiple-choice question at a time and proposes three fitting film types.
+  - Writes the script, 3 hooks and natural Vietnamese dialogue, with a checker for clichés, overlong lines and mixed regional accents.
+  - Creates each character's voice in HeyGen, sends it to Happy Wan so the character speaks with it, then checks lip timing line by line.
+  - Shoots the hardest scene first at the cheap setting, continues only when it passes, then edits and makes 3 covers.
+- Stops for approval at three points: script, look and price, edit. Never spends credits on its own.
+- Film work given in Chat, Team or Projects is routed to this partner.
+### Notes
+- Needs a Higgsfield account for clips and HeyGen for voices, connected on the Connections page. Without them it still writes the script, dialogue and prompts.
+- The Higgsfield connection uses plan credits; an API key uses a separate USD wallet. The API key path was only tested against a fake server, not with a real clip.
+- Restart TISA BOT after updating so Tâm knows the new partner.
+
 ## [0.631.153] - 2026-12-23
 ### Fixed
 - **TISA V5.04: posting to groups no longer fails with "unsupported format character".** It happened when the post text had a percent sign ("100% linen", "30% off") and each group got its own version: TISA stopped before posting. Posts with %, brackets, quotes and emoji now go out. Every step was run again on a real Windows machine. The ad copy writer had the same bug and is fixed too.

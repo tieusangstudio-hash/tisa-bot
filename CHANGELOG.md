@@ -6,6 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.154] - 2026-12-23
+### Thêm mới
+- **Bộ TISA V5.05: cộng sự Đạo Diễn Điện Ảnh, làm phim quảng cáo có câu chuyện.** TVC, phim ngắn, video quảng cáo có tình huống, video giới thiệu sản phẩm và dịch vụ. Mở Hỏi chuyên gia, chọn Đạo Diễn Điện Ảnh rồi gõ **Bắt Đầu**:
+  - Đọc Bộ Não của người dùng, hỏi từng câu có sẵn lựa chọn, đề xuất ba loại phim hợp nhu cầu.
+  - Viết kịch bản, 3 hook và lời thoại nghe như người thật. Có công cụ soát câu sáo, câu quá dài, giọng vùng miền lẫn lộn.
+  - Tạo giọng từng nhân vật bằng HeyGen, đưa giọng lên Happy Wan để nhân vật nói đúng giọng đó, rồi kiểm miệng từng câu.
+  - Quay thử cảnh khó nhất ở bản rẻ trước, đạt mới quay tiếp, dựng phim và làm 3 ảnh bìa.
+- Dừng ở ba chỗ chờ người dùng duyệt: kịch bản, hình và giá, bản dựng. Không tự tiêu credit.
+- Giao việc phim trong khung Trò chuyện, Team và Giao dự án thì Tâm chuyển đúng cho cộng sự này.
+### Lưu ý
+- Cần tài khoản Higgsfield để quay clip và HeyGen để tạo giọng, nối ở trang Kết nối. Chưa nối thì cộng sự vẫn viết kịch bản, thoại và prompt.
+- Quay qua kết nối Higgsfield thì trừ credit của gói. Quay bằng khóa API thì trừ ví đô la riêng của Higgsfield. Phần khóa API mới kiểm bằng máy chủ giả, chưa quay clip thật.
+- Cập nhật xong cần khởi động lại TISA BOT để Tâm biết cộng sự mới.
+
 ## [0.631.153] - 2026-12-23
 ### Sửa lỗi
 - **Bộ TISA V5.04: đăng bài hội nhóm không còn báo lỗi "unsupported format character".** Lỗi này gặp khi nội dung bài có dấu phần trăm (ví dụ "100% linen", "giảm 30%") và đăng kiểu mỗi nhóm một bản riêng: TISA dừng trước khi đăng. Nay bài có dấu %, ngoặc, nháy, biểu tượng đều đăng được. Đã chạy lại từng bước trên máy Windows thật. Phần viết mẫu quảng cáo có cùng lỗi cũng đã sửa.
