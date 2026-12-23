@@ -1320,8 +1320,11 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
             args.append("--user-agent=%s" % _ua_thuong(exe))
     _CHE_DO_MO[hoso] = ngam
     args.append(url or "about:blank")
+
+    def bat():
+        return subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
     try:
-        subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
+        tien_trinh, lan_bat = bat(), 1
     except OSError as e:
         return {"ok": False, "loi": "Không mở được trình duyệt: %s" % e}
     _CONG_DONG.clear()          # vừa bật trình duyệt: bỏ kết quả "cổng đóng" cũ
@@ -1336,6 +1339,17 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
             if not url:
                 await _trang_chu(hoso)
             return {"ok": True, "da_mo": False}
+        if tien_trinh.poll() is not None and lan_bat < 4:
+            # (23/12/2026) Chrome vừa bật đã tự thoát mà cổng chưa mở: Chrome cũ của hồ sơ này còn đang tắt dở (Windows tắt chậm hơn Mac) nên nhận việc rồi
+            # tắt luôn. Chờ một nhịp rồi bật lại, không để cả đợt đăng dừng vì "trình duyệt chưa sẵn sàng".
+            lan_bat += 1
+            await asyncio.sleep(1.5)
+            try:
+                tien_trinh = bat()
+            except OSError as e:
+                return {"ok": False, "loi": "Không mở được trình duyệt: %s" % e}
+    if tien_trinh.poll() is not None:
+        return {"ok": False, "loi": "Cửa sổ Chrome của trình duyệt \"%s\" đang mở sẵn theo cách TISA không điều khiển được. Anh đóng hết các cửa sổ Chrome đó (hoặc khởi động lại máy) rồi chạy lại." % _ten_hs(hoso)}
     return {"ok": False, "loi": "Trình duyệt chưa sẵn sàng. Máy có màn hình không? Thử bấm Mở trình duyệt lại."}
 
 
@@ -1458,6 +1472,11 @@ class _Phien:
         self.id = 0
         self.cho: dict = {}
         self.tac_vu = None
+        self._ham_sk = None
+
+    def nghe_su_kien(self, ham) -> None:
+        """(22/12/2026) Nhận sự kiện của tab này (vd hộp "Rời khỏi trang?") trong lúc phiên còn mở."""
+        self._ham_sk = ham
 
     async def __aenter__(self):
         import websockets
@@ -1480,7 +1499,14 @@ class _Phien:
         try:
             async for m in self.ws:
                 d = json.loads(m)
-                f = self.cho.pop(d.get("id"), None) if "id" in d else None
+                if "id" not in d:
+                    if self._ham_sk:
+                        try:
+                            self._ham_sk(d.get("method", ""), d.get("params") or {})
+                        except Exception:  # noqa: BLE001
+                            pass
+                    continue
+                f = self.cho.pop(d.get("id"), None)
                 if f and not f.done():
                     f.set_result(d)
         except Exception:  # noqa: BLE001
@@ -1517,6 +1543,82 @@ class _Phien:
         if r.get("exceptionDetails"):
             raise RuntimeError("lỗi trang: " + str((r["exceptionDetails"].get("exception") or {}).get("description") or r["exceptionDetails"].get("text"))[:200])
         return r["result"] if tham_chieu else (r.get("result") or {}).get("value")
+
+
+class TabKet(RuntimeError):
+    """Tab đứng hẳn: Chrome không nhận lệnh nào của tab này nữa (thường vì hộp "Rời khỏi trang?" đang chặn). Chỉ còn cách bỏ tab, mở tab mới."""
+
+
+async def _canh_roi_trang(p) -> list:
+    """(22/12/2026, chủ báo đợt đăng nhóm lỗi hàng loạt "trình duyệt không trả lời (Page.navigate)") Trang đang có bài soạn dở thì Chrome hỏi "Rời khỏi trang?".
+    Hộp đó chặn CẢ tab: lệnh chuyển trang và mọi lệnh sau đều treo, nhóm sau lỗi theo nhóm trước. Phải bật nghe TRƯỚC khi chuyển trang mới đóng được hộp
+    (hộp đã hiện rồi mới nối vào thì Chrome trả "No dialog is showing"). Gọi hàm này ngay trước lệnh chuyển, tải lại trang; hiệu lực tới khi đóng phiên p.
+    Trả danh sách loại hộp đã gặp. Tab đã đứng từ trước: ném TabKet."""
+    gap: list = []
+    viec: set = set()
+
+    async def dong(kieu: str):
+        try:       # rời trang, thông báo: đồng ý. Hộp hỏi có / không và hộp đòi gõ chữ: bấm Huỷ, không đồng ý thay anh.
+            await p.gui("Page.handleJavaScriptDialog", {"accept": kieu in ("beforeunload", "alert")}, timeout=5)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def nghe(me, pr):
+        if me == "Page.javascriptDialogOpening":
+            gap.append(str(pr.get("type") or ""))
+            t = asyncio.get_running_loop().create_task(dong(gap[-1]))
+            viec.add(t)
+            t.add_done_callback(viec.discard)
+
+    p.nghe_su_kien(nghe)
+    try:
+        await p.gui("Page.enable", {}, timeout=10)
+    except RuntimeError as e:
+        if "không trả lời" in str(e):
+            raise TabKet("tab đang đứng, không nhận lệnh")
+        raise
+    return gap
+
+
+async def _di_toi(p, url: str, toi_da: float = 30.0) -> str:
+    """Chuyển trang trong tab của phiên p, tự đồng ý hộp "Rời khỏi trang?". Trả lỗi mạng của Chrome (vd net::ERR_INTERNET_DISCONNECTED), rỗng = ổn.
+    Tab không trả lời: ném TabKet để nơi gọi bỏ tab, mở tab mới."""
+    await _canh_roi_trang(p)
+    try:
+        r = await p.gui("Page.navigate", {"url": url}, timeout=toi_da)
+    except RuntimeError as e:
+        if "không trả lời" in str(e):
+            raise TabKet("trình duyệt không trả lời (Page.navigate)")
+        raise
+    loi = str(r.get("errorText") or "")
+    return "" if loi == "net::ERR_ABORTED" else loi
+
+
+async def _bo_tab_ket(tid: str) -> bool:
+    """Đóng tab đã đứng, CHỈ khi tab do TISA BOT mở (Chrome của anh: không bao giờ đóng tab anh tự mở). Gọi sau khi đã có tab mới để không đóng tab cuối."""
+    if not tid:
+        return False
+    if _ngoai() and not (chu_cua_tab(tid) or tid in (_tt.get("tab_ho_so") or {})):
+        return False
+    try:
+        async with _Phien(await _ws_url_trinh_duyet()) as b:
+            await b.gui("Target.closeTarget", {"targetId": tid}, timeout=8)
+    except Exception:  # noqa: BLE001
+        return False
+    _ghi_nk({"op": "bo_tab_ket", "ket_qua": "ok", "mo_ta": "Tab bị đứng, TISA BOT đóng và làm tiếp ở tab mới"})
+    return True
+
+
+async def _di_toi_tab(t: dict, url: str) -> None:
+    """Chuyển tab t sang url. Tab đứng thì mở tab mới (thành tab đang làm) rồi bỏ tab đứng."""
+    try:
+        async with _Phien(t["webSocketDebuggerUrl"]) as p:
+            await _di_toi(p, url)
+            await _doi_tai(p)
+    except TabKet:
+        await _tab_moi(url)
+        await asyncio.sleep(2.0)
+        await _bo_tab_ket(t["id"])
 
 
 async def _trang_hien_tai() -> dict:
@@ -2429,9 +2531,7 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
                 if t_san is not None:
                     await _chuyen_tab(t_san)
                     if str(t_san.get("url") or "").split("#")[0].rstrip("/") != url.split("#")[0].rstrip("/"):
-                        async with _Phien(t_san["webSocketDebuggerUrl"]) as p:
-                            await p.gui("Page.navigate", {"url": url})
-                            await _doi_tai(p)
+                        await _di_toi_tab(t_san, url)
                     t = t_san
                 elif _ngoai():
                     t = None          # Chrome của anh: luôn mở tab mới, không đè lên tab anh đang dùng
@@ -2445,9 +2545,7 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
                     await _tab_moi(url)
                     await asyncio.sleep(2.0)       # chờ tab mới tải trước khi nhìn
                 else:
-                    async with _Phien(t["webSocketDebuggerUrl"]) as p:
-                        await p.gui("Page.navigate", {"url": url})
-                        await _doi_tai(p)
+                    await _di_toi_tab(t, url)
             else:
                 await asyncio.sleep(1.5)
             _ghi_nk({"op": "open", "ket_qua": "ok", "mo_ta": url[:140], "host": urllib.parse.urlparse(url).netloc})
@@ -2777,6 +2875,7 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
         return "Đã cuộn %s %dpx. Gọi look để thấy phần mới." % (huong, px)
     if op in ("back", "forward", "reload"):
         h = await p.gui("Page.getNavigationHistory")
+        await _canh_roi_trang(p)               # trang có bài soạn dở: tự đồng ý hộp "Rời khỏi trang?", không để tab đứng
         if op == "reload":
             await p.gui("Page.reload")
         else:

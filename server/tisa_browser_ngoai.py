@@ -294,6 +294,13 @@ class PhienNgoai:
         _, self.trinh, self.tid = (url.split(":", 2) + ["", ""])[:3]
         self.k = ket_noi(self.trinh)
         self.ss = ""
+        self._nghe_sk = False
+
+    def nghe_su_kien(self, ham) -> None:
+        """(22/12/2026) Nhận sự kiện của tab này (vd hộp "Rời khỏi trang?") trong lúc phiên còn mở."""
+        if self.ss:
+            self.k.su_kien[self.ss] = ham
+            self._nghe_sk = True
 
     async def __aenter__(self):
         if not await self.k.noi():
@@ -308,6 +315,8 @@ class PhienNgoai:
         return self
 
     async def __aexit__(self, *a):
+        if self._nghe_sk:
+            self.k.su_kien.pop(self.ss, None)
         if self.ss:
             try:
                 await self.k.gui("Target.detachFromTarget", {"sessionId": self.ss}, timeout=5)
@@ -351,4 +360,7 @@ def loi_de_hieu(k: KetNoi) -> str:
         return ("CHUA_CHO_PHEP: %s trên máy chủ đang hỏi \"Cho phép gỡ lỗi từ xa?\" mà chưa ai bấm. Anh bấm \"Cho phép\" ở khung Trình duyệt bên phải ô chat "
                 "(bấm được từ bất kỳ máy nào đang mở TISA BOT, không cần ngồi máy chủ), hoặc bật Toàn quyền để TISA BOT tự bấm; rồi gọi lại. "
                 "KHÔNG tự bấm hộp này bằng tisa_desktop_do." % ten)
+    if "403" in str(k.loi):
+        return ("KHONG_NOI_DUOC: %s từ chối cho TISA BOT nối vào. Thường do anh vừa bấm Huỷ (Cancel) ở hộp xin phép, hoặc %s đang đứng ở màn hình chọn hồ sơ / đăng nhập, "
+                "chưa có cửa sổ web nào. Nhờ anh mở một cửa sổ %s bình thường rồi bấm chạy lại, thấy hộp xin phép thì bấm Cho phép (Allow)." % (ten, ten, ten))
     return "KHONG_NOI_DUOC: không nối được %s của anh (%s). Nhờ anh mở lại bảng Điều khiển của AI để nối lại." % (ten, k.loi or "lỗi lạ")

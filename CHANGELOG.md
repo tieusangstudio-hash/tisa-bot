@@ -6,6 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.150] - 2026-12-23
+### Sửa lỗi
+- **Bộ TISA V5.01: đăng bài Hội nhóm chạy được trên máy Windows.** Trước đây học viên dùng Windows bấm Duyệt và chạy thì đợt đăng dừng ngay hoặc đứng im, không báo lý do. Đã tìm ra và sửa bốn nguyên nhân chỉ có trên Windows:
+  - AI viết bản riêng cho từng nhóm bị lỗi (hết lượt, mạng chậm) là cả đợt chết theo. Nay dùng bài chung để đăng tiếp và ghi rõ nhóm nào dùng bài chung.
+  - Tệp nhật ký hoặc sổ nhóm đang mở bằng Excel, hoặc Excel đã lưu lại sổ nhóm, làm đợt đăng dừng. Nay vẫn đăng bình thường, nhật ký tự ghi bù sau.
+  - Phần mềm diệt virus hoặc OneDrive giữ tệp sổ trong tích tắc làm việc tạo đợt, lưu bài bị lỗi. Nay TISA chờ một nhịp rồi ghi lại, và không bao giờ coi sổ đang bị giữ là sổ trống.
+  - Trình duyệt cũ đang tắt dở làm TISA báo "Trình duyệt chưa sẵn sàng". Nay TISA tự chờ và mở lại.
+- **Hội nhóm không còn mở Facebook rồi đứng im (cả Mac và Windows):** tab Facebook bị treo thì tự đóng tab đó và mở tab mới; máy ngủ dậy thì tự nối lại Chrome; ảnh nặng được thu gọn trước khi tải lên; đang đứng tên Trang thì chuyển về tên cá nhân rồi mới đăng.
+- **Đợt dừng luôn ghi rõ lý do** ngay trên thẻ của đợt và có nút Chạy tiếp để đăng các nhóm còn lại.
+- **Không đăng trùng:** đang đăng mà bị đứt thì lần sau TISA xem bài đã lên nhóm chưa rồi mới đăng tiếp. Lịch đăng chỉ chạy ở máy đã bật lịch.
+### Cải thiện
+- Chrome từ chối kết nối thì báo đúng việc cần làm, kèm tên nút tiếng Anh (Allow, Cancel) cho máy dùng Chrome tiếng Anh.
+- Nhật ký máy chủ trên Windows ghi được tiếng Việt có dấu.
+
 ## [0.631.149] - 2026-12-23
 ### Sửa lỗi
 - **Bộ TISA V5.00: ghi âm cuộc họp không còn tự tắt.** Trước đây trang TISA BOT bị tải lại giữa buổi họp là phần ghi âm mất theo mà không báo gì. Nay tải lại trang thì tự ghi tiếp đúng buổi đó. Lỡ đóng thẻ rồi mở lại thì có nút Ghi tiếp hoặc Kết thúc và tóm tắt; phần đã ghi còn đủ.

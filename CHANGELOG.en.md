@@ -8,6 +8,20 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.150] - 2026-12-23
+### Fixed
+- **TISA V5.01: posting to Facebook groups (Hội nhóm) works on Windows.** On Windows, pressing Duyệt và chạy (approve and run) used to stop at once or sit still without a reason. Four Windows-only causes were found and fixed:
+  - When the AI failed to write a separate version for a group (out of quota, slow network), the whole batch died. It now posts the shared text and says which groups used it.
+  - A log or group list open in Excel, or a group list saved again by Excel, stopped the batch. Posting now carries on and the log is filled in later.
+  - Antivirus or OneDrive holding the data file for a moment made creating a batch or saving a post fail. TISA now waits and writes again, and never treats a locked file as an empty one.
+  - An old browser that was still closing led to "Trình duyệt chưa sẵn sàng" (browser not ready). TISA now waits and opens it again.
+- **Group posting no longer opens Facebook and sits still (Mac and Windows):** a frozen Facebook tab is closed and replaced, Chrome is reconnected after the computer sleeps, heavy images are reduced before upload, and a Page identity is switched back to the personal profile before posting.
+- **A stopped batch always shows why** on its card, with a Chạy tiếp (continue) button for the remaining groups.
+- **No duplicate posts:** if a post was interrupted, TISA checks whether it is already in the group before posting again. Schedules only run on the computer where they were switched on.
+### Improved
+- When Chrome refuses the connection, the message says what to do and names the English buttons (Allow, Cancel).
+- The server log on Windows keeps Vietnamese accents.
+
 ## [0.631.149] - 2026-12-23
 ### Fixed
 - **TISA V5.00: meeting recording no longer stops by itself.** If the TISA BOT page reloaded during a meeting, the recording used to disappear without a word. A reload now resumes the same meeting on its own. If the tab was closed, reopening it offers to continue or to finish and summarise; everything recorded so far is kept.

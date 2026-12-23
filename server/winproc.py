@@ -57,6 +57,25 @@ def co_moi(cf: int, co_console: bool) -> int:
     return cf
 
 
+def chu_viet_cho_nhat_ky(dong=None) -> int:
+    """(23/12/2026) Windows: `python.exe main.py > tisa.log` ghi sổ bằng bảng mã cũ của máy (cp1252, cp1258) nên `print` một câu tiếng Việt là văng
+    UnicodeEncodeError. Câu in đó thường nằm trong phần xử lý lỗi, nên lỗi nhỏ thành chết cả việc (đăng hội nhóm dừng im). Đổi sang UTF-8,
+    chữ nào không ghi được thì thay dấu hỏi, không văng. Trả về số luồng đã đổi. Máy Mac, Linux vốn UTF-8 nên không đụng."""
+    n = 0
+    for x in ((sys.stdout, sys.stderr) if dong is None else dong):
+        try:
+            if x is not None and str(getattr(x, "encoding", "") or "").lower().replace("-", "") != "utf8":
+                x.reconfigure(encoding="utf-8", errors="replace")
+                n += 1
+        except Exception:  # noqa: BLE001
+            pass
+    return n
+
+
+if os.name == "nt":
+    chu_viet_cho_nhat_ky()
+
+
 _DA_CAI = {"v": False}
 
 
