@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.159] - 2026-12-24
+### Sửa lỗi
+- **Bộ TISA V5.10: bật Giao tiếp nhờ cộng sự làm việc, lệnh không còn chồng lên nhau.** TISA BOT chờ anh/chị nói hết câu, gộp các đoạn ngắt quãng thành một việc và trả lời một lần. Trước đây mỗi đoạn nói thành một việc riêng, tối đa ba việc cùng giành một trang web và một con chuột.
+- **Nói thêm hoặc sửa giữa chừng thì vào thẳng việc đang làm.** Ví dụ đang điền địa chỉ mà nói "phường Bến Thành, không phải Bến Nghé" thì chỉ sửa đúng chỗ đó. Việc không đụng tới màn hình, như hỏi doanh thu, vẫn chạy song song.
+- **Giao việc bằng giọng nói chạy đúng model và mức suy nghĩ đang chọn ở ô chat.** Trước đây nó chạy theo cài đặt riêng của cộng sự. Việc phải điền và bấm trên trang luôn nghĩ ít nhất ở mức cao, nên có thể dùng nhiều lượt hơn trước.
+- **Không còn gõ nhầm sang ô khác khi danh sách gợi ý xổ xuống che ô bên dưới.**
+- **Đang chia sẻ màn hình bằng Zoom, Teams hoặc Webex thì Nói là làm vẫn nhìn thấy trang và bấm được.** Trước đây lớp phủ trong suốt của phòng họp che mất trang.
+### Cải thiện
+- **Hiểu biểu mẫu trước khi điền.** Cộng sự đọc hết tên ô, ô bắt buộc, chữ hướng dẫn và lỗi trang báo, tra trên mạng chỗ chưa chắc, điền một lượt rồi đọc lại từng ô. Ô đã đúng thì để yên, ô có sẵn nội dung thì hỏi trước khi thay.
+- Nút bị mờ hoặc bị che thì TISA BOT nói rõ lý do, không bấm bừa.
+
 ## [0.631.158] - 2026-12-24
 ### Sửa lỗi
 - **Bộ TISA V5.09: vào qua địa chỉ riêng chỉ cần gõ mật khẩu của máy.** Trước đây trang đăng nhập hỏi thêm tên tài khoản (tên có sẵn là admin) mà không nói cho anh/chị biết, nên gõ đúng mật khẩu vẫn báo sai. Gõ email của tài khoản TISA cũng vào được, miễn đúng mật khẩu của máy.

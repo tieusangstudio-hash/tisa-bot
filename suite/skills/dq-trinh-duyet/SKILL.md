@@ -9,7 +9,7 @@ Dùng khi việc **không có MCP hay API** và phải thao tác trực tiếp t
 
 ## Hai công cụ
 - `tisa_browser_look` (chỉ xem): `op=open url=...` mở trang (tự bật cửa sổ nếu chưa mở); `op=look` xem trang: chữ và danh sách nút, ô nhập đánh số `[n]`; `op=screenshot` chụp màn hình (đọc ảnh bằng công cụ đọc tệp khi cần nhìn bố cục); `op=tabs`; `op=status`.
-- `tisa_browser_do` (thao tác): `click id=n`; `type id=n text=...`; `press key=Enter|Tab|Escape`; `scroll huong=down|up`; `select id=n value=...`; `upload id=n path=...`; `wait ms=... text=...`; `wait_user ly_do=...`; `back`, `forward`, `reload`, `new_tab url=...`, `switch_tab`, `close_tab`.
+- `tisa_browser_do` (thao tác): `dien_bieu_mau cac_o=[...]` (điền nhiều ô một lượt); `click id=n`; `type id=n text=...`; `press key=Enter|Tab|Escape`; `scroll huong=down|up`; `select id=n value=...`; `upload id=n path=...`; `wait ms=... text=...`; `wait_user ly_do=...`; `back`, `forward`, `reload`, `new_tab url=...`, `switch_tab`, `close_tab`.
 
 ## Trình duyệt anh đã chọn (BẮT BUỘC làm đúng)
 Anh chọn trình duyệt nào trong bảng thì **chỉ được dùng đúng trình duyệt đó**: nó là trình duyệt "đang dùng" (nhãn "AI đang dùng"). **Đầu mỗi việc có trình duyệt**, gọi `tisa_browser_look op=profiles`, đọc trình duyệt "đang dùng mặc định" và nói với anh một câu: "Em dùng trình duyệt <tên>". Mọi lệnh sau đó cứ để mặc định (hoặc truyền đúng `trinh_duyet` anh nói). **Không bao giờ** tự đổi sang trình duyệt khác, không mở trang ở trình duyệt khác, dù trình duyệt kia đang mở sẵn hay đang đăng nhập đúng trang cần. Trình duyệt anh chọn chưa mở thì `open` đúng nó; chưa đăng nhập đúng tài khoản thì báo anh, không lấy trình duyệt khác thay. Mỗi kết quả `look` ghi dòng "TRÌNH DUYỆT ĐANG DÙNG": nếu khác trình duyệt anh chọn thì dừng và báo anh.
@@ -30,6 +30,19 @@ Trong danh sách có thể có mục **"Chrome của anh"** (hoặc Edge, Brave 
 3. **Làm đúng một bước** (`click`, `type`...), rồi `look` để **kiểm chứng bằng bằng chứng thật**: chữ xác nhận, địa chỉ trang đổi, ô đã có nội dung. Không có bằng chứng thì chưa coi là xong.
 4. **Lệch thì sửa**: không thấy nút thì `scroll`, mở menu, hoặc thử nhãn khác; hộp thoại chắn thì xử lý hộp thoại; bị đưa về trang đăng nhập thì `wait_user`. Kẹt cùng một chỗ ba lần thì dừng, mô tả đúng chỗ kẹt (kèm `screenshot`) cho anh.
 5. **Báo xong có bằng chứng**: nói đã làm gì, trang cuối (tên, địa chỉ), ảnh chụp nếu cần. Việc tạo, đăng: ghi lại đường dẫn hoặc mã vừa tạo.
+
+## Điền biểu mẫu: hiểu trước, điền một lần, kiểm một lần
+Áp dụng cho mọi việc có từ hai ô trở lên: tạo hồ sơ Google Maps doanh nghiệp, tạo tài khoản, đăng ký, khai thông tin, thiết lập trang.
+1. **Đọc cả biểu mẫu**: `tisa_browser_look op=bieu_mau`. Công cụ trả từng ô kèm nhãn, hướng dẫn, dấu bắt buộc, đang có gì, chọn trong danh sách nào, trang báo lỗi gì. Với mỗi ô, tự trả lời: trang này cần thông tin gì ở đây, định dạng nào. Không đoán theo vị trí.
+2. **Gom thông tin thật**: hồ sơ doanh nghiệp trong bộ não, bộ nhớ, lời anh vừa nói. Chỗ nào chưa chắc thì **tra trên mạng trước khi điền** (`tisa_web_search`, `tisa_web_fetch`): trang yêu cầu gì, danh mục ngành nào đúng, tên phường xã hiện hành, mã bưu chính.
+   - Địa chỉ Việt Nam: từ 01/07/2025 còn 34 tỉnh thành, **bỏ cấp quận huyện**, nhiều phường xã gộp và đổi tên. Có địa chỉ cũ thì tra tên phường xã mới rồi chọn đúng mục mà trang đang có. Trang còn dùng tên cũ thì theo danh sách của trang.
+3. **Thiếu thì hỏi một lần**: gom hết thứ còn thiếu vào một câu ngắn. Không bịa số điện thoại, địa chỉ, giờ mở cửa.
+4. **Điền một lượt**: `tisa_browser_do op=dien_bieu_mau cac_o=[{"id":3,"text":"..."},{"id":5,"value":"mục trong danh sách"},{"id":7,"chon":true}]`. Ô có gợi ý xổ ra (địa chỉ, danh mục) thì chọn đúng dòng gợi ý công cụ liệt kê, đừng để chữ gõ tay.
+5. **Ô có dấu ✓ là xong**. Không điền lại, không sửa cho đẹp. Công cụ trả `O_DUNG_ROI`, `GIU_NGUYEN`, `DANG_CO_SAN` nghĩa là ô đang ổn: chuyển sang ô khác. Chỉ dùng `sua=true ly_do="..."` khi anh bảo sửa, trang báo lỗi, hoặc đã tra ra bằng chứng giá trị cũ sai. `DUNG_SUA` thì dừng sửa ô đó, hỏi anh.
+6. **Bấm không ăn thì tìm nguyên nhân**: `NUT_MO` là còn thiếu ô (công cụ kể tên), `BI_CHE` là có hộp thoại che (xử lý hộp đó trước). Không bấm lặp một chỗ.
+7. Sang bước mới của biểu mẫu nhiều trang thì đọc lại `op=bieu_mau`. Bước gửi đi cuối cùng thì theo luật duyệt.
+
+**Anh nói thêm giữa chừng** (tin có nhãn "Anh nói thêm qua cuộc gọi"): đó là lời cho chính việc đang làm. Chỉ đổi đúng chỗ anh nhắc, giữ nguyên phần đã đúng; là việc khác thì làm sau khi xong phần dở. Công cụ trả `DANG_BAN` nghĩa là việc khác của anh đang cầm chuột ở trang đó: không tranh, đợi.
 
 ## Luật an toàn (công cụ cũng tự chặn, không được tìm cách vòng)
 - **Mật khẩu, mã xác thực (OTP, 2FA), số thẻ, CAPTCHA, kiểm tra "bạn là người"**: agent KHÔNG nhập, KHÔNG giải. Gặp thì nói với anh việc cần làm, rồi `wait_user ly_do="..."` để chờ anh làm ngay trong cửa sổ trình duyệt. Xong tự làm tiếp.
@@ -62,8 +75,8 @@ Học viên không biết cách nối. Việc của agent: tự điều khiển 
 **Tìm kiếm trong trang cần đăng nhập** (ví dụ đối thủ, thư viện quảng cáo): `open`, `type` từ khóa vào ô tìm, `press Enter`, `look`, `scroll` để đọc thêm; ghi lại tên, đường dẫn, số liệu thấy được.
 
 ## Mẹo
-- Ô nhập có chữ cũ: `type` tự xóa chữ cũ rồi gõ (đặt `xoa=false` nếu muốn gõ nối).
-- Danh sách chọn thật (`danh sách chọn`) dùng `select`; menu tự vẽ thì `click` mở rồi `click` từng mục.
+- Ô nhập có chữ cũ: chữ đã đúng thì `type` tự bỏ qua; khác thì cần `sua=true ly_do="..."` mới thay (đặt `xoa=false` nếu muốn gõ nối). Gõ xong công cụ tự đọc lại ô.
+- Danh sách chọn dùng `select id=n value=...`, cả loại thật lẫn menu tự vẽ. Khớp nhiều mục thì công cụ liệt kê, gọi lại với đúng chữ của một mục.
 - Trang tải chậm: `wait text="..."` chờ một chữ cụ thể thay vì chờ mù.
 - Nội dung quan trọng thấy qua `look` bị cắt: `scroll` và `look` lại, hoặc `screenshot`.
 

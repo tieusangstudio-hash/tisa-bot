@@ -32,6 +32,8 @@ import threading
 import time
 from pathlib import Path
 
+import tisa_bieu_mau as BM
+
 try:   # đứng ở đầu tệp: FastAPI đọc chú thích kiểu theo tên toàn cục
     from fastapi import Request
 except Exception:  # noqa: BLE001
@@ -993,6 +995,22 @@ _OP_AD_NHIEU = ("tim", "cho", "bam_ma", "go_ma", "dat_ma", "chon_ma", "cuon_toi_
 _OP_AD_LAM = {"bam_ma": "click", "go_ma": "type", "dat_ma": "type", "chon_ma": "click", "cuon_toi_ma": "scroll"}
 
 
+def _gia_tri_ma(A, ma: str):
+    """Chữ đang có trong ô theo mã, None nếu không đọc được hoặc là ô che chữ. Chỉ để so và báo lại."""
+    try:
+        if ma.startswith("@ax"):
+            import tisa_ax
+            v = tisa_ax.gia_tri(ma)
+        else:
+            d = A.chay(["get", ma, "--property", "value"], 8)
+            if not d.get("ok"):
+                return None
+            v = (d.get("data") or {}).get("value")
+        return None if v is None or "•" in str(v) else str(v)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _cay_tro_nang(p, op: str, a: dict) -> str:
     """Đọc và bấm theo cây trợ năng (tisa_ad). Rẻ token hơn ảnh chụp rất nhiều khi biết cần nút nào. Đi qua đúng các chốt của điều khiển máy."""
     try:
@@ -1098,6 +1116,9 @@ def _cay_tro_nang(p, op: str, a: dict) -> str:
         if kq:
             return kq
     text = str(a.get("text") or "")
+    cu = _gia_tri_ma(A, ma) if a.get("_ai") and op in ("go_ma", "dat_ma") else None
+    if cu is not None and cu.strip() and BM.giong(cu, text):
+        return "O_DUNG_ROI: ô %s đang có đúng \"%s\" rồi, em không gõ lại. Làm ô tiếp theo." % (A._ma_ngan(ma), cu.strip()[:80])
     if ma.startswith("@ax"):            # mã của bộ đọc nhanh "Nói là làm" (tisa_ax): bấm thẳng, vẫn qua mọi chốt ở trên
         import tisa_ax
         d = tisa_ax.lam(op, ma, text, str(a.get("kieu") or "").lower())
@@ -1121,6 +1142,14 @@ def _cay_tro_nang(p, op: str, a: dict) -> str:
         return A.loi_ngan(d)
     viec = {"bam_ma": "bấm", "go_ma": "gõ %d ký tự vào" % len(text), "dat_ma": "đặt giá trị cho", "chon_ma": "chọn \"%s\" ở" % text[:40], "cuon_toi_ma": "cuộn tới"}[op]
     _nk(op, "ok", "Đã %s %s trong %s (cây trợ năng)" % (viec, A._ma_ngan(ma), app), A._ma_ngan(ma))
+    if cu is not None:
+        time.sleep(0.12)
+        moi = _gia_tri_ma(A, ma)
+        if moi is not None:
+            if BM.giong(moi, text):
+                return "Đã %s %s trong %s. Đã đọc lại: ô đang có \"%s\", ĐÚNG, không gõ lại." % (viec, A._ma_ngan(ma), app or "ứng dụng", moi.strip()[:80])
+            return ("Đã %s %s trong %s. CHÚ Ý: đọc lại thấy ô đang có \"%s\"%s, khác nội dung cần điền. Muốn thay cả ô thì dùng op=dat_ma; đừng gõ lặp y như cũ." %
+                    (viec, A._ma_ngan(ma), app or "ứng dụng", moi.strip()[:120], " (ô có sẵn chữ từ trước, go_ma gõ nối thêm)" if cu.strip() and op == "go_ma" else ""))
     return ("Đã %s %s trong %s (không di chuột thật, không giành cửa sổ). Kiểm lại bằng op=tim (rẻ) thay vì screenshot; giao diện đã đổi thì mã cũ hết hạn, tìm lại." %
             (viec, A._ma_ngan(ma), app or "ứng dụng"))
 
@@ -1886,13 +1915,13 @@ def _nhieu_buoc(p, a: dict) -> str:
             xong += 1
             continue
         try:
-            r = _cay_tro_nang(p, op_i, b) if op_i in _OP_AD_NHIEU else _lam(p, op_i, b)
+            r = _cay_tro_nang(p, op_i, dict(b, _ai=a.get("_ai"))) if op_i in _OP_AD_NHIEU else _lam(p, op_i, b)
         except Exception as e:  # noqa: BLE001
             r = "LOI: %s: %s" % (type(e).__name__, str(e)[:120])
         dong = str(r).splitlines()[0][:170]
         ket.append("%d. %s: %s" % (i, op_i, dong))
         if op_i in _OP_AD_NHIEU:
-            thanh_cong = str(r).startswith("Kết quả tìm") if op_i == "tim" else str(r).startswith(("Đã ", "DA_THAY"))
+            thanh_cong = str(r).startswith("Kết quả tìm") if op_i == "tim" else str(r).startswith(("Đã ", "DA_THAY", "O_DUNG_ROI"))
             ma_loi = str(r).split(":", 1)[0]
             if not thanh_cong and ma_loi not in ("CAN_DUYET", "DA_DUNG", "BI_CHEN", "BI_CHAN_XOA", "CAN_NGUOI_DUNG", "DA_TAT", "CAN_QUYEN"):
                 r = "LOI: " + str(r)             # tìm không thấy, chờ quá giờ, mã hết hạn...: các bước sau không còn nghĩa, dừng
@@ -2002,6 +2031,17 @@ _MO_TA_LAM = (_MAY_NAO + "Điều khiển máy tính của anh như người th�
               "rồi click/drag/scroll/type kèm ung_dung=<tên> với toạ độ TRONG ảnh cửa sổ. Đừng focus_app (giành màn hình của anh); open_app mở ở nền. op=chuot_che_do che_do=that nếu một ứng dụng chỉ nhận chuột khi đang ở trước.")
 
 
+def _ban_tay() -> str:
+    """Hai việc của cùng cuộc gọi không giành nhau con chuột (tisa_mot_viec.giu_tay). "" = được làm."""
+    try:
+        import tisa_mot_viec
+        import turn_context
+        t = turn_context.current() or {}
+        return tisa_mot_viec.giu_tay("may-tinh", str(t.get("chat_id") or t.get("session_id") or ""))
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def dang_ky_hub(add, vault_root=None) -> None:
     _VAULT["root"] = vault_root
     async def _nhin(args):
@@ -2016,7 +2056,8 @@ def dang_ky_hub(add, vault_root=None) -> None:
         op = str(a.get("op") or "").lower()
         if op in ("screenshot", "zoom", "windows", "front", "permissions", "status", ""):
             return "LOI: op của tisa_desktop_do: click, double_click, right_click, move, drag, scroll, type, key, open_app, open_path, focus_app, quit_app, wait, nhieu_buoc, chuot_che_do, cai_dat_quyen, huong_dan_quyen, mo_khoa, mo_chrome, chon_chrome, quay_bat, quay_dung, giu_may_thuc, tha_may, cho_nguoi_that, chon_tep, bam_ma, go_ma, dat_ma, chon_ma, cuon_toi_ma."
-        return await thuc_hien(op, a)
+        ban = _ban_tay() if op not in ("wait", "huong_dan_quyen", "quay_bat", "quay_dung", "chuot_che_do") else ""
+        return ban or await thuc_hien(op, dict(a, _ai=True))
 
     add("tisa_desktop_look", _MO_TA_NHIN, {"op": {"type": "string", "description": "tim | cay | cua_so | cho | screenshot | zoom | windows | front | permissions | status (mặc định screenshot)"},
                                           "tieu_de": {"type": "string", "description": "op=cho: chờ cửa sổ có tiêu đề này"}, "ma": {"type": "string", "description": "op=cho: chờ phần tử có mã này"},

@@ -32,6 +32,7 @@ from fastapi import Request
 
 import tisa_ad as A
 import tisa_desktop as D
+import tisa_lop_phu as LP
 import tisa_noi_lenh as L
 import tisa_noi_ve as VE
 import tisa_noi_web as W
@@ -221,7 +222,7 @@ def _la_cua_so_noi(w) -> bool:
     t = L.nfc(w.get("tieu_de"))
     return (1 <= int(w.get("lop", 0)) <= 20 and w.get("alpha", 1) > 0.05 and w["w"] >= 240 and w["h"] >= 160 and w.get("ung_dung") not in _BO_APP
             and w.get("ung_dung") not in ("osascript", "Window Server", "loginwindow", "screencaptureui", "TextInputMenuAgent", "NotificationCenter", "Trung tâm thông báo", "Trung tâm điều khiển", "ControlCenter", "Siri", "universalAccessAuthWarn")
-            and not ("Nói là làm" in t or "7777" in t or "TISA" in t) and not _la_khung_noi(w) and not (MAC and _la_trinh_duyet(w.get("ung_dung") or "") and w["w"] <= 420))
+            and not ("Nói là làm" in t or "7777" in t or "TISA" in t) and not _la_khung_noi(w) and not LP.bo_khung(w) and not (MAC and _la_trinh_duyet(w.get("ung_dung") or "") and w["w"] <= 420))
 
 
 def ban_do_cua_so(p, toi_da=5) -> list:
@@ -231,7 +232,7 @@ def ban_do_cua_so(p, toi_da=5) -> list:
         return []
     ra = []
     for w in CR.liet_ke_cua_so():
-        if not (w.get("lop", 0) == 0 or _la_cua_so_noi(w)) or w.get("alpha", 1) <= 0.05 or w["w"] < 160 or w["h"] < 90 or w.get("ung_dung") in _BO_APP or _la_khung_noi(w):
+        if not (w.get("lop", 0) == 0 or _la_cua_so_noi(w)) or w.get("alpha", 1) <= 0.05 or w["w"] < 160 or w["h"] < 90 or w.get("ung_dung") in _BO_APP or _la_khung_noi(w) or LP.bo_khung(w) or LP.bo_phong(w):
             continue
         ra.append(w)
         if len(ra) >= toi_da:
@@ -241,26 +242,31 @@ def ban_do_cua_so(p, toi_da=5) -> list:
 
 def cua_so_dich(p):
     """(cửa sổ trên cùng, False). Đúng cửa sổ người dùng đang nhìn, KỂ CẢ trang TISA BOT: bản đầu bỏ qua trang này và làm ở cửa sổ nằm
-    phía sau, người dùng nói mà không thấy gì xảy ra (chủ báo 20/12/2026). Chỉ bỏ khung nhỏ "Nói là làm" đang nổi."""
+    phía sau, người dùng nói mà không thấy gì xảy ra (chủ báo 20/12/2026). Chỉ bỏ khung nhỏ "Nói là làm" đang nổi.
+    (22/12/2026) Đang chia sẻ màn hình qua Zoom thì bỏ cả khung video, thanh chia sẻ và cửa sổ phòng họp: người dùng làm ở cửa sổ khác (xem tisa_lop_phu).
+    Cửa sổ phòng họp đang đè lên cửa sổ đó thì trả True: nơi gọi đưa cửa sổ thật lên trước cho người dùng thấy."""
     CR = D._mod_chuot(p)
     if CR is None:
         return None, False
     tat_ca = CR.liet_ke_cua_so()
-    ghim = None
+    ghim = hop = None
     for i, w in enumerate(tat_ca):
         if _la_cua_so_noi(w):           # khung nổi nằm trên cùng (Xem nhanh, video nổi): người dùng đang nhìn nó
             if MAC or int(w["id"]) == _cua_so_truoc_win(p) or w["w"] * w["h"] > 700 * 500:
                 return w, False
             ghim = ghim or w            # Windows: bảng nhỏ luôn nằm trên (điều khiển từ xa, đồng hồ, video nổi): cái người dùng đang làm là cửa sổ thường bên dưới
             continue
-        if w.get("lop", 0) != 0 or w.get("alpha", 1) <= 0.05 or w["w"] < 160 or w["h"] < 90 or w.get("ung_dung") in _BO_APP or _la_khung_noi(w):
+        if w.get("lop", 0) != 0 or w.get("alpha", 1) <= 0.05 or w["w"] < 160 or w["h"] < 90 or w.get("ung_dung") in _BO_APP or _la_khung_noi(w) or LP.bo_khung(w):
+            continue
+        if LP.bo_phong(w):
+            hop = hop or w
             continue
         if not L.nfc(w.get("tieu_de")):     # Chrome toàn màn hình tách thanh công cụ thành cửa sổ riêng không tên: lấy cửa sổ chính cùng tiến trình
             to = [y for y in tat_ca[i + 1:] if y["pid"] == w["pid"] and y.get("lop", 0) == 0 and L.nfc(y.get("tieu_de")) and y["w"] * y["h"] > w["w"] * w["h"]]
             if to:
                 w = to[0]
-        return w, False
-    return ghim, False
+        return w, bool(hop and min(hop["x"] + hop["w"], w["x"] + w["w"]) - max(hop["x"], w["x"]) > 40 and min(hop["y"] + hop["h"], w["y"] + w["h"]) - max(hop["y"], w["y"]) > 40)
+    return ghim or hop, False
 
 
 _TEN_MAY = re.compile(r"^automation|this button also|^[a-z]+(?:[A-Z][a-z]+)+$")        # tên đặt cho lập trình viên, người dùng không thấy
@@ -769,6 +775,7 @@ class Viec:
 
     # ---- nghĩ trước: người dùng vừa ngưng lời, chưa chắc đã nói xong, AI cứ bắt đầu; nói xong thì lệnh đã có sẵn
     async def nghi_truoc(self):
+        LP.cho_hop(LP.goi_hop(self.cau))
         ai = _ai()
         if self.san or not _doc().get("dong_y") or time.time() < ai.nghi:
             return
@@ -816,6 +823,8 @@ class Viec:
     async def buoc(self, chu, ok=True, gi=""):
         if ok and not self.t_dau:
             self.t_dau = time.time() - self.t0
+        if not ok and "màn hình không đổi" in gi:
+            gi += LP.nhac_but_ve()
         self.dem += 1
         self.da.append(("ok: " if ok else "KHÔNG ĐƯỢC: ") + chu + ((" (" + gi + ")") if gi else ""))
         await self.gui({"t": "buoc", "chu": chu, "ok": ok, "gi": gi, "s": round(time.time() - self.t0, 2)})
@@ -930,6 +939,8 @@ class Viec:
     # ---- từng loại việc
     async def lam(self, x: dict) -> bool:
         k = x["loai"]
+        if k in ("mo", "cs") and LP.la_ud_hop(x.get("app") or x.get("gt")):      # chính người dùng (hoặc AI, vì người dùng bảo) gọi tới Zoom
+            LP.cho_hop(True)
         if k == "khung":
             await self.gui({"t": "khung", "gt": x["gt"]})
             await self.buoc(x["chu"])
@@ -1972,7 +1983,7 @@ class Viec:
             che = await asyncio.to_thread(T.ai_dang_che, w, gx, gy)
             if not che:
                 return ""
-            if lan or not _la_khung_noi(che) or not await asyncio.to_thread(_ne_khung, D._mod_chuot(self.p), gx, gy):
+            if lan or not (_la_khung_noi(che) or LP.la_khung_hop(che)) or not await asyncio.to_thread(_ne_khung, D._mod_chuot(self.p), gx, gy):
                 break
         return "chỗ đó đang bị %s che, anh dời nó qua chỗ khác giúp em" % ("khung Nói là làm" if _la_khung_noi(che) else che.get("ung_dung") or "cửa sổ khác")
 
@@ -2155,6 +2166,7 @@ class Viec:
             self.bo_san()
 
     async def _chay(self):
+        LP.cho_hop(LP.goi_hop(self.cau))
         sl = L.bat_sua_loi(self.goc)
         if sl and L.hoc_sua(*sl):
             return await self.gui({"t": "xong", "chu": "Dạ, em nhớ rồi: lần sau anh nói \"%s\" em hiểu là \"%s\"." % sl})
@@ -2368,6 +2380,9 @@ class Viec:
             if len(bd) > 1 or (bd and _la_cua_so_noi(bd[0])):
                 nhac += "Các cửa sổ đang hiện, TRÊN CÙNG TRƯỚC (cửa sổ 1 là cái người dùng đang nhìn):\n%s\n" % "\n".join(
                     "%d. %s%s \"%s\" ở x=%d y=%d, rộng %d cao %d" % (i, "[NỔI] " if _la_cua_so_noi(w) else "", _ten_app_noi(w), L.nfc(w.get("tieu_de"))[:60], w["x"], w["y"], w["w"], w["h"]) for i, w in enumerate(bd, 1))
+        hop = LP.dang_chia_se()
+        if hop:
+            nhac += "Người dùng ĐANG CHIA SẺ MÀN HÌNH qua %s cho nhiều người xem: làm ở cửa sổ kể trên như bình thường, KHÔNG mở hay đưa %s lên trước trừ khi người dùng gọi tên nó.\n" % (hop, hop)
         vua = [x for x in _CHUYEN if time.time() - x["luc"] < 900][-5:]
         if vua:
             nhac += "Chuyện vừa rồi (cũ tới mới):\n%s\n" % "\n".join("- Người dùng: \"%s\"%s%s%s" % (x["cau"][:110], " (lúc đó ở %s)" % x["o"] if x.get("o") else "", " | em làm: " + "; ".join(y[:80] for y in x["da"][-3:]) if x["da"] else "", " | em nói: \"%s\"" % x["ket"][:140] if x["ket"] not in ("", "xong") else "") for x in vua)
@@ -3348,8 +3363,8 @@ def _ai_che(CR, w, x, y) -> str:
 
 
 def _ne_khung(CR, x, y) -> bool:
-    """Khung nổi "Nói là làm" đang đè lên điểm cần bấm: dời nó qua nửa màn hình bên kia."""
-    k = next((v for v in CR.liet_ke_cua_so() if _la_khung_noi(v) and v["x"] <= x < v["x"] + v["w"] and v["y"] <= y < v["y"] + v["h"]), None)
+    """Khung nổi "Nói là làm" (hoặc khung video, thanh chia sẻ của Zoom) đang đè lên điểm cần bấm: dời nó qua nửa màn hình bên kia."""
+    k = next((v for v in CR.liet_ke_cua_so() if (_la_khung_noi(v) or LP.la_khung_hop(v)) and v["x"] <= x < v["x"] + v["w"] and v["y"] <= y < v["y"] + v["h"]), None)
     if not k:
         return False
     K = __import__("tisa_ax") if MAC else CR
@@ -3585,7 +3600,7 @@ def _cua_so_lam(p):
         sau = None
         try:
             for y in (CR.liet_ke_cua_so() if CR else []):
-                if y.get("lop", 0) != 0 or y["w"] < 300 or y["h"] < 200 or y.get("ung_dung") in _BO_APP or _la_trang_tisa(y) or "Nói là làm" in L.nfc(y.get("tieu_de")):
+                if y.get("lop", 0) != 0 or y["w"] < 300 or y["h"] < 200 or y.get("ung_dung") in _BO_APP or _la_trang_tisa(y) or LP.bo_khung(y) or LP.bo_phong(y) or "Nói là làm" in L.nfc(y.get("tieu_de")):
                     continue
                 sau = y
                 break
@@ -3621,6 +3636,22 @@ async def _gom_ket(v, q, han: float) -> str:
             _GIONG_VIEC.update(v=None, q=None)
             lam = "; ".join(buoc[-6:])
             return ("Đã làm xong. %s%s" % (cuoi + " " if cuoi else "", ("(" + lam + ")") if lam else "")).strip()
+
+
+def dang_ban() -> bool:
+    """Một thao tác nhanh vừa ra lệnh còn đang chạy."""
+    t = _DANG["task"]
+    return t is not None and not t.done()
+
+
+async def nhuong_tay(toi_da: float = 12.0) -> None:
+    """(24/12/2026) Bộ não chính sắp thao tác trên màn hình: đợi thao tác nhanh đang chạy dở xong đã, quá lâu thì dừng nó. Một lúc chỉ một tay cầm chuột."""
+    t = _DANG["task"]
+    if t is None or t.done():
+        return
+    xong, _ = await asyncio.wait({t}, timeout=toi_da)
+    if not xong:
+        _huy(True)
 
 
 async def lam_qua_giong(cau: str) -> str | None:

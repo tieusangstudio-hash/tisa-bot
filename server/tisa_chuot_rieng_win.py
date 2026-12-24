@@ -24,6 +24,8 @@ import threading
 import time
 from pathlib import Path
 
+import tisa_lop_phu as LP
+
 STATE_DIR = Path(os.getenv("TISA_STATE_DIR") or str(Path(__file__).resolve().parent))
 DIR = STATE_DIR / "dieu-khien-may"
 TEP_CHE_DO = DIR / "chuot-che-do.json"
@@ -170,6 +172,9 @@ def _chu(hwnd, ham) -> str:
     return buf.value
 
 
+_MAN = {"luc": 0.0, "ds": []}
+
+
 def liet_ke_cua_so(tat_ca: bool = False) -> list:
     """Cửa sổ ứng dụng đang mở, TRƯỚC ra SAU (thứ tự xếp lớp): [{id (hwnd), pid, ung_dung, tieu_de, x, y, w, h, lop, alpha}]. Bỏ cửa sổ thu nhỏ, ẩn,
     cửa sổ công cụ, cửa sổ bị Windows 'cloak' (ở màn hình ảo khác) và con trỏ cam của TISA BOT."""
@@ -209,12 +214,35 @@ def liet_ke_cua_so(tat_ca: bool = False) -> list:
             if lop_ten in ("Shell_TrayWnd", "Progman", "WorkerW") or (not tieu and lop_ten.startswith("Windows.UI")):
                 return True
             ra.append({"id": int(hwnd), "pid": int(pid.value), "ung_dung": _ten_tien_trinh(pid.value), "tieu_de": tieu, "lop_cua_so": lop_ten,
-                       "x": float(r.left), "y": float(r.top), "w": float(w), "h": float(h), "lop": 3 if ex & 0x8 else 0, "alpha": 1.0})      # 3: cửa sổ ghim luôn nằm trên (khung nổi, video nổi)
+                       "x": float(r.left), "y": float(r.top), "w": float(w), "h": float(h), "lop": 3 if ex & 0x8 else 0, "alpha": 1.0,
+                       "xuyen": bool(ex & 0x20 and ex & 0x80000)})      # 3: cửa sổ ghim luôn nằm trên (khung nổi, video nổi)
         except Exception:  # noqa: BLE001
             pass
         return True
     u.EnumWindows(L["ENUM"](cb), 0)
-    return ra
+    return ra if tat_ca else LP.loc(ra, _cac_man())      # lớp phủ của Zoom đang chia sẻ màn hình (LAYERED + TRANSPARENT: mắt và chuột đi xuyên qua): coi như không có
+
+
+def _cac_man() -> list:
+    """Khung của từng màn hình: [(x, y, rộng, cao)]. Nhớ 5 giây."""
+    if time.time() - _MAN["luc"] < 5:
+        return _MAN["ds"]
+    ds = []
+    try:
+        wt = _L["wt"]
+        kieu = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(wt.RECT), ctypes.c_void_p)
+
+        def cb(_m, _d, r, _l):
+            c = r.contents
+            ds.append((float(c.left), float(c.top), float(c.right - c.left), float(c.bottom - c.top)))
+            return 1
+        ham = ctypes.WinDLL("user32")["EnumDisplayMonitors"]
+        ham.argtypes = [ctypes.c_void_p, ctypes.c_void_p, kieu, ctypes.c_void_p]
+        ham(None, None, kieu(cb), None)
+    except Exception:  # noqa: BLE001
+        ds = []
+    _MAN.update(luc=time.time(), ds=ds)
+    return ds
 
 
 def cua_so_tai(x: float, y: float):

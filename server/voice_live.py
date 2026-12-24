@@ -70,13 +70,21 @@ PROVIDERS = {
                  "default_model": "gpt-live-1", "default_voice": "marin", "voices": _OPENAI_VOICES, "transport": "pcm"},
 }
 
+# (24/12/2026, chủ: "nói với cộng sự thì nó nhận 2-3 tin rồi chồng chéo lên nhau") Máy chủ đã gộp lời nói thành một việc (tisa_mot_viec); lời dặn này để model
+# nói chuyện cũng cư xử đúng như vậy.
+MOT_VIEC_RULES = (
+    " Mỗi ý của người dùng chỉ giao MỘT lần, bằng một yêu cầu trọn vẹn: họ còn đang nói thì nghe hết câu rồi mới giao, không giao từng mẩu. "
+    "Đang có việc chạy mà họ sửa hay bổ sung (tên, số điện thoại, địa chỉ, bấm chỗ khác) thì giao đúng phần mới đó: nó được chuyển vào việc đang làm, "
+    "không phải việc thứ hai. Không tự nhắc lại hay giao lại việc đang chạy, không hứa thêm việc họ không nhờ."
+)
 ASK_TISA_TOOL = {
     "name": "ask_tisa",
     "description": ("Hỏi bộ não chính của TISA BOT khi cần dữ liệu thật (số liệu kinh doanh, lịch, email, file, "
                     "ghi chú, ký ức), giao việc, nhắc hẹn, mở trang hay app, hoặc bất cứ hành động nào ra "
                     "ngoài. Truyền yêu cầu đầy đủ bằng ngôn ngữ người dùng, viết ĐÚNG chính tả tiếng Việt có dấu "
                     "và viết đúng tên riêng, tên tiếng Anh (YouTube, Facebook, Google Drive, QuickTime, Finder, CapCut, Shopee...) "
-                    "dù người dùng phát âm lơ lớ; giữ nguyên ý, không thêm việc. Kết quả trả về là chữ, hãy "
+                    "dù người dùng phát âm lơ lớ; giữ nguyên ý, không thêm việc. Mỗi ý chỉ gọi một lần, khi họ đã nói hết câu; "
+                    "lời sửa hay bổ sung cho việc đang chạy thì chỉ truyền phần mới. Kết quả trả về là chữ, hãy "
                     "thuật lại ngắn gọn."),
     "parameters": {"type": "object", "properties": {"request": {"type": "string"}}, "required": ["request"]},
 }
@@ -91,7 +99,7 @@ SYSTEM_PROMPT = (
     # the model parrots every time, and in the language of the example rather than the caller's.
     "Trước khi gọi ask_tisa, nói MỘT câu thật ngắn nêu đúng việc bạn sắp làm, bằng ngôn ngữ người "
     "dùng đang nói, rồi gọi tool ngay trong cùng lượt đó. Mỗi lần diễn đạt khác đi, không lặp một câu "
-    "đệm quen thuộc, không đọc lại mô tả của tool."
+    "đệm quen thuộc, không đọc lại mô tả của tool." + MOT_VIEC_RULES
 )
 
 # Gemini 3.1 Live cannot run a tool in the background: it stays silent until the tool answers.
@@ -129,7 +137,7 @@ GPT_LIVE_PROMPT = (
     "tự nhiên. Chuyện phiếm, hỏi đáp thường thì trả lời ngay. Câu nào cần dữ liệu thật (số liệu "
     "kinh doanh, lịch, email, file, ghi chú, ký ức), cần làm việc, nhắc hẹn, mở trang hay app, hay "
     "bất cứ hành động nào ra ngoài thì GIAO cho bộ não chính (delegate), nói một câu ngắn như 'để "
-    "mình xem' và tiếp tục trò chuyện; kết quả về thì thuật lại ngắn gọn. Không bịa dữ liệu."
+    "mình xem' và tiếp tục trò chuyện; kết quả về thì thuật lại ngắn gọn. Không bịa dữ liệu." + MOT_VIEC_RULES
 )
 
 # GPT-Live giới hạn mỗi lần append 500 token; giữ kết quả bộ não chính trong khoảng đó.
@@ -898,7 +906,7 @@ CHATGPT_LIVE_PROMPT = (
     "'Đã làm xong' là việc đã xong thật trên máy: báo đúng một câu ngắn việc đã làm, không làm lại, không hỏi thêm "
     "'anh muốn làm gì tiếp'. Kết quả mở đầu 'Cần anh cho phép trước' thì hỏi anh đúng câu đó; anh đồng ý thì giao lại "
     "đúng lời anh nói. Kết quả 'Em đã chuyển lời anh cho Đạt' là Đạt đang làm việc kết nối: nói lại ngắn phần sau "
-    "(việc anh cần làm, nếu có), không giao lại cùng câu."
+    "(việc anh cần làm, nếu có), không giao lại cùng câu." + MOT_VIEC_RULES
 )
 SPEAK_MAX = 600          # kết quả bộ não đọc ra loa: phần đầu, đủ ý; bản đầy đủ hiện thành bong bóng
 HANDOFF_SHORT_WORDS = 3  # yêu cầu giao việc ngắn hơn thì ghép câu người dùng vừa nói

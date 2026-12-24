@@ -24,6 +24,8 @@ import threading
 import time
 from pathlib import Path
 
+import tisa_lop_phu as LP
+
 STATE_DIR = Path(os.getenv("TISA_STATE_DIR") or str(Path(__file__).resolve().parent))
 DIR = STATE_DIR / "dieu-khien-may"
 TEP_CHE_DO = DIR / "chuot-che-do.json"
@@ -149,6 +151,9 @@ def _so(ref, kieu=4):
     return v.value
 
 
+_MAN = {"luc": 0.0, "ds": []}
+
+
 def liet_ke_cua_so(tat_ca: bool = False) -> list:
     """Cửa sổ đang hiện trên màn hình, TRƯỚC ra SAU: [{id, pid, ung_dung, x, y, w, h, lop}]. Bỏ cửa sổ của chính con trỏ TISA BOT."""
     if not _nap():
@@ -175,7 +180,32 @@ def liet_ke_cua_so(tat_ca: bool = False) -> list:
         cf.CFRelease(mang)
         for r in (k_id, k_pid, k_ten, k_bd, k_lop, k_alpha, k_tieude, kx, ky, kw, kh):
             cf.CFRelease(r)
-    return [w for w in ra if w["pid"] != os.getpid() and not _la_con_tro(w)]
+    ra = [w for w in ra if w["pid"] != os.getpid() and not _la_con_tro(w)]
+    return ra if tat_ca else LP.loc(ra, _cac_man())      # lớp chú thích trong suốt của Zoom đang chia sẻ màn hình: coi như không có
+
+
+def _cac_man() -> list:
+    """Khung của từng màn hình: [(x, y, rộng, cao)]. Nhớ 5 giây."""
+    if time.time() - _MAN["luc"] < 5:
+        return _MAN["ds"]
+    ds = []
+    try:
+        cg = ctypes.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+
+        class R(ctypes.Structure):
+            _fields_ = [(k, ctypes.c_double) for k in ("x", "y", "w", "h")]
+        lay, khung = cg["CGGetActiveDisplayList"], cg["CGDisplayBounds"]         # bản riêng, không đụng kiểu đã khai ở nơi khác
+        lay.argtypes = [ctypes.c_uint32, ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint32)]
+        khung.argtypes, khung.restype = [ctypes.c_uint32], R
+        so, n = (ctypes.c_uint32 * 8)(), ctypes.c_uint32()
+        if lay(8, so, ctypes.byref(n)) == 0:
+            for i in range(n.value):
+                b = khung(so[i])
+                ds.append((b.x, b.y, b.w, b.h))
+    except Exception:  # noqa: BLE001
+        ds = []
+    _MAN.update(luc=time.time(), ds=ds)
+    return ds
 
 
 def _la_con_tro(w: dict) -> bool:

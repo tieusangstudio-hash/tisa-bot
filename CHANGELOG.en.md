@@ -8,6 +8,17 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.159] - 2026-12-24
+### Fixed
+- **TISA V5.10: spoken requests to a partner in a voice call no longer overlap.** TISA BOT waits until you finish the sentence, joins the pieces into one job and answers once. Before, each piece became its own job, and up to three jobs fought over one web page and one mouse pointer.
+- **Adding or correcting something midway goes straight into the running job.** Say "Ben Thanh ward, not Ben Nghe" while the address is being filled in and only that part changes. Work that does not touch the screen, such as asking for revenue, still runs alongside.
+- **Work handed over by voice runs on the model and thinking level picked in that chat.** Before, it followed the partner's own setting. Work that fills in or clicks on a page always thinks at least at the high level, so it can use more of your plan than before.
+- **Text no longer lands in the wrong field when a suggestion list drops down over the next one.**
+- **While you share your screen in Zoom, Teams or Webex, "Nói là làm" (say it, it's done) still sees the page and can click it.** Before, the meeting's transparent overlay hid the page.
+### Improved
+- **Understands a form before filling it in.** The partner reads every label, required field, hint and page error, looks up what it is unsure of, fills the form in one pass and reads each field back. Fields that are already right are left alone, and it asks before replacing existing content.
+- When a button is disabled or covered, TISA BOT says why and does not click blindly.
+
 ## [0.631.158] - 2026-12-24
 ### Fixed
 - **TISA V5.09: opening TISA BOT through your own address only asks for the machine password.** The sign-in page used to ask for a username as well (the built-in one is admin) without telling you, so the right password was still refused. The email of your TISA account works too, with the machine password.
