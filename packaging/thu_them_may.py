@@ -94,6 +94,11 @@ def chinh():
     a = Khach(A)
     dung(a.vao(), "đăng nhập máy A")
     dung(a.goi("/tisa-nhieu-may/api/noi-tram", {"tram": TRAM, "quan_tri": "qt-thu", "mat_khau": MK}).get("ok"), "máy A bật Nhiều máy")
+    for i in range(120):
+        for rel, nd in ((f"skills/ky-nang-thu/Tài liệu hướng dẫn cho người mới/Phần {i % 7} chăm sóc khách/tệp số {i}.md", f"kỹ năng {i}"), (f"04-ket-qua/2026-12/bài số {i}.md", f"kết quả {i}")):
+            (nao / rel).parent.mkdir(parents=True, exist_ok=True)
+            (nao / rel).write_text(nd, encoding="utf-8")
+    dung(a.goi("/tisa-nhieu-may/api/chon", {"bo": ["ket_qua", "cong_su"]}).get("bo") == ["ket_qua"], "bỏ chọn kết quả đã làm, phần bắt buộc không bỏ được")
     lenh = a.goi("/tisa-nhieu-may/api/them-may", {})["moi"]["lenh"]["win" if WIN else "mac"]
     dung(not (Path.home() / "TISABot").exists(), "máy này chưa có TISA BOT")
 
@@ -120,13 +125,14 @@ def chinh():
     noi(f"lệnh kết thúc, mã {r.returncode}, {time.time() - t:.0f} giây")
     dung(r.returncode == 0 and "XONG. TISA BOT" in chu, "lệnh chạy tới hết")
     # Máy nhanh thì có chặng trôi qua trước khi kịp in, nên chỉ cần thấy một chặng bất kỳ.
-    chang = ("Dang noi voi may chinh", "Dang tai cai dat", "Dang mo goi cai dat", "Dang khoi dong lai de dung cai dat moi") if WIN else (
-        "Đang nối với máy chính", "Đang tải cài đặt", "Đang mở gói cài đặt", "Đang khởi động lại để dùng cài đặt mới")
+    chang = ("Dang noi voi may chinh", "Dang tai cong su", "Dang mo goi cai dat", "Dang khoi dong lai de dung cai dat moi") if WIN else (
+        "Đang nối với máy chính", "Đang tải cộng sự", "Đang mở gói cài đặt", "Đang khởi động lại để dùng cài đặt mới")
     dung(any(c in chu for c in chang) and not any(c in chu for c in ("Ä", "áº", "á»", "\ufffd")), "chữ báo tiến độ đọc được, không vỡ dấu")
     den(lambda: Khach(B).goi("/tisa-nhieu-may/nhan/tu-ghep").get("gd") == "xong", "máy mới nhận đủ cài đặt", 60)
     b = Khach(B)
     dung(b.vao(), "vào máy mới bằng mật khẩu của máy chính")
     nb = Path.home() / "TISABot/brains/Brain Default"
+    dung((nb / "Memory/tri-nho-thu.md").is_file() and len(list((nb / "skills/ky-nang-thu").rglob("tệp số *.md"))) == 120, "vừa vào đã có đủ trí nhớ, kỹ năng, không phải đợi")
     den(lambda: (nb / "Memory/tri-nho-thu.md").read_text(encoding="utf-8") == "trí nhớ của máy chính" and (nb / "skills/ky-nang-thu/SKILL.md").exists(), "bộ não đã về máy mới")
     den(lambda: any(m["he"] == ("windows" if WIN else "mac") and not m["ban"].startswith("Đang") for m in a.goi("/tisa-nhieu-may/api/tinh-trang")["may"] if m["dang_bat"] and m["id"] != a.goi("/tisa-nhieu-may/api/tinh-trang")["may_id"]), "máy A thấy máy mới đã xong")
     (nb / "Memory/viet-o-may-moi.md").write_text("từ máy mới", encoding="utf-8")
@@ -137,6 +143,10 @@ def chinh():
         time.sleep(2)
         return (nao / "Memory/viet-o-may-moi.md").exists()
     den(ve, "ghi ở máy mới thì về máy A", 90)
+    dung(not list((nb / "04-ket-qua").glob("2026-12/bài số *.md")), "kết quả bỏ chọn không sang máy mới")
+    a.goi("/tisa-nhieu-may/api/chon", {"bo": []})
+    den(lambda: len(list((nb / "04-ket-qua/2026-12").glob("bài số *.md"))) == 120, "chọn lại thì kết quả tự sang", 240)
+    dung(not [x for g in (nb, nao) for x in (g / "_xung-dot").rglob("*.md") if (g / "_xung-dot").exists()], "không có tệp trùng sửa")
     if WIN:                 # dán trong Command Prompt cũng hiểu lệnh, và máy đã trong nhóm thì không làm hỏng gì
         (TAM / "dan.bat").write_text("@echo off\r\n" + lenh + "\r\n", encoding="ascii")
         r = subprocess.run(["cmd", "/c", str(TAM / "dan.bat")], stdin=subprocess.DEVNULL, env=env, timeout=300, capture_output=True)

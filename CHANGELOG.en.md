@@ -8,6 +8,18 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.162] - 2026-12-25
+### Added
+- **TISA V5.13: choose what travels between your computers.** Under System, Multiple computers: agents, memory, profile, schedules, skills, API keys and connections are always included. Chat history, files sent in chat, notes, documents and past results are your choice, each shown with its file count and size.
+- **Change your mind at any time.** Unticking stops sending right away and leaves the data where it is. Ticking again sends and receives what was missed. A change on one computer applies to the others.
+### Improved
+- **Adding a computer no longer waits for the whole brain to upload.** Agents, memory and skills travel inside the setup package, so the new computer is ready as soon as it opens. Optional parts follow in the background and give way to the new computer.
+- When you first turn on Multiple computers, optional parts that are very large (over 3,000 files or 300 MB) start unticked.
+- The brain uploads in the order it is needed: agents and skills first, old results last.
+### Fixed
+- **A file edited again right after it was uploaded is no longer overwritten by its older copy.** TISA BOT used to mistake this for two computers editing at once, restore the old copy and move the new one to `_xung-dot`.
+- After adding one computer, pressing Add computer again starts from step 1.
+
 ## [0.631.161] - 2026-12-25
 ### Fixed
 - **TISA V5.12: pressing Enter after dictating sends the text shown in the box.** TISA BOT used to listen to the recording again and rewrite it after Enter, so a different passage could be sent. The AI now only corrects misheard words and spelling. Where it hears something else, the text on screen is kept.

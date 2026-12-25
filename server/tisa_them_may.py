@@ -40,6 +40,7 @@ except Exception:  # noqa: BLE001
 
 LOI_MOI = nm.NM / "loi-moi.json"         # máy chính: lời mời đang mở
 CHO_GHEP = nm.NM / "cho-ghep.json"       # máy mới: đã dùng mã, chờ nhận cài đặt (lệnh cài ghi tệp này)
+TU_GOI = nm.NM / "tu-goi.json"           # máy mới: các tệp bộ não đến cùng gói
 THE_VAO = nm.NM / "the-vao.json"         # máy mới: thẻ vào thẳng một lần
 CHU_CAI = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 DAI_KHOA = 26                            # 26 ký tự trong 31 chữ: gần 129 bit
@@ -49,6 +50,7 @@ LUONG_KEO = 32                           # tệp nhỏ: kéo nhiều luồng (đ
 LUONG_KEO_TO = 4                         # tệp từ 3 MB: ít luồng để không ăn hết bộ nhớ
 TEP_TO = 3 * 1024 * 1024
 CHO_DAT = 30 * 60
+NAO_NHO = 300 * 1024                     # (V5.13) cộng sự, trí nhớ, kỹ năng: tệp tới mức này đi thẳng trong gói, to hơn thì về sau qua Trạm
 
 _moi = {}            # trạng thái đóng gói của lời mời (không ghi khóa)
 _tu_thu = {}         # {tên gói: số lần tự gửi lại}
@@ -70,11 +72,15 @@ _NANG_CHU, _NANG_KHAC, _NANG_PT = 60 * 1024 * 1024, 5 * 1024 * 1024, 300 * 1024
 
 
 def vao_goi_nhe(ten: str, kich_thuoc: int) -> bool:
-    """Tệp này có đi cùng máy mới không. `ten` là tên trong gói Chuyển máy. Bộ não không đi đường này (máy mới kéo từ Trạm).
+    """Tệp này có đi cùng máy mới không. `ten` là tên trong gói Chuyển máy. Bộ não: chỉ phần cần dùng ngay (cộng sự, trí nhớ, kỹ năng, tệp nhỏ)
+    đi trong gói, để máy chính không phải đưa từng tệp lên Trạm xong mới thêm được máy; phần còn lại máy mới nhận sau qua Trạm.
     Bỏ: video, sao lưu, hồ sơ trình duyệt, bản cũ, thứ dựng lại được, thư mục riêng của anh/chị để trong thư mục cài (web, video...)."""
     dau, _, rel = ten.partition("/")
-    if dau == "bo-nao" or not rel:
+    if not rel:
         return False
+    if dau == "bo-nao":
+        rel = nm._nfc(rel)
+        return kich_thuoc <= NAO_NHO and uu_tien(rel) <= 1 and nm._duoc_dong_bo(rel, kich_thuoc)
     phan = rel.split("/")
     f = phan[-1].lower()
     if dau == "goc" and phan[0] not in (".env", "_mcp"):
@@ -158,7 +164,9 @@ def tao_loi_moi() -> dict:
         raise ValueError("Máy này chưa bật Nhiều máy.")
     with _khoa_moi_lock:
         m = nm._doc(LOI_MOI, {}) or {}
-        dung_tiep = _con_han(m) and float(m["het"]) - time.time() > 180
+        import tisa_chon_dong_bo as chon
+        khong_chat = "chat" in chon.bo()
+        dung_tiep = _con_han(m) and float(m["het"]) - time.time() > 180 and bool(m.get("khong_chat")) == khong_chat      # đổi ý về lịch sử chat thì gói lại
         if _dang_loi(m) and (dung_tiep or m.get("may_moi")):
             _chay_dong_goi()                                         # Thử lại: máy mới chỉ chờ đúng gói này, lệnh đã đưa cũng gắn với nó
             return trang_thai_moi()
@@ -170,7 +178,8 @@ def tao_loi_moi() -> dict:
         g = nm._goi("POST", "/ma-ghep", {"goi": d["ten"]})
         khoa = "".join(secrets.choice(CHU_CAI) for _ in range(DAI_KHOA))
         m = {"ma": g["ma"], "het": time.time() + HAN_MOI, "luc": time.time(), "goi": d["ten"], "upload_id": d["upload_id"],
-             "khoa": nm._ma_hoa_may(khoa), "da_co": [x["id"] for x in ((nm._tt.get("nhip") or {}).get("may") or [])], "xong_goi": False}
+             "khoa": nm._ma_hoa_may(khoa), "da_co": [x["id"] for x in ((nm._tt.get("nhip") or {}).get("may") or [])], "xong_goi": False,
+             "khong_chat": khong_chat}
         nm._ghi(LOI_MOI, m)
     nm.nhat_ky("moi_may_moi", goi=d["ten"])
     _chay_dong_goi()
@@ -196,7 +205,7 @@ def _chay_dong_goi() -> None:
     if not m.get("goi") or m.get("xong_goi") or (_moi.get("dang_chay") and _moi.get("goi") == m["goi"]):
         return
     _moi.clear()
-    _moi.update(goi=m["goi"], gd="bo_nao", phan_tram=0, chu="Đang kiểm bộ não trên Trạm...", loi="", dang_chay=True)
+    _moi.update(goi=m["goi"], gd="dong_goi", phan_tram=0, chu="Đang gom cộng sự, kỹ năng, khóa API, kết nối...", loi="", dang_chay=True)
 
     def bao(gd, pt, chu):
         if _moi.get("goi") == m["goi"]:
@@ -210,7 +219,7 @@ def _chay_dong_goi() -> None:
                 c["xong_goi"] = True
                 nm._ghi(LOI_MOI, c)
             if _moi.get("goi") == m["goi"]:
-                _moi.update(gd="xong", phan_tram=100, chu="Đã gửi xong cài đặt", dang_chay=False)
+                _moi.update(gd="xong", phan_tram=100, chu="Đã gửi xong sang máy mới", dang_chay=False)
         except Exception as e:  # noqa: BLE001
             nm.nhat_ky("loi_goi_nhe", loi=f"{type(e).__name__}: {e}"[:300])
             if _moi.get("goi") == m["goi"]:
@@ -219,25 +228,17 @@ def _chay_dong_goi() -> None:
 
 
 def _dong_goi_nhe(m: dict, bao) -> None:
-    # 1. Bộ não phải nằm đủ trên Trạm trước: máy mới chỉ nhận bộ não từ đó, và mọi tệp máy mới tự có mà Trạm chưa có sẽ bị cất riêng.
-    hong = 0
-    while True:
-        try:
-            so = nm.dong_bo_nao() or {}
-        except nm.LoiTram:
-            so = {"dut_mang": True}
-        x, t = nm.tien_do_day()
-        if so.get("dut_mang"):
-            hong += 1
-            if hong > 20:
-                raise ValueError("Máy này mất kết nối với Trạm. Kiểm mạng rồi bấm Thử lại.")
-            bao("bo_nao", 40 * x / max(t, 1), "Mạng chập chờn, đang thử lại...")
-            time.sleep(10)
-            continue
-        bao("bo_nao", 40 * x / max(t, 1), f"Đang đưa bộ não lên Trạm: {x:,} / {t:,} tệp".replace(",", "."))
-        if not so.get("con_lai"):
-            break
-    # 2. Đóng gói nhẹ, niêm phong, gửi lên.
+    """(V5.13) Không đợi bộ não lên Trạm nữa. Phần cần dùng ngay nằm trong gói; phần còn lại vòng đồng bộ gửi ở chế độ nền, nhường mạng cho gói này."""
+    nm._tt["nhuong"] = True
+    try:
+        _dong_goi_nhe_lam(m, bao)
+    finally:
+        nm._tt.pop("nhuong", None)
+        nm._thuc.set()
+
+
+def _dong_goi_nhe_lam(m: dict, bao) -> None:
+    import tisa_chon_dong_bo as chon
     khoa = nm._giai_may(m["khoa"])
     if not khoa:
         raise ValueError("Không đọc lại được lời mời. Bấm Thêm máy lần nữa để lấy lệnh mới.")
@@ -246,14 +247,17 @@ def _dong_goi_nhe(m: dict, bao) -> None:
     cm.VIEC.mkdir(parents=True, exist_ok=True)
     tep = cm.VIEC / f"goi-nhe-{secrets.token_hex(4)}.tisapack"
     try:
-        kq = cm.dong_goi(khoa, tep, bao=lambda pt, chu: bao("dong_goi", 40 + pt * 0.3, "Đang gom cài đặt, khóa API, kết nối..."), loc=vao_goi_nhe)
+        khong_chat = bool(m.get("khong_chat"))
+        kq = cm.dong_goi(khoa, tep, bao=lambda pt, chu: bao("dong_goi", pt * 0.4, "Đang gom cộng sự, kỹ năng, khóa API, kết nối..."),
+                         loc=lambda ten, k: vao_goi_nhe(ten, k) and not (khong_chat and ten == "trang-thai/conversations.db"))
         c = nm.cau_hinh()
         duoi = {"tram": c["tram"], "muoi": c.get("muoi") or "", "mau_kiem": c.get("mau_kiem") or "", "ban": cm._ban(), "tu_may": nm.ten_may(),
-                "khoa_nao": base64.b64encode(nm._khoa_nao()).decode(), "kich_hoat": _kich_hoat_cua_nhom()}
+                "khoa_nao": base64.b64encode(nm._khoa_nao()).decode(), "kich_hoat": _kich_hoat_cua_nhom(),
+                "chon": {"bo": sorted(chon.bo()), "luc": chon.dau_hieu()}}
         with open(tep, "ab") as f:
             f.write(dong_duoi(khoa, duoi))
         nm.nhat_ky("goi_nhe", so_tep=kq.get("so_tep"), dung_luong=tep.stat().st_size)
-        nm._tai_goi_len(tep, lambda pt, chu: bao("gui", 70 + pt * 0.3, "Đang gửi cài đặt lên Trạm..."), m["goi"], m["upload_id"])
+        nm._tai_goi_len(tep, lambda pt, chu: bao("gui", 40 + pt * 0.6, "Đang gửi sang máy mới, %d%%" % pt), m["goi"], m["upload_id"])
     finally:
         for p in (tep, Path(str(tep) + ".dang-tao")):
             try:
@@ -319,7 +323,7 @@ def canh_loi_moi() -> None:
             if "bộ não" in str(x.get("ban") or "") or (x.get("ban") and not dang_lam(x) and x.get("dang_bat")):
                 m["xong_goi"] = True                                 # máy mới đã nhận gói rồi, lỗi chỉ là máy này không nghe được câu trả lời
                 nm._ghi(LOI_MOI, m)
-                _moi.update(gd="xong", phan_tram=100, chu="Đã gửi xong cài đặt", loi="", dang_chay=False)
+                _moi.update(gd="xong", phan_tram=100, chu="Đã gửi xong sang máy mới", loi="", dang_chay=False)
             else:
                 _tu_gui_lai(m, t)
         if x is None or t - float(m["luc"]) > 86400:
@@ -468,7 +472,7 @@ def _nhan_ghep() -> None:
     het = time.time() + 6 * 3600
     while duoi is None:
         try:
-            nm._tai_goi_ve(d["goi"], tep, lambda pt, chu: bao("tai", 5 + pt * 0.55, "Đang tải cài đặt, khóa API, kết nối về máy này..."), **quyen)
+            nm._tai_goi_ve(d["goi"], tep, lambda pt, chu: bao("tai", 5 + pt * 0.55, "Đang tải cộng sự, kỹ năng, khóa API, kết nối về máy này..."), **quyen)
             duoi = doc_duoi(tep, d["khoa_moi"])
         except nm.LoiTram as e:
             if e.ma == 401:
@@ -477,7 +481,7 @@ def _nhan_ghep() -> None:
                 raise ValueError("Máy chính chưa gửi cài đặt sang. Mở máy chính, vào Nhiều máy, bấm Thêm máy lấy lệnh mới.") from e
             if e.ma not in (0, 404) and e.ma < 500:
                 raise
-            n = bao("cho_goi", 3, "Máy chính đang gom cài đặt để gửi sang...", "Đang chờ máy chính gửi")
+            n = bao("cho_goi", 3, "Máy chính đang gom dữ liệu để gửi sang...", "Đang chờ máy chính gửi")
             if n and not any(m.get("dang_bat") for m in (n.get("may") or []) if m.get("id") != d["may_id"]):
                 _nhan["chu"] = "Máy chính đang tắt hoặc mất mạng. Bật lại là tự làm tiếp."
             time.sleep(4)
@@ -493,6 +497,11 @@ def _nhan_ghep() -> None:
                 {"muoi": duoi.get("muoi") or "", "mau_kiem": duoi.get("mau_kiem") or "", "moi_ghep": True, "ghep_nhe": True, "nhan_ban": True,
                  "cho_ap_goi": True, "tu_may": duoi.get("tu_may") or "", "kich_hoat": nm._ma_hoa_may(json.dumps(duoi.get("kich_hoat") or {}))})
     nm._ghi(nm.VAI_TT, {"giu": [], "da_tat": {}, "luc": time.time()})
+    import tisa_chon_dong_bo as chon
+    cs = duoi.get("chon") or {}
+    nm._ghi(chon.TEP, {"bo": chon._sach(cs.get("bo")), "luc": float(cs.get("luc") or 0), "da_day": float(cs.get("luc") or 0)})      # theo lựa chọn của nhóm
+    nao = Path("\\\\?\\" + os.path.abspath(cm.CHO / "bo-nao")) if os.name == "nt" else cm.CHO / "bo-nao"      # tên tiếng Việt lồng nhiều tầng dài quá 260 ký tự
+    nm._ghi(TU_GOI, [nm._nfc((Path(g) / f).relative_to(nao).as_posix()) for g, _, fs in os.walk(nao) for f in fs])
     try:
         nm.DONG_BO.unlink()                                 # máy từng ở nhóm khác: sổ đồng bộ cũ không dùng được cho nhóm này
     except OSError:
@@ -560,17 +569,12 @@ def _kich_hoat_theo_nhom() -> None:
 
 # ================================================================ máy mới: kéo bộ não lần đầu
 def uu_tien(remote: str) -> int:
-    """0: cộng sự, trí nhớ, hồ sơ, sổ việc và phần mô tả kỹ năng. 1: phần còn lại của kỹ năng. 2: ghi chú khác. 3: kết quả cũ."""
-    p = [x.lower() for x in remote.split("/")][1:]
-    if len(p) <= 1:
-        return 0
-    if any(x in ("04-ket-qua", "03 - ket qua", "output", "ket-qua") for x in p[:-1]):
-        return 3
-    if p[0] in ("agents", "memory", "wiki", "tisa", "00-ho-so", "02-ho-so"):
-        return 0
-    if p[0] == "skills":
-        return 0 if p[-1] == "skill.md" else 1
-    return 2
+    """0: cộng sự, trí nhớ, hồ sơ, sổ việc và phần mô tả kỹ năng. 1: phần còn lại của kỹ năng. 2: ghi chú, tệp trong chat. 3: kết quả cũ."""
+    import tisa_chon_dong_bo as chon
+    n = chon.nhom_cua(remote)
+    if n == "ky_nang":
+        return 0 if remote.lower().endswith("/skill.md") else 1
+    return {"cong_su": 0, "ket_qua": 3}.get(n, 2)
 
 
 def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
@@ -578,7 +582,8 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
       - lấy hết danh sách rồi tải theo thứ tự cần dùng, nhiều luồng;
       - tệp máy này đang có mà khác hoặc không có trên Trạm thì CẤT RIÊNG (thư mục _truoc-khi-ghep-... cạnh bộ não), không đẩy lên nhóm, không xóa;
       - đứt giữa chừng thì lần sau làm tiếp, tệp đã về không tải lại."""
-    goc, ten_map = db.setdefault("goc", {}), db.setdefault("ten", {})
+    import tisa_chon_dong_bo as chon
+    goc, ten_map, goi = db.setdefault("goc", {}), db.setdefault("ten", {}), db.setdefault("goi", {})
     nm._tt["keo_dau"] = {"xong": 0, "tong": 0, "chu": "Đang xem danh sách bộ não..."}
     nm._tt["tien_do"] = "Đang nhận bộ não"
     hang, seq = {}, 0
@@ -595,14 +600,25 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
     can, so = [], {"keo": 0, "day": 0, "xoa": 0, "xung_dot": 0, "giong": 0, "loi": 0, "cat": 0}
     lan_dau = not db.get("da_cat")
     con_giu = set()
+    if lan_dau:                                    # tệp đến cùng gói: nhớ dấu, để biết tệp nào máy chính chưa kịp gửi lên Trạm và tệp nào đã bị sửa ở đây
+        tu_goi = set(nm._doc(TU_GOI, []) or [])
+        for remote, (rel, x) in dia.items():
+            if rel in tu_goi:
+                con_giu.add(rel)
+                try:
+                    goi[remote] = nm._bam_tep(khoa, x[0], x[1], x[2], chi_muc, rel)
+                except OSError:
+                    pass
+        db["goi_luc"] = time.time()
     for remote, r in hang.items():
         if remote.startswith(nm.TIEN_TO_CAU_HINH):
             try:
-                nm._nhan_cau_hinh(khoa, r, goc)
+                chon.nhan(khoa, r, goc) if remote == chon.TREN_TRAM else nm._nhan_cau_hinh(khoa, r, goc)
             except Exception as e:  # noqa: BLE001
                 nm.nhat_ky("loi_nhan_cau_hinh", tep=remote, loi=str(e)[:150])
-            continue
-        if r.get("xoa"):
+    bo_nhom, dau_chon = chon.bo(), chon.dau_hieu()
+    for remote, r in hang.items():
+        if remote.startswith(nm.TIEN_TO_CAU_HINH) or r.get("xoa") or not chon.di(remote, bo_nhom):
             continue
         local = nm._local_cua(remote, ten_map)
         if local != remote:
@@ -616,6 +632,7 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
                 co = None
         if co and dau == r["bam"]:
             goc[remote] = r["bam"]
+            goi.pop(remote, None)
             so["giong"] += 1
             con_giu.add(co[0])
             continue
@@ -658,7 +675,8 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
     luu()
     bao(0)
     da, mang = 0, 0
-    dung = lambda: mang >= 40 or not nm.dang_bat()                 # đứt mạng hoặc hết lượt trong ngày: nghỉ, lần sau làm tiếp
+    doi_chon = lambda: chon.dau_hieu() != dau_chon
+    dung = lambda: mang >= 40 or not nm.dang_bat() or doi_chon()                 # đứt mạng hoặc hết lượt trong ngày: nghỉ, lần sau làm tiếp
     nho = [t for t in can if int(t[0].get("kich_thuoc") or 0) < TEP_TO]
     to = [t for t in can if int(t[0].get("kich_thuoc") or 0) >= TEP_TO]
     for ds, luong in ((nho, LUONG_KEO), (to, LUONG_KEO_TO)):
@@ -673,12 +691,13 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
                 continue
             p = nm.BRAINS_DIR / local
             try:
-                if p.is_file() and nm.dau_tep(khoa, nm.chuan_hoa(local, p.read_bytes())) != r["bam"]:
+                if p.is_file() and nm.dau_tep(khoa, nm.chuan_hoa(local, p.read_bytes())) not in (r["bam"], goi.get(remote)):
                     nm._cat_xung_dot(p, local)                     # vừa có người tạo tệp này trên máy mới
                 nm._ghi_tep_nao(p, kq)
                 stt = p.stat()
                 chi_muc[local] = [stt.st_size, stt.st_mtime_ns, r["bam"]]
                 goc[remote] = r["bam"]
+                goi.pop(remote, None)
                 so["keo"] += 1
             except OSError as e:
                 so["loi"] += 1
@@ -688,20 +707,29 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
             if da % 1500 == 0:
                 luu()
     luu()
+    if doi_chon() and not mang and nm.dang_bat():
+        so["con_lai"] = True                       # vừa đổi phần được chọn: tính lại danh sách rồi làm tiếp ngay
+        return so
     if mang or not nm.dang_bat():
         nm._tt["keo_dau"]["chu"] = "Mạng chập chờn, sẽ tự nhận tiếp."
         so["con_lai"] = True
         return so
+    so["cho_them"] = nm._con_cho(db)
     db.update({"seq": seq, "luc": time.time(), "so": so})
     db.pop("da_cat", None)
     luu()
+    chon.xong_moi_bat(chon.lay_moi_bat())
+    try:
+        TU_GOI.unlink()
+    except OSError:
+        pass
     c = nm.cau_hinh()
     for k in ("ghep_nhe", "moi_ghep"):
         c.pop(k, None)
     nm._ghi(nm.CAU_HINH, c)
     nm._tt["dong_bo"] = {**so, "luc": time.time()}
     nm._tt.pop("tien_do", None)
-    nm._tt["keo_dau"] = {"xong": tong, "tong": tong, "gap_xong": True, "het": True, "chu": "Đã nhận đủ bộ não."}
+    nm._tt["keo_dau"] = {"xong": tong, "tong": tong, "gap_xong": True, "het": True, "chu": "Đã nhận xong. Máy chính gửi thêm gì thì tự về tiếp."}
     nm.nhat_ky("keo_lan_dau_xong", **so)
     return so
 
@@ -868,6 +896,22 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
             return {"ok": True, "moi": await chay(tao_loi_moi)}
         except (ValueError, nm.LoiTram) as e:
             return loi(e)
+
+    @app.get("/tisa-nhieu-may/api/chon")
+    async def _xem_chon():
+        import tisa_chon_dong_bo as chon
+        return await chay(chon.cho_trang)
+
+    @app.post("/tisa-nhieu-may/api/chon")
+    async def _dat_chon(req: Request):
+        """Phần nào của bộ não đi theo giữa các máy. {"bo": [nhóm bỏ tick]}; nhóm bắt buộc không bỏ được."""
+        import tisa_chon_dong_bo as chon
+        b = await than(req)
+        if not isinstance(b.get("bo"), list):
+            return loi("Thiếu lựa chọn.")
+        ra = await chay(chon.dat, [str(x) for x in b["bo"]])
+        nm._thuc.set()                             # làm ngay, không đợi vòng 2 phút
+        return {"ok": True, **ra}
 
     @app.post("/tisa-nhieu-may/api/huy-moi")
     async def _huy_moi():

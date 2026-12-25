@@ -152,6 +152,15 @@ details[open] summary { margin-bottom: 8px; }
 .cua-so .tua i { width: 10px; height: 10px; border-radius: 50%; background: #5d6580; }
 .cua-so .trong { padding: 10px 13px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cua-so u { text-decoration: none; color: #8ef0c4; }
+.chon { margin: 8px 0 0; border: 1px solid var(--vien); border-radius: 12px; overflow: hidden; max-width: 620px; }
+.chon label { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 13px; border-top: 1px solid var(--vien); cursor: pointer; }
+.chon label:first-child { border-top: 0; }
+.chon label.khoa { cursor: default; }
+.chon input { width: 18px; height: 18px; margin: 0; accent-color: var(--vang); }
+.chon b { display: block; font-weight: 600; }
+.chon small { display: block; color: var(--mo); font-size: 13px; }
+.chon .cuoi { font-size: 13px; color: var(--mo); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chon-tt { margin: 8px 0 0; }
 .phan { list-style: none; margin: 6px 0 0; padding: 0; }
 .phan li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; color: var(--mo); }
 .phan li::before { content: ""; width: 14px; height: 14px; margin-left: 3px; border-radius: 50%; border: 2px solid var(--vien); }
@@ -192,13 +201,14 @@ details[open] summary { margin-bottom: 8px; }
       <p class="mo">Làm một lần duy nhất. Kho nằm trong tài khoản Cloudflare của anh/chị, dữ liệu được khóa trước khi đưa lên.</p>
       <ol class="cac-buoc" id="buocBat">
         <li class="b" data-b="1"><span class="stt">1</span><h3>Bấm nút bật <span class="ai">Anh/chị bấm</span></h3>
-          <div class="than"><div id="batNghi"><button class="nut cam lon" id="nutBat">Bật Nhiều máy</button></div></div></li>
+          <div class="than"><div id="batNghi"><button class="nut cam lon" id="nutBat">Bật Nhiều máy</button></div>
+            <details style="margin-top:10px"><summary class="mo">Chọn phần đưa lên kho</summary><div class="chon" data-chon="bat"></div><p class="mo chon-tt" data-chon-tt></p></details></div></li>
         <li class="b" data-b="2"><span class="stt">2</span><h3>Đăng nhập Cloudflare, bấm đồng ý <span class="ai">Anh/chị bấm</span></h3>
           <div class="than"><p>Trang Cloudflare tự mở ra. Đăng nhập rồi kéo xuống cuối, bấm nút <b>Authorize</b> (hoặc <b>Allow</b>). Chưa có tài khoản thì bấm <b>Sign up</b>, đăng ký miễn phí.</p>
             <div class="an" id="batMa"><p class="mo">Gõ mã này vào trang Cloudflare:</p><span class="ma-cf" id="batMaChu"></span></div></div></li>
         <li class="b" data-b="3"><span class="stt">3</span><h3>Bật kho lưu trữ R2 <span class="ai">Chỉ khi được hỏi</span></h3>
           <div class="than"><p>Tài khoản Cloudflare mới phải bật R2 một lần. 10 GB đầu miễn phí, Cloudflare có thể hỏi thẻ để xác minh. Bật xong thì quay lại đây, TISA BOT tự làm tiếp.</p></div></li>
-        <li class="b" data-b="4"><span class="stt">4</span><h3>Dựng kho, đưa bộ não lên <span class="ai">Máy tự làm</span></h3>
+        <li class="b" data-b="4"><span class="stt">4</span><h3>Dựng kho <span class="ai">Máy tự làm</span></h3>
           <div class="than"><p>Dựng xong thì trang này chuyển sang danh sách máy, có nút <b>Thêm máy</b>. Bộ não tự lên kho ở chế độ nền.</p></div></li>
       </ol>
       <div id="batChay" class="an" aria-live="polite">
@@ -253,28 +263,32 @@ details[open] summary { margin-bottom: 8px; }
 
     <div class="the an" id="khungMoi">
       <div class="dau"><h2 style="margin:0">Thêm một máy</h2><button class="nut-chu" id="nutDongMoi">Đóng</button></div>
-      <p class="mo" id="moiGioi">Làm lần lượt từ trên xuống. Từ bước 6 máy tự làm, anh/chị chỉ ngồi chờ.</p>
+      <p class="mo" id="moiGioi">Làm lần lượt từ trên xuống. Từ bước 7 máy tự làm, anh/chị chỉ ngồi chờ.</p>
       <div class="canh an" id="moiLuat"></div>
       <ol class="cac-buoc" id="buocMoi">
-        <li class="b" data-b="1"><span class="stt">1</span><h3>Máy mới là máy gì?</h3>
+        <li class="b" data-b="1"><span class="stt">1</span><h3>Chọn phần mang sang máy mới</h3>
+          <div class="than"><div class="chon" data-chon="them"></div>
+            <p class="mo chon-tt" data-chon-tt></p>
+            <button class="nut cam" id="nutLayLenh">Tiếp tục</button></div></li>
+        <li class="b" data-b="2"><span class="stt">2</span><h3>Máy mới là máy gì?</h3>
           <div class="than"><div class="chon-may"><button data-he="mac">Máy Mac<small>MacBook, iMac, Mac mini</small></button><button data-he="win">Máy Windows<small>Dell, HP, Asus, máy bàn</small></button></div></div></li>
-        <li class="b" data-b="2"><span class="stt">2</span><h3>Chép lệnh ở máy này</h3>
+        <li class="b" data-b="3"><span class="stt">3</span><h3>Chép lệnh ở máy này</h3>
           <div class="than"><div class="chuoi"><button class="nut cam" id="nutChepMoi">Chép lệnh</button><span class="mo" id="moiHan"></span></div>
             <details><summary class="mo">Xem lệnh</summary><div class="o-lenh"><code id="lenhMoi">Đang lấy lệnh...</code></div></details></div></li>
-        <li class="b" data-b="3"><span class="stt">3</span><h3>Gửi lệnh sang máy mới</h3>
+        <li class="b" data-b="4"><span class="stt">4</span><h3>Gửi lệnh sang máy mới</h3>
           <div class="than"><p>Dán lệnh vào Zalo, gửi cho chính mình (mục <b>Cloud của tôi</b>). Sang máy mới mở Zalo, chép lại nguyên tin nhắn đó.</p>
             <p class="mo" id="meoMac">Hai máy Mac dùng chung tài khoản Apple và để gần nhau thì khỏi gửi: chép ở đây, sang máy kia dán được luôn.</p>
-            <button class="nut phu nho" data-tiep="4">Đã gửi, bước tiếp</button></div></li>
-        <li class="b" data-b="4"><span class="stt">4</span><h3>Ở máy mới, mở cửa sổ dán lệnh</h3>
-          <div class="than"><div id="moCuaSo"></div><button class="nut phu nho" data-tiep="5">Đã mở, bước tiếp</button></div></li>
-        <li class="b" data-b="5"><span class="stt">5</span><h3>Dán lệnh rồi bấm Enter</h3>
-          <div class="than"><div id="danLenh"></div><button class="nut phu nho" data-tiep="6">Đã bấm Enter</button></div></li>
-        <li class="b" data-b="6"><span class="stt">6</span><h3>Ngồi chờ, máy mới tự cài <span class="ai">Máy tự làm</span></h3>
+            <button class="nut phu nho" data-tiep="5">Đã gửi, bước tiếp</button></div></li>
+        <li class="b" data-b="5"><span class="stt">5</span><h3>Ở máy mới, mở cửa sổ dán lệnh</h3>
+          <div class="than"><div id="moCuaSo"></div><button class="nut phu nho" data-tiep="6">Đã mở, bước tiếp</button></div></li>
+        <li class="b" data-b="6"><span class="stt">6</span><h3>Dán lệnh rồi bấm Enter</h3>
+          <div class="than"><div id="danLenh"></div><button class="nut phu nho" data-tiep="7">Đã bấm Enter</button></div></li>
+        <li class="b" data-b="7"><span class="stt">7</span><h3>Ngồi chờ, máy mới tự cài <span class="ai">Máy tự làm</span></h3>
           <div class="than" aria-live="polite"><p id="moiCho"></p>
             <ul class="phan" id="moiPhan"></ul>
             <div class="tt" id="moiChu"></div>
             <div class="hang an" id="moiLai"><button class="nut phu" id="nutMoiLai">Thử lại</button></div></div></li>
-        <li class="b" data-b="7"><span class="stt">7</span><h3>Ở máy mới, đăng nhập Claude và ChatGPT</h3>
+        <li class="b" data-b="8"><span class="stt">8</span><h3>Ở máy mới, đăng nhập Claude và ChatGPT</h3>
           <div class="than"><p>TISA BOT tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
             <p class="mo">Tài khoản này không tự sang được, vì hai máy dùng chung một lượt đăng nhập sẽ làm nhau bị văng. HeyGen, SnapGen, Canva cũng vậy: dùng tới thì đăng nhập.</p>
             <button class="nut" id="nutMoiXong">Xong, đóng hướng dẫn</button></div></li>
@@ -286,6 +300,7 @@ details[open] summary { margin-bottom: 8px; }
       <p id="dongBo" style="margin:10px 0 0"></p>
       <div id="dayHop" class="an"><div class="thanh"><i id="dayThanh"></i></div></div>
       <p class="mo">Máy nào sửa, máy kia tự nhận sau vài phút, không cần bấm gì.</p>
+      <details id="chonNao" style="margin-top:6px"><summary>Chọn phần đồng bộ</summary><div class="chon" data-chon="nao"></div><p class="mo chon-tt" data-chon-tt></p></details>
     </div>
 
     <details class="the nang-cao">
@@ -311,7 +326,7 @@ details[open] summary { margin-bottom: 8px; }
       <div>
         <h3>Thứ gì đi theo, thứ gì ở lại</h3>
         <div class="hai-cot">
-          <div class="khung"><b>Tự đi theo giữa các máy</b><ul><li>Ghi chú, wiki, kỹ năng, cộng sự, kết quả dạng chữ</li><li>Ảnh, video, âm thanh nhỏ hơn 1 MB</li><li>Khóa API, kết nối, chatbot, cài đặt (máy chính gửi cho máy phụ)</li></ul></div>
+          <div class="khung"><b>Tự đi theo giữa các máy</b><ul><li>Cộng sự, trí nhớ, kỹ năng, lịch: luôn đi</li><li>Ghi chú, tài liệu, kết quả: đi khi được chọn ở mục Bộ não chung</li><li>Ảnh, video, âm thanh nhỏ hơn 1 MB</li><li>Khóa API, kết nối, chatbot, cài đặt (máy chính gửi cho máy phụ)</li></ul></div>
           <div class="khung"><b>Ở lại máy tạo ra nó</b><ul><li>Video, ảnh, âm thanh từ 1 MB</li><li>Tệp lớn hơn <span id="toiDa">90</span> MB, tệp làm dở</li><li>Dự án web, video để trong thư mục cài TISA BOT</li></ul></div>
         </div>
         <p class="mo" style="margin-top:10px">Hai máy sửa cùng một tệp gần như cùng lúc: bản lên trước được giữ, bản còn lại cất ở thư mục <code>_xung-dot</code> trong bộ não. Tệp xóa ở một máy cũng xóa ở máy kia, bản cũ nằm trong thùng rác của Nhiều máy.</p>
@@ -408,6 +423,7 @@ details[open] summary { margin-bottom: 8px; }
     hien("dangNhan", dangNhan); hien("chuaNoi", !S.bat && !dangNhan); hien("daNoi", S.bat);
     if (S.link_token) $("linkToken").href = S.link_token;
     if (dangNhan) veNhan(nhan);
+    if (!dangNhan && lucChon !== S.luc_chon) { lucChon = S.luc_chon; taiChon(); }      // lần đầu mở trang, hoặc máy khác vừa đổi lựa chọn
     veViec();
     if (!S.bat) { veBat(); return; }
     veMay(); veMoi(); veNao(); veNangCao();
@@ -534,18 +550,18 @@ details[open] summary { margin-bottom: 8px; }
       ten: "Windows PowerShell", dau: "PS C:\\Users\\may-moi>", hoi: "Windows hỏi có cho phép thay đổi máy không thì bấm <b>Yes</b> (Có)." }
   };
   var buocMoi = 1, choTu = 0, heDaVe = "";
-  function sangBuoc(k) { buocMoi = k; if (k === 6 && !choTu) choTu = Date.now(); veMoi(); var n = document.querySelector('#buocMoi > [data-b="' + k + '"]'); if (n) n.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  function sangBuoc(k) { buocMoi = k; if (k === 7 && !choTu) choTu = Date.now(); veMoi(); var n = document.querySelector('#buocMoi > [data-b="' + k + '"]'); if (n) n.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
   function phanCua(ban) {              // máy mới đang ở phần nào: 1 nối, 2 cài, 3 nhận cài đặt, 4 nhận bộ não
     return /bộ não/.test(ban) ? 4 : /nhận cài đặt|máy chính/.test(ban) ? 3 : 2;
   }
   function veMoi() {
-    var m = S.moi || {}, goi = m.goi || {}, may = m.may_moi && (S.may || []).find(function (x) { return x.id === m.may_moi; });
+    var m = lamLai ? {} : S.moi || {}, goi = m.goi || {}, may = m.may_moi && (S.may || []).find(function (x) { return x.id === m.may_moi; });
     if (may && !boQua[may.id] && (dangLam(may) || !m.xong_goi)) moMoi = true;
     hien("khungMoi", moMoi);
     $("nutThem").disabled = moMoi && !!m.con_han;
     if (!moMoi) return;
     var ban = may ? may.ban || "" : "", xong = may && !dangLam(may) && m.xong_goi;
-    var nay = xong ? 7 : may ? 6 : buocMoi;
+    var nay = xong ? 8 : may ? 7 : buocMoi;
     veBuoc("buocMoi", nay);
     if (heDaVe !== he) {               // chỉ vẽ lại khi đổi loại máy, để chữ đang bôi không bị mất
       heDaVe = he;
@@ -563,39 +579,67 @@ details[open] summary { margin-bottom: 8px; }
     if (!vuaChep) $("nutChepMoi").textContent = co || !m.het ? "Chép lệnh" : "Lấy lệnh mới";
     $("nutChepMoi").disabled = !co && !m.het;
     $("moiHan").textContent = co ? "Dùng một lần, còn " + con + " phút. Đừng gửi cho người khác." : m.het ? "Lệnh cũ đã hết hạn." : "";
-    if (!may && m.het && !co && buocMoi > 2) { buocMoi = 2; veBuoc("buocMoi", 2); }
+    if (!may && m.het && !co && buocMoi > 3) { buocMoi = 3; veBuoc("buocMoi", 3); }
     // bước 6: máy mới báo gì thì tự đánh dấu phần đó
     var o = may ? (xong ? 5 : phanCua(ban)) : 1, pt = (/(\d+)%/.exec(ban) || [])[0] || "";
-    var P = ["Nối với máy này", may && /cập nhật/.test(ban) ? "Cập nhật TISA BOT" : "Cài TISA BOT", "Nhận cài đặt, khóa API, kết nối", "Nhận bộ não: cộng sự, kỹ năng, trí nhớ"];
+    var P = ["Nối với máy này", may && /cập nhật/.test(ban) ? "Cập nhật TISA BOT" : "Cài TISA BOT", "Nhận cộng sự, kỹ năng, trí nhớ, khóa API", "Nhận phần còn lại (chạy nền)"];
     $("moiPhan").innerHTML = P.map(function (t, i) {
-      var k = i + 1, dang = k === o && (may || nay === 6);
+      var k = i + 1, dang = k === o && (may || nay === 7);
       return '<li class="' + (k < o ? "xong" : dang ? "nay" : "") + '"><span>' + t + "</span><span>" + (dang ? pt || (k === 1 ? "đang chờ" : "đang làm") : k === 2 && o < 2 ? "5 đến 15 phút" : "") + "</span></li>";
     }).join("");
-    $("moiCho").textContent = may ? "Máy mới: " + may.ten + (o === 4 ? ". Đã dùng được, làm bước 7 luôn được rồi. Bộ não đang về nốt ở chế độ nền." : ". Không cần bấm gì, bước nào xong tự đánh dấu.") : "Máy mới nối vào là các dòng dưới tự đánh dấu.";
-    var lau = !may && nay === 6 && choTu && Date.now() - choTu > 60000;
+    $("moiCho").textContent = may ? "Máy mới: " + may.ten + (o === 4 ? ". Đã dùng được, làm bước 8 luôn được rồi. Phần còn lại đang về ở chế độ nền." : ". Không cần bấm gì, bước nào xong tự đánh dấu.") : "Máy mới nối vào là các dòng dưới tự đánh dấu.";
+    var lau = !may && nay === 7 && choTu && Date.now() - choTu > 60000;
     var dangGui = may && goi.gd && goi.gd !== "xong" && o === 3;
     $("moiChu").textContent = goi.gd === "loi" ? goi.loi : lau ? "Chưa thấy máy mới. Xem cửa sổ trên máy đó: có dòng [!] màu đỏ thì làm theo dòng đó; chưa có gì thì dán lại lệnh rồi bấm Enter." : dangGui ? "Máy này: " + goi.chu : "";
     $("moiChu").className = "tt" + (goi.gd === "loi" ? " loi" : "");
     hien("moiLai", goi.gd === "loi");
   }
-  var boQua = {}, vuaChep = false;
-  $("nutThem").onclick = function () { moMoi = true; buocMoi = 1; choTu = 0; hien("khungMoi", true); $("khungMoi").scrollIntoView({ behavior: "smooth", block: "start" }); lam(this, function () { return api("/tisa-nhieu-may/api/them-may", {}); }); };
+  var boQua = {}, vuaChep = false, lamLai = false;       // lamLai: máy trước đã thêm xong, đang bắt đầu thêm máy nữa
+  $("nutThem").onclick = function () { var c = S.moi || {}; if (c.may_moi && !(S.may || []).some(function (x) { return x.id === c.may_moi && dangLam(x); })) { lamLai = true; boQua[c.may_moi] = 1; } moMoi = true; buocMoi = 1; choTu = 0; veMoi(); $("khungMoi").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("nutLayLenh").onclick = function () { lam(this, async function () { await luuChon; var j = await api("/tisa-nhieu-may/api/them-may", {}); S.moi = j.moi; lamLai = false; sangBuoc(2); }); };
+
+  /* ---- chọn phần đi theo giữa các máy ---- */
+  var CH = null, lucChon = null, luuChon = null;
+  function dl(b) { return b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : b > 0 ? "dưới 1 MB" : ""; }
+  function veChon() {
+    if (!CH) return;
+    document.querySelectorAll("[data-chon]").forEach(function (o) {
+      var noi = o.getAttribute("data-chon");
+      o.innerHTML = CH.filter(function (n) { return n.k !== "chat" || noi === "them"; }).map(function (n) {
+        var cuoi = [n.so_tep ? so(n.so_tep) + " tệp" : "", dl(n.dung_luong)].filter(Boolean).join(" · ");
+        return '<label class="' + (n.bat_buoc ? "khoa" : "") + '"><input type="checkbox" data-k="' + n.k + '"' + (n.chon ? " checked" : "") + (n.bat_buoc ? " disabled" : "") + ">" +
+          "<span><b>" + esc(n.ten) + "</b>" + (n.bat_buoc ? "<small>Luôn có, đi trước</small>" : n.nang && !n.chon ? "<small>Nặng nên chưa chọn, cần thì tick vào</small>" : n.y ? "<small>" + esc(n.y) + "</small>" : "") + '</span><span class="cuoi">' + cuoi + "</span></label>";
+      }).join("");
+    });
+    document.querySelectorAll("[data-chon-tt]").forEach(function (o) { o.textContent = "Phần tự chọn chạy nền, không phải chờ. Bỏ chọn thì không gửi, dữ liệu vẫn nằm nguyên trên máy. Muốn đổi lúc nào cũng được, các máy cùng theo."; });
+  }
+  async function taiChon() {
+    try { CH = (await api("/tisa-nhieu-may/api/chon")).nhom; veChon(); } catch (e) { lucChon = null; }
+  }
+  document.addEventListener("change", function (e) {
+    var k = e.target && e.target.getAttribute && e.target.getAttribute("data-k"); if (!k || !CH) return;
+    CH.forEach(function (n) { if (n.k === k) n.chon = e.target.checked; });
+    var bo = CH.filter(function (n) { return !n.chon && !n.bat_buoc; }).map(function (n) { return n.k; });
+    document.querySelectorAll('[data-k="' + k + '"]').forEach(function (x) { x.checked = e.target.checked; });
+    luuChon = api("/tisa-nhieu-may/api/chon", { bo: bo }).then(function () { if (S && S.bat) bao("Đã lưu phần được chọn.", "ok"); }, function (l) { bao(l.message, "loi"); return taiChon(); });
+  });
   $("nutMoiLai").onclick = function () { lam(this, function () { return api("/tisa-nhieu-may/api/them-may", {}); }); };
   function dongMoi() {
-    var m = (S && S.moi) || {}; moMoi = false; if (m.may_moi) boQua[m.may_moi] = 1;
+    var m = lamLai ? {} : (S && S.moi) || {}; moMoi = false; if (m.may_moi) boQua[m.may_moi] = 1;
     hien("khungMoi", false); $("nutThem").disabled = false;
-    return m.may_moi ? null : api("/tisa-nhieu-may/api/huy-moi", {});
+    var cu = lamLai; lamLai = false;
+    return m.may_moi || cu ? null : api("/tisa-nhieu-may/api/huy-moi", {});
   }
   $("nutDongMoi").onclick = $("nutMoiXong").onclick = function () { lam(this, async function () { await dongMoi(); }); };
   $("nutChepMoi").onclick = function () {
     if (S.moi && S.moi.con_han) {
       chep(S.moi.lenh[he], ""); var n = this; vuaChep = true; n.textContent = "Đã chép ✓";
-      setTimeout(function () { vuaChep = false; if (buocMoi < 3) sangBuoc(3); }, 700);
+      setTimeout(function () { vuaChep = false; if (buocMoi < 4) sangBuoc(4); }, 700);
     } else lam(this, function () { return api("/tisa-nhieu-may/api/them-may", {}); });
   };
-  document.querySelectorAll(".chon-may button").forEach(function (b) { b.onclick = function () { he = b.getAttribute("data-he"); if (buocMoi < 2) sangBuoc(2); else veMoi(); }; });
+  document.querySelectorAll(".chon-may button").forEach(function (b) { b.onclick = function () { he = b.getAttribute("data-he"); if (buocMoi < 3) sangBuoc(3); else veMoi(); }; });
   document.querySelectorAll("[data-tiep]").forEach(function (b) { b.onclick = function () { sangBuoc(Number(b.getAttribute("data-tiep"))); }; });
-  document.querySelectorAll("#buocMoi > .b > h3").forEach(function (h) { h.onclick = function () { var k = Number(h.parentNode.getAttribute("data-b")); if (h.parentNode.classList.contains("xong") && k < 6 && !(S.moi || {}).may_moi) sangBuoc(k); }; });
+  document.querySelectorAll("#buocMoi > .b > h3").forEach(function (h) { h.onclick = function () { var k = Number(h.parentNode.getAttribute("data-b")); if (h.parentNode.classList.contains("xong") && k < 7 && !(S.moi || {}).may_moi) sangBuoc(k); }; });
 
   /* ---- máy phụ: dán lệnh vào trang này ---- */
   var theVao = "";
@@ -625,7 +669,7 @@ details[open] summary { margin-bottom: 8px; }
   function veNao() {
     var d = S.dong_bo || {}, day = S.day || {}, keo = S.keo_dau || {}, chu, pt = -1;
     if (keo.tong && !keo.het) { chu = "Đang nhận bộ não: <b>" + so(keo.xong) + "</b> / " + so(keo.tong) + " tệp. " + esc(keo.chu); pt = keo.xong * 100 / keo.tong; }
-    else if (day.tong && day.xong < day.tong) { chu = "Đang đưa bộ não lên kho: <b>" + so(day.xong) + "</b> / " + so(day.tong) + " tệp. Máy vẫn dùng bình thường."; pt = day.xong * 100 / day.tong; }
+    else if (day.tong && day.xong < day.tong) { chu = "Đang đưa bộ não lên kho: <b>" + so(day.xong) + "</b> / " + so(day.tong) + " tệp. " + (S.nhuong ? "Đang nhường mạng để gửi sang máy mới trước." : "Chạy nền, máy vẫn dùng bình thường. Muốn nhẹ hơn thì bỏ bớt ở <b>Chọn phần đồng bộ</b>."); pt = day.xong * 100 / day.tong; }
     else chu = (S.dang_dong_bo ? "Đang đồng bộ... " : "") + "Đã khớp <b>" + so(S.so_tep_dong_bo) + "</b> tệp, " + esc(truoc(S.luc_dong_bo)) + ".";
     if (d.xung_dot) chu += " <b>" + so(d.xung_dot) + " tệp trùng sửa</b>, bản của máy này cất ở <code>_xung-dot</code>.";
     if (d.loi) chu += " <span style='color:var(--do)'>" + esc(typeof d.loi === "string" ? d.loi : d.loi + " tệp lỗi, sẽ thử lại") + "</span>";

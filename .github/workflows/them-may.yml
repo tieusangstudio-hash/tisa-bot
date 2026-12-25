@@ -10,6 +10,7 @@ on:
       - "packaging/thu_them_may.py"
       - "server/tisa_them_may.py"
       - "server/tisa_nhieu_may.py"
+      - "server/tisa_chon_dong_bo.py"
       - "server/tisa_chuyen_may.py"
       - "tram/**"
       - ".github/workflows/them-may.yml"

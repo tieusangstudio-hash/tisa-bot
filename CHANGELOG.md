@@ -6,6 +6,18 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.162] - 2026-12-25
+### Thêm mới
+- **Bộ TISA V5.13: chọn phần nào đi theo giữa các máy.** Vào Hệ thống, Nhiều máy: cộng sự, trí nhớ, hồ sơ, lịch, kỹ năng, khóa API, kết nối luôn có. Lịch sử chat, tệp gửi trong chat, ghi chú, tài liệu và kết quả đã làm thì anh/chị tự chọn, có ghi rõ số tệp và dung lượng.
+- **Đổi ý lúc nào cũng được.** Bỏ chọn thì dừng gửi ngay, dữ liệu vẫn nằm nguyên trên máy. Chọn lại thì tự gửi và nhận bù. Đổi ở một máy, các máy khác theo.
+### Cải thiện
+- **Thêm máy không còn phải đợi bộ não lên hết.** Cộng sự, trí nhớ, kỹ năng đi thẳng trong gói cài đặt, máy mới vào là dùng được. Phần tự chọn gửi sau ở chế độ nền và nhường mạng cho máy mới.
+- Bật Nhiều máy lần đầu, phần tự chọn quá nặng (trên 3.000 tệp hoặc 300 MB) được bỏ chọn sẵn cho nhanh.
+- Bộ não lên kho theo thứ tự cần dùng: cộng sự và kỹ năng trước, kết quả cũ sau cùng.
+### Sửa lỗi
+- **Tệp vừa gửi lên kho mà sửa tiếp ngay không còn bị bản cũ đè lên.** Trước đây máy hiểu nhầm là hai máy cùng sửa, lấy lại bản cũ và cất bản mới vào thư mục `_xung-dot`.
+- Thêm xong một máy, bấm Thêm máy lần nữa thì bắt đầu lại từ bước 1.
+
 ## [0.631.161] - 2026-12-25
 ### Sửa lỗi
 - **Bộ TISA V5.12: nói xong bấm Enter thì gửi đúng đoạn chữ đang hiện trong ô.** Trước đây sau khi bấm Enter, máy nghe lại đoạn ghi âm rồi viết lại câu, nên có lúc gửi đi một đoạn khác với đoạn vừa thấy. Nay AI chỉ sửa từ nghe nhầm và lỗi chính tả, ví dụ "lót code" thành "Claude Code". Chỗ nào nghe ra khác thì giữ nguyên chữ đang hiện.
