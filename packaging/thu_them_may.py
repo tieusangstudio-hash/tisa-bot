@@ -119,7 +119,10 @@ def chinh():
     print(chu, flush=True)
     noi(f"lệnh kết thúc, mã {r.returncode}, {time.time() - t:.0f} giây")
     dung(r.returncode == 0 and "XONG. TISA BOT" in chu, "lệnh chạy tới hết")
-    dung(("Dang noi voi may chinh" if WIN else "Đang nối với máy chính") in chu, "chữ báo tiến độ đọc được, không vỡ dấu")
+    # Máy nhanh thì có chặng trôi qua trước khi kịp in, nên chỉ cần thấy một chặng bất kỳ.
+    chang = ("Dang noi voi may chinh", "Dang tai cai dat", "Dang mo goi cai dat", "Dang khoi dong lai de dung cai dat moi") if WIN else (
+        "Đang nối với máy chính", "Đang tải cài đặt", "Đang mở gói cài đặt", "Đang khởi động lại để dùng cài đặt mới")
+    dung(any(c in chu for c in chang) and not any(c in chu for c in ("Ä", "áº", "á»", "\ufffd")), "chữ báo tiến độ đọc được, không vỡ dấu")
     den(lambda: Khach(B).goi("/tisa-nhieu-may/nhan/tu-ghep").get("gd") == "xong", "máy mới nhận đủ cài đặt", 60)
     b = Khach(B)
     dung(b.vao(), "vào máy mới bằng mật khẩu của máy chính")
