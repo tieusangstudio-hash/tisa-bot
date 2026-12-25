@@ -96,8 +96,9 @@ else
 </dict>
 </plist>
 OPENEOF
-  # load chạy ngay một lần (RunAtLoad), nên cài xong là trình duyệt mở luôn.
-  launchctl load "${OPEN_PLIST}"
+  # load chạy ngay một lần (RunAtLoad), nên cài xong là trình duyệt mở luôn. TISA_KHONG_MO=1 (lệnh Thêm máy, packaging/macos/them-may.sh): lần này
+  # chưa mở, đợi nhận xong cài đặt của máy chính rồi lệnh đó tự mở; từ lần đăng nhập máy sau vẫn mở như thường.
+  [ "${TISA_KHONG_MO:-0}" = "1" ] || launchctl load "${OPEN_PLIST}"
   echo "Dashboard opens in the browser at every login (TISA_AUTOSTART_OPEN=0 to turn off)."
 fi
 echo "Remove with: ./bin/tisa-autostart.sh uninstall"

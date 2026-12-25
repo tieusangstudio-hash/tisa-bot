@@ -39,14 +39,14 @@ HUONG_DAN_TOKEN = ("Mở đường dẫn, Cloudflare điền sẵn quyền: Work
 
 
 class LoiCF(Exception):
-    pass
+    ma = 0          # mã lỗi Cloudflare trả về (10042: tài khoản chưa bật R2)
 
 
 class CF:
     def __init__(self, token: str, api: str = API):
         self.token = (token or "").strip()
         self.api = api.rstrip("/")
-        if not re.fullmatch(r"[A-Za-z0-9_\-]{30,200}", self.token):
+        if not re.fullmatch(r"[A-Za-z0-9_.\-]{30,4000}", self.token):      # dấu chấm: quyền cấp qua trang đăng nhập (tisa_cf_dang_nhap)
             raise LoiCF("Token Cloudflare không đúng dạng. Chép lại nguyên token (một dòng chữ dài) ở bước Create Token.")
 
     def goi(self, method: str, path: str, body=None, raw: bytes = None, content_type: str = None, cho_phep=()):
@@ -74,7 +74,9 @@ class CF:
             ma = {int(x.get("code") or 0) for x in loi}
             if ma & set(cho_phep):
                 return d
-            raise LoiCF(_dich_loi(loi))
+            e = LoiCF(_dich_loi(loi))
+            e.ma = 10042 if any("enable R2" in str(x.get("message") or "") for x in loi) else int(loi[0].get("code") or 0)
+            raise e
         return d
 
 
@@ -194,10 +196,9 @@ def dung(token: str, ten_mien: str = "", quan_tri: str = "", bao=None, api: str 
     b(40, "Đang tạo kho R2...")
     _r2(cf, acc, ten_r2)
     quan_tri = quan_tri or secrets.token_urlsafe(32)
+    sd = _subdomain(cf, acc)            # tài khoản mới tinh chưa có địa chỉ workers.dev: xin trước, bước bật địa chỉ cho Trạm cần có nó
     b(60, "Đang đưa Trạm lên Cloudflare" + ("" if ten == TEN_WORKER else f" (tên {ten}, vì tài khoản đã có Trạm khác)") + "...")
     dua_ma(cf, acc, d1, quan_tri, ten)
-    b(80, "Đang bật địa chỉ workers.dev...")
-    sd = _subdomain(cf, acc)
     tram = f"https://{ten}.{sd}.workers.dev"
     rieng = ""
     if ten_mien:

@@ -105,7 +105,7 @@ def la_ma_nguon_goc(rel: str) -> bool:
         return True
     if len(p) == 1:
         return p[0] not in GOC_TEP_DU_LIEU
-    return p[0] in GOC_CHUONG_TRINH or p[0].startswith(("_truoc-chuyen-may", "_ban-goi-da-ap-dung"))
+    return p[0] in GOC_CHUONG_TRINH or p[0].startswith(("_truoc-chuyen-may", "_truoc-khi-ghep", "_ban-goi-da-ap-dung"))
 
 
 def la_ma_nguon_trang_thai(rel: str) -> bool:
@@ -783,13 +783,13 @@ def nhan(file: Path, mat_khau: str, bao=None) -> dict:
             pass
 
 
-def hen_ap_dung(khoi_dong_lai: bool = True, dong_y_quay_lai: bool = False) -> None:
+def hen_ap_dung(khoi_dong_lai: bool = True, dong_y_quay_lai: bool = False, dong_y_ban_cu: bool = False) -> None:
     """Đánh dấu chờ áp dụng rồi khởi động lại: lần chạy mới đổi dữ liệu trước khi mở CSDL.
     Từ dòng lệnh (khoi_dong_lai=False) chỉ đánh dấu: tiến trình dòng lệnh không phải máy chủ, người dùng tự khởi động lại."""
     if not CHO.is_dir():
         raise ValueError("Chưa có dữ liệu nhận về để áp dụng.")
     tom = json.loads((VIEC / "cho-ap-dung-tom-tat.json").read_text(encoding="utf-8"))
-    if tom.get("so_sanh_ban") == "may-nay-cu-hon":
+    if tom.get("so_sanh_ban") == "may-nay-cu-hon" and not dong_y_ban_cu:
         raise ValueError(f"Máy này đang chạy TISA BOT bản {tom.get('ban_may_nay')}, thấp hơn máy cũ (bản {tom.get('ban_may_cu')}). "
                          "Hãy cập nhật TISA BOT trên máy này lên bản mới nhất (menu Hệ thống, Cập nhật), rồi tải file lên lại. "
                          "Dữ liệu của bản mới không nên đặt vào chương trình bản cũ.")
@@ -1013,11 +1013,34 @@ def _khoi_phuc(nguon: Path) -> int:
     return n
 
 
+# Máy này đã dùng các biến này để chọn cổng và chỗ để dữ liệu trước khi áp gói: giữ nguyên.
+_ENV_CUA_MAY = {"TISA_PORT", "TISA_HOST", "PORT", "TISA_STATE_DIR", "BRAINS_DIR", "DOI_QUAN_HOME", "DOI_QUAN_ENV", "PATH", "HOME", "USERPROFILE"}
+
+
+def _doc_env() -> dict:
+    try:
+        from dotenv import dotenv_values
+        return {k: v for k, v in dotenv_values(ROOT / ".env").items() if v is not None}
+    except Exception:  # noqa: BLE001 - .env hỏng thì main.py tự báo khi nạp
+        return {}
+
+
+def _bo_env_cu(cu: dict) -> None:
+    """V5.11: .env vừa được thay bằng của máy chính. Trên Windows (và máy chạy nohup) tiến trình mới kế thừa biến môi trường của tiến trình trước,
+    mà load_dotenv không ghi đè biến có sẵn, nên khóa API và mật khẩu cũ vẫn thắng cho tới lần bật máy sau. Bỏ đúng các giá trị cũ đó đi."""
+    moi = _doc_env()
+    for k, v in cu.items():
+        if k not in _ENV_CUA_MAY and moi.get(k) != v and os.environ.get(k) == v:
+            os.environ.pop(k, None)
+
+
 def ap_dung_khi_khoi_dong() -> None:
     """Gọi ở dòng đầu main.py: áp dụng gói đang chờ (nếu có), rồi LUÔN kiểm lại chế độ cách ly của máy mới."""
+    env_cu = _doc_env()
     try:
         _ap_dung_goi()
     finally:
+        _bo_env_cu(env_cu)
         try:
             ap_cach_ly()
         except Exception as e:  # noqa: BLE001 - lỗi cách ly chỉ ghi nhật ký, không chặn máy chủ

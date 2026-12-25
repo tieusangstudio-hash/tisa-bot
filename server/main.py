@@ -40187,7 +40187,12 @@ except Exception as e:      # noqa: BLE001
 # ---- Bộ TISA: Nhiều máy, một bộ não, Trạm TISA trên Cloudflare của chủ (server/tisa_nhieu_may.py, V3.72). Chưa bật thì không làm gì ----
 try:
     import tisa_nhieu_may
-    tisa_nhieu_may.gan(app)
+
+    def _phien_nhieu_may(request, resp):       # máy vừa ghép bằng lệnh thêm máy vào thẳng một lần (tisa_them_may.py)
+        ten = str((cfgmod.read_settings().get("auth") or {}).get("username") or "")
+        return _session_cookie(resp, _new_login_session(request, ten, "nhieu-may"), request)
+
+    tisa_nhieu_may.gan(app, tai_may=_on_this_machine, cap_phien=_phien_nhieu_may)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_nhieu_may] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 

@@ -401,8 +401,19 @@ def mo_cach_cu() -> bool:
     return bool(s.get("ma_ky")) and doc_ma_ky(s["ma_ky"], gia_han=3650 * 86400) is not None
 
 
+def trong_nhom_chu() -> bool:
+    """Máy phụ ghép vào Nhiều máy mà máy chính là máy cấp mã (máy của chủ): dùng được luôn, khỏi đăng ký (V5.11). Dấu này nằm trong đuôi niêm phong
+    của gói máy chính gửi, tách máy ra khỏi nhóm là hết."""
+    try:
+        import tisa_nhieu_may as nm
+        c = nm.cau_hinh()
+        return bool(c.get("bat") and c.get("kich_hoat")) and bool(json.loads(nm._giai_may(c["kich_hoat"]) or "{}").get("nhom_chu"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def da_kich_hoat() -> bool:
-    if la_may_chu():
+    if la_may_chu() or trong_nhom_chu():
         return True
     if os.getenv("TISA_BAN_THU") == "1":      # bản thử cạnh bản chính: theo đúng bản chính trên máy này (tisa_ban_thu.py)
         import tisa_ban_thu

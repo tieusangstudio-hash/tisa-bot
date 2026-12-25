@@ -8,6 +8,21 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.160] - 2026-12-25
+### Added
+- **TISA V5.11: add a second computer with one command.** Open System, Multiple machines, press **Thêm máy** and follow the 7 numbered steps on screen: pick Mac or Windows, copy the command, paste it on the new computer, press Enter. The new computer installs TISA BOT (or updates it), joins, and receives API keys, connections, settings and the brain. The main computer ticks off each part as it finishes.
+- **Turn on Multiple machines with one button.** TISA BOT opens the Cloudflare page for you to sign in and approve, then builds the private store and uploads the brain. No token to create, no brain password to choose.
+- **Switch the main computer with one button** next to its name.
+### Improved
+- The new computer is usable sooner: settings arrive first in a small package, then agents, skills and memory, then older results.
+- A student's second computer is activated from the main one. Each student can still use 2 computers.
+- Data already on the new computer is kept aside first. If the setup is interrupted, pasting the same command continues it.
+### Fixed
+- **Moving to or adding a Windows computer:** the main computer's password and API keys take effect right away. Windows used to keep the old values until the next cold start and could fall back to the default password.
+- If the network drops while the main computer is sending settings, it resumes by itself once the network is back, and the command already given to the new computer still works.
+### Security
+- The command works once and expires after 15 minutes. The brain key travels inside an encrypted package that Cloudflare cannot read. The Cloudflare permission is returned right after use and never stored.
+
 ## [0.631.159] - 2026-12-24
 ### Fixed
 - **TISA V5.10: spoken requests to a partner in a voice call no longer overlap.** TISA BOT waits until you finish the sentence, joins the pieces into one job and answers once. Before, each piece became its own job, and up to three jobs fought over one web page and one mouse pointer.

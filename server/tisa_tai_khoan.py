@@ -346,7 +346,7 @@ def man_dang_nhap() -> dict:
       tisa_tu: máy vừa cài, trình duyệt đi thẳng tới trang nối tài khoản.
       tisa_mo: mở bằng gì. "web" = trình duyệt mặc định, "chrome" / "edge" = trình duyệt đã nối, nơi đang có phiên đăng nhập. "" = như cũ."""
     kieu = kieu_vao()
-    tu = kieu == "moi" and chua_dung()
+    tu = kieu == "moi" and chua_dung() and not _dang_ghep_nhieu_may()
     return {"tisa_tk": kieu, "bo_ten": da_noi(), "mat_khau_goc": mat_khau_goc(), "tisa_tu": tu, "tisa_mo": "web" if tu else doc().get("trinh_duyet") or ""}
 
 
@@ -572,6 +572,16 @@ def _nhieu_may_lo() -> bool:
     try:
         import tisa_nhieu_may
         return bool(tisa_nhieu_may.dang_bat())
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _dang_ghep_nhieu_may() -> bool:
+    """Máy vừa cài bằng lệnh Thêm máy: đang nhận cài đặt từ máy chính, đừng kéo trình duyệt sang trang nối tài khoản."""
+    try:
+        import tisa_nhieu_may
+        import tisa_them_may
+        return tisa_nhieu_may.dang_bat() or tisa_them_may.CHO_GHEP.is_file()
     except Exception:  # noqa: BLE001
         return False
 

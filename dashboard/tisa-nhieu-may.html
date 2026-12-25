@@ -6,7 +6,8 @@
 <title>Nhiều máy</title>
 <style>
 /* Trang Nhiều máy (/tisa-nhieu-may/), mở trong khung TISA BOT. tisa_nhieu_may.py làm phần việc, Trạm TISA (Cloudflare) giữ sổ máy và kho.
-   Bố cục 21/11/2026 (chủ nhờ làm lại cho dễ hiểu): sơ đồ 3 khối, Tình trạng, Thêm máy (3 bước), Chia việc, Đồng bộ bộ não, Tách máy (gập). */
+   V5.11 (chủ 25/12/2026: "đơn giản nhanh chóng nhất có thể... bấm vô là nó tự làm tự triển khai"): chưa bật thì một nút Bật; đã bật thì danh sách máy,
+   nút Thêm máy (một lệnh dán vào máy mới) và nút đổi máy chính ngay ở tên máy. Mọi thứ khác gập trong Nâng cao. */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #dc2626; --vang: #b45309; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; }
 * { box-sizing: border-box; }
@@ -24,21 +25,12 @@ p { margin: 6px 0; }
 a { color: var(--tim); }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
 
-/* sơ đồ */
-.so-do { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 8px; margin: 4px 0 18px; }
-.khoi { padding: 12px; border-radius: 14px; border: 1px solid var(--vien); background: var(--the); text-align: center; }
-.khoi b { display: block; font-size: 14.5px; }
-.khoi span { display: block; color: var(--mo); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
-.khoi.chu { border-color: color-mix(in srgb, var(--nhan) 55%, var(--vien)); }
-.khoi.tram { border-color: color-mix(in srgb, var(--tim) 55%, var(--vien)); }
-.mui { color: var(--mo); font-size: 18px; }
-
 /* nút, ô nhập */
 label.o { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 13px; margin-top: 12px; }
 input[type=password], input[type=text], select { width: 100%; max-width: 440px; padding: 10px 12px; border: 1px solid var(--vien); border-radius: 11px; background: var(--nen); outline: none; }
 input:focus, select:focus { border-color: var(--tim); }
 .hang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
-.nut { padding: 11px 18px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--tim), #c026d3); color: #fff; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
+.nut { padding: 11px 18px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--tim), #c026d3); color: #fff; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 .nut.cam { background: linear-gradient(135deg, var(--nhan), #ff3d7f); }
 .nut.phu { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
 .nut.do { background: transparent; border: 1px solid color-mix(in srgb, var(--do) 50%, var(--vien)); color: var(--do); font-weight: 700; }
@@ -62,15 +54,7 @@ input:focus, select:focus { border-color: var(--tim); }
 .lua.chon { border-color: var(--tim); background: color-mix(in srgb, var(--tim) 7%, var(--the)); }
 
 /* bước */
-.buoc { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--vien); }
-.buoc:first-of-type { border-top: 0; }
-.so { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--tim) 14%, var(--the)); color: var(--tim); }
 .noi { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--nen2); color: var(--mo); margin-left: 6px; vertical-align: 1px; }
-.lenh { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
-.lenh code { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; background: var(--nen2); word-break: break-all; }
-.tab { display: inline-flex; border: 1px solid var(--vien); border-radius: 10px; overflow: hidden; margin-top: 8px; }
-.tab button { border: 0; background: transparent; padding: 6px 14px; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--mo); }
-.tab button.chon { background: var(--nen2); color: var(--chu); }
 .dong-ghep { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 .dong-ghep code { padding: 10px 12px; border-radius: 10px; background: var(--nen2); font-size: 14px; font-weight: 700; word-break: break-all; }
 
@@ -113,209 +97,247 @@ details[open] summary { margin-bottom: 8px; }
 
 @media (max-width: 640px) {
   .wrap { padding: 18px 16px 50px; }
-  .so-do { gap: 4px; }
-  .khoi { padding: 8px 4px; }
-  .khoi b { font-size: 13px; }
-  .khoi span { display: none; }
-  .mui { font-size: 14px; }
   .hai-cot { grid-template-columns: 1fr; }
-  .buoc { grid-template-columns: 1fr; gap: 6px; }
-  .lenh { flex-direction: column; }
-  .lenh code { width: 100%; }
 }
+
+/* V5.11 */
+.dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.lon { font-size: 16.5px; padding: 14px 26px; }
+.ds-may { display: grid; gap: 10px; margin-top: 14px; }
+.mot-may { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; border: 1px solid var(--vien); border-radius: 14px; background: var(--nen); }
+.mot-may.chinh { border-color: color-mix(in srgb, var(--nhan) 55%, var(--vien)); }
+.mot-may .giua { flex: 1 1 230px; min-width: 0; }
+.mot-may .ten { font-weight: 800; font-size: 15.5px; overflow-wrap: anywhere; }
+.mot-may .the-vai { margin: 0 0 0 8px; }
+.mot-may .nut-may { display: flex; flex-wrap: wrap; gap: 8px; }
+.mot-may .thanh { margin-top: 8px; }
+.cham.lam { background: var(--vang); animation: nhay 1.2s infinite; }
+@keyframes nhay { 50% { opacity: .3; } }
+.nut-chu { border: 0; background: transparent; padding: 0; color: var(--tim); font-weight: 700; cursor: pointer; font-size: 13px; }
+:root.toi .nut-chu, :root.toi a { color: #b79bff; }
+.o-lenh { margin-top: 12px; border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; }
+.o-lenh code { display: block; padding: 14px 16px; background: var(--nen2); word-break: break-all; user-select: all; }
+.o-lenh .duoi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; }
+.ma-cf { display: inline-block; padding: 8px 14px; border-radius: 10px; background: var(--nen2); font: 800 20px/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; }
+.nang-cao > summary { font-size: 15.5px; }
+.nang-cao > div { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--vien); }
+.dong-dan { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.dong-dan input { flex: 1 1 260px; max-width: none; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--tim) 55%, transparent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cham.lam { animation: none; } .thanh i { transition: none; } }
+
+/* hướng dẫn từng bước: thẻ đang làm viền cam, bước xong thu lại một dòng */
+.cac-buoc { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.b { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 14px 16px; border: 1px solid var(--vien); border-radius: 16px; background: var(--nen); }
+.b.nay { border: 2px solid var(--nhan); padding: 13px 15px; background: var(--the); }
+.b .stt { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; background: var(--nen2); color: var(--mo); }
+.b.nay .stt { background: var(--nhan); color: #fff; }
+.b.xong .stt { background: var(--xanh); color: #fff; font-size: 0; }
+:root.toi .b.nay .stt { color: #1a0d06; } :root.toi .b.xong .stt { color: #06281c; }
+.b.xong .stt::before { content: "✓"; font-size: 18px; }
+.b h3 { min-height: 38px; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 16px; }
+.b .ai { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--nen2); color: var(--mo); }
+.b .than { grid-column: 2; }
+.b .than > :first-child { margin-top: 4px; }
+.b .than > .nut { margin-top: 10px; }
+.b.xong .than { display: none; }
+.phim { display: inline-block; min-width: 30px; padding: 3px 9px; border: 1px solid var(--vien); border-bottom-width: 3px; border-radius: 8px; background: var(--the); font-weight: 700; font-size: 13.5px; text-align: center; }
+.chuoi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.chon-may { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 460px; }
+.chon-may button { padding: 13px 12px; border: 2px solid var(--vien); border-radius: 14px; background: var(--the); font-weight: 800; cursor: pointer; }
+.chon-may button.chon { border-color: var(--nhan); }
+.chon-may small { display: block; font-weight: 500; color: var(--mo); }
+.cua-so { max-width: 520px; margin: 12px 0 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--vien); background: #10131f; color: #e8ebf7; font: 12.5px/1.65 ui-monospace, Menlo, Consolas, monospace; }
+.cua-so .tua { display: flex; align-items: center; gap: 6px; padding: 7px 11px; background: #262b3d; color: #cfd5ea; font: 600 12px/1.4 system-ui, sans-serif; }
+.cua-so .tua i { width: 10px; height: 10px; border-radius: 50%; background: #5d6580; }
+.cua-so .trong { padding: 10px 13px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cua-so u { text-decoration: none; color: #8ef0c4; }
+.phan { list-style: none; margin: 6px 0 0; padding: 0; }
+.phan li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; color: var(--mo); }
+.phan li::before { content: ""; width: 14px; height: 14px; margin-left: 3px; border-radius: 50%; border: 2px solid var(--vien); }
+.phan li.nay { color: var(--chu); font-weight: 700; }
+.phan li.nay::before { border-color: var(--vang); background: var(--vang); animation: nhay 1.2s infinite; }
+.phan li.xong { color: var(--chu); }
+.phan li.xong::before { content: "✓"; border: 0; width: auto; height: auto; font-weight: 900; color: var(--xanh); }
+.phan li span:last-child { font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .b { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; padding: 12px; } .b.nay { padding: 11px; } .b .stt { width: 30px; height: 30px; font-size: 15px; } .b h3 { min-height: 30px; } .b .than { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .phan li.nay::before { animation: none; } }
+@media (max-width: 640px) { .lon { width: 100%; } .mot-may .nut-may { flex: 1 1 100%; } .mot-may .nut-may .nut { flex: 1 1 auto; } .o-lenh .duoi .nut { width: 100%; } .the { padding: 16px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Nhiều máy</h1>
-  <p class="sub">Chạy TISA BOT trên 2 máy trở lên mà dùng chung một bộ não. Tên miền luôn vào máy chủ; đổi máy chủ ngay tại trang này, không phải trỏ lại tên miền.</p>
+  <p class="sub">Dùng TISA BOT trên nhiều máy tính, chung một bộ não. Máy chính nhận khách và chạy lịch, máy phụ dự phòng và làm việc nặng.</p>
 
-  <div class="so-do" aria-label="Sơ đồ Nhiều máy">
-    <div class="khoi chu"><b>Máy chủ</b><span>Nhận khách, chạy lịch. Tên miền trỏ về đây.</span></div>
-    <div class="mui">⇄</div>
-    <div class="khoi tram"><b>Trạm TISA</b><span>Trên Cloudflare của anh. Giữ sổ máy, chuyền bộ não đã khóa.</span></div>
-    <div class="mui">⇄</div>
-    <div class="khoi"><b>Máy phụ</b><span>Có cùng bộ não. Làm việc nặng hoặc chờ thay máy chủ.</span></div>
-  </div>
-
-  <div id="viecHop" class="the an">
+  <div id="viecHop" class="the an" aria-live="polite">
     <h2 id="viecTen">Đang làm</h2>
     <div class="thanh"><i id="viecThanh"></i></div>
     <div class="tt" id="viecChu"></div>
   </div>
 
-  <!-- ===================== CHƯA NỐI ===================== -->
-  <!-- V3.74 (chủ 28/11/2026: "làm đơn giản nhất, người yếu công nghệ bấm theo là ra kết quả"): máy chính 3 bước, mỗi bước một nút lớn;
-       chìa khóa Cloudflare nhờ Đạt Đấu Nối lấy giúp; máy phụ lấy dòng ghép ngay trên chính nó (mở máy chính qua tên miền), khỏi chuyển mã giữa hai máy. -->
+  <!-- ===================== MÁY NÀY ĐANG NHẬN DỮ LIỆU TỪ MÁY CHÍNH ===================== -->
+  <div id="dangNhan" class="the an" aria-live="polite">
+    <h2 id="nhanTen">Đang thêm máy này</h2>
+    <p class="mo" id="nhanMo">Không cần làm gì, cứ để TISA BOT chạy. Xong là tự vào lại.</p>
+    <div class="thanh"><i id="nhanThanh"></i></div>
+    <div class="tt" id="nhanChu"></div>
+    <div class="hang an" id="nhanLai"><button class="nut" id="nutNhanLai">Thử lại</button></div>
+  </div>
+
+  <!-- ===================== CHƯA BẬT ===================== -->
   <div id="chuaNoi" class="an">
     <div class="the">
-      <h2>Máy này là máy nào?</h2>
-      <p class="mo">Làm ở <b>máy chính</b> trước, xong mới tới máy phụ.</p>
-      <div class="hai-lua">
-        <button class="lua" data-lua="dau"><b>Đây là MÁY CHÍNH</b><span>Máy anh dùng hằng ngày, đang có đủ bộ não và kết nối. Bật Nhiều máy trên máy này trước tiên.</span></button>
-        <button class="lua" data-lua="them"><b>Đây là MÁY PHỤ</b><span>Máy mới thêm vào. Máy chính đã bật Nhiều máy. Máy này sẽ nhận nguyên bộ não, MCP, API, kết nối từ máy chính.</span></button>
+      <h2>Máy này là máy chính</h2>
+      <p class="mo">Làm một lần duy nhất. Kho nằm trong tài khoản Cloudflare của anh/chị, dữ liệu được khóa trước khi đưa lên.</p>
+      <ol class="cac-buoc" id="buocBat">
+        <li class="b" data-b="1"><span class="stt">1</span><h3>Bấm nút bật <span class="ai">Anh/chị bấm</span></h3>
+          <div class="than"><div id="batNghi"><button class="nut cam lon" id="nutBat">Bật Nhiều máy</button></div></div></li>
+        <li class="b" data-b="2"><span class="stt">2</span><h3>Đăng nhập Cloudflare, bấm đồng ý <span class="ai">Anh/chị bấm</span></h3>
+          <div class="than"><p>Trang Cloudflare tự mở ra. Đăng nhập rồi kéo xuống cuối, bấm nút <b>Authorize</b> (hoặc <b>Allow</b>). Chưa có tài khoản thì bấm <b>Sign up</b>, đăng ký miễn phí.</p>
+            <div class="an" id="batMa"><p class="mo">Gõ mã này vào trang Cloudflare:</p><span class="ma-cf" id="batMaChu"></span></div></div></li>
+        <li class="b" data-b="3"><span class="stt">3</span><h3>Bật kho lưu trữ R2 <span class="ai">Chỉ khi được hỏi</span></h3>
+          <div class="than"><p>Tài khoản Cloudflare mới phải bật R2 một lần. 10 GB đầu miễn phí, Cloudflare có thể hỏi thẻ để xác minh. Bật xong thì quay lại đây, TISA BOT tự làm tiếp.</p></div></li>
+        <li class="b" data-b="4"><span class="stt">4</span><h3>Dựng kho, đưa bộ não lên <span class="ai">Máy tự làm</span></h3>
+          <div class="than"><p>Dựng xong thì trang này chuyển sang danh sách máy, có nút <b>Thêm máy</b>. Bộ não tự lên kho ở chế độ nền.</p></div></li>
+      </ol>
+      <div id="batChay" class="an" aria-live="polite">
+        <div class="thanh" style="max-width:none"><i id="batThanh"></i></div>
+        <div class="tt" id="batChu"></div>
+        <div class="hang"><a class="nut cam an" id="batLink" target="_blank" rel="noopener" href="#">Mở trang Cloudflare</a><button class="nut phu nho" id="nutBatHuy">Dừng lại</button></div>
       </div>
     </div>
 
-    <div id="khungDau" class="the an">
-      <h2>Bật Nhiều máy cho máy chính: 3 bước</h2>
-      <p class="mo">TISA BOT dựng một "Trạm" miễn phí trên Cloudflare của anh để các máy nói chuyện với nhau. Anh chỉ cần làm theo từng bước dưới đây.</p>
+    <div class="the">
+      <h2>Máy này là máy phụ</h2>
+      <p>Ở máy chính, mở <b>Hệ thống</b>, <b>Nhiều máy</b>, bấm <b>Thêm máy</b> rồi <b>Chép lệnh</b>. Dán lệnh vào ô dưới, bấm <b>Thêm máy này</b>.</p>
+      <p class="mo">Bộ não, khóa API, kết nối tự sang. Dữ liệu đang có trên máy này được cất riêng, không mất.</p>
+      <div class="dong-dan"><input type="text" id="lenhDan" placeholder="Dán lệnh thêm máy" aria-label="Lệnh thêm máy" autocomplete="off" spellcheck="false"><button class="nut" id="nutNhan">Thêm máy này</button></div>
+      <label class="mo an" id="oXacNhanMay" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="xacNhanMay"> Tôi đang ngồi trước chính máy này</label>
+    </div>
 
-      <div class="buoc"><div class="so" id="so1">1</div><div>
-        <h3>Lấy chìa khóa Cloudflare</h3>
-        <p class="mo">Bấm nút, <b>Đạt Đấu Nối</b> tự mở Cloudflare, tạo chìa khóa (token) với đúng quyền cần và cất kín vào máy. Anh chỉ phải đăng nhập Cloudflare khi được hỏi (chưa có tài khoản thì đăng ký miễn phí).</p>
-        <div class="hang"><button class="nut cam" id="nutDat">Nhờ Đạt Đấu Nối lấy giúp</button><span class="tt" id="ttToken" style="margin:0"></span></div>
-        <details style="margin-top:10px">
-          <summary>Tự làm (không nhờ Đạt)</summary>
-          <p class="mo">Bấm nút dưới, Cloudflare mở ra với quyền đã điền sẵn. Chọn tài khoản của anh ở mục Account Resources, bấm <b>Continue to summary</b> rồi <b>Create Token</b>, chép token dán vào ô.</p>
-          <a class="nut phu nho" id="linkToken" href="#" target="_blank" rel="noopener">Mở trang tạo token</a>
-          <label class="o">Token Cloudflare<input type="password" id="token" autocomplete="off"></label>
-        </details>
-      </div></div>
-
-      <div class="buoc"><div class="so" id="so2">2</div><div>
-        <h3>Đặt mật khẩu bộ não</h3>
-        <p class="mo">Mật khẩu này khóa bộ não trước khi gửi lên Trạm. Thêm máy phụ sẽ phải nhập đúng mật khẩu này.</p>
-        <div class="hang" style="margin-top:8px"><button class="nut phu" id="nutTaoMk">Tạo giúp mật khẩu dễ nhớ</button></div>
-        <label class="o">Mật khẩu bộ não (ít nhất 8 ký tự)
-          <span style="display:flex;gap:8px;max-width:440px"><input type="password" id="mk1" autocomplete="new-password" style="flex:1"><button class="nut phu nho" id="nutHienMk" type="button">Hiện</button><button class="nut phu nho" id="nutChepMk" type="button">Chép</button></span>
-        </label>
-        <div class="canh"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="daGhiMk" style="margin-top:4px"> <span><b>Tôi đã ghi mật khẩu này ra giấy hoặc ghi chú điện thoại.</b> Quên mật khẩu thì máy phụ không ghép được, phải làm lại từ đầu.</span></label></div>
-      </div></div>
-
-      <div class="buoc"><div class="so" id="so3">3</div><div>
-        <h3>Bấm Dựng</h3>
-        <p class="mo">Mất khoảng 1 phút. Xong, máy này là máy chính và bắt đầu gửi bộ não lên Trạm ở chế độ nền (lần đầu có thể 20 đến 30 phút, máy vẫn dùng bình thường).</p>
-        <div class="hang"><button class="nut" id="nutDung">Dựng Trạm</button><span class="mo" id="thieuDung"></span></div>
-      </div></div>
-
-      <details style="margin-top:10px">
-        <summary>Nâng cao (không cần đụng tới)</summary>
-        <label class="o">Tên miền riêng cho Trạm (bỏ trống cũng được)<input type="text" id="tenMien" placeholder="ví dụ bot.tenmien.com, phải là tên chưa dùng"></label>
-        <h3 style="margin-top:14px">Đã có Trạm dựng sẵn (dành cho kỹ thuật)</h3>
+    <details class="the nang-cao">
+      <summary>Cách khác</summary>
+      <div>
+        <h3>Tự đặt mật khẩu bộ não, tự dán token Cloudflare</h3>
+        <p class="mo">Không điền gì thì TISA BOT tự lo hết. Token: bấm <a id="linkToken" href="#" target="_blank" rel="noopener">mở trang tạo token</a>, quyền đã chọn sẵn, bấm Continue to summary rồi Create Token.</p>
+        <label class="o">Token Cloudflare<input type="password" id="token" autocomplete="off"></label>
+        <label class="o">Mật khẩu bộ não (ít nhất 8 ký tự)<input type="password" id="mk1" autocomplete="new-password"></label>
+        <label class="o">Tên miền riêng cho kho (bỏ trống cũng được)<input type="text" id="tenMien" placeholder="ví dụ bot.tenmien.com, phải là tên chưa dùng"></label>
+        <div class="hang"><button class="nut phu" id="nutBat2">Bật theo các ô trên</button></div>
+      </div>
+      <div>
+        <h3>Ghép bằng dòng ghép kiểu cũ</h3>
+        <label class="o">Dòng ghép<input type="text" id="dongGhep" placeholder="https://...#ABCD-2345"></label>
+        <label class="o">Mật khẩu bộ não<input type="password" id="mkGhep" autocomplete="off"></label>
+        <label class="o">Tên máy này<input type="text" id="tenGhep" placeholder="ví dụ Máy dựng video"></label>
+        <div class="hang"><button class="nut phu" id="nutGhep">Ghép máy này</button></div>
+      </div>
+      <div>
+        <h3>Đã có Trạm dựng sẵn (dành cho kỹ thuật)</h3>
         <label class="o">Địa chỉ Trạm<input type="text" id="tramCo" placeholder="https://..."></label>
         <label class="o">Khóa dựng Trạm<input type="password" id="quanTri" autocomplete="off"></label>
         <label class="o">Mật khẩu bộ não mới<input type="password" id="mk3" autocomplete="new-password"></label>
         <div class="hang"><button class="nut phu" id="nutNoi">Nối Trạm</button></div>
-      </details>
-    </div>
-
-    <div id="khungThem" class="the an">
-      <h2>Ghép máy phụ: 2 bước</h2>
-      <div class="buoc"><div class="so">1</div><div>
-        <h3>Lấy dòng ghép từ máy chính, ngay trên máy này</h3>
-        <p class="mo">Mở TISA BOT của máy chính bằng tên miền anh vẫn dùng (ví dụ tisa.tenmien.com), đăng nhập, vào <b>Hệ thống → Nhiều máy</b>, kéo tới mục <b>Thêm máy phụ</b>, nhập mật khẩu bộ não, bấm <b>Tạo dòng ghép</b>, chờ xong bấm <b>Chép</b>. Rồi quay lại trang này.</p>
-        <label class="o">Địa chỉ TISA BOT của máy chính<input type="text" id="diaChiChinh" placeholder="ví dụ tisa.tenmien.com"></label>
-        <div class="hang"><button class="nut phu" id="nutMoChinh">Mở máy chính trong tab mới</button></div>
-        <p class="mo">Không có tên miền? Làm bước này ngay trên máy chính rồi gửi dòng ghép sang máy này qua Zalo hoặc email của anh.</p>
-      </div></div>
-      <div class="buoc"><div class="so">2</div><div>
-        <h3>Dán và ghép</h3>
-        <div class="hang" style="margin-top:8px"><button class="nut phu" id="nutDanGhep">Dán dòng ghép vừa chép</button></div>
-        <label class="o">Dòng ghép<input type="text" id="dongGhep" placeholder="https://...#ABCD-2345"></label>
-        <label class="o">Mật khẩu bộ não (đặt lúc bật máy chính)<input type="password" id="mkGhep" autocomplete="off"></label>
-        <label class="o">Tên máy này<input type="text" id="tenGhep" placeholder="ví dụ Máy dựng video, Máy ở quê"></label>
-        <label class="mo an" id="oXacNhanMay" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="xacNhanMay"> Tôi đang ngồi trước chính máy này (trang đang mở qua tên miền)</label>
-        <div class="canh">Dữ liệu đang có trên máy này không bị xóa: được cất sang thư mục dự phòng rồi thay bằng dữ liệu máy chính. Mất khoảng 5 đến 15 phút, máy tự khởi động lại.</div>
-        <div class="hang"><button class="nut cam" id="nutGhep">Ghép máy này</button></div>
-      </div></div>
-    </div>
-  </div>
-
-  <!-- ===================== ĐÃ NỐI ===================== -->
-  <div id="daNoi" class="an">
-    <div class="the">
-      <h2>Tình trạng</h2>
-      <p>Máy này: <b id="tenMay"></b> <span class="vai-lon" id="vaiLon"></span> <button class="nut phu nho" id="nutDoiTen">Đổi tên</button></p>
-      <p class="mo" id="yNghiaVai"></p>
-      <ul class="kiem" id="dsKiem"></ul>
-      <div class="cac-may" id="cacMay"></div>
-      <p class="mo" style="margin-top:10px">Mở tên miền của anh thì luôn vào máy chủ. Muốn làm việc trên máy khác qua tên miền: bấm <b>Mở máy này</b> ở ô máy đó (nhớ 12 giờ, cuối trang có nút quay về máy chủ).</p>
-    </div>
-
-    <div class="the" id="theThem">
-      <h2>Thêm máy phụ: 3 bước</h2>
-      <p class="mo">Làm lần lượt. Muốn AI điều khiển được máy tính anh đang ngồi thì máy đó phải được thêm vào theo cách này (mở trang từ máy khác chỉ là xem, AI vẫn làm trên máy chạy TISA BOT).</p>
-      <div class="buoc"><div class="so">1</div><div>
-        <h3>Cài TISA BOT <span class="noi">ở máy phụ</span></h3>
-        <div id="khungLenh">
-          <div class="tab" role="tablist"><button class="chon" data-he="mac">Máy Mac</button><button data-he="win">Máy Windows</button><button data-he="claude">Nhờ Claude cài</button></div>
-          <p class="mo" id="huongDanMo"></p>
-          <div class="hang an" id="hangTaiWin"><a class="nut cam" id="linkTaiWin" href="#" target="_blank" rel="noopener">Tải bộ cài Windows</a><span class="mo">bấm đúp tệp vừa tải, bấm Next tới hết. Hoặc dùng lệnh dưới đây.</span></div>
-          <div class="lenh" id="hangLenh"><code id="lenhCai"></code><button class="nut phu nho" id="nutChepLenh">Chép</button></div>
-          <div class="lenh an" id="hangClaude"><code id="loiClaude" style="white-space:pre-wrap;word-break:break-word"></code><button class="nut cam nho" id="nutChepClaude">Chép</button></div>
-          <p class="mo" id="lenhSau"></p>
-        </div>
-        <p class="mo an" id="khongLenh">Cài TISA BOT trên máy phụ như bình thường.</p>
-      </div></div>
-      <div class="buoc"><div class="so">2</div><div>
-        <h3>Chọn "Đây là MÁY PHỤ" <span class="noi">ở máy phụ</span></h3>
-        <p class="mo">Trên máy phụ: mở TISA BOT, vào <b>Hệ thống → Nhiều máy</b>, bấm <b>Đây là MÁY PHỤ</b>. Trang đó chỉ tiếp từng bước.</p>
-      </div></div>
-      <div class="buoc"><div class="so">3</div><div>
-        <h3>Tạo dòng ghép <span class="noi">ở máy chính</span></h3>
-        <div class="goi-y" id="meoDiaChi">Mẹo, đỡ phải chuyển mã giữa hai máy: làm bước này <b>ngay trên máy phụ</b> bằng cách mở địa chỉ <code id="diaChiMayChinh"></code> <button class="nut phu nho" id="nutChepDiaChi">Chép</button> trong trình duyệt của máy phụ.</div>
-        <p class="mo">Máy chính đóng gói bộ não, MCP, API, kết nối rồi gửi lên Trạm (không gồm video, ảnh lớn). Lần đầu có thể mất vài phút tới hơn chục phút tùy mạng, cứ để trang mở.</p>
-        <label class="o">Mật khẩu bộ não<input type="password" id="mkMa" autocomplete="off"></label>
-        <div class="hang"><button class="nut cam" id="nutMa">Tạo dòng ghép</button></div>
-        <div id="ketQuaMa" class="an">
-          <div class="dong-ghep"><code id="dongMa"></code><button class="nut cam nho" id="nutChep">Chép</button></div>
-          <p class="mo" id="hanMa"></p>
-        </div>
-      </div></div>
-    </div>
-
-    <div class="the">
-      <h2>Chia việc giữa các máy</h2>
-      <p class="mo">Chọn cách các máy chia việc. Máy nào đổi vai sẽ tự khởi động lại trong khoảng 1 phút (chờ việc đang chạy xong).</p>
-      <div class="chedo">
-        <label><input type="radio" name="cd" value="chu"><b>Máy này làm hết</b><small>Máy này là máy chủ: nhận khách, chạy lịch, giữ bảng Đội Quân, làm cả việc nặng. Máy khác chỉ dự phòng.</small><em>Dùng khi: máy này đang ở văn phòng, chạy hằng ngày.</em></label>
-        <label><input type="radio" name="cd" value="phu"><b>Máy khác làm chủ</b><small>Máy này chỉ dự phòng: giữ bộ não đồng bộ, không nhận khách, không chạy lịch.</small><em>Dùng khi: chuyển việc sang máy khác, ví dụ Tết về quê bật máy ở quê làm chủ.</em></label>
-        <label><input type="radio" name="cd" value="chung"><b>Chia đôi</b><small>Một máy nhận khách và chạy lịch, máy kia chuyên dựng video và việc nặng.</small><em>Dùng khi: máy chủ yếu, có thêm máy mạnh để dựng video.</em></label>
-        <label><input type="radio" name="cd" value="chia_ba"><b>Chia ba (đủ 3 máy)</b><small>Máy 1 là mặt tiền: tên miền, nhận khách, bảng Đội Quân. Máy 2 chạy lịch tự động và việc nền. Máy 3 chuyên dựng video và việc nặng.</small><em>Dùng khi: có đủ 3 máy, muốn mỗi máy lo một việc để máy trả lời khách không bị chậm vì việc nền hay dựng video.</em></label>
       </div>
-      <div class="hang">
-        <label class="o an" id="oChu"><span id="chuChu">Máy làm chủ (nhận khách, lịch)</span><select id="selChu"></select></label>
-        <label class="o an" id="oLich"><span>Máy chạy lịch tự động (việc nền, Kanban)</span><select id="selLich"></select></label>
-        <label class="o an" id="oPhu"><span>Máy làm việc nặng (dựng video)</span><select id="selPhu"></select></label>
-      </div>
-      <p class="mo an" id="ghiChung">Hiện tại việc dựng video chưa tự chuyển sang máy kia. Muốn dùng máy mạnh: ở ô Tình trạng bấm <b>Mở máy này</b> trên máy đó, rồi giao việc trong cửa sổ đó.</p>
-      <div class="hang"><button class="nut" id="nutCheDo">Áp dụng</button></div>
-      <details style="margin-top:14px">
-        <summary>Tự chia từng phần việc (nâng cao)</summary>
-        <table id="bangVai"></table>
-        <div class="hang"><button class="nut phu" id="nutVai">Lưu</button></div>
-      </details>
-    </div>
-
-    <div class="the">
-      <h2>Đồng bộ bộ não</h2>
-      <p class="mo">Máy nào sửa bộ não, máy kia tự nhận sau vài phút. Không cần bấm gì.</p>
-      <p id="dongBo" style="margin-top:10px"></p>
-      <div class="hai-cot">
-        <div class="khung"><b>Tự đi theo giữa các máy</b>
-          <ul><li>Ghi chú, wiki, kỹ năng, kết quả dạng chữ</li><li>Ảnh, video, âm thanh nhỏ hơn 1 MB</li><li>MCP, API, chatbot, cài đặt (máy chủ gửi cho máy phụ)</li></ul>
-        </div>
-        <div class="khung"><b>Ở lại máy tạo ra nó</b>
-          <ul><li>Video, ảnh, âm thanh từ 1 MB</li><li>Tệp lớn hơn <span id="toiDa">90</span> MB, tệp làm dở</li><li>Lịch sử chat trong TISA BOT</li></ul>
-        </div>
-      </div>
-      <p class="mo" style="margin-top:10px">Hai máy sửa cùng một tệp gần như cùng lúc: bản gửi lên Trạm trước được giữ, bản còn lại cất vào thư mục <code>_xung-dot</code> trong bộ não, không mất. Tệp xóa ở một máy cũng được xóa ở máy kia, bản cũ cất vào thùng rác của Nhiều máy.</p>
-      <div class="hang"><button class="nut phu" id="nutDongBo">Đồng bộ ngay</button><span class="mo">Dùng khi vừa sửa xong và muốn máy kia thấy liền.</span></div>
-    </div>
-
-    <details class="the">
-      <summary>Tách máy này ra hoặc gỡ máy khác</summary>
-      <h3 style="margin-top:6px">Tách máy này ra, chạy một mình</h3>
-      <p class="mo">Máy này rời nhóm và chạy như trước khi bật Nhiều máy: bật lại Zalo, Telegram, lịch tự động. Dữ liệu trên máy giữ nguyên, không xóa gì, nhưng từ đó không còn nhận bộ não từ máy khác.</p>
-      <div class="canh">Nếu máy khác vẫn đang làm chủ, sau khi tách sẽ có <b>hai máy cùng trả lời khách</b>. Chỉ tách khi máy kia đã tắt hẳn, hoặc anh không dùng máy này nữa.</div>
-      <div class="hang"><button class="nut do" id="nutTat">Tách máy này ra</button></div>
-      <h3 style="margin-top:18px">Gỡ máy khác khỏi nhóm</h3>
-      <p class="mo">Dùng khi bán máy, mất máy, hoặc máy đó không dùng nữa: bấm <b>Gỡ</b> ở ô của máy đó trong mục Tình trạng. Máy bị gỡ không vào Trạm được nữa cho tới khi ghép lại. Không gỡ được máy chủ, phải đổi máy chủ trước.</p>
     </details>
   </div>
 
-  <div class="tt" id="tt"></div>
+  <!-- ===================== ĐÃ BẬT ===================== -->
+  <div id="daNoi" class="an">
+    <div class="the">
+      <div class="dau"><h2 style="margin:0">Các máy</h2><button class="nut cam" id="nutThem">Thêm máy</button></div>
+      <div class="ds-may" id="cacMay"></div>
+      <ul class="kiem" id="dsKiem"></ul>
+    </div>
+
+    <div class="the an" id="khungMoi">
+      <div class="dau"><h2 style="margin:0">Thêm một máy</h2><button class="nut-chu" id="nutDongMoi">Đóng</button></div>
+      <p class="mo" id="moiGioi">Làm lần lượt từ trên xuống. Từ bước 6 máy tự làm, anh/chị chỉ ngồi chờ.</p>
+      <div class="canh an" id="moiLuat"></div>
+      <ol class="cac-buoc" id="buocMoi">
+        <li class="b" data-b="1"><span class="stt">1</span><h3>Máy mới là máy gì?</h3>
+          <div class="than"><div class="chon-may"><button data-he="mac">Máy Mac<small>MacBook, iMac, Mac mini</small></button><button data-he="win">Máy Windows<small>Dell, HP, Asus, máy bàn</small></button></div></div></li>
+        <li class="b" data-b="2"><span class="stt">2</span><h3>Chép lệnh ở máy này</h3>
+          <div class="than"><div class="chuoi"><button class="nut cam" id="nutChepMoi">Chép lệnh</button><span class="mo" id="moiHan"></span></div>
+            <details><summary class="mo">Xem lệnh</summary><div class="o-lenh"><code id="lenhMoi">Đang lấy lệnh...</code></div></details></div></li>
+        <li class="b" data-b="3"><span class="stt">3</span><h3>Gửi lệnh sang máy mới</h3>
+          <div class="than"><p>Dán lệnh vào Zalo, gửi cho chính mình (mục <b>Cloud của tôi</b>). Sang máy mới mở Zalo, chép lại nguyên tin nhắn đó.</p>
+            <p class="mo" id="meoMac">Hai máy Mac dùng chung tài khoản Apple và để gần nhau thì khỏi gửi: chép ở đây, sang máy kia dán được luôn.</p>
+            <button class="nut phu nho" data-tiep="4">Đã gửi, bước tiếp</button></div></li>
+        <li class="b" data-b="4"><span class="stt">4</span><h3>Ở máy mới, mở cửa sổ dán lệnh</h3>
+          <div class="than"><div id="moCuaSo"></div><button class="nut phu nho" data-tiep="5">Đã mở, bước tiếp</button></div></li>
+        <li class="b" data-b="5"><span class="stt">5</span><h3>Dán lệnh rồi bấm Enter</h3>
+          <div class="than"><div id="danLenh"></div><button class="nut phu nho" data-tiep="6">Đã bấm Enter</button></div></li>
+        <li class="b" data-b="6"><span class="stt">6</span><h3>Ngồi chờ, máy mới tự cài <span class="ai">Máy tự làm</span></h3>
+          <div class="than" aria-live="polite"><p id="moiCho"></p>
+            <ul class="phan" id="moiPhan"></ul>
+            <div class="tt" id="moiChu"></div>
+            <div class="hang an" id="moiLai"><button class="nut phu" id="nutMoiLai">Thử lại</button></div></div></li>
+        <li class="b" data-b="7"><span class="stt">7</span><h3>Ở máy mới, đăng nhập Claude và ChatGPT</h3>
+          <div class="than"><p>TISA BOT tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
+            <p class="mo">Tài khoản này không tự sang được, vì hai máy dùng chung một lượt đăng nhập sẽ làm nhau bị văng. HeyGen, SnapGen, Canva cũng vậy: dùng tới thì đăng nhập.</p>
+            <button class="nut" id="nutMoiXong">Xong, đóng hướng dẫn</button></div></li>
+      </ol>
+    </div>
+
+    <div class="the">
+      <div class="dau"><h2 style="margin:0">Bộ não chung</h2><button class="nut phu nho" id="nutDongBo">Đồng bộ ngay</button></div>
+      <p id="dongBo" style="margin:10px 0 0"></p>
+      <div id="dayHop" class="an"><div class="thanh"><i id="dayThanh"></i></div></div>
+      <p class="mo">Máy nào sửa, máy kia tự nhận sau vài phút, không cần bấm gì.</p>
+    </div>
+
+    <details class="the nang-cao">
+      <summary>Nâng cao</summary>
+      <div>
+        <h3>Chia việc giữa các máy</h3>
+        <p class="mo">Máy nào đổi vai sẽ tự khởi động lại trong khoảng 1 phút.</p>
+        <div class="chedo">
+          <label><input type="radio" name="cd" value="chu"><b>Máy này làm hết</b><small>Nhận khách, chạy lịch, giữ bảng Đội Quân, làm việc nặng. Máy khác dự phòng.</small></label>
+          <label><input type="radio" name="cd" value="phu"><b>Máy khác làm chính</b><small>Máy này chỉ dự phòng: giữ bộ não đồng bộ, không nhận khách, không chạy lịch.</small></label>
+          <label><input type="radio" name="cd" value="chung"><b>Chia đôi</b><small>Một máy nhận khách và chạy lịch, máy kia dành cho việc nặng.</small></label>
+          <label><input type="radio" name="cd" value="chia_ba"><b>Chia ba (đủ 3 máy)</b><small>Một máy nhận khách, một máy chạy lịch, một máy dành cho việc nặng.</small></label>
+        </div>
+        <div class="hang">
+          <label class="o an" id="oChu"><span id="chuChu">Máy chính (nhận khách, lịch)</span><select id="selChu"></select></label>
+          <label class="o an" id="oLich"><span>Máy chạy lịch tự động</span><select id="selLich"></select></label>
+          <label class="o an" id="oPhu"><span>Máy làm việc nặng</span><select id="selPhu"></select></label>
+        </div>
+        <p class="mo an" id="ghiChung">Việc dựng video chưa tự chuyển sang máy kia. Muốn dùng máy mạnh: bấm <b>Mở</b> ở máy đó rồi giao việc trong cửa sổ vừa mở.</p>
+        <div class="hang"><button class="nut" id="nutCheDo">Áp dụng</button></div>
+        <details style="margin-top:14px"><summary>Tự chia từng phần việc</summary><table id="bangVai"></table><div class="hang"><button class="nut phu" id="nutVai">Lưu</button></div></details>
+      </div>
+      <div>
+        <h3>Thứ gì đi theo, thứ gì ở lại</h3>
+        <div class="hai-cot">
+          <div class="khung"><b>Tự đi theo giữa các máy</b><ul><li>Ghi chú, wiki, kỹ năng, cộng sự, kết quả dạng chữ</li><li>Ảnh, video, âm thanh nhỏ hơn 1 MB</li><li>Khóa API, kết nối, chatbot, cài đặt (máy chính gửi cho máy phụ)</li></ul></div>
+          <div class="khung"><b>Ở lại máy tạo ra nó</b><ul><li>Video, ảnh, âm thanh từ 1 MB</li><li>Tệp lớn hơn <span id="toiDa">90</span> MB, tệp làm dở</li><li>Dự án web, video để trong thư mục cài TISA BOT</li></ul></div>
+        </div>
+        <p class="mo" style="margin-top:10px">Hai máy sửa cùng một tệp gần như cùng lúc: bản lên trước được giữ, bản còn lại cất ở thư mục <code>_xung-dot</code> trong bộ não. Tệp xóa ở một máy cũng xóa ở máy kia, bản cũ nằm trong thùng rác của Nhiều máy.</p>
+      </div>
+      <div>
+        <h3>Mật khẩu bộ não</h3>
+        <p class="mo">Chỉ cần khi mất hết các máy, hoặc khi ghép kiểu cũ. Nên chép ra một nơi an toàn.</p>
+        <div class="hang" id="hangMk"><button class="nut phu nho" id="nutHienMk">Hiện mật khẩu</button><code id="chuMk" class="an" style="font-size:15px;font-weight:700"></code><button class="nut phu nho an" id="nutChepMk">Chép</button></div>
+        <p class="mo an" id="mkTuDat">Mật khẩu này do anh/chị tự đặt lúc bật Nhiều máy, TISA BOT không cất lại.</p>
+      </div>
+      <div>
+        <h3>Tạo dòng ghép kiểu cũ</h3>
+        <p class="mo">Dành cho máy đang chạy TISA BOT bản cũ chưa hiểu lệnh thêm máy. Máy chính gói cả bộ não gửi đi nên lâu hơn.</p>
+        <label class="o">Mật khẩu bộ não<input type="password" id="mkMa" autocomplete="off"></label>
+        <div class="hang"><button class="nut phu" id="nutMa">Tạo dòng ghép</button></div>
+        <div id="ketQuaMa" class="an"><div class="dong-ghep"><code id="dongMa"></code><button class="nut phu nho" id="nutChep">Chép</button></div><p class="mo" id="hanMa"></p></div>
+      </div>
+      <div>
+        <h3>Tách máy này ra, chạy một mình</h3>
+        <p class="mo">Dữ liệu giữ nguyên, bật lại Zalo, Telegram, lịch tự động, nhưng không còn nhận bộ não từ máy khác. Nếu máy khác vẫn làm máy chính thì sẽ có <b>hai máy cùng trả lời khách</b>.</p>
+        <div class="hang"><button class="nut do" id="nutTat">Tách máy này ra</button></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="tt" id="tt" role="status"></div>
 </div>
 <script>
 (function () {
@@ -339,7 +361,7 @@ details[open] summary { margin-bottom: 8px; }
   }
   function bao(chu, kieu) { var t = $("tt"); t.textContent = chu || ""; t.className = "tt" + (kieu ? " " + kieu : ""); }
   var TEN_VIEC = { dung_tram: "Dựng Trạm", ma_ghep: "Tạo dòng ghép", ghep: "Ghép máy này", dong_bo: "Đồng bộ bộ não" };
-  var S = null, hen = null, maDaHien = "", he = /Win/i.test(navigator.platform || navigator.userAgent) ? "win" : "mac";
+  var S = null, hen = null, maDaHien = "", he = "mac", moMoi = false, daNhoDat = false;
   function gio(t) { if (!t) return "chưa"; return new Date(t * 1000).toLocaleString("vi-VN"); }
   function truoc(t) {
     if (!t) return "chưa có";
@@ -365,136 +387,269 @@ details[open] summary { margin-bottom: 8px; }
     if (cong !== S.may_id && nang !== S.may_id && (S.giu || []).length === 0) return "phu";
     return "chung";
   }
+  function laMayNay() { return /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname); }
+  function thanh(id, pt) { $(id).style.width = Math.max(0, Math.min(100, pt || 0)) + "%"; }
+  function hien(id, co) { $(id).classList.toggle("an", !co); }
+
   // Vai của một máy, nói bằng lời thường.
   function vaiCua(id) {
     var v = S.vai || {}, giu = Object.keys(v).filter(function (k) { return (v[k] || {}).may_id === id; });
-    if (giu.indexOf("cong") >= 0) {
-      var lichO = giu.indexOf("lich") < 0 && (v.lich || {}).may_id;     // lịch đã giao cho máy khác (Chia ba)
-      return { ten: lichO ? "Máy chủ (mặt tiền)" : "Máy chủ", lop: "chu", giu: giu,
-        y: lichO ? "Tên miền của anh đang vào máy này. Máy này nhận khách và giữ bảng Đội Quân; lịch tự động chạy ở máy khác." : "" };
-    }
-    if (giu.indexOf("lich") >= 0 && giu.indexOf("viec_nang") < 0) return { ten: "Chạy lịch tự động", lop: "nang", giu: giu,
-      y: "Máy này không nhận khách. Nó chạy lịch tự động và việc nền, giữ bộ não đồng bộ." };
-    if (giu.indexOf("viec_nang") >= 0) return { ten: "Làm việc nặng", lop: "nang", giu: giu };
-    if (giu.length) return { ten: "Giữ một phần việc", lop: "nang", giu: giu };
-    return { ten: "Máy phụ, dự phòng", lop: "", giu: giu };
+    var lichO = giu.indexOf("lich") < 0 && (v.lich || {}).may_id;
+    if (giu.indexOf("cong") >= 0) return { ten: "Máy chính", chinh: true, giu: giu, y: lichO ? "Nhận khách, giữ tên miền" : "Nhận khách, chạy lịch, giữ tên miền" };
+    if (giu.indexOf("lich") >= 0) return { ten: "Chạy lịch", giu: giu, y: "Chạy lịch tự động và việc nền" };
+    if (giu.indexOf("viec_nang") >= 0) return { ten: "Việc nặng", giu: giu, y: "Dành cho dựng video, việc nặng" };
+    if (giu.length) return { ten: "Giữ một phần việc", giu: giu, y: "" };
+    return { ten: "Dự phòng", giu: giu, y: "Có sẵn bộ não, chờ thay máy chính khi cần" };
   }
-  var Y_NGHIA = {
-    chu: "Tên miền của anh đang vào máy này. Máy này nhận khách và chạy lịch tự động.",
-    nang: "Máy này không nhận khách. Nó giữ bộ não đồng bộ và nhận phần việc được chia cho nó.",
-    "": "Máy này không nhận khách, không chạy lịch. Nó giữ bộ não đồng bộ, sẵn sàng thay máy chủ khi cần."
-  };
-  function veLenh() {
-    var L = S && S.lenh_cai || {};
-    var co = !!(L.mac || L.win);
-    $("khungLenh").classList.toggle("an", !co);
-    $("khongLenh").classList.toggle("an", co);
-    if (!co) return;
-    document.querySelectorAll(".tab button").forEach(function (b) { b.classList.toggle("chon", b.getAttribute("data-he") === he); });
-    $("lenhCai").textContent = he === "win" ? L.win : L.mac;
-    // V3.74 (chủ 28/11/2026: "bổ sung câu lệnh cài bằng Claude"): máy phụ có Claude Code thì dán một đoạn, Claude tự cài cho cả Mac lẫn Windows.
-    var claude = he === "claude", cong = L.cong || 7790;
-    var win = L.tai_win ? L.win.replace('-Command "irm', "-Command \"$env:TISA_SILENT='1'; irm") : L.win;
-    $("loiClaude").textContent = "Cài giúp tôi TISA BOT trên máy này để làm MÁY PHỤ trong Nhiều máy.\n" +
-      "- Nếu là macOS, chạy đúng lệnh này:\n  " + L.mac + "\n  (macOS hiện hộp thoại Command Line Tools thì nhắc tôi bấm Install.)\n" +
-      "- Nếu là Windows, chạy đúng lệnh này:\n  " + win + "\n" +
-      "- Lệnh chạy 10 đến 20 phút: chạy nền, không đặt giới hạn thời gian ngắn. Chạy lại an toàn, bước đã xong được bỏ qua.\n" +
-      "- Cài xong kiểm tra http://127.0.0.1:" + cong + "/health trả lời được. Không được thì đọc nhật ký cài đặt và tisa.log, tìm nguyên nhân và sửa.\n" +
-      "- Xong báo tôi: mở http://127.0.0.1:" + cong + ", tạo tài khoản quản trị, vào Hệ thống, Nhiều máy, bấm \"Đây là MÁY PHỤ\" và làm theo trang.\n" +
-      "- Không in mật khẩu, token hay khóa nào ra màn hình.";
-    $("hangLenh").classList.toggle("an", claude);
-    $("hangClaude").classList.toggle("an", !claude);
-    $("huongDanMo").innerHTML = claude
-      ? "Máy phụ đã có <b>Claude Code</b> (đăng nhập sẵn): mở Claude Code trên máy phụ, bấm <b>Chép</b> ở dưới, dán vào ô chat rồi bấm Enter. Claude tự nhận ra Mac hay Windows và cài giúp."
-      : he === "win"
-      ? "Bấm phím <b>Windows</b>, gõ <b>PowerShell</b>, bấm Enter. Bấm <b>Chép</b> ở dưới, nhấp chuột phải vào cửa sổ PowerShell để dán, bấm Enter. Cài lần đầu mất 5 đến 15 phút."
-      : "Bấm <b>Command + Space</b>, gõ <b>Terminal</b>, bấm Enter. Bấm <b>Chép</b> ở dưới, bấm <b>Command + V</b> vào cửa sổ Terminal, bấm Enter. Máy hỏi cài Command Line Tools thì bấm Install. Cài lần đầu mất 5 đến 15 phút.";
-    $("hangTaiWin").classList.toggle("an", !(he === "win" && L.tai_win));
-    if (claude) { $("lenhSau").innerHTML = "Claude báo cài xong thì sang bước 2."; return; }
-    if (L.tai_win) $("linkTaiWin").href = L.tai_win;
-    $("lenhSau").innerHTML = "Cài xong, trình duyệt tự mở <code>http://127.0.0.1:" + esc(L.cong || 7790) + "</code>. Lần đầu tạo tài khoản quản trị rồi sang bước 2.";
-  }
+  function dangLam(m) { return /^Đang/.test(m.ban || ""); }        // máy mới báo tiến độ trong ô phiên bản
+
   function ve() {
-    $("chuaNoi").classList.toggle("an", !!S.bat);
-    $("daNoi").classList.toggle("an", !S.bat);
+    var nhan = S.nhan || {}, dangNhan = !S.bat && ["cho_goi", "tai", "giai_nen", "khoi_dong_lai", "loi"].indexOf(nhan.gd) >= 0;
+    hien("dangNhan", dangNhan); hien("chuaNoi", !S.bat && !dangNhan); hien("daNoi", S.bat);
     if (S.link_token) $("linkToken").href = S.link_token;
-    var v = S.viec || {};
-    var dangChay = !!v.dang_chay;
-    $("viecHop").classList.toggle("an", !(v.loai && (dangChay || v.xong)));
+    if (dangNhan) veNhan(nhan);
+    veViec();
+    if (!S.bat) { veBat(); return; }
+    veMay(); veMoi(); veNao(); veNangCao();
+  }
+  function veNhan(n) {
+    var loi = n.gd === "loi";
+    $("nhanTen").textContent = loi ? "Chưa thêm được máy này" : "Đang thêm máy này";
+    thanh("nhanThanh", n.phan_tram);
+    $("nhanChu").textContent = loi ? n.loi : (n.chu || "") + (n.phan_tram ? " " + n.phan_tram + "%" : "");
+    $("nhanChu").className = "tt" + (loi ? " loi" : "");
+    hien("nhanLai", loi); hien("nhanMo", !loi);
+  }
+  function veViec() {            // việc kiểu cũ: ghép bằng dòng ghép, nối Trạm tay, đồng bộ
+    var v = S.viec || {}, chay = !!v.dang_chay;
+    hien("viecHop", v.loai && v.loai !== "dong_bo" && (chay || v.xong));
     if (v.loai) {
-      $("viecTen").textContent = (TEN_VIEC[v.loai] || v.loai) + (dangChay ? "..." : v.loi ? ": lỗi" : ": xong");
-      $("viecThanh").style.width = (v.phan_tram || 0) + "%";
+      $("viecTen").textContent = (TEN_VIEC[v.loai] || v.loai) + (chay ? "..." : v.loi ? ": lỗi" : ": xong");
+      thanh("viecThanh", v.phan_tram);
       $("viecChu").textContent = v.loi || v.chu || "";
       $("viecChu").className = "tt" + (v.loi ? " loi" : v.xong ? " ok" : "");
-      if (v.loai === "ma_ghep" && v.ket_qua && v.ket_qua.dong_ghep && maDaHien !== v.ket_qua.dong_ghep) {
-        maDaHien = v.ket_qua.dong_ghep;
-        $("dongMa").textContent = v.ket_qua.dong_ghep;
-        $("ketQuaMa").classList.remove("an");
-      }
-      if (v.ket_qua && v.ket_qua.het) {
-        var con = Math.max(0, Math.round((v.ket_qua.het * 1000 - Date.now()) / 60000));
-        $("hanMa").textContent = con > 0 ? "Bấm Chép rồi dán ở máy phụ (nút \"Dán dòng ghép vừa chép\"). Còn hạn " + con + " phút, chỉ dùng được một lần." : "Dòng ghép đã hết hạn. Bấm Tạo dòng ghép để lấy dòng mới.";
-      }
       if (v.loai === "ghep" && v.xong && !v.loi) $("viecChu").textContent = "Đã nhận dữ liệu. TISA BOT đang khởi động lại, mở lại trang sau 1 đến 2 phút.";
+      if (v.loai === "ma_ghep" && v.ket_qua && v.ket_qua.dong_ghep) {
+        if (maDaHien !== v.ket_qua.dong_ghep) { maDaHien = v.ket_qua.dong_ghep; $("dongMa").textContent = maDaHien; hien("ketQuaMa", true); }
+        var con = Math.max(0, Math.round((v.ket_qua.het * 1000 - Date.now()) / 60000));
+        $("hanMa").textContent = con > 0 ? "Còn hạn " + con + " phút, chỉ dùng được một lần." : "Đã hết hạn. Bấm Tạo dòng ghép để lấy dòng mới.";
+      }
     }
-    document.querySelectorAll("button.nut").forEach(function (b) { if (b.id !== "nutChep" && b.id !== "nutChepLenh") b.disabled = dangChay; });
-    veLenh();
-    if (!S.bat) { veBuocDau(); return; }
-    var dcChinh = laMayNay() ? (S.tram || "") : location.origin;
-    $("diaChiMayChinh").textContent = dcChinh;
-    $("meoDiaChi").classList.toggle("an", !dcChinh);
+    ["nutMa", "nutGhep", "nutNoi", "nutDongBo"].forEach(function (id) { $(id).disabled = chay; });
+  }
 
-    var vn = vaiCua(S.may_id);
-    $("tenMay").textContent = S.ten_may;
-    $("vaiLon").textContent = vn.ten;
-    $("vaiLon").className = "vai-lon " + vn.lop;
-    $("yNghiaVai").textContent = (vn.y || Y_NGHIA[vn.lop]) + (S.cho_doi ? " Vai mới đang chờ áp, máy sẽ tự khởi động lại." : "");
+  /* ---- bật Nhiều máy ---- */
+  function veBuoc(goc, nay) {          // bước trước đã xong thì thu lại, bước đang làm nổi lên
+    document.querySelectorAll("#" + goc + " > .b").forEach(function (n) {
+      var k = Number(n.getAttribute("data-b"));
+      n.classList.toggle("xong", k < nay); n.classList.toggle("nay", k === nay);
+      if (k === nay) n.setAttribute("aria-current", "step"); else n.removeAttribute("aria-current");
+    });
+  }
+  function veBat() {
+    var b = S.bat_may || {}, chay = !!b.dang_chay, loi = b.gd === "loi";
+    veBuoc("buocBat", !chay ? 1 : b.gd === "cho_r2" ? 3 : b.gd === "dung" ? 4 : 2);
+    hien("batChay", chay || loi);
+    $("nutBat").textContent = loi ? "Thử lại" : "Bật Nhiều máy";
+    hien("nutBatHuy", chay);
+    if (!chay && !loi) return;
+    thanh("batThanh", b.phan_tram);
+    $("batChu").textContent = loi ? b.loi : b.chu || "";
+    $("batChu").className = "tt" + (loi ? " loi" : "");
+    hien("batMa", chay && b.ma); $("batMaChu").textContent = b.ma || "";
+    hien("batLink", chay && b.link);
+    if (b.link) { $("batLink").href = b.link; $("batLink").textContent = b.gd === "cho_r2" ? "Mở trang bật kho R2" : "Mở trang Cloudflare"; }
+    if (b.gd === "cho_dat" && !daNhoDat) nhoDat();
+  }
+  // Không xin quyền thẳng được thì nhờ Đạt Đấu Nối thao tác trên trình duyệt của máy. Chìa khóa vừa cất xong là máy chủ tự làm tiếp.
+  function nhoDat() {
+    daNhoDat = true;
+    var link = (S && S.link_token) || "https://dash.cloudflare.com/profile/api-tokens";
+    var loi = "Nhiều máy: lấy chìa khóa Cloudflare (API token) để TISA BOT dựng kho Trạm TISA. Đọc kỹ năng dq-dau-noi-cong-cu trước.\n" +
+      "Mục tiêu: tạo MỘT API token Cloudflare với đúng các quyền đã điền sẵn trong đường dẫn, rồi cất token vào máy bằng tisa_browser_do op=luu_keychain ten=tram-cloudflare. " +
+      "TUYỆT ĐỐI KHÔNG in token ra chat, không chép vào tệp hay ô nào khác: luu_keychain đưa thẳng giá trị vào kho khóa, em không cần nhìn thấy.\n" +
+      "Các bước:\n1. Mở đường dẫn: " + link + "\n" +
+      "2. Cloudflare đòi đăng nhập: nói anh đăng nhập (chưa có tài khoản thì đăng ký miễn phí ở https://dash.cloudflare.com/sign-up), dùng wait_user chờ anh xong. Mật khẩu, mã xác thực, CAPTCHA để anh tự làm. Đăng nhập xong mà trang không còn ở mục tạo token thì mở lại đúng đường dẫn ở bước 1.\n" +
+      "3. Trang Create Custom Token: giữ nguyên các quyền đã điền sẵn (Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit, Account Settings Read, Workers Routes Edit, Zone Read, DNS Edit). Mục Account Resources chọn Include và tài khoản của anh. Có mục Zone Resources thì chọn Include, All zones. Không đổi gì khác.\n" +
+      "4. Bấm Continue to summary, rồi Create Token.\n" +
+      "5. Token hiện ra MỘT lần: look để lấy số [n] của ô hoặc khối chứa token, gọi op=luu_keychain tu_tab=<mã tab Cloudflare> tu_id=<n> ten=tram-cloudflare. Báo lỗi thì look lại và thử lại.\n" +
+      "6. Xong thì báo anh đúng một câu: \"Đã lấy chìa khóa Cloudflare, trang Nhiều máy đang tự làm tiếp.\" Không làm gì thêm.";
+    try {
+      if (window.parent !== window) window.parent.postMessage({ tisa: "nho-tisabot", text: loi, tieu_de: "Lấy chìa khóa Cloudflare" }, location.origin);
+      else if (window.TISANhoAI) window.TISANhoAI(loi, "Lấy chìa khóa Cloudflare");
+      else bao("Mở trang này trong TISA BOT (Hệ thống, Nhiều máy) để Đạt Đấu Nối làm giúp, hoặc dán token ở mục Cách khác.", "loi");
+    } catch (e) { bao("Chưa nhờ được Đạt: " + e.message, "loi"); }
+  }
+  function batMay(d) { daNhoDat = false; return api("/tisa-nhieu-may/api/bat", d); }
+  $("nutBat").onclick = function () { lam(this, function () { return batMay({}); }); };
+  $("nutBat2").onclick = function () { lam(this, async function () {
+    await batMay({ token: $("token").value.trim(), mat_khau: $("mk1").value, ten_mien: $("tenMien").value.trim() });
+    $("token").value = ""; $("mk1").value = ""; window.scrollTo({ top: 0, behavior: "smooth" });
+  }); };
+  $("nutBatHuy").onclick = function () { lam(this, function () { return api("/tisa-nhieu-may/api/bat-huy", {}); }); };
 
-    var kiem = [];
-    kiem.push(S.loi_nhip ? ["xau", "Chưa nói chuyện được với Trạm: " + S.loi_nhip] :
-      S.luc_nhip ? ["", "Nối Trạm tốt, báo lần cuối " + truoc(S.luc_nhip)] : ["xau", "Đang nối Trạm, chờ khoảng 30 giây"]);
-    var d = S.dong_bo || {};
-    if (S.dang_dong_bo) kiem.push(["", "Bộ não đang đồng bộ..."]);
-    else if (d.loi) kiem.push(["xau", "Đồng bộ bộ não có lỗi, máy sẽ tự thử lại sau 2 phút"]);
-    else kiem.push(S.luc_dong_bo ? ["", "Bộ não đã khớp " + so(S.so_tep_dong_bo) + " tệp, lần cuối " + truoc(S.luc_dong_bo)] : ["xau", "Bộ não chưa đồng bộ lần nào"]);
-    if (vn.lop === "chu") kiem.push(S.dia_chi ? ["", "Tên miền đang trỏ về máy này"] : ["xau", "Máy chưa có đường ra ngoài, tên miền tạm chưa vào được (đường hầm đang khởi động)"]);
-    var tat = (S.may || []).filter(function (m) { return !m.dang_bat && m.id !== S.may_id; });
-    if (tat.length) kiem.push(["xau", tat.map(function (m) { return m.ten; }).join(", ") + " đang tắt, lần cuối thấy " + truoc(tat[0].lan_cuoi)]);
-    kiem.unshift(["", "Trang này là TISA BOT của máy \"" + S.ten_may + "\"" + (S.may_that && S.may_that !== S.ten_may ? " (" + S.may_that + ")" : "") +
-      ". Mọi việc AI làm ở đây (điều khiển chuột, mở ứng dụng, dựng video) chạy trên máy đó, kể cả khi anh mở trang từ máy khác hay điện thoại."]);
-    $("dsKiem").innerHTML = kiem.map(function (k) { return '<li class="' + k[0] + '">' + esc(k[1]) + "</li>"; }).join("");
-
-    $("cacMay").innerHTML = (S.may || []).map(function (m) {
-      var vm = vaiCua(m.id), nay = m.id === S.may_id;
-      return '<div class="may' + (nay ? " nay" : "") + '"><div class="ten"><span class="cham' + (m.dang_bat ? " bat" : "") + '"></span>' + esc(m.ten) + (nay ? " (máy này)" : "") + "</div>" +
-        '<div class="mo">' + esc(m.he || "?") + " · " + (m.dang_bat ? "đang bật" : "tắt, thấy lần cuối " + esc(truoc(m.lan_cuoi))) + "</div>" +
-        '<span class="the-vai' + (vm.lop === "chu" ? " chu" : "") + '">' + esc(vm.ten) + "</span>" +
-        '<div class="hang" style="margin-top:10px">' +
-        (!nay && m.dang_bat ? '<a class="nut phu nho" target="_top" href="' + esc(S.tram) + "/_tram/chon/" + esc(m.id) + '">Mở máy này</a>' : "") +
-        (!nay && vm.giu.indexOf("cong") < 0 ? '<button class="nut do nho" data-go="' + esc(m.id) + '">Gỡ</button>' : "") +
+  /* ---- danh sách máy ---- */
+  function veMay() {
+    $("cacMay").innerHTML = (S.may || []).slice().sort(function (a, b) { return (vaiCua(b.id).chinh ? 1 : 0) - (vaiCua(a.id).chinh ? 1 : 0); }).map(function (m) {
+      var vm = vaiCua(m.id), nay = m.id === S.may_id, lamDo = dangLam(m), pt = (/(\d+)%/.exec(m.ban || "") || [])[1];
+      var phu = !m.dang_bat ? "Đang tắt, thấy lần cuối " + truoc(m.lan_cuoi) : lamDo ? m.ban : vm.y;
+      return '<div class="mot-may' + (vm.chinh ? " chinh" : "") + '"><div class="giua"><div class="ten"><span class="cham' + (!m.dang_bat ? "" : lamDo ? " lam" : " bat") + '"></span>' + esc(m.ten) +
+        (nay ? ' <span class="mo">(máy này)</span>' : "") + '<span class="the-vai' + (vm.chinh ? " chu" : "") + '">' + esc(vm.ten) + "</span></div>" +
+        '<div class="mo">' + esc({ mac: "Mac", windows: "Windows", linux: "Linux" }[m.he] || m.he || "") + (phu ? " · " + esc(phu) : "") + "</div>" +
+        (lamDo && m.dang_bat && pt ? '<div class="thanh"><i style="width:' + pt + '%"></i></div>' : "") + "</div>" +
+        '<div class="nut-may">' +
+        (!vm.chinh && m.dang_bat && !lamDo ? '<button class="nut phu nho" data-chinh="' + esc(m.id) + '">Cho làm máy chính</button>' : "") +
+        (!nay && m.dang_bat && !lamDo ? '<a class="nut phu nho" target="_top" href="' + esc(S.tram) + "/_tram/chon/" + esc(m.id) + '">Mở</a>' : "") +
+        (nay ? '<button class="nut phu nho" data-ten="1">Đổi tên</button>' : "") +
+        (!nay && !vm.chinh ? '<button class="nut do nho" data-go="' + esc(m.id) + '">Gỡ</button>' : "") +
         "</div></div>";
-    }).join("");
+    }).join("") || '<p class="mo">Đang nối với kho trên Cloudflare...</p>';
+    var kiem = [], vn = vaiCua(S.may_id);
+    if (S.loi_nhip) kiem.push("Chưa nói chuyện được với kho trên Cloudflare: " + S.loi_nhip);
+    if ((S.dong_bo || {}).loi && !S.dang_dong_bo) kiem.push("Đồng bộ bộ não có lỗi, máy tự thử lại sau 2 phút.");
+    if (S.may && S.may.length && vn.chinh && !S.dia_chi) kiem.push("Máy chưa có đường ra ngoài, tên miền tạm chưa vào được (đường hầm đang khởi động).");
+    if (S.cho_doi) kiem.push("Vai mới đang chờ áp, máy sẽ tự khởi động lại.");
+    if (S.loi_them_may) kiem.push(S.loi_them_may);
+    $("dsKiem").innerHTML = kiem.map(function (k) { return '<li class="xau">' + esc(k) + "</li>"; }).join("");
+  }
+  $("cacMay").onclick = function (e) {
+    var n = e.target; if (!n.getAttribute) return;
+    var go = n.getAttribute("data-go"), chinh = n.getAttribute("data-chinh");
+    if (go && confirm("Gỡ máy " + tenCua(go) + " khỏi nhóm? Máy đó không vào được nữa cho tới khi thêm lại.")) lam(n, function () { return api("/tisa-nhieu-may/api/go-may", { may_id: go }); });
+    if (n.getAttribute("data-ten")) { var t = prompt("Tên máy này", S.ten_may); if (t) lam(n, function () { return api("/tisa-nhieu-may/api/doi-ten", { ten: t }); }); }
+    if (chinh && confirm("Cho máy " + tenCua(chinh) + " làm máy chính?\nMáy đó sẽ nhận khách, chạy lịch, giữ tên miền và bảng Đội Quân. Máy chính cũ lui về dự phòng. Hai máy tự khởi động lại trong khoảng 1 phút.")) lam(n, async function () {
+      await api("/tisa-nhieu-may/api/che-do", chinh === S.may_id ? { che_do: "chu" } : { che_do: "phu", may_chu: chinh });
+      daChonMay = false; bao("Đã đổi máy chính. Hai máy đang tự khởi động lại, khoảng 1 phút.", "ok");
+    });
+  };
 
+  /* ---- thêm máy ---- */
+  var PHIM = function (t) { return '<span class="phim">' + t + "</span>"; };
+  var CACH = {
+    mac: { mo: '<div class="chuoi">Bấm cùng lúc ' + PHIM("⌘ Command") + " + " + PHIM("Phím cách") + '</div><div class="chuoi">Gõ chữ ' + PHIM("Terminal") + " rồi bấm " + PHIM("Enter") + "</div><p>Một cửa sổ nhỏ có chữ hiện ra là đúng.</p>",
+      dan: '<div class="chuoi">Bấm chuột vào cửa sổ đó, bấm cùng lúc ' + PHIM("⌘ Command") + " + " + PHIM("V") + " để dán</div>" + '<div class="chuoi">Bấm ' + PHIM("Enter") + "</div>",
+      ten: "Terminal", dau: "may-moi ~ %", hoi: "Máy hỏi cài <b>Command Line Tools</b> thì bấm <b>Install</b> (Cài đặt), rồi <b>Agree</b> (Đồng ý)." },
+    win: { mo: '<div class="chuoi">Bấm phím ' + PHIM("⊞ Windows") + '</div><div class="chuoi">Gõ chữ ' + PHIM("PowerShell") + " rồi bấm " + PHIM("Enter") + "</div><p>Một cửa sổ màu xanh hoặc đen có chữ hiện ra là đúng.</p>",
+      dan: '<p>Nhấp <b>chuột phải</b> vào trong cửa sổ đó để dán.</p><div class="chuoi">Bấm ' + PHIM("Enter") + "</div>",
+      ten: "Windows PowerShell", dau: "PS C:\\Users\\may-moi>", hoi: "Windows hỏi có cho phép thay đổi máy không thì bấm <b>Yes</b> (Có)." }
+  };
+  var buocMoi = 1, choTu = 0, heDaVe = "";
+  function sangBuoc(k) { buocMoi = k; if (k === 6 && !choTu) choTu = Date.now(); veMoi(); var n = document.querySelector('#buocMoi > [data-b="' + k + '"]'); if (n) n.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  function phanCua(ban) {              // máy mới đang ở phần nào: 1 nối, 2 cài, 3 nhận cài đặt, 4 nhận bộ não
+    return /bộ não/.test(ban) ? 4 : /nhận cài đặt|máy chính/.test(ban) ? 3 : 2;
+  }
+  function veMoi() {
+    var m = S.moi || {}, goi = m.goi || {}, may = m.may_moi && (S.may || []).find(function (x) { return x.id === m.may_moi; });
+    if (may && !boQua[may.id] && (dangLam(may) || !m.xong_goi)) moMoi = true;
+    hien("khungMoi", moMoi);
+    $("nutThem").disabled = moMoi && !!m.con_han;
+    if (!moMoi) return;
+    var ban = may ? may.ban || "" : "", xong = may && !dangLam(may) && m.xong_goi;
+    var nay = xong ? 7 : may ? 6 : buocMoi;
+    veBuoc("buocMoi", nay);
+    if (heDaVe !== he) {               // chỉ vẽ lại khi đổi loại máy, để chữ đang bôi không bị mất
+      heDaVe = he;
+      $("moCuaSo").innerHTML = CACH[he].mo;
+      $("danLenh").innerHTML = CACH[he].dan + '<div class="cua-so" role="img" aria-label="Cửa sổ sau khi dán lệnh và bấm Enter"><div class="tua"><i></i><i></i><i></i>&nbsp;' + CACH[he].ten + '</div><div class="trong">' + CACH[he].dau +
+        (he === "win" ? " powershell -NoProfile ...\n\n  Them may nay vao TISA BOT\n  <u>[1/3] Noi voi may chinh</u>" : " curl -fsSL https://...\n\n  Thêm máy này vào TISA BOT\n  <u>[1/3] Nối với máy chính</u>") + "</div></div><p>Thấy dòng <b>[1/3]</b> như hình là đúng, cứ để cửa sổ đó mở. " + CACH[he].hoi + "</p>";
+    }
+    document.querySelectorAll(".chon-may button").forEach(function (b) { var c = b.getAttribute("data-he") === he; b.classList.toggle("chon", c); b.setAttribute("aria-pressed", c); });
+    var luat = S.kich_hoat || {}, du = luat.toi_da && !may && (S.may || []).length >= luat.toi_da;
+    hien("moiLuat", du || (luat.toi_da && !luat.tu_mo));
+    $("moiLuat").textContent = du ? "Tài khoản của anh/chị dùng được trên " + luat.toi_da + " máy, nhóm này đã đủ. Thêm nữa thì máy mới sẽ chờ Admin duyệt." : "Máy mới sẽ hỏi mã kích hoạt: nhập lại đúng mã Admin đã gửi cho anh/chị.";
+    hien("meoMac", he === "mac" && S.he === "mac");
+    var co = m.con_han && m.lenh, con = Math.max(1, Math.round((m.het * 1000 - Date.now()) / 60000));
+    $("lenhMoi").textContent = co ? m.lenh[he] : m.het ? "Lệnh đã hết hạn." : "Đang lấy lệnh...";
+    if (!vuaChep) $("nutChepMoi").textContent = co || !m.het ? "Chép lệnh" : "Lấy lệnh mới";
+    $("nutChepMoi").disabled = !co && !m.het;
+    $("moiHan").textContent = co ? "Dùng một lần, còn " + con + " phút. Đừng gửi cho người khác." : m.het ? "Lệnh cũ đã hết hạn." : "";
+    if (!may && m.het && !co && buocMoi > 2) { buocMoi = 2; veBuoc("buocMoi", 2); }
+    // bước 6: máy mới báo gì thì tự đánh dấu phần đó
+    var o = may ? (xong ? 5 : phanCua(ban)) : 1, pt = (/(\d+)%/.exec(ban) || [])[0] || "";
+    var P = ["Nối với máy này", may && /cập nhật/.test(ban) ? "Cập nhật TISA BOT" : "Cài TISA BOT", "Nhận cài đặt, khóa API, kết nối", "Nhận bộ não: cộng sự, kỹ năng, trí nhớ"];
+    $("moiPhan").innerHTML = P.map(function (t, i) {
+      var k = i + 1, dang = k === o && (may || nay === 6);
+      return '<li class="' + (k < o ? "xong" : dang ? "nay" : "") + '"><span>' + t + "</span><span>" + (dang ? pt || (k === 1 ? "đang chờ" : "đang làm") : k === 2 && o < 2 ? "5 đến 15 phút" : "") + "</span></li>";
+    }).join("");
+    $("moiCho").textContent = may ? "Máy mới: " + may.ten + (o === 4 ? ". Đã dùng được, làm bước 7 luôn được rồi. Bộ não đang về nốt ở chế độ nền." : ". Không cần bấm gì, bước nào xong tự đánh dấu.") : "Máy mới nối vào là các dòng dưới tự đánh dấu.";
+    var lau = !may && nay === 6 && choTu && Date.now() - choTu > 60000;
+    var dangGui = may && goi.gd && goi.gd !== "xong" && o === 3;
+    $("moiChu").textContent = goi.gd === "loi" ? goi.loi : lau ? "Chưa thấy máy mới. Xem cửa sổ trên máy đó: có dòng [!] màu đỏ thì làm theo dòng đó; chưa có gì thì dán lại lệnh rồi bấm Enter." : dangGui ? "Máy này: " + goi.chu : "";
+    $("moiChu").className = "tt" + (goi.gd === "loi" ? " loi" : "");
+    hien("moiLai", goi.gd === "loi");
+  }
+  var boQua = {}, vuaChep = false;
+  $("nutThem").onclick = function () { moMoi = true; buocMoi = 1; choTu = 0; hien("khungMoi", true); $("khungMoi").scrollIntoView({ behavior: "smooth", block: "start" }); lam(this, function () { return api("/tisa-nhieu-may/api/them-may", {}); }); };
+  $("nutMoiLai").onclick = function () { lam(this, function () { return api("/tisa-nhieu-may/api/them-may", {}); }); };
+  function dongMoi() {
+    var m = (S && S.moi) || {}; moMoi = false; if (m.may_moi) boQua[m.may_moi] = 1;
+    hien("khungMoi", false); $("nutThem").disabled = false;
+    return m.may_moi ? null : api("/tisa-nhieu-may/api/huy-moi", {});
+  }
+  $("nutDongMoi").onclick = $("nutMoiXong").onclick = function () { lam(this, async function () { await dongMoi(); }); };
+  $("nutChepMoi").onclick = function () {
+    if (S.moi && S.moi.con_han) {
+      chep(S.moi.lenh[he], ""); var n = this; vuaChep = true; n.textContent = "Đã chép ✓";
+      setTimeout(function () { vuaChep = false; if (buocMoi < 3) sangBuoc(3); }, 700);
+    } else lam(this, function () { return api("/tisa-nhieu-may/api/them-may", {}); });
+  };
+  document.querySelectorAll(".chon-may button").forEach(function (b) { b.onclick = function () { he = b.getAttribute("data-he"); if (buocMoi < 2) sangBuoc(2); else veMoi(); }; });
+  document.querySelectorAll("[data-tiep]").forEach(function (b) { b.onclick = function () { sangBuoc(Number(b.getAttribute("data-tiep"))); }; });
+  document.querySelectorAll("#buocMoi > .b > h3").forEach(function (h) { h.onclick = function () { var k = Number(h.parentNode.getAttribute("data-b")); if (h.parentNode.classList.contains("xong") && k < 6 && !(S.moi || {}).may_moi) sangBuoc(k); }; });
+
+  /* ---- máy phụ: dán lệnh vào trang này ---- */
+  var theVao = "";
+  $("nutNhan").onclick = function () { lam(this, async function () {
+    if (!confirm("Thêm máy này vào nhóm? Bộ não, cài đặt đang có trên máy này được cất riêng rồi thay bằng của máy chính.")) return;
+    var a = new Uint8Array(24); crypto.getRandomValues(a);
+    theVao = Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    await api("/tisa-nhieu-may/api/nhan-moi", { dong: $("lenhDan").value, the: laMayNay() ? theVao : "", xac_nhan_may: $("xacNhanMay").checked });
+    try { sessionStorage.setItem("tisa.nm.the", theVao); } catch (e) {}
+    $("lenhDan").value = "";
+  }); };
+  $("nutNhanLai").onclick = function () { lam(this, function () { return api("/tisa-nhieu-may/nhan/tu-ghep", {}); }); };
+  $("oXacNhanMay").classList.toggle("an", laMayNay()); if (laMayNay()) $("oXacNhanMay").style.display = "none";
+  try { theVao = sessionStorage.getItem("tisa.nm.the") || ""; } catch (e) {}
+  // Nhận xong máy khởi động lại với mật khẩu của máy chính, phiên cũ hết hiệu lực: hỏi đường riêng của máy này rồi vào thẳng bằng thẻ một lần.
+  async function theoDoiVao() {
+    if (!theVao || !laMayNay()) return false;
+    var d = {};
+    try { d = await (await fetch("/tisa-nhieu-may/nhan/tu-ghep")).json(); } catch (e) { d = { gd: "khoi_dong_lai", phan_tram: 100, chu: "Đang khởi động lại để dùng cài đặt mới..." }; }
+    if (d.gd === "xong") { var t = theVao; theVao = ""; try { sessionStorage.removeItem("tisa.nm.the"); } catch (e) {} window.top.location.href = "/tisa-nhieu-may/nhan/vao?the=" + t; return true; }
+    if (d.gd === "khong_co") return false;
+    hien("chuaNoi", false); hien("dangNhan", true); veNhan(d);
+    return true;
+  }
+
+  /* ---- bộ não ---- */
+  function veNao() {
+    var d = S.dong_bo || {}, day = S.day || {}, keo = S.keo_dau || {}, chu, pt = -1;
+    if (keo.tong && !keo.het) { chu = "Đang nhận bộ não: <b>" + so(keo.xong) + "</b> / " + so(keo.tong) + " tệp. " + esc(keo.chu); pt = keo.xong * 100 / keo.tong; }
+    else if (day.tong && day.xong < day.tong) { chu = "Đang đưa bộ não lên kho: <b>" + so(day.xong) + "</b> / " + so(day.tong) + " tệp. Máy vẫn dùng bình thường."; pt = day.xong * 100 / day.tong; }
+    else chu = (S.dang_dong_bo ? "Đang đồng bộ... " : "") + "Đã khớp <b>" + so(S.so_tep_dong_bo) + "</b> tệp, " + esc(truoc(S.luc_dong_bo)) + ".";
+    if (d.xung_dot) chu += " <b>" + so(d.xung_dot) + " tệp trùng sửa</b>, bản của máy này cất ở <code>_xung-dot</code>.";
+    if (d.loi) chu += " <span style='color:var(--do)'>" + esc(typeof d.loi === "string" ? d.loi : d.loi + " tệp lỗi, sẽ thử lại") + "</span>";
+    if (d.chan_xoa) chu += " <b>Đã chặn xóa " + so(d.chan_xoa) + " tệp</b> vì thư mục bộ não có vẻ đang vắng.";
+    $("dongBo").innerHTML = chu; hien("dayHop", pt >= 0); if (pt >= 0) thanh("dayThanh", pt);
+  }
+
+  /* ---- nâng cao ---- */
+  function veNangCao() {
     var cd = cheDoHienTai();
     if (!document.querySelector('input[name=cd]:checked') && cd) { var r = document.querySelector('input[name=cd][value="' + cd + '"]'); if (r) r.checked = true; }
     var v2 = S.vai || {};
-    // Trang tự làm mới mỗi 12 giây: đã tự chọn máy thì giữ nguyên lựa chọn, đừng trả về vai hiện tại.
+    // Trang tự làm mới: đã tự chọn máy thì giữ nguyên lựa chọn, đừng trả về vai hiện tại.
     veMayChon($("selChu"), giuChon("selChu", (v2.cong || {}).may_id));
     veMayChon($("selLich"), giuChon("selLich", (v2.lich || {}).may_id));
     veMayChon($("selPhu"), giuChon("selPhu", (v2.viec_nang || {}).may_id));
     capNhatChon();
-    $("bangVai").innerHTML = "<tr><th>Phần việc</th><th>Máy làm</th></tr>" + Object.keys(S.ten_vai).map(function (k) {
-      return "<tr><td>" + esc(S.ten_vai[k]) + '</td><td><select data-vai="' + k + '">' + (S.may || []).map(function (m) {
+    if (!$("bangVai").contains(document.activeElement)) $("bangVai").innerHTML = "<tr><th>Phần việc</th><th>Máy làm</th></tr>" + Object.keys(S.ten_vai).map(function (k) {
+      return "<tr><td>" + esc(S.ten_vai[k]) + '</td><td><select data-vai="' + k + '" aria-label="' + esc(S.ten_vai[k]) + '">' + (S.may || []).map(function (m) {
         return '<option value="' + esc(m.id) + '"' + (((v2[k] || {}).may_id) === m.id ? " selected" : "") + ">" + esc(m.ten) + "</option>";
       }).join("") + "</select></td></tr>";
     }).join("");
-
     if (S.tep_toi_da_mb) $("toiDa").textContent = S.tep_toi_da_mb;
-    $("dongBo").innerHTML = (S.dang_dong_bo ? "<b>Đang đồng bộ...</b> " : "") + "Đã khớp <b>" + so(S.so_tep_dong_bo) + "</b> tệp. Lần cuối: " + esc(truoc(S.luc_dong_bo)) +
-      (d.keo || d.day ? " · lần này nhận " + so(d.keo) + ", gửi " + so(d.day) : "") +
-      (d.xung_dot ? " · <b>" + so(d.xung_dot) + " tệp trùng sửa</b>, bản của máy này cất ở <code>_xung-dot</code>" : "") +
-      (d.loi ? " · <span style='color:var(--do)'>lỗi: " + esc(typeof d.loi === "string" ? d.loi : d.loi + " tệp") + "</span>" : "") +
-      (d.chan_xoa ? " · <b>đã chặn xóa " + so(d.chan_xoa) + " tệp</b> vì thư mục bộ não có vẻ đang vắng" : "");
+    hien("hangMk", S.co_mk_nao); hien("mkTuDat", !S.co_mk_nao);
   }
   var daChonMay = false;      // người dùng đã tự chọn máy trong ba ô chọn: các lần làm mới trang không được ghi đè
   function giuChon(id, macDinh) { var s = $(id); return daChonMay && s.value ? s.value : macDinh; }
@@ -519,121 +674,38 @@ details[open] summary { margin-bottom: 8px; }
     $("oLich").classList.toggle("an", c !== "chia_ba");
     $("oPhu").classList.toggle("an", c !== "chung" && c !== "chia_ba");
     $("ghiChung").classList.toggle("an", c !== "chung" && c !== "chia_ba");
-    $("chuChu").textContent = c === "chia_ba" ? "Máy chủ, mặt tiền (tên miền, nhận khách, bảng Đội Quân)" : "Máy làm chủ (nhận khách, lịch)";
+    $("chuChu").textContent = c === "chia_ba" ? "Máy chính (tên miền, nhận khách, bảng Đội Quân)" : "Máy chính (nhận khách, lịch)";
     if (c === "chia_ba" && !daChonMay) goiYChiaBa();
   }
   document.querySelectorAll('input[name=cd]').forEach(function (r) { r.onchange = function () { daChonMay = false; capNhatChon(); }; });
   ["selChu", "selLich", "selPhu"].forEach(function (id) { $(id).onchange = function () { daChonMay = true; }; });
-  document.querySelectorAll(".lua").forEach(function (b) {
-    b.onclick = function () {
-      var l = b.getAttribute("data-lua");
-      document.querySelectorAll(".lua").forEach(function (x) { x.classList.toggle("chon", x === b); });
-      $("khungDau").classList.toggle("an", l !== "dau");
-      $("khungThem").classList.toggle("an", l !== "them");
-    };
-  });
-  document.querySelectorAll(".tab button").forEach(function (b) { b.onclick = function () { he = b.getAttribute("data-he"); veLenh(); }; });
   window.addEventListener("tisa-khung-hien", function () { tai(); });
+  function nhanh() {            // đang có việc chạy thì hỏi dày, không thì 12 giây một lần
+    if (!S) return false;
+    var m = S.moi || {}, d = S.day || {}, k = S.keo_dau || {};
+    return (S.viec || {}).dang_chay || (S.bat_may || {}).dang_chay || (!S.bat && ["cho_goi", "tai", "giai_nen", "khoi_dong_lai"].indexOf((S.nhan || {}).gd) >= 0) ||
+      (S.bat && (!(S.may || []).length || moMoi || (d.tong && d.xong < d.tong) || (k.tong && !k.het) || (S.may || []).some(dangLam) || (m.goi || {}).gd === "gui"));
+  }
   async function tai() {
-    if (document.hidden && S) { clearTimeout(hen); hen = setTimeout(tai, 12000); return; }      // trang đang bị che: nghỉ hỏi, hiện lại là hỏi ngay
+    clearTimeout(hen);
+    if (document.hidden && S && !theVao) { hen = setTimeout(tai, 12000); return; }      // trang đang bị che: nghỉ hỏi, hiện lại là hỏi ngay
+    if (await theoDoiVao()) { hen = setTimeout(tai, 2000); return; }
     try { S = await api("/tisa-nhieu-may/api/tinh-trang"); ve(); if (!S.bat && !$("tenGhep").value && S.may_that) $("tenGhep").value = S.may_that; } catch (e) { bao(e.message, "loi"); }
     clearTimeout(hen);
-    hen = setTimeout(tai, S && S.viec && S.viec.dang_chay ? 2000 : (choDat ? 4000 : 12000));
+    hen = setTimeout(tai, nhanh() ? 2500 : 12000);
   }
   async function lam(nut, ham) { nut.disabled = true; bao(""); try { await ham(); } catch (e) { bao(e.message, "loi"); } finally { nut.disabled = false; tai(); } }
   function chep(chu, xong) {
-    function cu() { var t = document.createElement("textarea"); t.value = chu; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); bao(xong, "ok"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(chu).then(function () { bao(xong, "ok"); }, cu); else cu();
+    function cu() { var t = document.createElement("textarea"); t.value = chu; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); if (xong) bao(xong, "ok"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(chu).then(function () { if (xong) bao(xong, "ok"); }, cu); else cu();
   }
 
-  $("nutDung").onclick = function () { lam(this, async function () {
-    var thieu = thieuDeDung();
-    if (thieu) throw new Error(thieu);
-    await api("/tisa-nhieu-may/api/dung-tram", { token: $("token").value.trim(), ten_mien: $("tenMien").value.trim(), mat_khau: $("mk1").value });
-    $("token").value = ""; bao("Đang dựng Trạm, theo dõi tiến độ ở đầu trang.");
-  }); };
-  /* ---- V3.74: các bước của máy chính và máy phụ ---- */
-  function laMayNay() { return /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname); }
-  function thieuDeDung() {
-    if (!(S && S.co_token_dat) && !$("token").value.trim()) return "Bước 1 chưa xong: bấm \"Nhờ Đạt Đấu Nối lấy giúp\" (hoặc tự dán token).";
-    if ($("mk1").value.length < 8) return "Bước 2 chưa xong: đặt mật khẩu bộ não từ 8 ký tự (bấm \"Tạo giúp mật khẩu dễ nhớ\").";
-    if (!$("daGhiMk").checked) return "Bước 2 chưa xong: ghi mật khẩu lại rồi đánh dấu ô \"Tôi đã ghi mật khẩu này\".";
-    return "";
-  }
-  function danhDau(id, xong) { var e = $(id); if (!e) return; e.textContent = xong ? "✓" : e.id.slice(2); e.style.background = xong ? "color-mix(in srgb, var(--xanh) 22%, var(--the))" : ""; e.style.color = xong ? "var(--xanh)" : ""; }
-  var choDat = false;
-  function veBuocDau() {
-    var coTk = !!(S && S.co_token_dat) || !!$("token").value.trim();
-    var tt = $("ttToken");
-    if (S && S.co_token_dat) { tt.textContent = "✓ Đạt đã lấy chìa khóa, cất kín trong máy."; tt.className = "tt ok"; choDat = false; }
-    else if ($("token").value.trim()) { tt.textContent = "✓ Đã dán token."; tt.className = "tt ok"; }
-    else if (choDat) { tt.textContent = "Đạt đang làm. Cửa sổ trợ lý báo tiến độ; Cloudflare hỏi đăng nhập thì anh đăng nhập giúp."; tt.className = "tt"; }
-    else { tt.textContent = ""; tt.className = "tt"; }
-    $("nutDat").textContent = (S && S.co_token_dat) ? "Lấy lại chìa khóa khác" : "Nhờ Đạt Đấu Nối lấy giúp";
-    var coMk = $("mk1").value.length >= 8 && $("daGhiMk").checked;
-    danhDau("so1", coTk); danhDau("so2", coMk);
-    var thieu = thieuDeDung();
-    $("thieuDung").textContent = thieu ? thieu.replace(/^Bước \d chưa xong: /, "Còn thiếu: ") : "Đủ rồi, bấm Dựng Trạm.";
-  }
-  ["token", "mk1"].forEach(function (id) { $(id).addEventListener("input", function () { if (S) veBuocDau(); }); });
-  $("daGhiMk").onchange = function () { if (S) veBuocDau(); };
-  $("nutDat").onclick = function () {
-    var link = (S && S.link_token) || "https://dash.cloudflare.com/profile/api-tokens";
-    var loi = "Nhiều máy, bước 1: lấy chìa khóa Cloudflare (API token) để TISA BOT dựng Trạm TISA. Đọc kỹ năng dq-dau-noi-cong-cu trước.\n" +
-      "Mục tiêu: tạo MỘT API token Cloudflare với đúng các quyền đã điền sẵn trong đường dẫn, rồi cất token vào máy bằng tisa_browser_do op=luu_keychain ten=tram-cloudflare. " +
-      "TUYỆT ĐỐI KHÔNG in token ra chat, không chép vào tệp hay ô nào khác: luu_keychain đưa thẳng giá trị vào kho khóa, em không cần nhìn thấy.\n" +
-      "Các bước:\n1. Mở đường dẫn: " + link + "\n" +
-      "2. Cloudflare đòi đăng nhập: nói anh đăng nhập (chưa có tài khoản thì đăng ký miễn phí ở https://dash.cloudflare.com/sign-up), dùng wait_user chờ anh xong. Mật khẩu, mã xác thực, CAPTCHA để anh tự làm. Đăng nhập xong mà trang không còn ở mục tạo token thì mở lại đúng đường dẫn ở bước 1.\n" +
-      "3. Trang Create Custom Token: giữ nguyên các quyền đã điền sẵn (Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit, Account Settings Read, Workers Routes Edit, Zone Read, DNS Edit). Mục Account Resources chọn Include và tài khoản của anh. Có mục Zone Resources thì chọn Include, All zones. Không đổi gì khác.\n" +
-      "4. Bấm Continue to summary, rồi Create Token.\n" +
-      "5. Token hiện ra MỘT lần: look để lấy số [n] của ô hoặc khối chứa token, gọi op=luu_keychain tu_tab=<mã tab Cloudflare> tu_id=<n> ten=tram-cloudflare. Báo lỗi thì look lại và thử lại.\n" +
-      "6. Xong thì báo anh đúng một câu: \"Đã lấy chìa khóa Cloudflare. Anh quay lại trang Nhiều máy làm bước 2 (đặt mật khẩu bộ não) rồi bấm Dựng Trạm.\" KHÔNG tự bấm Dựng Trạm, không đặt mật khẩu thay anh.";
-    choDat = true; if (S) veBuocDau();
-    try {
-      if (window.parent !== window) window.parent.postMessage({ tisa: "nho-tisabot", text: loi, tieu_de: "Lấy chìa khóa Cloudflare" }, location.origin);
-      else if (window.TISANhoAI) window.TISANhoAI(loi, "Lấy chìa khóa Cloudflare");
-      else { choDat = false; bao("Mở trang này trong TISA BOT (Hệ thống, Nhiều máy) để nhờ Đạt.", "loi"); return; }
-      bao("Đã nhờ Đạt Đấu Nối. Theo dõi ở cửa sổ trợ lý; Cloudflare hỏi đăng nhập thì anh đăng nhập giúp.", "ok");
-    } catch (e) { choDat = false; bao("Chưa nhờ được Đạt: " + e.message, "loi"); }
-    if (S && S.co_token_dat) api("/tisa-nhieu-may/api/bo-token-dat", {}).catch(function () {});
-    clearTimeout(hen); hen = setTimeout(tai, 3000);
-  };
-  var TU = ["bienxanh", "mattroi", "hoahong", "caytre", "nuicao", "maytrang", "saosang", "songdai", "lavang", "gioxuan", "comtam", "traxanh"];
-  $("nutTaoMk").onclick = function () {
-    var a = new Uint32Array(3); crypto.getRandomValues(a);
-    var mk = "Tisa-" + TU[a[0] % TU.length] + "-" + TU[a[1] % TU.length] + "-" + String(1000 + a[2] % 9000);
-    $("mk1").value = mk; $("mk1").type = "text"; $("nutHienMk").textContent = "Ẩn"; $("daGhiMk").checked = false;
-    bao("Đã tạo mật khẩu: ghi ra giấy hoặc bấm Chép rồi lưu vào ghi chú điện thoại, sau đó đánh dấu ô bên dưới.", "ok");
-    veBuocDau();
-  };
-  $("nutHienMk").onclick = function () { var h = $("mk1").type === "password"; $("mk1").type = h ? "text" : "password"; this.textContent = h ? "Ẩn" : "Hiện"; };
-  $("nutChepMk").onclick = function () { if ($("mk1").value) chep($("mk1").value, "Đã chép mật khẩu. Dán vào ghi chú điện thoại để không quên."); };
-  /* Máy phụ */
-  try { $("diaChiChinh").value = localStorage.getItem("tisa.nm.chinh") || ""; } catch (e) {}
-  $("nutMoChinh").onclick = function () {
-    var v = $("diaChiChinh").value.trim().replace(/\/+$/, "");
-    if (!v) { bao("Gõ địa chỉ TISA BOT của máy chính (tên miền anh vẫn mở TISA BOT).", "loi"); return; }
-    if (!/^https?:\/\//i.test(v)) v = "https://" + v;
-    try { localStorage.setItem("tisa.nm.chinh", v); } catch (e) {}
-    window.open(v + "/", "_blank", "noopener");
-    bao("Đã mở máy chính. Đăng nhập, vào Hệ thống, Nhiều máy, mục Thêm máy phụ, bấm Tạo dòng ghép rồi Chép, xong quay lại đây bấm \"Dán dòng ghép vừa chép\".", "ok");
-  };
-  $("nutDanGhep").onclick = function () {
-    if (!navigator.clipboard || !navigator.clipboard.readText) { $("dongGhep").focus(); bao("Bấm vào ô Dòng ghép rồi dán (Command + V hoặc Ctrl + V).", ""); return; }
-    navigator.clipboard.readText().then(function (v) {
-      v = String(v || "").trim();
-      if (!/#[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}\s*$/.test(v)) { bao("Thứ vừa chép chưa phải dòng ghép. Ở máy chính bấm nút Chép cạnh dòng ghép rồi bấm lại.", "loi"); return; }
-      $("dongGhep").value = v; $("mkGhep").focus(); bao("Đã dán dòng ghép. Nhập mật khẩu bộ não rồi bấm Ghép máy này.", "ok");
-    }, function () { $("dongGhep").focus(); bao("Trình duyệt chưa cho dán tự động: bấm vào ô Dòng ghép rồi dán (Command + V hoặc Ctrl + V).", ""); });
-  };
-  $("oXacNhanMay").classList.toggle("an", laMayNay());
-  $("nutChepDiaChi").onclick = function () { chep($("diaChiMayChinh").textContent, "Đã chép địa chỉ máy chính."); };
   $("nutNoi").onclick = function () { lam(this, async function () {
     await api("/tisa-nhieu-may/api/noi-tram", { tram: $("tramCo").value.trim(), quan_tri: $("quanTri").value.trim(), mat_khau: $("mk3").value });
-    bao("Đã nối Trạm. Máy này là máy chủ.", "ok");
+    bao("Đã nối. Máy này là máy chính.", "ok");
   }); };
   $("nutGhep").onclick = function () { lam(this, async function () {
-    if (!confirm("Ghép máy này vào máy chủ? Dữ liệu hiện có của máy này được cất sang thư mục dự phòng rồi thay bằng dữ liệu máy chủ.")) return;
+    if (!confirm("Ghép máy này vào máy chính? Dữ liệu hiện có của máy này được cất sang thư mục dự phòng rồi thay bằng dữ liệu máy chính.")) return;
     await api("/tisa-nhieu-may/api/ghep", { dong: $("dongGhep").value.trim(), mat_khau: $("mkGhep").value, ten: $("tenGhep").value.trim(), xac_nhan_may: $("xacNhanMay").checked });
     bao("Đang ghép, theo dõi tiến độ ở đầu trang.");
   }); };
@@ -645,15 +717,15 @@ details[open] summary { margin-bottom: 8px; }
     if (c === "chung" || c === "chia_ba") body.may_phu = $("selPhu").value;
     if (c === "chia_ba") body.may_lich = $("selLich").value;
     if ((c === "chung" || c === "chia_ba") && !body.may_chu) body.may_chu = S.may_id;
-    if (c === "phu" && body.may_chu === S.may_id) throw new Error("Chọn một máy KHÁC làm chủ.");
+    if (c === "phu" && body.may_chu === S.may_id) throw new Error("Chọn một máy KHÁC làm máy chính.");
     if (c === "chia_ba") {
-      if ((S.may || []).length < 3) throw new Error("Chia ba cần ít nhất 3 máy trong nhóm, hiện mới có " + (S.may || []).length + ". Ghép thêm máy ở phần trên, hoặc dùng \"Chia đôi\".");
+      if ((S.may || []).length < 3) throw new Error("Chia ba cần ít nhất 3 máy trong nhóm, hiện mới có " + (S.may || []).length + ". Bấm Thêm máy ở trên, hoặc dùng \"Chia đôi\".");
       if (!body.may_chu || !body.may_lich || !body.may_phu || body.may_chu === body.may_lich || body.may_chu === body.may_phu || body.may_lich === body.may_phu)
         throw new Error("Chia ba cần ba máy KHÁC nhau: mỗi ô chọn một máy riêng.");
     }
-    var tom = c === "chu" ? "Máy này (" + S.ten_may + ") thành máy chủ. Máy chủ cũ tự xuống làm dự phòng." :
-      c === "phu" ? "Máy " + tenCua(body.may_chu) + " thành máy chủ, máy này làm dự phòng." :
-      c === "chia_ba" ? "Máy " + tenCua(body.may_chu) + " làm mặt tiền (tên miền, nhận khách, bảng Đội Quân), máy " + tenCua(body.may_lich) + " chạy lịch tự động, máy " + tenCua(body.may_phu) + " làm việc nặng." :
+    var tom = c === "chu" ? "Máy này (" + S.ten_may + ") thành máy chính. Máy chính cũ lui về dự phòng." :
+      c === "phu" ? "Máy " + tenCua(body.may_chu) + " thành máy chính, máy này dự phòng." :
+      c === "chia_ba" ? "Máy " + tenCua(body.may_chu) + " làm máy chính (tên miền, nhận khách, bảng Đội Quân), máy " + tenCua(body.may_lich) + " chạy lịch tự động, máy " + tenCua(body.may_phu) + " làm việc nặng." :
       "Máy " + tenCua(body.may_chu) + " nhận khách và chạy lịch, máy " + tenCua(body.may_phu) + " làm việc nặng.";
     if (!confirm(tom + "\nMáy nào đổi vai sẽ khởi động lại trong khoảng 1 phút. Tiếp tục?")) return;
     await api("/tisa-nhieu-may/api/che-do", body);
@@ -667,20 +739,19 @@ details[open] summary { margin-bottom: 8px; }
     bao("Đã lưu cách chia.", "ok");
   }); };
   $("nutMa").onclick = function () { lam(this, async function () {
-    maDaHien = ""; $("ketQuaMa").classList.add("an");
+    maDaHien = ""; hien("ketQuaMa", false);
     await api("/tisa-nhieu-may/api/ma-ghep", { mat_khau: $("mkMa").value });
-    $("mkMa").value = ""; bao("Đang đóng gói và gửi lên Trạm, theo dõi tiến độ ở đầu trang.");
+    $("mkMa").value = ""; bao("Đang đóng gói và gửi lên kho, theo dõi tiến độ ở đầu trang.");
   }); };
   $("nutChep").onclick = function () { chep($("dongMa").textContent, "Đã chép dòng ghép."); };
-  $("nutChepLenh").onclick = function () { chep($("lenhCai").textContent, "Đã chép lệnh cài."); };
-  $("nutChepClaude").onclick = function () { chep($("loiClaude").textContent, "Đã chép. Dán vào Claude Code trên máy phụ rồi bấm Enter."); };
+  $("nutHienMk").onclick = function () { var n = this; lam(n, async function () {
+    var mo = $("chuMk").classList.contains("an");
+    $("chuMk").textContent = mo ? (await api("/tisa-nhieu-may/api/mat-khau", {})).mat_khau : "";
+    hien("chuMk", mo); hien("nutChepMk", mo); n.textContent = mo ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+  }); };
+  $("nutChepMk").onclick = function () { chep($("chuMk").textContent, "Đã chép mật khẩu bộ não."); };
   $("nutDongBo").onclick = function () { lam(this, async function () { await api("/tisa-nhieu-may/api/dong-bo", {}); bao("Đang đồng bộ.", "ok"); }); };
-  $("nutDoiTen").onclick = function () { var t = prompt("Tên máy này", S.ten_may); if (t) lam(this, async function () { await api("/tisa-nhieu-may/api/doi-ten", { ten: t }); }); };
-  $("nutTat").onclick = function () { if (confirm("Tách máy này ra chạy một mình? Máy sẽ khởi động lại và bật lại Zalo, Telegram, lịch tự động.")) lam(this, async function () { await api("/tisa-nhieu-may/api/tat", { xac_nhan: true }); }); };
-  $("cacMay").onclick = function (e) {
-    var id = e.target.getAttribute && e.target.getAttribute("data-go");
-    if (id && confirm("Gỡ máy " + tenCua(id) + " khỏi nhóm? Máy đó không vào Trạm được nữa cho tới khi ghép lại.")) lam(e.target, async function () { await api("/tisa-nhieu-may/api/go-may", { may_id: id }); });
-  };
+  $("nutTat").onclick = function () { if (confirm("Tách máy này ra chạy một mình? Máy sẽ khởi động lại và bật lại Zalo, Telegram, lịch tự động.")) lam(this, function () { return api("/tisa-nhieu-may/api/tat", { xac_nhan: true }); }); };
   tai();
 })();
 </script>

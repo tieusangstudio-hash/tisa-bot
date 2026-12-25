@@ -1,0 +1,60 @@
+name: Them may
+
+# Nhiều máy: dán đúng một lệnh trên máy trắng là TISA BOT tự cài, tự nối, tự nhận bộ não (packaging/thu_them_may.py).
+# Kho mã trên GitHub được trỏ về chính bản đang thử, nên thử được trước khi đưa lên main. Không dùng khóa hay tài khoản nào.
+on:
+  push:
+    branches: [ main, 'claude/**' ]
+    paths:
+      - "packaging/*/them-may.*"
+      - "packaging/thu_them_may.py"
+      - "server/tisa_them_may.py"
+      - "server/tisa_nhieu_may.py"
+      - "server/tisa_chuyen_may.py"
+      - "tram/**"
+      - ".github/workflows/them-may.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: them-may-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TISA_KICH_HOAT_MAY_CHU: http://127.0.0.1:7799
+  TISA_TAI_KHOAN_CONG: http://127.0.0.1:7799
+  PYTHONUTF8: "1"
+
+jobs:
+  mot-lenh:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, macos-15 ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kho ma tro ve ban dang thu
+        shell: bash
+        run: |
+          git checkout -q -B main HEAD
+          if [ "$RUNNER_OS" = "Windows" ]; then goc="file:///$(cygpath -m "$GITHUB_WORKSPACE")"; else goc="file://$GITHUB_WORKSPACE"; fi
+          git config --global "url.$goc.insteadOf" "https://github.com/tieusangstudio-hash/tisa-bot.git"
+          git config --global uploadpack.allowFilter true
+          git config --global --add safe.directory '*'
+          git ls-remote https://github.com/tieusangstudio-hash/tisa-bot.git refs/heads/main
+          python -m pip install -q -r requirements.txt --prefer-binary
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            launchctl setenv TISA_KICH_HOAT_MAY_CHU "$TISA_KICH_HOAT_MAY_CHU"; launchctl setenv TISA_TAI_KHOAN_CONG "$TISA_TAI_KHOAN_CONG"
+          fi
+      - name: Dan mot lenh tren may trang
+        shell: bash
+        run: python packaging/thu_them_may.py

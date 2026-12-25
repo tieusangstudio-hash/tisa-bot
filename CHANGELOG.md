@@ -6,6 +6,21 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.160] - 2026-12-25
+### Thêm mới
+- **Bộ TISA V5.11: thêm máy phụ bằng một lệnh.** Vào Hệ thống, Nhiều máy, bấm **Thêm máy** rồi làm theo 7 bước đánh số ngay trên màn hình: chọn Mac hay Windows, chép lệnh, dán vào máy mới, Enter. Máy mới tự cài TISA BOT (có rồi thì tự cập nhật), tự nối, tự nhận khóa API, kết nối, cài đặt và bộ não. Máy chính tự đánh dấu từng phần đã xong.
+- **Bật Nhiều máy bằng một nút.** TISA BOT mở trang Cloudflare để anh/chị đăng nhập và bấm đồng ý, sau đó tự dựng kho riêng và đưa bộ não lên. Không phải tạo token, không phải tự đặt mật khẩu bộ não. Máy nào không mở được trang đó thì Đạt Đấu Nối thao tác giúp trên trình duyệt.
+- **Đổi máy chính bằng một nút** ở ngay tên máy.
+### Cải thiện
+- Máy mới dùng được sớm hơn: cài đặt sang trước trong một gói nhẹ, cộng sự, kỹ năng và trí nhớ về kế tiếp, kết quả cũ về sau cùng. Trước đây máy chính phải gói cả bộ não rồi mới gửi.
+- Máy phụ của học viên tự kích hoạt theo máy chính, không phải điền lại thông tin. Mỗi học viên vẫn dùng được trên 2 máy.
+- Dữ liệu đang có trên máy phụ được cất riêng trước khi nhận bộ não chung. Đang cài mà đứt mạng hay tắt cửa sổ thì dán lại đúng lệnh cũ là làm tiếp.
+### Sửa lỗi
+- **Chuyển máy và thêm máy trên Windows:** mật khẩu và khóa API của máy chính có tác dụng ngay. Trước đây Windows giữ giá trị cũ tới lần bật máy sau, có thể quay về mật khẩu mặc định.
+- Mất mạng lúc máy chính đang gửi cài đặt thì có mạng lại là tự gửi tiếp, lệnh đã đưa cho máy mới vẫn dùng được.
+### Bảo mật
+- Lệnh thêm máy dùng một lần, hết hạn sau 15 phút. Khóa của bộ não nằm trong gói đã mã hóa, Cloudflare không đọc được. Quyền Cloudflare dùng xong là trả lại, không lưu trong máy.
+
 ## [0.631.159] - 2026-12-24
 ### Sửa lỗi
 - **Bộ TISA V5.10: bật Giao tiếp nhờ cộng sự làm việc, lệnh không còn chồng lên nhau.** TISA BOT chờ anh/chị nói hết câu, gộp các đoạn ngắt quãng thành một việc và trả lời một lần. Trước đây mỗi đoạn nói thành một việc riêng, tối đa ba việc cùng giành một trang web và một con chuột.
