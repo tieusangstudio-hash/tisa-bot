@@ -47,7 +47,10 @@
 
    22/12/2026 (chủ: "sửa lại xong bấm Enter gửi lên thì lại gửi một nội dung khác"): Enter lúc đang ghi chỉ gửi luôn khi câu viết
    lại gần giống chữ đang hiện; lệch nhiều thì câu mới nằm lại trong ô cho xem, Enter lần nữa mới gửi. Trên máy tính ô chat
-   không khóa nữa: tự sửa chữ là lần ghi dừng và chữ sửa tay được giữ nguyên (dictate.js box/onHand). */
+   không khóa nữa: tự sửa chữ là lần ghi dừng và chữ sửa tay được giữ nguyên (dictate.js box/onHand).
+
+   25/12/2026: Enter lúc đang ghi gửi đúng chữ đang hiện trong ô, máy chỉ sửa từ nghe nhầm (dictate.js send). Trước đây câu viết lại
+   lệch nhiều thì thay luôn chữ trong ô, người dùng thấy như bị đổi sang đoạn khác. */
 (function () {
   "use strict";
 
@@ -116,7 +119,7 @@
   }
 
   // state: "idle" | "listening" | "transcribing"
-  var S = { dict: null, state: "idle", base: "", heard: "", sendAfter: false, changed: false, hand: false, startedAt: 0, clock: null,
+  var S = { dict: null, state: "idle", base: "", heard: "", sendAfter: false, changed: false, kept: false, hand: false, startedAt: 0, clock: null,
     ctx: null, src: null, analyser: null, buf: null, raf: 0, levels: [], lastPush: 0, voice: false, resultAt: 0 };
 
   function note(key) {
@@ -277,9 +280,10 @@
       note("dict.review");
       try { $("hudVoice").animate([{ boxShadow: "0 0 0 3px rgba(242,106,33,.6)" }, { boxShadow: "0 0 0 3px rgba(242,106,33,0)" }], 1600); } catch (e) {}
     } else if (send && inp.value.trim()) {
+      if (S.kept) note("dict.kept");
       var b = $("sendBtn");
       if (b && !b.disabled) { b.click(); return; }
-    }
+    } else if (S.changed && !touch()) note("dict.review");   // bấm dừng: câu mới nằm trong ô, nói rõ là đã khác chữ lúc nói
     // A phone keeps the keyboard down: it would cover the text and start the trap described at the top. One tap on the
     // box brings it up when the owner wants to edit.
     if (touch()) return;
@@ -297,6 +301,7 @@
     S.heard = "";
     S.sendAfter = false;
     S.changed = false;
+    S.kept = false;
     S.hand = false;
     S.levels = [];
     S.voice = false;
@@ -310,6 +315,7 @@
         if (S.state === "idle") return;
         S.heard = String(text || "");
         S.changed = !!(final && info && info.changed);
+        S.kept = !!(final && info && info.kept);
         if (!final && live) writeInput(D.joinText(S.base, S.heard));
       },
       context: chatContext,
@@ -352,7 +358,7 @@
   function sendNow() {
     if (!S.dict) return;
     S.sendAfter = true;
-    if (S.state === "listening") S.dict.stop();
+    S.dict.send();   // chốt chữ đang hiện, kể cả khi đang viết lại câu
   }
 
   function cancel() {

@@ -54,6 +54,10 @@ starts a subscription CLI: no quick model on the machine means the word rules al
 22/12/2026 (chủ: "sửa lại xong bấm Enter thì lại gửi một nội dung khác"): is_safe_rewrite chỉ đếm số chữ, nên câu có độ dài
 tương đương mà nội dung khác hẳn (model trả lời luôn câu hỏi, hay lấy ý từ hội thoại gần đây) vẫn lọt. `same_sentence` so thêm
 theo chữ và theo âm. Khóa API nhanh bị từ chối (hết lượt, sai khóa) thì nghỉ 10 phút, khỏi mất công hỏi mỗi câu.
+
+25/12/2026 (học viên vẫn gặp: bấm Enter thì ra một đoạn khác): so cả câu là chưa đủ. Đoạn dài đổi hẳn một vế vẫn "gần giống",
+và tai nghe trên máy chủ có khi nghe ra đoạn khác chữ trình duyệt đang hiện. Nay trình duyệt gửi kèm `seen` (chữ đang hiện lúc bấm
+gửi) và `keep_seen` ghép từng cụm: chỗ nào nghe giống âm thì lấy chữ đã sửa, chỗ nào khác thì giữ chữ người dùng đã thấy.
 """
 from __future__ import annotations
 
@@ -342,6 +346,158 @@ def same_sentence(original: str, rewritten: str) -> bool:
     return stt.khop_ban_nhap(original, rewritten)[0]
 
 
+# ───────────── chữ gửi đi = chữ người dùng đã thấy, chỉ sửa chỗ nghe nhầm (25/12/2026) ─────────────
+
+SOUND_ALIKE = 0.7        # đo trên cặp thật: sửa đúng 0,73 tới 1,0 ("mê ta át" / "Meta Ads"); đổi nghĩa tới 0,67 ("bật" / "tắt")
+SOUND_ALIKE_EN = 0.55    # cụm sửa thành tiếng Anh: âm Việt chỉ gần đúng ("hao a diu tu đây" / "How are you today" 0,67)
+SEEN_SHARE = 0.6         # tai nghe phải giữ được chừng này số chữ đã hiện thì mới lấy bản của tai để viết lại
+TAIL_SEND_WORDS = 12     # phần nói thêm chưa kịp hiện: tới chừng này chữ thì gửi luôn, dài hơn thì cho xem lại
+_NEGATIONS = frozenset("không chưa đừng chẳng chớ not never don't no".split())
+_FILLERS = frozenset("à ờ ừ ừm ơ ờm um uh ấy".split())
+_PUNCT_END = re.compile(r"[.,!?;:…]+$")
+
+
+def _bare(word: str) -> str:
+    s = unicodedata.normalize("NFD", str(word or "").lower().replace("đ", "d"))
+    return re.sub(r"[^\w]+", "", "".join(c for c in s if unicodedata.category(c) != "Mn"))
+
+
+def _tokens(text: str) -> list:
+    """[(chữ như viết, chữ trần)]; dấu câu đứng riêng thì dính vào chữ trước."""
+    out = []
+    for w in str(text or "").split():
+        key = _bare(w)
+        if key:
+            out.append((w, key))
+        elif out:
+            out[-1] = (out[-1][0] + " " + w, out[-1][1])
+    return out
+
+
+def _neg(toks: list) -> list:
+    return [w for w in (re.sub(r"[^\w']+", "", unicodedata.normalize("NFC", t[0]).lower()) for t in toks) if w in _NEGATIONS]
+
+
+def _nums(toks: list) -> list:
+    return re.findall(r"\d+", " ".join(t[0] for t in toks))
+
+
+def sounds_alike(a: list, b: list) -> bool:
+    """Cụm `b` là cụm `a` viết lại cho đúng: đọc lên nghe như nhau, không đổi từ phủ định hay con số."""
+    import difflib
+    if not a or not b or _neg(a) != _neg(b) or _nums(a) != _nums(b):
+        return False
+    ca, cb = "".join(t[1] for t in a), "".join(t[1] for t in b)
+    if ca == cb:
+        return True
+    best, floor = difflib.SequenceMatcher(None, ca, cb, autojunk=False).ratio(), SOUND_ALIKE
+    try:
+        import phien_am
+        ka, kb = (nghe_sua.khoa_am("".join(phien_am.doc_cum(" ".join(t[0] for t in x)).split())) for x in (a, b))
+        if ka and kb:
+            best = max(best, difflib.SequenceMatcher(None, ka, kb, autojunk=False).ratio())
+        if any(phien_am.la_tu_tieng_anh(re.sub(r"[^\w']+", "", t[0]).lower()) for t in b):
+            floor = SOUND_ALIKE_EN
+    except Exception:
+        pass
+    return best >= floor
+
+
+def _repeat(cut: list, before: list, after: list) -> bool:
+    """Đoạn bị bỏ là chữ máy nghe lặp (trùng ngay đoạn đứng trước hoặc sau) hay chỉ là tiếng đệm."""
+    k, n = [t[1] for t in cut], len(cut)
+    if all(re.sub(r"[^\w]+", "", t[0].lower()) in _FILLERS for t in cut):
+        return True
+    return k == [t[1] for t in before[-n:]] or k == [t[1] for t in after[:n]]
+
+
+def seen_share(seen: str, heard: str) -> float:
+    """Phần chữ đã hiện mà `heard` còn giữ (đúng chữ, hoặc nghe giống âm), 0 tới 1."""
+    import difflib
+    a, b = _tokens(seen), _tokens(heard)
+    if not a:
+        return 1.0
+    kept = 0
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [t[1] for t in a], [t[1] for t in b], autojunk=False).get_opcodes():
+        if op == "equal" or (op == "replace" and sounds_alike(a[i1:i2], b[j1:j2])):
+            kept += i2 - i1
+    return kept / len(a)
+
+
+def _in_speech(tail: list, heards: list) -> bool:
+    """Phần đuôi có thật trong lời nghe được, không phải AI tự viết thêm."""
+    import difflib
+    keys = [t[1] for t in tail]
+    for h in heards:
+        end = [t[1] for t in _tokens(h)][-(len(keys) + 6):]
+        same = sum(m.size for m in difflib.SequenceMatcher(None, keys, end, autojunk=False).get_matching_blocks())
+        if same >= max(1, 0.7 * len(keys)):
+            return True
+    return False
+
+
+def keep_seen(seen: str, rewritten: str, heards=()) -> tuple:
+    """(câu để gửi, số chữ nói thêm ở cuối): đúng câu người dùng đã thấy, chỉ thay những cụm nghe nhầm bằng chữ đã sửa.
+
+    `heards`: lời nghe được (tai trên máy chủ, chữ trình duyệt chốt sau khi bấm dừng), để biết phần đuôi có phải do người dùng nói.
+    """
+    import difflib
+    a, b = _tokens(seen), _tokens(rewritten)
+    if not a or not b:
+        return " ".join(str(seen or "").split()), 0
+    out, tail_n = [], 0
+
+    def saw(i1, i2, j1, j2):
+        words = [t[0] for t in a[i1:i2]]
+        if out and i1 and not _PUNCT_END.search(a[i1 - 1][0]):
+            out[-1] = _PUNCT_END.sub("", out[-1]) or out[-1]      # dấu câu của bản viết lại thuộc về cụm vừa bị bỏ
+        end = _PUNCT_END.search(b[j2 - 1][0]) if j2 > j1 else None
+        if words and end and not _PUNCT_END.search(words[-1]):
+            words[-1] += end.group(0)
+        out.extend(words)
+
+    def tail(j1):
+        nonlocal tail_n
+        rest = b[j1:]
+        if rest and _in_speech(rest, heards):
+            out.extend(t[0] for t in rest)
+            tail_n = len(rest)
+
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [t[1] for t in a], [t[1] for t in b], autojunk=False).get_opcodes():
+        sa, sb, last = a[i1:i2], b[j1:j2], i2 == len(a) and j2 == len(b)
+        if op == "equal":
+            for x, y in zip(sa, sb):
+                out.append(y[0] if _neg([x]) == _neg([y]) else x[0])
+        elif op == "delete":
+            if _neg(sa) or _nums(sa) or not _repeat(sa, a[:i1], a[i2:]):
+                saw(i1, i2, j1, j2)
+        elif op == "insert":
+            if last:
+                tail(j1)
+        elif sounds_alike(sa, sb):
+            out.extend(t[0] for t in sb)
+        else:
+            n = len(sa)
+            if last and len(sb) > n and (sounds_alike(sa, sb[:n]) or (sa[:-1] == sb[:n - 1] or n == 1) and sb[n - 1][1].startswith(sa[-1][1])):
+                out.extend(t[0] for t in sb[:n])      # chữ cuối đang hiện dở, sau đó là phần nói thêm
+                tail(j1 + n)
+            elif len(sb) == n:
+                for k in range(n):
+                    if sounds_alike(sa[k:k + 1], sb[k:k + 1]):
+                        out.append(sb[k][0])
+                    else:
+                        saw(i1 + k, i1 + k + 1, j1 + k, j1 + k + 1)
+            else:
+                saw(i1, i2, j1, j2)
+    text = " ".join(out)
+    if text and b[0][0][:1].isupper():
+        text = text[:1].upper() + text[1:]
+    end = re.search(r"[.!?…]+$", b[-1][0])
+    if text and end and not _PUNCT_END.search(text):
+        text += end.group(0)
+    return text, tail_n
+
+
 # Khóa nhanh vừa bị từ chối: (provider, 8 ký tự cuối của khóa) -> lúc được hỏi lại.
 _quick_off: dict = {}
 QUICK_REST_S = 600.0
@@ -432,7 +588,27 @@ def rewrite_tries(cfg: dict, quick: bool = False) -> list:
     return fast + main if cli else main + fast
 
 
-async def rewrite_transcript(cfg: dict, text, context=None, quick: bool = False) -> dict:
+async def rewrite_transcript(cfg: dict, text, context=None, quick: bool = False, seen: str = "", draft: str = "",
+                             sending: bool = False) -> dict:
+    """`_rewrite` cộng thêm `keep` khi trình duyệt báo chữ đang hiện (`seen`): câu được phép gửi đi (keep_seen), và `hold`:
+    người dùng nói thêm một đoạn dài chưa kịp hiện, nên cho xem lại trước khi gửi. `sending`: đã bấm gửi rồi mới viết lại; tai
+    nghe ra khác hẳn chữ đang hiện thì viết lại từ chữ đang hiện. `draft`: chữ trình duyệt chốt sau khi bấm dừng."""
+    seen, draft = " ".join(str(seen or "").split()), " ".join(str(draft or "").split())
+    heard = " ".join(str(text or "").split())
+    if not seen or len(seen) > MAX_REWRITE_CHARS or len(heard) > MAX_REWRITE_CHARS:
+        out = await _rewrite(cfg, text, context, quick)
+        return {**out, "keep": seen, "hold": False} if seen else out
+    src = heard
+    if sending and seen_share(seen, heard) < SEEN_SHARE:
+        src = draft if draft and seen_share(seen, draft) >= SEEN_SHARE else seen
+        print(f"[transcript_fix] the ear heard another passage ({len(heard)} chars, {len(seen)} on screen), kept the screen",
+              file=sys.stderr)
+    out = await _rewrite(cfg, src, context, quick)
+    keep, more = keep_seen(seen, out["text"], (src, draft))
+    return {**out, "keep": keep, "hold": more > TAIL_SEND_WORDS}
+
+
+async def _rewrite(cfg: dict, text, context=None, quick: bool = False) -> dict:
     """Return {"text": the sentence the owner meant, "source": "main" | <provider> | "rules", "ai": bool}.
 
     Order, fast first: a main brain on an API key, else the quickest API key on the machine and then the main brain's

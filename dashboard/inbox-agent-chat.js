@@ -611,7 +611,7 @@
     var A = window.TISAActs, composing = A ? A.trackComposition(ta) : function () { return false; };
     ta.onkeydown = function (e) {
       var go = A ? A.enterSends(e, composing()) : e.key === "Enter" && !e.shiftKey && !e.isComposing;
-      if (go) { e.preventDefault(); if (dict && dictBox === ta) { dictSend = true; dict.stop(); return; } send(c, ta.value); }
+      if (go) { e.preventDefault(); if (dict && dictBox === ta) { dictSend = true; dict.send(); return; } send(c, ta.value); }
     };
     ta.oninput = function () { s.typed = ta.value; grow(ta); };
     // A picture pasted into the box joins the files, as in the main chat; pasted text stays plain text.
@@ -623,7 +623,7 @@
     };
     box.querySelector(".ag-send").onclick = function () {
       if (st(c.id).busy) { stop(c); return; }
-      if (dict && dictBox === ta) { dictSend = true; dict.stop(); return; }   // đang ghi: chờ câu cuối rồi mới gửi (22/12/2026)
+      if (dict && dictBox === ta) { dictSend = true; dict.send(); return; }   // đang ghi: chờ câu cuối rồi mới gửi (22/12/2026)
       send(c, ta.value);
     };
     var plus = box.querySelector(".ag-plus"), plusIn = box.querySelector(".ag-plus-in");

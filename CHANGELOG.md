@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.161] - 2026-12-25
+### Sửa lỗi
+- **Bộ TISA V5.12: nói xong bấm Enter thì gửi đúng đoạn chữ đang hiện trong ô.** Trước đây sau khi bấm Enter, máy nghe lại đoạn ghi âm rồi viết lại câu, nên có lúc gửi đi một đoạn khác với đoạn vừa thấy. Nay AI chỉ sửa từ nghe nhầm và lỗi chính tả, ví dụ "lót code" thành "Claude Code". Chỗ nào nghe ra khác thì giữ nguyên chữ đang hiện.
+- **Chữ "không" và con số đang hiện trong ô không bị đổi khi gửi.**
+- **Áp dụng ở mọi khung chat:** chat chính, Team, hộp thư khách, chat cộng sự và Trợ lý trong Coach 1:1.
+- **Trợ lý trong Coach 1:1:** bấm Enter lúc đang ghi thì chữ vừa gửi không còn hiện lại trong ô.
+### Cải thiện
+- Nói thêm một đoạn dài mà màn hình chưa kịp hiện thì TISA BOT giữ đủ câu và cho xem lại, bấm Enter lần nữa mới gửi.
+- Bấm nút dừng thay vì Enter mà câu viết lại khác nhiều thì có dòng nhắc xem lại trước khi gửi.
+
 ## [0.631.160] - 2026-12-25
 ### Thêm mới
 - **Bộ TISA V5.11: thêm máy phụ bằng một lệnh.** Vào Hệ thống, Nhiều máy, bấm **Thêm máy** rồi làm theo 7 bước đánh số ngay trên màn hình: chọn Mac hay Windows, chép lệnh, dán vào máy mới, Enter. Máy mới tự cài TISA BOT (có rồi thì tự cập nhật), tự nối, tự nhận khóa API, kết nối, cài đặt và bộ não. Máy chính tự đánh dấu từng phần đã xong.

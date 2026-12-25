@@ -3249,7 +3249,7 @@
   }
 
   async function gui(c) {
-    if (dictOn(c)) { _dictSend = true; if (_dictState === "listening") _dict.stop(); return; }
+    if (dictOn(c)) { _dictSend = true; _dict.send(); return; }
     var box = _host.querySelector(".ht-thread");
     var ta = box && box.querySelector(".ib-cin textarea");
     var nut = box && box.querySelector(".ht-send");

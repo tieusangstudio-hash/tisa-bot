@@ -22219,7 +22219,10 @@ async def stt_fix_route(request: Request):
         ctx = [str(c)[:300] for c in ctx[-6:]] if isinstance(ctx, list) else []
         # `quick` (2026-11-22): a speech model heard the text, so only a model that answers in a second may polish it.
         quick = bool((body or {}).get("quick"))
-        return {"ok": True, **await transcript_fix.rewrite_transcript(cfg, text, ctx, quick=quick)}
+        # `seen` (25/12/2026): chữ đang hiện trong ô, `sending`: người dùng đã bấm gửi. Câu trả về thêm `keep` để gửi đi.
+        b = body or {}
+        return {"ok": True, **await transcript_fix.rewrite_transcript(
+            cfg, text, ctx, quick=quick, seen=str(b.get("seen") or ""), draft=str(b.get("draft") or ""), sending=bool(b.get("sending")))}
     return {"ok": True, **await transcript_fix.fix_transcript(cfg, text)}
 
 

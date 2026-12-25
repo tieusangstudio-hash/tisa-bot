@@ -3228,7 +3228,7 @@
   function napDictate(cb) {
     if (window.TISADictate || NAP_D.xong) return cb();
     NAP_D.cho.push(cb); if (NAP_D.cho.length > 1) return;
-    var s = document.createElement("script"); s.src = "/static/dictate.js?v=8";
+    var s = document.createElement("script"); s.src = "/static/dictate.js?v=10-chot";
     s.onload = s.onerror = function () { NAP_D.xong = true; var c = NAP_D.cho; NAP_D.cho = []; c.forEach(function (f) { f(); }); };
     document.head.appendChild(s);
   }
@@ -3263,16 +3263,20 @@
       if (D && D.create) {
         var live = !(D.isPhoneUA && D.isPhoneUA());
         var run = D.create({
-          onText: function (t, cuoi) {
+          // Ô nhắn Trợ lý không khóa: tự sửa chữ thì lần ghi dừng, giữ chữ sửa tay; bấm Enter thì gửi đúng chữ đang hiện (25/12/2026).
+          box: function () { return el; },
+          onHand: function () { daHuy = true; if (cb.tay) cb.tay(); },
+          onText: function (t, cuoi, tin) {
             if (daHuy || !document.body.contains(el)) return;
             if (!cuoi) { nghe = String(t || ""); if (live) ghiO(el, D.joinText(goc, nghe)); return; }
-            ghiO(el, D.joinText(goc, t)); if (cb.sau) cb.sau(nghe, String(t || ""), goc);
+            ghiO(el, D.joinText(goc, t)); if (cb.sau) cb.sau(nghe, String(t || ""), goc, tin);
           },
           onState: function (s) { if (cb.trang) cb.trang(s === "listening" ? "nghe" : s === "transcribing" ? "viet" : "xong"); if (s === "idle") het(); },
           onError: function (c) { if (!daHuy) toast(LOI_MIC[c] || "Micro gặp lỗi (" + c + ").", true); },
           context: function () { return ngc; }
         });
         ctl.stop = function () { try { if (daHuy && run.cancel) run.cancel(); else run.stop(); } catch (e) { het(); } };
+        ctl.gui = function () { try { run.send(); } catch (e) { ctl.stop(); } };
         try { run.start(); } catch (e) { toast(LOI_MIC.unsupported, true); het(); }
         return;
       }
@@ -3448,7 +3452,16 @@
     if (!ADMIN) napLive();
     m.addEventListener("click", function () {
       if (NOI.chepTL) { NOI.chepTL.stop(); return; }
-      NOI.chepTL = chepLoi($("tl-o"), { trang: function (s) { m.classList.toggle("nghe", s === "nghe"); m.classList.toggle("viet", s === "viet"); if (s === "xong") { NOI.chepTL = null; nutGuiTL(); } } });
+      NOI.guiSau = false; NOI.xemLai = false;
+      NOI.chepTL = chepLoi($("tl-o"), {
+        tay: function () { NOI.guiSau = false; },
+        sau: function (nghe, moi, goc, tin) { NOI.xemLai = !!(tin && tin.changed); },
+        trang: function (s) {
+          m.classList.toggle("nghe", s === "nghe"); m.classList.toggle("viet", s === "viet"); if (s !== "xong") return;
+          var di = NOI.guiSau; NOI.chepTL = null; NOI.guiSau = false; nutGuiTL();
+          if (di && NOI.xemLai) toast("Câu vừa được viết thêm phần nói sau. Xem lại rồi bấm Enter."); else if (di) $("tl-gui").click();
+        }
+      });
     });
     n.addEventListener("click", function () {
       if (ADMIN || chiXem) { toast("Chỉ học viên trò chuyện được với trợ lý.", true); return; }
@@ -3797,7 +3810,10 @@
     $("tl-luyen-cham").addEventListener("click", function () { gui("chấm điểm", "luyen_sale"); });
     $("tl-luyen-dung").addEventListener("click", function () { LUYEN = false; veTroLy(); toast("Đã dừng luyện chốt sale."); });
     var o = $("tl-o");
-    function guiO() { var t = o.value; o.value = ""; o.style.height = ""; gui(t); }
+    function guiO() {
+      // Đang ghi âm mà bấm Enter: chốt chữ đang hiện, viết lại xong tự gửi. Trước đây gửi ngay rồi chữ lại hiện ra lần nữa trong ô.
+      if (NOI.chepTL) { NOI.guiSau = true; (NOI.chepTL.gui || NOI.chepTL.stop)(); return; }
+      var t = o.value; o.value = ""; o.style.height = ""; gui(t); }
     $("tl-gui").addEventListener("click", guiO);
     o.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); guiO(); } });
     o.addEventListener("input", function () { o.style.height = ""; o.style.height = Math.min(140, o.scrollHeight) + "px"; });

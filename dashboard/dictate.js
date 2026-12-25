@@ -101,6 +101,10 @@
    - opts.box() + opts.onHand(): người dùng tự sửa chữ trong ô lúc đang ghi hoặc đang viết lại thì lần ghi dừng tại đó,
      chữ sửa tay được giữ nguyên, câu của máy không ghi đè lên nữa.
 
+   25/12/2026 (học viên vẫn gặp: bấm Enter thì ra một đoạn khác): bấm Enter hay Gửi lúc đang ghi giờ là gọi send(), không phải stop().
+   Chữ đang hiện trong ô lúc đó là chữ được gửi, máy chỉ sửa những cụm nghe nhầm (máy chủ: transcript_fix.keep_seen). Trước đây bản
+   tai nghe, bản trình duyệt chốt lại sau khi bấm, hay bản AI viết lại đều có thể thay cả đoạn. Từ lúc bấm, chữ trong ô đứng yên.
+
    joinText, buildRun and changedMuch are pure so node tests can run them. */
 (function () {
   "use strict";
@@ -145,6 +149,28 @@
     return s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (w) { return /^(không|chưa|đừng|chẳng|chớ|not|never|don|no)$/.test(w); }).length;
   }
   function digits(s) { return (String(s || "").match(/\d+/g) || []).join(","); }
+  // Các cụm khác nhau giữa hai câu (danh sách chữ trần): [[cụm bên a, cụm bên b], ...]. Hai cụm chỉ cách nhau một chữ thì gộp.
+  function gaps(a, b) {
+    var n = a.length, m = b.length, w = m + 1, L = new Uint16Array((n + 1) * w), i, j;
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) {
+      L[i * w + j] = a[i] === b[j] ? L[(i + 1) * w + j + 1] + 1 : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+    }
+    var out = [], cur = null, same = 9;
+    i = 0; j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) {
+        if (cur && same === 0 && i + 1 < n && j + 1 < m) { cur.hold = a[i]; }
+        same++; i++; j++;
+        continue;
+      }
+      if (!cur || same > 1) { cur = { a: [], b: [], hold: "" }; out.push(cur); }
+      else if (same === 1 && cur.hold) { cur.a.push(cur.hold); cur.b.push(cur.hold); cur.hold = ""; }
+      same = 0;
+      if (j >= m || (i < n && L[(i + 1) * w + j] >= L[i * w + j + 1])) cur.a.push(a[i++]); else cur.b.push(b[j++]);
+    }
+    return out;
+  }
+  function alike(x, y) { return x.length + y.length ? 2 * common(x.split(""), y.split("")) / (x.length + y.length) : 1; }
   // Câu sắp gửi có khác hẳn câu người nói đã thấy không. Trống một bên thì không có gì để so.
   function changedMuch(shown, text) {
     var a = bare(shown), b = bare(text);
@@ -153,11 +179,23 @@
     var da = digits(shown), db = digits(text);
     if (da && db && da !== db) return true;
     var wa = a.split(" "), wb = b.split(" "), n = Math.max(wa.length, wb.length);
+    // Một vế bị đổi hẳn trong đoạn dài (25/12/2026): so cả đoạn thì vẫn "gần giống", nên xét riêng từng cụm.
+    if (n <= 1200 && gaps(wa, wb).some(function (g) {
+      return Math.max(g.a.length, g.b.length) >= 3 && alike(g.a.join(""), g.b.join("")) < 0.6;
+    })) return true;
     if (n - common(wa, wb) <= Math.max(1, Math.floor(n * 0.12))) return false;
     // "chắc gpt" thành "ChatGPT": khác cách tách từ nhưng cùng âm. Câu dài thì so theo từ là đủ.
     var ca = a.replace(/ /g, ""), cb = b.replace(/ /g, "");
     if (ca.length > 1500 || cb.length > 1500) return true;
     return 2 * common(ca.split(""), cb.split("")) / (ca.length + cb.length) < 0.85;
+  }
+  // Chữ đang hiện lúc bấm gửi (`seen`), nối thêm phần trình duyệt kịp nghe sau đó khi đúng là câu ấy nói tiếp.
+  function goesOn(seen, later) {
+    var a = String(seen || "").trim().split(/\s+/), b = String(later || "").trim().split(/\s+/);
+    if (b.length < a.length) return String(seen || "").trim();
+    var head = b.slice(0, a.length), last = bare(a[a.length - 1]);
+    var same = bare(a.slice(0, -1).join(" ")) === bare(head.slice(0, -1).join(" ")) && bare(head[head.length - 1]).indexOf(last) === 0;
+    return same ? b.join(" ") : a.join(" ");
   }
   // Ghi chữ vào ô mà không kéo con trỏ đi khi người dùng đang đặt nó ở giữa câu để sửa.
   function putText(box, value) {
@@ -327,18 +365,22 @@
 
   // opts: box() (optional) the text box the words go to and onHand(): the owner edited that box by hand while the run was
   // on; the run is dropped and the box keeps what they wrote (22/12/2026). onText's third argument, final only:
-  // { changed } when the rewritten sentence differs a lot from the words shown while speaking;
+  // { changed } when the rewritten sentence differs a lot from the words shown while speaking, { kept } when send() kept the
+  // words on screen because the rewrite said something else;
   // onText(text, final) gets the WHOLE spoken text so far; onState("listening" | "transcribing" | "idle");
   // session() (optional) the id of the chat the words go to, sent with the recording so the server hears with the ear
   // of the model that chat runs on;
   // onError(code) with "unsupported", "denied", "service" (0.419.0: the device's speech service is off), "failed" or "nothing" (0.339.0: the run ended with no word at all,
-  // reported only when no other error was); onStream(stream | null) when given also opens the mic for a level meter
+  // reported only when no other error was); send() stops like stop(), for a Send or Enter pressed during the run
+  // (25/12/2026): the final text is what the box showed at that moment, with misheard words fixed; onStream(stream | null) when given also opens the mic for a level meter
   // even without an upload ear (0.230.0); onHeard("sound" | "silence" | "result") the recognizer's own events
-  // (2026-11-22), for a wave when there is no mic stream to measure. Returns { start, stop, cancel, active, busy }.
+  // (2026-11-22), for a wave when there is no mic stream to measure. Returns { start, stop, send, cancel, active, busy }.
   function create(opts) {
     opts = opts || {};
     var rec = null, media = null, stream = null, chunks = [], on = false, spoken = "", cancelled = false;
     var finishing = false;
+    // Đã bấm gửi (send): `seen` là chữ đang hiện trong ô lúc bấm. Điện thoại không hiện chữ lúc nói nên không có gì để giữ.
+    var asked = false, seen = "", onScreen = !!opts.box && !isPhoneUA();
     // 2026-11-13: set by stop(). `early` is the recording already on its way to the ear while the recognizer closes;
     // `busyShown` says the caller was already told "transcribing"; `stopAt` times the steps for the debug line.
     // `closing`: stop was pressed and the recognizer has not closed yet, so a new recording must not start.
@@ -457,11 +499,11 @@
 
     // The last step of every recording (2026-11-06): the model rewrites the sentence with the chat as context.
     // `quick` (2026-11-22): the ear heard it, so only a model that answers in a second polishes it.
-    function polish(text, quick) {
-      if (!text || opts.polish === false) return Promise.resolve(text);
+    function polish(text, quick, shown) {
+      if (!text || opts.polish === false) return Promise.resolve({ text: text });
       var ctx = [];
       try { ctx = typeof opts.context === "function" ? (opts.context() || []) : []; } catch (e) { ctx = []; }
-      return polishText(text, ctx, quick ? QUICK_POLISH_WAIT_MS : 0, quick);
+      return askRewrite(text, ctx, quick ? QUICK_POLISH_WAIT_MS : 0, quick, { seen: shown, draft: spoken, sending: asked });
     }
 
     function heard(kind) {
@@ -489,6 +531,7 @@
       }
       finishing = true;
       var shown = "";   // chữ người nói đã thấy (hay chữ tai nghe ra khi trình duyệt không hiện chữ tạm)
+      var raw = "";
       if (!busyShown) state("transcribing");
       busyShown = true;
       if (!stopAt) stopAt = Date.now();
@@ -496,21 +539,31 @@
       var heard = sent || (hadRecorder ? stopRecorder().then(uploadAll) : Promise.resolve(""));
       heard.then(function (text) {
         if (debugOn()) { try { console.debug("[dictate] heard after " + (Date.now() - stopAt) + " ms"); } catch (x) {} }
-        if (cancelled) return "";
+        if (cancelled) return { text: "" };
         // The ear's text when there is one (a speech model: quick polish only), else what the browser heard.
         var byEar = !!text;
         text = text || spoken;
-        shown = spoken || text;
-        if (!text) return "";
+        shown = asked && seen ? seen : spoken || text;
+        raw = text;
+        if (!text) return { text: "" };
         // 24/11/2026 (học viên báo: nói sai thì chữ hiện sai luôn, không còn được viết lại cho đúng): bản lõi mới chỉ cho bản "nhanh" viết lại
         // chữ do tai nghe ra, mà học viên dùng gói thuê bao (Claude Code, Codex) không có khóa API nhanh nên bước viết lại bị BỎ và chữ giữ nguyên
         // như nghe. Nay luôn viết lại đầy đủ như trước (tối đa POLISH_WAIT_MS, quá hạn thì giữ chữ đã nghe). `byEar` giữ cho các chỗ khác.
-        return polish(text, false);
-      }).then(function (text) {
+        return polish(text, false, onScreen ? seen || spoken : "");
+      }).then(function (got) {
+        var text = got.text;
         finishing = false;
         if (debugOn()) { try { console.debug("[dictate] ready after " + (Date.now() - stopAt) + " ms"); } catch (x) {} }
         if (cancelled) return;   // cancel() already reported idle
-        if (text) opts.onText && opts.onText(text, true, { changed: changedMuch(shown, text) });
+        var info = { changed: changedMuch(shown, text), kept: false };
+        if (text && asked && seen) {
+          // Gửi đúng chữ đang hiện lúc bấm. Máy chủ bản cũ hay lỗi mạng thì không có `keep`: khác nhiều là lấy nguyên chữ đang hiện.
+          var mine = goesOn(seen, spoken), ai = text;
+          if (got.keep) text = got.keep;
+          else if (text === raw || changedMuch(mine, text)) text = mine;
+          info = { changed: !!(got.keep && got.hold), kept: changedMuch(text, ai) };
+        }
+        if (text) opts.onText && opts.onText(text, true, info);
         else err("nothing");
         state("idle");
       });
@@ -539,7 +592,8 @@
         // The whole list, every time: words kept from earlier runs, then this run's text.
         spoken = joinText(kept, buildRun(e.results, android));
         heard("result");
-        if (opts.onText) opts.onText(spoken, false);
+        // Đã bấm gửi thì chữ trong ô đứng yên: bản trình duyệt chốt lại sau đó không được thay chữ người dùng đang nhìn.
+        if (opts.onText && !(asked && seen)) opts.onText(spoken, false);
       };
       // The recognizer's own sense of sound, for a wave on a phone that has no mic stream to measure (2026-11-22).
       r.onsoundstart = r.onspeechstart = function () { if (rec === r && !cancelled) heard("sound"); };
@@ -572,6 +626,7 @@
       on = true; spoken = ""; cancelled = false; reported = false;
       segments = []; parked = false; planNow = null;
       early = null; busyShown = false; stopAt = 0; closing = false;
+      asked = false; seen = "";
       watchHand(true);
       var SR = recognizer();
       SRnow = SR;
@@ -673,6 +728,14 @@
       }, END_WAIT_MS);
     }
 
+    // Gửi lúc đang ghi hoặc lúc đang viết lại câu: chốt chữ đang hiện rồi dừng như thường.
+    function send() {
+      if (asked || (!on && !finishing && !closing)) return;
+      asked = true;
+      seen = onScreen ? spoken : "";
+      if (on) stop();
+    }
+
     // Drops everything: nothing more reaches onText, the recording is not uploaded.
     function cancel() {
       if (!on && !finishing && !rec) return;   // a stopped run still waiting for its last result counts
@@ -686,7 +749,7 @@
       finish();
     }
 
-    return { start: start, stop: stop, cancel: cancel, active: function () { return on; },
+    return { start: start, stop: stop, send: send, cancel: cancel, active: function () { return on; },
       busy: function () { return finishing || closing; } };
   }
 
@@ -707,23 +770,31 @@
   // meant, in context, not just a word list. `context` is a few recent messages of the chat. Any failure, odd answer or
   // no answer in time gives the words back unchanged. Shared by every chat screen's mic.
   function polishText(text, context, waitMs, quick) {
-    var raw = String(text == null ? "" : text);
-    if (!raw.trim() || typeof fetch !== "function") return Promise.resolve(raw);
+    return askRewrite(text, context, waitMs, quick).then(function (got) { return got.text; });
+  }
+  // Như polishText, thêm `more` { seen, draft, sending }: máy chủ trả kèm `keep`, câu được phép gửi đi (25/12/2026).
+  function askRewrite(text, context, waitMs, quick, more) {
+    var raw = String(text == null ? "" : text), asHeard = { text: raw };
+    if (!raw.trim() || typeof fetch !== "function") return Promise.resolve(asHeard);
+    var ask = { text: raw, final: true, quick: !!quick, context: (context || []).slice(-6) };
+    if (more && more.seen) { ask.seen = more.seen; ask.draft = more.draft || ""; ask.sending = !!more.sending; }
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = 0, gaveUp = false;
     var late = new Promise(function (resolve) {
-      timer = setTimeout(function () { gaveUp = true; try { if (ctl) ctl.abort(); } catch (e) {} resolve(raw); },
+      timer = setTimeout(function () { gaveUp = true; try { if (ctl) ctl.abort(); } catch (e) {} resolve(asHeard); },
         waitMs || POLISH_WAIT_MS);
     });
     var req;
     try {
       req = fetch("/stt/fix", { method: "POST", credentials: "same-origin", signal: ctl ? ctl.signal : undefined,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: raw, final: true, quick: !!quick, context: (context || []).slice(-6) }) });
-    } catch (e) { clearTimeout(timer); return Promise.resolve(raw); }
+        body: JSON.stringify(ask) });
+    } catch (e) { clearTimeout(timer); return Promise.resolve(asHeard); }
     var asked = Promise.resolve(req).then(function (r) { return r.json(); })
-      .then(function (d) { clearTimeout(timer); return !gaveUp && d && d.ok && d.text ? String(d.text) : raw; },
-        function () { clearTimeout(timer); return raw; });
+      .then(function (d) {
+        clearTimeout(timer);
+        return !gaveUp && d && d.ok && d.text ? { text: String(d.text), keep: String(d.keep || ""), hold: !!d.hold } : asHeard;
+      }, function () { clearTimeout(timer); return asHeard; });
     return Promise.race([asked, late]);
   }
 
@@ -751,7 +822,7 @@
   }
 
   // The ear the last press found: "upload" (a model listens again on stop), "" (browser text only) or null.
-  var api = { create: create, joinText: joinText, buildRun: buildRun, changedMuch: changedMuch, putText: putText, polishText: polishText,
+  var api = { create: create, joinText: joinText, buildRun: buildRun, changedMuch: changedMuch, goesOn: goesOn, putText: putText, polishText: polishText,
     recentMessages: recentMessages, isPhoneUA: isPhoneUA, plan: plan, isPhone: isPhone, isIOS: isIOS,
     isAndroid: isAndroid, recorderOptions: recorderOptions, nothingKey: nothingKey,
     ear: function () { return earKind; }, warm: askEar, lyDo: tisaLyDo };

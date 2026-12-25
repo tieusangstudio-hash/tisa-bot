@@ -381,6 +381,7 @@
   "dict.busy": "Polishing what you said...",
   "dict.review": "The sentence was corrected and now differs from what you saw. Check it, then press Enter or Send.",
   "dict.hand": "Recording stopped because you are editing. Enter sends exactly what is in the box.",
+  "dict.kept": "The second pass heard something else, so the words shown in the box were sent.",
   "dict.in_call": "A voice chat is on. Hang up first, then dictate.",
   "dict.unsupported": "This browser cannot turn speech into text yet. Try a recent Safari, Chrome or Edge.",
   "dict.denied": "TISA BOT may not use the microphone yet. Click the lock in the address bar, allow Microphone and try again.",

@@ -381,6 +381,7 @@
   "dict.busy": "Đang viết lại câu cho đúng...",
   "dict.review": "Câu vừa được sửa lại, khác với chữ lúc nói. Xem lại rồi bấm Enter hoặc nút Gửi.",
   "dict.hand": "Đã dừng ghi vì bạn đang sửa tay. Bấm Enter là gửi đúng chữ trong ô.",
+  "dict.kept": "Máy nghe lại ra đoạn khác nên đã gửi đúng chữ hiện trong ô.",
   "dict.in_call": "Đang đàm thoại. Cúp máy rồi hãy ghi âm.",
   "dict.unsupported": "Trình duyệt này chưa ghi âm thành chữ được. Thử Safari, Chrome hoặc Edge bản mới.",
   "dict.denied": "TISA BOT chưa được dùng micro. Bấm ổ khoá trên thanh địa chỉ, cho phép Micro rồi thử lại.",

@@ -4884,7 +4884,7 @@
     // Recording: stop, wait for the final words, then send them (owner 2026-11-05: Enter sends, no stop press first).
     if (S.dict && S.dictState !== "idle") {
       S.dictSend = true;
-      if (S.dict.active()) S.dict.stop();
+      S.dict.send();   // chốt đúng chữ đang hiện (25/12/2026, dictate.js)
       return;
     }
     var typed = input.value.trim();

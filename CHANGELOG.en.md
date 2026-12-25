@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.161] - 2026-12-25
+### Fixed
+- **TISA V5.12: pressing Enter after dictating sends the text shown in the box.** TISA BOT used to listen to the recording again and rewrite it after Enter, so a different passage could be sent. The AI now only corrects misheard words and spelling. Where it hears something else, the text on screen is kept.
+- **The word "không" (not) and numbers shown in the box are never changed on send.**
+- **Applies to every chat box:** main chat, Team, customer inbox, agent chat and the Coach 1:1 assistant.
+- **Coach 1:1 assistant:** pressing Enter while recording no longer puts the sent text back in the box.
+### Improved
+- If you say a long passage that has not appeared on screen yet, TISA BOT keeps all of it and lets you review it. Press Enter again to send.
+- If you press stop instead of Enter and the rewrite differs a lot, a note reminds you to review it before sending.
+
 ## [0.631.160] - 2026-12-25
 ### Added
 - **TISA V5.11: add a second computer with one command.** Open System, Multiple machines, press **Thêm máy** and follow the 7 numbered steps on screen: pick Mac or Windows, copy the command, paste it on the new computer, press Enter. The new computer installs TISA BOT (or updates it), joins, and receives API keys, connections, settings and the brain. The main computer ticks off each part as it finishes.
