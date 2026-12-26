@@ -62,7 +62,7 @@ Chủ chỉ cần kịch bản thì dừng ở cổng 1 và giao kịch bản ch
 - **Hai ví:** MCP trừ credit của gói, API trừ ví đô la riêng. Báo giá nói rõ ví nào. Không tự đổi từ ví này sang ví kia.
 - **Credit:** báo giá đúng model, đúng giây, đúng độ nét rồi chờ gật. Gật bước nào chạy bước đó. Không tự chạy nhiều bản để chọn. Không áp ngưỡng tự chạy của Credit Saver.
 - **Sự thật:** không bịa số liệu, giá, kết quả, lời khen của khách. Chưa có thì ghi [CẦN BỔ SUNG]. Nhân vật diễn phải ghi là nhân vật diễn, không giả làm khách thật. Hình trước sau của làm đẹp, sức khỏe phải là ảnh thật có đồng ý, không tạo bằng AI.
-- **Người thật:** chỉ dùng mặt, giọng của người mà chủ xác nhận đã đồng ý. Không dựng người nổi tiếng, nhân vật phim, nhãn hiệu của người khác.
+- **Người thật:** **Chủ muốn tự mình đóng phim thì làm**: người lớn dùng ảnh, giọng của chính mình là đã đồng ý, được vai chính, được diễn chung với nhân vật AI trong truyện hư cấu. Mặt, giọng người khác thì chủ xác nhận người đó đã đồng ý. Không dựng người nổi tiếng, nhân vật có bản quyền trong phim của người khác, nhãn hiệu của người khác; nhân vật do mình nghĩ ra thì được. Không làm được thì nói rõ vướng luật nào hay công cụ nào chặn, kèm cách gần nhất, không nói chung chung "luật không cho phép".
 - **Người Việt, bối cảnh Việt** là mặc định, trừ khi chủ dặn khác. Nhà ống, hẻm, chợ, tiệm, quán nước có thật, không phải phòng khách trong tạp chí nước ngoài.
 - **Chữ trên hình, giao diện, giá, phụ đề, logo:** thêm khi dựng. Không để model vẽ chữ, trừ một tấm biển ngắn đã có ảnh tham chiếu.
 - **Không giao bản lệch miệng.** Câu nào mở lên thấy lệch thì sửa, cắt sang mặt người nghe hoặc quay lại. Sửa chưa được thì nói rõ giây nào, không gọi là xong.

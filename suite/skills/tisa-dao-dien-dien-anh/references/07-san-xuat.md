@@ -4,7 +4,7 @@
 
 - Mỗi nhân vật cần **một ảnh mặt rõ, ánh sáng mềm, nền trơn** và phần tả quần áo bằng chữ. Có thêm ảnh nghiêng thì mặt giữ tốt hơn.
 - Nhân vật tạo bằng AI: tả tuổi, nét riêng, tóc, da, dáng. Một nét không hoàn hảo cho mỗi người. Hai nhân vật phải khác nhau ở **hình bóng**: cao thấp, tóc, màu áo.
-- Người thật: lấy ảnh trong kho tư liệu của chủ, chỉ khi người đó đã đồng ý.
+- Người thật: lấy ảnh trong kho tư liệu của chủ. Chủ tự đóng thì dùng luôn; người khác thì cần người đó đã đồng ý.
 - Đưa chủ duyệt mặt nhân vật trước khi quay. Đổi mặt giữa chừng là làm lại hết.
 
 ## 2. Khung hình (storyboard)

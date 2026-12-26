@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.163] - 2026-12-26
+### Sửa lỗi
+- **Bộ TISA V5.14: anh/chị tự làm nhân vật trong video của mình.** Trước đây luật về người thật viết chưa rõ, nên cộng sự làm video có lúc từ chối cả khi anh/chị dùng ảnh của chính mình. Nay anh/chị được đóng vai chính, diễn chung với nhân vật AI, kể cả trong truyện hư cấu.
+- **Từ chối thì phải nói rõ lý do.** Cộng sự nói đúng luật nào hoặc công cụ nào chặn và đưa cách làm gần nhất, không nói chung chung "luật không cho phép".
+- Ảnh, giọng của người khác vẫn cần người đó đồng ý. Không dựng người nổi tiếng hay nhân vật phim có bản quyền. Google Flow và các công cụ tạo video vẫn có bộ lọc riêng.
+
 ## [0.631.162] - 2026-12-25
 ### Thêm mới
 - **Bộ TISA V5.13: chọn phần nào đi theo giữa các máy.** Vào Hệ thống, Nhiều máy: cộng sự, trí nhớ, hồ sơ, lịch, kỹ năng, khóa API, kết nối luôn có. Lịch sử chat, tệp gửi trong chat, ghi chú, tài liệu và kết quả đã làm thì anh/chị tự chọn, có ghi rõ số tệp và dung lượng.

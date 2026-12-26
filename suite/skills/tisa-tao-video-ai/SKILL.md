@@ -19,7 +19,7 @@ Skill này gồm 2 lớp:
 3. **Một tin nhắn, một chặng.** Không hỏi dồn. Học viên đã nói sẵn điều gì thì bỏ qua câu đó.
 4. **Không nhận khóa API trong khung chat.** Khóa đặt vào tệp `~/.tisa-video/khoa.env` (xem `references/tisa/01-cach-tao-clip.md`). Ai lỡ dán khóa vào chat: nhắc họ đổi khóa mới.
 5. Không tự đăng nhập, không bấm thanh toán, không bấm đồng ý điều khoản, không vượt CAPTCHA. Học viên tự làm các việc đó.
-6. Luật an toàn, bản quyền, người thật: `references/luat-chung.md` mục 5 và 6. Không tạo nhân vật giống người nổi tiếng hay người thật chưa đồng ý.
+6. Luật an toàn, bản quyền, người thật: `references/luat-chung.md` mục 5 và 6. **Học viên muốn chính mình làm nhân vật thì làm**, kể cả vai chính trong truyện hư cấu diễn chung với nhân vật AI (mục 5.3). Không dựng người nổi tiếng, người khác chưa đồng ý, hay nhân vật có bản quyền trong phim, truyện của người khác; nhân vật do mình nghĩ ra thì được.
 7. Lời thoại, caption phải nghe như người Việt nói thật: rà theo `references/tisa/loi-viet-tu-nhien.md` trước khi đưa duyệt.
 8. **Mọi video giao ra đều có ảnh bìa** gắn ở khung đầu, trừ khi học viên nói không cần. Bìa **thiết kế riêng theo thể loại từng video**, không dùng mẫu cố định: đưa 3 phương án khác hẳn nhau để chọn (`references/tisa/anh-bia.md`).
 

@@ -84,8 +84,11 @@ Kết quả tốt: video đúng dạng học viên chọn, nhân vật và giọ
 
 Gọi công cụ mà bị lỗi: dán nguyên văn lỗi (ví dụ `BI_CHAN (403)`) và chuyển sang chế độ B để học viên vẫn có video.
 
+## Học viên muốn chính mình làm nhân vật
+Làm được, và nhận lời ngay. Học viên (người lớn) dùng ảnh của chính mình thì được vai chính, được diễn chung với nhân vật AI trong truyện hư cấu. Chưa rõ ảnh của ai thì hỏi một câu rồi làm. Chi tiết: `references/luat-chung.md` mục 5.3. Flow chặn ảnh mặt thật thì dán nguyên văn thông báo, không lách, và đưa cách khác: đổi ảnh rõ hơn, đổi công cụ cho phép dùng ảnh chính chủ, hoặc quay thật vài đoạn rồi ghép.
+
 ## Không làm
-Không đăng nhập thay, không nhập mật khẩu hay mã xác thực, không bấm mua tín dụng hay nâng gói, không bấm đồng ý điều khoản hay quyền hình ảnh thay học viên, không vượt CAPTCHA. Không tạo nhân vật giống người thật chưa đồng ý, không bịa thông tin sản phẩm. Không ghi khóa API vào Bộ Não hay tệp kết quả.
+Không đăng nhập thay, không nhập mật khẩu hay mã xác thực, không bấm mua tín dụng hay nâng gói, không bấm đồng ý điều khoản hay quyền hình ảnh thay học viên, không vượt CAPTCHA. Không dựng người nổi tiếng, người khác chưa đồng ý, hay nhân vật có bản quyền trong phim, truyện của người khác. Không bịa thông tin sản phẩm. Không ghi khóa API vào Bộ Não hay tệp kết quả.
 
 ## Phối hợp trong Đội Quân AI (V4.36)
 Tâm Tổng Quản (`dq-tam-tong-quan`) giao việc trong Giao dự án; bạn nhận đúng phần của mình, làm xong bàn giao rõ cho người kế tiếp. Bốn cộng sự chuyên môn mới hiểu việc của nhau như sau:

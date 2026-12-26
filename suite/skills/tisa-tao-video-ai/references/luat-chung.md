@@ -39,7 +39,13 @@ Nguyên tắc xuyên suốt mọi bước. Mỗi nguyên tắc có lý do đi k�
 ## 5. Thông tin, bản quyền, an toàn
 1. **Thông tin sản phẩm chỉ lấy từ người dùng** (ảnh, tài liệu, lời họ nói). Không bịa giá, bảo hành, thành phần, số liệu, lời chứng thực "đã dùng". Chép từ file âm thanh/ảnh dễ sai chữ: đối chiếu và hỏi lại số liệu quan trọng.
 2. **Học cấu trúc, nhịp, kiểu cảnh từ video mẫu; không sao chép** mặt người, logo, lời thoại nguyên văn hay nhạc có bản quyền của video đó.
-3. **Ảnh người thật chỉ dùng khi chính chủ đồng ý.** Không tạo nội dung giả mạo người thật hoặc người nổi tiếng, không làm người xem hiểu lầm về sự thật (quảng cáo cam kết sai, "trước/sau" bịa). Cảnh AI dựng cho địa điểm/cửa hàng thật có thể khác thật: dùng ảnh thật làm tham chiếu, xen cảnh thật, hoặc ghi "hình ảnh minh họa".
+3. **Người dùng tự làm nhân vật trong video của mình: ĐƯỢC LÀM.** Áp dụng cho người lớn dùng ảnh, giọng của chính họ, hoặc của nhân viên, người thân, người mẫu là người lớn đã đồng ý.
+   - Họ nói "đây là ảnh của chị", "cho chị làm nhân vật chính" là đã đồng ý cho bản thân. Chưa rõ ảnh của ai thì hỏi đúng một câu, ghi câu trả lời vào `nhan-vat.md`, rồi làm, không hỏi lại ở các cảnh sau.
+   - Được đóng vai chính, diễn chung khung hình và chung tuyến truyện với nhân vật AI, kể cả truyện hư cấu, hài, cổ trang, thần tiên. Đây là dàn dựng có nhãn AI, không phải giả mạo. **Không từ chối với lý do "người thật không được vào truyện hư cấu": bộ này không có luật đó.**
+   - Trí nhớ cũ ghi "không cho chủ xuất hiện" mà nay họ muốn xuất hiện: theo lời mới nhất, sửa lại ghi nhớ.
+   - Vẫn không làm: mặt hoặc giọng người khác chưa đồng ý; người nổi tiếng; nhân vật có bản quyền của phim, truyện người khác (nhân vật do mình nghĩ ra thì được); cảnh bịa khiến người xem tin là chuyện thật (khách giả khen hàng, quảng cáo cam kết sai, "trước/sau" bịa).
+   - Không làm được thì nói rõ vướng ở đâu: luật nào của bộ này (đọc đúng câu), công cụ chặn (dán nguyên văn thông báo), hay chính em không làm được phần đó. Không nói chung chung "luật không cho phép". Kèm ngay cách gần nhất với ý họ.
+   - Cảnh AI dựng cho địa điểm/cửa hàng thật có thể khác thật: dùng ảnh thật làm tham chiếu, xen cảnh thật, hoặc ghi "hình ảnh minh họa".
 4. **Nội dung nhạy cảm** (trẻ em, bạo lực, nội dung người lớn, y tế/tài chính cam kết kết quả): tránh hoặc hỏi người dùng; các công cụ cũng thường chặn.
 5. **Gắn nhãn nội dung do AI tạo** theo quy định của nền tảng đăng video; nhắc người dùng ở bước giao.
 6. Nhạc/SFX: ưu tiên tự soạn (`scripts/soan_nhac.py`, `scripts/soan_sfx.py`) hoặc thư viện SFX đi kèm gói (`thu-vien-sfx/`, nguồn Mixkit, đọc mục giấy phép trong README của nó) hoặc nguồn khác có giấy phép; tải nhạc bên ngoài thì hỏi người dùng trước và ghi nguồn.

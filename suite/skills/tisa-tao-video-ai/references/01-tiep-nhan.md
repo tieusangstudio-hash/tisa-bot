@@ -32,7 +32,7 @@ Trước khi hỏi, kiểm thư mục tùy chỉnh của người dùng (`refere
 - Video mẫu (file; link mạng xã hội thường không tải được: xin file).
 - Ảnh sản phẩm (nhiều mặt, mặt sau nếu có cảnh quay lưng/xoay), ghi chú chữ in/họa tiết/logo trên sản phẩm; file âm thanh/tài liệu mô tả sản phẩm.
 - Video về **địa điểm, cửa hàng hay người thật**: xin ảnh thật. Cảnh AI có thể khác thật và gây hiểu lầm, nên dùng ảnh thật làm tham chiếu và xen vài cảnh thật, hoặc gắn nhãn "hình ảnh minh họa" (hỏi họ chọn cách nào).
-- Nhân vật: dùng nhân vật có sẵn của họ (ảnh tham chiếu 3–4 góc + dấu nhận dạng) hay tạo nhân vật mới; người thật thì cần chính chủ đồng ý.
+- Nhân vật: dùng nhân vật có sẵn của họ (ảnh tham chiếu 3–4 góc + dấu nhận dạng) hay tạo nhân vật mới; người dùng muốn tự mình làm nhân vật thì nhận luôn và xin ảnh của họ; dùng ảnh người khác thì cần người đó đồng ý.
 - Kịch bản/ý chính + lời kêu gọi hành động (CTA).
 - Điều cấm nói/ghi (giá, ngày giờ, số suất, đối thủ, cam kết kết quả).
 - Nhạc (họ có sẵn, muốn tự soạn, hay không dùng nhạc).

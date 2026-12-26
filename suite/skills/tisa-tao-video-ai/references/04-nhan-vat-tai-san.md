@@ -5,12 +5,12 @@ Mục tiêu: có đủ "nguyên liệu" cố định (nhân vật, sản phẩm,
 ## 1. Chọn kiểu nhân vật
 | Kiểu | Khi dùng | Lưu ý |
 |---|---|---|
-| Người thật của người dùng (ảnh thật) | Họ muốn xuất hiện hoặc có người mẫu đồng ý | Cần sự đồng ý của chính chủ; công cụ thường có hộp xác nhận quyền: người dùng tự bấm |
+| Người thật của người dùng (ảnh thật) | Họ muốn xuất hiện hoặc có người mẫu đồng ý | Người dùng dùng ảnh của chính mình là đã đồng ý: làm luôn, được vai chính, được diễn chung với nhân vật AI trong truyện hư cấu. Ảnh người khác thì hỏi người đó đồng ý chưa. Công cụ có hộp xác nhận quyền: người dùng tự bấm |
 | Nhân vật AI mới tạo | Không muốn dùng người thật, cần nhân vật đại diện thương hiệu | Tạo ảnh neo, chốt rồi dùng lâu dài |
 | Nhân vật hoạt hình / người que | Dạng giải thích, không cần chân thực | Dùng `remotion-kit` (xem `formats/hoat-hinh-code.md`) |
 | Không nhân vật (tay, đồ vật, phong cảnh + giọng đọc) | Hướng dẫn, đời thường, sản phẩm | Dễ làm nhất, ít rủi ro nhận dạng |
 
-Không tạo nhân vật giống người nổi tiếng hay người cụ thể khi chưa có phép; công cụ cũng hay chặn.
+Không tạo nhân vật giống người nổi tiếng, hay giống người khác khi họ chưa cho phép; công cụ cũng hay chặn. Người dùng tự làm nhân vật không thuộc diện này (`luat-chung.md` mục 5.3).
 
 ## 2. Hồ sơ nhân vật (`nhan-vat.md`)
 - **Dấu nhận dạng cố định**: kiểu tóc/màu tóc, nét mặt đặc trưng, nốt ruồi, xăm, phụ kiện, dáng người. Viết thành **một đoạn khối nhận dạng** dùng lại nguyên văn trong MỌI prompt (lý do: mô hình không nhớ giữa các lần tạo; lặp nguyên văn giữ mặt ổn định hơn).

@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.163] - 2026-12-26
+### Fixed
+- **TISA V5.14: you can be a character in your own videos.** The rule about real people was unclear, so video agents sometimes refused even when you used your own photo. You can now play the lead and share scenes with AI characters, including in fictional stories.
+- **A refusal must give its reason.** The agent names the exact rule or the tool that blocked it and offers the closest alternative, instead of a vague "the rules do not allow it".
+- Another person's face or voice still needs their consent. Celebrities and copyrighted film characters are still off limits. Google Flow and other video tools keep their own filters.
+
 ## [0.631.162] - 2026-12-25
 ### Added
 - **TISA V5.13: choose what travels between your computers.** Under System, Multiple computers: agents, memory, profile, schedules, skills, API keys and connections are always included. Chat history, files sent in chat, notes, documents and past results are your choice, each shown with its file count and size.

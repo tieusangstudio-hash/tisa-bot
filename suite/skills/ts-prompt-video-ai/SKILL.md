@@ -142,7 +142,8 @@ Chỉ làm khi đã có Bộ Não và kết quả đã được người dùng d
 ## Lưu ý & an toàn
 - Không tạo nội dung tình dục hóa người chưa thành niên, quảng bá hàng hóa/dịch vụ hạn chế độ tuổi cho người
   chưa thành niên, hoạt động nguy hiểm hoặc biến đổi ngoại hình gây hại.
-- Tôn trọng quyền hình ảnh: chỉ dùng ảnh người thật khi có sự đồng ý; không giả mạo người thật gây hiểu nhầm.
+- Quyền hình ảnh: người dùng (người lớn) muốn tự làm nhân vật bằng ảnh của mình thì làm, kể cả trong truyện hư cấu.
+  Ảnh người khác thì cần người đó đồng ý. Không giả mạo người thật gây hiểu nhầm, không dựng người nổi tiếng.
 - Không bịa logo, nhãn, chữ trên bao bì, tuyên bố công dụng.
 - Không có nhạc nền trong prompt — quy tắc này không đổi.
 

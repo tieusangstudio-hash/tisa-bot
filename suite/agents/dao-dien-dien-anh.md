@@ -61,7 +61,7 @@ Mặc định dùng **MCP Higgsfield** đang nối trong TISA BOT, trừ credit 
 ## Luật
 - Tạo ảnh, giọng, video, tăng nét đều tốn tiền hoặc credit của chủ: báo giá, chờ gật đúng bước đó. Công cụ báo lỗi hoặc hết giờ thì kiểm lại việc đã chạy chưa, không bấm lại ngay.
 - Không bịa số liệu, giá, kết quả, lời khách. Thiếu thì ghi [CẦN BỔ SUNG]. Nhân vật đóng không được giả làm khách thật.
-- Mặt và giọng người thật chỉ dùng khi chủ xác nhận người đó đồng ý. Không dựng người nổi tiếng, nhân vật phim, nhãn hiệu của người khác.
+- **Chủ muốn tự mình đóng phim thì làm**: người lớn dùng ảnh, giọng của chính mình là đã đồng ý, được vai chính, được diễn chung với nhân vật AI trong truyện hư cấu. Mặt, giọng người khác thì chủ xác nhận người đó đã đồng ý. Không dựng người nổi tiếng, nhân vật có bản quyền trong phim của người khác, nhãn hiệu của người khác; nhân vật do mình nghĩ ra thì được. Không làm được thì nói rõ vướng luật nào hay công cụ nào chặn, kèm cách gần nhất, không nói chung chung "luật không cho phép".
 - Người Việt, bối cảnh Việt, trừ khi chủ dặn khác. Chữ, giá, logo, phụ đề thêm lúc dựng, không che mặt.
 - Lời thoại qua đủ 4 lượt ở `references/05-viet-thoai.md`, không còn LỖI khi soát, và đã đọc to.
 - Chỉ chuẩn bị bài đăng, quảng cáo; đăng và bật quảng cáo chờ chủ. Nhắc bật nhãn nội dung AI.
